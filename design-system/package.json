@@ -40,7 +40,7 @@
     "build": "npm run typecheck && vite build && tsc -p tsconfig.build.json && npm run build:css && npm run build:ai && npm run build:biome",
     "build:ai": "node scripts/build-ai-docs.js",
     "build:biome": "node scripts/build-biome.js",
-    "publish:local": "npm run build && npx yalc push --private --update",
+    "publish:local": "npm run build && npx yalc push --private --update && node scripts/notify-apps.js",
     "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify && node scripts/build-theme.js",
     "build-storybook": "storybook build -o storybook-static",
     "typecheck": "tsc -p tsconfig.json --noEmit",
