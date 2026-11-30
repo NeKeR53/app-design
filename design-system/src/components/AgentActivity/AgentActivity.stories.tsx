@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { AttachmentChip } from "../AttachmentChip/AttachmentChip";
+import { ChatTranscript } from "../ChatTranscript/ChatTranscript";
 import { ActivityGroup, AgentActivity, type ActivityItem } from "./AgentActivity";
 
 const meta: Meta<typeof AgentActivity> = {
@@ -343,5 +344,34 @@ export const Arrete: Story = {
     await expect(c.getAllByText("Arrêté")).toHaveLength(1);
     await userEvent.click(head);
     await expect(c.getAllByText("Arrêté")).toHaveLength(2);
+  },
+};
+
+const SOIXANTE: ActivityItem[] = Array.from({ length: 60 }, (_, i) => ({
+  id: String(i + 1),
+  kind: "read" as const,
+  verb: "Lu",
+  object: `src/fichier-${i + 1}.ts`,
+}));
+
+/** Beaucoup d'outils dépliés dans un relevé : la liste défile dans sa hauteur bornée, et le relevé ne réserve pas la
+ * hauteur de toutes les lignes (les textes cachés des lignes restent dans la liste). */
+export const BeaucoupDOutilsDansUnReleve: Story = {
+  render: () => (
+    <div className="h-[420px]">
+      <ChatTranscript label="Conversation">
+        <ActivityGroup items={SOIXANTE} />
+      </ChatTranscript>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "60 outils exécutés" }));
+    const list = c.getByRole("list", { name: "60 outils exécutés" });
+    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    let scroller = list.parentElement;
+    while (scroller && !["auto", "scroll"].includes(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+    if (!scroller) throw new Error("zone qui défile du relevé introuvable");
+    await expect(scroller.scrollHeight - scroller.clientHeight).toBeLessThan(80);
   },
 };

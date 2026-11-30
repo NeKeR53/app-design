@@ -215,7 +215,7 @@ export function ActivityGroup({ items, defaultExpanded, groupAbove = GROUP_ABOVE
         <ChevronDown size={12} className={cx("shrink-0 text-fg-3", !open && "-rotate-90")} />
       </Button>
       {open ? (
-        <ol id={panel} aria-label={summary} className="m-0 max-h-[280px] list-none overflow-y-auto overscroll-contain p-0 ps-1">
+        <ol id={panel} aria-label={summary} className="relative m-0 max-h-[280px] list-none overflow-y-auto overscroll-contain p-0 ps-1">
           {items.map(({ id, ...item }) => (
             <li key={id}>
               <AgentActivity {...item} />

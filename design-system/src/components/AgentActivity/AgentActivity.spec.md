@@ -17,7 +17,7 @@ Ne pas l'utiliser pour :
 2. Chevron (si `detail` ou `attachments`) : la ligne devient un bouton qui ouvre la sortie. Si l'objet est un lien, le chevron est un bouton à part de 24 px, juste après le texte (D-384).
 3. Sortie (si ouverte) : zone de texte en lecture seule, `--surface-side`, rayon `--radius-md`, marges 12 px, police à chasse fixe, de 2 à 12 lignes, 320 px au plus.
    - Pièces (si `attachments`) : sous le texte, espacées de 8 px, en rangée qui passe à la ligne ; groupe nommé « Pièces de … » (D-384).
-4. Résumé du groupe (plus de 3 outils) : « 5 outils exécutés · 1 en cours · 1 en échec », chevron ; liste de 280 px au plus, qui défile.
+4. Résumé du groupe (plus de 3 outils) : « 5 outils exécutés · 1 en cours · 1 en échec », chevron ; liste de 280 px au plus, qui défile ; la liste contient tout ce qu'elle porte, textes cachés compris : le relevé autour ne réserve que ses 280 px (D-441).
 
 ## Variantes
 | Type (`kind`) | Icône |

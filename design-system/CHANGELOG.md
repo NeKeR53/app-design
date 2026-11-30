@@ -2,6 +2,21 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.30.1] — 2026-11-30
+
+### Corrigé
+- `ActivityGroup` : avec beaucoup d'outils dépliés, le relevé de `ChatTranscript` ne réserve plus la hauteur de toutes les lignes. La liste qui défile garde dedans les textes cachés de ses lignes ; avec 60 outils, la hauteur à faire défiler passe de 1 787 px à 695 px (D-441).
+
+## [1.30.0] — 2026-11-28
+
+### Ajouté
+- `Table` : `cellTone` (facultatif). Dans une matrice d'objets, une case en écart prend un fond léger et un trait de son ton (`warning`, `danger`), comme l'Usine de OneApp ; la pastille et le mot de l'état restent. Type `TableCellTone` exporté (D-440, assouplit D-276).
+
+## [1.29.0] — 2026-11-28
+
+### Ajouté
+- `Table` : `cellMenu` (facultatif). Dans une matrice d'objets (une case = un objet), la case entière devient un bouton qui ouvre le menu de cet objet sous elle, avec son titre. Sans fond propre au survol : seule la ligne se teinte ; menu ouvert : fond `--selected` sur la case. Entrée ou Espace ouvrent, Échap ferme et rend le focus. Type `TableCellMenu` exporté (D-439, remplace D-277).
+
 ## [1.28.0] — 2026-11-28
 
 Corrections du test réel des règles d'Alfred (2026-11-27). Toutes les options sont facultatives ; le rendu par défaut ne change pas, sauf les corrections ci-dessous.

@@ -1,6 +1,6 @@
 /*
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
- * licence Apache 2.0. Spec : Table.spec.md. Décisions : D-062 à D-067, D-084 à D-087, D-270 à D-277.
+ * licence Apache 2.0. Spec : Table.spec.md. Décisions : D-062 à D-067, D-084 à D-087, D-270 à D-276, D-439, D-440.
  */
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Key, Selection, SortDescriptor } from "react-aria-components";
@@ -37,6 +37,19 @@ export interface TableRowAction {
   menu?: ReactNode;
 }
 
+/** Menu d'une case : la case entière devient le bouton qui l'ouvre (D-439). */
+export interface TableCellMenu {
+  /** Nom accessible du menu : « Actions pour api-1 dans Production ». */
+  label: string;
+  /** Titre en tête du menu : l'objet visé (D-327). */
+  title?: string;
+  /** `DropdownMenu.Item`, `DropdownMenu.Section`, `DropdownMenu.Separator`. */
+  items: ReactNode;
+}
+
+/** Ton d'une case en écart (D-440) : jamais pour une case saine. */
+export type TableCellTone = "warning" | "danger";
+
 /** Tri à deux états (défaut) ou à trois états : croissant, décroissant, puis ordre d'origine (`null`). */
 export type TableSortProps =
   | { allowsUnsort?: false; onSortChange?: (d: SortDescriptor) => void }
@@ -63,6 +76,16 @@ export interface TableBaseProps<T extends { id: string }> extends ResultsStatePr
   onAction?: (id: string) => void;
   /** Deux actions au plus, au survol (D-066). */
   rowActions?: (row: T) => TableRowAction[];
+  /**
+   * Matrice d'objets (une case = un objet) : menu propre à une case. La case entière devient un bouton
+   * qui ouvre ce menu sous elle ; `undefined` laisse la case simple (D-439).
+   */
+  cellMenu?: (row: T, columnId: string) => TableCellMenu | undefined;
+  /**
+   * Matrice d'objets : ton d'une case en écart (arrêté, autre version, en échec). Fond léger et trait de ce ton ;
+   * la pastille et le mot de l'état restent dans la case. `undefined` : case sans fond (D-440).
+   */
+  cellTone?: (row: T, columnId: string) => TableCellTone | undefined;
   /** Identifiant de mémorisation des largeurs, du tri et des groupes repliés. Défaut : `label`. */
   storageId?: string;
   /** `compact` : lignes de 25 px, en-tête de 28 px (D-271). Défaut : `default` (`--row-h`). */
@@ -114,6 +137,8 @@ export function Table<T extends { id: string }>({
   hiddenColumns,
   onAction,
   rowActions,
+  cellMenu,
+  cellTone,
   storageId,
   isLoading,
   hasError,
@@ -297,7 +322,7 @@ export function Table<T extends { id: string }>({
             <TableBody
               items={firstLoad ? [] : items}
               // Les cellules se redessinent quand la recherche ou le rendu change, même avec les mêmes lignes (D-087).
-              dependencies={[terms.join("\u0000"), renderCell, rowActions]}
+              dependencies={[terms.join("\u0000"), renderCell, rowActions, cellMenu, cellTone]}
               renderEmptyState={() =>
                 firstLoad ? <Skeleton cols={columns.length} /> : empty ? <NoResults terms={terms} onClearSearch={onClearSearch} /> : null
               }
@@ -336,6 +361,32 @@ export function Table<T extends { id: string }>({
                         </span>
                       ) : (
                         text
+                      );
+                    // Case d'une matrice : toute la case ouvre son menu (D-439) ; une case en écart prend son ton (D-440).
+                    const menu = i > 0 ? cellMenu?.(row, col.id) : undefined;
+                    const tone = i > 0 ? cellTone?.(row, col.id) : undefined;
+                    if (menu || tone)
+                      return (
+                        <Cell
+                          key={col.id}
+                          className={cx(
+                            "max-w-0 border-b border-line p-0.5 whitespace-nowrap",
+                            rowH,
+                            i === 0 ? "text-fg" : "text-fg-2",
+                            col.align === "end" && "text-end tabular-nums",
+                            !menu && insetFocusRing,
+                          )}
+                        >
+                          {menu ? (
+                            <CellMenu menu={menu} align={col.align} tone={tone}>
+                              {content}
+                            </CellMenu>
+                          ) : (
+                            <span className={cx(cellBox, tone && TONE_CELL[tone], col.align === "end" && "justify-end")}>
+                              <span className="min-w-0 truncate">{content}</span>
+                            </span>
+                          )}
+                        </Cell>
                       );
                     return (
                       <Cell
@@ -451,6 +502,50 @@ function RowActions({ actions, rowTitle }: { actions: TableRowAction[]; rowTitle
         );
       })}
     </span>
+  );
+}
+
+/** Boîte d'une case à menu ou teintée : toute la hauteur de la case, trait transparent par défaut. */
+const cellBox = "flex h-full min-w-0 items-center rounded-md border border-transparent px-1.5";
+/** Ton d'une case en écart, comme l'Usine de OneApp : fond à 10 %, trait à 60 % (avertissement) ou 55 % (danger) (D-440). */
+const TONE_CELL: Record<TableCellTone, string> = {
+  warning: "border-warning/60 bg-warning/10",
+  danger: "border-danger/55 bg-danger/10",
+};
+
+/**
+ * Case qui ouvre son menu (D-439) : la case entière est le bouton, sans fond propre au survol (la ligne se teinte) ;
+ * fond `--selected` tant que le menu est ouvert. Le menu s'ouvre sous la case. Entrée ou Espace l'ouvrent : les
+ * flèches gardent la navigation du tableau.
+ */
+function CellMenu({ menu, align, tone, children }: { menu: TableCellMenu; align: TableColumn["align"]; tone: TableCellTone | undefined; children: ReactNode }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        ref={ref}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        onPress={() => setOpen(true)}
+        className={cx(
+          buttonReset,
+          cellBox,
+          "w-full text-start",
+          // Case teintée : son ton reste, le trait se renforce menu ouvert (D-440). Sinon, fond sélectionné (D-439).
+          tone ? TONE_CELL[tone] : "aria-expanded:bg-selected",
+          tone === "warning" && "aria-expanded:border-warning",
+          tone === "danger" && "aria-expanded:border-danger",
+          align === "end" && "justify-end",
+          insetFocusRing,
+        )}
+      >
+        <span className="min-w-0 truncate">{children}</span>
+      </Button>
+      <DropdownMenu label={menu.label} {...(menu.title ? { title: menu.title } : {})} placement="bottom start" anchor={ref} isOpen={isOpen} onOpenChange={setOpen}>
+        {menu.items}
+      </DropdownMenu>
+    </>
   );
 }
 
