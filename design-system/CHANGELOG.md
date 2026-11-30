@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.30.1] — 2026-11-30
+
+### Corrigé
+- `ActivityGroup` : avec beaucoup d'outils dépliés, le relevé de `ChatTranscript` ne réserve plus la hauteur de toutes les lignes. La liste qui défile garde dedans les textes cachés de ses lignes ; avec 60 outils, la hauteur à faire défiler passe de 1 787 px à 695 px (D-441).
+
 ## [1.30.0] — 2026-11-28
 
 ### Ajouté

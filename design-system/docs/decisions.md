@@ -3175,3 +3175,11 @@
 - Raison : demande de l'utilisateur, d'après OneApp ; dans une matrice d'objets, un écart doit se voir d'un coup d'œil.
 - Options écartées : couleur sur la pastille seule (rendu actuel) ; tons `success` et `info` (une grille saine doit rester calme).
 - Validation : demande de l'utilisateur, 2026-11-28 — docs/validation/components/Table-v4.html (Q1 oui). Story `MenuDeCase`.
+
+## D-441 — Liste d'outils dépliée : rien n'en dépasse
+- Date : 2026-11-30
+- Portée : AgentActivity (ActivityGroup)
+- Décision : la liste dépliée d'un groupe d'outils, qui défile dans 280 px au plus, est un conteneur positionné (`relative`) : les textes cachés de ses lignes (« Terminé », « En cours », en `sr-only`) restent dedans et sont coupés avec elle.
+- Raison : sans cela, ces textes se plaçaient par rapport au relevé de `ChatTranscript` ; avec 60 outils, le relevé gagnait 1 525 px vides en bas et la conversation descendait très bas.
+- Options écartées : retirer les textes cachés (lecteurs d'écran privés de l'état de chaque outil) ; borner le relevé côté app (surcharge de style interdite).
+- Validation : docs/validation/components/AgentActivity-v3.html
