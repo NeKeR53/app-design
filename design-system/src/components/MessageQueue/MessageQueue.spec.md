@@ -79,13 +79,13 @@ L'aperçu se coupe ; les actions gardent leur place.
 Refus de réordonner : l'ordre d'avant revient ; l'app dit pourquoi (notification).
 
 ## Placement
-Slot `queue` de `ChatComposer`.
+Slot `queue` de `ChatComposer`. Le relevé peut montrer aussi chaque message en file, à sa place à la fin de la conversation (`ChatMessage` `delivery="queued"`, D-442) : la file reste le lieu où l'on réordonne.
 
 ## Composition
 `Tooltip`, `Button` de React Aria, `MentionText`. Icônes internes `GripVertical`, `Clock`, `Pencil`, `X`, `ExternalArrow`.
 
 ## Décisions
-D-001, D-373.
+D-001, D-373, D-442.
 
 ## Questions ouvertes
 Aucune.

@@ -244,3 +244,90 @@ export const AvecSources: Story = {
     await expect(c.getAllByRole("button", { name: /^Source/ })).toHaveLength(2);
   },
 };
+
+const sendNowSpy = fn();
+const removeSpy = fn();
+
+/** Compare une couleur de texte calculée à celle d'un token. */
+function sameTextColor(el: Element, token: string) {
+  const probe = document.createElement("div");
+  probe.style.color = `var(${token})`;
+  document.body.append(probe);
+  const ok = getComputedStyle(el).color === getComputedStyle(probe).color;
+  probe.remove();
+  return ok;
+}
+
+/**
+ * États d'envoi (D-442) : un message qui part (roue), qui attend son tour (bulle en pointillés, horloge) ou qui n'est
+ * pas parti (alerte, `--danger`). Sa rangée reste affichée sans survol ; un message envoyé garde la rangée au survol.
+ */
+export const EtatsDEnvoi: Story = {
+  render: () => (
+    <>
+      <ChatMessage role="user" meta="Envoyé · 14:02" actions={<MessageActions content="Envoyé" />}>
+        Message envoyé
+      </ChatMessage>
+      <ChatMessage role="user" delivery="sending" meta="Envoi en cours · 14:03" actions={<MessageActions content="Part" />}>
+        Message qui part
+      </ChatMessage>
+      <ChatMessage
+        role="user"
+        delivery="queued"
+        meta="En file · part après ce tour"
+        actions={<MessageActions content="Attend" onEdit={fn()} onSendNow={sendNowSpy} onRemove={removeSpy} />}
+      >
+        Message en file
+      </ChatMessage>
+      <ChatMessage role="user" delivery="failed" meta="Non envoyé · 14:04" actions={<MessageActions content="Raté" onRetry={fn()} />}>
+        Message non envoyé
+      </ChatMessage>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const [sent, sending, queued, failed] = Array.from(canvasElement.querySelectorAll<HTMLElement>("article")) as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ];
+    const row = (article: HTMLElement) => article.querySelector("[data-message-actions]") as HTMLElement;
+    const body = (article: HTMLElement) => article.querySelector("[data-message-body]") as HTMLElement;
+    await expect(getComputedStyle(row(sent)).opacity).toBe("0");
+    for (const article of [sending, queued, failed]) await expect(getComputedStyle(row(article)).opacity).toBe("1");
+    // Qui part : une roue, le message est occupé.
+    await expect(sending.querySelector("[data-spinner]")).not.toBeNull();
+    await expect(sending).toHaveAttribute("aria-busy", "true");
+    // En file : pointillés, sans le fond de la bulle, même taille qu'une bulle envoyée.
+    await expect(getComputedStyle(body(queued)).borderTopStyle).toBe("dashed");
+    await expect(sameColor(body(queued), "--surface-side")).toBe(false);
+    await expect(Math.round(body(queued).getBoundingClientRect().height)).toBe(Math.round(body(sent).getBoundingClientRect().height));
+    // Non envoyé : l'état se lit en `--danger`.
+    await expect(sameTextColor(failed.querySelector("[data-message-meta]")!, "--danger")).toBe(true);
+  },
+};
+
+/** Message en file : « Envoyer maintenant » et « Retirer le message » rappellent l'app, sans survol (D-442). */
+export const MessageEnFile: Story = {
+  render: () => (
+    <ChatMessage
+      role="user"
+      delivery="queued"
+      meta="En file · part après ce tour"
+      actions={<MessageActions content="Ajoute un filtre" onEdit={fn()} onSendNow={sendNowSpy} onRemove={removeSpy} isDisabled />}
+    >
+      Ajoute un filtre par client
+    </ChatMessage>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    sendNowSpy.mockClear();
+    removeSpy.mockClear();
+    // Inactif pendant la réponse : Modifier l'est, pas les actions de la file.
+    await expect(c.getByRole("button", { name: "Modifier le message" })).toBeDisabled();
+    await userEvent.click(c.getByRole("button", { name: "Envoyer maintenant" }));
+    await expect(sendNowSpy).toHaveBeenCalledOnce();
+    await userEvent.click(c.getByRole("button", { name: "Retirer le message" }));
+    await expect(removeSpy).toHaveBeenCalledOnce();
+  },
+};

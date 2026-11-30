@@ -1,6 +1,6 @@
 # ChatMessage
 Statut : validé (2026-11-23) — Version : depuis la version qui suit 1.0.0
-Validation : docs/validation/components/Chat-v1.html (Q8 A, actions près du texte ; Q11 A)
+Validation : docs/validation/components/Chat-v1.html (Q8 A, actions près du texte ; Q11 A) ; docs/validation/components/ChatMessage-v2.html (états d'envoi, D-442)
 
 ## Rôle
 Un message d'une conversation dans `ChatTranscript` : la bulle de l'utilisateur ou la réponse de l'assistant, avec ses pièces jointes et ses actions (D-375).
@@ -34,6 +34,7 @@ Ne pas l'utiliser pour :
 | `actions` | `ReactNode` | aucun | Un `MessageActions`. |
 | `meta` | `ReactNode` | aucun | Heure, état d'envoi (« Envoyé · 14:02 »). |
 | `author` | `string` | « Vous » / « Assistant » (i18n) | Nom de l'`article`, lu par le lecteur d'écran. |
+| `delivery` | `"sending" \| "queued" \| "failed"` | aucun | Message de l'utilisateur pas encore remis : rangée d'actions toujours affichée, état avant `meta` (D-442). Sans effet sur une réponse. |
 
 ## Exclus
 - Pas d'avatar ni de nom visible (D-375).
@@ -47,6 +48,9 @@ Ne pas l'utiliser pour :
 | Survol du message ou focus dedans | Rangée visible, fondu de 150 ms. |
 | Écran tactile (`pointer: coarse`) | Rangée toujours visible. |
 | Modification | Champ à la place du corps, avec « Annuler » et « Envoyer » ; rangée cachée. |
+| En cours d'envoi (`delivery="sending"`) | Rangée toujours affichée ; `Spinner` `sm` décoratif avant `meta` ; `aria-busy` sur l'`article`. |
+| En file (`delivery="queued"`) | Bulle sans fond, contour 1 px en pointillés `--line-strong`, texte `--fg-2`, même taille ; rangée toujours affichée ; horloge de 12 px avant `meta`. |
+| Non envoyé (`delivery="failed"`) | Rangée toujours affichée ; alerte de 12 px avant `meta`, l'une et l'autre en `--danger`. |
 
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
@@ -57,9 +61,12 @@ Ne pas l'utiliser pour :
 | Actions visibles au survol et dès que le focus entre dans le message | verrouillé | `ActionsAuFocus` |
 | « Modifier » remplace le corps par un champ (voir `MessageActions`) | réglable par l'app (`onEdit`) | `Modifier` |
 | Sources sous le texte de la réponse, 8 px d'écart (D-411) | réglable par l'app (`sources`) | `AvecSources` |
+| Un message pas encore remis garde sa rangée affichée, sans survol, et dit son état par une icône avant `meta` (D-442) | réglable par l'app (`delivery`) | `EtatsDEnvoi` |
+| Un message en file se modifie, part tout de suite ou se retire depuis sa rangée (D-442) | réglable par l'app (`onEdit`, `onSendNow`, `onRemove` de `MessageActions`) | `MessageEnFile` |
 
 ## Contenu
 - `meta` : heure courte et état d'envoi, séparés par « · » ; pas de phrase.
+- États d'envoi : « Envoi en cours · 14:03 », « En file · part après ce tour », « Non envoyé · 14:04 ». Un message reçu par l'agent mais pas encore traité peut dire « Reçu » (sans `delivery` : l'attente est alors celle de l'agent, montrée par `WorkStatus`).
 
 ## Densité
 Mesures identiques dans les deux densités ; les tailles de texte suivent `--fs-*`.
@@ -75,16 +82,16 @@ Tab entre dans la barre d'actions du message (un seul arrêt) ; voir `MessageAct
 Sur écran tactile, actions toujours visibles. La bulle garde 85 % au plus.
 
 ## Erreurs
-Sans objet : l'état d'envoi « Échec » passe par `meta`.
+L'état « Non envoyé » passe par `delivery="failed"` et `meta` ; la cause et « Réessayer » vont dans un `Alert` sous le message, dans le relevé.
 
 ## Placement
-Dans `ChatTranscript` seulement.
+Dans `ChatTranscript` seulement. Les messages en file (`delivery="queued"`) se placent à la fin du relevé, après le travail en cours, dans l'ordre de la file (D-442).
 
 ## Composition
-Contient `Button` (modification). Reçoit `MessageActions`, `Markdown`, `AttachmentChip`, `SourceList`.
+Contient `Button` (modification), `Spinner` et les icônes internes `Clock` et `CircleAlert` (états d'envoi). Reçoit `MessageActions`, `Markdown`, `AttachmentChip`, `SourceList`.
 
 ## Décisions
-D-375, D-411
+D-375, D-411, D-442
 
 ## Questions ouvertes
 Aucune.

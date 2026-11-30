@@ -2,6 +2,13 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.31.0] — 2026-11-30
+
+### Ajouté
+- `ChatMessage` : `delivery` (facultatif) pour un message de l'utilisateur pas encore remis. `sending` : une roue avant `meta` ; `queued` : bulle en pointillés, sans fond, et horloge ; `failed` : alerte et `meta` en `--danger`. La rangée d'actions reste affichée sans survol. Type `ChatMessageDelivery` exporté (D-442).
+- `MessageActions` : `onSendNow` (« Envoyer maintenant ») et `onRemove` (« Retirer le message ») pour un message en file montré dans le relevé. Messages `messageSendNow` et `messageRemove` (D-442).
+- Specs : un message en file se place à la fin du relevé ; `MessageQueue` reste le lieu où l'on réordonne (D-442).
+
 ## [1.30.1] — 2026-11-30
 
 ### Corrigé

@@ -3183,3 +3183,11 @@
 - Raison : sans cela, ces textes se plaçaient par rapport au relevé de `ChatTranscript` ; avec 60 outils, le relevé gagnait 1 525 px vides en bas et la conversation descendait très bas.
 - Options écartées : retirer les textes cachés (lecteurs d'écran privés de l'état de chaque outil) ; borner le relevé côté app (surcharge de style interdite).
 - Validation : docs/validation/components/AgentActivity-v3.html
+
+## D-442 — Message de l'utilisateur pas encore remis : son état reste visible
+- Date : 2026-11-30
+- Portée : ChatMessage, MessageActions, MessageQueue, ChatTranscript
+- Décision : `ChatMessage` reçoit `delivery` (`sending`, `queued`, `failed`), facultatif, pour un message de l'utilisateur. Avec lui, la rangée d'actions et `meta` restent affichées sans survol, et une icône dit l'état avant `meta` : une roue (`Spinner` `sm`) pendant l'envoi ; une horloge et une bulle sans fond à contour en pointillés `--line-strong` pour un message en file ; une alerte et `meta` en `--danger` pour un message non envoyé. Un message en file se montre aussi dans le relevé, à la fin, dans l'ordre de la file, avec « Modifier », « Envoyer maintenant » et « Retirer » (`onSendNow`, `onRemove`, nouveaux dans `MessageActions`). `MessageQueue` reste dans le cadre de la saisie, pour réordonner.
+- Raison : dans Alfred, avec OpenCode, ouvrir une session prend plusieurs secondes ; la rangée cachée au repos taisait l'envoi, et un message en file ne se voyait qu'au-dessus de la saisie. L'utilisateur ne savait pas si son message était parti ni quand il partirait.
+- Options écartées : (A) garder l'état dans la seule rangée au survol (invisible au repos, c'était le défaut) ; (B) déplacer toute la file dans le relevé et retirer `MessageQueue` (perd le réordonnancement validé en D-373) ; (C) un bandeau d'envoi au-dessus de la saisie (contraire à D-253).
+- Validation : docs/validation/components/ChatMessage-v2.html

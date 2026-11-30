@@ -3,7 +3,7 @@ Statut : validé (2026-11-23) — Version : depuis la version qui suit 1.0.0
 Validation : docs/validation/components/Chat-v1.html (Q8 A)
 
 ## Rôle
-Barre d'actions d'un `ChatMessage` : Copier par défaut, puis Citer, Relancer, Repartir d'ici et Modifier si l'app les fournit (D-375).
+Barre d'actions d'un `ChatMessage` : Copier par défaut, puis Citer, Relancer, Repartir d'ici, Modifier, Envoyer maintenant et Retirer si l'app les fournit (D-375, D-442).
 Ne pas l'utiliser pour :
 - des actions hors d'un message : prendre `ActionBar` ou `IconButton` ;
 - plus de cinq actions : passer les autres dans un `DropdownMenu` de l'app.
@@ -11,7 +11,7 @@ Ne pas l'utiliser pour :
 ## Anatomie
 1. Barre (obligatoire) : `toolbar`, boutons collés (sans espace).
 2. Boutons : 24 px, rayon `--radius-sm`, icône de 12 px en `--fg-3`, `--fg` et `--hover` au survol ; info-bulle au-dessus.
-   Ordre : Copier, Citer, Relancer, Repartir d'ici, Modifier.
+   Ordre : Copier, Citer, Relancer, Repartir d'ici, Modifier, Envoyer maintenant, Retirer.
 
 ## Variantes
 Aucune.
@@ -24,11 +24,13 @@ Aucune.
 | `onRetry` | `() => void` | aucun | « Relancer le message ». |
 | `onFork` | `() => void` | aucun | « Repartir d'ici ». |
 | `onEdit` | `(text) => void \| Promise<void>` | aucun | « Modifier le message », en place. Une promesse rejetée garde le champ. |
-| `isDisabled` | `boolean` | `false` | Relancer, Repartir d'ici et Modifier inactifs ; Copier et Citer restent actifs. |
+| `onSendNow` | `() => void` | aucun | « Envoyer maintenant » (flèche ↗) : un message en file part tout de suite (D-442). |
+| `onRemove` | `() => void` | aucun | « Retirer le message » (croix) : un message en file ne partira pas (D-442). |
+| `isDisabled` | `boolean` | `false` | Relancer, Repartir d'ici et Modifier inactifs ; Copier, Citer, Envoyer maintenant et Retirer restent actifs. |
 
 ## Exclus
 - Pas de notification après la copie : le retour est dans le bouton (coche) et l'info-bulle (« Copié »).
-- Pas de suppression de message dans cette version.
+- Pas de suppression d'un message envoyé : « Retirer » ne sert qu'à un message en file (D-442).
 - Pas de `className` ni de `style`.
 
 ## États
@@ -78,7 +80,7 @@ Dans l'emplacement `actions` de `ChatMessage` seulement (« Modifier » a besoin
 `Toolbar`, `Button` et `Tooltip` de React Aria ; icônes internes `Copy`, `Check`, `TextQuote`, `RotateCcw`, `Shuffle`, `Pencil`.
 
 ## Décisions
-D-031, D-304, D-375
+D-031, D-304, D-375, D-442
 
 ## Questions ouvertes
 Aucune.

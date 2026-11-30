@@ -2,14 +2,20 @@
  * Message d'une conversation. Spec : ChatMessage.spec.md. Décision : D-375.
  * Mesures reprises de l'app de référence : bulle de l'utilisateur à droite (85 % au plus), réponse sans bulle,
  * actions 4 px sous la bulle (utilisateur) ou dans la marge basse de la réponse (assistant), au survol et au focus.
- * La modification en place (« Modifier ») vient de la seconde app de référence.
+ * La modification en place (« Modifier ») vient de la seconde app de référence. L'état d'envoi toujours visible
+ * (`delivery`) vient d'Alfred : un message qui part, qui attend son tour ou qui n'est pas parti (D-442).
  */
 import { createContext, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Button } from "../Button/Button";
+import { Spinner } from "../Spinner/Spinner";
+import { CircleAlert, Clock } from "../../icons";
 import { cx, nativeFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 
 export type ChatMessageRole = "user" | "assistant";
+
+/** État d'envoi d'un message de l'utilisateur, montré en permanence (D-442). */
+export type ChatMessageDelivery = "sending" | "queued" | "failed";
 
 export interface ChatMessageProps {
   /** `user` : bulle à droite ; `assistant` : texte sur toute la largeur, sans bulle. */
@@ -26,6 +32,12 @@ export interface ChatMessageProps {
   meta?: ReactNode;
   /** Auteur lu par le lecteur d'écran. Défaut : « Vous » ou « Assistant » (i18n). */
   author?: string;
+  /**
+   * Message de l'utilisateur pas encore remis (D-442) : la rangée d'actions et `meta` restent affichées.
+   * `sending` : une roue avant `meta` ; `queued` : bulle en pointillés, horloge avant `meta` (il partira plus
+   * tard) ; `failed` : icône d'alerte et `meta` en `--danger`. Absent : rangée au survol, comme avant.
+   */
+  delivery?: ChatMessageDelivery;
 }
 
 /** Modification en cours : texte de départ et envoi (fournis par `MessageActions`). */
@@ -55,12 +67,23 @@ const actionRow = cx(
   "pointer-coarse:pointer-events-auto pointer-coarse:opacity-100",
 );
 
-export function ChatMessage({ role, children, attachments, sources, actions, meta, author }: ChatMessageProps) {
+/** Rangée toujours affichée : un message pas encore remis dit son état sans survol (D-442). */
+const pinnedRow = "absolute z-[1] items-center";
+
+function DeliveryIcon({ delivery }: { delivery: ChatMessageDelivery }) {
+  if (delivery === "sending") return <Spinner size="sm" decorative />;
+  if (delivery === "queued") return <Clock size={12} aria-hidden="true" />;
+  return <CircleAlert size={12} aria-hidden="true" />;
+}
+
+export function ChatMessage({ role, children, attachments, sources, actions, meta, author, delivery }: ChatMessageProps) {
   const m = useMessages();
   const entry = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const [edit, setEdit] = useState<MessageEdit | null>(null);
   const user = role === "user";
+  // L'état d'envoi ne concerne que les messages de l'utilisateur.
+  const pending = user ? delivery : undefined;
   const context: MessageContextValue = { role, entry, body, startEdit: setEdit };
   const close = () => {
     const current = edit;
@@ -72,7 +95,7 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
       <div
         data-message-actions=""
         className={cx(
-          actionRow,
+          pending ? pinnedRow : actionRow,
           // Pendant la modification, la rangée est cachée mais reste montée : le focus revient sur « Modifier ».
           edit ? "hidden" : "flex",
           user
@@ -83,7 +106,18 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
         )}
       >
         {actions}
-        {meta && <span className="ms-1.5 inline-flex items-center gap-1 text-sm whitespace-nowrap text-fg-3">{meta}</span>}
+        {meta && (
+          <span
+            data-message-meta=""
+            className={cx(
+              "ms-1.5 inline-flex items-center gap-1 text-sm whitespace-nowrap",
+              pending === "failed" ? "text-danger" : "text-fg-3",
+            )}
+          >
+            {pending && <DeliveryIcon delivery={pending} />}
+            {meta}
+          </span>
+        )}
       </div>
     ) : null;
 
@@ -93,6 +127,8 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
         ref={entry}
         aria-label={author ?? (user ? m.messageYou : m.messageAssistant)}
         data-role={role}
+        data-delivery={pending}
+        aria-busy={pending === "sending" || undefined}
         className={cx(
           "group/msg relative font-sans [overflow-wrap:anywhere]",
           user ? "ms-auto mt-4 mb-7 w-fit max-w-[85%]" : "pt-3 pb-7 text-md leading-[1.6] text-fg",
@@ -104,7 +140,17 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
             {edit ? (
               <MessageEditor edit={edit} onClose={close} />
             ) : (
-              <div ref={body} data-message-body="" className="w-fit max-w-full rounded-md bg-surface-side px-3 py-2 text-md leading-[1.6] whitespace-pre-wrap text-fg">
+              <div
+                ref={body}
+                data-message-body=""
+                className={cx(
+                  "w-fit max-w-full rounded-md text-md leading-[1.6] whitespace-pre-wrap",
+                  // En file : contour en pointillés, sans fond ; la bulle garde sa taille.
+                  pending === "queued"
+                    ? "border border-dashed border-line-strong px-[11px] py-[7px] text-fg-2"
+                    : "bg-surface-side px-3 py-2 text-fg",
+                )}
+              >
                 {children}
               </div>
             )}

@@ -1,0 +1,90 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatMessage v2 — états d'envoi</title>
+<style>
+:root{--bg:#faf9f5;--surface:#ffffff;--surface-side:#f1efe8;--fg:#1f1e1b;--fg-2:#5c5a55;--fg-3:#8a877f;--line:#e4e1da;--line-strong:#cbc7bd;--danger:#b3261e;--accent:#2f6fde;--ok:#2f7d4f}
+:root[data-theme=dark]{--bg:#1c1b19;--surface:#232220;--surface-side:#2e2c29;--fg:#f2efe8;--fg-2:#b4b0a6;--fg-3:#8c887f;--line:#3a3833;--line-strong:#55524b;--danger:#f2817a;--accent:#7aa7ff}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:1200px;margin:0 auto;padding:24px 16px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--ok);color:#fff;font-size:12px;font-weight:600}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:16px 0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.screen{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:16px;min-height:300px}
+.screen h3{margin:0 0 8px;font-size:13px;color:var(--fg-2);font-weight:600}
+.msg{display:flex;flex-direction:column;align-items:flex-end;margin:16px 0 28px}
+.bubble{max-width:85%;border-radius:8px;background:var(--surface-side);padding:8px 12px}
+.bubble.queued{background:transparent;border:1px dashed var(--line-strong);padding:7px 11px;color:var(--fg-2)}
+.row{display:flex;gap:6px;align-items:center;margin-top:4px;margin-right:6px;font-size:13px;color:var(--fg-3)}
+.row.hidden{opacity:0}
+.row .act{width:24px;height:24px;display:inline-grid;place-items:center;border-radius:4px;color:var(--fg-3)}
+.row.failed .meta{color:var(--danger)}
+.spin{width:14px;height:14px;box-sizing:border-box;border:2px solid var(--fg-2);border-right-color:transparent;border-radius:50%;animation:s 0.8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.reply{color:var(--fg);margin:8px 0}
+.work{font-size:13px;color:var(--fg-2);display:flex;gap:6px;align-items:center}
+.alert{border:1px solid var(--danger);border-radius:8px;padding:8px 12px;color:var(--danger);font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.queue{border-top:1px solid var(--line);margin-top:12px;padding-top:6px;font-size:13px;color:var(--fg)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.opt{border:1px solid var(--line);border-radius:8px;padding:12px}
+.opt.chosen{border:2px solid var(--accent)}
+.opt.out{opacity:.5}
+button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--fg)}
+table{border-collapse:collapse;width:100%} td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+code{font-family:ui-monospace,monospace;font-size:13px}
+</style></head><body><main>
+<p><span class="badge">VALIDÉ le 2026-11-30</span> <button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'">Clair / sombre</button></p>
+<h1>ChatMessage — états d'envoi (v2)</h1>
+<p>Besoin d'Alfred, générique pour tout chat d'agent : voir qu'un message part, qu'il attend son tour, ou qu'il n'est pas parti. Avec OpenCode, ouvrir une session prend plusieurs secondes ; rien ne le montrait.</p>
+<div class="box"><strong>Déjà décidé</strong> : rangée d'actions au survol, <code>meta</code> au bout (D-375) ; la file se gère dans le cadre de la saisie, réordonnable (D-373) ; pas de bandeau d'état (D-253) ; <code>Spinner</code> <code>sm</code> pour une attente courte dans une ligne (D-081).</div>
+<div class="box"><strong>À décider</strong> : Q1 forme de l'envoi en cours ; Q2 où montrer un message en file ; Q3 forme d'un message non envoyé. Tranché le 2026-11-30 selon les recommandations (choix délégués par l'utilisateur).</div>
+
+<h2>Actuellement / Proposition</h2>
+<div class="pair">
+<div class="screen"><h3>Actuellement (1.30.1)</h3>
+<div class="msg"><div class="bubble">Ajoute un filtre par client</div><div class="row hidden"><span class="meta">En cours · 30/11/2026 14:03</span></div></div>
+<div class="work"><span class="spin"></span> Connexion en cours</div>
+<p style="color:var(--fg-3);font-size:13px">Rien au repos sous la bulle : l'état n'apparaît qu'au survol. Le message en file n'est qu'au-dessus de la saisie :</p>
+<div class="queue">⠿ Et trie par date &nbsp; ✎ ✕ ↗</div>
+</div>
+<div class="screen"><h3>Proposition (1.31.0)</h3>
+<div class="msg"><div class="bubble">Ajoute un filtre par client</div><div class="row"><span class="spin"></span><span class="meta">Envoi en cours · 14:03</span></div></div>
+<div class="work"><span class="spin"></span> Connexion en cours</div>
+<div class="msg"><div class="bubble queued">Et trie par date</div><div class="row"><span class="act">✎</span><span class="act">↗</span><span class="act">✕</span>🕓<span class="meta">En file · part après ce tour</span></div></div>
+<div class="queue">⠿ Et trie par date &nbsp; ✎ ✕ ↗</div>
+</div>
+</div>
+
+<h2>Q1 — Envoi en cours</h2>
+<div class="opts" data-q="Q1">
+<div class="opt chosen"><strong>A (recommandée, retenue)</strong> — roue <code>Spinner</code> <code>sm</code> avant <code>meta</code>, rangée toujours affichée.<br><button>Valider A</button></div>
+<div class="opt out"><strong>B</strong> — bulle à 60 % d'opacité, sans roue. Écartée : un texte pâle se lit comme désactivé, pas comme « en route ».<br><button>Valider B</button></div>
+</div>
+<h2>Q2 — Message en file</h2>
+<div class="opts" data-q="Q2">
+<div class="opt chosen"><strong>A (recommandée, retenue)</strong> — dans le relevé, à la fin : bulle en pointillés, horloge, « En file · part après ce tour », actions Modifier, Envoyer maintenant, Retirer. <code>MessageQueue</code> reste pour réordonner.<br><button>Valider A</button></div>
+<div class="opt out"><strong>B</strong> — toute la file dans le relevé, sans <code>MessageQueue</code>. Écartée : perd le réordonnancement (D-373).<br><button>Valider B</button></div>
+<div class="opt out"><strong>C</strong> — un bandeau « 1 message en attente » au-dessus de la saisie. Écartée : D-253.<br><button>Valider C</button></div>
+</div>
+<h2>Q3 — Message non envoyé</h2>
+<div class="opts" data-q="Q3">
+<div class="opt chosen"><strong>A (recommandée, retenue)</strong> — alerte de 12 px et <code>meta</code> en <code>--danger</code> ; la cause et « Réessayer » dans un <code>Alert</code> sous le message.<br><div class="msg"><div class="bubble">Ajoute un filtre</div><div class="row failed"><span class="meta">⚠ Non envoyé · 14:04</span></div></div><div class="alert"><span>OpenCode n'a pas démarré son serveur local.</span><button>Réessayer</button></div></div>
+<div class="opt out"><strong>B</strong> — bulle bordée de rouge. Écartée : trop forte pour un état temporaire, et la couleur seule ne dit pas l'action.<br><button>Valider B</button></div>
+</div>
+<p><button onclick="navigator.clipboard.writeText('Q1 : A ; Q2 : A ; Q3 : A')">Copier mes choix</button> <code>Q1 : A ; Q2 : A ; Q3 : A</code></p>
+
+<h2>Grille</h2>
+<table><tr><th>Question</th><th>Réponse</th></tr>
+<tr><td>États</td><td>sending, queued, failed ; absent = envoyé (inchangé).</td></tr>
+<tr><td>Clavier</td><td>Inchangé : un arrêt de Tab dans la barre d'actions ; les nouvelles actions suivent Modifier.</td></tr>
+<tr><td>Lecteur d'écran</td><td><code>aria-busy</code> pendant l'envoi ; l'état est dans le texte de <code>meta</code>, la roue est décorative.</td></tr>
+<tr><td>Densité</td><td>Mesures identiques dans les deux densités.</td></tr>
+<tr><td>Niveau de réglage</td><td><code>delivery</code>, <code>onSendNow</code>, <code>onRemove</code> : facultatifs, réglables par l'app. Version mineure.</td></tr>
+</table>
+
+<h2 id="avant-apres">Avant / après</h2>
+<p id="avant-apres-vide">Captures prises dans Alfred après l'intégration (voir plus bas).</p>
+<table><tr><th>Composant</th><th>Ce qui change</th><th>Type</th><th>Décision</th></tr>
+<tr><td>ChatMessage</td><td><code>delivery</code> : état d'envoi toujours visible</td><td>Nouvelle option (1.31.0)</td><td>D-442</td></tr>
+<tr><td>MessageActions</td><td><code>onSendNow</code>, <code>onRemove</code></td><td>Nouvelles options (1.31.0)</td><td>D-442</td></tr>
+<tr><td>MessageQueue, ChatTranscript</td><td>Placement d'un message en file dans le relevé</td><td>Spec</td><td>D-442</td></tr>
+</table>
+</main></body></html>

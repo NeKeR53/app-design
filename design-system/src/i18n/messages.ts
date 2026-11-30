@@ -496,6 +496,10 @@ export interface SocleMessages {
   messageEdit: string;
   messageEditCancel: string;
   messageEditSend: string;
+  /** « Envoyer maintenant » d'un message en file (D-442). */
+  messageSendNow: string;
+  /** « Retirer le message » d'un message en file (D-442). */
+  messageRemove: string;
   /* AgentActivity, WorkStatus, WorkSummary (D-376) */
   activityRunning: string;
   activityDone: string;
@@ -976,6 +980,8 @@ export const frenchMessages: SocleMessages = {
   messageEdit: "Modifier le message",
   messageEditCancel: "Annuler",
   messageEditSend: "Envoyer",
+  messageSendNow: "Envoyer maintenant",
+  messageRemove: "Retirer le message",
   activityRunning: "En cours",
   activityDone: "Terminé",
   activityFailed: "Échec",

@@ -7,7 +7,7 @@ import { useContext, useEffect, useRef, useState, type ReactNode, type RefObject
 import { Button } from "react-aria-components/Button";
 import { Toolbar } from "react-aria-components/Toolbar";
 import { Tooltip as RACTooltip, TooltipTrigger } from "react-aria-components/Tooltip";
-import { Check, Copy, Pencil, RotateCcw, Shuffle, TextQuote } from "../../icons";
+import { Check, Copy, ExternalArrow, Pencil, RotateCcw, Shuffle, TextQuote, X } from "../../icons";
 import { copyText } from "../../lib/clipboard";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
@@ -28,7 +28,14 @@ export interface MessageActionsProps {
    * une promesse rejetée garde le champ ouvert.
    */
   onEdit?: (text: string) => void | Promise<void>;
-  /** Relancer, Repartir d'ici et Modifier inactifs (l'agent répond). Copier et Citer restent actifs. */
+  /** « Envoyer maintenant » : un message en file part tout de suite (D-442). */
+  onSendNow?: () => void;
+  /** « Retirer le message » : un message en file est retiré, il ne partira pas (D-442). */
+  onRemove?: () => void;
+  /**
+   * Relancer, Repartir d'ici et Modifier inactifs (l'agent répond). Copier, Citer, Envoyer maintenant et Retirer
+   * restent actifs.
+   */
   isDisabled?: boolean;
 }
 
@@ -81,7 +88,16 @@ function ActionButton({
   );
 }
 
-export function MessageActions({ content, onQuote, onRetry, onFork, onEdit, isDisabled = false }: MessageActionsProps) {
+export function MessageActions({
+  content,
+  onQuote,
+  onRetry,
+  onFork,
+  onEdit,
+  onSendNow,
+  onRemove,
+  isDisabled = false,
+}: MessageActionsProps) {
   const m = useMessages();
   const message = useContext(MessageContext);
   const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
@@ -146,6 +162,8 @@ export function MessageActions({ content, onQuote, onRetry, onFork, onEdit, isDi
           }
         />
       )}
+      {onSendNow && <ActionButton icon={<ExternalArrow size={size} />} label={m.messageSendNow} onPress={onSendNow} />}
+      {onRemove && <ActionButton icon={<X size={size} />} label={m.messageRemove} onPress={onRemove} />}
       <span role="status" className="sr-only">
         {copy === "copied" ? m.messageCopied : copy === "failed" ? m.copyFailed : ""}
       </span>
