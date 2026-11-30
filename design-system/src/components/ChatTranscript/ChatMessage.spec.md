@@ -66,7 +66,7 @@ Ne pas l'utiliser pour :
 
 ## Contenu
 - `meta` : heure courte et état d'envoi, séparés par « · » ; pas de phrase.
-- États d'envoi : « Envoi en cours · 14:03 », « En file · part après ce tour », « Non envoyé · 14:04 ». Un message reçu par l'agent mais pas encore traité peut dire « Reçu » (sans `delivery` : l'attente est alors celle de l'agent, montrée par `WorkStatus`).
+- États d'envoi : « Envoi en cours · 14:03 », « En file · part après ce tour », « Non envoyé · 14:04 ». Un message reçu par l'agent mais pas encore pris (glissé dans une réponse en cours, pris à la prochaine étape) dit « Reçu · 14:03 » et garde `delivery="sending"` : il n'est pas encore arrivé au modèle.
 
 ## Densité
 Mesures identiques dans les deux densités ; les tailles de texte suivent `--fs-*`.
