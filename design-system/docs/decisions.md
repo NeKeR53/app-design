@@ -1800,6 +1800,7 @@
 - Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/Table-v2.html
 
 ## D-277 — Table : pas de menu propre à une case
+- Remplacée par D-439.
 - Date : 2026-11-23
 - Portée : Table
 - Décision : un clic de case n'ouvre pas de menu. Les actions d'un élément passent par le menu « … » de la ligne et le clic droit (D-066). Une matrice d'actions (une case = un objet) est une solution locale de l'app.
@@ -3158,3 +3159,19 @@
 - Raison : test réel : six blocs occupaient la moitié haute, la moitié basse restait vide (D-404 : les informations clés sur un écran, sans vide inutile). Les dernières exécutions sont ce qu'on regarde juste après les états.
 - Options écartées : blocs étirés ou courbes plus hautes (on grossit sans informer) ; deux colonnes au lieu de trois (pile plus haute, mêmes informations) ; une rangée de chiffres clés (écartée par D-431).
 - Validation : par délégation de l'utilisateur, 2026-11-28 — docs/validation/components/Test-Regles-Alfred-v1.html (Q7 A). Story `TableauCourt`.
+
+## D-439 — Table : une case peut ouvrir son menu (matrice d'objets)
+- Date : 2026-11-28
+- Portée : Table
+- Décision : option facultative `cellMenu(row, columnId)` : quand elle rend `{ label, title?, items }`, la case entière devient un bouton (`aria-haspopup="menu"`) qui ouvre ce `DropdownMenu` sous elle, aligné à gauche, avec son titre (D-327). La case n'a pas de fond propre au survol : seule la ligne se teinte (`--hover`) ; tant que le menu est ouvert, la case prend `--selected`. Entrée ou Espace ouvrent le menu ; les flèches gardent la navigation du tableau ; Échap ferme et rend le focus à la case. `undefined` laisse la case simple. La colonne principale n'a pas de menu de case. Le clic droit garde le menu de la ligne (D-066). Remplace D-277.
+- Raison : demande de l'utilisateur ; une matrice où une case est un objet (conteneur × environnement, personne × jour, rôle × droit) se retrouve dans d'autres apps ; un lien souligné dans la case était la seule solution et chargeait la grille.
+- Options écartées : trait et fond clair au survol (v1, trop marqué) ; fond seul au survol (A) ; trait seul (B) ; lien souligné sur la valeur (rendu actuel) ; ouverture à la flèche bas (vole la navigation du tableau).
+- Validation : demande de l'utilisateur, 2026-11-28 — docs/validation/components/Table-v3.html (Q1 oui, Q2 C). Story `MenuDeCase`.
+
+## D-440 — Table : une case en écart prend son ton
+- Date : 2026-11-28
+- Portée : Table
+- Décision : option facultative `cellTone(row, columnId)` qui rend `"warning"`, `"danger"` ou `undefined`. Une case en écart prend un fond à 10 % et un trait à 60 % (`warning`) ou 55 % (`danger`) de son ton, coins de 6 px, comme l'Usine de OneApp ; la pastille et le mot de l'état restent dans la case (la couleur n'est jamais seule). Une case saine reste sans fond. Avec `cellMenu`, le ton reste quand le menu s'ouvre et le trait devient plein. Assouplit D-276 pour les cases seulement ; pas de fond par ligne.
+- Raison : demande de l'utilisateur, d'après OneApp ; dans une matrice d'objets, un écart doit se voir d'un coup d'œil.
+- Options écartées : couleur sur la pastille seule (rendu actuel) ; tons `success` et `info` (une grille saine doit rester calme).
+- Validation : demande de l'utilisateur, 2026-11-28 — docs/validation/components/Table-v4.html (Q1 oui). Story `MenuDeCase`.

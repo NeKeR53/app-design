@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table : case teintée — validation v4</title>
+<style>
+:root{--pg-bg:#f6f6f6;--pg-fg:#1a1a1a;--pg-muted:#5c5c5c;--pg-line:#e2e2e2;--pg-card:#fff;--pg-badge:#fff4d6;--pg-badge-fg:#8a5a00;--pg-reco:#e7f0ff;--pg-reco-fg:#1d4ed8;--pg-ok:#e3f5e8;--pg-ok-fg:#166534}
+:root[data-theme="dark"]{--pg-bg:#121212;--pg-fg:#ececec;--pg-muted:#9a9a9a;--pg-line:#2c2c2c;--pg-card:#1b1b1b;--pg-badge:#3a2c0a;--pg-badge-fg:#f0c46a;--pg-reco:#16233d;--pg-reco-fg:#9cc0ff;--pg-ok:#12321d;--pg-ok-fg:#8fe0a8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--pg-bg);color:var(--pg-fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.pg{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h2.sec{font-size:16px;margin:28px 0 8px}
+.intro{color:var(--pg-muted);margin:0 0 20px}
+.badge{font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--pg-badge);color:var(--pg-badge-fg)}
+.badge.ok{background:var(--pg-ok);color:var(--pg-ok-fg)}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media (max-width:760px){.boxes{grid-template-columns:1fr}}
+.box{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;font-size:14px}
+.box h2{font-size:14px;margin:0 0 8px;font-weight:600}.box ul,.box ol{margin:0;padding-left:20px}.box li{margin:5px 0}
+.reco{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--pg-reco);color:var(--pg-reco-fg);margin-left:4px}
+.toolbar{position:sticky;top:0;z-index:100;background:var(--pg-bg);padding:10px 0;border-bottom:1px solid var(--pg-line);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;background:var(--pg-card)}
+.seg button{border:0;background:transparent;color:var(--pg-fg);padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--pg-fg);color:var(--pg-bg)}
+.tlabel{font-size:12px;color:var(--pg-muted);margin-right:6px}
+.opt{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;font-size:13px;min-width:0;margin-bottom:16px}
+.opt h3{margin:0 0 2px;font-size:14px}.opt p{margin:0 0 10px;color:var(--pg-muted)}
+.vote{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.vote button{border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-fg);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.vote button[aria-pressed="true"]{background:var(--pg-fg);color:var(--pg-bg)}
+.api{font:12.5px/1.5 ui-monospace,"SF Mono",Menlo,monospace;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;white-space:pre-wrap;overflow:auto}
+.tk{--surface:#fff;--hover:#e9e9e9;--selected:#dedede;--line:#e4e4e4;--fg:#1a1a1a;--fg-2:#5c5c5c;--fg-3:#6b6b6b;--success:#15803d;--warning:#b45309;--danger:#c62828;
+  --fs-sm:11.5px;--fs-md:13px;background:var(--surface);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:var(--fs-md)}
+.tk.dark{--surface:#181818;--hover:#303030;--selected:#3d3d3d;--line:#333;--fg:#ececec;--fg-2:#ababab;--fg-3:#8f8f8f;--success:#5cc98a;--warning:#e0a24a;--danger:#f07167}
+.frame{border:1px solid var(--pg-line);border-radius:12px;overflow:auto;padding:10px 12px 14px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;table-layout:fixed}
+th,td{text-align:left;white-space:nowrap;overflow:hidden;border-bottom:1px solid var(--line);padding:0 8px}
+th{height:28px;font-size:var(--fs-sm);font-weight:500;color:var(--fg-2)}th:not(:first-child){width:140px}
+td{height:40px;color:var(--fg-2)}td.c{padding:2px}
+td.main-col{color:var(--fg)}td.main-col small{display:block;color:var(--fg-3);font-size:var(--fs-sm);line-height:1.1}
+tbody tr.r:hover td{background:var(--hover)}
+.cell{display:flex;flex-direction:column;justify-content:center;height:100%;padding:0 6px;border:1px solid transparent;border-radius:6px}
+.cell b{color:var(--fg)}.cell small{font-size:var(--fs-sm);color:var(--fg-3)}
+.cell small.warning{color:var(--warning)}.cell small.danger{color:var(--danger)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.dot.success{background:var(--success)}.dot.warning{background:var(--warning)}.dot.danger{background:var(--danger)}.dot.neutral{background:var(--fg-3)}
+[data-tint="on"] .cell.warning{border-color:color-mix(in srgb,var(--warning) 60%,transparent);background:color-mix(in srgb,var(--warning) 10%,transparent)}
+[data-tint="on"] .cell.danger{border-color:color-mix(in srgb,var(--danger) 55%,transparent);background:color-mix(in srgb,var(--danger) 10%,transparent)}
+</style>
+</head>
+<body>
+<div class="pg">
+  <h1>Table : une case teintée quand l’objet est en écart <span class="badge ok" id="statut">VALIDÉ le 2026-11-28</span></h1>
+  <p class="intro">Demande d’Alfred (page Usine), d’après OneApp : une case en écart (arrêté, autre version, en échec) prend le ton de son état, fond léger et trait. Revient sur D-276.</p>
+  <div class="toolbar">
+    <span><span class="tlabel">Thème</span><span class="seg" id="theme"><button aria-pressed="true" data-v="light">Clair</button><button aria-pressed="false" data-v="dark">Sombre</button></span></span>
+  </div>
+  <div class="boxes">
+    <div class="box"><h2>Déjà décidé</h2><ul>
+      <li>D-439 : une case peut ouvrir son menu ; la ligne seule se teinte au survol.</li>
+      <li>D-276 : pas de fond par case, la couleur va aux pastilles. <b>Assouplie par cette proposition</b> : un ton par case, seulement pour un écart.</li>
+      <li>OneApp fait foi pour l’Usine (préférence de l’utilisateur).</li>
+    </ul></div>
+    <div class="box"><h2>À décider</h2><ol>
+      <li>Une case en écart prend-elle le ton de son état, comme dans OneApp ? <span class="reco">Recommandé : oui</span></li>
+    </ol></div>
+  </div>
+
+  <div class="opt">
+    <h3>Actuellement (1.29.0)</h3>
+    <p>La pastille et le texte de l’état portent seuls la couleur.</p>
+    <div class="tk desktop frame" data-tk data-tint="off"><table class="grid"></table></div>
+  </div>
+  <div class="opt">
+    <h3>Proposition : option <code>cellTone</code> de <code>Table</code> <span class="reco">Recommandé</span></h3>
+    <p>Comme OneApp : <code>warning</code> fond à 10 % et trait à 60 % de <code>--warning</code> ; <code>danger</code> fond à 10 % et trait à 55 % de <code>--danger</code> ; coins de 6 px. Une case saine reste sans fond.</p>
+    <div class="tk desktop frame" data-tk data-tint="on"><table class="grid"></table></div>
+    <div class="vote" data-q="Q1"><button data-v="Oui">Valider</button><button data-v="Autre">Autre</button></div>
+  </div>
+
+  <h2 class="sec">API proposée (facultative, version mineure 1.30.0)</h2>
+  <div class="api">cellTone?: (row: T, columnId: string) =&gt; "warning" | "danger" | undefined;
+// Seulement pour signaler un écart : jamais success ni info (la case saine reste calme).
+// Le texte garde la pastille et le mot de l'état : la couleur n'est jamais seule.</div>
+
+  <h2 class="sec">Avant / après</h2>
+  <p class="intro">Avant : la couleur d’un écart n’était que sur la pastille et le mot. Après : option <code>cellTone</code>, la case en écart prend un fond léger et un trait de son ton (1.30.0, D-440). Story <code>MenuDeCase</code>.</p>
+</div>
+<script>
+const ENVS=["DEV","INT","REC","VAL","PPROD","PROD"];
+const ROWS=[["batch","batch",[["success","1.2.0","créé il y a 3 h"],["warning","1.2.0","arrêté"],["warning","1.2.0","arrêté"],["warning","1.2.0","arrêté"],["warning","1.2.0","arrêté"],["danger","1.2.0","en échec"]]],
+ ["api","portail-api",[["success","2.4.1","créé il y a 2 j"],["success","2.4.1","créé il y a 2 j"],["warning","2.4.1","redémarre"],["success","2.4.1","créé il y a 2 j"],["success","2.4.1","créé il y a 2 j"],["success","2.4.1","créé il y a 2 j"]]],
+ ["web","portail-web",[["success","2.4.1","créé il y a 2 j"],["success","2.4.1","créé il y a 2 j"],["success","2.4.1","créé il y a 2 j"],["success","2.4.1","créé il y a 2 j"],["success","2.4.1","créé il y a 2 j"],["warning","2.4.0","attendu 2.4.1"]]]];
+const html='<thead><tr><th>Application · conteneur</th>'+ENVS.map(e=>'<th>'+e+'</th>').join('')+'</tr></thead><tbody>'+ROWS.map(([s,i,cs])=>'<tr class="r"><td class="main-col">'+s+'<small>'+i+'</small></td>'+cs.map(([t,v,n])=>'<td class="c"><div class="cell '+(t==="success"?"":t)+'"><span><span class="dot '+t+'"></span><b>'+v+'</b></span><small class="'+(t==="success"?"":t)+'">'+n+'</small></div></td>').join('')+'</tr>').join('')+'</tbody>';
+document.querySelectorAll('table.grid').forEach(t=>t.innerHTML=html);
+const s=document.getElementById('theme');s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.documentElement.dataset.theme=b.dataset.v;document.querySelectorAll('[data-tk]').forEach(t=>t.classList.toggle('dark',b.dataset.v==='dark'))});
+const KEY='socle-table-v4';let c={};try{c=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+document.querySelectorAll('.vote').forEach(v=>{const q=v.dataset.q;const m=()=>v.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(c[q]===b.dataset.v)));m();v.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;c[q]=b.dataset.v;try{localStorage.setItem(KEY,JSON.stringify(c))}catch{}m()})});
+</script>
+</body>
+</html>

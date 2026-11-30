@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table : case cliquable — validation v3</title>
+<style>
+:root{--pg-bg:#f6f6f6;--pg-fg:#1a1a1a;--pg-muted:#5c5c5c;--pg-line:#e2e2e2;--pg-card:#fff;--pg-badge:#fff4d6;--pg-badge-fg:#8a5a00;--pg-reco:#e7f0ff;--pg-reco-fg:#1d4ed8;--pg-ok:#e3f5e8;--pg-ok-fg:#166534}
+:root[data-theme="dark"]{--pg-bg:#121212;--pg-fg:#ececec;--pg-muted:#9a9a9a;--pg-line:#2c2c2c;--pg-card:#1b1b1b;--pg-badge:#3a2c0a;--pg-badge-fg:#f0c46a;--pg-reco:#16233d;--pg-reco-fg:#9cc0ff;--pg-ok:#12321d;--pg-ok-fg:#8fe0a8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--pg-bg);color:var(--pg-fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.pg{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h2.sec{font-size:16px;margin:28px 0 8px}
+.intro{color:var(--pg-muted);margin:0 0 20px}
+.badge{font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--pg-badge);color:var(--pg-badge-fg)}
+.badge.ok{background:var(--pg-ok);color:var(--pg-ok-fg)}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media (max-width:760px){.boxes{grid-template-columns:1fr}}
+.box{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;font-size:14px}
+.box h2{font-size:14px;margin:0 0 8px;font-weight:600}.box ul,.box ol{margin:0;padding-left:20px}.box li{margin:5px 0}
+.reco{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--pg-reco);color:var(--pg-reco-fg);margin-left:4px}
+.toolbar{position:sticky;top:0;z-index:100;background:var(--pg-bg);padding:10px 0;border-bottom:1px solid var(--pg-line);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;background:var(--pg-card)}
+.seg button{border:0;background:transparent;color:var(--pg-fg);padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--pg-fg);color:var(--pg-bg)}
+.tlabel{font-size:12px;color:var(--pg-muted);margin-right:6px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.opt{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;font-size:13px;min-width:0}
+.opt h3{margin:0 0 2px;font-size:14px}.opt p{margin:0 0 10px;color:var(--pg-muted)}
+.vote{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.vote button{border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-fg);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.vote button[aria-pressed="true"]{background:var(--pg-fg);color:var(--pg-bg)}
+.api{font:12.5px/1.5 ui-monospace,"SF Mono",Menlo,monospace;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;white-space:pre-wrap;overflow:auto}
+
+/* Tokens (copie de src/tokens) */
+.tk{--surface:#fff;--hover:#e9e9e9;--selected:#dedede;--line:#e4e4e4;--fg:#1a1a1a;--fg-2:#5c5c5c;--fg-3:#6b6b6b;--accent:#1d4ed8;--accent-text:#1d4ed8;
+  --success:#15803d;--warning:#b45309;--danger:#c62828;--surface-raised:#fff;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--fs-sm:12.5px;--fs-md:14px;--row-h:34px;
+  background:var(--surface);color:var(--fg);font-family:var(--font-sans);font-size:var(--fs-md);position:relative}
+.tk.dark{--surface:#181818;--hover:#303030;--selected:#3d3d3d;--line:#333;--fg:#ececec;--fg-2:#ababab;--fg-3:#8f8f8f;--accent:#5b8def;--accent-text:#8fb0f5;--success:#5cc98a;--warning:#e0a24a;--danger:#f07171;--surface-raised:#232323}
+.tk.desktop{--fs-sm:11.5px;--fs-md:13px}
+.frame{border:1px solid var(--pg-line);border-radius:12px;overflow:auto;padding:10px 12px 14px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;table-layout:fixed}
+th,td{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line);padding:0 8px}
+th{height:28px;font-size:var(--fs-sm);font-weight:500;color:var(--fg-2)}
+td{height:calc(25px + 12px);color:var(--fg-2)}
+td.main-col{color:var(--fg)}
+td.main-col small{display:block;color:var(--fg-3);font-size:var(--fs-sm);line-height:1.1}
+th:first-child{width:auto}th:not(:first-child){width:150px}
+tr.grp td{font-weight:600;color:var(--fg);height:30px;vertical-align:bottom;padding-bottom:4px}
+tbody tr.r:hover td{background:var(--hover)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dot.success{background:var(--success)}.dot.warning{background:var(--warning)}.dot.danger{background:var(--danger)}.dot.neutral{background:var(--fg-3)}
+.note{font-size:var(--fs-sm);color:var(--fg-3);margin-left:6px}
+.note.warning{color:var(--warning)}.note.danger{color:var(--danger)}
+.lnk{color:var(--accent-text);text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:0;padding:0;font:inherit}
+/* Proposition : toute la case est le bouton */
+td.cellbtn{padding:2px}
+.cell{display:flex;align-items:center;width:100%;height:100%;padding:0 6px;border:1px solid transparent;border-radius:6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:default;overflow:hidden;white-space:nowrap}
+/* v1 (écartée : trop marquée) : trait et fond clair au survol, fond sélectionné ouvert. */
+[data-hl="v1"] .cell:hover{border-color:var(--line);background:var(--surface)}
+[data-hl="v1"] .cell[aria-expanded="true"]{border-color:var(--line);background:var(--selected)}
+/* A : fond seul, un cran au-dessus du survol de la ligne. */
+[data-hl="A"] .cell:hover,[data-hl="A"] .cell[aria-expanded="true"]{background:var(--selected)}
+/* B : trait seul, sans fond. */
+[data-hl="B"] .cell:hover,[data-hl="B"] .cell[aria-expanded="true"]{border-color:var(--fg-3)}
+/* C : rien sur la case ; seule la ligne survolée se teinte. Ouvert : fond sélectionné. */
+[data-hl="C"] .cell[aria-expanded="true"]{background:var(--selected)}
+.cell:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.menu{position:absolute;z-index:20;min-width:220px;max-width:320px;background:var(--surface-raised);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px;font-size:var(--fs-md);color:var(--fg)}
+.menu .t{font-size:var(--fs-sm);color:var(--fg-3);padding:4px 8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu .it{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:8px;cursor:default}
+.menu .it:hover,.menu .it:focus{background:var(--hover);outline:none}
+.menu .it.off{opacity:.4}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--fg-2)}
+</style>
+</head>
+<body>
+<div class="pg">
+  <h1>Table : une case qui ouvre son menu <span class="badge ok" id="statut">VALIDÉ le 2026-11-28</span></h1>
+  <p class="intro">Demande d’Alfred (page Usine) : dans une matrice où une case est un objet (conteneur × environnement, personne × jour, rôle × droit), un clic sur la case ouvre le menu de cet objet. Revient sur D-277.</p>
+
+  <div class="toolbar">
+    <span><span class="tlabel">Thème</span><span class="seg" id="theme"><button aria-pressed="true" data-v="light">Clair</button><button aria-pressed="false" data-v="dark">Sombre</button></span></span>
+    <span><span class="tlabel">Densité</span><span class="seg" id="dens"><button aria-pressed="false" data-v="web">Web</button><button aria-pressed="true" data-v="desktop">Desktop</button></span></span>
+  </div>
+
+  <div class="boxes">
+    <div class="box"><h2>Déjà décidé</h2><ul>
+      <li>D-066 : actions de ligne au survol, clic droit sur la ligne.</li>
+      <li>D-271 et D-273 : densité compacte, ligne double.</li>
+      <li>D-327 : menu ouvert contre un élément, titre en tête.</li>
+      <li>D-425 : un seul anneau de focus.</li>
+      <li>D-277 : pas de menu propre à une case. <b>Remplacée par cette proposition.</b></li>
+    </ul></div>
+    <div class="box"><h2>À décider</h2><ol>
+      <li>Une case peut-elle être un bouton qui ouvre son menu ? <b>Oui, à surligner moins fort</b> (retour de l’utilisateur).</li>
+      <li>Quel surlignage pour la case : A fond seul, B trait seul, C ligne seule ? <b>Retenu : C, ligne seule.</b></li>
+    </ol></div>
+  </div>
+
+  <h2 class="sec">Actuellement / Proposition</h2>
+  <div class="cmp">
+    <div class="opt">
+      <h3>Actuellement (1.28.0)</h3>
+      <p>Une case ne peut pas porter de bouton. Seul un lien souligné peut ouvrir un menu : il découpe la case et attire l’œil.</p>
+      <div class="tk desktop frame" data-tk><table id="avant"></table></div>
+    </div>
+    <div class="opt">
+      <h3>Proposition : option <code>cellMenu</code> de <code>Table</code> <span class="reco">Recommandé</span></h3>
+      <p>Toute la case est le bouton : fond transparent, trait et fond au survol, fond sélectionné tant que le menu est ouvert. Le menu s’ouvre sous la case, avec son titre. Essayez la souris et le clavier (Tab, Entrée, flèche bas, Échap).</p>
+      <p><b>Q2 — Surlignage de la case</b> (au survol et menu ouvert). Votre retour : « surligner, mais moins ». La première version reste visible, écartée.</p>
+      <div class="seg" id="hl" style="margin-bottom:10px">
+        <button aria-pressed="false" data-v="A">A · fond seul (écartée)</button>
+        <button aria-pressed="false" data-v="B">B · trait seul (écartée)</button>
+        <button aria-pressed="true" data-v="C">C · ligne seule (retenue)</button>
+        <button aria-pressed="false" data-v="v1">Première version (écartée)</button>
+      </div>
+      <div class="tk desktop frame" data-tk data-hl="C" id="cadre"><table id="apres"></table></div>
+      <div class="vote" data-q="Q2">
+        <button data-v="A">Valider A</button><button data-v="B">Valider B</button><button data-v="C">Valider C</button><button data-v="Autre">Autre</button><button id="copier">Copier mes choix</button>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">API proposée (facultative, version mineure 1.29.0)</h2>
+  <div class="api">cellMenu?: (row: T, columnId: string) =&gt; TableCellMenu | undefined;
+
+interface TableCellMenu {
+  /** Nom accessible du menu et du bouton : « Actions pour api-1 dans Production ». */
+  label: string;
+  /** Titre en tête du menu : l’objet visé (D-327). */
+  title?: string;
+  /** DropdownMenu.Item, Section, Separator. */
+  items: ReactNode;
+}
+
+// Rendu : la case garde le contenu de renderCell ; elle devient un bouton aria-haspopup="menu".
+// undefined : la case reste une case simple (non déployé, vide…).
+// Clavier : la case est atteinte aux flèches ; Entrée, Espace ou flèche bas ouvrent le menu ; Échap le ferme.
+// Clic droit sur la ligne : toujours le menu « … » de la ligne s’il existe (D-066).</div>
+
+  <h2 class="sec">Avant / après</h2>
+  <table class="verdict" style="width:100%;border-collapse:collapse;font-size:13.5px"><tr><th style="text-align:left">Composant</th><th style="text-align:left">Ce qui change</th><th style="text-align:left">Nature</th><th style="text-align:left">Décisions</th></tr>
+<tr><td>Table</td><td>Avant : une case ne pouvait pas ouvrir de menu ; la page Usine d’Alfred mettait un lien souligné sur la version. Après : option <code>cellMenu</code> ; la case entière ouvre le menu de l’objet sous elle ; au survol seule la ligne se teinte ; menu ouvert, la case prend <code>--selected</code>.</td><td>Nouvelle option facultative (1.29.0)</td><td>D-439 (remplace D-277)</td></tr></table>
+<p class="intro">Story de comportement : <code>MenuDeCase</code> (clic, Entrée, Échap et retour du focus). Captures Storybook avant / après non intégrées.</p>
+</div>
+
+<script>
+const IC={logs:'<svg class="ic" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>',
+ term:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>',
+ ext:'<svg class="ic" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'};
+const ENVS=["DEV","INT","REC","VAL","PROD"];
+const ROWS=[
+ {g:"portail",c:"portail-api-1",s:"api",cells:[["success","2.4.1","créé il y a 2 j"],["success","2.4.1","créé il y a 2 j"],["warning","2.4.1","redémarre"],["success","2.4.1","créé il y a 2 j"],["success","2.4.1","créé il y a 2 j"]]},
+ {g:"portail",c:"portail-web-1",s:"web",cells:[["success","2.4.1","créé il y a 2 j"],["success","2.4.1","créé il y a 2 j"],["success","2.4.1","créé il y a 2 j"],["success","2.4.1","créé il y a 2 j"],["warning","2.4.0","attendu 2.4.1"]]},
+ {g:"batch",c:"batch-1",s:"batch",cells:[["success","1.2.0","créé il y a 3 h"],["warning","1.2.0","arrêté"],["warning","1.2.0","arrêté"],null,["danger","1.2.0","en échec"]]}];
+function head(){return '<thead><tr><th>Application · conteneur</th>'+ENVS.map(e=>'<th>'+e+'</th>').join('')+'</tr></thead>'}
+function body(mode){let h='<tbody>',last='';
+ ROWS.forEach((r,ri)=>{if(r.g!==last){h+='<tr class="grp"><td colspan="6">▾ '+r.g+'</td></tr>';last=r.g}
+  h+='<tr class="r"><td class="main-col">'+r.c+'<small>'+r.s+'</small></td>';
+  r.cells.forEach((x,ci)=>{if(!x){h+='<td><span class="dot neutral"></span><span class="note">non déployé</span></td>';return}
+   const [t,v,n]=x,nt=t==="success"?"":t;
+   if(mode==="avant")h+='<td><span class="dot '+t+'"></span><button class="lnk" data-r="'+ri+'" data-c="'+ci+'">'+v+'</button><span class="note '+nt+'">'+n+'</span></td>';
+   else h+='<td class="cellbtn"><button class="cell" aria-haspopup="menu" aria-expanded="false" data-r="'+ri+'" data-c="'+ci+'" aria-label="Actions pour '+r.c+' dans '+ENVS[ci]+'"><span class="dot '+t+'"></span>'+v+'<span class="note '+nt+'">'+n+'</span></button></td>'});
+  h+='</tr>'});return h+'</tbody>'}
+document.getElementById('avant').innerHTML=head()+body('avant');
+document.getElementById('apres').innerHTML=head()+body('apres');
+let open=null;
+function close(){if(!open)return;open.menu.remove();open.btn.setAttribute('aria-expanded','false');open.btn.focus();open=null}
+function openMenu(btn){close();const r=ROWS[+btn.dataset.r],ci=+btn.dataset.c,x=r.cells[ci],stopped=x[2]==="arrêté"||x[2]==="en échec";
+ const m=document.createElement('div');m.className='menu';m.setAttribute('role','menu');
+ m.innerHTML='<div class="t">'+r.s+' · '+r.c+' · '+ENVS[ci]+'</div><div class="t">'+x[1]+(x[2]?' · '+x[2]:'')+'</div>'+
+  '<div class="it" role="menuitem" tabindex="-1">'+IC.logs+'Voir les logs du conteneur</div>'+
+  '<div class="it'+(stopped?' off':'')+'" role="menuitem" tabindex="-1">'+IC.term+'Ouvrir une console</div>'+
+  '<div class="it" role="menuitem" tabindex="-1">'+IC.ext+'Ouvrir l’application</div>';
+ const host=btn.closest('[data-tk]'),hb=host.getBoundingClientRect(),bb=btn.getBoundingClientRect();
+ m.style.left=(bb.left-hb.left+host.scrollLeft)+'px';m.style.top=(bb.bottom-hb.top+host.scrollTop+4)+'px';
+ host.appendChild(m);btn.setAttribute('aria-expanded','true');open={menu:m,btn};
+ const its=[...m.querySelectorAll('.it')];its[0].focus();
+ m.addEventListener('keydown',e=>{const i=its.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();its[(i+1)%its.length].focus()}
+  if(e.key==='ArrowUp'){e.preventDefault();its[(i-1+its.length)%its.length].focus()}
+  if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();close()}
+  if(e.key==='Enter')close()});
+ its.forEach(it=>it.addEventListener('click',close))}
+document.addEventListener('click',e=>{const b=e.target.closest('.cell,.lnk');if(b){e.stopPropagation();openMenu(b);return}if(open&&!e.target.closest('.menu'))close()});
+document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.cell');if(b&&e.key==='ArrowDown'){e.preventDefault();openMenu(b)}});
+function seg(id,fn){const s=document.getElementById(id);s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset.v)})}
+seg('theme',v=>{document.documentElement.dataset.theme=v;document.querySelectorAll('[data-tk]').forEach(t=>t.classList.toggle('dark',v==='dark'))});
+seg('hl',v=>document.getElementById('cadre').dataset.hl=v);
+seg('dens',v=>document.querySelectorAll('[data-tk]').forEach(t=>t.classList.toggle('desktop',v==='desktop')));
+const KEY='socle-table-v3';let choix={};try{choix=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+document.querySelectorAll('.vote[data-q]').forEach(v=>{const q=v.dataset.q;const mark=()=>v.querySelectorAll('button[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(choix[q]===b.dataset.v)));mark();
+ v.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;choix[q]=b.dataset.v;try{localStorage.setItem(KEY,JSON.stringify(choix))}catch{}mark()})});
+document.getElementById('copier').addEventListener('click',()=>{const t=Object.entries(choix).map(([q,v])=>q+' : '+v).join(' ; ')||'Aucun choix';navigator.clipboard?.writeText(t)});
+</script>
+</body>
+</html>

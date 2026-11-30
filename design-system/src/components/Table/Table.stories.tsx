@@ -411,3 +411,78 @@ export const ColonnesMasquees: Story = {
     await expect(heads).toEqual(["Nom", "Modifié le", "Taille"]);
   },
 };
+
+/** Matrice d'objets : une case ouvre son menu sous elle ; la ligne seule se teinte au survol (D-439) ; une case en écart prend son ton (D-440). */
+interface Conteneur { id: string; nom: string; dev?: string; prod?: string }
+const MATRICE: Conteneur[] = [
+  { id: "api", nom: "portail-api-1", dev: "2.4.1", prod: "2.4.1" },
+  { id: "web", nom: "portail-web-1", dev: "2.4.1", prod: "2.4.0" },
+  { id: "batch", nom: "batch-1", dev: "1.2.0" },
+];
+const onLogs = fn();
+function Matrice() {
+  return (
+    <div className="flex h-[260px] flex-col p-4">
+      <Table<Conteneur>
+        label="Usine"
+        density="compact"
+        selectionMode="none"
+        columns={[{ id: "nom", label: "Conteneur" }, { id: "dev", label: "Développement", width: 150 }, { id: "prod", label: "Production", width: 150 }]}
+        rows={MATRICE}
+        renderCell={(row, col) => {
+          if (col === "nom") return row.nom;
+          const v = row[col as "dev" | "prod"];
+          return v ? (
+            <span className="inline-flex items-center gap-1.5">
+              <BadgeDot tone={v === "2.4.0" ? "warning" : "success"} label={v === "2.4.0" ? "Version différente" : "Sain"} />
+              {v}
+            </span>
+          ) : undefined;
+        }}
+        cellTone={(row, col) => (row[col as "dev" | "prod"] === "2.4.0" ? "warning" : undefined)}
+        cellMenu={(row, col) => {
+          const v = row[col as "dev" | "prod"];
+          if (!v) return undefined;
+          const env = col === "dev" ? "Développement" : "Production";
+          return {
+            label: `Actions pour ${row.nom} dans ${env}`,
+            title: `${row.nom} · ${env}`,
+            items: (
+              <>
+                <DropdownMenu.Item label="Voir les logs" icon={<Doc />} onAction={() => onLogs(row.id, col)} />
+                <DropdownMenu.Item label="Ouvrir une console" onAction={() => undefined} />
+              </>
+            ),
+          };
+        }}
+      />
+    </div>
+  );
+}
+export const MenuDeCase: Story = {
+  render: () => <Matrice />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const row = c.getByRole("row", { name: /portail-web-1/ });
+    // Une case avec un objet est un bouton ; une case vide reste simple.
+    const cases = within(row).getAllByRole("button");
+    await expect(cases).toHaveLength(2);
+    await expect(cases[1]).toHaveAttribute("aria-haspopup", "menu");
+    // Case en écart : fond et trait de son ton ; la case saine reste sans fond (D-440).
+    await expect(getComputedStyle(cases[1]!).backgroundColor).not.toBe(getComputedStyle(cases[0]!).backgroundColor);
+    await expect(within(c.getByRole("row", { name: /batch-1/ })).getAllByRole("button")).toHaveLength(1);
+    // Clic : le menu s'ouvre avec son titre ; l'action part avec la bonne case.
+    await userEvent.click(cases[1]!);
+    await waitFor(() => expect(body().getByRole("menu", { name: "Actions pour portail-web-1 dans Production" })).toBeVisible());
+    await expect(cases[1]).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(body().getByRole("menuitem", { name: "Voir les logs" }));
+    await expect(onLogs).toHaveBeenCalledWith("web", "prod");
+    // Clavier : Entrée ouvre, Échap ferme et rend le focus à la case.
+    cases[0]!.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(body().getByRole("menu", { name: "Actions pour portail-web-1 dans Développement" })).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(cases[0]).toHaveFocus());
+    await expect(cases[0]).toHaveAttribute("aria-expanded", "false");
+  },
+};
