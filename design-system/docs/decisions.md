@@ -3259,6 +3259,39 @@
   - Pastille d'effort : la valeur seule (« Élevé ») ; au défaut, « Effort par défaut ». Menu : section « Effort », « Par défaut » puis les seuls niveaux du modèle, du plus léger au plus poussé. Absente quand le modèle n'a qu'un niveau (ou son modèle par défaut).
   - Changer de modèle garde l'effort s'il existe pour le nouveau modèle, sinon revient à « Par défaut ». Pas de chevron sur les pastilles (D-371 inchangée). Liste des modèles en erreur : le modèle choisi reste coché, un élément inactif dit l'erreur.
   - Dans une page de réglages, le même choix passe par une ligne de `SettingsPage` à deux `Select` (type `selects`), pas par ces pastilles.
+  - Correction (2026-12-01, D-452) : la ligne `selects` de `SettingsPage` montre des pastilles à cadre (bord `--line-strong`, sans chevron), chacune ouvre un `DropdownMenu` à choix coché, et non deux `Select`. La forme de Q5 C est retenue pour `SettingsPage`, mais décrite par des données (pas de contrôle libre, D-200 tient). Raison : la maquette validée d'Alfred montre ces pastilles, et un `Select` ne peut montrer ni la raison d'un choix inactif (`disabledReason`) ni l'action de pied « Choisir les modèles affichés… ».
 - Raison : le volet de D-380 était lourd (trois champs, deux clics de plus pour changer de modèle) et contredisait la spec de `Slider` (« pas pour un choix parmi quelques options »). Chaque valeur se change en deux clics, avec des composants existants : aucun changement de composant.
 - Options écartées : une pastille avec un sous-menu d'effort par modèle (Q1 B : élément à la fois coché et ouvrant un sous-menu) ; une pastille et un menu à deux parties (Q1 C : menu de 20 lignes) ; chevron sur les pastilles à menu (Q2 B) ; chaque modèle des autres fournisseurs inactif avec sa raison (Q3 A : raison répétée) ; autres fournisseurs cachés (Q3 C) ; « Effort élevé » toujours préfixé (Q4 B) ; « Par défaut » seul (Q4 C) ; les pastilles du chat dans une ligne de réglages (Q5 C, casse D-200).
 - Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/ChatModelChoice-v1.html (Q1 A, Q2 A, Q3 B, Q4 A, Q5 B). Story `Simulations › Choix du modèle`.
+
+## D-451 — SettingsPage : ligne à choix visibles (`choice`)
+- Date : 2026-12-01
+- Portée : SettingsPage
+- Décision : nouveau type de ligne facultatif `choice` : `value`, `options` (`id`, `label`, `description?`, `isDisabled?`, 2 à 5), `onChange`. Rendu : libellé et description de la ligne, puis un `RadioButtonGroup` à libellé masqué, toujours vertical, sous le texte, pleine largeur, 10 px plus bas (8 px en desktop) ; aucun contrôle à droite. Chaque choix s'applique tout de suite, flèches comprises, avec le retour arrière de D-204. Hors de 2 à 5 choix : avertissement en console, prendre `select`.
+- Raison : dans un `Select`, on ne voit ni les autres choix ni leurs explications (autonomie d'un agent : 3 choix à libellés longs, chacun avec une phrase). `RadioButtonGroup` existe déjà : rien de nouveau à dessiner.
+- Options écartées : cartes de choix (Q1 B : un composant de plus, phrases serrées) ; `Select` à descriptions (Q1 C : les autres choix restent cachés).
+- Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/SettingsPage-v2.html (Q1 A). Story `ChoixVisibles`.
+
+## D-452 — SettingsPage : ligne à pastilles (`selects`)
+- Date : 2026-12-01
+- Portée : SettingsPage (avec D-450)
+- Décision : nouveau type de ligne facultatif `selects` : 1 ou 2 parties (`SettingSelectPart` : `id`, `label`, `value`, `options` ou sections titrées, `onChange`, `placeholder?`, `footerAction?`). Chaque partie est une pastille à cadre, à droite de la ligne, 4 px d'écart : texte de `ChatOptionButton` (`--fs-sm`, hauteur `--btn-h-sm`, rayon `--radius-md`), bord `--line-strong`, fond `--surface`, sans chevron ; le texte est la valeur seule. La pastille ouvre un `DropdownMenu` à choix coché (`bottom end`) : une section par groupe d'options, options inactives avec `disabledReason` (D-340), action de pied après un trait. Nom accessible « <valeur> : <label> ». Une partie sans option disparaît. Sous 640 px, les pastilles passent sous le texte.
+- Raison : le choix du modèle et de l'effort a la même forme dans la conversation (D-450) et dans les réglages, en trois lignes au lieu de 12 à 15 listes. La ligne reste décrite par des données (D-200). Le cadre dit qu'on règle une valeur, ce qu'un texte nu ne disait pas (Q5 C de ChatModelChoice-v1). Un `Select` ne peut montrer ni la raison d'un choix inactif ni l'action de pied.
+- Options écartées : deux `Select` côte à côte (Q5 B de ChatModelChoice-v1, texte de D-450) ; un contrôle libre dans une ligne (`control: ReactNode`, casse D-200) ; deux lignes `select`.
+- Validation : par délégation de l'utilisateur, 2026-12-01 — maquette d'Alfred docs/validation/refonte-reglages-v1.html (pastilles à cadre dans la rubrique Agent), docs/validation/components/SettingsPage-v2.html et ChatModelChoice-v1.html. Story `ListesEnPastilles`.
+
+## D-453 — SettingsPage : une section en chargement
+- Date : 2026-12-01
+- Portée : SettingsPage
+- Décision : `SettingsSection.isLoading` (facultatif) : le titre, la description et les actions de la section restent ; trois lignes de squelettes prennent la place des lignes et du contenu, après 200 ms (D-165), dans un groupe `aria-busy`. Les autres sections restent utilisables. `SettingsCategory.isLoading` (D-209) reste pour une rubrique dont rien n'est connu.
+- Raison : D-426 (UI d'abord) : seul ce qui attend montre son attente. Une vérification lente (des services branchés) ne bloque plus toute la rubrique.
+- Options écartées : la rubrique entière seulement (Q3 B) ; une étiquette « Vérification… » sur chaque ligne.
+- Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/SettingsPage-v2.html (Q3 A). Story `SectionEnChargement`.
+
+## D-454 — Quel contrôle pour quelle valeur
+- Date : 2026-12-01
+- Portée : layout-rules.md, SettingsPage, Slider, Badge
+- Décision : une section « Quel contrôle pour quelle valeur » dans `layout-rules.md`, près de D-137 : un tableau (oui / non, 2 à 5 choix, options courtes de vue, plus de 5 choix, niveaux nommés, valeur continue, valeur exacte), puis deux règles : un contrôle par idée, une valeur composée = un seul contrôle, le même partout ; une ligne montre un seul état, le plus grave, la version va dans `code`. Dans `SettingsPage` › Contenu : libellé de ligne de 4 mots au plus, description d'une phrase. `Slider` : une échelle de niveaux nommés n'est jamais un curseur ; `formatValue` en mots décrit une valeur continue.
+- Raison : l'audit des Réglages d'Alfred trouvait jusqu'à 15 listes à la suite et un curseur pour des niveaux nommés. Les seuils reprennent ceux des specs (`RadioButtonGroup` et `Select` : 5) ; ce que D-426 et D-206 disaient déjà n'est pas répété.
+- Options écartées : les 6 règles du brouillon telles quelles (Q2 A : 3 doublons, seuil de 4 contraire aux specs) ; tout dans les specs, sans vue d'ensemble (Q2 C) ; « une section garde sa place » (doublon de D-426).
+- Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/SettingsPage-v2.html (Q2 B).

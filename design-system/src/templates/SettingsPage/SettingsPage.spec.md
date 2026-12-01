@@ -1,6 +1,7 @@
 # SettingsPage
 Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.2.0
 Validation : docs/validation/components/SettingsPage-v1.html — par délégation de l'utilisateur, 2026-11-23.
+Types `choice` et `selects`, `isLoading` de section : depuis 1.34.0 — docs/validation/components/SettingsPage-v2.html, par délégation de l'utilisateur, 2026-12-01 (D-451 à D-453).
 
 ## Rôle
 Gabarit des réglages d'une app (D-015) : une navigation par rubriques à gauche, le contenu de la rubrique à droite, des lignes de réglage qui s'appliquent tout de suite (D-007). L'app décrit ses réglages par des données ; le gabarit dessine les contrôles (D-200). Il se pose dans un `Modal` `xl` (bureau, tablette) ou dans la zone `main` d'AppShell ; seul le conteneur change.
@@ -20,7 +21,7 @@ Ne pas l'utiliser pour :
 2. Contenu (`content`, obligatoire), défile seul (D-207) :
    1. titre de la rubrique (`h2`) ;
    2. sections : titre (`h3`, facultatif), description (facultative), actions de section (facultatives, `ActionBar` zone `section`), trait ;
-   3. lignes de réglage pleine largeur : libellé et description à gauche, contrôle à droite (D-203) ; ou contenu libre de la section.
+   3. lignes de réglage pleine largeur : libellé et description à gauche, contrôle à droite (D-203) ; pour `choice`, les choix sous le texte (D-451) ; ou contenu libre de la section.
 
 ## Le modèle de données (D-200)
 ```ts
@@ -55,6 +56,7 @@ Ne pas l'utiliser pour :
 | `settings` | `Setting[]` | `[]` | Les lignes. |
 | `emptyMessage` | `string` | aucun | Phrase affichée quand `settings` est vide (D-206). |
 | `content` | `ReactNode` | aucun | Contenu libre, sous les lignes : un composant de Socle (`Table`, `List`). |
+| `isLoading` | `boolean` | `false` | Squelettes à la place des lignes et du contenu ; titre, description et actions restent (D-453). |
 
 ### `Setting` (une ligne)
 Champs communs : `id` (obligatoire), `label` (obligatoire, nom accessible du contrôle), `description` (facultative), `isDisabled` (facultatif ; sans effet pour `item` et `info`).
@@ -67,8 +69,14 @@ Champs communs : `id` (obligatoire), `label` (obligatoire, nom accessible du con
 | `action` | `action: Action` | `Button` secondaire | Confirmée si `danger` ou `confirm` (D-205). |
 | `item` | `code?: string`, `tags?: { label: string; tone?: StatusTone }[]`, `actions?: Action[]` | `ActionBar` zone `row` | Voir D-206. |
 | `info` | `value: string`, `isCode?: boolean` | Texte `--fg-2`, ou `Code` | Lecture seule. |
+| `choice` | `value: string \| null`, `options: { id, label, description?, isDisabled? }[]` (2 à 5), `onChange(id)` | `RadioButtonGroup` à libellé masqué, sous le texte, pleine largeur (D-451) | Immédiate, à chaque choix, flèches comprises (D-204). |
+| `selects` | `selects: SettingSelectPart[]` (1 ou 2) | Une pastille à cadre par partie, chacune ouvre un `DropdownMenu` à choix coché (D-452) | Immédiate, par partie (D-204). |
+
+`SettingSelectPart` : `id`, `label` (nom du réglage, dans le nom accessible « <valeur> : <label> »), `value: string | null`, `options` (`{ id, label, isDisabled?, disabledReason? }[]`, ou sections `{ title?, options }[]`), `onChange(id)`, `placeholder?` (défaut « Choisir… »), `footerAction?: { label, onPress }` (élément en pied du menu, après un trait). Une partie sans option disparaît.
 
 `onChange` peut rendre une promesse : si elle rejette, la valeur précédente revient et un toast `danger` s'affiche (D-204).
+
+Quel type pour quelle valeur : le tableau « Quel contrôle pour quelle valeur » de `layout-rules.md` (D-454). Un oui / non : `switch`. 2 à 5 choix à comparer, ou avec une phrase chacun : `choice`. Plus de 5, ou des valeurs courtes connues : `select`. Une valeur faite de deux parties (modèle et effort) : `selects`. Une échelle de niveaux nommés : `choice` ou `select`, jamais un curseur.
 
 ## Options
 | Option | Type | Défaut | Description |
@@ -86,6 +94,9 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 ## États
 - Rubrique : par défaut ; survol `--hover` ; courante `--selected` ; focus anneau accent (D-201).
 - Ligne : par défaut ; contrôle désactivé (`isDisabled`, opacité 40 %) ; erreur de saisie sous le champ (`text`, D-132) ; action en attente (bouton en chargement, D-116).
+- `choice` : choix survolé (bord `--fg-3`), coché (accent, D-135), option désactivée ; ligne désactivée : tout le groupe à 40 %.
+- `selects` : pastille survolée et menu ouvert `--hover` ; désactivée à 40 % ; option inactive avec sa raison, atteignable aux flèches (D-340).
+- Section en chargement (`isLoading`) : squelettes de lignes après 200 ms (D-165), `aria-busy` ; titre et actions restent (D-453).
 - Rubrique en chargement : squelettes après 200 ms (D-165, D-209).
 - Rubrique en erreur : message centré « Impossible de charger ces réglages », « Réessayer » (D-209).
 - Section vide : `emptyMessage` en `--fg-3` (D-206).
@@ -94,13 +105,16 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 ## Comportement
 - Ouverture : la rubrique `selectedId`, sinon la dernière ouverte (mémorisée, D-007), sinon la première.
 - Clic sur une rubrique : son contenu s'affiche, remonté en haut (D-207).
-- `switch`, `select` : appliqués tout de suite ; `text` : à Entrée ou à la sortie du champ, si la valeur a changé et passe la vérification ; Échap rétablit (D-204). Pas de toast de réussite.
+- `switch`, `select`, `choice`, chaque partie de `selects` : appliqués tout de suite ; `text` : à Entrée ou à la sortie du champ, si la valeur a changé et passe la vérification ; Échap rétablit (D-204). Pas de toast de réussite.
 - Échec d'enregistrement : valeur précédente rétablie, toast `danger` « Le réglage n'a pas été enregistré. » avec le message de l'erreur (D-204).
 - Dans un `Modal`, un réglage changé ne bloque pas le clic hors (D-208).
 - Aucune animation propre.
 
 ## Contenu
 - Libellés de ligne et descriptions : retour à la ligne, jamais coupés ; description 72 caractères par ligne au plus.
+- Libellé de ligne : 4 mots au plus. Description : une phrase (D-454). Un choix de `choice` : un libellé court, une phrase.
+- `item` : une étiquette d'état, la plus grave ; une version va dans `code` (D-454).
+- Pastille de `selects` : la valeur seule (« Élevé »), jamais le nom du réglage ; coupée avec « … » à 240 px.
 - Libellé de rubrique trop long : coupé avec « … » dans la navigation, en entier dans le titre.
 - Titre de section absent : les lignes suivent directement.
 - Beaucoup de rubriques : la navigation défile ; le lien de pied reste en bas.
@@ -118,18 +132,23 @@ Hauteurs des rubriques et des contrôles : `--row-h`.
 - Entrée dans la recherche : ouvre la première rubrique trouvée (D-202). Mod+F : focus dans la recherche (D-083).
 - Entrée ou Espace sur une rubrique : l'ouvre.
 - `text` : Entrée applique, Échap rétablit la valeur enregistrée (un second Échap ferme la modale).
+- `choice` : Tab entre sur le choix coché ; flèches haut et bas changent le choix et l'appliquent ; Tab sort.
+- `selects` : un arrêt de Tab par pastille ; Entrée, Espace ou flèche bas ouvrent le menu ; flèches, Entrée, Échap dans le menu (DropdownMenu).
 - Dans un `Modal` : focus d'abord dans la recherche (premier champ, D-125).
 
 ## Accessibilité
 - `nav` nommée « Rubriques des réglages » ; rubrique courante `aria-current="page"`.
 - Contenu : région nommée par le libellé de la rubrique ; titres `h2` puis `h3`.
 - Chaque contrôle porte le libellé de sa ligne comme nom accessible ; la description lui est liée (`aria-describedby`).
+- `choice` : `radiogroup` nommé par le libellé de la ligne ; la phrase de chaque choix en est la description.
+- `selects` : groupe nommé par le libellé de la ligne ; chaque pastille « <valeur> : <label> » (« Modèle avancé : Modèle »), `aria-haspopup` ; options `menuitemradio`, cochée `aria-checked`.
+- Section en chargement : `aria-busy`.
 - Actions d'un `item` : groupe « Actions sur {libellé} » (ActionBar).
 - Rubrique en chargement : `aria-busy` ; erreur : `role="alert"`.
 - Cibles : `--row-h` au moins.
 
 ## Taille d'écran (D-208)
-Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, en liste, avec un chevron à droite de chaque rubrique ; choisir une rubrique montre son contenu, avec la flèche « Retour aux rubriques » devant le titre. Les contrôles `select` et `text` passent sous le texte de la ligne, sur toute la largeur. Au-dessus de 640 px : les deux colonnes.
+Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, en liste, avec un chevron à droite de chaque rubrique ; choisir une rubrique montre son contenu, avec la flèche « Retour aux rubriques » devant le titre. Les contrôles `select`, `text` et `selects` passent sous le texte de la ligne, sur toute la largeur ; `choice` y est déjà. Au-dessus de 640 px : les deux colonnes.
 
 ## Erreurs
 - Saisie invalide (`text`) : message sous le champ, bord rouge (D-132) ; la valeur n'est pas envoyée.
@@ -149,7 +168,7 @@ Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, e
 - Jamais dans le panneau de détail, ni dans une modale plus petite que `xl` (sauf sur mobile, en plein écran).
 
 ## Composition
-Contient : `SearchInput`, `Toggle`, `Select`, `TextInput`, `Button`, `ActionBar`, `Code`, `Badge`, `Skeleton`, `EmptyState` (message d'erreur), `IconButton` (retour).
+Contient : `SearchInput`, `Toggle`, `Select`, `TextInput`, `Button`, `ActionBar`, `Code`, `Badge`, `Skeleton`, `EmptyState` (message d'erreur), `IconButton` (retour), `RadioButtonGroup` (`choice`), `DropdownMenu` (`selects`).
 Ne se combine pas avec : `FormPage` (pas de pied d'envoi), `Drawer`.
 
 ## Questions ouvertes

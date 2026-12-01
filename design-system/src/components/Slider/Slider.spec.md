@@ -6,7 +6,7 @@ Validation : docs/validation/components/Nouveaux-P4-v1.html (SL1, option A)
 `Slider` règle une valeur approximative dans une étendue : un seuil d'alerte, un volume, une opacité, une fourchette de prix.
 Ne pas l'utiliser pour :
 - une valeur exacte (quantité, montant, durée précise) : prendre `NumberField` ;
-- un choix parmi quelques options : prendre `SegmentedControl` ou `RadioButtonGroup` ;
+- un choix parmi quelques options, ou une échelle de niveaux nommés (Faible, Moyen, Élevé) : prendre `RadioButtonGroup`, `Select` ou un menu à choix coché (D-454). `formatValue` en mots décrit une valeur continue (« Fort »), jamais des crans nommés ;
 - montrer un avancement : prendre `ProgressBar`.
 
 ## Anatomie

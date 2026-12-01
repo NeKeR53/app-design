@@ -481,3 +481,179 @@ export const ClicHorsModale: Story = {
   },
 };
 
+
+/* ---------- 1.34.0 : choix visibles, pastilles, section en chargement (D-451 à D-454) ---------- */
+
+const Bot = () => icon("M4 8h16v11H4zM12 4v4M9 13h.01M15 13h.01");
+
+/** Une rubrique « Assistant » : un modèle et un effort, une autonomie, des services qui se vérifient. */
+function assistantGroups(h: Partial<Record<string, (...a: never[]) => unknown>> = {}, over: { checking?: boolean } = {}): SettingsGroup[] {
+  const call = (k: string) => (h[k] ?? (() => undefined)) as (...a: unknown[]) => unknown;
+  const models = [
+    { title: "Fournisseur A", options: [{ id: "a-fast", label: "Modèle rapide" }, { id: "a-adv", label: "Modèle avancé" }] },
+    { title: "Fournisseur B", options: [{ id: "b-std", label: "Modèle standard", disabledReason: "Connectez Fournisseur B pour l'utiliser." }] },
+  ];
+  const efforts = [{ id: "default", label: "Effort par défaut" }, { id: "low", label: "Faible" }, { id: "mid", label: "Moyen" }, { id: "high", label: "Élevé" }];
+  return [
+    {
+      id: "main",
+      categories: [
+        {
+          id: "assistant",
+          label: "Assistant",
+          icon: <Bot />,
+          sections: [
+            {
+              id: "services",
+              title: "Services",
+              description: "Les fournisseurs branchés sur cet appareil.",
+              isLoading: Boolean(over.checking),
+              settings: [
+                { type: "item", id: "a", label: "Fournisseur A", code: "2.1.4", tags: [{ label: "Connecté", tone: "success" }] },
+                { type: "item", id: "b", label: "Fournisseur B", code: "0.9.0", description: "Connectez-vous pour l'utiliser.", tags: [{ label: "Non connecté", tone: "pending" }] },
+              ],
+            },
+            {
+              id: "defaults",
+              title: "Par défaut",
+              description: "Pour toute nouvelle conversation ; chacune peut les changer.",
+              settings: [
+                {
+                  type: "selects",
+                  id: "conv",
+                  label: "Conversations",
+                  description: "Le modèle qui répond à l'ouverture.",
+                  selects: [
+                    { id: "model", label: "Modèle", value: "a-adv", options: models, onChange: call("model"), footerAction: { label: "Choisir les modèles affichés…", onPress: call("shown") } },
+                    { id: "effort", label: "Effort", value: "high", options: efforts, onChange: call("effort") },
+                  ],
+                },
+                {
+                  type: "selects",
+                  id: "summary",
+                  label: "Résumés",
+                  description: "Le modèle qui résume une conversation.",
+                  selects: [
+                    { id: "model", label: "Modèle", value: "same", options: [{ options: [{ id: "same", label: "Comme les conversations" }] }, ...models], onChange: call("summaryModel") },
+                    { id: "effort", label: "Effort", value: null, options: [], onChange: call("summaryEffort") },
+                  ],
+                },
+              ],
+            },
+            {
+              id: "autonomy",
+              title: "Autonomie",
+              description: "Ce que l'assistant fait sans vous demander.",
+              settings: [
+                {
+                  type: "choice",
+                  id: "autonomy",
+                  label: "Autonomie par défaut",
+                  description: "Chaque conversation peut la changer.",
+                  value: "ask",
+                  onChange: call("autonomy"),
+                  options: [
+                    { id: "ask", label: "Libre dans ses dossiers, accord ailleurs", description: "Il écrit seul dans ses dossiers et demande pour une commande, le réseau ou un autre dossier." },
+                    { id: "auto", label: "Autonomie totale", description: "Il ne demande jamais : commandes, écritures et réseau, partout où son outil le permet." },
+                    { id: "strict", label: "Accord à chaque action", description: "Il demande avant chaque écriture et chaque commande, même dans ses dossiers." },
+                  ],
+                },
+              ],
+            },
+            {
+              id: "editor",
+              title: "Éditeur de texte",
+              settings: [{ type: "text", id: "cmd", label: "Commande de lancement", description: "Placez {dossier} là où le chemin doit aller.", value: 'code "{dossier}"', width: "lg", onChange: call("cmd") }],
+            },
+          ],
+        },
+      ],
+    },
+  ];
+}
+
+/** Ligne `choice` : 2 à 5 choix visibles, chacun avec sa phrase, appliqués tout de suite (D-451). */
+export const ChoixVisibles: Story = {
+  render: (args) => {
+    const handlers = args as unknown as Record<string, (...a: never[]) => unknown>;
+    const groups = useMemo(() => assistantGroups(handlers), [handlers]);
+    return (
+      <Box height={760}>
+        <SettingsPage groups={groups} selectedId="assistant" />
+      </Box>
+    );
+  },
+  args: { autonomy: fn() } as never,
+  play: async ({ canvasElement, args }) => {
+    const h = args as unknown as Record<string, ReturnType<typeof fn>>;
+    const c = within(canvasElement);
+    const group = c.getByRole("radiogroup", { name: "Autonomie par défaut" });
+    await expect(within(group).getByRole("radio", { name: /Libre dans ses dossiers/ })).toBeChecked();
+    await userEvent.click(within(group).getByText("Accord à chaque action"));
+    await expect(h.autonomy).toHaveBeenLastCalledWith("strict");
+    await expect(within(group).getByRole("radio", { name: /Accord à chaque action/ })).toBeChecked();
+    // Les flèches changent le choix et l'appliquent.
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(h.autonomy).toHaveBeenLastCalledWith("auto");
+    await expect(within(group).getByRole("radio", { name: /Autonomie totale/ })).toHaveAccessibleDescription(/Il ne demande jamais/);
+  },
+};
+
+/** Ligne `selects` : une ou deux pastilles à cadre, chacune ouvre un menu à choix coché (D-452). */
+export const ListesEnPastilles: Story = {
+  render: (args) => {
+    const handlers = args as unknown as Record<string, (...a: never[]) => unknown>;
+    const groups = useMemo(() => assistantGroups(handlers), [handlers]);
+    return (
+      <Box height={760}>
+        <SettingsPage groups={groups} selectedId="assistant" />
+      </Box>
+    );
+  },
+  args: { model: fn(), effort: fn(), shown: fn() } as never,
+  play: async ({ canvasElement, args }) => {
+    const h = args as unknown as Record<string, ReturnType<typeof fn>>;
+    const c = within(canvasElement);
+    const conv = c.getByRole("group", { name: "Conversations" });
+    await userEvent.click(within(conv).getByRole("button", { name: "Modèle avancé : Modèle" }));
+    const menu = await waitFor(() => body().getByRole("menu"));
+    await expect(within(menu).getByRole("menuitemradio", { name: "Modèle avancé" })).toHaveAttribute("aria-checked", "true");
+    // Un modèle inactif reste atteignable, ne se choisit pas et garde le menu ouvert (D-340).
+    await userEvent.click(within(menu).getByRole("menuitemradio", { name: /Modèle standard/ }));
+    await expect(h.model).not.toHaveBeenCalled();
+    await expect(body().getByRole("menu")).toBeInTheDocument();
+    await userEvent.click(within(menu).getByRole("menuitemradio", { name: "Modèle rapide" }));
+    await expect(h.model).toHaveBeenCalledWith("a-fast");
+    await expect(within(conv).getByRole("button", { name: "Modèle rapide : Modèle" })).toBeInTheDocument();
+
+    await userEvent.click(within(conv).getByRole("button", { name: "Élevé : Effort" }));
+    await userEvent.click(await waitFor(() => body().getByRole("menuitemradio", { name: "Moyen" })));
+    await expect(h.effort).toHaveBeenCalledWith("mid");
+
+    await userEvent.click(within(conv).getByRole("button", { name: "Modèle rapide : Modèle" }));
+    await userEvent.click(await waitFor(() => body().getByRole("menuitem", { name: "Choisir les modèles affichés…" })));
+    await expect(h.shown).toHaveBeenCalledTimes(1);
+
+    // Une partie sans option disparaît : « Résumés » n'a que sa pastille de modèle.
+    const summary = c.getByRole("group", { name: "Résumés" });
+    await expect(within(summary).getAllByRole("button")).toHaveLength(1);
+    await expect(within(summary).getByRole("button", { name: "Comme les conversations : Modèle" })).toBeInTheDocument();
+  },
+};
+
+/** `isLoading` d'une section : son titre reste, ses lignes attendent ; le reste se règle déjà (D-453, D-426). */
+export const SectionEnChargement: Story = {
+  render: () => (
+    <Box height={760}>
+      <SettingsPage groups={assistantGroups({}, { checking: true })} selectedId="assistant" />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const services = c.getByRole("region", { name: "Services" });
+    await expect(within(services).getByRole("heading", { name: "Services" })).toBeInTheDocument();
+    await expect(within(services).getByRole("status", { name: "Chargement des réglages" })).toHaveAttribute("aria-busy", "true");
+    await expect(within(services).queryByText("Fournisseur A")).not.toBeInTheDocument();
+    await expect(c.getByRole("radiogroup", { name: "Autonomie par défaut" })).toBeInTheDocument();
+  },
+};

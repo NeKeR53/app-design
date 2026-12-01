@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.33.0";
+export const SOCLE_VERSION = "1.34.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -126,6 +126,12 @@ export type {
   ActionSetting,
   ItemSetting,
   InfoSetting,
+  ChoiceSetting,
+  SettingChoiceOption,
+  SelectsSetting,
+  SettingSelectPart,
+  SettingMenuOption,
+  SettingMenuSection,
   SettingTag,
 } from "./templates/SettingsPage/SettingsPage";
 export { Page, PageSection, PageGrid } from "./templates/Page/Page";

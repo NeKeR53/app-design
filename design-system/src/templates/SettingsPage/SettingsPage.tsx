@@ -1,13 +1,16 @@
 /*
- * Gabarit des réglages. Spec : SettingsPage.spec.md (D-015, D-200 à D-209).
+ * Gabarit des réglages. Spec : SettingsPage.spec.md (D-015, D-200 à D-209, D-451 à D-453).
  * L'app décrit ses rubriques et ses réglages par des données ; le gabarit dessine les contrôles,
  * applique chaque changement tout de suite (D-007) et rétablit la valeur en cas d'échec.
  */
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Button as RACButton } from "react-aria-components/Button";
 import { Button } from "../../components/Button/Button";
 import { Code } from "../../components/Code/Code";
+import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
 import type { FieldWidth } from "../../components/Field/Field";
 import { IconButton } from "../../components/IconButton/IconButton";
+import { RadioButtonGroup } from "../../components/RadioButtonGroup/RadioButtonGroup";
 import { SearchInput, type SearchCriteria } from "../../components/SearchInput/SearchInput";
 import { Select, type SelectOption, type SelectSection } from "../../components/Select/Select";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
@@ -16,7 +19,7 @@ import { Toggle } from "../../components/Toggle/Toggle";
 import { TextInput } from "../../components/TextInput/TextInput";
 import { ChevronLeft, ChevronRight, ExternalArrow } from "../../icons";
 import { useConfirmFn } from "../../lib/confirm";
-import { cx } from "../../lib/cx";
+import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { CenterMessage, RetryButton, norm } from "../../lib/results";
 import { ActionBar, confirmRequest, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useMessages, useNotify, useStoredState } from "../../provider/SocleProvider";
@@ -95,8 +98,60 @@ export interface InfoSetting extends SettingBase {
   isCode?: boolean;
 }
 
+export interface SettingChoiceOption {
+  id: string;
+  label: string;
+  /** Une phrase sous le libellé du choix. */
+  description?: string;
+  isDisabled?: boolean;
+}
+
+/** 2 à 5 choix visibles, chacun avec sa phrase, sous le texte de la ligne (D-451). */
+export interface ChoiceSetting extends SettingBase {
+  type: "choice";
+  value: string | null;
+  options: SettingChoiceOption[];
+  onChange: Apply<string>;
+}
+
+export interface SettingMenuOption {
+  id: string;
+  label: string;
+  isDisabled?: boolean;
+  /** Inactif avec une raison, lue sous le libellé ; reste atteignable aux flèches (D-340). */
+  disabledReason?: string;
+}
+
+export interface SettingMenuSection {
+  title?: string;
+  options: SettingMenuOption[];
+}
+
+/** Une pastille d'une ligne `selects` et son menu à choix coché (D-452). */
+export interface SettingSelectPart {
+  /** Identifiant stable, unique dans la ligne. */
+  id: string;
+  /** Nom du réglage, dans le nom accessible : « <valeur> : <label> ». */
+  label: string;
+  value: string | null;
+  /** Options, ou sections titrées. Sans option : la pastille disparaît. */
+  options: SettingMenuOption[] | SettingMenuSection[];
+  onChange: Apply<string>;
+  /** Texte de la pastille sans valeur. Défaut : « Choisir… ». */
+  placeholder?: string;
+  /** Élément d'action en pied du menu, après un trait (« Choisir les modèles affichés… »). */
+  footerAction?: { label: string; onPress: () => void };
+}
+
+/** Une valeur faite d'une ou deux parties (modèle et effort) : des pastilles à cadre côte à côte (D-452). */
+export interface SelectsSetting extends SettingBase {
+  type: "selects";
+  /** 1 ou 2 parties. */
+  selects: SettingSelectPart[];
+}
+
 /** Une ligne de réglage ; le type choisit le contrôle (D-200). */
-export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSetting | ItemSetting | InfoSetting;
+export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSetting | ItemSetting | InfoSetting | ChoiceSetting | SelectsSetting;
 
 export interface SettingsSection {
   id: string;
@@ -109,6 +164,8 @@ export interface SettingsSection {
   emptyMessage?: string;
   /** Contenu libre sous les lignes : un composant de Socle (`Table`, `List`). */
   content?: ReactNode;
+  /** Squelettes à la place des lignes et du contenu ; le titre et les actions restent (D-453). */
+  isLoading?: boolean;
 }
 
 /** Une rubrique de la navigation. */
@@ -219,6 +276,7 @@ function Row({
   below,
   control,
   wraps,
+  stack,
   narrow,
 }: {
   setting: Setting;
@@ -227,9 +285,28 @@ function Row({
   control: ReactNode;
   /** Le contrôle passe sous le texte en petite largeur (`select`, `text`). */
   wraps?: boolean;
+  /** Le contrôle va toujours sous le texte, pleine largeur (`choice`). */
+  stack?: boolean;
   narrow: boolean;
 }) {
   const id = useId();
+  if (stack) {
+    return (
+      <div data-setting={setting.id} className="flex flex-col gap-2.5 border-b border-line py-(--setting-py)">
+        <div className="min-w-0">
+          <div id={`${id}-label`} className="flex flex-wrap items-center gap-1.5 text-md text-fg [overflow-wrap:anywhere]">
+            {title ?? setting.label}
+          </div>
+          {setting.description && (
+            <div id={`${id}-desc`} className="max-w-[72ch] text-sm text-fg-2">
+              {setting.description}
+            </div>
+          )}
+        </div>
+        {control}
+      </div>
+    );
+  }
   return (
     <div
       data-setting={setting.id}
@@ -441,6 +518,121 @@ function InfoRow({ setting, narrow }: { setting: InfoSetting; narrow: boolean })
   return <Row setting={setting} narrow={narrow} control={setting.isCode ? <Code>{setting.value}</Code> : <span className="text-fg-2">{setting.value}</span>} />;
 }
 
+function ChoiceRow({ setting, narrow }: { setting: ChoiceSetting; narrow: boolean }) {
+  const [value, apply] = useApplied<string | null>(setting.value, setting.onChange as Apply<string | null>);
+  const count = setting.options.length;
+  useEffect(() => {
+    if (count < 2 || count > 5) console.warn(`[socle-ui] SettingsPage : la ligne « ${setting.label} » a ${count} choix ; « choice » en prend 2 à 5, sinon « select » (D-451).`);
+  }, [count, setting.label]);
+  return (
+    <Row
+      setting={setting}
+      narrow={narrow}
+      stack
+      control={
+        <RadioButtonGroup
+          label={setting.label}
+          hideLabel
+          value={value}
+          onChange={(id) => {
+            if (id !== value) void apply(id);
+          }}
+          {...(setting.isDisabled ? { isDisabled: true } : {})}
+        >
+          {setting.options.map((o) => (
+            <RadioButtonGroup.Option key={o.id} value={o.id} {...(o.description ? { description: o.description } : {})} {...(o.isDisabled ? { isDisabled: true } : {})}>
+              {o.label}
+            </RadioButtonGroup.Option>
+          ))}
+        </RadioButtonGroup>
+      }
+    />
+  );
+}
+
+const isSectioned = (options: SettingMenuOption[] | SettingMenuSection[]): options is SettingMenuSection[] =>
+  options.length > 0 && "options" in (options[0] as object);
+
+function menuSections(options: SettingMenuOption[] | SettingMenuSection[]): SettingMenuSection[] {
+  return isSectioned(options) ? options : [{ options }];
+}
+
+/** Pastille à cadre (D-452) : texte de `ChatOptionButton`, cadre de champ, sans chevron. */
+const pillClass = cx(
+  buttonReset,
+  "inline-flex h-(--btn-h-sm) max-w-60 min-w-0 shrink-0 cursor-default items-center rounded-md border border-line-strong bg-surface px-2 font-sans text-sm whitespace-nowrap text-fg",
+  "transition-colors duration-[var(--dur-fast)] ease-standard",
+  "data-hovered:bg-hover aria-expanded:bg-hover data-disabled:opacity-40 data-disabled:data-hovered:bg-surface",
+  focusRing,
+);
+
+function SelectPart({ part, isDisabled }: { part: SettingSelectPart; isDisabled: boolean }) {
+  const m = useMessages();
+  const [value, apply] = useApplied<string | null>(part.value, part.onChange as Apply<string | null>);
+  const sections = menuSections(part.options);
+  const all = sections.flatMap((s) => s.options);
+  if (all.length === 0) return null;
+  const text = all.find((o) => o.id === value)?.label ?? part.placeholder ?? m.choose;
+  return (
+    <DropdownMenu
+      label={part.label}
+      placement="bottom end"
+      trigger={
+        <RACButton aria-label={`${text} : ${part.label}`} isDisabled={isDisabled} className={pillClass}>
+          <span className="min-w-0 truncate">{text}</span>
+        </RACButton>
+      }
+    >
+      {sections.map((s, i) => (
+        <Fragment key={s.title ?? i}>
+          {i > 0 && <DropdownMenu.Separator />}
+          <DropdownMenu.Section
+            {...(s.title ? { title: s.title } : {})}
+            selectionMode="single"
+            selectedKeys={value === null ? [] : [value]}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next !== undefined && String(next) !== value) void apply(String(next));
+            }}
+          >
+            {s.options.map((o) => (
+              <DropdownMenu.Item
+                key={o.id}
+                id={o.id}
+                label={o.label}
+                {...(o.disabledReason ? { disabledReason: o.disabledReason } : o.isDisabled ? { isDisabled: true } : {})}
+              />
+            ))}
+          </DropdownMenu.Section>
+        </Fragment>
+      ))}
+      {part.footerAction && <DropdownMenu.Separator />}
+      {part.footerAction && <DropdownMenu.Item label={part.footerAction.label} onAction={part.footerAction.onPress} />}
+    </DropdownMenu>
+  );
+}
+
+function SelectsRow({ setting, narrow }: { setting: SelectsSetting; narrow: boolean }) {
+  const count = setting.selects.length;
+  useEffect(() => {
+    if (count < 1 || count > 2) console.warn(`[socle-ui] SettingsPage : la ligne « ${setting.label} » a ${count} parties ; « selects » en prend 1 ou 2 (D-452).`);
+  }, [count, setting.label]);
+  return (
+    <Row
+      setting={setting}
+      narrow={narrow}
+      wraps
+      control={
+        <div role="group" aria-label={setting.label} className="flex min-w-0 flex-wrap items-center gap-1">
+          {setting.selects.slice(0, 2).map((p) => (
+            <SelectPart key={p.id} part={p} isDisabled={Boolean(setting.isDisabled)} />
+          ))}
+        </div>
+      }
+    />
+  );
+}
+
 function SettingLine({ setting, narrow }: { setting: Setting; narrow: boolean }) {
   switch (setting.type) {
     case "switch":
@@ -455,10 +647,27 @@ function SettingLine({ setting, narrow }: { setting: Setting; narrow: boolean })
       return <ItemRow setting={setting} narrow={narrow} />;
     case "info":
       return <InfoRow setting={setting} narrow={narrow} />;
+    case "choice":
+      return <ChoiceRow setting={setting} narrow={narrow} />;
+    case "selects":
+      return <SelectsRow setting={setting} narrow={narrow} />;
   }
 }
 
 /* ---------- Contenu (D-207, D-209) ---------- */
+
+/** Ligne de squelette : libellé, description, contrôle (D-209, D-453). */
+function SkeletonLine({ width }: { width: number }) {
+  return (
+    <div className="flex items-center gap-4 border-b border-line py-4">
+      <div className="flex flex-1 flex-col gap-2">
+        <Skeleton width={`${width}%`} />
+        <Skeleton width={`${width - 20}%`} height={8} />
+      </div>
+      <Skeleton shape="rect" width={120} height={20} />
+    </div>
+  );
+}
 
 function Section({ section, narrow }: { section: SettingsSection; narrow: boolean }) {
   const m = useMessages();
@@ -486,13 +695,23 @@ function Section({ section, narrow }: { section: SettingsSection; narrow: boolea
           ) : null}
         </div>
       )}
-      {settings.map((s) => (
-        <SettingLine key={s.id} setting={s} narrow={narrow} />
-      ))}
-      {settings.length === 0 && section.emptyMessage && !section.content && (
-        <p className="m-0 border-b border-line py-3 text-sm text-fg-3">{section.emptyMessage}</p>
+      {section.isLoading ? (
+        <SkeletonGroup label={m.loadingSettings}>
+          {[45, 60, 50].map((w, i) => (
+            <SkeletonLine key={i} width={w} />
+          ))}
+        </SkeletonGroup>
+      ) : (
+        <>
+          {settings.map((s) => (
+            <SettingLine key={s.id} setting={s} narrow={narrow} />
+          ))}
+          {settings.length === 0 && section.emptyMessage && !section.content && (
+            <p className="m-0 border-b border-line py-3 text-sm text-fg-3">{section.emptyMessage}</p>
+          )}
+          {section.content && <div className="mt-3">{section.content}</div>}
+        </>
       )}
-      {section.content && <div className="mt-3">{section.content}</div>}
     </section>
   );
 }
@@ -511,13 +730,7 @@ function CategoryBody({ category, narrow }: { category: SettingsCategory; narrow
       <div className="mt-4">
         <SkeletonGroup label={m.loadingSettings}>
           {[40, 70, 55, 65].map((w, i) => (
-            <div key={i} className="flex items-center gap-4 border-b border-line py-4">
-              <div className="flex flex-1 flex-col gap-2">
-                <Skeleton width={`${w}%`} />
-                <Skeleton width={`${w - 20}%`} height={8} />
-              </div>
-              <Skeleton shape="rect" width={120} height={20} />
-            </div>
+            <SkeletonLine key={i} width={w} />
           ))}
         </SkeletonGroup>
       </div>

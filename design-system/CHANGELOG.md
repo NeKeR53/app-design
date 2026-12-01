@@ -2,6 +2,17 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.34.0] — 2026-12-01
+
+### Ajouté
+- `SettingsPage` : type de ligne `choice` (`value`, `options` de 2 à 5 avec `description`, `onChange`) : un `RadioButtonGroup` sous le texte de la ligne, pleine largeur, appliqué à chaque choix. Type `SettingChoiceOption` exporté (D-451).
+- `SettingsPage` : type de ligne `selects` (1 ou 2 `SettingSelectPart`) : des pastilles à cadre, sans chevron, chacune ouvre un `DropdownMenu` à choix coché, avec sections, options inactives à raison (`disabledReason`) et action de pied (`footerAction`). Une partie sans option disparaît. Types `SelectsSetting`, `SettingSelectPart`, `SettingMenuOption`, `SettingMenuSection` exportés (D-452).
+- `SettingsSection.isLoading` : squelettes à la place des lignes d'une section, titre et actions gardés (D-453).
+
+### Modifié (documentation)
+- `layout-rules.md` : section « Quel contrôle pour quelle valeur » (D-454). `SettingsPage` › Contenu : libellé de 4 mots au plus, une phrase de description, une étiquette d'état par ligne. `Slider` : jamais pour des niveaux nommés.
+- `ChatOptions` : assemblage du choix du modèle en deux pastilles et deux menus (D-450, remplace D-380). Aucun changement de composant.
+
 ## [1.33.0] — 2026-12-01
 
 ### Ajouté

@@ -132,6 +132,21 @@ Une page qui ne ressemble à aucune recette suit les gabarits et la règle « Vu
 - Relecture : ce qui est affiché reste. Une barre de 2 px défile en haut de la zone qui relit (`isRefreshing` de `Page`, `DetailPage`, `PageSection`, `Card`, `isLoading` de `Table`, `List`, `Drawer` avec des données) ; jamais de squelettes ni de page vide.
 - Graphiques : `Chart` et `Sparkline` (D-428) ; un autre type de graphique est hors design.
 
+## Quel contrôle pour quelle valeur (D-137, D-454)
+| La valeur… | Contrôle |
+|---|---|
+| oui / non, appliqué tout de suite | interrupteur (`Toggle`, ligne `switch`) ; dans un formulaire qu'on envoie : case (D-137) |
+| un choix parmi 2 à 5, qu'on compare, ou avec une phrase chacun | choix radio (`RadioButtonGroup`, ligne `choice`) |
+| un choix parmi 2 à 4 options courtes qui change une vue ou un mode | `SegmentedControl` (jamais dans `SettingsPage`) |
+| un choix parmi plus de 5, ou des valeurs courtes connues (langue, fuseau) | `Select` (ligne `select`) ; plus de 15 : `ComboBox` |
+| une échelle de niveaux nommés (Faible, Moyen, Élevé) | comme un choix ci-dessus ; jamais un curseur |
+| une valeur continue, approximative (volume, seuil, opacité) | `Slider` |
+| une valeur exacte (quantité, montant, durée) | `NumberField` |
+
+- Un contrôle par idée. Une valeur faite de plusieurs parties (modèle et effort, date et heure) est un seul contrôle, le même partout où elle se règle (ligne `selects` dans les réglages, D-452).
+- Une ligne montre un seul état (`Badge`), le plus grave : `danger`, `warning`, `pending`, `info`, `success`, `neutral`. Le détail va dans la description ou dans la fiche ; une version va dans `code`.
+- Une section qui attend garde sa place : voir « Attente et relecture » (D-426, D-453).
+
 ## Petites règles
 
 - Sur un fond de sélection, le texte tertiaire passe en texte secondaire (contraste AA).
@@ -143,5 +158,4 @@ Une page qui ne ressemble à aucune recette suit les gabarits et la règle « Vu
 - Une info-bulle se place du côté où il y a de la place ; elle n'est jamais coupée par un bord.
 - Une ombre est réservée à ce qui flotte ; le reste se sépare par des traits.
 - Rayons (D-040) : 8 px pour un contrôle (bouton, bouton-icône, onglet, élément de sidebar ou de menu, champ, info-bulle) ; 4 px pour un petit contrôle placé dans un autre (× d'un onglet, case à cocher) ; 12 px pour un conteneur (carte, menu flottant, modale). Aucun autre rayon.
-- Interrupteur ou case (D-137) : un interrupteur s'applique tout de suite (réglage, ligne du panneau de détail) ; une case fait partie d'un formulaire qu'on envoie.
 - Champs (D-130, D-133) : libellé au-dessus, aide ou erreur en dessous ; la largeur du champ annonce la longueur attendue (`xs` à `lg`), sinon toute la colonne.
