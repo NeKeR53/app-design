@@ -60,7 +60,7 @@ L'app construit le choix du modèle d'un agent avec deux `ChatOptionButton`, cha
    - En pied, après un `DropdownMenu.Separator`, hors section de choix : « Choisir les modèles affichés… » (`onAction` de l'app).
 2. **Pastille d'effort** (absente quand le modèle n'a qu'un niveau) : texte = la valeur (« Élevé ») ; au défaut, « Effort par défaut ». Nom accessible « Élevé : effort ». Menu : section « Effort », « Par défaut » puis les niveaux du modèle, du plus léger au plus poussé.
 3. Changer de modèle garde l'effort s'il existe pour le nouveau modèle, sinon revient à « Par défaut ».
-4. Pas de chevron (Exclus). Dans une page de réglages, le même choix passe par `SettingsPage` (deux `Select` sur une ligne), pas par ces pastilles.
+4. Pas de chevron (Exclus). Dans une page de réglages, le même choix passe par une ligne `selects` de `SettingsPage` (D-452), décrite par des données, pas par ces composants posés à la main.
 
 Story : `Simulations › Choix du modèle (D-450)`.
 
