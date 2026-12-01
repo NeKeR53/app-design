@@ -2670,7 +2670,7 @@
 - Options écartées : revenir au repère carré d'initiale (lu comme un avatar, D-369) ; une icône seulement quand l'app la fournit (le pied resterait inégal par défaut).
 - Validation : par délégation de l'utilisateur, 2026-11-24 (demande d'Alexandre : « mettre une icône de workspace »)
 
-## D-380 — Choix du modèle dans la zone de chat : un volet de champs
+## D-380 — Choix du modèle dans la zone de chat : un volet de champs (remplacée par D-450)
 - Date : 2026-11-24
 - Portée : ChatOptions, Popover, Slider (exemple d'assemblage ; le choix du modèle reste construit par l'app)
 - Décision : le choix du modèle s'ouvre dans un Popover depuis un `ChatOptionButton` (« Modèle avancé Moyen ») : liste des modèles (Select), effort en curseur à crans avec la valeur en mots à droite, interrupteur « Mode rapide ». Pas de titre de volet : les libellés des champs suffisent et s'alignent sur le même bord. Slider gagne deux options facultatives : `formatValue` (texte affiché et lu à la place du nombre) et `showSteps` (un cran par pas, 20 au plus).
@@ -3248,3 +3248,16 @@
 - Raison : vu en vérifiant le rendu : sur `--surface-side` (#f3f3f3), un bouton secondaire (`--field`, #f2f2f2) et le champ « Répondre » perdaient leur fond ; « Ouvrir l'agent » se lisait comme du texte.
 - Options écartées : fond `--surface-side` comme oneapp (Q3 B : boutons invisibles) ; boutons `subtle` dans le panneau (même défaut).
 - Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/AgentOrchestration-v1.html (Q3 A). Story `Orchestration`.
+
+## D-450 — Choix du modèle dans la zone de chat : deux pastilles, deux menus
+- Date : 2026-12-01
+- Portée : ChatOptions, DropdownMenu (exemple d'assemblage ; le choix du modèle reste construit par l'app). Remplace D-380.
+- Décision : deux `ChatOptionButton` dans `ChatOptions`, chacun déclencheur d'un `DropdownMenu` à choix coché, ouvert au-dessus (`top end`), comme l'autonomie (D-371).
+  - Pastille du modèle : le nom du modèle (le nom du fournisseur ou du harnais pour son modèle par défaut). Menu : une `DropdownMenu.Section` `selectionMode="single"` par fournisseur, titrée par lui (« Par défaut », puis un élément par modèle affiché) ; le fournisseur se déduit du modèle, sans boutons radio. En pied, après un séparateur, hors section de choix : « Choisir les modèles affichés… ».
+  - Fournisseur fixé (conversation commencée) : sa section seule, puis une section « Autres fournisseurs » (dans Alfred « Autres harnais ») avec un élément inactif par fournisseur, raison en `disabledReason` (« Nouvelle conversation pour changer de harnais. »). Les modèles des autres fournisseurs ne s'affichent pas.
+  - Pastille d'effort : la valeur seule (« Élevé ») ; au défaut, « Effort par défaut ». Menu : section « Effort », « Par défaut » puis les seuls niveaux du modèle, du plus léger au plus poussé. Absente quand le modèle n'a qu'un niveau (ou son modèle par défaut).
+  - Changer de modèle garde l'effort s'il existe pour le nouveau modèle, sinon revient à « Par défaut ». Pas de chevron sur les pastilles (D-371 inchangée). Liste des modèles en erreur : le modèle choisi reste coché, un élément inactif dit l'erreur.
+  - Dans une page de réglages, le même choix passe par une ligne de `SettingsPage` à deux `Select` (type `selects`, décision de la session `SettingsPage`), pas par ces pastilles.
+- Raison : le volet de D-380 était lourd (trois champs, deux clics de plus pour changer de modèle) et contredisait la spec de `Slider` (« pas pour un choix parmi quelques options »). Chaque valeur se change en deux clics, avec des composants existants : aucun changement de composant.
+- Options écartées : une pastille avec un sous-menu d'effort par modèle (Q1 B : élément à la fois coché et ouvrant un sous-menu) ; une pastille et un menu à deux parties (Q1 C : menu de 20 lignes) ; chevron sur les pastilles à menu (Q2 B) ; chaque modèle des autres fournisseurs inactif avec sa raison (Q3 A : raison répétée) ; autres fournisseurs cachés (Q3 C) ; « Effort élevé » toujours préfixé (Q4 B) ; « Par défaut » seul (Q4 C) ; les pastilles du chat dans une ligne de réglages (Q5 C, casse D-200).
+- Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/ChatModelChoice-v1.html (Q1 A, Q2 A, Q3 B, Q4 A, Q5 B). Story `Simulations › Choix du modèle`.
