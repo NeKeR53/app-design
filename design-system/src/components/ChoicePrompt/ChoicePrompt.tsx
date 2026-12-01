@@ -2,8 +2,10 @@
  * Question ou autorisation de l'agent, au-dessus de la zone de saisie. Spec : ChoicePrompt.spec.md. Décision : D-377.
  * Reprise de la carte de question de l'app de référence : options numérotées, touches 1 à 9, « Autre réponse… ».
  * Les options sont des actions immédiates : `ListBox` de React Aria sans sélection, avec `onAction`.
+ * D-448 : `details`, un détail repliable au contenu riche (« Mission proposée »), sous la question.
  */
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { type ReactNode, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { ChevronDown } from "../../icons";
 import { ListBox, ListBoxItem } from "react-aria-components/ListBox";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Button } from "../Button/Button";
@@ -17,6 +19,16 @@ export interface ChoiceOption {
   description?: string;
 }
 
+/** Détail repliable de la carte : un libellé et un contenu riche (D-448). */
+export interface ChoicePromptDetails {
+  /** Libellé du bouton qui déplie : « Mission proposée ». */
+  label: string;
+  /** Contenu, riche : Markdown de l'app, liste, texte. */
+  content: ReactNode;
+  /** Déplié au premier affichage. Défaut : `false`. */
+  defaultExpanded?: boolean;
+}
+
 /** Réponse : une option choisie, ou un texte libre (« Autre réponse… »). */
 export type ChoicePromptAnswer = { id: string } | { text: string };
 
@@ -27,6 +39,11 @@ export interface ChoicePromptProps {
   kind?: "question" | "permission";
   /** Détail en police à chasse fixe : la commande à autoriser, par exemple. */
   detail?: string;
+  /**
+   * Détail repliable au contenu riche, sous la question : ce que l'agent propose de faire (« Mission proposée »).
+   * Replié par défaut. Facultatif ; `detail` reste pour une commande courte en chasse fixe (D-448).
+   */
+  details?: ChoicePromptDetails;
   /** Options numérotées ; les 9 premières répondent aux touches 1 à 9. */
   options: ChoiceOption[];
   /** Ajoute « Autre réponse… », qui s'ouvre en champ de texte. Défaut : `true` pour une question, `false` pour une autorisation. */
@@ -42,7 +59,7 @@ const optionRow = "flex min-h-8 w-full cursor-default items-center gap-2 rounded
 /** Anneau de focus à l'intérieur de la ligne. */
 const insetFocus = insetFocusRing;
 
-export function ChoicePrompt({ question, kind = "question", detail, options, allowOther, onChoose, isDisabled = false }: ChoicePromptProps) {
+export function ChoicePrompt({ question, kind = "question", detail, details, options, allowOther, onChoose, isDisabled = false }: ChoicePromptProps) {
   const m = useMessages();
   const headingId = useId();
   const [other, setOther] = useState<string | null>(null);
@@ -80,6 +97,7 @@ export function ChoicePrompt({ question, kind = "question", detail, options, all
         {question}
       </p>
       {detail && <pre className="m-0 overflow-auto rounded-md bg-surface-side px-3 py-2 font-mono text-sm whitespace-pre-wrap text-fg [overflow-wrap:anywhere]">{detail}</pre>}
+      {details && <Details {...details} />}
       {options.length > 0 && (
         <ListBox
           aria-label={m.choiceOptions}
@@ -141,6 +159,35 @@ export function ChoicePrompt({ question, kind = "question", detail, options, all
           />
         ))}
     </section>
+  );
+}
+
+/** Détail repliable (D-448) : bouton `--fs-sm` en `--fg-2` avec chevron, contenu sur `--surface-side`, 40 % de hauteur au plus. */
+function Details({ label, content, defaultExpanded = false }: ChoicePromptDetails) {
+  const panel = useId();
+  const [open, setOpen] = useState(defaultExpanded);
+  return (
+    <div data-choice-details="" className="flex flex-col gap-1">
+      <RACButton
+        aria-expanded={open}
+        {...(open ? { "aria-controls": panel } : {})}
+        onPress={() => setOpen(!open)}
+        className={cx(buttonReset, "-ms-1 inline-flex min-h-7 w-fit cursor-default items-center gap-1.5 rounded-sm px-1.5 text-sm text-fg-2 data-hovered:text-fg", insetFocus)}
+      >
+        <ChevronDown size={12} className={cx("shrink-0 text-fg-3", !open && "-rotate-90")} />
+        {label}
+      </RACButton>
+      {open && (
+        <div
+          id={panel}
+          role="region"
+          aria-label={label}
+          className="socle-box max-h-[40vh] min-w-0 overflow-auto rounded-md bg-surface-side px-3 py-2 text-md leading-[1.5] text-fg [overflow-wrap:anywhere]"
+        >
+          {content}
+        </div>
+      )}
+    </div>
   );
 }
 

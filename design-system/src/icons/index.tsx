@@ -75,6 +75,8 @@ export const ICON_NAMES = [
   "RotateCcw",
   "Shuffle",
   "Folder",
+  "GitCommit",
+  "GitPullRequest",
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -416,4 +418,11 @@ export const Shuffle = icon(
 export const Folder = icon(
   <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />,
   "Folder",
+);
+/** Commit annoncé dans un compte rendu d'agent (AgentReport, D-447). */
+export const GitCommit = icon(<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 12h6M15 12h6" />, "GitCommit");
+/** Pull request annoncée dans un compte rendu d'agent (AgentReport, D-447). */
+export const GitPullRequest = icon(
+  <path d="M18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM13 6h3a2 2 0 0 1 2 2v7M6 9v12" />,
+  "GitPullRequest",
 );

@@ -3200,3 +3200,51 @@
 - Chemin le moins cassant : la variante `list`, son placement dans le cadre et `onEdit` restent le défaut ; une app passe à la pile avec deux options facultatives (`variant`, `queuePlacement`) et `onChangeText`. Seul le rendu de `delivery="sending"` change (pointillés), un état d'attente sans API nouvelle : version mineure.
 - Options écartées : Q1 B (pointillés avec le fond : le passage à « lu » se voit moins) ; Q1 C (pointillés qui défilent : du mouvement en continu) ; Q2 A (pile toujours dépliée : plus de place) ; Q2 B (bloc numéroté : moins « objet » à attraper) ; Q2 D (file au bout du relevé : sort de l'écran quand on remonte) ; Q2 C au clic (le survol suffit et garde la pile repliée au repos) ; Q3 B (message en file aussi dans le relevé, sans contour : en double à l'écran).
 - Validation : docs/validation/components/MessageQueue-v2.html (Q1 A, Q2 C au survol, Q3 A), le 2026-12-01.
+
+## D-444 — Délégation à un autre agent : une ligne d'activité repliée
+- Date : 2026-12-01
+- Portée : AgentActivity (`kind="delegate"`)
+- Décision : `AgentActivity` reçoit `kind="delegate"` (robot) et deux options facultatives : `facts` (`{ label, value }[]`, « Mission », « Cible », « Modèle », valeur riche) et `onOpenAgent` (« Ouvrir l'agent »). La ligne dit « Confié à **nom** » : le nom en graisse 600 et `--fg`, pas en chasse fixe. Repliée par défaut ; dépliée : la sortie éventuelle en texte, les faits en deux colonnes, puis « Ouvrir l'agent » (`Button` `sm`). Pas de roue pendant le travail de l'agent (D-391) ; « Échec » et « Arrêté » comme un outil.
+- Raison : une app qui orchestre plusieurs agents (oneapp) montre où le travail a été confié ; c'est une activité de l'agent comme une autre, sur la même ligne de 28 px.
+- Options écartées : un composant à part (doublerait la ligne d'outil) ; le nom en chasse fixe (c'est un nom, pas un chemin) ; une roue pendant le travail (contraire à D-391) ; robot en `--accent` comme dans oneapp (contraire à D-001).
+- Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/AgentOrchestration-v1.html (Q1 A, Q2 A). Story `Delegation`.
+
+## D-445 — Message entre agents : `AgentMessage`
+- Date : 2026-12-01
+- Portée : AgentMessage (nouveau)
+- Décision : nouveau composant `AgentMessage`, ligne d'activité « **émetteur** → destinataire · nature · heure », repliée. Natures : `info`, `question`, `answer`, `decision` (« Décision attendue », seule en `--warning`). Dépliée : le texte (riche), l'état de remise (`delivery`) et l'accusé (`receipt`, après une coche), textes écrits par l'app. Une question ou une décision qui attend une réponse (`awaitingReply` + `onReply`) est dépliée à l'arrivée avec un champ « Répondre » : une ligne qui grandit ; Entrée envoie, Maj+Entrée va à la ligne, Échap replie le message et rend le focus à la ligne. `emphasis` choisit le nom en gras (l'autre agent). L'heure arrive déjà écrite (`time`, `dateTime`).
+- Raison : quand des agents se parlent, l'utilisateur doit voir qui parle à qui et repérer d'un coup d'œil ce qui attend sa décision, sans lire chaque message.
+- Options écartées : champ d'une ligne fixe comme dans oneapp (Q4 B : une réponse peut avoir deux phrases ; le champ qui grandit est celui de `ChoicePrompt`) ; chaque nature en couleur (seule la décision demande d'agir) ; heure formatée par Socle (l'app connaît déjà son format) ; « Répondre » toujours visible (charge les messages déjà traités).
+- Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/AgentOrchestration-v1.html (Q4 A). Stories `Natures`, `Deplie`, `DecisionAttendue`, `NomEnAvant`.
+
+## D-446 — Échange direct entre deux agents : `ActivityGroup exchange`
+- Date : 2026-12-01
+- Portée : ActivityGroup
+- Décision : `ActivityGroup` reçoit `exchange` (`{ agents: [A, B], count?, onStop? }`, facultatif) et `children` ; `items` devient facultatif (défaut `[]`). En-tête : robot, « Échange **A** ⇄ **B** · N messages » (N : `count`, sinon le nombre d'enfants), chevron ; « ⇄ » est lu « et ». Déplié par défaut ; les `AgentMessage` des enfants viennent dessous, sans cadre, en retrait de 23 px, dans une liste nommée par l'en-tête. `onStop` ajoute au bout de l'en-tête « Arrêter l'échange entre A et B » : `IconButton`, carré plein (D-437), hors du bouton qui replie.
+- Raison : un échange direct entre deux agents est une suite de messages qui se lit d'un bloc et peut s'arrêter d'un geste ; c'est un groupe, comme une suite d'outils.
+- Options écartées : bouton à texte « Arrêter » (D-437 : une icône d'arrêt pleine, alignée sur les autres arrêts) ; groupe replié par défaut (l'échange en cours se suit) ; un cadre autour des messages (double le cadre de chaque message déplié).
+- Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/AgentOrchestration-v1.html (Q3 A). Story `Echange`.
+
+## D-447 — Compte rendu d'un agent : `AgentReport` et `AgentReportBatch`
+- Date : 2026-12-01
+- Portée : AgentReport, AgentReportBatch (nouveaux) ; icônes internes `GitCommit`, `GitPullRequest`
+- Décision : nouveau composant `AgentReport`. Repliée : « Retour de **nom** · statut · durée · outils » ; statut en mot et en ton : Réussi `--success`, Partiel `--warning`, Échec `--danger`, Arrêté `--fg-3`. Dépliée, dans cet ordre : bilan (`summary`, riche), questions restées ouvertes, commits (sha court en chasse fixe) et pull requests (lien si `onPress`), pièces (`artifacts`), modifications (`changes` : `DiffStat` ou `DiffView` de l'app), puis « Ouvrir l'agent » et « Reprendre », suivi de sa note (`resumeNote`), qui entre dans le nom du bouton. `AgentReportBatch` : les comptes rendus remis ensemble, une ligne par agent, liste sans cadre ni titre visible.
+- Raison : l'agent qui a confié le travail reçoit des comptes rendus ; l'utilisateur doit voir d'un coup d'œil qui a réussi, puis lire le détail et reprendre la main si besoin.
+- Options écartées : un badge de statut répété dans le panneau (oneapp : le statut est déjà sur la ligne) ; un cadre autour du lot (oneapp l'a retiré : il éloigne les lignes du fil) ; la note de reprise en `aria-describedby` (demanderait une option de plus à `Button`).
+- Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/AgentOrchestration-v1.html. Stories `Statuts`, `Deplie`, `LigneSeule`.
+
+## D-448 — ChoicePrompt : un détail repliable au contenu riche
+- Date : 2026-12-01
+- Portée : ChoicePrompt
+- Décision : option facultative `details` (`{ label, content: ReactNode, defaultExpanded? }`). Sous la question (et sous `detail`), un bouton `--fs-sm` en `--fg-2` avec chevron (« Mission proposée »), replié par défaut ; déplié, un bloc `--surface-side`, rayon `--radius-md`, texte `--fs-md`, contenu riche (Markdown de l'app), 40 % de la hauteur au plus, qui défile, `region` nommée par le libellé. Les touches 1 à 9 répondent toujours. `detail` reste pour une commande courte en chasse fixe. Usage : l'agent propose de lancer un autre agent (« Lancer l'agent », « Ignorer »).
+- Raison : une mission proposée a des paragraphes et des listes ; en chasse fixe et toujours dépliée, elle prenait la place des options.
+- Options écartées : rendre `detail` riche (changerait l'existant) ; détail déplié par défaut (Q5 B : pousse les options vers le bas du pied, borné à 40 %) ; une `Modal` pour lire la mission (sort du fil).
+- Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/AgentOrchestration-v1.html (Q5 A). Story `DetailRepliable`.
+
+## D-449 — Panneau d'une ligne d'agent : un cadre, pas de fond
+- Date : 2026-12-01
+- Portée : AgentActivity (`delegate`), AgentMessage, AgentReport
+- Décision : le panneau déplié d'une ligne d'agent est un cadre `--line` sans fond, rayon `--radius-md`, marges 10 × 12 px, aligné sur le texte de la ligne (23 px). La sortie d'un outil garde son fond `--surface-side` (texte en lecture seule).
+- Raison : vu en vérifiant le rendu : sur `--surface-side` (#f3f3f3), un bouton secondaire (`--field`, #f2f2f2) et le champ « Répondre » perdaient leur fond ; « Ouvrir l'agent » se lisait comme du texte.
+- Options écartées : fond `--surface-side` comme oneapp (Q3 B : boutons invisibles) ; boutons `subtle` dans le panneau (même défaut).
+- Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/AgentOrchestration-v1.html (Q3 A). Story `Orchestration`.

@@ -526,6 +526,40 @@ export interface SocleMessages {
   workWorking: string;
   workSince: (duration: string) => string;
   workSummary: (duration: string, tools: number) => string;
+  /* Orchestration d'agents : délégation, messages, échange, compte rendu (D-444 à D-447) */
+  /** « Ouvrir l'agent » d'une délégation ou d'un compte rendu. */
+  agentOpen: string;
+  /** Nature d'un message entre agents. */
+  agentNatureInfo: string;
+  agentNatureQuestion: string;
+  agentNatureAnswer: string;
+  agentNatureDecision: string;
+  /** Lu à la place de la flèche « → » entre émetteur et destinataire. */
+  agentMessageTo: string;
+  /** Champ de réponse à un message : nom et texte d'attente. */
+  agentReplyLabel: (from: string) => string;
+  agentReplyPlaceholder: string;
+  agentReply: string;
+  /** En-tête d'un échange entre deux agents. */
+  agentExchange: string;
+  /** Lu à la place de « ⇄ » entre les deux agents d'un échange. */
+  agentExchangeAnd: string;
+  agentExchangeCount: (count: number) => string;
+  agentExchangeStop: (a: string, b: string) => string;
+  /** Compte rendu : « Retour de », statuts, outils, sections, actions. */
+  agentReportFrom: string;
+  agentReportSuccess: string;
+  agentReportPartial: string;
+  agentReportFailed: string;
+  agentReportStopped: string;
+  agentReportTools: (count: number) => string;
+  agentReportQuestions: string;
+  agentReportDeliveries: string;
+  agentReportCommit: string;
+  agentReportPullRequest: string;
+  agentReportArtifacts: string;
+  agentReportResume: string;
+  agentReportBatch: (count: number) => string;
   /* BackgroundTasks (D-401) */
   /** Nom de la liste des tâches. */
   tasksLabel: string;
@@ -1014,6 +1048,32 @@ export const frenchMessages: SocleMessages = {
   workWorking: "Travail en cours",
   workSince: (d) => `depuis ${d}`,
   workSummary: (d, n) => `A travaillé pendant ${d} · ${n} outil${n === 1 ? " appelé" : "s appelés"}`,
+  agentOpen: "Ouvrir l'agent",
+  agentNatureInfo: "Information",
+  agentNatureQuestion: "Question",
+  agentNatureAnswer: "Réponse",
+  agentNatureDecision: "Décision attendue",
+  agentMessageTo: "à",
+  agentReplyLabel: (f) => `Votre réponse à ${f}`,
+  agentReplyPlaceholder: "Votre réponse…",
+  agentReply: "Répondre",
+  agentExchange: "Échange",
+  agentExchangeAnd: "et",
+  agentExchangeCount: (n) => `${num(n)} message${s(n)}`,
+  agentExchangeStop: (a, b) => `Arrêter l'échange entre ${a} et ${b}`,
+  agentReportFrom: "Retour de",
+  agentReportSuccess: "Réussi",
+  agentReportPartial: "Partiel",
+  agentReportFailed: "Échec",
+  agentReportStopped: "Arrêté",
+  agentReportTools: (n) => `${num(n)} outil${s(n)}`,
+  agentReportQuestions: "Questions à résoudre",
+  agentReportDeliveries: "Commits et pull requests",
+  agentReportCommit: "Commit",
+  agentReportPullRequest: "Pull request",
+  agentReportArtifacts: "Pièces produites",
+  agentReportResume: "Reprendre",
+  agentReportBatch: (n) => `Comptes rendus de ${num(n)} agent${s(n)}`,
   choiceQuestion: "Question de l'agent",
   choicePermission: "Autorisation demandée",
   choiceOptions: "Réponses proposées",

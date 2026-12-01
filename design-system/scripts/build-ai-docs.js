@@ -4,7 +4,7 @@
 //   ai/specs/<X>.md   ← spec de chaque composant, pattern et gabarit exporté
 //   ai/docs/*.md      ← principes, règles de placement, journal des décisions
 //   ai/recipes/       ← recettes de pages : <Nom>.md et ses captures <Nom>-clair.png, <Nom>-sombre.png (D-405)
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -25,13 +25,18 @@ const entries = [];
 for (const kind of ["components", "patterns", "templates"]) {
   const dir = join(root, "src", kind);
   if (!existsSync(dir)) continue;
-  for (const name of readdirSync(dir)) {
-    const spec = join(dir, name, `${name}.spec.md`);
-    if (!existsSync(spec) || !exported.has(name)) continue;
-    const md = readFileSync(spec, "utf8");
-    cpSync(spec, join(out, "specs", `${name}.md`));
-    const section = (title) => (md.split(new RegExp(`^## ${title}\\s*$`, "m"))[1] ?? "").split(/^## /m)[0].trim();
-    entries.push({ name, kind, role: section("Rôle").split("\n")[0], options: section("Options") });
+  for (const folder of readdirSync(dir)) {
+    if (!existsSync(join(dir, folder)) || !statSync(join(dir, folder)).isDirectory()) continue;
+    // La spec du dossier, puis ses specs voisines exportées (AgentActivity/AgentMessage.spec.md, WorkStatus…).
+    const names = [folder, ...readdirSync(join(dir, folder)).filter((f) => f.endsWith(".spec.md")).map((f) => f.slice(0, -8)).filter((n) => n !== folder).sort()];
+    for (const name of names) {
+      const spec = join(dir, folder, `${name}.spec.md`);
+      if (!existsSync(spec) || !exported.has(name)) continue;
+      const md = readFileSync(spec, "utf8");
+      cpSync(spec, join(out, "specs", `${name}.md`));
+      const section = (title) => (md.split(new RegExp(`^## ${title}\\s*$`, "m"))[1] ?? "").split(/^## /m)[0].trim();
+      entries.push({ name, kind, role: section("Rôle").split("\n")[0], options: section("Options") });
+    }
   }
 }
 

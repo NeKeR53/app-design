@@ -3,15 +3,25 @@
  * Repris des activités de l'app de référence : icône par type, verbe et objet, roue pendant l'exécution,
  * « Échec » en rouge qui reste visible, sortie de l'outil en lecture seule (2 à 12 lignes). Groupe au-delà de 3 (Chat-v1, Q7 A).
  * D-384 (AgentActivity-v2) : objet en lien (`onObjectPress`), pièces sous la sortie (`attachments`), état « Arrêté » (`stopped`).
+ * D-444 (AgentOrchestration-v1) : `kind="delegate"`, travail confié à un autre agent ; D-446 : `ActivityGroup exchange`.
  */
-import { type ReactNode, useId, useState } from "react";
+import { Children, type ReactNode, useId, useState } from "react";
 import { Button } from "react-aria-components/Button";
-import { BookOpen, Brain, ChevronDown, Folder, Pencil, Search, SquareTerminal, Wrench } from "../../icons";
+import { BookOpen, Bot, Brain, ChevronDown, Folder, Pencil, Search, Square, SquareTerminal, Wrench } from "../../icons";
 import { buttonReset, cx, focusRing, nativeFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
+import { Button as SocleButton } from "../Button/Button";
+import { IconButton } from "../IconButton/IconButton";
 import { Link } from "../Link/Link";
+import { AgentRow, agentName } from "./AgentRow";
 
-export type ActivityKind = "command" | "edit" | "search" | "read" | "list" | "think" | "other";
+export type ActivityKind = "command" | "edit" | "search" | "read" | "list" | "think" | "delegate" | "other";
+
+/** Fait montré au dépli d'une délégation : « Mission », « Cible », « Modèle » (D-444). */
+export interface ActivityFact {
+  label: string;
+  value: ReactNode;
+}
 export type ActivityStatus = "running" | "done" | "error" | "stopped";
 
 export interface AgentActivityProps {
@@ -38,6 +48,13 @@ export interface AgentActivityProps {
    * La ligne devient repliable, comme avec `detail` (D-384).
    */
   attachments?: ReactNode;
+  /**
+   * Délégation (`kind="delegate"`) : faits montrés au dépli, dans l'ordre (« Mission », « Cible », « Modèle »).
+   * Le texte de la mission peut être riche (Markdown de l'app). Sans effet sur un autre type (D-444).
+   */
+  facts?: ActivityFact[];
+  /** Délégation : « Ouvrir l'agent » au dépli, qui ouvre la conversation de l'agent chargé du travail (D-444). */
+  onOpenAgent?: () => void;
 }
 
 /** Outil d'un groupe : mêmes champs qu'une ligne, avec un identifiant stable. */
@@ -45,9 +62,26 @@ export interface ActivityItem extends AgentActivityProps {
   id: string;
 }
 
+/** Échange direct entre deux agents (D-446). */
+export interface ActivityExchange {
+  /** Les deux agents, dans l'ordre du premier message. */
+  agents: [string, string];
+  /** Nombre de messages. Défaut : le nombre d'enfants. */
+  count?: number;
+  /** « Arrêter l'échange » : icône d'arrêt pleine au bout de l'en-tête (D-437). Sans elle, pas d'action. */
+  onStop?: () => void;
+}
+
 export interface ActivityGroupProps {
-  /** Outils, dans l'ordre d'exécution. */
-  items: ActivityItem[];
+  /** Outils, dans l'ordre d'exécution. Facultatif avec `exchange`. */
+  items?: ActivityItem[];
+  /**
+   * Échange direct entre deux agents : en-tête « Échange **A ⇄ B** · N messages », les `AgentMessage` des enfants
+   * en retrait dessous. Déplié par défaut. Remplace le résumé d'outils (D-446).
+   */
+  exchange?: ActivityExchange;
+  /** Avec `exchange` : les `AgentMessage` de l'échange, dans l'ordre. */
+  children?: ReactNode;
   /** Déplié par défaut. Défaut : déplié tant qu'un outil tourne, replié ensuite. */
   defaultExpanded?: boolean;
   /**
@@ -67,6 +101,7 @@ const ICONS = {
   read: BookOpen,
   list: Folder,
   think: Brain,
+  delegate: Bot,
   other: Wrench,
 } as const;
 
@@ -135,6 +170,80 @@ const chevron = (open: boolean) => <ChevronDown size={12} className={cx("shrink-
 
 /** Un outil appelé par l'agent, sur une ligne ; avec `detail` ou `attachments`, la ligne s'ouvre sur sa sortie. */
 export function AgentActivity(props: AgentActivityProps) {
+  if (props.kind === "delegate") return <DelegateActivity {...props} />;
+  return <ToolActivity {...props} />;
+}
+
+/** État d'une délégation, après le nom : seuls « Échec » et « Arrêté » se voient (comme un outil). */
+function StatusText({ status = "done" }: { status?: ActivityStatus }) {
+  const m = useMessages();
+  if (status === "error") return <span className="font-medium text-danger">{m.activityFailed}</span>;
+  if (status === "stopped") return <span className="font-medium text-fg-3">{m.activityStopped}</span>;
+  return <span className="sr-only">{status === "running" ? m.activityRunning : m.activityDone}</span>;
+}
+
+/**
+ * Délégation : « Confié à **nom** », robot, repliée. Dépliée : la sortie éventuelle, les faits (mission, cible, modèle)
+ * et « Ouvrir l'agent » (D-444). Pas de roue pendant le travail de l'agent (D-391).
+ */
+function DelegateActivity({ verb, object, status = "done", detail, facts, onOpenAgent, attachments }: AgentActivityProps) {
+  const m = useMessages();
+  const text = detail?.trim() ? detail : undefined;
+  const title = object ? `${verb} ${object}` : verb;
+  const failedOrStopped = status === "error" || status === "stopped";
+  const body =
+    text || facts?.length || onOpenAgent || attachments ? (
+      <>
+        {text && <p className="m-0 whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p>}
+        {facts && facts.length > 0 && (
+          <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+            {facts.map((f) => (
+              <div key={f.label} className="contents">
+                <dt className="text-fg-2">{f.label}</dt>
+                <dd className="m-0 min-w-0 [overflow-wrap:anywhere]">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {attachments && (
+          <div role="group" aria-label={m.activityAttachments(title)} className="flex min-w-0 flex-wrap gap-2">
+            {attachments}
+          </div>
+        )}
+        {onOpenAgent && (
+          <div className="flex flex-wrap items-center gap-2">
+            <SocleButton size="sm" onPress={onOpenAgent}>
+              {m.agentOpen}
+            </SocleButton>
+          </div>
+        )}
+      </>
+    ) : undefined;
+  return (
+    <AgentRow
+      data={{ "data-activity": status, "data-activity-kind": "delegate" }}
+      title={title}
+      label={
+        <>
+          {verb}
+          {object && (
+            <>
+              {" "}
+              <span className={agentName}>{object}</span>
+            </>
+          )}
+          {failedOrStopped ? " · " : null}
+          <StatusText status={status} />
+        </>
+      }
+    >
+      {body}
+    </AgentRow>
+  );
+}
+
+/** Outil : ligne d'outil, repliable sur sa sortie. */
+function ToolActivity(props: AgentActivityProps) {
   const m = useMessages();
   const { verb, object, detail, attachments, onObjectPress } = props;
   const [open, setOpen] = useState(false);
@@ -180,7 +289,50 @@ export function AgentActivity(props: AgentActivityProps) {
  * (« 5 outils exécutés · 1 en cours · 1 en échec · 1 arrêté »), déplié tant qu'un outil tourne.
  * Replié, un outil en échec reste visible sous le résumé.
  */
-export function ActivityGroup({ items, defaultExpanded, groupAbove = GROUP_ABOVE }: ActivityGroupProps) {
+export function ActivityGroup(props: ActivityGroupProps) {
+  if (props.exchange) return <ExchangeGroup {...props} exchange={props.exchange} />;
+  return <ToolGroup {...props} />;
+}
+
+/**
+ * Échange direct entre deux agents : « Échange **A ⇄ B** · N messages », déplié par défaut, messages en retrait ;
+ * « Arrêter l'échange » au bout, hors du bouton qui replie (D-446, D-437).
+ */
+function ExchangeGroup({ exchange, children, defaultExpanded = true }: ActivityGroupProps & { exchange: ActivityExchange }) {
+  const m = useMessages();
+  const [a, b] = exchange.agents;
+  const messages = Children.toArray(children);
+  const count = exchange.count ?? messages.length;
+  const title = `${m.agentExchange} ${a} ⇄ ${b} · ${m.agentExchangeCount(count)}`;
+  return (
+    <AgentRow
+      data={{ "data-activity-exchange": "" }}
+      title={title}
+      defaultOpen={defaultExpanded}
+      bare
+      label={
+        <>
+          {m.agentExchange} <span className={agentName}>{a}</span> <span aria-hidden="true">⇄</span>
+          <span className="sr-only"> {m.agentExchangeAnd} </span> <span className={agentName}>{b}</span> · {m.agentExchangeCount(count)}
+        </>
+      }
+      end={
+        exchange.onStop && <IconButton icon={<Square size={14} />} label={m.agentExchangeStop(a, b)} onPress={exchange.onStop} />
+      }
+    >
+      {messages.length > 0 ? (
+        <ol aria-label={title} className="m-0 -mt-1 list-none p-0">
+          {messages.map((child, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: les enfants gardent leur propre clé ; l'ordre ne change pas.
+            <li key={i}>{child}</li>
+          ))}
+        </ol>
+      ) : null}
+    </AgentRow>
+  );
+}
+
+function ToolGroup({ items = [], defaultExpanded, groupAbove = GROUP_ABOVE }: ActivityGroupProps) {
   const m = useMessages();
   const panel = useId();
   const [choice, setChoice] = useState<boolean | undefined>(defaultExpanded);

@@ -117,3 +117,40 @@ export const Inactive: Story = {
     await expect(c.getByRole("button", { name: "Autre réponse…" })).toBeDisabled();
   },
 };
+
+/** Détail repliable au contenu riche (D-448) : l'agent propose de lancer un autre agent ; la mission se lit au dépli. */
+export const DetailRepliable: Story = {
+  args: {
+    question: "Lancer un agent pour corriger le site ?",
+    options: [
+      { id: "launch", label: "Lancer l'agent" },
+      { id: "ignore", label: "Ignorer" },
+    ],
+    allowOther: false,
+    details: {
+      label: "Mission proposée",
+      content: (
+        <>
+          <p className="m-0 mb-2">Afficher l'erreur de date sous le champ, comme l'API la renvoie.</p>
+          <ul className="m-0 ps-5">
+            <li>Lire le code d'erreur 400.</li>
+            <li>Ajouter un test du formulaire.</li>
+          </ul>
+        </>
+      ),
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    const toggle = c.getByRole("button", { name: "Mission proposée" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(c.queryByText("Ajouter un test du formulaire.")).toBeNull();
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(c.getByRole("region", { name: "Mission proposée" })).toBeInTheDocument();
+    await expect(c.getByText("Ajouter un test du formulaire.")).toBeInTheDocument();
+    // Les touches 1 à 9 répondent toujours depuis la carte.
+    await userEvent.keyboard("1");
+    await expect(args.onChoose).toHaveBeenLastCalledWith({ id: "launch" });
+  },
+};

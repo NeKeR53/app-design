@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.32.1";
+export const SOCLE_VERSION = "1.33.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -315,7 +315,26 @@ export type { ChatMessageDelivery, ChatMessageProps, ChatMessageRole } from "./c
 export { MessageActions } from "./components/ChatTranscript/MessageActions";
 export type { MessageActionsProps } from "./components/ChatTranscript/MessageActions";
 export { AgentActivity, ActivityGroup } from "./components/AgentActivity/AgentActivity";
-export type { AgentActivityProps, ActivityGroupProps, ActivityItem, ActivityKind, ActivityStatus } from "./components/AgentActivity/AgentActivity";
+export type {
+  AgentActivityProps,
+  ActivityGroupProps,
+  ActivityItem,
+  ActivityKind,
+  ActivityStatus,
+  ActivityFact,
+  ActivityExchange,
+} from "./components/AgentActivity/AgentActivity";
+export { AgentMessage } from "./components/AgentActivity/AgentMessage";
+export type { AgentMessageProps, AgentMessageNature } from "./components/AgentActivity/AgentMessage";
+export { AgentReport, AgentReportBatch } from "./components/AgentActivity/AgentReport";
+export type {
+  AgentReportProps,
+  AgentReportBatchProps,
+  AgentReportStatus,
+  AgentReportQuestion,
+  AgentReportCommit,
+  AgentReportPullRequest,
+} from "./components/AgentActivity/AgentReport";
 export { WorkStatus } from "./components/AgentActivity/WorkStatus";
 export type { WorkStatusProps, WorkPhase } from "./components/AgentActivity/WorkStatus";
 export { WorkSummary } from "./components/AgentActivity/WorkSummary";
@@ -323,7 +342,7 @@ export type { WorkSummaryProps } from "./components/AgentActivity/WorkSummary";
 export { BackgroundTasks } from "./components/BackgroundTasks/BackgroundTasks";
 export type { BackgroundTask, BackgroundTaskKind, BackgroundTasksProps } from "./components/BackgroundTasks/BackgroundTasks";
 export { ChoicePrompt } from "./components/ChoicePrompt/ChoicePrompt";
-export type { ChoicePromptProps, ChoiceOption, ChoicePromptAnswer } from "./components/ChoicePrompt/ChoicePrompt";
+export type { ChoicePromptProps, ChoiceOption, ChoicePromptAnswer, ChoicePromptDetails } from "./components/ChoicePrompt/ChoicePrompt";
 
 /* Sources citées (D-411) */
 export { SourceList } from "./components/SourceList/SourceList";

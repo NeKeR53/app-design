@@ -3,7 +3,10 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { AttachmentChip } from "../AttachmentChip/AttachmentChip";
 import { ChatTranscript } from "../ChatTranscript/ChatTranscript";
+import { DiffStat } from "../DiffView/DiffView";
 import { ActivityGroup, AgentActivity, type ActivityItem } from "./AgentActivity";
+import { AgentMessage } from "./AgentMessage";
+import { AgentReport, AgentReportBatch } from "./AgentReport";
 
 const meta: Meta<typeof AgentActivity> = {
   title: "Composants/AgentActivity",
@@ -374,4 +377,125 @@ export const BeaucoupDOutilsDansUnReleve: Story = {
     if (!scroller) throw new Error("zone qui défile du relevé introuvable");
     await expect(scroller.scrollHeight - scroller.clientHeight).toBeLessThan(80);
   },
+};
+
+/** Délégation (D-444) : robot, « Confié à **nom** », repliée ; dépliée : mission, cible, modèle et « Ouvrir l'agent ». */
+export const Delegation: Story = {
+  render: () => {
+    const open = fn();
+    return (
+      <>
+        <AgentActivity
+          kind="delegate"
+          verb="Confié à"
+          object="Agent API"
+          status="running"
+          facts={[
+            { label: "Mission", value: "Refuser une date de fin antérieure à la date de début, avec un test de bout en bout." },
+            { label: "Cible", value: "Service des réservations · api" },
+            { label: "Modèle", value: "Modèle avancé · raisonnement moyen" },
+          ]}
+          onOpenAgent={open}
+        />
+        <AgentActivity kind="delegate" verb="Confié à" object="Agent Site" status="error" facts={[{ label: "Mission", value: "Afficher l'erreur sous le champ." }]} />
+        <AgentActivity kind="delegate" verb="Confié à" object="Agent Notes" />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const row = c.getByRole("button", { name: /Confié à Agent API/ });
+    await expect(row).toHaveAttribute("aria-expanded", "false");
+    // Pas de roue pendant le travail de l'agent (D-391) ; le robot est neutre (D-001).
+    const running = canvasElement.querySelector('[data-activity="running"]') as HTMLElement;
+    await expect(running.querySelector("[data-spinner]")).toBeNull();
+    await expect(getComputedStyle(within(running).getByText("Agent API")).fontWeight).toBe("600");
+    await userEvent.click(row);
+    await expect(row).toHaveAttribute("aria-expanded", "true");
+    await expect(c.getByText("Mission")).toBeInTheDocument();
+    await expect(c.getByText("Service des réservations · api")).toBeInTheDocument();
+    await userEvent.click(c.getByRole("button", { name: "Ouvrir l'agent" }));
+    // Clavier : Entrée replie.
+    row.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(row).toHaveAttribute("aria-expanded", "false");
+    await expect(c.getByText("Échec")).toBeInTheDocument();
+    // Sans faits ni action, la ligne n'est pas repliable.
+    await expect(c.queryByRole("button", { name: /Agent Notes/ })).toBeNull();
+  },
+};
+
+/** Échange direct entre deux agents (D-446) : en-tête « Échange A ⇄ B · N messages », messages en retrait, « Arrêter l'échange » (carré plein, D-437). */
+const stopExchange = fn();
+export const Echange: Story = {
+  render: () => (
+    <ActivityGroup exchange={{ agents: ["Agent API", "Agent Site"], onStop: stopExchange }}>
+      <AgentMessage from="Agent API" to="Agent Site" nature="question" text="Le champ dateFin doit-il accepter une date passée ?" time="16:34" />
+      <AgentMessage from="Agent Site" to="Agent API" nature="answer" text="Non : le formulaire la refuse déjà." time="16:34" receipt="Accusé de réception à 16:35" />
+    </ActivityGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const header = c.getByRole("button", { name: /Échange Agent API/ });
+    await expect(header).toHaveAttribute("aria-expanded", "true");
+    await expect(header).toHaveTextContent("2 messages");
+    const list = c.getByRole("list");
+    await expect(within(list).getAllByRole("listitem")).toHaveLength(2);
+    // Les messages sont en retrait sous l'en-tête.
+    await expect(list.getBoundingClientRect().left).toBeGreaterThan(header.getBoundingClientRect().left + 16);
+    await userEvent.click(c.getByRole("button", { name: "Arrêter l'échange entre Agent API et Agent Site" }));
+    await expect(stopExchange).toHaveBeenCalled();
+    await userEvent.click(header);
+    await expect(c.queryByRole("list")).toBeNull();
+  },
+};
+
+/** Orchestration complète dans une colonne de conversation : délégations, échange, décision attendue, comptes rendus en lot. */
+export const Orchestration: Story = {
+  render: () => (
+    <div className="flex flex-col gap-1">
+      <AgentActivity kind="delegate" verb="Confié à" object="Agent API" facts={[{ label: "Mission", value: "Valider les dates côté API." }]} onOpenAgent={() => {}} />
+      <AgentActivity kind="delegate" verb="Confié à" object="Agent Site" facts={[{ label: "Mission", value: "Afficher l'erreur sous le champ." }]} onOpenAgent={() => {}} />
+      <p className="my-2 text-md text-fg">J'ai confié la correction à deux agents. Je reprends la main dès qu'ils ont fini.</p>
+      <ActivityGroup exchange={{ agents: ["Agent API", "Agent Site"], onStop: () => {} }}>
+        <AgentMessage from="Agent API" to="Agent Site" nature="question" text="Le champ dateFin doit-il accepter une date passée ?" time="16:34" />
+        <AgentMessage from="Agent Site" to="Agent API" nature="answer" text="Non : le formulaire la refuse déjà." time="16:34" />
+      </ActivityGroup>
+      <AgentMessage
+        from="Agent API"
+        to="Conversation principale"
+        nature="decision"
+        text="Une date de fin passée : faut-il la refuser (400) ou la ramener à aujourd'hui ?"
+        time="16:34"
+        delivery="Remis au tour suivant"
+        awaitingReply
+        onReply={() => {}}
+      />
+      <AgentReportBatch>
+        <AgentReport
+          agent="Agent API"
+          status="success"
+          durationMs={65000}
+          toolCount={4}
+          summary="Validation des dates ajoutée côté API, avec un test de bout en bout ; la suite de tests passe."
+          commits={[{ sha: "a1b2c3d4e5", message: "fix(api): valider les dates" }]}
+          pullRequests={[{ id: "128", title: "Valider les dates de réservation", onPress: () => {} }]}
+          changes={<DiffStat added={12} removed={3} />}
+          onOpenAgent={() => {}}
+          defaultExpanded
+        />
+        <AgentReport
+          agent="Agent Site"
+          status="failed"
+          durationMs={8000}
+          toolCount={0}
+          summary="L'installation des dépendances s'est arrêtée (ETIMEDOUT). Aucune modification."
+          onOpenAgent={() => {}}
+          onResume={() => {}}
+          resumeNote="Il repart là où il s'est arrêté et rend compte à l'agent principal."
+          defaultExpanded
+        />
+      </AgentReportBatch>
+    </div>
+  ),
 };

@@ -87,6 +87,7 @@ Ce qui reste va dans le gabarit. Une collection est une `ListPage` qui prend tou
 
 ### ChatPage (D-382)
 - Page de chat avec un agent : barre d'outils de `Page` (titre de la conversation, actions), puis le relevé (`ChatTranscript`), seule zone qui défile.
+- Plusieurs agents dans une conversation : tout se dit dans le relevé, sur des lignes d'activité de 28 px, repliées, à la place où cela arrive : le travail confié (`AgentActivity kind="delegate"`), les messages entre agents (`AgentMessage`), un échange direct entre deux agents (`ActivityGroup exchange`), les comptes rendus (`AgentReport`, `AgentReportBatch` s'ils arrivent ensemble). Seule une décision qui attend l'utilisateur reste dépliée, avec son champ « Répondre ». Proposer de lancer un agent passe par `ChoicePrompt` dans le pied, la mission dans `details` (D-444 à D-448).
 - Pied aligné sur la colonne de 760 px du relevé, dans cet ordre : alertes liées à la saisie, question de l'agent (bornée à 40 % de la hauteur de la page de chat, 360 px au plus ; elle défile), saisie, options juste dessous.
 - Ligne de contexte (origine, date, modèle en info-bulle) : en tête du relevé, option `context` de `ChatTranscript`, jamais dans la barre d'outils.
 - Dépôt de fichiers : toute la page sous la barre ; le survol vu par le système (Tauri) passe par `isDraggingFiles`.

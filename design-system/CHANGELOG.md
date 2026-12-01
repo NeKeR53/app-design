@@ -2,6 +2,20 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.33.0] — 2026-12-01
+
+### Ajouté
+- `AgentActivity` : `kind="delegate"`, travail confié à un autre agent. « Confié à **nom** », robot, repliée ; `facts` (mission, cible, modèle) et `onOpenAgent` (« Ouvrir l'agent ») au dépli. Type `ActivityFact` exporté (D-444).
+- `AgentMessage` (nouveau) : message entre deux agents, « **émetteur** → destinataire · nature · heure ». Natures `info`, `question`, `answer`, `decision` (en `--warning`). Au dépli : texte, `delivery`, `receipt`. Avec `awaitingReply` et `onReply`, dépliée à l'arrivée avec un champ « Répondre » (Entrée envoie, Échap replie) (D-445).
+- `ActivityGroup` : `exchange` (`agents`, `count`, `onStop`) et `children`, échange direct entre deux agents : « Échange **A ⇄ B** · N messages », messages en retrait, « Arrêter l'échange » (carré plein). `items` devient facultatif. Type `ActivityExchange` exporté (D-446).
+- `AgentReport` et `AgentReportBatch` (nouveaux) : compte rendu d'un agent, « Retour de **nom** · statut · durée · outils » ; statut Réussi, Partiel, Échec, Arrêté. Au dépli : bilan, questions, commits et pull requests, pièces, modifications, « Ouvrir l'agent », « Reprendre » et sa note. Lot : une ligne par agent, sans cadre (D-447).
+- `ChoicePrompt` : `details` (`label`, `content`, `defaultExpanded`), détail repliable au contenu riche sous la question (« Mission proposée »). Type `ChoicePromptDetails` exporté (D-448).
+- Messages `agent*` (ouvrir l'agent, natures, réponse, échange, compte rendu).
+- Le panneau déplié d'une ligne d'agent est un cadre `--line` sans fond (D-449).
+
+### Corrigé
+- `ai/` livre aussi les specs voisines d'un dossier quand elles sont exportées (`AgentMessage`, `AgentReport`, `WorkStatus`, `WorkSummary`, `ChatMessage`, `MessageActions`…) : 80 specs au lieu de 73.
+
 ## [1.32.1] — 2026-12-01
 
 ### Corrigé
