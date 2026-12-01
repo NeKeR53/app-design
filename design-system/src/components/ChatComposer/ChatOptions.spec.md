@@ -1,6 +1,6 @@
 # ChatOptions
 Statut : validé (2026-11-23) — Version : prochaine version mineure (non publiée)
-Validation : docs/validation/components/Chat-v1.html (Q2 A, sans le résumé Git dans Socle)
+Validation : docs/validation/components/Chat-v1.html (Q2 A, sans le résumé Git dans Socle) ; docs/validation/components/ChatModelChoice-v1.html (D-450, par délégation de l'utilisateur, 2026-12-01)
 
 ## Rôle
 Rangée de réglages sous `ChatComposer` : à gauche un état court, à droite les contrôles de la conversation (modèle, autonomie, jauge de contexte), en boutons texte.
@@ -51,6 +51,19 @@ Une seule.
 | Focus clavier | Anneau `--focus` 2 px. |
 | Désactivé | Opacité 40 %. |
 
+## Assemblage : choix du modèle (D-450)
+L'app construit le choix du modèle d'un agent avec deux `ChatOptionButton`, chacun déclencheur d'un `DropdownMenu` à choix coché, ouvert au-dessus (`placement="top end"`). Pas de `Popover`, de `Select`, de `RadioButtonGroup` ni de `Slider` pour ce choix (D-380 remplacée).
+1. **Pastille du modèle** : texte = le nom du modèle ; pour le modèle par défaut d'un fournisseur, le nom du fournisseur. Nom accessible « Opus 5.5 : modèle de l'agent ».
+   - Menu : une `DropdownMenu.Section` `selectionMode="single"` par fournisseur, titrée par lui : « Par défaut », puis un élément par modèle affiché. Le fournisseur se déduit du modèle.
+   - Fournisseur fixé (conversation commencée) : sa section seule, puis une section « Autres fournisseurs », un élément inactif par fournisseur, raison en `disabledReason` (« Nouvelle conversation pour changer de fournisseur. »).
+   - Liste des modèles en erreur : le modèle choisi reste coché ; un élément inactif dit l'erreur en `disabledReason`.
+   - En pied, après un `DropdownMenu.Separator`, hors section de choix : « Choisir les modèles affichés… » (`onAction` de l'app).
+2. **Pastille d'effort** (absente quand le modèle n'a qu'un niveau) : texte = la valeur (« Élevé ») ; au défaut, « Effort par défaut ». Nom accessible « Élevé : effort ». Menu : section « Effort », « Par défaut » puis les niveaux du modèle, du plus léger au plus poussé.
+3. Changer de modèle garde l'effort s'il existe pour le nouveau modèle, sinon revient à « Par défaut ».
+4. Pas de chevron (Exclus). Dans une page de réglages, le même choix passe par `SettingsPage` (deux `Select` sur une ligne), pas par ces pastilles.
+
+Story : `Simulations › Choix du modèle (D-450)`.
+
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
@@ -85,7 +98,7 @@ Juste sous `ChatComposer`, dans la même colonne, sans écart ajouté par l'app.
 `Button` de React Aria ; compatible avec `DropdownMenu`, `Popover` et `UsageRing`.
 
 ## Décisions
-D-001, D-101, D-371.
+D-001, D-101, D-371, D-450.
 
 ## Questions ouvertes
 Aucune.

@@ -2677,6 +2677,7 @@
 - Raison : choix de l'utilisateur après la simulation des deux versions ; tous les réglages se voient d'un coup d'œil ; l'effort est une échelle courte, mieux rendue par un curseur à crans que par des boutons.
 - Options écartées : DropdownMenu enrichi (pastille, valeur de sous-menu, interrupteur) ; effort en contrôle segmenté ; titre de volet répétant le libellé du champ.
 - Validation : choix de l'utilisateur, 2026-11-24 — simulation Storybook « Simulations › Menu du modèle (Q3) », docs/validation/components/Chat-v1.html (Q3)
+- Remplacée par D-450 (2026-12-01) pour l'assemblage du choix du modèle. Les options `formatValue` et `showSteps` de `Slider` restent.
 
 ## D-381 — Sidebar : actions rapides d'un élément sur deux lignes
 - Date : 2026-11-24
@@ -3257,7 +3258,7 @@
   - Fournisseur fixé (conversation commencée) : sa section seule, puis une section « Autres fournisseurs » (dans Alfred « Autres harnais ») avec un élément inactif par fournisseur, raison en `disabledReason` (« Nouvelle conversation pour changer de harnais. »). Les modèles des autres fournisseurs ne s'affichent pas.
   - Pastille d'effort : la valeur seule (« Élevé ») ; au défaut, « Effort par défaut ». Menu : section « Effort », « Par défaut » puis les seuls niveaux du modèle, du plus léger au plus poussé. Absente quand le modèle n'a qu'un niveau (ou son modèle par défaut).
   - Changer de modèle garde l'effort s'il existe pour le nouveau modèle, sinon revient à « Par défaut ». Pas de chevron sur les pastilles (D-371 inchangée). Liste des modèles en erreur : le modèle choisi reste coché, un élément inactif dit l'erreur.
-  - Dans une page de réglages, le même choix passe par une ligne de `SettingsPage` à deux `Select` (type `selects`, décision de la session `SettingsPage`), pas par ces pastilles.
+  - Dans une page de réglages, le même choix passe par une ligne de `SettingsPage` à deux `Select` (type `selects`), pas par ces pastilles.
 - Raison : le volet de D-380 était lourd (trois champs, deux clics de plus pour changer de modèle) et contredisait la spec de `Slider` (« pas pour un choix parmi quelques options »). Chaque valeur se change en deux clics, avec des composants existants : aucun changement de composant.
 - Options écartées : une pastille avec un sous-menu d'effort par modèle (Q1 B : élément à la fois coché et ouvrant un sous-menu) ; une pastille et un menu à deux parties (Q1 C : menu de 20 lignes) ; chevron sur les pastilles à menu (Q2 B) ; chaque modèle des autres fournisseurs inactif avec sa raison (Q3 A : raison répétée) ; autres fournisseurs cachés (Q3 C) ; « Effort élevé » toujours préfixé (Q4 B) ; « Par défaut » seul (Q4 C) ; les pastilles du chat dans une ligne de réglages (Q5 C, casse D-200).
 - Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/ChatModelChoice-v1.html (Q1 A, Q2 A, Q3 B, Q4 A, Q5 B). Story `Simulations › Choix du modèle`.
