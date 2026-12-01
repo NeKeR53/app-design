@@ -231,6 +231,11 @@ export const DepliageAuSurvol: Story = {
     await expect(section).toHaveAttribute("data-open", "true");
     await userEvent.unhover(section);
     await waitFor(() => expect(isOpen(canvasElement)).toBe(false));
+    // Après un clic (focus à la souris) et un retrait, elle se replie aussi quand la souris part.
+    await userEvent.hover(section);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Retirer le message 3" }));
+    await userEvent.unhover(section);
+    await waitFor(() => expect(isOpen(canvasElement)).toBe(false));
   },
 };
 

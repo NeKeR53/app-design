@@ -70,7 +70,7 @@ Au-dessus du cadre de `ChatComposer`, décollée de 8 px (`queuePlacement="above
 | Un seul message : horloge à la place de la poignée | verrouillé | `UnSeulMessage` |
 | Désactivée : pas de poignée, actions inactives | réglable | `Desactivee` |
 | `stack` : repliée au repos, prochaine carte et « +N » ; liste lue par le lecteur d'écran (D-443) | verrouillé | `PileRepliee`, `PileUnSeulMessage` |
-| `stack` : dépliée au survol ou au focus ; repliée 150 ms après la sortie, jamais pendant un glisser, une modification ou avec le focus dedans (D-443) | verrouillé | `DepliageAuSurvol`, `PileGlisser`, `PileAuClavier` |
+| `stack` : dépliée au survol ou au focus ; repliée 150 ms après la sortie, jamais pendant un glisser, une modification ou avec le focus clavier dedans ; un focus venu d'un clic ne la retient pas (D-443) | verrouillé | `DepliageAuSurvol`, `PileGlisser`, `PileAuClavier` |
 | `stack` : la carte entière se glisse après 4 px ; `onReorder` au relâchement ; un glisser n'ouvre pas la modification (D-443) | verrouillé | `PileGlisser` |
 | `stack` : clic sur le texte ou Entrée, modification sur place ; Entrée garde, Échap annule ; message non modifiable : rien (D-443) | verrouillé | `ModifierSurPlace`, `PileAuClavier` |
 | `stack` : ↑ envoie, × retire, boutons de 22 px sans fond ni pastille (D-443) | verrouillé | `EnvoyerEtRetirer` |

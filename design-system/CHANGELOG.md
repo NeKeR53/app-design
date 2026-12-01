@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.32.1] — 2026-12-01
+
+### Corrigé
+- `MessageQueue` `stack` : après un clic dans la pile (modifier, retirer), elle se replie quand la souris part. Seul le focus clavier la garde dépliée ; le focus perdu avec une carte retirée est relu (D-443).
+
 ## [1.32.0] — 2026-12-01
 
 ### Ajouté

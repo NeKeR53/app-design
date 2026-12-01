@@ -159,6 +159,12 @@ function CardAction({ icon, label, onPress, isDisabled }: { icon: ReactElement; 
   );
 }
 
+/** Le focus est dans la pile, et il vient du clavier (`:focus-visible`). */
+function keyboardFocusIn(section: HTMLElement): boolean {
+  const active = document.activeElement;
+  return Boolean(active && section.contains(active) && active.matches(":focus-visible"));
+}
+
 /** Après la sortie du pointeur, la pile attend un peu avant de se replier : un passage rapide ne la fait pas clignoter. */
 const FOLD_DELAY = 150;
 
@@ -238,11 +244,17 @@ function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeTex
         clearTimeout(fold.current);
         setHovered(true);
       }}
-      onPointerLeave={() => {
+      onPointerLeave={(event) => {
+        const section = event.currentTarget;
         clearTimeout(fold.current);
-        fold.current = setTimeout(() => setHovered(false), FOLD_DELAY);
+        fold.current = setTimeout(() => {
+          setHovered(false);
+          // Un élément retiré (carte envoyée, retirée) ne rend pas toujours le focus : on relit où il est.
+          setFocused(keyboardFocusIn(section));
+        }, FOLD_DELAY);
       }}
-      onFocus={() => setFocused(true)}
+      // Seul le focus clavier garde la pile dépliée : après un clic, elle se replie quand la souris part.
+      onFocus={(event) => setFocused(keyboardFocusIn(event.currentTarget))}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
       }}
