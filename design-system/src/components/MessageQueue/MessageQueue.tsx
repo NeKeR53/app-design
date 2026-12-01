@@ -168,7 +168,7 @@ function keyboardFocusIn(section: HTMLElement): boolean {
 /** Après la sortie du pointeur, la pile attend un peu avant de se replier : un passage rapide ne la fait pas clignoter. */
 const FOLD_DELAY = 150;
 
-const card = "flex min-h-8 min-w-0 items-center gap-1.5 rounded-md border border-line bg-surface-raised py-1 pr-1 pl-2.5 text-sm text-fg shadow-sm";
+const card = "flex min-h-8 min-w-0 items-center gap-1.5 rounded-md border bg-surface-raised py-1 pr-1 pl-2.5 text-sm text-fg shadow-sm";
 
 function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeText, isDisabled = false }: MessageQueueProps) {
   const m = useMessages();
@@ -266,7 +266,7 @@ function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeTex
       <div aria-hidden="true" data-queue-stack="" className={cx("relative transition-opacity duration-[var(--dur-fast)] ease-standard", open && "opacity-0")}>
         {rest > 1 && <div className="absolute inset-x-3 -top-2 h-8 rounded-md border border-line bg-surface-raised" />}
         {rest > 0 && <div className="absolute inset-x-1.5 -top-1 h-8 rounded-md border border-line bg-surface-raised" />}
-        <div className={cx(card, "relative h-8 pr-2.5")}>
+        <div className={cx(card, "relative h-8 border-line pr-2.5")}>
           <Clock size={12} className="shrink-0 text-fg-3" />
           <span className="min-w-0 flex-1 truncate">
             <MentionText text={next.text} references={next.references ?? []} />
@@ -296,10 +296,11 @@ function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeTex
                 data-sortable-scope={scope}
                 className={cx(
                   card,
-                  "group/card hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-1 outline-focus focus-visible:outline-solid",
+                  "group/card focus-visible:outline-2 focus-visible:outline-offset-1 outline-focus focus-visible:outline-solid",
+                  // Pas de sélection de texte pendant un glisser ; le champ de modification garde la sienne.
+                  isEditing ? "border-accent" : "border-line select-none hover:border-line-strong",
                   sortable && !isEditing && "cursor-grab touch-none",
                   draggedId === item.id && "opacity-40",
-                  isEditing && "border-accent",
                 )}
                 onPointerDown={(event) => onCardPointer(event, item.id)}
                 onKeyDown={(event) => onCardKey(event, item)}

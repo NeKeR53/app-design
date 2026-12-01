@@ -215,7 +215,10 @@ export const PileRepliee: Story = {
     await expect(stack).toHaveTextContent("Puis ajoute un export CSV");
     await expect(stack).toHaveTextContent("+2");
     await waitFor(() => expect(isOpen(canvasElement)).toBe(false));
-    await expect(within(section).getAllByRole("listitem")).toHaveLength(3);
+    const items = within(section).getAllByRole("listitem");
+    await expect(items).toHaveLength(3);
+    // Le texte d'une carte ne se sélectionne pas pendant un glisser.
+    await expect(getComputedStyle(items[0]!).userSelect).toBe("none");
     // Pas de poignée ni de pastille : la carte entière se glisse.
     await expect(c.queryByRole("button", { name: /Déplacer/ })).toBeNull();
   },
@@ -276,6 +279,14 @@ export const ModifierSurPlace: Story = {
     await userEvent.click(list.getByText("Et vérifie l'affichage en sombre"));
     const field = c.getByRole("textbox", { name: "Modifier le message 2" });
     await expect(field).toHaveFocus();
+    // La carte modifiée prend un filet `--accent`.
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    const probe = document.createElement("span");
+    probe.style.color = accent;
+    document.body.append(probe);
+    const expected = getComputedStyle(probe).color;
+    probe.remove();
+    await expect(getComputedStyle(field.closest("li")!).borderTopColor).toBe(expected);
     await userEvent.type(field, " et en clair{Enter}");
     await expect(onChangeText).toHaveBeenCalledWith("b", "Et vérifie l'affichage en sombre et en clair");
     await waitFor(() => expect(c.queryByRole("textbox")).toBeNull());

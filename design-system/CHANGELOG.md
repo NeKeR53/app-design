@@ -5,6 +5,7 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 ## [1.32.1] — 2026-12-01
 
 ### Corrigé
+- `MessageQueue` `stack` : pendant un glisser, le texte des cartes ne se sélectionne plus ; la carte modifiée prend bien son filet `--accent` (D-443).
 - `MessageQueue` `stack` : après un clic dans la pile (modifier, retirer), elle se replie quand la souris part. Seul le focus clavier la garde dépliée ; le focus perdu avec une carte retirée est relu (D-443).
 
 ## [1.32.0] — 2026-12-01
