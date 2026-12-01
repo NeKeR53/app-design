@@ -34,8 +34,9 @@ export interface ChatMessageProps {
   author?: string;
   /**
    * Message de l'utilisateur pas encore remis (D-442) : la rangée d'actions et `meta` restent affichées.
-   * `sending` : une roue avant `meta` ; `queued` : bulle en pointillés, horloge avant `meta` (il partira plus
-   * tard) ; `failed` : icône d'alerte et `meta` en `--danger`. Absent : rangée au survol, comme avant.
+   * `sending` : envoyé, pas encore pris par l'agent : bulle en pointillés sans fond, roue avant `meta` (D-443) ;
+   * `queued` : bulle en pointillés, horloge avant `meta` (déconseillé : la file reste dans `MessageQueue`, D-443) ;
+   * `failed` : icône d'alerte et `meta` en `--danger`. Absent : rangée au survol, comme avant.
    */
   delivery?: ChatMessageDelivery;
 }
@@ -145,10 +146,13 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
                 data-message-body=""
                 className={cx(
                   "w-fit max-w-full rounded-md text-md leading-[1.6] whitespace-pre-wrap",
-                  // En file : contour en pointillés, sans fond ; la bulle garde sa taille.
-                  pending === "queued"
-                    ? "border border-dashed border-line-strong px-[11px] py-[7px] text-fg-2"
-                    : "bg-surface-side px-3 py-2 text-fg",
+                  // Envoyé, pas encore pris (D-443) : contour en pointillés, sans fond, texte normal ; la bulle garde sa
+                  // taille. En file (déconseillé dans le relevé, D-443) : pareil, texte en `--fg-2`.
+                  pending === "sending"
+                    ? "border border-dashed border-line-strong px-[11px] py-[7px] text-fg"
+                    : pending === "queued"
+                      ? "border border-dashed border-line-strong px-[11px] py-[7px] text-fg-2"
+                      : "bg-surface-side px-3 py-2 text-fg",
                 )}
               >
                 {children}

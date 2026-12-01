@@ -11,7 +11,7 @@ Ne pas l'utiliser pour :
 
 ## Anatomie
 Un cadre (6 px de marge intérieure, rayon `--radius-md`, bord `--line-strong`, fond `--surface`, ombre `--shadow-md`), de haut en bas :
-1. **File** (`queue`, facultatif) : une `MessageQueue`, séparée du texte par un filet.
+1. **File** (`queue`, facultatif) : une `MessageQueue`, séparée du texte par un filet ; ou, avec `queuePlacement="above"`, une `MessageQueue` `stack` 8 px au-dessus du cadre (D-443).
 2. **Pièces jointes** (`attachments`, facultatif) : des `AttachmentChip`, dans une liste « Pièces jointes », 8 px d'écart, alignées en bas.
 3. **Ligne** (4 px d'écart, alignée en bas) :
    1. **« + »** (`IconButton`) : menu vers le haut (`DropdownMenu`, `top start`). Absent si le menu serait vide.
@@ -45,6 +45,7 @@ Une seule. Les états « au repos » et « pendant une réponse » (`isRunning`)
 | `onPasteLongText` | `(text: string) => void` | aucun | Collage long à montrer en pièce « Texte collé n ». Sans lui, le collage entre dans le champ. |
 | `addMenu` | `ChatAddMenuItem[]` | `[]` | Entrées du menu « + » après les fichiers et les déclencheurs : `{ id, label, icon?, onAction, isDisabled? }`. |
 | `queue` | `ReactNode` | aucun | Une `MessageQueue`. |
+| `queuePlacement` | `"inside" \| "above"` | `"inside"` | `above` : la file hors du cadre, 8 px au-dessus, pour `MessageQueue` `variant="stack"` (D-443). |
 | `attachments` | `ReactNode` | aucun | Des `AttachmentChip`. |
 | `trailing` | `ReactNode` | aucun | Un `IconButton` de l'app (dictée). |
 | `ref` | `Ref<ChatComposerHandle>` | — | `focus()` ; `insertText(text)` insère au curseur (citation, déclencheur). |

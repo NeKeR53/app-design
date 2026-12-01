@@ -2,6 +2,15 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.32.0] — 2026-12-01
+
+### Ajouté
+- `MessageQueue` : `variant="stack"` (facultatif). Pile repliée au-dessus de la saisie : la prochaine carte, « +N », des tranches derrière ; dépliée au survol ou au focus, en cartes qu'on glisse entières (sans poignée), qu'on modifie sur place, qu'on envoie (↑) ou qu'on retire (×), sans pastille. Alt + flèches haut et bas déplacent une carte. `onChangeText(id, text)` (facultatif) pour la modification sur place. Messages `queueMore`, `queueCardHint`, `queueCardEditHint` (D-443).
+- `ChatComposer` : `queuePlacement` (`inside` par défaut, `above`) : la file hors du cadre, 8 px au-dessus (D-443).
+
+### Modifié
+- `ChatMessage` `delivery="sending"` (envoyé ou reçu, pas encore pris par l'agent) : bulle en pointillés `--line-strong`, sans fond, en plus de la roue. `delivery="queued"` est déconseillé : avec la pile, un message en file n'est plus dans le relevé (D-443).
+
 ## [1.31.0] — 2026-11-30
 
 ### Ajouté

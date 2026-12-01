@@ -259,7 +259,7 @@ function sameTextColor(el: Element, token: string) {
 }
 
 /**
- * États d'envoi (D-442) : un message qui part (roue), qui attend son tour (bulle en pointillés, horloge) ou qui n'est
+ * États d'envoi (D-442, D-443) : un message envoyé pas encore pris (pointillés, roue), qui attend son tour (bulle en pointillés, horloge) ou qui n'est
  * pas parti (alerte, `--danger`). Sa rangée reste affichée sans survol ; un message envoyé garde la rangée au survol.
  */
 export const EtatsDEnvoi: Story = {
@@ -268,8 +268,8 @@ export const EtatsDEnvoi: Story = {
       <ChatMessage role="user" meta="Envoyé · 14:02" actions={<MessageActions content="Envoyé" />}>
         Message envoyé
       </ChatMessage>
-      <ChatMessage role="user" delivery="sending" meta="Envoi en cours · 14:03" actions={<MessageActions content="Part" />}>
-        Message qui part
+      <ChatMessage role="user" delivery="sending" meta="Reçu · pris à la prochaine étape" actions={<MessageActions content="Part" />}>
+        Message pas encore pris
       </ChatMessage>
       <ChatMessage
         role="user"
@@ -298,6 +298,11 @@ export const EtatsDEnvoi: Story = {
     // Qui part : une roue, le message est occupé.
     await expect(sending.querySelector("[data-spinner]")).not.toBeNull();
     await expect(sending).toHaveAttribute("aria-busy", "true");
+    // Envoyé, pas encore pris (D-443) : pointillés, sans fond, texte normal, même taille qu'une bulle envoyée.
+    await expect(getComputedStyle(body(sending)).borderTopStyle).toBe("dashed");
+    await expect(sameColor(body(sending), "--surface-side")).toBe(false);
+    await expect(sameTextColor(body(sending), "--fg")).toBe(true);
+    await expect(Math.round(body(sending).getBoundingClientRect().height)).toBe(Math.round(body(sent).getBoundingClientRect().height));
     // En file : pointillés, sans le fond de la bulle, même taille qu'une bulle envoyée.
     await expect(getComputedStyle(body(queued)).borderTopStyle).toBe("dashed");
     await expect(sameColor(body(queued), "--surface-side")).toBe(false);

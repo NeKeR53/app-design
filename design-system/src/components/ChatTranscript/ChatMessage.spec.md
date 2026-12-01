@@ -48,8 +48,8 @@ Ne pas l'utiliser pour :
 | Survol du message ou focus dedans | Rangée visible, fondu de 150 ms. |
 | Écran tactile (`pointer: coarse`) | Rangée toujours visible. |
 | Modification | Champ à la place du corps, avec « Annuler » et « Envoyer » ; rangée cachée. |
-| En cours d'envoi (`delivery="sending"`) | Rangée toujours affichée ; `Spinner` `sm` décoratif avant `meta` ; `aria-busy` sur l'`article`. |
-| En file (`delivery="queued"`) | Bulle sans fond, contour 1 px en pointillés `--line-strong`, texte `--fg-2`, même taille ; rangée toujours affichée ; horloge de 12 px avant `meta`. |
+| Envoyé, pas encore pris (`delivery="sending"`) | Bulle sans fond, contour 1 px en pointillés `--line-strong`, texte `--fg`, même taille (D-443) ; rangée toujours affichée ; `Spinner` `sm` décoratif avant `meta` ; `aria-busy` sur l'`article`. Redevient une bulle normale quand l'agent le lit. |
+| En file (`delivery="queued"`, déconseillé, D-443) | Bulle sans fond, contour 1 px en pointillés `--line-strong`, texte `--fg-2`, même taille ; rangée toujours affichée ; horloge de 12 px avant `meta`. |
 | Non envoyé (`delivery="failed"`) | Rangée toujours affichée ; alerte de 12 px avant `meta`, l'une et l'autre en `--danger`. |
 
 ## Comportement
@@ -66,7 +66,7 @@ Ne pas l'utiliser pour :
 
 ## Contenu
 - `meta` : heure courte et état d'envoi, séparés par « · » ; pas de phrase.
-- États d'envoi : « Envoi en cours · 14:03 », « En file · part après ce tour », « Non envoyé · 14:04 ». Un message reçu par l'agent mais pas encore pris (glissé dans une réponse en cours, pris à la prochaine étape) dit « Reçu · 14:03 » et garde `delivery="sending"` : il n'est pas encore arrivé au modèle.
+- États d'envoi : « Envoi en cours · 14:03 », « Non envoyé · 14:04 ». Un message reçu par l'agent mais pas encore pris (glissé dans une réponse en cours, pris à la prochaine étape) dit « Reçu · pris à la prochaine étape » et garde `delivery="sending"` : il n'est pas encore arrivé au modèle.
 
 ## Densité
 Mesures identiques dans les deux densités ; les tailles de texte suivent `--fs-*`.
@@ -85,7 +85,7 @@ Sur écran tactile, actions toujours visibles. La bulle garde 85 % au plus.
 L'état « Non envoyé » passe par `delivery="failed"` et `meta` ; la cause et « Réessayer » vont dans un `Alert` sous le message, dans le relevé.
 
 ## Placement
-Dans `ChatTranscript` seulement. Les messages en file (`delivery="queued"`) se placent à la fin du relevé, après le travail en cours, dans l'ordre de la file (D-442).
+Dans `ChatTranscript` seulement. Avec `MessageQueue` `stack`, un message en file ne se montre pas dans le relevé : il y entre quand il part, en pointillés (D-443). Avec `list`, les messages en file (`delivery="queued"`, déconseillé) se placent à la fin du relevé, dans l'ordre de la file (D-442).
 
 ## Composition
 Contient `Button` (modification), `Spinner` et les icônes internes `Clock` et `CircleAlert` (états d'envoi). Reçoit `MessageActions`, `Markdown`, `AttachmentChip`, `SourceList`.

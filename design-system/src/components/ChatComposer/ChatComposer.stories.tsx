@@ -36,7 +36,7 @@ const onResume = fn();
 type Attachment = { id: string; kind: "image" | "file" | "text"; name: string; src?: string; text?: string };
 
 /** Zone de saisie telle qu'une app l'assemble : file, pièces jointes, dictée, rangée d'options. */
-function Demo(props: Partial<ChatComposerProps> & { initialQueue?: QueuedMessage[] }) {
+function Demo({ stack, ...props }: Partial<ChatComposerProps> & { initialQueue?: QueuedMessage[]; stack?: boolean }) {
   const [queue, setQueue] = useState<QueuedMessage[]>(props.initialQueue ?? []);
   const [files, setFiles] = useState<Attachment[]>([]);
   const pastes = files.filter((f) => f.kind === "text").length;
@@ -66,6 +66,7 @@ function Demo(props: Partial<ChatComposerProps> & { initialQueue?: QueuedMessage
         hasAttachments={files.length > 0}
         queue={
           <MessageQueue
+            {...(stack ? { variant: "stack" as const, onChangeText: (id: string, text: string) => setQueue((all) => all.map((i) => (i.id === id ? { ...i, text } : i))) } : {})}
             items={queue}
             onReorder={(ids) => setQueue((all) => ids.map((id) => all.find((i) => i.id === id)!))}
             onRemove={(id) => setQueue((all) => all.filter((i) => i.id !== id))}
@@ -77,6 +78,7 @@ function Demo(props: Partial<ChatComposerProps> & { initialQueue?: QueuedMessage
           <AttachmentChip key={f.id} kind={f.kind} name={f.name} {...(f.src ? { src: f.src } : {})} {...(f.text ? { text: f.text } : {})} onRemove={() => setFiles((all) => all.filter((x) => x.id !== f.id))} />
         ))}
         trailing={<IconButton icon={<MicIcon />} label="Dicter" tooltipPlacement="top" />}
+        {...(stack ? { queuePlacement: "above" as const } : {})}
         {...props}
       />
       <ChatOptions start={<span>3 fichiers modifiés</span>}>
@@ -431,5 +433,29 @@ export const Options: Story = {
     await expect(Math.round(row.getBoundingClientRect().top - frame.getBoundingClientRect().bottom)).toBe(4);
     await expect(Math.round(autonomy.getBoundingClientRect().right)).toBe(Math.round(row.getBoundingClientRect().right));
     await expect(c.getByText("3 fichiers modifiés").getBoundingClientRect().left).toBe(row.getBoundingClientRect().left);
+  },
+};
+
+/** File en pile, décollée de 8 px au-dessus du cadre (`queuePlacement="above"`, `MessageQueue` `stack`, D-443). */
+export const FileEnPile: Story = {
+  render: () => (
+    <Demo
+      stack
+      isRunning
+      initialQueue={[
+        { id: "1", text: "Puis ajoute un export CSV" },
+        { id: "2", text: "Et vérifie l'affichage en sombre" },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const queue = c.getByRole("region", { name: "2 messages en file" });
+    const field = c.getByRole("textbox", { name: "Message" });
+    const frame = queue.nextElementSibling as HTMLElement;
+    await expect(frame.contains(field)).toBe(true);
+    // Hors du cadre, 8 px au-dessus.
+    await expect(frame.contains(queue)).toBe(false);
+    await expect(Math.round(frame.getBoundingClientRect().top - queue.getBoundingClientRect().bottom)).toBe(8);
   },
 };

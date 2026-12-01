@@ -452,6 +452,11 @@ export interface SocleMessages {
   queueEdit: (n: number) => string;
   queueRemove: (n: number) => string;
   queueSendNow: (n: number) => string;
+  /** Pile repliée : nombre de messages derrière la prochaine carte (« +2 »). */
+  queueMore: (n: number) => string;
+  /** Carte de la pile : comment la déplacer et la modifier. */
+  queueCardHint: string;
+  queueCardEditHint: string;
   /* AttachmentChip (D-374) */
   attachmentList: string;
   attachmentPastedText: (n: number) => string;
@@ -944,6 +949,9 @@ export const frenchMessages: SocleMessages = {
   queueEdit: (n) => `Modifier le message ${n}`,
   queueRemove: (n) => `Retirer le message ${n}`,
   queueSendNow: (n) => `Envoyer le message ${n} maintenant`,
+  queueMore: (n) => `+${n}`,
+  queueCardHint: "Glisser ou Alt + flèches haut et bas pour déplacer, Entrée pour modifier",
+  queueCardEditHint: "Entrée pour modifier",
   attachmentList: "Pièces jointes",
   attachmentPastedText: (n) => `Texte collé ${n}`,
   attachmentTextSummary: (l, c) => `${l} · ${c} caractères`,

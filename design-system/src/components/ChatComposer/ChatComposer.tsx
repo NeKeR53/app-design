@@ -69,8 +69,13 @@ export interface ChatComposerProps {
   onPasteLongText?: (text: string) => void;
   /** Entrées du menu « + » après les fichiers et les déclencheurs. */
   addMenu?: ChatAddMenuItem[];
-  /** `MessageQueue`, en tête du cadre. */
+  /** `MessageQueue`, en tête du cadre (ou au-dessus, avec `queuePlacement="above"`). */
   queue?: ReactNode;
+  /**
+   * `inside` (défaut) : la file en tête du cadre (`MessageQueue` `list`). `above` : décollée, 8 px au-dessus du
+   * cadre, pour la pile `MessageQueue` `variant="stack"` (D-443).
+   */
+  queuePlacement?: "inside" | "above";
   /** Des `AttachmentChip`, au-dessus du texte. */
   attachments?: ReactNode;
   /** Emplacement avant « Arrêter » et l'envoi : dictée, par exemple. */
@@ -114,6 +119,7 @@ export function ChatComposer({
   onPasteLongText,
   addMenu = [],
   queue,
+  queuePlacement = "inside",
   attachments,
   trailing,
   ref,
@@ -198,7 +204,8 @@ export function ChatComposer({
   const hasMenu = Boolean(onAddFiles) || triggers.length > 0 || addMenu.length > 0;
   const shownPlaceholder = dragging ? m.composerDropHere : isRunning ? (runningPlaceholder ?? m.composerQueueHint(isMac ? "⌘↩" : "Ctrl+↩")) : placeholder;
 
-  return (
+  const above = queuePlacement === "above" && queue;
+  const frame = (
     <div
       data-dragging={dragging || undefined}
       className={cx(
@@ -211,7 +218,7 @@ export function ChatComposer({
       }}
       onDrop={onDrop}
     >
-      {queue}
+      {above ? null : queue}
       {attachments ? <AttachmentList>{attachments}</AttachmentList> : null}
       <div className="flex min-w-0 items-end gap-1">
         {hasMenu && (
@@ -274,6 +281,13 @@ export function ChatComposer({
           }}
         />
       )}
+    </div>
+  );
+  if (!above) return frame;
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      {queue}
+      {frame}
     </div>
   );
 }

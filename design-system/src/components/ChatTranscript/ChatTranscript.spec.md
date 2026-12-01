@@ -85,7 +85,7 @@ La colonne prend toute la largeur sous 760 px, avec 16 px de marge.
 Sans objet : l'erreur d'un tour est un message de l'app dans le relevé.
 
 ## Placement
-Au centre d'une page ou d'un panneau de chat, au-dessus de `ChoicePrompt` et de `ChatComposer`, alignés sur la même colonne de 760 px. Dans une page : enfant de `ChatPage`, qui pose le pied aligné (D-382). Les messages en file se placent en dernier, après le travail en cours (`ChatMessage` `delivery="queued"`, D-442).
+Au centre d'une page ou d'un panneau de chat, au-dessus de `ChoicePrompt` et de `ChatComposer`, alignés sur la même colonne de 760 px. Dans une page : enfant de `ChatPage`, qui pose le pied aligné (D-382). Avec `MessageQueue` `stack`, les messages en file ne sont pas dans le relevé (D-443) ; avec `list`, ils se placent en dernier, après le travail en cours (`ChatMessage` `delivery="queued"`, D-442).
 
 ## Composition
 Contient `Button` (« Afficher les messages précédents »), `Tooltip` (détail du contexte), un `Button` de React Aria et l'icône interne `ArrowDown`. Reçoit `ChatMessage`, `ActivityGroup`, `WorkStatus`, `WorkSummary`, `EmptyState`.

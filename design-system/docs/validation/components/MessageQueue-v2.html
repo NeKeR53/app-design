@@ -1,0 +1,291 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MessageQueue v2 — file détachée et message pas encore pris</title>
+<style>
+:root{--bg:#f3f3f3;--surface:#ffffff;--surface-side:#f3f3f3;--surface-raised:#ffffff;--line:#e4e4e4;--line-strong:#cfcfcf;--fg:#1a1a1a;--fg-2:#5c5c5c;--fg-3:#6b6b6b;--accent:#1d4ed8;--danger:#c62828;--ok:#2e7d32;--radius-md:8px;--radius-lg:12px;--shadow-sm:0 1px 2px rgb(0 0 0 / .12);--shadow-md:0 6px 20px rgb(0 0 0 / .10)}
+:root[data-theme=dark]{--bg:#111;--surface:#181818;--surface-side:#222;--surface-raised:#262626;--line:#333;--line-strong:#4a4a4a;--fg:#ececec;--fg-2:#ababab;--fg-3:#8f8f8f;--accent:#5b8def;--danger:#f07167;--shadow-sm:0 1px 2px rgb(0 0 0 / .5);--shadow-md:0 6px 20px rgb(0 0 0 / .5)}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:1280px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:32px 0 8px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#2e7d32;color:#fff;font-size:12px;font-weight:600}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0;background:var(--surface)}
+.box ol{margin:4px 0 0;padding-left:20px}
+button.ui{font:inherit;font-size:13px;padding:3px 10px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);cursor:pointer}
+code{font-family:ui-monospace,monospace;font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.opt{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.opt.chosen{outline:2px solid var(--accent)}.opt.out{opacity:.45}
+.opt>p{margin:4px 0 10px;color:var(--fg-2);font-size:13px}
+.opt .val{margin-top:10px;display:flex;gap:6px}
+/* ===== écran de chat ===== */
+.chat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 16px 12px;display:flex;flex-direction:column;min-height:420px}
+.chat .tr{flex:1;display:flex;flex-direction:column;gap:6px}
+.msg{display:flex;flex-direction:column;align-items:flex-end;margin:4px 0 10px}
+.bubble{max-width:82%;border-radius:var(--radius-md);background:var(--surface-side);padding:7px 12px}
+.row{display:flex;gap:6px;align-items:center;margin-top:3px;font-size:12px;color:var(--fg-3)}
+.row svg{width:14px;height:14px}
+.reply{margin:2px 0 6px;color:var(--fg)}
+.work{font-size:13px;color:var(--fg-2);display:flex;gap:8px;align-items:center;margin:2px 0 8px}
+.spin{width:12px;height:12px;border:2px solid var(--fg-3);border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;flex:none}
+@keyframes s{to{transform:rotate(360deg)}}
+/* message pas encore pris (Q1) */
+.bubble.pend-a{background:transparent;border:1px dashed var(--line-strong);padding:6px 11px}
+.bubble.pend-b{border:1px dashed var(--line-strong);padding:6px 11px}
+.bubble.pend-c{background:transparent;padding:7px 12px;background-image:linear-gradient(90deg,var(--line-strong) 50%,transparent 0),linear-gradient(90deg,var(--line-strong) 50%,transparent 0),linear-gradient(0deg,var(--line-strong) 50%,transparent 0),linear-gradient(0deg,var(--line-strong) 50%,transparent 0);background-repeat:repeat-x,repeat-x,repeat-y,repeat-y;background-size:8px 1px,8px 1px,1px 8px,1px 8px;background-position:0 0,0 100%,0 0,100% 0;animation:ants 1.2s linear infinite}
+@keyframes ants{to{background-position:8px 0,-8px 100%,0 -8px,100% 8px}}
+@media (prefers-reduced-motion:reduce){.bubble.pend-c{animation:none}}
+/* ancienne bulle en file (D-442) */
+.bubble.queued-old{background:transparent;border:1px dashed var(--line-strong);color:var(--fg-2);padding:6px 11px}
+/* ===== saisie ===== */
+.composer{border:1px solid var(--line-strong);border-radius:var(--radius-lg);background:var(--surface);padding:10px 12px 8px}
+.composer .ph{color:var(--fg-3);min-height:22px}
+.composer .bar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:var(--fg-3);font-size:12px}
+.send{width:28px;height:28px;border-radius:50%;background:var(--fg);color:var(--surface);display:grid;place-items:center}
+.send svg{width:14px;height:14px}
+/* file actuelle (1.31.0) */
+.oldq{border-bottom:1px solid var(--line);margin:-2px -4px 8px;padding:0 0 4px}
+.oldq .li{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;border-radius:var(--radius-md);font-size:13px}
+.oldq .li:hover{background:var(--surface-side)}
+.oldq .tx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ico{width:24px;height:24px;display:grid;place-items:center;color:var(--fg-2);border-radius:6px;flex:none}
+.ico svg{width:14px;height:14px}
+.ico.pill{background:var(--fg);color:var(--surface);border-radius:50%;width:22px;height:22px}
+/* ===== file proposée : commun ===== */
+.q{margin-bottom:8px;user-select:none}
+.q .head{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--fg-3);padding:0 4px 4px}
+.q .item{display:flex;align-items:center;gap:6px;font-size:13px;cursor:grab;position:relative}
+.q .item .tx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text;border-radius:4px;padding:1px 2px}
+.q .item .tx[contenteditable=true]{white-space:normal;overflow:visible;outline:1px solid var(--accent);background:var(--surface);cursor:text}
+.q .item .acts{display:flex;gap:2px;opacity:0;transition:opacity .1s}
+.q .item:hover .acts,.q .item:focus-within .acts,.q.force .item:first-child .acts{opacity:1}
+.q .a{width:22px;height:22px;display:grid;place-items:center;color:var(--fg-3);border-radius:5px;cursor:pointer}
+.q .a:hover{color:var(--fg);background:var(--surface-side)}
+.q .a svg{width:13px;height:13px}
+.q .item.dragging{opacity:.4}
+.ghost .acts,.ghost .n{display:none}.ghost .tx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ghost{gap:6px;border:1px solid var(--line-strong);color:var(--fg);position:fixed;pointer-events:none;z-index:9;box-shadow:var(--shadow-md);background:var(--surface-raised);border-radius:var(--radius-md);opacity:.95}
+/* A : pile de cartes détachée */
+.qa{display:flex;flex-direction:column;gap:4px}
+.qa .item{background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);min-height:32px;padding:4px 6px 4px 10px}
+.qa .item:hover{border-color:var(--line-strong)}
+/* B : bloc unique détaché */
+.qb .box2{background:var(--surface-side);border-radius:var(--radius-lg);padding:4px}
+.qb .item{min-height:30px;padding:0 6px 0 8px;border-radius:var(--radius-md)}
+.qb .item+.item{box-shadow:0 -1px 0 var(--line)}
+.qb .item:hover{background:var(--surface)}
+.qb .n{width:16px;color:var(--fg-3);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+/* C : pile repliée */
+.qc .stack{position:relative;margin-top:8px;cursor:pointer}
+.qc .stack .card{background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--radius-md);height:32px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;position:relative;z-index:3;box-shadow:var(--shadow-sm)}
+.qc .stack .card .tx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qc .stack .b1,.qc .stack .b2{position:absolute;left:8px;right:8px;height:32px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-raised)}
+.qc .stack .b1{top:-4px;z-index:2;left:6px;right:6px}.qc .stack .b2{top:-8px;z-index:1;left:12px;right:12px}
+.qc .count{font-size:12px;color:var(--fg-3);white-space:nowrap}
+.qc{position:relative}.qc .open{display:flex;position:absolute;left:0;right:0;bottom:0;z-index:5;opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .12s,transform .12s}.qc.expanded .open{opacity:1;pointer-events:auto;transform:none}.qc.expanded .stack{opacity:0}.qc .stack{transition:opacity .12s}
+/* D : file dans le relevé */
+.qd-sep{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fg-3);margin:6px 0 2px}
+.qd-sep::before,.qd-sep::after{content:"";flex:1;border-top:1px solid var(--line)}
+.qd{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.qd .item{max-width:82%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:5px 6px 5px 10px;color:var(--fg-2);min-height:30px}
+.qd .item .n{font-size:11px;color:var(--fg-3)}
+.chip{font-size:11px;color:var(--fg-3);padding:0 2px}
+.note{font-size:12px;color:var(--fg-3);margin-top:8px}
+table{border-collapse:collapse;width:100%;background:var(--surface)} td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.sr{position:absolute;left:-9999px}
+</style></head><body><main>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="up" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+ <symbol id="pen" viewBox="0 0 16 16"><path d="M10.5 2.5l3 3L6 13H3v-3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+ <symbol id="grip" viewBox="0 0 16 16"><g fill="currentColor"><circle cx="6" cy="4" r="1.1"/><circle cx="10" cy="4" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="10" cy="8" r="1.1"/><circle cx="6" cy="12" r="1.1"/><circle cx="10" cy="12" r="1.1"/></g></symbol>
+ <symbol id="ext" viewBox="0 0 16 16"><path d="M6 3h7v7M13 3 4 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3l2 1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+ <symbol id="mic" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4 8a4 4 0 0 0 8 0M8 12v2" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+</svg>
+
+<p><span class="badge">VALIDÉ le 2026-12-01</span>
+ <button class="ui" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'">Clair / sombre</button></p>
+<h1>MessageQueue v2 — file détachée, message « pas encore pris »</h1>
+<p>Besoin d'Alfred, générique pour tout chat d'agent. (1) Entrée envoie toujours. Avec certains agents, le message envoyé attend la fin de l'étape pour être lu : il doit se voir dans la conversation, comme « en route ». (2) Les messages mis en file (exprès) se gèrent dans une file plus fine, décollée de la saisie, qu'on réordonne par glisser-déposer seul, et où l'on modifie et envoie un message.</p>
+<div class="box"><strong>Déjà décidé</strong> : état d'envoi visible sans survol (D-442) ; file réordonnable, annoncée au lecteur d'écran (D-373) ; pas de bandeau (D-253) ; <code>Spinner</code> <code>sm</code> pour une attente courte (D-081).</div>
+<div class="box"><strong>Décidé le 2026-12-01</strong> (D-443) : Q1 A ; Q2 C, dépliée au survol (pas au clic), glisser-déposer, modification sur place, ↑ et × ; Q3 A (ma recommandation, non contredite).</div>
+<div class="box" style="opacity:.6"><strong>Questions posées</strong><ol>
+<li>Q1 — forme d'un message envoyé mais pas encore pris par l'agent.</li>
+<li>Q2 — forme de la file.</li>
+<li>Q3 — un message en file se montre-t-il encore dans le relevé ?</li></ol></div>
+
+<h2>Actuellement (socle-ui 1.31.0)</h2>
+<div class="grid">
+<div class="chat" id="now"><div class="tr">
+ <div class="msg"><div class="bubble">Ajoute un filtre par client sur la page Factures</div></div>
+ <div class="reply">Je regarde la page Factures et son tableau.</div>
+ <div class="work"><span class="spin"></span>Lecture de pages/factures/index.tsx</div>
+ <div class="msg"><div class="bubble">Garde aussi le tri par date</div><div class="row"><span class="spin"></span>Reçu · 14:03</div></div>
+ <div class="msg"><div class="bubble queued-old">Puis ajoute un export CSV</div><div class="row"><span class="ico"><svg><use href="#pen"/></svg></span><span class="ico"><svg><use href="#ext"/></svg></span><span class="ico"><svg><use href="#x"/></svg></span><svg><use href="#clock"/></svg>En file · part après ce tour</div></div>
+</div>
+<div class="composer">
+ <div class="oldq">
+  <div class="li"><span class="ico"><svg><use href="#grip"/></svg></span><span class="tx">Puis ajoute un export CSV</span><span class="ico"><svg><use href="#pen"/></svg></span><span class="ico"><svg><use href="#x"/></svg></span><span class="ico pill"><svg><use href="#ext"/></svg></span></div>
+  <div class="li"><span class="ico"><svg><use href="#grip"/></svg></span><span class="tx">Et vérifie l'affichage en sombre</span><span class="ico"><svg><use href="#pen"/></svg></span><span class="ico"><svg><use href="#x"/></svg></span><span class="ico pill"><svg><use href="#ext"/></svg></span></div>
+ </div>
+ <div class="ph">Écrire à l'agent…</div>
+ <div class="bar"><span>Claude Code · Opus</span><span class="send"><svg><use href="#up"/></svg></span></div>
+</div></div>
+<div class="box" style="margin:0">
+<p><strong>Ce qui ne va pas</strong></p>
+<ul>
+<li>Le message « reçu » (orienté, pris à la prochaine étape) ressemble à un message lu : seule la roue le distingue.</li>
+<li>Le message en file a, lui, le contour pointillé : c'est l'inverse de ce qu'on attend.</li>
+<li>La file est collée dans le cadre de la saisie, sous un filet ; elle alourdit la saisie.</li>
+<li>« Envoyer maintenant » est une grosse pastille pleine, répétée sur chaque ligne.</li>
+<li>Une poignée et trois boutons par ligne : beaucoup d'icônes pour peu de texte.</li>
+</ul></div>
+</div>
+
+<!-- ================= Q1 ================= -->
+<h2>Q1 — Message envoyé, pas encore pris par l'agent</h2>
+<p style="color:var(--fg-2)">Concerne <code>ChatMessage</code> <code>delivery="sending"</code> (envoi, puis « Reçu »). Dès que l'agent le lit, la bulle redevient normale.</p>
+<div class="grid g3" data-q="Q1">
+<div class="opt" data-o="A"><strong>A (recommandée)</strong><p>Contour pointillé, sans fond, roue et « Reçu · pris à la prochaine étape ». Même forme que la file actuelle, qui passe à ce cas.</p>
+ <div class="chat" style="min-height:0"><div class="tr">
+  <div class="work"><span class="spin"></span>Lecture de pages/factures/index.tsx</div>
+  <div class="msg"><div class="bubble pend-a">Garde aussi le tri par date</div><div class="row"><span class="spin"></span>Reçu · pris à la prochaine étape</div></div>
+ </div></div><div class="val"><button class="ui" data-v>Valider A</button><button class="ui" data-other>Autre</button></div></div>
+<div class="opt" data-o="B"><strong>B</strong><p>Contour pointillé, fond gardé. Plus proche d'une bulle normale ; le passage à « lu » se voit moins.</p>
+ <div class="chat" style="min-height:0"><div class="tr">
+  <div class="work"><span class="spin"></span>Lecture de pages/factures/index.tsx</div>
+  <div class="msg"><div class="bubble pend-b">Garde aussi le tri par date</div><div class="row"><span class="spin"></span>Reçu · pris à la prochaine étape</div></div>
+ </div></div><div class="val"><button class="ui" data-v>Valider B</button><button class="ui" data-other>Autre</button></div></div>
+<div class="opt" data-o="C"><strong>C</strong><p>Pointillés qui défilent lentement, sans roue (fixes si « réduire les animations »). Plus vivant, mais du mouvement en continu.</p>
+ <div class="chat" style="min-height:0"><div class="tr">
+  <div class="work"><span class="spin"></span>Lecture de pages/factures/index.tsx</div>
+  <div class="msg"><div class="bubble pend-c">Garde aussi le tri par date</div><div class="row">Reçu · pris à la prochaine étape</div></div>
+ </div></div><div class="val"><button class="ui" data-v>Valider C</button><button class="ui" data-other>Autre</button></div></div>
+</div>
+
+<!-- ================= Q2 ================= -->
+<h2>Q2 — La file</h2>
+<p style="color:var(--fg-2)">Commun à toutes les options : <strong>glisser une ligne</strong> la déplace (après 4 px ; pas de poignée, pas de bouton) ; <strong>clic sur le texte</strong> pour le modifier sur place (Entrée garde, Échap annule) ; au survol, une <strong>petite flèche ↑</strong> (envoyer maintenant) et <strong>×</strong> (retirer), 13 px, sans pastille. Au clavier : Alt + flèches haut et bas sur une ligne. Essayez : glissez, cliquez un texte, envoyez.</p>
+<div class="grid" data-q="Q2">
+
+<div class="opt" data-o="A"><strong>A (recommandée) — Pile de cartes</strong><p>Chaque message est une petite carte qui flotte au-dessus de la saisie, 8 px plus haut. Les cartes s'empilent ; on les attrape et on les déplace comme des fiches.</p>
+ <div class="chat"><div class="tr">
+  <div class="reply">Je regarde la page Factures et son tableau.</div>
+  <div class="work"><span class="spin"></span>Lecture de pages/factures/index.tsx</div>
+  <div class="msg"><div class="bubble pend-a">Garde aussi le tri par date</div><div class="row"><span class="spin"></span>Reçu · pris à la prochaine étape</div></div>
+ </div>
+ <div class="q qa-w"><div class="head"><span>En file · <b class="cnt">3</b></span><span>partent après ce tour</span></div>
+  <div class="qa list"></div></div>
+ <div class="composer"><div class="ph">Écrire à l'agent…</div><div class="bar"><span>Claude Code · Opus</span><span class="send"><svg><use href="#up"/></svg></span></div></div>
+ </div><div class="val"><button class="ui" data-v>Valider A</button><button class="ui" data-other>Autre</button></div></div>
+
+<div class="opt" data-o="B"><strong>B — Bloc numéroté</strong><p>Un seul bloc gris, détaché de la saisie, lignes numérotées dans l'ordre d'envoi. Plus sobre, plus compact ; moins « objet » à attraper.</p>
+ <div class="chat"><div class="tr">
+  <div class="reply">Je regarde la page Factures et son tableau.</div>
+  <div class="work"><span class="spin"></span>Lecture de pages/factures/index.tsx</div>
+  <div class="msg"><div class="bubble pend-a">Garde aussi le tri par date</div><div class="row"><span class="spin"></span>Reçu · pris à la prochaine étape</div></div>
+ </div>
+ <div class="q qb"><div class="head"><span>En file · <b class="cnt">3</b></span><span>partent après ce tour</span></div>
+  <div class="box2"><div class="list" data-num></div></div></div>
+ <div class="composer"><div class="ph">Écrire à l'agent…</div><div class="bar"><span>Claude Code · Opus</span><span class="send"><svg><use href="#up"/></svg></span></div></div>
+ </div><div class="val"><button class="ui" data-v>Valider B</button><button class="ui" data-other>Autre</button></div></div>
+
+<div class="opt" data-o="C"><strong>C — Pile repliée (retenue, dépliée au survol)</strong><p>Repliée : la prochaine carte, et les autres en tranche derrière (« +2 »). <b>Au survol</b>, la pile se déplie par-dessus le relevé en pile de cartes (A) ; elle se replie quand la souris part, jamais pendant un glisser ou une modification. Passez la souris dessus.</p>
+ <div class="chat"><div class="tr">
+  <div class="reply">Je regarde la page Factures et son tableau.</div>
+  <div class="work"><span class="spin"></span>Lecture de pages/factures/index.tsx</div>
+  <div class="msg"><div class="bubble pend-a">Garde aussi le tri par date</div><div class="row"><span class="spin"></span>Reçu · pris à la prochaine étape</div></div>
+ </div>
+ <div class="q qc"><div class="stack" title="Déplier la file"><div class="card"><svg style="width:13px;height:13px;color:var(--fg-3)"><use href="#clock"/></svg><span class="tx first"></span><span class="count">+<b class="more">2</b></span></div><div class="b1"></div><div class="b2"></div></div>
+  <div class="open" style="flex-direction:column"><div class="head"><span>En file · <b class="cnt">3</b></span><span></span></div><div class="qa list"></div></div></div>
+ <div class="composer"><div class="ph">Écrire à l'agent…</div><div class="bar"><span>Claude Code · Opus</span><span class="send"><svg><use href="#up"/></svg></span></div></div>
+ </div><div class="val"><button class="ui" data-v>Valider C</button><button class="ui" data-other>Autre</button></div></div>
+
+<div class="opt" data-o="D"><strong>D — File au bout de la conversation</strong><p>Pas de file au-dessus de la saisie : les messages en file sont à la fin du relevé, sous « En file », et se réordonnent là. Saisie nette ; mais la file sort de l'écran si l'on remonte.</p>
+ <div class="chat"><div class="tr">
+  <div class="reply">Je regarde la page Factures et son tableau.</div>
+  <div class="work"><span class="spin"></span>Lecture de pages/factures/index.tsx</div>
+  <div class="msg"><div class="bubble pend-a">Garde aussi le tri par date</div><div class="row"><span class="spin"></span>Reçu · pris à la prochaine étape</div></div>
+  <div class="qd-sep"><span>En file · <b class="cnt">3</b> · partent après ce tour</span></div>
+  <div class="q"><div class="qd list"></div></div>
+ </div>
+ <div class="composer"><div class="ph">Écrire à l'agent…</div><div class="bar"><span>Claude Code · Opus</span><span class="send"><svg><use href="#up"/></svg></span></div></div>
+ </div><div class="val"><button class="ui" data-v>Valider D</button><button class="ui" data-other>Autre</button></div></div>
+</div>
+
+<!-- ================= Q3 ================= -->
+<h2>Q3 — Message en file dans le relevé</h2>
+<div class="grid g3" data-q="Q3">
+<div class="opt" data-o="A"><strong>A (recommandée)</strong><p>Non : un message en file n'est que dans la file. Il entre dans le relevé quand il part (alors en pointillés, Q1). Le pointillé veut dire une seule chose : « parti, pas encore lu ».</p><div class="val"><button class="ui" data-v>Valider A</button><button class="ui" data-other>Autre</button></div></div>
+<div class="opt" data-o="B"><strong>B</strong><p>Oui, comme aujourd'hui (D-442), mais en texte gris sans contour, pour ne pas le confondre avec Q1. Le message est en double à l'écran.</p><div class="val"><button class="ui" data-v>Valider B</button><button class="ui" data-other>Autre</button></div></div>
+</div>
+<p class="note">Avec Q2 D, Q3 est sans objet : la file est dans le relevé.</p>
+
+<p style="margin-top:24px"><button class="ui" id="copy">Copier mes choix</button> <code id="out">Q1 : – ; Q2 : – ; Q3 : –</code></p>
+
+<h2>Grille</h2>
+<table><tr><th>Question</th><th>Réponse proposée</th></tr>
+<tr><td>Options et version</td><td><code>MessageQueue</code> garde ses props (<code>items</code>, <code>onReorder</code>, <code>onEdit</code>, <code>onRemove</code>, <code>onSendNow</code>). <code>onEdit</code> passe à <code>(id, text)</code> pour modifier sur place : changement de signature, donc <strong>version majeure</strong> (2.0), ou nouvelle prop <code>onChangeText</code> facultative pour rester en mineure (recommandé). Le placement « hors du cadre » change le rendu par défaut : à valider.</td></tr>
+<tr><td>États</td><td>Repos ; survol (flèche et × visibles) ; glissé (carte à 40 %, copie qui suit le pointeur) ; modification (texte sur plusieurs lignes, contour <code>--accent</code>) ; désactivé (pas de glisser, actions inactives) ; message non modifiable (pièces jointes : pas de modification au clic).</td></tr>
+<tr><td>Clavier</td><td>Tab : ligne, puis ↑, puis ×. Alt + flèches haut et bas sur la ligne : déplace, annoncé (D-373). Entrée sur la ligne : modifier. Échap : annule la modification.</td></tr>
+<tr><td>Lecteur d'écran</td><td>Ligne nommée par son texte, décrite par « Alt + flèches pour déplacer, Entrée pour modifier » ; actions « Envoyer maintenant le message 2 », « Retirer le message 2 ».</td></tr>
+<tr><td>Densité</td><td>Cartes de 32 px (web) et 28 px (desktop) ; actions de 22 px.</td></tr>
+</table>
+
+<h2 id="avant-apres">Avant / après</h2>
+<p class="note">Rempli après le code.</p>
+</main>
+<div class="sr" role="status" id="live"></div>
+<script>
+const SEED=["Puis ajoute un export CSV","Et vérifie l'affichage en sombre","Mets à jour la doc de la page Factures avec le nouveau filtre"];
+const live=document.getElementById('live');
+function itemEl(text,num){const d=document.createElement('div');d.className='item';d.tabIndex=0;
+ d.innerHTML=(num?'<span class="n"></span>':'')+'<span class="tx"></span><span class="acts"><span class="a" data-send title="Envoyer maintenant"><svg><use href="#up"/></svg></span><span class="a" data-rm title="Retirer"><svg><use href="#x"/></svg></span></span>';
+ d.querySelector('.tx').textContent=text;return d}
+function refresh(opt){const list=opt.querySelector('.list');const items=[...list.children];
+ items.forEach((it,i)=>{const n=it.querySelector('.n');if(n)n.textContent=i+1});
+ opt.querySelectorAll('.cnt').forEach(c=>c.textContent=items.length);
+ const f=opt.querySelector('.first');if(f)f.textContent=items[0]?items[0].querySelector('.tx').textContent:'';
+ const m=opt.querySelector('.more');if(m)m.textContent=Math.max(items.length-1,0);
+ const q=list.closest('.q');if(q)q.style.display=items.length?'':'none';
+ const sep=opt.querySelector('.qd-sep');if(sep)sep.style.display=items.length?'':'none'}
+function sendToTranscript(opt,text){const tr=opt.querySelector('.tr');const m=document.createElement('div');m.className='msg';
+ m.innerHTML='<div class="bubble pend-a"></div><div class="row"><span class="spin"></span>Envoi en cours</div>';m.querySelector('.bubble').textContent=text;
+ const sep=tr.querySelector('.qd-sep');sep?tr.insertBefore(m,sep):tr.appendChild(m);
+ setTimeout(()=>m.querySelector('.row').lastChild.textContent='Reçu · pris à la prochaine étape',900)}
+document.querySelectorAll('[data-q=Q2] .opt').forEach(opt=>{
+ const list=opt.querySelector('.list');const num=list.hasAttribute('data-num');
+ SEED.forEach(t=>list.appendChild(itemEl(t,num)));refresh(opt);
+ const qc=opt.querySelector('.qc');if(qc){let t;const busy=()=>qc.querySelector('.dragging,[contenteditable=true]')||qc.contains(document.activeElement);qc.onpointerenter=()=>{clearTimeout(t);qc.classList.add('expanded')};qc.onpointerleave=()=>{clearTimeout(t);t=setTimeout(function f(){if(busy()){t=setTimeout(f,150);return}qc.classList.remove('expanded')},150)};qc.addEventListener('focusin',()=>qc.classList.add('expanded'));qc.addEventListener('focusout',e=>{if(!qc.contains(e.relatedTarget))qc.onpointerleave()})}
+ list.addEventListener('click',e=>{const it=e.target.closest('.item');if(!it)return;
+  if(e.target.closest('[data-rm]')){it.remove();refresh(opt);return}
+  if(e.target.closest('[data-send]')){sendToTranscript(opt,it.querySelector('.tx').textContent);it.remove();refresh(opt);return}
+  const tx=e.target.closest('.tx');if(tx&&!opt._dragged)edit(tx)});
+ list.addEventListener('keydown',e=>{const it=e.target.closest('.item');if(!it||e.target.isContentEditable)return;
+  if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const s=e.key==='ArrowUp'?it.previousElementSibling:it.nextElementSibling?.nextElementSibling;list.insertBefore(it,s||(e.key==='ArrowUp'?list.firstChild:null));it.focus();refresh(opt);live.textContent='Message déplacé en position '+([...list.children].indexOf(it)+1)+' sur '+list.children.length}
+  else if(e.key==='Enter'){e.preventDefault();edit(it.querySelector('.tx'))}});
+ // glisser-déposer sans poignée : toute la ligne, après 4 px
+ list.addEventListener('pointerdown',e=>{const it=e.target.closest('.item');if(!it||e.target.closest('.a')||e.target.isContentEditable)return;
+  const sx=e.clientX,sy=e.clientY;let ghost=null;opt._dragged=false;const r=it.getBoundingClientRect();
+  const move=ev=>{if(!ghost){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<4)return;opt._dragged=true;ghost=it.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=r.width+'px';ghost.style.height=r.height+'px';ghost.style.display='flex';ghost.style.alignItems='center';ghost.style.padding=getComputedStyle(it).padding;ghost.style.fontSize='13px';document.body.appendChild(ghost);it.classList.add('dragging')}
+   ghost.style.left=r.left+'px';ghost.style.top=(r.top+ev.clientY-sy)+'px';
+   const others=[...list.children].filter(x=>x!==it);let before=null;for(const o of others){const b=o.getBoundingClientRect();if(ev.clientY<b.top+b.height/2){before=o;break}}
+   if(before!==it.nextElementSibling)list.insertBefore(it,before);};
+  const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);if(ghost){ghost.remove();it.classList.remove('dragging');refresh(opt);live.textContent='Message déplacé en position '+([...list.children].indexOf(it)+1)}setTimeout(()=>opt._dragged=false,0)};
+  addEventListener('pointermove',move);addEventListener('pointerup',up)});
+ function edit(tx){const before=tx.textContent;tx.contentEditable='true';tx.focus();document.getSelection().selectAllChildren(tx);document.getSelection().collapseToEnd();
+  const done=keep=>{tx.contentEditable='false';if(!keep||!tx.textContent.trim())tx.textContent=before;refresh(opt);tx.onkeydown=tx.onblur=null};
+  tx.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();done(true)}if(e.key==='Escape'){e.preventDefault();done(false)}};tx.onblur=()=>done(true)}
+});
+// validation option par option
+const choice=Object.assign({Q1:'A',Q2:'C',Q3:'A'},JSON.parse(localStorage.getItem('mq-v2')||'{}'));
+function paint(){document.querySelectorAll('[data-q]').forEach(g=>{const q=g.dataset.q;g.querySelectorAll('.opt').forEach(o=>{o.classList.toggle('chosen',choice[q]===o.dataset.o);o.classList.toggle('out',!!choice[q]&&choice[q]!==o.dataset.o&&!choice[q].startsWith('Autre'))})});
+ document.getElementById('out').textContent=['Q1','Q2','Q3'].map(q=>q+' : '+(choice[q]||'–')).join(' ; ');localStorage.setItem('mq-v2',JSON.stringify(choice))}
+document.querySelectorAll('[data-q]').forEach(g=>g.querySelectorAll('.opt').forEach(o=>{
+ o.querySelector('[data-v]').onclick=()=>{choice[g.dataset.q]=o.dataset.o;paint()};
+ o.querySelector('[data-other]').onclick=()=>{const t=prompt('Votre variante ?');if(t){choice[g.dataset.q]='Autre : '+t;paint()}}}));
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(document.getElementById('out').textContent);
+if(location.hash==='#shot')document.querySelectorAll('.q').forEach(q=>q.classList.add('force'));
+paint();
+</script>
+</body></html>

@@ -160,3 +160,182 @@ export const Desactivee: Story = {
     await expect(c.getByRole("button", { name: "Retirer le message 1" })).toBeDisabled();
   },
 };
+
+/* ===== Variante `stack` : pile repliée au-dessus de la saisie (D-443) ===== */
+
+const STACK: QueuedMessage[] = [
+  { id: "a", text: "Puis ajoute un export CSV" },
+  { id: "b", text: "Et vérifie l'affichage en sombre" },
+  { id: "c", text: "Texte collé", isEditable: false },
+];
+const onChangeText = fn();
+
+/** Pile contrôlée au-dessus d'une saisie factice : ordre, texte, retraits et envois appliqués comme le ferait l'app. */
+function StackDemo({ initial = STACK, reject = false }: { initial?: QueuedMessage[]; reject?: boolean }) {
+  const [items, setItems] = useState(initial);
+  return (
+    <div className="flex w-[520px] flex-col gap-2 pt-40">
+      <MessageQueue
+        variant="stack"
+        items={items}
+        onChangeText={(id, text) => {
+          onChangeText(id, text);
+          setItems((all) => all.map((i) => (i.id === id ? { ...i, text } : i)));
+        }}
+        onRemove={(id) => {
+          onRemove(id);
+          setItems((all) => all.filter((i) => i.id !== id));
+        }}
+        onSendNow={(id) => {
+          onSendNow(id);
+          setItems((all) => all.filter((i) => i.id !== id));
+        }}
+        onReorder={async (ids) => {
+          onReorder(ids);
+          if (reject) throw new Error("refusé");
+          setItems((all) => ids.map((id) => all.find((i) => i.id === id)!));
+        }}
+      />
+      <div className="rounded-md border border-line-strong bg-surface p-2 text-fg-3">Écrire à l'agent…</div>
+    </div>
+  );
+}
+
+const cards = (root: HTMLElement) => root.querySelector("[data-queue-cards]") as HTMLElement;
+const isOpen = (root: HTMLElement) => getComputedStyle(cards(root)).opacity === "1";
+
+/** Repliée : la prochaine carte, « +2 », deux tranches derrière ; la liste reste lue par le lecteur d'écran. */
+export const PileRepliee: Story = {
+  render: () => <StackDemo />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const section = c.getByRole("region", { name: "3 messages en file" });
+    const stack = section.querySelector("[data-queue-stack]") as HTMLElement;
+    await expect(stack).toHaveAttribute("aria-hidden", "true");
+    await expect(stack).toHaveTextContent("Puis ajoute un export CSV");
+    await expect(stack).toHaveTextContent("+2");
+    await waitFor(() => expect(isOpen(canvasElement)).toBe(false));
+    await expect(within(section).getAllByRole("listitem")).toHaveLength(3);
+    // Pas de poignée ni de pastille : la carte entière se glisse.
+    await expect(c.queryByRole("button", { name: /Déplacer/ })).toBeNull();
+  },
+};
+
+/** Au survol, la pile se déplie ; quand le pointeur part, elle se replie. */
+export const DepliageAuSurvol: Story = {
+  render: () => <StackDemo />,
+  play: async ({ canvasElement }) => {
+    const section = within(canvasElement).getByRole("region", { name: "3 messages en file" });
+    await userEvent.hover(section);
+    await waitFor(() => expect(isOpen(canvasElement)).toBe(true));
+    await expect(section).toHaveAttribute("data-open", "true");
+    await userEvent.unhover(section);
+    await waitFor(() => expect(isOpen(canvasElement)).toBe(false));
+  },
+};
+
+/** Glisser une carte entière (après 4 px) : l'ordre suit, l'app reçoit l'ordre final au relâchement. */
+export const PileGlisser: Story = {
+  render: () => <StackDemo />,
+  play: async ({ canvasElement }) => {
+    onReorder.mockClear();
+    const section = within(canvasElement).getByRole("region", { name: "3 messages en file" });
+    await userEvent.hover(section);
+    await waitFor(() => expect(isOpen(canvasElement)).toBe(true));
+    const rows = within(section).getAllByRole("listitem");
+    const from = rows[0]!.getBoundingClientRect();
+    const target = rows[2]!.getBoundingClientRect();
+    const x = from.left + 40;
+    const fire = (type: string, y: number, el: EventTarget = window) =>
+      el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 8, button: 0, clientX: x, clientY: y, pointerType: "mouse" }));
+    fire("pointerdown", from.top + 6, rows[0]!);
+    fire("pointermove", from.top + 14);
+    // Pendant le glisser, la pile reste dépliée même si le pointeur sort.
+    section.dispatchEvent(new PointerEvent("pointerleave", { bubbles: false, pointerId: 8 }));
+    fire("pointermove", target.bottom - 4);
+    fire("pointerup", target.bottom - 4);
+    await waitFor(() => expect(onReorder).toHaveBeenCalledWith(["b", "c", "a"]));
+    await expect(onChangeText).not.toHaveBeenCalledWith("a", expect.anything());
+  },
+};
+
+/** Clic sur le texte : modification sur place ; Entrée garde, Échap annule. Un message non modifiable ne s'ouvre pas. */
+export const ModifierSurPlace: Story = {
+  render: () => <StackDemo />,
+  play: async ({ canvasElement }) => {
+    onChangeText.mockClear();
+    const c = within(canvasElement);
+    const section = c.getByRole("region", { name: "3 messages en file" });
+    await userEvent.hover(section);
+    const list = within(section.querySelector("ol")!);
+    await userEvent.click(list.getByText("Et vérifie l'affichage en sombre"));
+    const field = c.getByRole("textbox", { name: "Modifier le message 2" });
+    await expect(field).toHaveFocus();
+    await userEvent.type(field, " et en clair{Enter}");
+    await expect(onChangeText).toHaveBeenCalledWith("b", "Et vérifie l'affichage en sombre et en clair");
+    await waitFor(() => expect(c.queryByRole("textbox")).toBeNull());
+    // Échap annule.
+    await userEvent.click(list.getByText("Puis ajoute un export CSV"));
+    await userEvent.type(c.getByRole("textbox", { name: "Modifier le message 1" }), " tout de suite{Escape}");
+    await expect(onChangeText).toHaveBeenCalledTimes(1);
+    await expect(section).toHaveTextContent("Puis ajoute un export CSV");
+    // Texte collé : pas de modification.
+    await userEvent.click(list.getByText("Texte collé"));
+    await expect(c.queryByRole("textbox")).toBeNull();
+  },
+};
+
+/** ↑ envoie tout de suite, × retire : petites icônes sans pastille, rappel avec l'identifiant. */
+export const EnvoyerEtRetirer: Story = {
+  render: () => <StackDemo />,
+  play: async ({ canvasElement }) => {
+    onSendNow.mockClear();
+    onRemove.mockClear();
+    const c = within(canvasElement);
+    const section = c.getByRole("region", { name: "3 messages en file" });
+    await userEvent.hover(section);
+    const send = c.getByRole("button", { name: "Envoyer le message 2 maintenant" });
+    await expect(send.getBoundingClientRect().width).toBe(22);
+    await expect(getComputedStyle(send).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    await userEvent.click(send);
+    await expect(onSendNow).toHaveBeenCalledWith("b");
+    await userEvent.click(c.getByRole("button", { name: "Retirer le message 1" }));
+    await expect(onRemove).toHaveBeenCalledWith("a");
+    await waitFor(() => expect(c.getByRole("region", { name: "1 message en file" })).toBeInTheDocument());
+  },
+};
+
+/** Au clavier : le focus déplie ; Alt + flèches déplace et l'annonce ; Entrée modifie. */
+export const PileAuClavier: Story = {
+  render: () => <StackDemo />,
+  play: async ({ canvasElement }) => {
+    onReorder.mockClear();
+    const c = within(canvasElement);
+    const section = c.getByRole("region", { name: "3 messages en file" });
+    const first = within(section).getAllByRole("listitem")[0]!;
+    await expect(first).toHaveAccessibleDescription("Glisser ou Alt + flèches haut et bas pour déplacer, Entrée pour modifier");
+    first.focus();
+    await waitFor(() => expect(isOpen(canvasElement)).toBe(true));
+    await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    await expect(onReorder).toHaveBeenLastCalledWith(["b", "a", "c"]);
+    await expect(first).toHaveFocus();
+    await expect(c.getByRole("status")).toHaveTextContent("Message déplacé en position 2 sur 3");
+    // Flèche seule : rien ne bouge.
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(onReorder).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard("{Enter}");
+    await expect(c.getByRole("textbox", { name: "Modifier le message 2" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(c.queryByRole("textbox")).toBeNull());
+  },
+};
+
+/** Un seul message : pas de « +N » ni de tranche ; pas de glisser. */
+export const PileUnSeulMessage: Story = {
+  render: () => <StackDemo initial={[STACK[0]!]} />,
+  play: async ({ canvasElement }) => {
+    const section = within(canvasElement).getByRole("region", { name: "1 message en file" });
+    await expect(section.querySelector("[data-queue-stack]")).not.toHaveTextContent("+");
+    await expect(within(section).getByRole("listitem")).toHaveAccessibleDescription("Entrée pour modifier");
+  },
+};
