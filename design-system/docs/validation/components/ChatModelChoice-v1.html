@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="fr" data-density="desktop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choix du modèle v1</title>
+<style>
+/* ---------- Tokens : copie de src/tokens (base.css, themes/web.css, themes/desktop.css), seuls les rôles utilisés ---------- */
+:root{
+  --surface:#ffffff;--surface-side:#f3f3f3;--surface-raised:#ffffff;--field:#f2f2f2;--hover:#e9e9e9;--selected:#dedede;
+  --line:#e4e4e4;--line-strong:#cfcfcf;--fg:#1a1a1a;--fg-2:#5c5c5c;--fg-3:#6b6b6b;--scrim:rgb(0 0 0 / .25);
+  --accent:#1d4ed8;--accent-fg:#fff;--accent-text:#1d4ed8;--success:#15803d;--warning:#b45309;--danger:#c62828;
+  --tip-bg:#1f1f1f;--tip-fg:#f2f2f2;
+  --side-bg:var(--surface-side);--focus:var(--accent);--primary:var(--fg);--primary-fg:var(--surface);
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--font-mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
+  --fw-medium:500;--fw-semibold:600;
+  --radius-sm:4px;--radius-md:8px;--radius-lg:12px;--radius-full:999px;
+  --focus-w:2px;--focus-offset:1px;
+  --shadow-sm:0 1px 2px rgb(0 0 0 / .12);--shadow-md:0 6px 20px rgb(0 0 0 / .10);
+  --page-bg:#f6f6f4;--note-bg:#fbfaf6;--ok:#15803d;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --surface:#181818;--surface-side:#222222;--surface-raised:#262626;--field:#2a2a2a;--hover:#303030;--selected:#3d3d3d;
+  --line:#333333;--line-strong:#4a4a4a;--fg:#ececec;--fg-2:#ababab;--fg-3:#8f8f8f;--scrim:rgb(0 0 0 / .5);
+  --accent:#5b8def;--accent-fg:#0b1630;--accent-text:#7da4f2;--success:#5cc98a;--warning:#e0a24a;--danger:#f07167;
+  --tip-bg:#3a3a3a;--shadow-sm:0 1px 2px rgb(0 0 0 / .5);--shadow-md:0 6px 20px rgb(0 0 0 / .5);
+  --page-bg:#111111;--note-bg:#1d1d1b;--ok:#5cc98a;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --surface:#181818;--surface-side:#222222;--surface-raised:#262626;--field:#2a2a2a;--hover:#303030;--selected:#3d3d3d;
+  --line:#333333;--line-strong:#4a4a4a;--fg:#ececec;--fg-2:#ababab;--fg-3:#8f8f8f;--scrim:rgb(0 0 0 / .5);
+  --accent:#5b8def;--accent-fg:#0b1630;--accent-text:#7da4f2;--success:#5cc98a;--warning:#e0a24a;--danger:#f07167;
+  --tip-bg:#3a3a3a;--shadow-sm:0 1px 2px rgb(0 0 0 / .5);--shadow-md:0 6px 20px rgb(0 0 0 / .5);
+  --page-bg:#111111;--note-bg:#1d1d1b;--ok:#5cc98a;color-scheme:dark}
+:root,[data-density="web"]{--fs-xs:11.5px;--fs-sm:12.5px;--fs-md:14px;--fs-lg:16px;--fs-xl:20px;--lh:1.45;--row-h:34px;--bar-h:44px;--pad:16px;--side-w:264px;--btn-h-sm:26px;--icon-btn:28px;--settings-nav-w:220px;--settings-pad:28px;--setting-py:12px}
+[data-density="desktop"]{--fs-xs:10.5px;--fs-sm:11.5px;--fs-md:13px;--fs-lg:15px;--fs-xl:19px;--lh:1.4;--row-h:28px;--bar-h:38px;--pad:12px;--side-w:240px;--btn-h-sm:24px;--icon-btn:24px;--settings-nav-w:200px;--settings-pad:24px;--setting-py:10px}
+
+/* ---------- Page de validation ---------- */
+*{box-sizing:border-box}
+body{margin:0;background:var(--page-bg);color:var(--fg);font:14px/1.5 var(--font-sans)}
+.doc{max-width:1240px;margin:0 auto;padding:24px 16px 80px}
+.doc h1{font-size:24px;margin:0 0 6px}.doc h2{font-size:19px;margin:40px 0 8px}.doc h3{font-size:15px;margin:22px 0 6px}
+.doc p{margin:6px 0;max-width:78ch}.doc code{font:12.5px var(--font-mono);background:var(--field);padding:1px 4px;border-radius:4px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--warning);color:#fff;font-size:12px;font-weight:600;letter-spacing:.02em}
+.toolbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 10px;margin:14px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-sm);font-size:13px}
+.toolbar .grp{display:flex;gap:4px;align-items:center}.toolbar .grp>span{color:var(--fg-3);margin-right:2px}
+.tb{font:inherit;font-size:12.5px;padding:3px 9px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);cursor:pointer}
+.tb[aria-pressed="true"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
+.tb.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.box{background:var(--note-bg);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0}
+.box strong:first-child{display:block;margin-bottom:4px}.box ul,.box ol{margin:4px 0;padding-left:20px}.box li{margin:3px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:20px}
+.cap{font-size:13px;color:var(--fg-2);margin:6px 0}.cap b{color:var(--fg)}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--fg-3);margin:0 0 6px}
+.scroller{overflow-x:auto;border-radius:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:10px}
+.opt-card{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px;display:flex;flex-direction:column;gap:8px;transition:opacity .1s}
+.opt-card h4{margin:0;font-size:14px}.opt-card .sum{font-size:13px;color:var(--fg-2);margin:0}
+.opt-card .rec{display:inline-block;font-size:11px;font-weight:600;color:var(--ok);border:1px solid var(--ok);border-radius:999px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.opt-card.chosen{outline:2px solid var(--ok);outline-offset:-1px}.opt-card.chosen h4::after{content:" ✓ retenue";color:var(--ok);font-size:12px}
+.opt-card.dim{opacity:.45}
+.pc{font-size:12.5px;color:var(--fg-2);margin:0;padding-left:18px}.pc li{margin:2px 0}
+.validate{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}.qhead .st{font-size:12.5px;color:var(--fg-3)}
+table.grid{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.grid th,table.grid td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.grid th{font-size:12px;color:var(--fg-3);font-weight:600;background:var(--note-bg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Écran d'Alfred : AppShell, Sidebar, ChatPage ---------- */
+.app{display:grid;grid-template-columns:var(--side-w) 1fr;min-width:780px;height:600px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);font-family:var(--font-sans);font-size:var(--fs-md);line-height:var(--lh);color:var(--fg)}
+.side{background:var(--side-bg);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:8px;gap:2px;min-width:0}
+.side .it{display:flex;align-items:center;gap:8px;height:var(--row-h);padding:0 8px;border-radius:var(--radius-md);color:var(--fg);white-space:nowrap;overflow:hidden}
+.side .it svg{flex:none;color:var(--fg-2)}.side .it.cur{background:var(--selected)}
+.side .sec{font-size:var(--fs-sm);color:var(--fg-3);padding:10px 8px 2px}
+.side .tw{padding:6px 8px;border-radius:var(--radius-md)}.side .tw.cur{background:var(--selected)}
+.side .tw .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.side .tw .m{font-size:var(--fs-sm);color:var(--fg-3)}
+.side .foot{margin-top:auto;border-top:1px solid var(--line);padding-top:6px}
+.main{display:flex;flex-direction:column;min-width:0;position:relative}
+.bar{height:var(--bar-h);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 var(--pad);font-weight:var(--fw-semibold);gap:8px}
+.bar .sub{font-weight:400;color:var(--fg-3);font-size:var(--fs-sm)}
+.tr{flex:1;overflow:hidden;padding:16px var(--pad) 8px}
+.col{max-width:760px;margin:0 auto}
+.ctx{text-align:center;font-size:var(--fs-sm);color:var(--fg-2);margin-bottom:6px}
+.msg-u{margin-left:auto;max-width:85%;width:fit-content;background:var(--surface-side);border-radius:var(--radius-md);padding:8px 12px;margin-bottom:12px}
+.msg-a{margin-bottom:10px}.msg-a p{margin:0 0 6px}
+.act{display:flex;align-items:center;gap:8px;color:var(--fg-2);font-size:var(--fs-sm);margin:4px 0}
+.act code{font:var(--fs-sm) var(--font-mono);color:var(--fg)}
+.foot-chat{padding:0 var(--pad) 10px}
+.composer{border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface);padding:6px;display:flex;align-items:flex-end;gap:6px}
+.composer .ph{flex:1;color:var(--fg-3);padding:4px 4px;min-height:44px}
+.ib{width:var(--icon-btn);height:var(--icon-btn);display:inline-grid;place-items:center;border-radius:var(--radius-md);color:var(--fg-2);flex:none}
+.send{background:var(--primary);color:var(--primary-fg);border-radius:var(--radius-full)}
+.chatopts{display:flex;align-items:center;gap:4px;margin-top:4px;position:relative}
+.chatopts .start{flex:1;min-width:0;color:var(--fg-2);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
+.anchor{position:relative;display:inline-flex}
+/* ChatOptionButton */
+.cob{display:inline-flex;align-items:center;gap:6px;height:var(--btn-h-sm);padding:0 8px;border-radius:var(--radius-md);border:0;background:transparent;color:var(--fg);font:inherit;font-size:var(--fs-sm);cursor:pointer;max-width:240px;white-space:nowrap}
+.cob:hover,.cob[aria-expanded="true"]{background:var(--hover)}.cob:active{background:var(--selected)}
+.cob:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:var(--focus-offset)}
+.cob .v{color:var(--fg-3)}.cob svg{color:var(--fg-2);flex:none}
+.cob[aria-disabled="true"]{opacity:.4;pointer-events:none}
+.ring{width:16px;height:16px}
+/* DropdownMenu */
+.menu{position:absolute;bottom:calc(100% + 4px);right:0;z-index:20;background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--shadow-md);border-radius:var(--radius-lg);padding:4px;min-width:200px;max-width:320px;width:max-content;font-size:var(--fs-md);text-align:left}
+.menu.left{right:auto;left:0}
+.menu.static{position:static;box-shadow:var(--shadow-md)}
+.menu .mt{font-size:var(--fs-sm);color:var(--fg-3);padding:6px 8px 2px}
+.menu .sep{height:1px;background:var(--line);margin:4px 0}
+.mi{display:flex;align-items:center;gap:8px;min-height:var(--row-h);padding:0 8px;border-radius:var(--radius-md);cursor:default;outline:none;position:relative}
+.mi:hover,.mi:focus{background:var(--hover)}
+.mi .l{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi .ck{width:16px;flex:none;display:grid;place-items:center}
+.mi .chev{color:var(--fg-3);flex:none}
+.mi.inactive{opacity:.4}.mi.inactive .l{white-space:normal}
+.mi .two{flex:1;min-width:0;padding:4px 0}.mi .two .r{display:block;font-size:var(--fs-sm);color:var(--fg-3);white-space:normal;line-height:1.3}
+.submenu{position:absolute;top:-5px;right:calc(100% + 4px);bottom:auto}
+/* Popover (D-380, actuellement) */
+.pop{position:absolute;bottom:calc(100% + 4px);right:0;z-index:20;width:320px;background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--shadow-md);border-radius:var(--radius-lg);padding:16px;display:flex;flex-direction:column;gap:14px;font-size:var(--fs-md)}
+.fl{font-size:var(--fs-sm);font-weight:var(--fw-medium);margin-bottom:6px;display:flex;justify-content:space-between}
+.fl .val{font-weight:400;color:var(--fg-2)}
+.fd{font-size:var(--fs-sm);color:var(--fg-3);margin-top:4px;line-height:1.35}
+.radios{display:flex;gap:14px;flex-wrap:wrap}.radio{display:flex;align-items:center;gap:6px}
+.radio i{width:16px;height:16px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);display:inline-block}
+.radio.on i{border:5px solid var(--primary)}.radio.off{opacity:.4}
+.sel{height:var(--row-h);border-radius:var(--radius-md);background:var(--field);border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 10px;font-size:var(--fs-md);min-width:0;white-space:nowrap}
+.sel svg{color:var(--fg-2);flex:none;margin-left:8px}
+.slider{position:relative;height:16px;margin:0 7px}.slider .tk{position:absolute;left:0;right:0;top:6px;height:4px;border-radius:2px;background:var(--line-strong)}
+.slider .fi{position:absolute;left:0;top:6px;height:4px;border-radius:2px;background:var(--primary)}
+.slider .st{position:absolute;top:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--surface)}
+.slider .th{position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--surface);border:1px solid var(--line-strong);box-shadow:var(--shadow-sm)}
+.callout{position:absolute;font:600 11px/1.2 var(--font-sans);background:var(--danger);color:#fff;border-radius:999px;width:18px;height:18px;display:grid;place-items:center;z-index:30}
+/* Mini-écrans des options */
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:var(--font-sans);font-size:var(--fs-md);line-height:var(--lh);color:var(--fg);display:flex;flex-direction:column;gap:6px;min-height:150px;justify-content:flex-end;overflow:hidden}
+.mini .menuwrap{display:flex;justify-content:flex-end;padding-right:var(--mr,0px)}
+.mini .composer .ph{min-height:28px}
+[data-mini="q1b"] .menu{min-width:150px;max-width:170px}[data-mini="q1b"] .menuwrap{padding-left:0 !important;--mr:0px !important}
+/* SettingsPage */
+.settings{display:grid;grid-template-columns:var(--settings-nav-w) 1fr;min-width:760px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);font-family:var(--font-sans);font-size:var(--fs-md);line-height:var(--lh);color:var(--fg)}
+.settings nav{background:var(--surface-side);padding:8px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--line)}
+.settings nav .search{height:var(--row-h);border-radius:var(--radius-md);background:var(--field);color:var(--fg-3);display:flex;align-items:center;padding:0 8px;gap:6px;margin-bottom:6px;font-size:var(--fs-sm)}
+.settings nav .r{display:flex;align-items:center;gap:8px;height:var(--row-h);padding:0 8px;border-radius:var(--radius-md)}.settings nav .r svg{color:var(--fg-2)}
+.settings nav .r.cur{background:var(--selected)}
+.settings .content{padding:var(--settings-pad);min-width:0}
+.settings h5{font-size:var(--fs-xl);margin:0 0 14px;font-weight:var(--fw-semibold)}
+.settings h6{font-size:var(--fs-lg);margin:0 0 2px;font-weight:var(--fw-semibold)}
+.settings .sd{color:var(--fg-2);font-size:var(--fs-sm);margin:0 0 6px}
+.srow{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:var(--setting-py) 0;border-top:1px solid var(--line)}
+.srow .tx{min-width:0}.srow .tx .d{color:var(--fg-2);font-size:var(--fs-sm)}
+.srow .ctl{display:flex;gap:8px;align-items:center;flex:none;position:relative}
+.srow .sel{width:200px}.srow .sel.sm{width:140px}
+.hl{outline:2px dashed var(--warning);outline-offset:3px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="doc">
+<p class="lbl">socle-ui · page de validation · composants ChatOptions, DropdownMenu (assemblage) et SettingsPage</p>
+<h1>Choix du modèle dans la conversation — v1</h1>
+<p><span class="badge">PROPOSITION</span> <span class="cap">2026-12-01 · demande venue d'Alfred (<code>docs/refonte-reglages.md</code>, 1.5, 2.4, 2.5) · remplace l'assemblage de D-380</span></p>
+
+<div class="box"><strong>Besoin</strong>
+<p>Choisir le modèle d'un agent et son niveau d'effort, dans la conversation et dans les réglages par défaut. Aujourd'hui (D-380) : un volet avec trois champs (boutons radio du harnais, liste des modèles, curseur à crans). L'utilisateur le trouve lourd et daté. Le curseur contredit la spec de <code>Slider</code> : « Ne pas l'utiliser pour un choix parmi quelques options ».</p>
+<p><b>Test du générique : oui.</b> Toute app de chat avec un agent choisit un modèle et un niveau d'effort. La proposition n'ajoute rien de métier à Socle : elle assemble <code>ChatOptionButton</code> et <code>DropdownMenu</code>, qui existent déjà. Le composant <code>AgentChoice</code> reste dans Alfred.</p>
+<p><b>Impact de version.</b> Q1 A, Q3, Q4 : aucun changement de composant. On change l'exemple d'assemblage (spec <code>ChatOptions</code>, story « Choix du modèle ») et une décision remplace D-380 : version de correctif. Q2 B change <code>ChatOptionButton</code> : version mineure. Q5 B ajoute un type de ligne à <code>SettingsPage</code> : version mineure. <code>Slider</code> garde <code>formatValue</code> et <code>showSteps</code> (facultatives, rien ne casse).</p>
+</div>
+
+<div class="toolbar" role="toolbar" aria-label="Bascules de la page">
+  <div class="grp" role="group" aria-label="Thème"><span>Thème</span><button class="tb" data-theme-set="light">Clair</button><button class="tb" data-theme-set="dark">Sombre</button><button class="tb" data-theme-set="">Système</button></div>
+  <div class="grp" role="group" aria-label="Densité"><span>Densité</span><button class="tb" data-density-set="web">Web</button><button class="tb" data-density-set="desktop">Desktop</button></div>
+  <div class="grp" role="group" aria-label="États de l'écran Proposition"><span>États</span>
+    <button class="tb" data-flag="locked" aria-pressed="true">Harnais fixé</button>
+    <button class="tb" data-flag="error" aria-pressed="false">Liste en erreur</button>
+    <button class="tb" data-flag="disabled" aria-pressed="false">Désactivé</button>
+  </div>
+  <div class="grp"><button class="tb primary" id="copy">Copier mes choix</button><span id="copied" aria-live="polite"></span></div>
+</div>
+
+<div class="cols">
+<div class="box"><strong>Déjà décidé</strong>
+<ul>
+<li>D-371 : sous la saisie, <code>ChatOptions</code> aligne à droite des <code>ChatOptionButton</code> sans bord ni fond. Un bouton ouvre un <code>DropdownMenu</code>. Le texte dit la valeur, pas le nom du réglage. Pas de chevron ▾ (Q2 B écartée en 2026-11-23).</li>
+<li>D-050 : la coche d'un choix est à droite ; un choix unique ferme le menu.</li>
+<li>D-051 : un sous-menu, sur un seul niveau, avec « › ».</li>
+<li>D-340 : un élément inactif reste atteignable aux flèches et montre sa raison sous le libellé (<code>disabledReason</code>).</li>
+<li>D-026 : menus sans animation. D-001 : ton sobre, l'accent reste aux actions principales.</li>
+<li>Spec <code>Slider</code> : pas de curseur pour un choix parmi quelques options.</li>
+<li>Spec <code>DropdownMenu</code> : pour choisir une valeur dans un formulaire, prendre <code>Select</code>.</li>
+<li>D-200, D-203 : <code>SettingsPage</code> dessine ses contrôles à partir de données typées (<code>switch</code>, <code>select</code>, <code>text</code>, <code>action</code>, <code>item</code>, <code>info</code>). Pas de contenu libre dans une ligne.</li>
+<li>Alfred : le harnais d'une conversation ne change plus après le premier message (la session de l'agent y reste attachée).</li>
+</ul></div>
+<div class="box"><strong>À décider</strong>
+<ol>
+<li><b>Q1</b> Forme du choix dans la conversation. Recommandé : <b>A</b>, deux pastilles et deux menus.</li>
+<li><b>Q2</b> Chevron ▾ sur la pastille. Recommandé : <b>A</b>, pas de chevron (règle actuelle).</li>
+<li><b>Q3</b> Autres harnais quand le harnais est fixé. Recommandé : <b>B</b>, une ligne inactive par harnais.</li>
+<li><b>Q4</b> Texte de la pastille d'effort. Recommandé : <b>A</b>, la valeur seule, « Effort par défaut » pour le défaut.</li>
+<li><b>Q5</b> Le même choix dans une ligne de <code>SettingsPage</code>. Recommandé : <b>B</b>, nouveau type de ligne <code>selects</code>.</li>
+</ol>
+<p class="cap">On valide une question à la fois, dans l'ordre. L'écran « Proposition » suit vos choix ; sans choix, il montre les recommandations.</p></div>
+</div>
+
+<h2>Actuellement / Proposition</h2>
+<p class="cap">Page Agent d'Alfred, conversation en cours, l'un au-dessus de l'autre pour garder la taille réelle. Données factices. L'écran de droite se joue : cliquez les pastilles, ou Tab puis Entrée ; flèches, Entrée, Échap dans le menu.</p>
+<div class="stack">
+  <div><p class="lbl">Actuellement — D-380, socle-ui 1.32.1</p><div class="scroller"><div id="screen-now"></div></div>
+  <p class="cap">1 Trois boutons radio pour le harnais, inactifs une fois la conversation commencée, avec une phrase d'explication. 2 Une liste déroulante dans un volet : deux clics de plus pour changer de modèle. 3 Un curseur pour 3 à 5 niveaux nommés. Le volet ne se joue pas ici.</p></div>
+  <div><p class="lbl">Proposition — selon vos choix</p><div class="scroller"><div id="screen-new"></div></div>
+  <p class="cap" id="new-cap"></p></div>
+</div>
+
+<!-- ======================= Q1 ======================= -->
+<h2>Q1 — Forme du choix dans la conversation</h2>
+<div class="qhead"><span class="st" data-status="Q1"></span></div>
+<div class="opts">
+  <div class="opt-card" data-q="Q1" data-o="A"><h4>A · Deux pastilles, deux menus <span class="rec">recommandé</span></h4>
+    <p class="sum"><code>[ Opus 5.5 ] [ Élevé ]</code>. Le menu du modèle range les modèles par harnais ; le menu d'effort liste les seuls niveaux du modèle.</p>
+    <div class="mini" data-mini="q1a"></div>
+    <ul class="pc"><li>+ Chaque valeur se change en deux clics, sans volet.</li><li>+ Même forme que l'autonomie (D-371) : rien de nouveau dans Socle.</li><li>+ Pas d'effort à choisir : la pastille disparaît.</li><li>− Deux arrêts de Tab au lieu d'un.</li></ul></div>
+  <div class="opt-card" data-q="Q1" data-o="B"><h4>B · Une pastille, sous-menu d'effort par modèle</h4>
+    <p class="sum"><code>[ Opus 5.5 élevé ]</code>. Un modèle à plusieurs niveaux ouvre un sous-menu « › » de ses niveaux (D-051).</p>
+    <div class="mini" data-mini="q1b"></div>
+    <ul class="pc"><li>+ Un seul bouton sous la saisie.</li><li>− Changer l'effort seul : ouvrir, viser le modèle, attendre le sous-menu, choisir.</li><li>− Un élément à la fois coché et ouvrant un sous-menu : hors spec (écarté en D-380, « valeur de sous-menu »).</li></ul></div>
+  <div class="opt-card" data-q="Q1" data-o="C"><h4>C · Une pastille, un menu à deux parties</h4>
+    <p class="sum"><code>[ Opus 5.5 élevé ]</code>. Un seul menu : les modèles par harnais, puis une section « Effort ».</p>
+    <div class="mini" data-mini="q1c"></div>
+    <ul class="pc"><li>+ Un seul bouton, aucun sous-menu.</li><li>− Menu long (jusqu'à 20 lignes) ; un choix ferme le menu, donc deux ouvertures pour changer les deux.</li><li>− La section « Effort » change quand on change de modèle.</li></ul></div>
+</div>
+<div class="validate" data-q="Q1"></div>
+
+<!-- ======================= Q2 ======================= -->
+<h2>Q2 — Chevron ▾ sur la pastille</h2>
+<p class="cap">La note d'Alfred écrit <code>[ Opus 5.5 ▾ ]</code>. La spec de <code>ChatOptions</code> exclut le chevron (D-371, Q2 B écartée). Si on l'ajoute, il va sur toutes les pastilles qui ouvrent un menu, l'autonomie comprise.</p>
+<div class="opts">
+  <div class="opt-card" data-q="Q2" data-o="A"><h4>A · Pas de chevron <span class="rec">recommandé</span></h4><p class="sum">Règle actuelle. Le survol (<code>--hover</code>) et <code>aria-haspopup</code> disent que le bouton ouvre un menu.</p><div class="mini" data-mini="q2a"></div><ul class="pc"><li>+ Aucun changement de composant ; ligne calme.</li><li>− On ne voit pas au repos que le texte est un bouton.</li></ul></div>
+  <div class="opt-card" data-q="Q2" data-o="B"><h4>B · Chevron sur toute pastille à menu</h4><p class="sum"><code>ChatOptionButton</code> montre un chevron de 12 px en <code>--fg-3</code> quand il est le déclencheur d'un menu.</p><div class="mini" data-mini="q2b"></div><ul class="pc"><li>+ On voit que c'est un choix.</li><li>− Revient sur D-371 ; version mineure de Socle ; trois chevrons à la suite.</li></ul></div>
+</div>
+<div class="validate" data-q="Q2"></div>
+
+<!-- ======================= Q3 ======================= -->
+<h2>Q3 — Autres harnais quand le harnais est fixé</h2>
+<p class="cap">Conversation commencée avec Claude Code : on peut changer de modèle Claude Code, pas passer à Codex. Le harnais se déduit du modèle : plus de boutons radio.</p>
+<div class="opts">
+  <div class="opt-card" data-q="Q3" data-o="A"><h4>A · Sections visibles, chaque modèle inactif</h4><p class="sum">Proposition de la note d'Alfred. Chaque modèle des autres harnais porte la raison (<code>disabledReason</code>).</p><div class="mini" data-mini="q3a"></div><ul class="pc"><li>+ On voit tous les modèles.</li><li>− La même raison répétée sous chaque modèle : menu deux fois plus haut.</li></ul></div>
+  <div class="opt-card" data-q="Q3" data-o="B"><h4>B · Une ligne inactive par autre harnais <span class="rec">recommandé</span></h4><p class="sum">Après le harnais courant, une section « Autres harnais » : une ligne par harnais, inactive, avec la raison.</p><div class="mini" data-mini="q3b"></div><ul class="pc"><li>+ On sait pourquoi Codex manque, et comment faire.</li><li>+ Menu court. Toujours dans la spec (D-340).</li><li>− Les modèles des autres harnais ne se voient pas.</li></ul></div>
+  <div class="opt-card" data-q="Q3" data-o="C"><h4>C · Autres harnais cachés</h4><p class="sum">Seul le harnais courant reste dans le menu.</p><div class="mini" data-mini="q3c"></div><ul class="pc"><li>+ Le plus court.</li><li>− Rien ne dit pourquoi Codex a disparu.</li></ul></div>
+</div>
+<div class="validate" data-q="Q3"></div>
+
+<!-- ======================= Q4 ======================= -->
+<h2>Q4 — Texte de la pastille d'effort</h2>
+<p class="cap">Vaut pour Q1 A. Le menu met « Par défaut » en premier, puis les niveaux du modèle, du plus léger au plus poussé. Sans niveau (Haiku 5.5, modèle par défaut d'un harnais), la pastille disparaît.</p>
+<div class="opts">
+  <div class="opt-card" data-q="Q4" data-o="A"><h4>A · La valeur seule ; « Effort par défaut » <span class="rec">recommandé</span></h4><p class="sum">« Élevé », « Moyen »… Au défaut, « Effort par défaut » : « Par défaut » seul se lirait comme le modèle.</p><div class="mini" data-mini="q4a"></div><ul class="pc"><li>+ Suit la règle « la valeur, pas le nom » (ChatOptions, Contenu).</li><li>− Deux formes de texte selon la valeur.</li></ul></div>
+  <div class="opt-card" data-q="Q4" data-o="B"><h4>B · Toujours « Effort … »</h4><p class="sum">« Effort élevé », « Effort par défaut ».</p><div class="mini" data-mini="q4b"></div><ul class="pc"><li>+ Clair sans contexte.</li><li>− Contredit la règle de contenu de <code>ChatOptions</code> ; plus long.</li></ul></div>
+  <div class="opt-card" data-q="Q4" data-o="C"><h4>C · La valeur seule, toujours</h4><p class="sum">« Élevé », « Par défaut ».</p><div class="mini" data-mini="q4c"></div><ul class="pc"><li>+ Le plus court.</li><li>− « Par défaut » ne dit pas de quoi.</li></ul></div>
+</div>
+<div class="validate" data-q="Q4"></div>
+
+<!-- ======================= Q5 ======================= -->
+<h2>Q5 — Le même choix dans les Réglages</h2>
+<p class="cap">Rubrique Agent d'Alfred, section « Par défaut » (note d'Alfred 2.4). <b>Hors spec aujourd'hui :</b> une ligne de <code>SettingsPage</code> n'a qu'un contrôle typé ; aucun type ne pose deux contrôles, ni un <code>ChatOptionButton</code>. La spec de <code>DropdownMenu</code> renvoie à <code>Select</code> pour une valeur de formulaire. Une autre session prépare en même temps une proposition sur <code>SettingsPage</code> (ligne à choix radio, règles de choix des contrôles) : la réponse à Q5 devra s'y accorder.</p>
+<div class="opts" style="grid-template-columns:minmax(0,1fr)">
+  <div class="opt-card" data-q="Q5" data-o="A"><h4>A · Deux lignes <code>select</code> (rien à changer)</h4><p class="sum">« Modèle des conversations » (liste en sections par harnais) et « Effort des conversations ». Déjà dans la spec.</p><div class="scroller"><div data-settings="A"></div></div><ul class="pc"><li>+ Aucun changement de Socle.</li><li>− Six lignes pour trois choix ; le même choix a deux formes ; la ligne d'effort apparaît ou disparaît selon le modèle.</li></ul></div>
+  <div class="opt-card" data-q="Q5" data-o="B"><h4>B · Type de ligne <code>selects</code> : deux listes sur la même ligne <span class="rec">recommandé</span></h4><p class="sum">Nouveau type facultatif : jusqu'à deux <code>Select</code> à libellé masqué, côte à côte, chacun avec son nom accessible. Le second disparaît s'il n'a pas d'options. Les sections par harnais et les options inactives viennent de <code>Select</code>.</p><div class="scroller"><div data-settings="B"></div></div><ul class="pc"><li>+ Trois lignes pour trois choix ; même ordre et mêmes valeurs que dans la conversation.</li><li>+ Reste déclaratif (D-200) et utilise <code>Select</code>, le contrôle d'une valeur de formulaire.</li><li>− Version mineure de Socle ; à accorder avec la proposition <code>SettingsPage</code> en cours.</li></ul></div>
+  <div class="opt-card" data-q="Q5" data-o="C"><h4>C · Les pastilles du chat dans la ligne</h4><p class="sum">La paire <code>ChatOptionButton</code> + <code>DropdownMenu</code> en contrôle de la ligne, par un type libre (<code>control: ReactNode</code>).</p><div class="scroller"><div data-settings="C"></div></div><ul class="pc"><li>+ Exactement le même contrôle partout.</li><li>− Un texte sans cadre se lit comme une valeur, pas comme un champ, dans une page de réglages.</li><li>− Contenu libre dans une ligne : casse D-200 et ouvre la porte à tout le reste.</li></ul></div>
+</div>
+<div class="validate" data-q="Q5"></div>
+
+<!-- ======================= Grille ======================= -->
+<h2>Grille (docs/checklist.md)</h2>
+<p class="cap">Pour l'option recommandée de chaque question. « Sans objet » quand le point ne change pas.</p>
+<table class="grid">
+<thead><tr><th>Question</th><th>Réponse proposée</th></tr></thead>
+<tbody>
+<tr><td>1 Rôle</td><td>Choisir le modèle et l'effort d'une conversation, sous la saisie. Remplace le volet de D-380. Ne pas prendre <code>Popover</code> ni <code>Slider</code> pour ce choix. Dans les Réglages : <code>SettingsPage</code>, type <code>selects</code> (Q5).</td></tr>
+<tr><td>2 Anatomie</td><td>Pastille modèle (obligatoire) puis pastille effort (si le modèle a des niveaux), avant l'autonomie et la jauge. Menu modèle : une section par harnais installé (titre = harnais, « Par défaut » puis les modèles affichés), « Autres harnais » si fixé, séparateur, « Choisir les modèles affichés… ». Menu effort : section « Effort », « Par défaut » puis les niveaux.</td></tr>
+<tr><td>3 Variantes</td><td>Sans objet : aucune variante nouvelle.</td></tr>
+<tr><td>4 Options</td><td>Aucune option nouvelle dans Socle pour Q1 A. Exclus : curseur, boutons radio du harnais, volet, sous-menu d'effort.</td></tr>
+<tr><td>5 États</td><td>Choix coché (D-050). Harnais fixé : lignes inactives avec raison (D-340). Liste des modèles en erreur : le modèle choisi reste coché, une ligne inactive dit l'erreur. Chargement : une ligne inactive « Chargement des modèles… ». Pendant une réponse : pastilles actives (le choix vaut pour le message suivant) ; désactivées seulement si l'app le décide (opacité 40 %).</td></tr>
+<tr><td>6 Comportement</td><td>Un choix s'applique tout de suite et ferme le menu. Changer de modèle garde l'effort s'il existe pour le nouveau modèle, sinon revient à « Par défaut ». Changer de harnais (conversation vide) prend le modèle choisi. « Choisir les modèles affichés… » ouvre la rubrique Agent des Réglages. Persistance : celle de la conversation (app). Sans animation (D-026).</td></tr>
+<tr><td>7 Contenu</td><td>Pastille : le nom du modèle, coupé à 240 px ; modèle par défaut : le nom du harnais. Effort : Q4. Libellés du menu : noms courts ; raison d'une ligne inactive en une phrase (« Nouvelle conversation pour changer de harnais »).</td></tr>
+<tr><td>8 Densité</td><td>Celle des composants : pastille <code>--btn-h-sm</code> (26 / 24 px), lignes de menu <code>--row-h</code> (34 / 28 px). Basculez Web / Desktop en haut.</td></tr>
+<tr><td>9 Clavier</td><td>Deux arrêts de Tab. Entrée, Espace ou flèche bas ouvrent ; le focus va à l'élément coché. Flèches en boucle, lignes inactives atteintes ; lettre = premier élément qui commence par elle ; Échap ou Tab ferment et rendent le focus à la pastille.</td></tr>
+<tr><td>10 Accessibilité</td><td>Pastille : « Opus 5.5 : modèle de l'agent », « Élevé : effort ». Menus : <code>menuitemradio</code> cochés ; raison en description (<code>aria-describedby</code>). Le changement se lit par le nouveau nom de la pastille.</td></tr>
+<tr><td>11 Taille d'écran</td><td>Une ligne : la zone <code>start</code> se coupe d'abord (ChatOptions). Sur mobile, lignes de menu de 44 px. Menu haut de 20 lignes au plus : il défile.</td></tr>
+<tr><td>12 Erreurs</td><td>Liste des modèles indisponible : ligne inactive avec le message dans le menu ; le choix actuel reste. Échec d'enregistrement : valeur précédente et toast <code>danger</code> (comme D-204).</td></tr>
+<tr><td>13 Niveau de réglage</td><td>Rendu verrouillé (composants). Harnais, modèles, niveaux, raisons : par app.</td></tr>
+<tr><td>14 Placement</td><td>Conversation : dans <code>ChatOptions</code>, menus au-dessus (<code>top end</code>). Réglages : ligne <code>selects</code>. Jamais dans un <code>Popover</code> ni dans la barre d'outils de la page.</td></tr>
+<tr><td>15 Composition</td><td><code>ChatOptionButton</code> + <code>DropdownMenu</code> (<code>Section selectionMode="single"</code>, <code>Item disabledReason</code>, <code>Separator</code>). Ne se combine plus avec <code>Popover</code>, <code>RadioButtonGroup</code>, <code>Slider</code>.</td></tr>
+</tbody></table>
+
+<h2>Ce que la validation changera dans Socle</h2>
+<table class="grid"><thead><tr><th>Élément</th><th>Changement</th><th>Version</th></tr></thead><tbody>
+<tr><td><code>docs/decisions.md</code></td><td>Nouvelle décision qui remplace D-380 (assemblage du choix du modèle). D-380 passe à « remplacée ».</td><td>—</td></tr>
+<tr><td>Spec <code>ChatOptions</code></td><td>Exemple d'assemblage modèle + effort ; nom de bouton « valeur : réglage ». Q2 B : chevron.</td><td>correctif (mineure si Q2 B)</td></tr>
+<tr><td>Spec <code>Slider</code></td><td>Retirer « Choix du modèle » des usages cités par D-380 ; <code>formatValue</code>, <code>showSteps</code> restent.</td><td>aucune</td></tr>
+<tr><td>Spec <code>SettingsPage</code></td><td>Q5 B : type <code>selects</code> (<code>selects: { label, value, options, onChange, width? }[]</code>, 2 au plus).</td><td>mineure</td></tr>
+<tr><td>Stories</td><td>« Simulations › Menu du modèle » refaite ; tests de jeu : ouverture, choix, ligne inactive, effort absent.</td><td>—</td></tr>
+</tbody></table>
+
+<h2>Avant / après</h2>
+<div class="box"><strong>À remplir après le code</strong><p class="cap">Captures avant (socle-ui 1.33.0) et après, même taille de fenêtre, et tableau récapitulatif.</p></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="socle-ChatModelChoice-v1";
+var REC={Q1:"A",Q2:"A",Q3:"B",Q4:"A",Q5:"B"};
+var choices={};
+try{choices=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){choices={};}
+function ch(q){var v=choices[q];return v&&/^[ABC]$/.test(v)?v:REC[q];}
+
+/* ---------- Données factices ---------- */
+var EL={"":"Par défaut",low:"Faible",medium:"Moyen",high:"Élevé",xhigh:"Très élevé"};
+var PROV=[
+ {id:"cc",label:"Claude Code",models:[{id:"opus",name:"Opus 5.5",efforts:["low","medium","high","xhigh"]},{id:"sonnet",name:"Sonnet 5.5",efforts:["low","medium","high"]},{id:"haiku",name:"Haiku 5.5",efforts:[]}]},
+ {id:"codex",label:"Codex",models:[{id:"g61",name:"gpt-6.1",efforts:["low","medium","high","xhigh"]},{id:"g61m",name:"gpt-6.1-mini",efforts:["low","medium","high"]}]},
+ {id:"oc",label:"OpenCode",models:[{id:"local",name:"Modèle local",efforts:[]}]}
+];
+function prov(id){return PROV.filter(function(p){return p.id===id;})[0];}
+function model(st){var p=prov(st.prov);return st.model?p.models.filter(function(m){return m.id===st.model;})[0]:null;}
+function efforts(st){var m=model(st);return m?m.efforts:[];}
+function modelName(st){var m=model(st);return m?m.name:prov(st.prov).label;}
+var live={prov:"cc",model:"opus",effort:"high",auto:"ask"};
+var flags={locked:true,error:false,disabled:false};
+var open=null,sub=null;
+
+/* ---------- Icônes ---------- */
+var I={
+ check:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
+ chev:'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>',
+ right:'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>',
+ plus:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>',
+ up:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>',
+ chat:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>',
+ folder:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg>',
+ bot:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2.5V5M6 9h.01M10 9h.01"/></svg>',
+ gear:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M3.6 12.4L5 11M11 5l1.4-1.4"/></svg>',
+ search:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>',
+ shield:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2l5 2v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z"/></svg>',
+ file:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 2h5l3 3v9H4z"/></svg>',
+ ring:'<svg class="ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--line-strong)" stroke-width="2"/><circle cx="8" cy="8" r="6" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="15.8 37.7" transform="rotate(-90 8 8)"/></svg>'
+};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+/* ---------- Pastilles ---------- */
+function effortText(st,q4){var e=st.effort;
+ if(q4==="B")return "Effort "+(e?EL[e].toLowerCase():"par défaut");
+ if(q4==="C")return EL[e];
+ return e?EL[e]:"Effort par défaut";}
+function pill(id,label,value,aria,cfg,menuOpen){
+ var chev=cfg.q2==="B"?I.chev:"";
+ return '<button class="cob" data-pill="'+id+'" aria-haspopup="menu" aria-expanded="'+(menuOpen?"true":"false")+'" aria-label="'+esc(aria)+'"'+(cfg.flags.disabled?' aria-disabled="true"':"")+'>'+esc(label)+(value?' <span class="v">'+esc(value)+'</span>':"")+chev+'</button>';}
+function pills(cfg,st){
+ var out=[];var eff=efforts(st);
+ if(cfg.q1==="A"){
+  out.push({id:"model",html:pill("model",modelName(st),"",modelName(st)+" : modèle de l'agent",cfg,cfg.open==="model")});
+  if(eff.length)out.push({id:"effort",html:pill("effort",effortText(st,cfg.q4),"",effortText(st,cfg.q4)+" : effort",cfg,cfg.open==="effort")});
+ }else{
+  var v=eff.length&&st.effort?EL[st.effort].toLowerCase():"";
+  out.push({id:"model",html:pill("model",modelName(st),v,modelName(st)+(v?" "+v:"")+" : modèle de l'agent",cfg,cfg.open==="model")});
+ }
+ return out;}
+
+/* ---------- Menus ---------- */
+function item(o){
+ // o: {label, checked, reason, act, sub, role}
+ var role=o.role||"menuitemradio";
+ var attrs=' role="'+role+'" tabindex="-1"'+(role==="menuitemradio"?' aria-checked="'+(o.checked?"true":"false")+'"':"")+(o.reason?' aria-disabled="true"':"")+(o.act?' data-act="'+o.act+'"':"")+(o.sub?' aria-haspopup="menu" data-sub="'+o.sub+'"':"");
+ var lab=o.reason?'<span class="two"><span class="l">'+esc(o.label)+'</span><span class="r">'+esc(o.reason)+'</span></span>':'<span class="l">'+esc(o.label)+'</span>';
+ var end=o.sub?'<span class="chev">'+I.right+'</span>':"";
+ var ck=role==="menuitemradio"?'<span class="ck">'+(o.checked?I.check:"")+'</span>':"";
+ return '<div class="mi'+(o.reason?" inactive":"")+'"'+attrs+'>'+lab+end+ck+'</div>';}
+function modelMenu(cfg,st){
+ var h="",cur=prov(st.prov),others=PROV.filter(function(p){return p.id!==st.prov;});
+ function section(p,inactiveReason){
+  var s='<div role="group" aria-label="'+esc(p.label)+'"><div class="mt" aria-hidden="true">'+esc(p.label)+'</div>';
+  if(cfg.flags.error&&p.id===st.prov){
+   var m=model(st);
+   if(m)s+=item({label:m.name,checked:true,act:"model:"+p.id+":"+m.id,sub:cfg.q1==="B"&&m.efforts.length?p.id+":"+m.id:""});
+   s+=item({label:"Autres modèles indisponibles",reason:"Le harnais ne répond pas. Rouvrez le menu pour réessayer."});
+   return s+"</div>";}
+  s+=item({label:"Par défaut",checked:!inactiveReason&&st.prov===p.id&&!st.model,act:inactiveReason?"":"model:"+p.id+":",reason:inactiveReason});
+  p.models.forEach(function(m){
+   var checked=st.prov===p.id&&st.model===m.id;
+   s+=item({label:m.name,checked:checked,reason:inactiveReason,act:inactiveReason?"":"model:"+p.id+":"+m.id,sub:!inactiveReason&&cfg.q1==="B"&&m.efforts.length?p.id+":"+m.id:""});});
+  return s+"</div>";}
+ if(cfg.flags.locked){
+  h+=section(cur);
+  if(cfg.q3==="A")others.forEach(function(p){h+=section(p,"Fixé : cette conversation utilise "+cur.label+".");});
+  if(cfg.q3==="B"){h+='<div role="group" aria-label="Autres harnais"><div class="mt" aria-hidden="true">Autres harnais</div>';others.forEach(function(p){h+=item({label:p.label,reason:"Nouvelle conversation pour changer de harnais."});});h+="</div>";}
+ }else PROV.forEach(function(p){h+=section(p);});
+ if(cfg.q1==="C"&&efforts(st).length){h+='<div class="sep" role="separator"></div>'+effortSection(st);}
+ h+='<div class="sep" role="separator"></div>'+item({label:"Choisir les modèles affichés…",role:"menuitem",act:"shown"});
+ return '<div class="menu'+(cfg.static?" static":"")+'" role="menu" aria-label="Modèle de l\'agent" data-menu="model">'+h+(cfg.sub?subMenu(cfg.sub,st):"")+'</div>';}
+function effortSection(st){
+ var s='<div role="group" aria-label="Effort"><div class="mt" aria-hidden="true">Effort</div>';
+ [""].concat(efforts(st)).forEach(function(e){s+=item({label:EL[e],checked:(st.effort||"")===e,act:"effort:"+e});});
+ return s+"</div>";}
+function effortMenu(cfg,st){return '<div class="menu'+(cfg.static?" static":"")+'" role="menu" aria-label="Effort" data-menu="effort">'+effortSection(st)+'</div>';}
+function subMenu(key,st){
+ var k=key.split(":"),p=prov(k[0]),m=p.models.filter(function(x){return x.id===k[1];})[0];
+ var s='<div class="menu submenu" role="menu" aria-label="Effort de '+esc(m.name)+'" data-menu="sub">';
+ [""].concat(m.efforts).forEach(function(e){s+=item({label:EL[e],checked:st.prov===p.id&&st.model===m.id&&(st.effort||"")===e,act:"pick:"+p.id+":"+m.id+":"+e});});
+ return s+"</div>";}
+function autoPill(cfg){return '<button class="cob" aria-haspopup="menu" aria-expanded="false" aria-label="Accord pour les commandes : autonomie"'+(cfg.flags.disabled?' aria-disabled="true"':"")+'>'+I.shield+'Accord pour les commandes'+(cfg.q2==="B"?I.chev:"")+'</button>';}
+
+/* ---------- Pied de chat (saisie + ChatOptions) ---------- */
+function footer(cfg,st){
+ var ps=pills(cfg,st),row="";
+ ps.forEach(function(p){
+  var menu="";
+  if(!cfg.static&&cfg.open===p.id)menu=p.id==="model"?modelMenu(cfg,st):effortMenu(cfg,st);
+  row+='<span class="anchor">'+p.html+menu+'</span>';});
+ var staticMenu="";
+ if(cfg.static&&cfg.open){
+  var mr=cfg.open==="model"&&ps.length>1?"calc(var(--ring-w,30px) + 70px)":"30px";
+  staticMenu='<div class="menuwrap" style="--mr:'+mr+'">'+(cfg.open==="model"?modelMenu(cfg,st):effortMenu(cfg,st))+'</div>';}
+ return staticMenu+
+  '<div class="composer"><span class="ib">'+I.plus+'</span><div class="ph">Écrire à l\'agent…</div><span class="ib send">'+I.up+'</span></div>'+
+  '<div class="chatopts" role="group" aria-label="Réglages de la conversation"><span class="start">3 fichiers modifiés</span>'+
+  (cfg.noAuto?"":autoPill(cfg))+row+'<span class="cob" aria-hidden="true" style="pointer-events:none">'+I.ring+'</span></div>';}
+
+/* ---------- Écran complet d'Alfred ---------- */
+function shell(inner,fixedCtx){
+ return '<div class="app"><aside class="side" aria-label="Navigation">'+
+ '<div class="it cur">'+I.bot+'Agent</div><div class="it">'+I.chat+'Pages</div><div class="it">'+I.gear+'Réglages</div>'+
+ '<div class="sec">Conversations</div>'+
+ '<div class="tw cur"><div class="t">Rapport mensuel des ventes</div><div class="m">il y a 2 min</div></div>'+
+ '<div class="tw"><div class="t">Nettoyer les doublons du fichier clients</div><div class="m">hier</div></div>'+
+ '<div class="tw"><div class="t">Résumé de la réunion d\'équipe</div><div class="m">lundi</div></div>'+
+ '<div class="foot"><div class="it">'+I.folder+'Espace de démo</div></div></aside>'+
+ '<section class="main"><div class="bar">Rapport mensuel des ventes <span class="sub">· '+fixedCtx+'</span></div>'+
+ '<div class="tr"><div class="col"><div class="ctx">Dossier : ventes-2026</div>'+
+ '<div class="msg-u">Prépare le rapport de novembre à partir des exports.</div>'+
+ '<div class="msg-a"><div class="act">'+I.file+'Lu <code>exports/novembre.csv</code></div><div class="act">'+I.file+'Écrit <code>rapport-novembre.md</code></div>'+
+ '<p>Le rapport est prêt : 3 tableaux et un résumé en tête. Les ventes montent de 4 % sur le mois.</p></div>'+
+ '<div class="msg-u">Ajoute une comparaison avec octobre.</div></div></div>'+
+ '<div class="foot-chat"><div class="col">'+inner+'</div></div></section></div>';}
+
+function nowScreen(){
+ var inner='<div class="composer"><span class="ib">'+I.plus+'</span><div class="ph">Écrire à l\'agent…</div><span class="ib send">'+I.up+'</span></div>'+
+ '<div class="chatopts"><span class="start">3 fichiers modifiés</span><button class="cob">'+I.shield+'Accord pour les commandes</button>'+
+ '<span class="anchor"><button class="cob" aria-expanded="true">Opus 5.5 <span class="v">élevé</span></button>'+
+ '<div class="pop" role="dialog" aria-label="Modèle de l\'agent">'+
+  '<span class="callout" style="left:-9px;top:14px">1</span><span class="callout" style="left:-9px;top:118px">2</span><span class="callout" style="left:-9px;top:196px">3</span>'+
+  '<div><div class="fl">Harnais</div><div class="radios"><span class="radio on"><i></i>Claude Code</span><span class="radio off"><i></i>Codex</span><span class="radio off"><i></i>OpenCode</span></div>'+
+  '<div class="fd">Harnais fixé : cette conversation a commencé avec Claude Code. Pour Codex ou OpenCode, ouvrez une nouvelle conversation.</div></div>'+
+  '<div><div class="fl">Modèle</div><div class="sel">Opus 5.5'+I.chev+'</div></div>'+
+  '<div><div class="fl">Raisonnement <span class="val">Élevé</span></div><div class="slider"><div class="tk"></div><div class="fi" style="width:75%"></div>'+
+   [0,25,50,75,100].map(function(x){return '<span class="st" style="left:'+x+'%"></span>';}).join("")+'<span class="th" style="left:75%"></span></div></div>'+
+ '</div></span><span class="cob" aria-hidden="true">'+I.ring+'</span></div>';
+ return shell(inner,"Claude Code");}
+
+function cfgLive(){return {q1:ch("Q1"),q2:ch("Q2"),q3:ch("Q3"),q4:ch("Q4"),flags:flags,open:open,sub:sub,static:false};}
+function renderLive(focusSel){
+ var cfg=cfgLive();
+ document.getElementById("screen-new").innerHTML=shell(footer(cfg,live),flags.locked?"Claude Code":"nouvelle conversation");
+ var e=efforts(live);
+ document.getElementById("new-cap").textContent="Choix : "+modelName(live)+(e.length?", effort "+EL[live.effort||""].toLowerCase():", sans niveau d'effort")+". Q1 "+cfg.q1+", Q2 "+cfg.q2+", Q3 "+cfg.q3+", Q4 "+cfg.q4+(flags.locked?" · harnais fixé":" · conversation vide : tous les harnais")+(flags.error?" · liste en erreur":"")+(flags.disabled?" · désactivé":"")+".";
+ if(focusSel){var el=document.querySelector("#screen-new "+focusSel);if(el)el.focus();}
+}
+function focusFirstInMenu(menuSel){
+ var m=document.querySelector("#screen-new "+menuSel);if(!m)return;
+ var its=m.querySelectorAll(':scope > .mi, :scope > [role=group] > .mi');
+ var c=m.querySelector('.mi[aria-checked="true"]:not([aria-disabled])');
+ (c||its[0]).focus();}
+
+/* ---------- Interaction de l'écran Proposition ---------- */
+var scr=document.getElementById("screen-new");
+scr.addEventListener("click",function(ev){
+ var p=ev.target.closest("[data-pill]");
+ if(p){var id=p.dataset.pill;open=open===id?null:id;sub=null;renderLive(open?null:'[data-pill="'+id+'"]');if(open)focusFirstInMenu('[data-menu="'+id+'"]');return;}
+ var mi=ev.target.closest(".mi");
+ if(mi){activate(mi);return;}
+});
+document.addEventListener("mousedown",function(ev){if(open&&!ev.target.closest("#screen-new .anchor")){open=null;sub=null;renderLive();}});
+function activate(mi){
+ if(mi.getAttribute("aria-disabled")==="true")return;
+ if(mi.dataset.sub){sub=sub===mi.dataset.sub?null:mi.dataset.sub;var k=sub;renderLive();if(k)focusFirstInMenu('[data-menu="sub"]');else{var x=document.querySelector('#screen-new [data-sub="'+mi.dataset.sub+'"]');if(x)x.focus();}return;}
+ var a=(mi.dataset.act||"").split(":");var back=open;
+ if(a[0]==="model"){live.prov=a[1];live.model=a[2]||null;var e=efforts(live);if(e.indexOf(live.effort)<0)live.effort="";}
+ else if(a[0]==="effort"){live.effort=a[1];}
+ else if(a[0]==="pick"){live.prov=a[1];live.model=a[2];live.effort=a[3];}
+ else if(a[0]==="shown"){alert("Ouvrirait Réglages › Agent › Harnais, « Modèles affichés ».");}
+ open=null;sub=null;renderLive('[data-pill="'+(back==="effort"&&efforts(live).length?"effort":"model")+'"]');}
+scr.addEventListener("keydown",function(ev){
+ var t=ev.target;
+ if(t.matches("[data-pill]")&&(ev.key==="ArrowDown")){ev.preventDefault();t.click();return;}
+ var mi=t.closest&&t.closest(".mi");if(!mi)return;
+ var menu=mi.closest(".menu");
+ var its=Array.prototype.filter.call(menu.querySelectorAll(".mi"),function(x){return x.closest(".menu")===menu;});
+ var i=its.indexOf(mi);
+ if(ev.key==="ArrowDown"){ev.preventDefault();its[(i+1)%its.length].focus();}
+ else if(ev.key==="ArrowUp"){ev.preventDefault();its[(i-1+its.length)%its.length].focus();}
+ else if(ev.key==="Home"){ev.preventDefault();its[0].focus();}
+ else if(ev.key==="End"){ev.preventDefault();its[its.length-1].focus();}
+ else if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();activate(mi);}
+ else if(ev.key==="ArrowRight"&&mi.dataset.sub){ev.preventDefault();sub=mi.dataset.sub;renderLive();focusFirstInMenu('[data-menu="sub"]');}
+ else if((ev.key==="ArrowLeft"||ev.key==="Escape")&&menu.dataset.menu==="sub"){ev.preventDefault();var k=sub;sub=null;renderLive('[data-sub="'+k+'"]');}
+ else if(ev.key==="Escape"||ev.key==="Tab"){if(ev.key==="Escape")ev.preventDefault();var b=open;open=null;sub=null;renderLive('[data-pill="'+b+'"]');}
+ else if(ev.key.length===1&&/\S/.test(ev.key)){var L=ev.key.toLowerCase();for(var j=1;j<=its.length;j++){var c=its[(i+j)%its.length];if((c.textContent||"").trim().toLowerCase().indexOf(L)===0){c.focus();break;}}}
+});
+
+/* ---------- Mini-écrans des options ---------- */
+var S1={prov:"cc",model:"opus",effort:"high"};
+var NOF={locked:false,error:false,disabled:false},LOCK={locked:true,error:false,disabled:false};
+var MINI={
+ q1a:{q1:"A",q2:"A",q3:"B",q4:"A",flags:NOF,open:"model",st:S1,noAuto:true},
+ q1b:{q1:"B",q2:"A",q3:"B",q4:"A",flags:NOF,open:"model",sub:"cc:opus",st:S1,noAuto:true},
+ q1c:{q1:"C",q2:"A",q3:"B",q4:"A",flags:NOF,open:"model",st:S1,noAuto:true},
+ q2a:{q1:"A",q2:"A",q3:"B",q4:"A",flags:NOF,open:null,st:S1},
+ q2b:{q1:"A",q2:"B",q3:"B",q4:"A",flags:NOF,open:null,st:S1},
+ q3a:{q1:"A",q2:"A",q3:"A",q4:"A",flags:LOCK,open:"model",st:S1,noAuto:true},
+ q3b:{q1:"A",q2:"A",q3:"B",q4:"A",flags:LOCK,open:"model",st:S1,noAuto:true},
+ q3c:{q1:"A",q2:"A",q3:"C",q4:"A",flags:LOCK,open:"model",st:S1,noAuto:true},
+ q4a:{q1:"A",q2:"A",q3:"B",q4:"A",flags:LOCK,open:"effort",st:{prov:"cc",model:"sonnet",effort:""},noAuto:true},
+ q4b:{q1:"A",q2:"A",q3:"B",q4:"B",flags:LOCK,open:"effort",st:{prov:"cc",model:"sonnet",effort:""},noAuto:true},
+ q4c:{q1:"A",q2:"A",q3:"B",q4:"C",flags:LOCK,open:"effort",st:{prov:"cc",model:"sonnet",effort:""},noAuto:true}
+};
+function renderMinis(){
+ document.querySelectorAll("[data-mini]").forEach(function(el){
+  var c=MINI[el.dataset.mini];var cfg=Object.assign({},c,{static:true});
+  var html=footer(cfg,c.st);
+  if(c.sub){html=html.replace('data-menu="model">','data-menu="model" style="position:relative;bottom:auto;margin-right:0">');}
+  el.innerHTML=html;
+  el.querySelectorAll("button,.mi").forEach(function(b){b.setAttribute("tabindex","-1");});
+  el.setAttribute("aria-hidden","true");
+ });
+ // Q1 B : sous-menu à gauche du menu, place gardée
+ document.querySelectorAll('[data-mini="q1b"] .menuwrap').forEach(function(w){w.style.paddingLeft="0";});
+}
+
+/* ---------- SettingsPage (Q5) ---------- */
+function selBox(text,cls){return '<span class="sel'+(cls?" "+cls:"")+'">'+esc(text)+I.chev+'</span>';}
+function srow(label,desc,ctl,hl){return '<div class="srow"><div class="tx"><div>'+esc(label)+'</div>'+(desc?'<div class="d">'+esc(desc)+'</div>':"")+'</div><div class="ctl'+(hl?" hl":"")+'">'+ctl+'</div></div>';}
+function settingsScreen(v){
+ var rows="";
+ if(v==="A"){
+  rows+=srow("Modèle des conversations","Pour les nouvelles conversations.",selBox("Opus 5.5"))+srow("Effort des conversations","",selBox("Élevé"))+
+   srow("Modèle du nommage","Donne un titre aux conversations.",selBox("Comme les conversations"))+
+   srow("Modèle des pages","Pages et fonctions qui appellent un agent.",selBox("Sonnet 5.5"))+srow("Effort des pages","",selBox("Par défaut"));
+ }else if(v==="B"){
+  var listbox='<div class="menu" role="listbox" aria-label="Modèle des conversations" style="bottom:auto;top:calc(100% + 4px);left:0;right:auto;width:220px"><div class="mt">Claude Code</div>'+
+   item({label:"Par défaut",role:"menuitemradio"})+item({label:"Opus 5.5",checked:true})+item({label:"Sonnet 5.5"})+item({label:"Haiku 5.5"})+'<div class="mt">Codex</div>'+item({label:"Par défaut"})+item({label:"gpt-6.1"})+'</div>';
+  rows+=srow("Conversations","Modèle et effort des nouvelles conversations.",'<span style="position:relative">'+selBox("Opus 5.5")+listbox+'</span>'+selBox("Élevé","sm"),true)+
+   srow("Nommage","Donne un titre aux conversations.",selBox("Comme les conversations"),true)+
+   srow("Pages et fonctions","Pages et fonctions qui appellent un agent.",selBox("Sonnet 5.5")+selBox("Par défaut","sm"),true);
+ }else{
+  var cfg={q1:"A",q2:ch("Q2"),q3:"B",q4:"A",flags:NOF,open:null};
+  function pp(st,label2){return pill("x",modelName(st),"","",cfg,false)+(label2?pill("y",label2,"","",cfg,false):"");}
+  rows+=srow("Conversations","Modèle et effort des nouvelles conversations.",pp(S1,"Élevé"),true)+
+   srow("Nommage","Donne un titre aux conversations.",'<button class="cob">Comme les conversations</button>',true)+
+   srow("Pages et fonctions","Pages et fonctions qui appellent un agent.",pp({prov:"cc",model:"sonnet",effort:""},"Effort par défaut"),true);
+ }
+ return '<div class="settings" aria-hidden="true"><nav><div class="search">'+I.search+'Rechercher dans les réglages</div>'+
+  '<div class="r">'+I.gear+'Général</div><div class="r cur">'+I.bot+'Agent</div><div class="r">'+I.chat+'Modules</div><div class="r">'+I.folder+'Activité</div></nav>'+
+  '<div class="content"><h5>Agent</h5><h6>Par défaut</h6><p class="sd">Modèle utilisé quand rien d\'autre n\'est choisi.</p>'+rows+
+  (v==="B"?'<div style="height:150px"></div>':"")+'</div></div>';}
+function renderSettings(){document.querySelectorAll("[data-settings]").forEach(function(el){el.innerHTML=settingsScreen(el.dataset.settings);el.querySelectorAll("button,.mi").forEach(function(b){b.setAttribute("tabindex","-1");});});}
+
+/* ---------- Validation ---------- */
+var LETTERS={Q1:["A","B","C"],Q2:["A","B"],Q3:["A","B","C"],Q4:["A","B","C"],Q5:["A","B","C"]};
+document.querySelectorAll(".validate").forEach(function(box){
+ var q=box.dataset.q;
+ LETTERS[q].forEach(function(o){box.insertAdjacentHTML("beforeend",'<button class="tb" data-q="'+q+'" data-o="'+o+'">Valider '+o+'</button>');});
+ box.insertAdjacentHTML("beforeend",'<button class="tb" data-q="'+q+'" data-o="Autre">Autre…</button>');
+});
+document.querySelectorAll(".validate .tb").forEach(function(b){b.addEventListener("click",function(){
+ var q=b.dataset.q,o=b.dataset.o;
+ if(o==="Autre"){var t=prompt("Votre variante pour "+q+" ?");if(t===null)return;o="Autre : "+t;}
+ choices[q]=o;try{localStorage.setItem(KEY,JSON.stringify(choices));}catch(e){}
+ paint();renderLive();renderSettings();});});
+function paint(){
+ document.querySelectorAll(".opt-card").forEach(function(c){var v=choices[c.dataset.q];c.classList.toggle("chosen",v===c.dataset.o);c.classList.toggle("dim",!!v&&v!==c.dataset.o);});
+ document.querySelectorAll(".validate .tb").forEach(function(b){var v=choices[b.dataset.q];b.setAttribute("aria-pressed",String(v===b.dataset.o||(b.dataset.o==="Autre"&&!!v&&v.indexOf("Autre")===0)));});
+ document.querySelectorAll("[data-status]").forEach(function(s){var v=choices[s.dataset.status];s.textContent=v?"Votre choix : "+v:"Pas encore validé — recommandation : "+REC[s.dataset.status];});
+}
+document.getElementById("copy").addEventListener("click",function(){
+ var t=["Q1","Q2","Q3","Q4","Q5"].map(function(q){return q+" : "+(choices[q]||"—");}).join(" ; ");
+ var done=function(){document.getElementById("copied").textContent="Copié : "+t;};
+ try{navigator.clipboard.writeText(t).then(done,function(){prompt("Copiez :",t);});}catch(e){prompt("Copiez :",t);}
+});
+
+/* ---------- Bascules ---------- */
+function pressGroup(attr,val){document.querySelectorAll("["+attr+"]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute(attr)===val));});}
+document.querySelectorAll("[data-theme-set]").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-theme-set");if(v)document.documentElement.setAttribute("data-theme",v);else document.documentElement.removeAttribute("data-theme");pressGroup("data-theme-set",v);});});
+document.querySelectorAll("[data-density-set]").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-density-set");document.documentElement.setAttribute("data-density",v);pressGroup("data-density-set",v);});});
+document.querySelectorAll("[data-flag]").forEach(function(b){b.addEventListener("click",function(){var f=b.dataset.flag;flags[f]=!flags[f];b.setAttribute("aria-pressed",String(flags[f]));open=null;sub=null;renderLive();});});
+pressGroup("data-theme-set","");pressGroup("data-density-set","desktop");
+
+document.getElementById("screen-now").innerHTML=nowScreen();
+paint();renderLive();renderMinis();renderSettings();
+})();
+</script>
+</body>
+</html>
