@@ -3355,3 +3355,11 @@
 - Raison : le fondu durait 150 ms en dur et ignorait le mouvement réduit ; sa classe `ease-out` n'existe pas dans le thème Socle (vu lors d'un audit anti-slop).
 - Options écartées : garder 150 ms et n'ajouter que `motion-reduce` (une durée hors des trois de D-014).
 - Validation : accord de l'utilisateur dans la conversation, 2026-12-03 (1.36.5), correctif sans page. Story `ActionsAuFocus`.
+
+## D-462 — Table sans sélection : les actions de ligne suivent la règle commune
+- Date : 2026-12-03
+- Portée : Table (applique D-066)
+- Décision : avec `selectionMode="none"`, les actions de ligne sont visibles au survol et au focus clavier, comme ailleurs. Au repos, elles sont transparentes et ignorent la souris, au lieu d'être masquées : elles gardent leur place dans la navigation au clavier.
+- Raison : React Aria ne signale le survol que sur une ligne sélectionnable ou cliquable, donc les actions ne paraissaient jamais à la souris. Un bouton masqué refusait le focus des flèches, et le focus du tableau se perdait (vu dans OneApp, « Restaurer » une sauvegarde).
+- Options écartées : actions toujours visibles sans sélection (contraire à D-066) ; imposer une action de ligne pour obtenir le survol (change le clic).
+- Validation : utilisateur, 2026-12-03 (1.36.6). Story `ActionsSansSelection`, page `Table-v5`.

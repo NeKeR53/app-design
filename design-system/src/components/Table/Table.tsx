@@ -473,13 +473,25 @@ function GroupRow({ item, colCount, isCollapsed, onToggle, countLabel }: { item:
 
 /**
  * Actions au survol, au focus et sur la ligne sélectionnée (D-066) ; visibles aussi tant que leur menu est ouvert.
+ * Transparentes plutôt que masquées au repos : un bouton masqué perd le focus que les flèches lui donnent (D-462).
  * Leur nom reprend la ligne : « Archiver Rapport trimestriel », « Plus d'actions pour Rapport trimestriel ».
  */
 function RowActions({ actions, rowTitle }: { actions: TableRowAction[]; rowTitle: string | undefined }) {
   const m = useMessages();
   const name = (label: string) => (!rowTitle ? label : label === m.moreActions ? m.moreActionsFor(rowTitle) : m.rowAction(label, rowTitle));
   return (
-    <span className="invisible flex justify-end gap-0.5 group-data-focus-visible/row:visible group-data-hovered/row:visible group-data-selected/row:visible group-has-[[aria-haspopup][aria-expanded=true]]/row:visible">
+    <span
+      className={cx(
+        "pointer-events-none flex justify-end gap-0.5 opacity-0",
+        // `:hover` et `:focus-visible` plutôt que l'état de React Aria : une ligne sans sélection ni action ne les reçoit pas.
+        "group-hover/row:pointer-events-auto group-hover/row:opacity-100",
+        "group-data-hovered/row:pointer-events-auto group-data-hovered/row:opacity-100",
+        "group-has-[:focus-visible]/row:pointer-events-auto group-has-[:focus-visible]/row:opacity-100",
+        "group-data-focus-visible/row:pointer-events-auto group-data-focus-visible/row:opacity-100",
+        "group-data-selected/row:pointer-events-auto group-data-selected/row:opacity-100",
+        "group-has-[[aria-haspopup][aria-expanded=true]]/row:pointer-events-auto group-has-[[aria-haspopup][aria-expanded=true]]/row:opacity-100",
+      )}
+    >
       {actions.map((a) => {
         const button = (
           <Tooltip content={a.label}>
