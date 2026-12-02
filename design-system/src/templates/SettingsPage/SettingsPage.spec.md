@@ -105,6 +105,7 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 ## Comportement
 - Ouverture : la rubrique `selectedId`, sinon la dernière ouverte (mémorisée, D-007), sinon la première.
 - Clic sur une rubrique : son contenu s'affiche, remonté en haut (D-207).
+- `selects` : le menu s'ouvre sous la pastille (`bottom end`), sans se retourner ; une longue liste défile dans la place disponible, et l'action de pied reste visible en bas, sous un trait (1.34.1).
 - `switch`, `select`, `choice`, chaque partie de `selects` : appliqués tout de suite ; `text` : à Entrée ou à la sortie du champ, si la valeur a changé et passe la vérification ; Échap rétablit (D-204). Pas de toast de réussite.
 - Échec d'enregistrement : valeur précédente rétablie, toast `danger` « Le réglage n'a pas été enregistré. » avec le message de l'erreur (D-204).
 - Dans un `Modal`, un réglage changé ne bloque pas le clic hors (D-208).

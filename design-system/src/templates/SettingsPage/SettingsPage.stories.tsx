@@ -641,6 +641,81 @@ export const ListesEnPastilles: Story = {
   },
 };
 
+/**
+ * Ligne `selects` à longue liste, basse dans la page (correctif 1.34.1) : le menu s'ouvre sous la pastille, sans se
+ * retourner, défile dans la place disponible, et son action de pied reste visible en bas.
+ */
+export const ListeLongueEnPastilles: Story = {
+  render: (args) => {
+    const h = args as unknown as Record<string, (...a: never[]) => unknown>;
+    const providers = ["Fournisseur A", "Fournisseur B", "Fournisseur C"];
+    const groups: SettingsGroup[] = [
+      {
+        id: "g",
+        categories: [
+          {
+            id: "assistant",
+            label: "Assistant",
+            icon: <span />,
+            sections: [
+              {
+                id: "filler",
+                title: "Avant",
+                settings: Array.from({ length: 6 }, (_, i) => ({ type: "switch" as const, id: `s${i}`, label: `Réglage ${i + 1}`, value: false, onChange: () => {} })),
+              },
+              {
+                id: "defaults",
+                title: "Par défaut",
+                settings: [
+                  {
+                    type: "selects",
+                    id: "conv",
+                    label: "Conversations",
+                    selects: [
+                      {
+                        id: "model",
+                        label: "Modèle",
+                        value: "a-0",
+                        options: providers.map((title, p) => ({
+                          title,
+                          options: Array.from({ length: 8 }, (_, i) => ({ id: `${"abc"[p]}-${i}`, label: `Modèle ${title.slice(-1)}${i + 1}` })),
+                        })),
+                        footerAction: { label: "Choisir les modèles affichés…", onPress: h.shown as () => void },
+                        onChange: h.model as (id: string) => void,
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    return (
+      <Box height={560}>
+        <SettingsPage groups={groups} selectedId="assistant" />
+      </Box>
+    );
+  },
+  args: { model: fn(), shown: fn() } as never,
+  play: async ({ canvasElement, args }) => {
+    const h = args as unknown as Record<string, ReturnType<typeof fn>>;
+    const pill = within(canvasElement).getByRole("button", { name: "Modèle A1 : Modèle" });
+    await userEvent.click(pill);
+    const menu = await waitFor(() => body().getByRole("menu"));
+    const popover = menu.closest("[data-trigger]") ?? menu.parentElement ?? menu;
+    // Sous la pastille, pas au-dessus.
+    await expect(popover.getBoundingClientRect().top).toBeGreaterThanOrEqual(pill.getBoundingClientRect().bottom);
+    // La liste défile ; l'action de pied reste dans la partie visible du menu.
+    const footer = within(menu).getByRole("menuitem", { name: "Choisir les modèles affichés…" });
+    await expect(popover.scrollHeight).toBeGreaterThan(popover.clientHeight);
+    await expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(popover.getBoundingClientRect().bottom + 1);
+    await userEvent.click(footer);
+    await expect(h.shown).toHaveBeenCalledTimes(1);
+  },
+};
+
 /** `isLoading` d'une section : son titre reste, ses lignes attendent ; le reste se règle déjà (D-453, D-426). */
 export const SectionEnChargement: Story = {
   render: () => (

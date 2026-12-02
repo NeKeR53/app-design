@@ -117,6 +117,46 @@ export function DropdownMenu({ trigger, label, title, placement = "bottom start"
   );
 }
 
+/**
+ * Usage interne (ligne `selects` de SettingsPage, D-452) : un menu qui s'ouvre toujours du côté demandé, sans se
+ * retourner, et qui défile dans la place disponible ; son action de pied reste visible en bas (`MenuFooterItem`).
+ * Non exporté par le paquet.
+ */
+export function PinnedMenu({
+  trigger,
+  label,
+  placement,
+  children,
+}: Required<Pick<DropdownMenuProps, "trigger" | "label" | "placement">> & Pick<DropdownMenuProps, "children">) {
+  return (
+    <MenuTrigger>
+      {trigger}
+      <Popover placement={placement} shouldFlip={false} offset={4} containerPadding={8} className={popoverClass}>
+        <MenuBody label={label}>{children}</MenuBody>
+      </Popover>
+    </MenuTrigger>
+  );
+}
+
+/**
+ * Usage interne : action de pied d'un `PinnedMenu`, collée en bas de la liste qui défile, sous un trait. Elle reste
+ * un élément du menu (flèches, Entrée). Non exportée par le paquet.
+ */
+export function MenuFooterItem({ label, onAction }: { label: string; onAction: () => void }) {
+  return (
+    <RACMenuItem
+      textValue={label}
+      onAction={onAction}
+      className={cx(
+        itemClass,
+        "sticky bottom-0 z-10 mt-1 bg-surface-raised shadow-[0_-5px_0_0_var(--surface-raised),0_4px_0_0_var(--surface-raised)] before:absolute before:inset-x-1 before:-top-[3px] before:border-t before:border-line",
+      )}
+    >
+      {() => <ItemContent label={label} />}
+    </RACMenuItem>
+  );
+}
+
 /** DropdownMenu ouvert sans bouton, à un point ou contre un élément (D-327). */
 function AnchoredMenu({
   label,

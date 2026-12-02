@@ -7,7 +7,7 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type Key
 import { Button as RACButton } from "react-aria-components/Button";
 import { Button } from "../../components/Button/Button";
 import { Code } from "../../components/Code/Code";
-import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
+import { DropdownMenu, MenuFooterItem, PinnedMenu } from "../../components/DropdownMenu/DropdownMenu";
 import type { FieldWidth } from "../../components/Field/Field";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { RadioButtonGroup } from "../../components/RadioButtonGroup/RadioButtonGroup";
@@ -574,7 +574,8 @@ function SelectPart({ part, isDisabled }: { part: SettingSelectPart; isDisabled:
   if (all.length === 0) return null;
   const text = all.find((o) => o.id === value)?.label ?? part.placeholder ?? m.choose;
   return (
-    <DropdownMenu
+    // Sous la pastille, toujours (D-452) : la liste défile, l'action de pied reste visible (1.34.1).
+    <PinnedMenu
       label={part.label}
       placement="bottom end"
       trigger={
@@ -606,9 +607,8 @@ function SelectPart({ part, isDisabled }: { part: SettingSelectPart; isDisabled:
           </DropdownMenu.Section>
         </Fragment>
       ))}
-      {part.footerAction && <DropdownMenu.Separator />}
-      {part.footerAction && <DropdownMenu.Item label={part.footerAction.label} onAction={part.footerAction.onPress} />}
-    </DropdownMenu>
+      {part.footerAction && <MenuFooterItem label={part.footerAction.label} onAction={part.footerAction.onPress} />}
+    </PinnedMenu>
   );
 }
 

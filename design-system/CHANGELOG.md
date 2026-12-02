@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.34.1] — 2026-12-02
+
+### Corrigé
+- `SettingsPage`, ligne `selects` : le menu d'une pastille s'ouvre toujours sous elle (`bottom end`, D-452), sans se retourner au-dessus quand la liste est longue ; il défile dans la place disponible. L'action de pied (`footerAction`) reste visible en bas du menu, sous un trait, pendant le défilement. Story `ListeLongueEnPastilles`. Vu dans Alfred : avec 20 modèles, le menu montait en haut de la fenêtre et « Choisir les modèles affichés… » sortait de la vue.
+
 ## [1.34.0] — 2026-12-01
 
 ### Ajouté
