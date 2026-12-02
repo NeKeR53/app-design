@@ -144,6 +144,41 @@ export const ActionsAuClavier: Story = {
   },
 };
 
+/** Sans sélection, les actions suivent la même règle : visibles au survol et au focus clavier de la ligne (D-066, D-462). */
+const onRestore = fn();
+export const ActionsSansSelection: Story = {
+  render: () => (
+    <div className="p-4">
+      <Table<Docu>
+        label="Sauvegardes"
+        selectionMode="none"
+        columns={[{ id: "name", label: "Nom" }, { id: "date", label: "Date", width: 120 }]}
+        rows={ROWS.slice(0, 3)}
+        renderCell={(row, col) => (col === "name" ? row.name : row.date)}
+        rowActions={(row) => [{ icon: <Doc />, label: "Restaurer", onPress: () => onRestore(row.id) }]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    onRestore.mockClear();
+    const row = c.getByRole("row", { name: /Budget 2027/ });
+    const action = () => row.querySelector<HTMLElement>('[aria-label="Restaurer Budget 2027"]');
+    await expect(action()).not.toBeVisible();
+    // Clavier : Tab va à la première ligne, les flèches atteignent le bouton, Entrée l'active.
+    (document.activeElement as HTMLElement | null)?.blur();
+    await userEvent.tab();
+    const first = c.getByRole("row", { name: /Rapport trimestriel/ });
+    for (let i = 0; i < 6 && !first.contains(document.activeElement); i += 1) await userEvent.keyboard("{ArrowDown}");
+    const restore = first.querySelector<HTMLElement>('[aria-label^="Restaurer Rapport"]');
+    for (let i = 0; i < 5 && document.activeElement !== restore; i += 1) await userEvent.keyboard("{ArrowRight}");
+    await expect(restore).toHaveFocus();
+    await expect(restore).toBeVisible();
+    await userEvent.keyboard("{Enter}");
+    await expect(onRestore).toHaveBeenLastCalledWith("r0");
+  },
+};
+
 /** Tactile : un appui long ouvre le menu « … » de la ligne, sans l'ouvrir (D-066, D-007). */
 export const AppuiLong: Story = {
   render: () => <Demo />,

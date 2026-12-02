@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.36.6] — 2026-12-03
+
+### Corrigé
+- `Table` en `selectionMode="none"` : les actions de ligne paraissent au survol et au focus clavier, et les flèches les atteignent. Avant, elles restaient masquées et le focus se perdait (D-066, D-462).
+
 ## [1.36.5] — 2026-12-03
 
 ### Corrigé

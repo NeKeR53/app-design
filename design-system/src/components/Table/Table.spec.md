@@ -78,7 +78,7 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 | Le tri et la largeur des colonnes sont mémorisés par tableau (D-007) | verrouillé | `Memorisation` |
 | Colonnes redimensionnables de 80 à 480 px ; double-clic : largeur par défaut ; flèches au clavier par 16 px ; la colonne principale prend la place restante (D-067) | verrouillé | `Redimension` |
 | Cases de sélection : au survol ; toutes visibles dès qu'une ligne est cochée ; en-tête toujours visible (D-065) | verrouillé | `SelectionMultiple` |
-| Actions de ligne : au survol, au focus et sur la ligne sélectionnée ; clic droit ou Maj+F10 ouvrent le menu « … » (D-066) | verrouillé | `ActionsDeLigne` |
+| Actions de ligne : au survol, au focus et sur la ligne sélectionnée ; clic droit ou Maj+F10 ouvrent le menu « … » (D-066), avec ou sans sélection (D-462) | verrouillé | `ActionsDeLigne`, `ActionsSansSelection` |
 | Case à menu : un clic, Entrée ou Espace ouvrent son menu sous la case ; Échap le ferme et rend le focus à la case ; les flèches naviguent ; le clic droit ouvre le menu de la ligne (D-439) | réglable par l'app (`cellMenu`) | `MenuDeCase` |
 | Aucune animation au tri ni à la sélection (D-026) | verrouillé | `Tri` |
 | Densité compacte : lignes de 25 px, en-tête de 28 px ; sans l'option, rien ne change (D-271) | réglable par l'app (`density`) | `Compacte`, `DensiteParDefaut` |
