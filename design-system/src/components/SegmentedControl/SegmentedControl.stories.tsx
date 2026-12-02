@@ -18,6 +18,9 @@ const views = [
   { value: "card", label: "Carte" },
 ];
 
+/** Carte du segment choisi. */
+const CARD = ".bg-segment-selected";
+
 /** Fond `--field` ; le segment choisi est une carte claire (`--surface`, `shadow-sm`). Défaut : la première option. */
 export const ParDefaut: Story = {
   args: { label: "Affichage", options: views },
@@ -31,11 +34,15 @@ export const ParDefaut: Story = {
     probe.remove();
     const list = c.getByRole("radio", { name: "Liste" });
     await expect(list).toBeChecked();
+    // Une seule carte, dans le segment choisi, à sa taille.
     const chosen = list.closest("label")!;
-    const other = c.getByRole("radio", { name: "Grille" }).closest("label")!;
-    await expect(getComputedStyle(chosen).boxShadow).not.toBe("none");
-    await expect(getComputedStyle(other).boxShadow).toBe("none");
-    await expect(getComputedStyle(chosen).backgroundColor).not.toBe(getComputedStyle(other).backgroundColor);
+    const cards = [...group.querySelectorAll<HTMLElement>(CARD)];
+    await expect(cards).toHaveLength(1);
+    const card = cards[0]!;
+    await expect(chosen.contains(card)).toBe(true);
+    await expect(card.getBoundingClientRect().width).toBeCloseTo(chosen.getBoundingClientRect().width, 0);
+    await expect(getComputedStyle(card).boxShadow).not.toBe("none");
+    await expect(getComputedStyle(card).backgroundColor).not.toBe(getComputedStyle(group).backgroundColor);
   },
 };
 
@@ -122,6 +129,44 @@ export const Icones: Story = {
   },
 };
 
+/**
+ * La carte glisse vers le nouveau choix en `--dur-fast`, derrière les libellés ; le choix est immédiat (D-460).
+ * Aucune animation au premier affichage, ni en mouvement réduit.
+ */
+export const Glissement: Story = {
+  args: { label: "Affichage", options: views, onChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const c = within(canvasElement);
+    const group = c.getByRole("radiogroup", { name: "Affichage" });
+    const card = () => group.querySelector<HTMLElement>(CARD)!;
+    const label = (name: string) => c.getByRole("radio", { name }).closest("label")!;
+    const left = (el: Element) => el.getBoundingClientRect().left;
+    await expect(card().getAnimations()).toHaveLength(0);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Derrière les libellés : la carte qui passe ne les cache pas.
+    await expect(getComputedStyle(group).isolation).toBe("isolate");
+    await expect(getComputedStyle(card()).zIndex).toBe("-1");
+    const slides: Array<Pick<TransitionEvent, "propertyName">> = [];
+    group.addEventListener("transitionend", (e) => {
+      if ((e.target as Element).matches(CARD)) slides.push(e);
+    });
+    label("Carte").click();
+    await waitFor(() => expect(c.getByRole("radio", { name: "Carte" })).toBeChecked());
+    await expect(args.onChange).toHaveBeenLastCalledWith("card");
+    await waitFor(() => expect(Math.abs(left(card()) - left(label("Carte")))).toBeLessThan(0.5));
+    if (reduced) await expect(slides).toHaveLength(0);
+    else await waitFor(() => expect(slides.some((e) => e.propertyName === "translate")).toBe(true));
+    // Choix très rapprochés : une seule carte, au bon endroit.
+    label("Liste").click();
+    label("Grille").click();
+    await waitFor(() => expect(c.getByRole("radio", { name: "Grille" })).toBeChecked());
+    await waitFor(() => {
+      expect(group.querySelectorAll(CARD)).toHaveLength(1);
+      expect(Math.abs(left(card()) - left(label("Grille")))).toBeLessThan(0.5);
+    });
+  },
+};
+
 /** Option désactivée : sautée par les flèches. Groupe désactivé : 40 %. */
 export const Desactive: Story = {
   render: () => (
@@ -175,9 +220,10 @@ export const Sombre: Story = {
     const rail = getComputedStyle(group).backgroundColor;
     const label = (name: string) => within(group).getByRole("radio", { name }).closest("label")!;
     const on = getComputedStyle(label("Toutes"));
+    const card = getComputedStyle(group.querySelector(CARD)!);
     const off = getComputedStyle(label("En échec (1)"));
-    await expect(lum(on.backgroundColor)).toBeGreaterThan(lum(rail));
+    await expect(lum(card.backgroundColor)).toBeGreaterThan(lum(rail));
     await expect(ratio(off.color, rail)).toBeGreaterThanOrEqual(4.5);
-    await expect(ratio(on.color, on.backgroundColor)).toBeGreaterThanOrEqual(4.5);
+    await expect(ratio(on.color, card.backgroundColor)).toBeGreaterThanOrEqual(4.5);
   },
 };

@@ -1,6 +1,6 @@
 # SegmentedControl
 Statut : validé (2026-11-23) — Version : depuis 1.0.0
-Validation : docs/validation/components/Nouveaux-P2-P3-v1.html (S1 et S2, options A)
+Validation : docs/validation/components/Nouveaux-P2-P3-v1.html (S1 et S2, options A), docs/validation/components/SelectionIndicator-v1.html (Q1 B, Q2 A)
 
 ## Rôle
 `SegmentedControl` choisit une option parmi 2 à 4, et l'applique tout de suite : un mode d'affichage (liste, grille), une période (jour, semaine, mois).
@@ -37,6 +37,7 @@ Ne pas l'utiliser pour :
 ## Exclus
 - Pas d'aucun choix : un segment est toujours choisi.
 - Pas de variante à contour (option B écartée), pas de couleur d'accent sur le segment choisi (D-001).
+- Pas de largeur réservée au texte moyen : les voisins bougent de 1 px environ (D-460).
 - Pas de compteur ni de badge dans un segment.
 - Pas de `className` ni de `style`.
 
@@ -54,6 +55,7 @@ Ne pas l'utiliser pour :
 - Le choix s'applique tout de suite (D-007) : pas de bouton « Appliquer ».
 - Un clic choisit le segment.
 - Les flèches déplacent le focus et choisissent en même temps.
+- La carte du choix glisse vers le nouveau segment en `--dur-fast` (120 ms), à la souris comme au clavier. Le choix, lui, est immédiat. Pas d'animation au premier affichage ni en mouvement réduit (D-460). Test : `Glissement`.
 
 ## Contenu
 - Libellés : un ou deux mots, de longueur proche ; noms plutôt que verbes (« Liste », « Grille »).
@@ -84,9 +86,9 @@ L'app choisit les options, la valeur et le nom. Le dessin est fixe.
 Barre d'outils d'une page composée ou d'une liste (`toolbar`), en-tête d'un panneau, ligne de réglage. Pas dans la barre du haut à la place des onglets.
 
 ## Composition
-`RadioGroup` et `Radio` de React Aria, `Tooltip` de React Aria avec le style de l'info-bulle Socle.
+`RadioGroup`, `Radio` et `SelectionIndicator` de React Aria, `Tooltip` de React Aria avec le style de l'info-bulle Socle.
 
 ## Décisions
-D-001, D-007, D-031, D-040, D-358, D-436.
+D-001, D-007, D-031, D-040, D-358, D-436, D-460.
 
 ## Questions ouvertes

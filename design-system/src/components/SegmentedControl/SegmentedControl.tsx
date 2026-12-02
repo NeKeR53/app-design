@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Radio, RadioGroup } from "react-aria-components/RadioGroup";
+import { SelectionIndicator } from "react-aria-components/SelectionIndicator";
 import { Tooltip as RACTooltip, TooltipTriggerStateContext, type TooltipTriggerState } from "react-aria-components/Tooltip";
 import { cx, focusRing } from "../../lib/cx";
 import { TOOLTIP_CLASS, TOOLTIP_DELAY } from "../Tooltip/Tooltip";
@@ -39,18 +40,26 @@ export interface SegmentedControlProps {
 
 /** Fond `--field`, 2 px de marge, rayon 8 px ; hauteur `--row-h` (densité). */
 const GROUP =
-  "socle-box inline-flex h-(--row-h) max-w-full items-stretch gap-0.5 rounded-md bg-field p-0.5 font-sans text-md data-disabled:opacity-40";
+  "socle-box isolate inline-flex h-(--row-h) max-w-full items-stretch gap-0.5 rounded-md bg-field p-0.5 font-sans text-md data-disabled:opacity-40";
 
-/** Segment : rayon 4 px (contrôle dans un contrôle, D-040) ; choisi : carte `--segment-selected` (plus claire que le rail, D-436) et `shadow-sm`. */
+/** Segment : rayon 4 px (contrôle dans un contrôle, D-040) ; le fond du choix est dans INDICATOR. */
 const SEGMENT = cx(
   "relative inline-flex min-w-0 cursor-default items-center justify-center gap-1.5 rounded-sm px-2.5 text-fg-2 select-none",
   "[[data-density=desktop]_&]:px-2",
   "transition-colors duration-[var(--dur-fast)] ease-standard",
   "data-hovered:text-fg",
-  "data-selected:bg-segment-selected data-selected:font-medium data-selected:text-fg data-selected:shadow-sm",
+  "data-selected:font-medium data-selected:text-fg",
   "data-disabled:opacity-40 data-disabled:data-hovered:text-fg-2",
   focusRing,
 );
+
+/**
+ * Carte du segment choisi : `--segment-selected` (plus claire que le rail, D-436) et `shadow-sm`. Elle glisse
+ * vers le nouveau choix en `--dur-fast` (D-460). Derrière tous les libellés (`isolate` sur le groupe).
+ * Taille en % et pas `inset-0` : une largeur `auto` ne s'anime pas. Mouvement réduit : aucune transition.
+ */
+const INDICATOR =
+  "pointer-events-none absolute top-0 left-0 -z-1 h-full w-full rounded-sm bg-segment-selected shadow-sm transition-[translate,width] duration-[var(--dur-fast)] ease-standard motion-reduce:transition-none";
 
 /** Info-bulle d'un segment à icône seule : après 500 ms de survol, ou tout de suite au focus clavier (D-031). */
 function SegmentTip({ anchor, text, isHovered, isFocusVisible }: { anchor: RefObject<HTMLLabelElement | null>; text: string; isHovered: boolean; isFocusVisible: boolean }) {
@@ -82,8 +91,9 @@ function Segment({ option }: { option: SegmentedOption }) {
   const iconOnly = Boolean(option.hideLabel && option.icon);
   return (
     <Radio ref={ref} value={option.value} {...(option.isDisabled ? { isDisabled: true } : {})} className={cx(SEGMENT, iconOnly && "px-1.5 [[data-density=desktop]_&]:px-1.5")}>
-      {({ isHovered, isFocusVisible }) => (
+      {({ isSelected, isHovered, isFocusVisible }) => (
         <>
+          <SelectionIndicator isSelected={isSelected} className={INDICATOR} />
           {option.icon && <span className="inline-flex shrink-0" aria-hidden="true">{option.icon}</span>}
           <span className={iconOnly ? "sr-only" : "min-w-0 truncate"}>{option.label}</span>
           {iconOnly && <SegmentTip anchor={ref} text={option.label} isHovered={isHovered} isFocusVisible={isFocusVisible} />}

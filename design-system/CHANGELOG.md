@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.36.4] — 2026-12-03
+
+### Modifié
+- `SegmentedControl` : la carte du segment choisi glisse vers le nouveau choix en `--dur-fast` (120 ms). Le choix reste immédiat. Rien ne bouge au premier affichage ni en mouvement réduit. `Tabs` ne change pas. API inchangée (D-460). Story `Glissement`.
+
 ## [1.36.3] — 2026-12-02
 
 ### Corrigé

@@ -32,6 +32,7 @@ export default defineConfig({
       "react-aria-components/FieldError",
       "react-aria-components/Label",
       "react-aria-components/RadioGroup",
+      "react-aria-components/SelectionIndicator",
       "react-aria-components/Select",
       "react-aria-components/Text",
       "react-aria-components/TextField",

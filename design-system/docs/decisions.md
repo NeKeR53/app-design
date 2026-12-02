@@ -3339,3 +3339,11 @@
 - Raison : vu dans Alfred, la cloche, « Agrandir le panneau » et le panneau de détail touchaient « Réduire » : `pr-[138px]` remplaçait `pr-2`, et il ne restait aucun écart.
 - Options écartées : un écart pris sur les boutons de fenêtre (ils gardent 46 px chacun, comme Windows) ; un nouveau jeton pour 8 px (la barre utilise déjà `pr-2`).
 - Validation : par délégation de l'utilisateur, 2026-12-02 (1.36.3). Stories `WindowsFenetre` (écart de 8 px, glisser et double-clic rejoués avec la règle de Tauri, boutons exclus) et `WindowsSansBoutons`.
+
+## D-460 — SegmentedControl : la carte du choix glisse
+- Date : 2026-12-03
+- Portée : SegmentedControl (applique D-014, complète D-436)
+- Décision : la carte du segment choisi glisse vers le nouveau choix en `--dur-fast` (120 ms), avec `SelectionIndicator` de React Aria, derrière les libellés. Le choix reste immédiat. Pas d'animation au premier affichage ni en mouvement réduit. La largeur du texte moyen n'est pas réservée. `Tabs` reste sans animation (D-026).
+- Raison : le glissement relie l'ancien choix au nouveau, avec la même durée que l'interrupteur ; aucune dépendance de plus. Inspiré de Fluid Functionalism (anatomie seulement, aucun code repris).
+- Options écartées : fondu de 120 ms d'un segment à l'autre (rendu d'avant) ; 180 ms ; largeur réservée (gain d'environ 1 px) ; glissement dans `Tabs` (règle validée, cas de la fermeture, du défilement et de la variante soulignée).
+- Validation : docs/validation/components/SelectionIndicator-v1.html (Q1 B, Q2 A, Q3 A). Story `Glissement`.
