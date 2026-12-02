@@ -1,6 +1,6 @@
 # ChatMessage
 Statut : validé (2026-11-23) — Version : depuis la version qui suit 1.0.0
-Validation : docs/validation/components/Chat-v1.html (Q8 A, actions près du texte ; Q11 A) ; docs/validation/components/ChatMessage-v2.html (états d'envoi, D-442)
+Validation : docs/validation/components/Chat-v1.html (Q8 A, actions près du texte ; Q11 A) ; docs/validation/components/ChatMessage-v2.html (états d'envoi, D-442) ; docs/validation/components/ChatMessage-v3.html (envoi sans roue, D-457)
 
 ## Rôle
 Un message d'une conversation dans `ChatTranscript` : la bulle de l'utilisateur ou la réponse de l'assistant, avec ses pièces jointes et ses actions (D-375).
@@ -34,7 +34,7 @@ Ne pas l'utiliser pour :
 | `actions` | `ReactNode` | aucun | Un `MessageActions`. |
 | `meta` | `ReactNode` | aucun | Heure, état d'envoi (« Envoyé · 14:02 »). |
 | `author` | `string` | « Vous » / « Assistant » (i18n) | Nom de l'`article`, lu par le lecteur d'écran. |
-| `delivery` | `"sending" \| "queued" \| "failed"` | aucun | Message de l'utilisateur pas encore remis : rangée d'actions toujours affichée, état avant `meta` (D-442). Sans effet sur une réponse. |
+| `delivery` | `"sending" \| "queued" \| "failed"` | aucun | Message de l'utilisateur pas encore remis : rangée d'actions toujours affichée, état dit par la bulle et `meta`, icône avant `meta` pour `queued` et `failed` (D-442, D-457). Sans effet sur une réponse. |
 
 ## Exclus
 - Pas d'avatar ni de nom visible (D-375).
@@ -48,7 +48,7 @@ Ne pas l'utiliser pour :
 | Survol du message ou focus dedans | Rangée visible, fondu de 150 ms. |
 | Écran tactile (`pointer: coarse`) | Rangée toujours visible. |
 | Modification | Champ à la place du corps, avec « Annuler » et « Envoyer » ; rangée cachée. |
-| Envoyé, pas encore pris (`delivery="sending"`) | Bulle sans fond, contour 1 px en pointillés `--line-strong`, texte `--fg`, même taille (D-443) ; rangée toujours affichée ; `Spinner` `sm` décoratif avant `meta` ; `aria-busy` sur l'`article`. Redevient une bulle normale quand l'agent le lit. |
+| Envoyé, pas encore pris (`delivery="sending"`) | Bulle sans fond, contour 1 px en pointillés `--line-strong`, texte `--fg`, même taille (D-443) ; rangée toujours affichée ; pas d'icône avant `meta` : `meta` dit l'envoi (« Envoi en cours »), et `WorkStatus` reste le seul indicateur qui tourne dans la conversation (D-457) ; `aria-busy` sur l'`article`. Redevient une bulle normale quand l'agent le lit. |
 | En file (`delivery="queued"`, déconseillé, D-443) | Bulle sans fond, contour 1 px en pointillés `--line-strong`, texte `--fg-2`, même taille ; rangée toujours affichée ; horloge de 12 px avant `meta`. |
 | Non envoyé (`delivery="failed"`) | Rangée toujours affichée ; alerte de 12 px avant `meta`, l'une et l'autre en `--danger`. |
 
@@ -62,6 +62,7 @@ Ne pas l'utiliser pour :
 | « Modifier » remplace le corps par un champ (voir `MessageActions`) | réglable par l'app (`onEdit`) | `Modifier` |
 | Sources sous le texte de la réponse, 8 px d'écart (D-411) | réglable par l'app (`sources`) | `AvecSources` |
 | Un message pas encore remis garde sa rangée affichée, sans survol, et dit son état par une icône avant `meta` (D-442) | réglable par l'app (`delivery`) | `EtatsDEnvoi` |
+| Un message qui part ne fait pas tourner de roue : une seule roue dans le relevé, celle de `WorkStatus` (D-457) | verrouillé | `EtatsDEnvoi`, `ChatTranscript` › `EnvoiSansRoue` |
 | Un message en file se modifie, part tout de suite ou se retire depuis sa rangée (D-442) | réglable par l'app (`onEdit`, `onSendNow`, `onRemove` de `MessageActions`) | `MessageEnFile` |
 
 ## Contenu
@@ -88,10 +89,10 @@ L'état « Non envoyé » passe par `delivery="failed"` et `meta` ; la cause et 
 Dans `ChatTranscript` seulement. Avec `MessageQueue` `stack`, un message en file ne se montre pas dans le relevé : il y entre quand il part, en pointillés (D-443). Avec `list`, les messages en file (`delivery="queued"`, déconseillé) se placent à la fin du relevé, dans l'ordre de la file (D-442).
 
 ## Composition
-Contient `Button` (modification), `Spinner` et les icônes internes `Clock` et `CircleAlert` (états d'envoi). Reçoit `MessageActions`, `Markdown`, `AttachmentChip`, `SourceList`.
+Contient `Button` (modification) et les icônes internes `Clock` et `CircleAlert` (états d'envoi). Reçoit `MessageActions`, `Markdown`, `AttachmentChip`, `SourceList`.
 
 ## Décisions
-D-375, D-411, D-442
+D-375, D-411, D-442, D-443, D-457
 
 ## Questions ouvertes
 Aucune.

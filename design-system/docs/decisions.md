@@ -3192,6 +3192,7 @@
 - Raison : dans Alfred, avec OpenCode, ouvrir une session prend plusieurs secondes ; la rangée cachée au repos taisait l'envoi, et un message en file ne se voyait qu'au-dessus de la saisie. L'utilisateur ne savait pas si son message était parti ni quand il partirait.
 - Options écartées : (A) garder l'état dans la seule rangée au survol (invisible au repos, c'était le défaut) ; (B) déplacer toute la file dans le relevé et retirer `MessageQueue` (perd le réordonnancement validé en D-373) ; (C) un bandeau d'envoi au-dessus de la saisie (contraire à D-253).
 - Validation : docs/validation/components/ChatMessage-v2.html
+- Mise à jour : la roue de `sending` est retirée (D-457).
 
 ## D-443 — File en pile repliée, au-dessus de la saisie ; le pointillé dit « envoyé, pas encore pris »
 - Date : 2026-12-01
@@ -3201,6 +3202,7 @@
 - Chemin le moins cassant : la variante `list`, son placement dans le cadre et `onEdit` restent le défaut ; une app passe à la pile avec deux options facultatives (`variant`, `queuePlacement`) et `onChangeText`. Seul le rendu de `delivery="sending"` change (pointillés), un état d'attente sans API nouvelle : version mineure.
 - Options écartées : Q1 B (pointillés avec le fond : le passage à « lu » se voit moins) ; Q1 C (pointillés qui défilent : du mouvement en continu) ; Q2 A (pile toujours dépliée : plus de place) ; Q2 B (bloc numéroté : moins « objet » à attraper) ; Q2 D (file au bout du relevé : sort de l'écran quand on remonte) ; Q2 C au clic (le survol suffit et garde la pile repliée au repos) ; Q3 B (message en file aussi dans le relevé, sans contour : en double à l'écran).
 - Validation : docs/validation/components/MessageQueue-v2.html (Q1 A, Q2 C au survol, Q3 A), le 2026-12-01.
+- Mise à jour : `sending` garde les pointillés, sans la roue (D-457).
 
 ## D-444 — Délégation à un autre agent : une ligne d'activité repliée
 - Date : 2026-12-01
@@ -3311,3 +3313,13 @@
 - Raison : dans une liste de services ou de comptes, on compare les états d'une ligne à l'autre. Sous la description, ils tombent à des hauteurs et des retraits différents ; en colonne, l'œil les lit d'un trait. La maquette validée d'Alfred (Réglages › Agent, harnais) le montre ainsi. L'option est sur la section, car l'alignement concerne toutes ses lignes.
 - Options écartées : une option par ligne (`item.statusPlacement`, Q1 B : une ligne seule ne peut pas s'aligner sur ses voisines) ; une largeur fixe pour l'état (Q1 C : les actions de largeurs différentes décalent quand même la colonne, et un libellé long serait coupé) ; état à droite collé aux actions, sans alignement (Q2 B).
 - Validation : par délégation de l'utilisateur, 2026-12-02 — maquette d'Alfred docs/validation/refonte-reglages-v1.html (rubrique Agent), docs/validation/components/SettingsPage-v3.html. Stories `EtatEnColonne`, `EtatSousLaDescription`.
+
+## D-457 — Un message qui part ne fait pas tourner de roue
+- Date : 2026-12-02
+- Portée : ChatMessage (remplace la roue de D-442 et D-443 pour `delivery="sending"`)
+- Décision : `ChatMessage` `delivery="sending"` n'affiche plus de `Spinner` avant `meta`. La bulle garde son contour en pointillés `--line-strong`, sans fond (D-443) ; la rangée reste affichée ; `meta` dit l'envoi (« Envoi en cours · 14:05 ») ; l'`article` garde `aria-busy`. Dans la conversation, `WorkStatus` est le seul indicateur qui tourne. `queued` (horloge) et `failed` (alerte) ne changent pas.
+- Raison : dans Alfred, quand l'utilisateur envoie un message, la conversation montre déjà `WorkStatus` (« Réflexion en cours »). La bulle qui part faisait tourner une seconde roue, juste au-dessus : deux roues pour un seul travail. La maquette n'en a qu'une. Le pointillé suffit à dire « parti, pas encore lu » (D-443).
+- Vérifié dans les autres composants de chat : `AgentActivity` et `ActivityGroup` n'ont pas de roue (D-391) ; `WorkSummary`, `AgentMessage`, `AgentReport`, `MessageQueue`, `MessageActions` et `ChatTranscript` n'en ont pas. `ChatComposer` `isPending` fait tourner la flèche d'envoi pendant la préparation des pièces jointes, avant l'envoi : ce n'est pas le travail de l'agent, il reste. `AttachmentChip` `pending` aussi (pièce en préparation dans la saisie).
+- Chemin le moins cassant : aucune API ne change ; seul le rendu de `sending` perd sa roue. Correctif (1.36.1).
+- Options écartées : (A) garder la roue et retirer `WorkStatus` pendant l'envoi (l'app perd la phase et le temps écoulé, et l'agent travaille souvent déjà) ; (B) une icône fixe à la place de la roue, par exemple une flèche (un signe de plus sans information : la mention et le pointillé disent déjà l'envoi) ; (C) une option pour garder la roue (une variante sans usage, contraire à « une seule roue »).
+- Validation : par délégation de l'utilisateur, 2026-12-02 — docs/validation/components/ChatMessage-v3.html. Stories `ChatMessage` › `EtatsDEnvoi`, `ChatTranscript` › `EnvoiSansRoue`.

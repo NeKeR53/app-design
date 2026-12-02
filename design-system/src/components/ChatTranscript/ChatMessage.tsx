@@ -7,7 +7,6 @@
  */
 import { createContext, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Button } from "../Button/Button";
-import { Spinner } from "../Spinner/Spinner";
 import { CircleAlert, Clock } from "../../icons";
 import { cx, nativeFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
@@ -34,7 +33,8 @@ export interface ChatMessageProps {
   author?: string;
   /**
    * Message de l'utilisateur pas encore remis (D-442) : la rangée d'actions et `meta` restent affichées.
-   * `sending` : envoyé, pas encore pris par l'agent : bulle en pointillés sans fond, roue avant `meta` (D-443) ;
+   * `sending` : envoyé, pas encore pris par l'agent : bulle en pointillés sans fond, sans icône : `meta` dit l'envoi
+   *   (« Envoi en cours ») et `WorkStatus` reste le seul indicateur qui tourne (D-443, D-457) ;
    * `queued` : bulle en pointillés, horloge avant `meta` (déconseillé : la file reste dans `MessageQueue`, D-443) ;
    * `failed` : icône d'alerte et `meta` en `--danger`. Absent : rangée au survol, comme avant.
    */
@@ -71,8 +71,9 @@ const actionRow = cx(
 /** Rangée toujours affichée : un message pas encore remis dit son état sans survol (D-442). */
 const pinnedRow = "absolute z-[1] items-center";
 
+/** Icône avant `meta`. Pas de roue pour `sending` : la conversation montre déjà le travail (`WorkStatus`, D-457). */
 function DeliveryIcon({ delivery }: { delivery: ChatMessageDelivery }) {
-  if (delivery === "sending") return <Spinner size="sm" decorative />;
+  if (delivery === "sending") return null;
   if (delivery === "queued") return <Clock size={12} aria-hidden="true" />;
   return <CircleAlert size={12} aria-hidden="true" />;
 }

@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.36.1] — 2026-12-02
+
+### Corrigé
+- `ChatMessage` `delivery="sending"` : plus de roue avant `meta`. La bulle garde ses pointillés et la mention d'envoi (« Envoi en cours »). La conversation montre déjà `WorkStatus` : deux roues tournaient pour un seul travail (D-457, remplace ce point de D-442 et D-443). API inchangée. Story `ChatTranscript` › `EnvoiSansRoue`.
+
 ## [1.36.0] — 2026-12-02
 
 ### Ajouté

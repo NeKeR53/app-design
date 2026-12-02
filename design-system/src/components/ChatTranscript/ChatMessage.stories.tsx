@@ -259,7 +259,7 @@ function sameTextColor(el: Element, token: string) {
 }
 
 /**
- * États d'envoi (D-442, D-443) : un message envoyé pas encore pris (pointillés, roue), qui attend son tour (bulle en pointillés, horloge) ou qui n'est
+ * États d'envoi (D-442, D-443) : un message envoyé pas encore pris (pointillés, sans roue : D-457), qui attend son tour (bulle en pointillés, horloge) ou qui n'est
  * pas parti (alerte, `--danger`). Sa rangée reste affichée sans survol ; un message envoyé garde la rangée au survol.
  */
 export const EtatsDEnvoi: Story = {
@@ -295,8 +295,9 @@ export const EtatsDEnvoi: Story = {
     const body = (article: HTMLElement) => article.querySelector("[data-message-body]") as HTMLElement;
     await expect(getComputedStyle(row(sent)).opacity).toBe("0");
     for (const article of [sending, queued, failed]) await expect(getComputedStyle(row(article)).opacity).toBe("1");
-    // Qui part : une roue, le message est occupé.
-    await expect(sending.querySelector("[data-spinner]")).not.toBeNull();
+    // Qui part : le message est occupé, sans roue ni icône avant `meta` (D-457).
+    await expect(sending.querySelector("[data-spinner]")).toBeNull();
+    await expect(sending.querySelector("[data-message-meta] svg")).toBeNull();
     await expect(sending).toHaveAttribute("aria-busy", "true");
     // Envoyé, pas encore pris (D-443) : pointillés, sans fond, texte normal, même taille qu'une bulle envoyée.
     await expect(getComputedStyle(body(sending)).borderTopStyle).toBe("dashed");

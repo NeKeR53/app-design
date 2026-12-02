@@ -88,6 +88,39 @@ export const Conversation: Story = {
   ),
 };
 
+/**
+ * Un message qui part pendant que l'agent travaille (D-457) : la bulle en pointillés et « Envoi en cours » disent l'envoi ;
+ * `WorkStatus` est le seul indicateur qui tourne. Une seule roue dans le relevé.
+ */
+export const EnvoiSansRoue: Story = {
+  render: () => (
+    <div className="flex h-[420px] flex-col bg-surface">
+      <ChatTranscript>
+        <ChatMessage role="user" meta="Envoyé · 14:02" actions={<MessageActions content="Corrige le test des dates." />}>
+          Corrige le test des dates.
+        </ChatMessage>
+        <ChatMessage role="assistant" meta="14:03" actions={<MessageActions content={REPLY} />}>
+          <Markdown>{REPLY}</Markdown>
+        </ChatMessage>
+        <ChatMessage role="user" delivery="sending" meta="Envoi en cours · 14:05" actions={<MessageActions content="Lance aussi le lint." />}>
+          Lance aussi le lint.
+        </ChatMessage>
+        <WorkStatus phase="thinking" startedAt={Date.now() - 2000} />
+      </ChatTranscript>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const sending = canvasElement.querySelector<HTMLElement>("article[data-delivery='sending']")!;
+    // La bulle dit l'envoi : pointillés, mention, `aria-busy` ; pas de roue dans le message.
+    await expect(getComputedStyle(sending.querySelector("[data-message-body]")!).borderTopStyle).toBe("dashed");
+    await expect(within(sending).getByText("Envoi en cours · 14:05")).toBeVisible();
+    await expect(sending).toHaveAttribute("aria-busy", "true");
+    await expect(sending.querySelector("[data-spinner]")).toBeNull();
+    // Une seule roue dans le relevé : celle de `WorkStatus`.
+    await expect(canvasElement.querySelectorAll("[data-spinner]")).toHaveLength(1);
+  },
+};
+
 /** Sans message : l'emplacement vide reçoit un `EmptyState`. */
 export const Vide: Story = {
   render: () => (
