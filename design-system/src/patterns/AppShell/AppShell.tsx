@@ -247,7 +247,10 @@ export function AppShell({ pageTitle, views, activeView, onViewChange, onViewClo
   // ne se déplace pas, la barre n'est plus une zone de déplacement (D-020).
   const macFullscreen = platform === "macos" && isFullscreen;
   const macControls = platform === "macos" && !isFullscreen;
-  const dragRegion = platform === "web" || macFullscreen ? {} : { "data-tauri-drag-region": "" };
+  // `deep` (Tauri 2.11 et 2.12) : tout clic dans la barre déplace la fenêtre, et le double-clic l'agrandit, sauf sur un
+  // élément cliquable (bouton, lien, onglet, champ…), qui bloque. Sans valeur, seul un clic direct sur l'élément
+  // marqué comptait : les blocs enfants (titre, actions, onglets) remplissaient la barre et rien ne réagissait (D-458).
+  const dragRegion = platform === "web" || macFullscreen ? {} : { "data-tauri-drag-region": "deep" };
   const width = detailWidth ?? undefined;
 
   return (
@@ -283,7 +286,6 @@ export function AppShell({ pageTitle, views, activeView, onViewChange, onViewClo
             sidebarVisible && "socle-side box-border w-(--side-w) border-r border-line bg-surface-side",
             macControls && "pl-[78px]",
           )}
-          {...dragRegion}
         >
           {!isMobile && (
             <span onPointerEnter={enterOverlay} onPointerLeave={leaveOverlay}>
@@ -298,7 +300,7 @@ export function AppShell({ pageTitle, views, activeView, onViewChange, onViewClo
             </>
           )}
         </div>
-        <div className={cx("flex min-w-0 flex-1 items-center gap-2 pr-2 pl-4 max-tablet:pl-2", winControls && "pr-[138px]")} {...dragRegion}>
+        <div className={cx("flex min-w-0 flex-1 items-center gap-2 pr-2 pl-4 max-tablet:pl-2", winControls && "pr-[138px]")}>
           <h1 className="m-0 max-w-[40%] shrink-0 truncate text-md font-heading">{pageTitle}</h1>
           {views && views.length > 0 && activeView && onViewChange && (
             <>
@@ -429,7 +431,8 @@ function WindowButtons({ controls }: { controls: WindowControlsActions }) {
   const maximized = controls.isMaximized ?? false;
   const base = cx(buttonReset, "grid h-full w-[46px] place-items-center text-fg outline-none");
   return (
-    <div data-socle-window-controls="" className="absolute top-0 right-0 bottom-0 flex">
+    // `false` : les boutons de fenêtre ne sont jamais une zone de déplacement, même entre deux boutons (D-422, D-458).
+    <div data-socle-window-controls="" data-tauri-drag-region="false" className="absolute top-0 right-0 bottom-0 flex">
       <Button excludeFromTabOrder aria-label={m.minimizeWindow} onPress={controls.onMinimize} className={cx(base, "data-hovered:bg-hover data-pressed:bg-selected")}>
         <MinimizeGlyph />
       </Button>

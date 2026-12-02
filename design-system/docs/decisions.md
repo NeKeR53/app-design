@@ -183,7 +183,7 @@
 - Décision : dans les apps Tauri, la barre supérieure de l'AppShell sert aussi de barre de fenêtre.
   - Sur macOS, les trois boutons du système restent en haut à gauche ; l'AppShell leur réserve leur place avant le bouton de repli.
   - Sur Windows, réduire, agrandir et fermer sont dessinés en haut à droite, après les actions de la page, aux dimensions de Windows ; le survol de « fermer » passe au rouge.
-  - Toute zone vide de la barre déplace la fenêtre, et un double-clic l'agrandit ; les boutons restent cliquables.
+  - Toute zone vide de la barre déplace la fenêtre, et un double-clic l'agrandit ; les boutons restent cliquables. Mise en œuvre corrigée par D-458.
   Sur le web, aucune place n'est réservée.
 - Raison : une seule bande en haut, comme dans l'inspiration, tout en respectant les conventions de chaque système.
 - Options écartées : barre de titre native au-dessus de l'app.
@@ -3323,3 +3323,11 @@
 - Chemin le moins cassant : aucune API ne change ; seul le rendu de `sending` perd sa roue. Correctif (1.36.1).
 - Options écartées : (A) garder la roue et retirer `WorkStatus` pendant l'envoi (l'app perd la phase et le temps écoulé, et l'agent travaille souvent déjà) ; (B) une icône fixe à la place de la roue, par exemple une flèche (un signe de plus sans information : la mention et le pointillé disent déjà l'envoi) ; (C) une option pour garder la roue (une variante sans usage, contraire à « une seule roue »).
 - Validation : par délégation de l'utilisateur, 2026-12-02 — docs/validation/components/ChatMessage-v3.html. Stories `ChatMessage` › `EtatsDEnvoi`, `ChatTranscript` › `EnvoiSansRoue`.
+
+## D-458 — La barre déplace la fenêtre sur toutes ses parties vides
+- Date : 2026-12-02
+- Portée : AppShell (correctif de D-020)
+- Décision : en Tauri (hors web et hors plein écran macOS, D-370), le `header` de l'AppShell porte seul `data-tauri-drag-region="deep"`. Ses blocs enfants n'ont plus l'attribut. Tout clic dans la barre déplace la fenêtre, et un double-clic l'agrandit, sauf sur un élément cliquable (bouton, lien, onglet, champ), qui garde le clic. Le conteneur des boutons Windows porte `data-tauri-drag-region="false"` (D-422). Demande une version de Tauri qui connaît `deep` (2.11 et 2.12 la connaissent).
+- Raison : l'attribut sans valeur ne compte que pour un clic direct sur l'élément qui le porte. Le bloc des actions, le titre et les onglets, sans attribut, couvraient presque toute la barre : ni le glisser ni le double-clic ne marchaient (vu dans Alfred). D-020 voulait que toute zone vide réagisse.
+- Options écartées : poser l'attribut vide sur chaque enfant (il faudrait suivre chaque contenu, y compris les actions de l'app) ; gérer le glisser et le double-clic en JavaScript dans Socle (Socle n'appelle aucune API de fenêtre, D-422).
+- Validation : par délégation de l'utilisateur, 2026-12-02 — correctif sans changement visuel ni d'API (1.36.2). Stories `MacFenetre`, `WindowsFenetre` : même règle que le script `drag.js` de Tauri 2.12.

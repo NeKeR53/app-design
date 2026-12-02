@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.36.2] — 2026-12-02
+
+### Corrigé
+- `AppShell`, en Tauri : la barre du haut déplace la fenêtre, et un double-clic l'agrandit, sur toutes ses parties vides (titre, place libre des actions, espaces entre onglets). Le `header` porte seul `data-tauri-drag-region="deep"` ; boutons, onglets et champs gardent le clic ; les boutons Windows ne déplacent jamais la fenêtre (`false`). Avant, l'attribut sans valeur ne comptait que pour un clic direct sur le bloc marqué, et presque toute la barre ne réagissait pas. Demande une version de Tauri qui connaît `deep` (2.11 et 2.12 la connaissent). API inchangée (D-458).
+
 ## [1.36.1] — 2026-12-02
 
 ### Corrigé

@@ -385,7 +385,34 @@ const collapseZone = (root: HTMLElement) => {
   return zone;
 };
 
-/** macOS fenêtré : 78 px réservés aux boutons de fenêtre, la barre déplace la fenêtre (D-020). */
+/**
+ * Un clic sur `el` déplace-t-il la fenêtre (et le double-clic l'agrandit-il) ? Même règle que le script de Tauri 2.12
+ * (`window/scripts/drag.js`) : on remonte depuis l'élément cliqué ; un élément cliquable sans l'attribut bloque ;
+ * `false` bloque ; `deep` accepte tout le sous-arbre ; une valeur vide n'accepte qu'un clic direct (D-458).
+ */
+function dragsFrom(el: Element): boolean {
+  const clickable = (e: HTMLElement) =>
+    ["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA", "LABEL", "SUMMARY"].includes(e.tagName) ||
+    (e.hasAttribute("contenteditable") && e.getAttribute("contenteditable") !== "false") ||
+    (e.hasAttribute("tabindex") && e.getAttribute("tabindex") !== "-1") ||
+    ["button", "link", "menuitem", "tab", "checkbox", "radio", "switch", "option"].includes(e.getAttribute("role") ?? "");
+  for (let e: Element | null = el; e; e = e.parentElement) {
+    if (!(e instanceof HTMLElement)) continue;
+    const attr = e.getAttribute("data-tauri-drag-region");
+    if (clickable(e) && attr === null) return false;
+    if (attr === null) continue;
+    if (attr === "false") return false;
+    if (attr === "deep") return true;
+    if (attr === "" || attr === "true") return e === el;
+  }
+  return false;
+}
+
+/**
+ * macOS fenêtré : 78 px réservés aux boutons de fenêtre. La barre déplace la fenêtre et l'agrandit au double-clic sur
+ * ses parties vides : titre, place libre des actions, espaces entre onglets (D-020, D-458). Les boutons et les onglets
+ * restent cliquables.
+ */
 export const MacFenetre: Story = {
   render: () => (
     <SocleProvider platform="macos" storageKey="storybook:mac">
@@ -395,7 +422,23 @@ export const MacFenetre: Story = {
   play: async ({ canvasElement }) => {
     const zone = collapseZone(canvasElement);
     await expect(getComputedStyle(zone).paddingLeft).toBe("78px");
-    await expect(within(canvasElement).getByRole("banner")).toHaveAttribute("data-tauri-drag-region");
+    const c = within(canvasElement);
+    const banner = c.getByRole("banner");
+    await expect(banner).toHaveAttribute("data-tauri-drag-region", "deep");
+    // Une seule zone, sur la barre : les blocs enfants n'ont pas l'attribut.
+    await expect(banner.querySelectorAll("[data-tauri-drag-region]")).toHaveLength(0);
+    // Parties vides : titre, place libre des actions, liste des onglets, bloc de gauche.
+    for (const el of [
+      c.getByRole("heading", { level: 1 }),
+      banner.querySelector("[data-socle-fit]")!,
+      c.getByRole("tablist"),
+      zone,
+      banner,
+    ])
+      await expect(dragsFrom(el)).toBe(true);
+    // Éléments cliquables : ils bloquent, le clic reste à eux.
+    for (const el of [c.getByRole("button", { name: "Replier la sidebar" }), c.getByRole("button", { name: "Rechercher" }), c.getAllByRole("tab")[0]!])
+      await expect(dragsFrom(el)).toBe(false);
   },
 };
 
@@ -464,10 +507,15 @@ export const WindowsFenetre: Story = {
       await expect(r.width).toBe(46);
       await expect(r.height).toBe(bar.height - 1);
       await expect(b).not.toHaveAttribute("data-tauri-drag-region");
+      await expect(dragsFrom(b)).toBe(false);
       await expect(b).toHaveAttribute("tabindex", "-1");
     }
     await expect(Math.round(close.getBoundingClientRect().right)).toBe(Math.round(bar.right));
     await expect(Math.round(bar.right - reduce.getBoundingClientRect().left)).toBe(138);
+    // Les boutons de fenêtre ne déplacent jamais la fenêtre ; le reste de la barre, si (D-458).
+    await expect(banner.querySelector("[data-socle-window-controls]")).toHaveAttribute("data-tauri-drag-region", "false");
+    await expect(banner).toHaveAttribute("data-tauri-drag-region", "deep");
+    await expect(dragsFrom(c.getByRole("heading", { level: 1 }))).toBe(true);
     // Les actions de la page s'arrêtent avant les boutons.
     const actions = banner.querySelector<HTMLElement>("[data-socle-fit]")!;
     await expect(actions.getBoundingClientRect().right).toBeLessThanOrEqual(reduce.getBoundingClientRect().left);
