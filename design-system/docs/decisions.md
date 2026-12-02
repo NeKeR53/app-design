@@ -3331,3 +3331,11 @@
 - Raison : l'attribut sans valeur ne compte que pour un clic direct sur l'élément qui le porte. Le bloc des actions, le titre et les onglets, sans attribut, couvraient presque toute la barre : ni le glisser ni le double-clic ne marchaient (vu dans Alfred). D-020 voulait que toute zone vide réagisse.
 - Options écartées : poser l'attribut vide sur chaque enfant (il faudrait suivre chaque contenu, y compris les actions de l'app) ; gérer le glisser et le double-clic en JavaScript dans Socle (Socle n'appelle aucune API de fenêtre, D-422).
 - Validation : par délégation de l'utilisateur, 2026-12-02 — correctif sans changement visuel ni d'API (1.36.2). Stories `MacFenetre`, `WindowsFenetre` : même règle que le script `drag.js` de Tauri 2.12.
+
+## D-459 — Windows : la barre de Socle se comporte comme la barre native
+- Date : 2026-12-02
+- Portée : AppShell (complète D-020, D-422, D-458)
+- Décision : sous Windows, la barre de l'AppShell remplace la barre native ; elle en garde le comportement. Glisser une partie vide déplace la fenêtre ; un double-clic sur une partie vide l'agrandit ou la restaure. Le script de Tauri le fait déjà avec `deep` sur le `header` (D-458) ; « Réduire », « Agrandir » et « Fermer » ne déplacent pas la fenêtre. Les actions de la page s'arrêtent 8 px avant « Réduire » : le bloc du titre prend `pr-[146px]` (138 px réservés et l'écart `pr-2` de la barre ailleurs), avec ou sans `windowControls`.
+- Raison : vu dans Alfred, la cloche, « Agrandir le panneau » et le panneau de détail touchaient « Réduire » : `pr-[138px]` remplaçait `pr-2`, et il ne restait aucun écart.
+- Options écartées : un écart pris sur les boutons de fenêtre (ils gardent 46 px chacun, comme Windows) ; un nouveau jeton pour 8 px (la barre utilise déjà `pr-2`).
+- Validation : par délégation de l'utilisateur, 2026-12-02 (1.36.3). Stories `WindowsFenetre` (écart de 8 px, glisser et double-clic rejoués avec la règle de Tauri, boutons exclus) et `WindowsSansBoutons`.

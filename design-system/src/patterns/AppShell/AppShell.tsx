@@ -300,7 +300,8 @@ export function AppShell({ pageTitle, views, activeView, onViewChange, onViewClo
             </>
           )}
         </div>
-        <div className={cx("flex min-w-0 flex-1 items-center gap-2 pr-2 pl-4 max-tablet:pl-2", winControls && "pr-[138px]")}>
+        {/* Windows : 138 px pour les boutons de fenêtre, plus l'écart de 8 px de la barre (`pr-2`) avant eux (D-459). */}
+        <div className={cx("flex min-w-0 flex-1 items-center gap-2 pl-4 max-tablet:pl-2", winControls ? "pr-[146px]" : "pr-2")}>
           <h1 className="m-0 max-w-[40%] shrink-0 truncate text-md font-heading">{pageTitle}</h1>
           {views && views.length > 0 && activeView && onViewChange && (
             <>

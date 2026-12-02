@@ -490,6 +490,7 @@ function WindowsDemo({ onAction }: { onAction?: (a: string) => void }) {
 /**
  * Windows avec `windowControls` : réduire, agrandir (puis restaurer) et fermer, en haut à droite, 46 px chacun,
  * toute la hauteur de la barre ; ils ne déplacent pas la fenêtre et restent hors de la tabulation (D-020, D-422).
+ * Les actions de la page s'arrêtent 8 px avant eux ; le reste de la barre se glisse et s'agrandit au double-clic (D-458, D-459).
  */
 export const WindowsFenetre: Story = {
   render: () => <WindowsDemo onAction={(a) => ((window as unknown as { __winActions?: string[] }).__winActions ??= []).push(a)} />,
@@ -516,9 +517,34 @@ export const WindowsFenetre: Story = {
     await expect(banner.querySelector("[data-socle-window-controls]")).toHaveAttribute("data-tauri-drag-region", "false");
     await expect(banner).toHaveAttribute("data-tauri-drag-region", "deep");
     await expect(dragsFrom(c.getByRole("heading", { level: 1 }))).toBe(true);
-    // Les actions de la page s'arrêtent avant les boutons.
+    // Les actions de la page s'arrêtent 8 px avant « Réduire » : l'écart de la barre ailleurs (`pr-2`, D-459).
     const actions = banner.querySelector<HTMLElement>("[data-socle-fit]")!;
-    await expect(actions.getBoundingClientRect().right).toBeLessThanOrEqual(reduce.getBoundingClientRect().left);
+    await expect(Math.round(reduce.getBoundingClientRect().left - actions.getBoundingClientRect().right)).toBe(8);
+    // Comme la barre native de Windows (D-459) : glisser une partie vide déplace la fenêtre, le double-clic l'agrandit
+    // ou la restaure ; les boutons de fenêtre et les autres boutons gardent leur clic. Le script de Tauri écoute
+    // `mousedown` sur le document (detail 1 : start_dragging, detail 2 : internal_toggle_maximize) ; on le rejoue ici.
+    const calls: string[] = [];
+    const tauri = (e: MouseEvent) => {
+      if (e.button === 0 && (e.detail === 1 || e.detail === 2) && dragsFrom(e.composedPath()[0] as Element))
+        calls.push(e.detail === 2 ? "internal_toggle_maximize" : "start_dragging");
+    };
+    const press = (el: Element, detail: number) => el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true, button: 0, detail }));
+    document.addEventListener("mousedown", tauri);
+    try {
+      for (const empty of [c.getByRole("heading", { level: 1 }), actions, c.getByRole("tablist")]) {
+        press(empty, 1);
+        press(empty, 2);
+      }
+      await expect(calls).toEqual(["start_dragging", "internal_toggle_maximize", "start_dragging", "internal_toggle_maximize", "start_dragging", "internal_toggle_maximize"]);
+      calls.length = 0;
+      for (const button of [reduce, c.getByRole("button", { name: "Agrandir" }), close, c.getByRole("button", { name: "Rechercher" })]) {
+        press(button, 1);
+        press(button, 2);
+      }
+      await expect(calls).toEqual([]);
+    } finally {
+      document.removeEventListener("mousedown", tauri);
+    }
     // Survol de « Fermer » : rouge de Windows, glyphe blanc.
     await userEvent.hover(close);
     await waitFor(() => expect(getComputedStyle(close).backgroundColor).toBe("rgb(196, 43, 28)"));
@@ -547,7 +573,8 @@ export const WindowsSansBoutons: Story = {
     await expect(c.queryByRole("button", { name: "Réduire" })).toBeNull();
     await expect(c.queryByRole("button", { name: "Fermer" })).toBeNull();
     const actions = c.getByRole("banner").querySelector<HTMLElement>("[data-socle-fit]")!.parentElement!;
-    await expect(getComputedStyle(actions).paddingRight).toBe("138px");
+    // 138 px réservés aux boutons du système, plus l'écart de 8 px de la barre (D-459).
+    await expect(getComputedStyle(actions).paddingRight).toBe("146px");
   },
 };
 

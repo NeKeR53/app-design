@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.36.3] — 2026-12-02
+
+### Corrigé
+- `AppShell` sous Windows : les actions de la page (cloche, « Agrandir le panneau », panneau de détail) s'arrêtent 8 px avant « Réduire », comme l'écart de la barre ailleurs. Avant, elles le touchaient (D-459).
+- `AppShell` sous Windows : la barre se comporte comme la barre native. Glisser une partie vide déplace la fenêtre ; le double-clic l'agrandit ou la restaure ; les boutons de fenêtre ne déplacent pas la fenêtre. Vérifié dans `WindowsFenetre` (D-458, D-459). API inchangée.
+
 ## [1.36.2] — 2026-12-02
 
 ### Corrigé
