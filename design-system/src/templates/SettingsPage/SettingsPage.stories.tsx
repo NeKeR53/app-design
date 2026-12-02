@@ -485,9 +485,10 @@ export const ClicHorsModale: Story = {
 /* ---------- 1.34.0 : choix visibles, pastilles, section en chargement (D-451 à D-454) ---------- */
 
 const Bot = () => icon("M4 8h16v11H4zM12 4v4M9 13h.01M15 13h.01");
+const Settings = () => icon("M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4");
 
 /** Une rubrique « Assistant » : un modèle et un effort, une autonomie, des services qui se vérifient. */
-function assistantGroups(h: Partial<Record<string, (...a: never[]) => unknown>> = {}, over: { checking?: boolean } = {}): SettingsGroup[] {
+function assistantGroups(h: Partial<Record<string, (...a: never[]) => unknown>> = {}, over: { checking?: boolean; statusColumn?: boolean } = {}): SettingsGroup[] {
   const call = (k: string) => (h[k] ?? (() => undefined)) as (...a: unknown[]) => unknown;
   const models = [
     { title: "Fournisseur A", options: [{ id: "a-fast", label: "Modèle rapide" }, { id: "a-adv", label: "Modèle avancé" }] },
@@ -508,10 +509,18 @@ function assistantGroups(h: Partial<Record<string, (...a: never[]) => unknown>> 
               title: "Services",
               description: "Les fournisseurs branchés sur cet appareil.",
               isLoading: Boolean(over.checking),
-              settings: [
-                { type: "item", id: "a", label: "Fournisseur A", code: "2.1.4", tags: [{ label: "Connecté", tone: "success" }] },
-                { type: "item", id: "b", label: "Fournisseur B", code: "0.9.0", description: "Connectez-vous pour l'utiliser.", tags: [{ label: "Non connecté", tone: "pending" }] },
-              ],
+              ...(over.statusColumn ? { statusColumn: true } : {}),
+              settings: over.statusColumn
+                ? [
+                    { type: "item", id: "a", label: "Fournisseur A", code: "2.1.4", description: "3 modèles affichés.", tags: [{ label: "Connecté", tone: "success" }], actions: [{ id: "shown", label: "Modèles affichés…", icon: <Settings />, onPress: call("shown") }, { id: "logout", label: "Se déconnecter", onPress: call("logout") }] },
+                    { type: "item", id: "b", label: "Fournisseur B", code: "0.9.0", description: "Connectez-vous pour l'utiliser.", tags: [{ label: "Non connecté", tone: "pending" }], actions: [{ id: "login", label: "Se connecter", onPress: call("login") }] },
+                    { type: "item", id: "c", label: "Fournisseur C", description: "Pas trouvé sur cet appareil.", tags: [{ label: "Non installé", tone: "neutral" }], actions: [{ id: "install", label: "Comment l'installer", onPress: call("install") }] },
+                    { type: "info", id: "check", label: "Dernière vérification", value: "il y a 2 minutes" },
+                  ]
+                : [
+                    { type: "item", id: "a", label: "Fournisseur A", code: "2.1.4", tags: [{ label: "Connecté", tone: "success" }] },
+                    { type: "item", id: "b", label: "Fournisseur B", code: "0.9.0", description: "Connectez-vous pour l'utiliser.", tags: [{ label: "Non connecté", tone: "pending" }] },
+                  ],
             },
             {
               id: "defaults",
@@ -730,5 +739,49 @@ export const SectionEnChargement: Story = {
     await expect(within(services).getByRole("status", { name: "Chargement des réglages" })).toHaveAttribute("aria-busy", "true");
     await expect(within(services).queryByText("Fournisseur A")).not.toBeInTheDocument();
     await expect(c.getByRole("radiogroup", { name: "Autonomie par défaut" })).toBeInTheDocument();
+  },
+};
+
+/**
+ * `statusColumn` d'une section : l'étiquette d'état des lignes `item` passe à droite, avant les actions,
+ * alignée d'une ligne à l'autre ; les autres lignes gardent leur forme. Sous 640 px, elle revient sous la description (D-456).
+ */
+export const EtatEnColonne: Story = {
+  render: () => (
+    <Box height={760}>
+      <SettingsPage groups={assistantGroups({}, { statusColumn: true })} selectedId="assistant" />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const services = c.getByRole("region", { name: "Services" });
+    const cells = [...services.querySelectorAll("[data-status-cell]")];
+    await expect(cells.map((e) => e.textContent)).toEqual(["Connecté", "Non connecté", "Non installé"]);
+    // Même bord gauche d'une ligne à l'autre, malgré des actions de largeurs différentes.
+    const lefts = cells.map((e) => Math.round(e.getBoundingClientRect().left));
+    await expect(new Set(lefts).size).toBe(1);
+    // L'état est entre le texte et les actions.
+    const row = services.querySelector('[data-setting="c"]')!;
+    const action = within(row as HTMLElement).getByRole("group", { name: "Actions sur Fournisseur C" });
+    await expect(cells[2]!.getBoundingClientRect().right).toBeLessThanOrEqual(action.getBoundingClientRect().left);
+    await expect(within(row as HTMLElement).getByText("Pas trouvé sur cet appareil.").getBoundingClientRect().right).toBeLessThanOrEqual(cells[2]!.getBoundingClientRect().left);
+    // Une ligne d'un autre type garde sa forme.
+    await expect(within(services).getByText("il y a 2 minutes")).toBeVisible();
+  },
+};
+
+/** Sans `statusColumn`, l'étiquette reste sous la description (D-206) : le défaut ne change pas. */
+export const EtatSousLaDescription: Story = {
+  render: () => (
+    <Box height={760}>
+      <SettingsPage groups={assistantGroups()} selectedId="assistant" />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const services = within(canvasElement).getByRole("region", { name: "Services" });
+    await expect(services.querySelectorAll("[data-status-cell]").length).toBe(0);
+    const row = services.querySelector('[data-setting="b"]') as HTMLElement;
+    const desc = within(row).getByText("Connectez-vous pour l'utiliser.");
+    await expect(within(row).getByText("Non connecté").getBoundingClientRect().top).toBeGreaterThanOrEqual(desc.getBoundingClientRect().bottom - 1);
   },
 };

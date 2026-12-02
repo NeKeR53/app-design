@@ -2,6 +2,7 @@
 Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.2.0
 Validation : docs/validation/components/SettingsPage-v1.html — par délégation de l'utilisateur, 2026-11-23.
 Types `choice` et `selects`, `isLoading` de section : depuis 1.34.0 — docs/validation/components/SettingsPage-v2.html, par délégation de l'utilisateur, 2026-12-01 (D-451 à D-453).
+`statusColumn` de section : depuis 1.36.0 — docs/validation/components/SettingsPage-v3.html, par délégation de l'utilisateur, 2026-12-02 (D-456).
 
 ## Rôle
 Gabarit des réglages d'une app (D-015) : une navigation par rubriques à gauche, le contenu de la rubrique à droite, des lignes de réglage qui s'appliquent tout de suite (D-007). L'app décrit ses réglages par des données ; le gabarit dessine les contrôles (D-200). Il se pose dans un `Modal` `xl` (bureau, tablette) ou dans la zone `main` d'AppShell ; seul le conteneur change.
@@ -21,7 +22,7 @@ Ne pas l'utiliser pour :
 2. Contenu (`content`, obligatoire), défile seul (D-207) :
    1. titre de la rubrique (`h2`) ;
    2. sections : titre (`h3`, facultatif), description (facultative), actions de section (facultatives, `ActionBar` zone `section`), trait ;
-   3. lignes de réglage pleine largeur : libellé et description à gauche, contrôle à droite (D-203) ; pour `choice`, les choix sous le texte (D-451) ; ou contenu libre de la section.
+   3. lignes de réglage pleine largeur : libellé et description à gauche, contrôle à droite (D-203) ; pour `choice`, les choix sous le texte (D-451) ; pour `item` dans une section à `statusColumn`, l'étiquette d'état dans une colonne alignée, entre le texte et les actions (D-456) ; ou contenu libre de la section.
 
 ## Le modèle de données (D-200)
 ```ts
@@ -57,6 +58,7 @@ Ne pas l'utiliser pour :
 | `emptyMessage` | `string` | aucun | Phrase affichée quand `settings` est vide (D-206). |
 | `content` | `ReactNode` | aucun | Contenu libre, sous les lignes : un composant de Socle (`Table`, `List`). |
 | `isLoading` | `boolean` | `false` | Squelettes à la place des lignes et du contenu ; titre, description et actions restent (D-453). |
+| `statusColumn` | `boolean` | `false` | L'étiquette d'état des lignes `item` passe à droite, avant leurs actions, dans une colonne alignée d'une ligne à l'autre (D-456). Les autres lignes gardent leur forme. |
 
 ### `Setting` (une ligne)
 Champs communs : `id` (obligatoire), `label` (obligatoire, nom accessible du contrôle), `description` (facultative), `isDisabled` (facultatif ; sans effet pour `item` et `info`).
@@ -67,7 +69,7 @@ Champs communs : `id` (obligatoire), `label` (obligatoire, nom accessible du con
 | `select` | `value: string \| null`, `options: SelectOption[] \| SelectSection[]`, `onChange(id)`, `width?` (défaut `md`) | `Select` à libellé masqué | Immédiate (D-204). |
 | `text` | `value: string`, `onChange(value)`, `inputType?: "text" \| "email" \| "url"`, `isRequired?`, `validate?`, `placeholder?`, `width?` (défaut `md`) | `TextInput` à libellé masqué | Entrée ou sortie du champ ; Échap rétablit (D-204). |
 | `action` | `action: Action` | `Button` secondaire | Confirmée si `danger` ou `confirm` (D-205). |
-| `item` | `code?: string`, `tags?: { label: string; tone?: StatusTone }[]`, `actions?: Action[]` | `ActionBar` zone `row` | Voir D-206. |
+| `item` | `code?: string`, `tags?: { label: string; tone?: StatusTone }[]`, `actions?: Action[]` | `ActionBar` zone `row` | Voir D-206. Étiquettes sous la description ; avec `statusColumn` de la section, la première seule, dans la colonne d'état (D-456). |
 | `info` | `value: string`, `isCode?: boolean` | Texte `--fg-2`, ou `Code` | Lecture seule. |
 | `choice` | `value: string \| null`, `options: { id, label, description?, isDisabled? }[]` (2 à 5), `onChange(id)` | `RadioButtonGroup` à libellé masqué, sous le texte, pleine largeur (D-451) | Immédiate, à chaque choix, flèches comprises (D-204). |
 | `selects` | `selects: SettingSelectPart[]` (1 ou 2) | Une pastille à cadre par partie, chacune ouvre un `DropdownMenu` à choix coché (D-452) | Immédiate, par partie (D-204). |
@@ -109,12 +111,13 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 - `switch`, `select`, `choice`, chaque partie de `selects` : appliqués tout de suite ; `text` : à Entrée ou à la sortie du champ, si la valeur a changé et passe la vérification ; Échap rétablit (D-204). Pas de toast de réussite.
 - Échec d'enregistrement : valeur précédente rétablie, toast `danger` « Le réglage n'a pas été enregistré. » avec le message de l'erreur (D-204).
 - Dans un `Modal`, un réglage changé ne bloque pas le clic hors (D-208).
+- `statusColumn` : les lignes `item` de la section partagent trois colonnes (texte, état, actions) ; l'état s'aligne à gauche dans sa colonne, les actions à droite. Une ligne sans étiquette garde sa cellule vide. Plus d'une étiquette : seule la première s'affiche, avec un avertissement en développement (D-454, D-456).
 - Aucune animation propre.
 
 ## Contenu
 - Libellés de ligne et descriptions : retour à la ligne, jamais coupés ; description 72 caractères par ligne au plus.
 - Libellé de ligne : 4 mots au plus. Description : une phrase (D-454). Un choix de `choice` : un libellé court, une phrase.
-- `item` : une étiquette d'état, la plus grave ; une version va dans `code` (D-454).
+- `item` : une étiquette d'état, la plus grave ; une version va dans `code` (D-454). Une liste de lignes `item` comparables (des services, des comptes) prend `statusColumn` : les états se lisent en colonne (D-456).
 - Pastille de `selects` : la valeur seule (« Élevé »), jamais le nom du réglage ; coupée avec « … » à 240 px.
 - Libellé de rubrique trop long : coupé avec « … » dans la navigation, en entier dans le titre.
 - Titre de section absent : les lignes suivent directement.
@@ -149,7 +152,7 @@ Hauteurs des rubriques et des contrôles : `--row-h`.
 - Cibles : `--row-h` au moins.
 
 ## Taille d'écran (D-208)
-Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, en liste, avec un chevron à droite de chaque rubrique ; choisir une rubrique montre son contenu, avec la flèche « Retour aux rubriques » devant le titre. Les contrôles `select`, `text` et `selects` passent sous le texte de la ligne, sur toute la largeur ; `choice` y est déjà. Au-dessus de 640 px : les deux colonnes.
+Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, en liste, avec un chevron à droite de chaque rubrique ; choisir une rubrique montre son contenu, avec la flèche « Retour aux rubriques » devant le titre. Les contrôles `select`, `text` et `selects` passent sous le texte de la ligne, sur toute la largeur ; `choice` y est déjà. Avec `statusColumn`, l'étiquette d'état revient sous la description (D-456). Au-dessus de 640 px : les deux colonnes.
 
 ## Erreurs
 - Saisie invalide (`text`) : message sous le champ, bord rouge (D-132) ; la valeur n'est pas envoyée.

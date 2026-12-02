@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.36.0] — 2026-12-02
+
+### Ajouté
+- `SettingsSection.statusColumn` : l'étiquette d'état des lignes `item` passe à droite, avant leurs actions, dans une colonne alignée d'une ligne à l'autre. Une seule étiquette par ligne (D-454). Sous 640 px, elle revient sous la description. Sans l'option, rien ne change (D-456).
+
 ## [1.35.0] — 2026-12-02
 
 ### Ajouté

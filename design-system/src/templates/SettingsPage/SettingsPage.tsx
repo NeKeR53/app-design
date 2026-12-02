@@ -85,7 +85,10 @@ export interface ItemSetting extends SettingBase {
   type: "item";
   /** Code court à côté du libellé. */
   code?: string;
-  /** Étiquettes d'état, sous la description. */
+  /**
+   * Étiquettes d'état, sous la description. Dans une section à `statusColumn`, une seule :
+   * à droite, dans la colonne d'état (D-454, D-456).
+   */
   tags?: SettingTag[];
   /** Actions de la ligne : une icône, puis « … » (D-114, D-206). */
   actions?: Action[];
@@ -166,6 +169,12 @@ export interface SettingsSection {
   content?: ReactNode;
   /** Squelettes à la place des lignes et du contenu ; le titre et les actions restent (D-453). */
   isLoading?: boolean;
+  /**
+   * L'étiquette d'état des lignes `item` passe à droite, avant leurs actions, dans une colonne
+   * alignée d'une ligne à l'autre, comme la colonne État d'un tableau (D-456). Sous 640 px, elle
+   * revient sous la description.
+   */
+  statusColumn?: boolean;
 }
 
 /** Une rubrique de la navigation. */
@@ -278,11 +287,14 @@ function Row({
   wraps,
   stack,
   narrow,
+  status,
 }: {
   setting: Setting;
   title?: ReactNode;
   below?: ReactNode;
   control: ReactNode;
+  /** Colonne d'état (D-456) : la ligne prend les colonnes de sa section (texte, état, actions). */
+  status?: ReactNode;
   /** Le contrôle passe sous le texte en petite largeur (`select`, `text`). */
   wraps?: boolean;
   /** Le contrôle va toujours sous le texte, pleine largeur (`choice`). */
@@ -304,6 +316,26 @@ function Row({
           )}
         </div>
         {control}
+      </div>
+    );
+  }
+  if (status !== undefined) {
+    return (
+      <div data-setting={setting.id} className="col-span-full grid grid-cols-subgrid items-center border-b border-line py-(--setting-py)">
+        <div className="min-w-0">
+          <div id={`${id}-label`} className="flex flex-wrap items-center gap-1.5 text-md text-fg [overflow-wrap:anywhere]">
+            {title ?? setting.label}
+          </div>
+          {setting.description && (
+            <div id={`${id}-desc`} className="max-w-[72ch] text-sm text-fg-2">
+              {setting.description}
+            </div>
+          )}
+        </div>
+        <div data-status-cell className="flex min-w-0 items-center text-sm">
+          {status}
+        </div>
+        <div className="flex items-center justify-end">{control}</div>
       </div>
     );
   }
@@ -473,13 +505,21 @@ function ActionRow({ setting, narrow }: { setting: ActionSetting; narrow: boolea
   );
 }
 
-function ItemRow({ setting, narrow }: { setting: ItemSetting; narrow: boolean }) {
+function ItemRow({ setting, narrow, statusColumn = false }: { setting: ItemSetting; narrow: boolean; statusColumn?: boolean }) {
   const m = useMessages();
   const notify = useNotify();
+  const tagCount = setting.tags?.length ?? 0;
+  useEffect(() => {
+    if (statusColumn && tagCount > 1) console.warn(`[socle-ui] SettingsPage : la ligne « ${setting.label} » a ${tagCount} étiquettes ; la colonne d'état en montre une, la plus grave, en premier (D-454, D-456).`);
+  }, [statusColumn, tagCount, setting.label]);
+  const first = setting.tags?.[0];
+  // Colonne d'état (D-456) : une étiquette, à droite, avant les actions.
+  const inColumn = statusColumn && !narrow;
   return (
     <Row
       setting={setting}
       narrow={narrow}
+      {...(inColumn ? { status: first ? <Badge tone={first.tone ?? "neutral"}>{first.label}</Badge> : null } : {})}
       title={
         <>
           <span>{setting.label}</span>
@@ -487,7 +527,7 @@ function ItemRow({ setting, narrow }: { setting: ItemSetting; narrow: boolean })
         </>
       }
       below={
-        setting.tags?.length ? (
+        !inColumn && setting.tags?.length ? (
           <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-sm">
             {setting.tags.map((t) => (
               <Badge key={t.label} tone={t.tone ?? "neutral"}>
@@ -633,7 +673,7 @@ function SelectsRow({ setting, narrow }: { setting: SelectsSetting; narrow: bool
   );
 }
 
-function SettingLine({ setting, narrow }: { setting: Setting; narrow: boolean }) {
+function SettingLine({ setting, narrow, statusColumn }: { setting: Setting; narrow: boolean; statusColumn?: boolean }) {
   switch (setting.type) {
     case "switch":
       return <SwitchRow setting={setting} narrow={narrow} />;
@@ -644,7 +684,7 @@ function SettingLine({ setting, narrow }: { setting: Setting; narrow: boolean })
     case "action":
       return <ActionRow setting={setting} narrow={narrow} />;
     case "item":
-      return <ItemRow setting={setting} narrow={narrow} />;
+      return <ItemRow setting={setting} narrow={narrow} statusColumn={statusColumn ?? false} />;
     case "info":
       return <InfoRow setting={setting} narrow={narrow} />;
     case "choice":
@@ -703,9 +743,22 @@ function Section({ section, narrow }: { section: SettingsSection; narrow: boolea
         </SkeletonGroup>
       ) : (
         <>
-          {settings.map((s) => (
-            <SettingLine key={s.id} setting={s} narrow={narrow} />
-          ))}
+          {section.statusColumn && !narrow ? (
+            // Colonne d'état (D-456) : les lignes partagent les colonnes texte, état, actions.
+            <div className="grid grid-cols-[minmax(0,1fr)_max-content_max-content] gap-x-4">
+              {settings.map((s) =>
+                s.type === "item" ? (
+                  <SettingLine key={s.id} setting={s} narrow={narrow} statusColumn />
+                ) : (
+                  <div key={s.id} className="col-span-full min-w-0">
+                    <SettingLine setting={s} narrow={narrow} />
+                  </div>
+                ),
+              )}
+            </div>
+          ) : (
+            settings.map((s) => <SettingLine key={s.id} setting={s} narrow={narrow} statusColumn={section.statusColumn ?? false} />)
+          )}
           {settings.length === 0 && section.emptyMessage && !section.content && (
             <p className="m-0 border-b border-line py-3 text-sm text-fg-3">{section.emptyMessage}</p>
           )}
