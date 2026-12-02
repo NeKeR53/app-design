@@ -1,6 +1,6 @@
 # ListPage
 Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.2.0
-Validation : docs/validation/components/ListPage-v1.html (par délégation de l'utilisateur, 2026-11-23)
+Validation : docs/validation/components/ListPage-v1.html (par délégation de l'utilisateur, 2026-11-23) ; pied résumé : docs/validation/components/ListPage-v2.html (par délégation de l'utilisateur, 2026-12-02)
 
 ## Rôle
 Gabarit d'une page qui liste des éléments de même nature : demandes, contacts, factures, fichiers. L'app **décrit** sa page par des données (titre, colonnes typées, filtres, actions) ; le gabarit dessine tout, y compris le chargement, le vide, l'absence de résultat et l'erreur (D-173). Il se place dans la zone `main` d'`AppShell`.
@@ -14,7 +14,7 @@ Ne pas l'utiliser pour :
 2. **`toolbar`** (si recherche, filtres ou choix des colonnes) : `SearchInput` puis les filtres en `Select` à gauche (D-174) ; bouton « Colonnes » à droite si `allowColumnChoice` (D-346). Quand des lignes sont cochées, la barre devient la barre de sélection : « 3 sélectionnés », « Tout désélectionner », et les actions groupées en `ActionBar` zone `toolbar` à droite (D-178). Avec `allowSelectAll`, toute la page cochée et d'autres éléments ailleurs : lien « Sélectionner les 312 éléments » ; choisi, la barre dit « 312 éléments sélectionnés » et « Effacer la sélection » (D-345).
 3. **`list`** (obligatoire) : `Table` (défaut), `List` ou grille de vignettes, selon `layout`. Chaque cellule est une `FormattedValue` du type de sa colonne (D-170, D-172). Actions de ligne en zone `row` (D-114).
    Grille (`grid`, D-414) : vignettes de 200 px de large au moins, autant par ligne que la place le permet, 12 px d'écart. Chaque vignette : trait `--line`, rayon 12 px, fond `--surface` ; aperçu 4:3 sur `--surface-side` (image recadrée par le haut ; sans image, icône du type de fichier de 32 px et son nom en capitales, `--fs-xs`, `--fg-3` ; ni image ni type : aperçu vide) ; puis titre (`--fw-medium`, coupé), sous-titre (`--fs-sm`, `--fg-2`), méta à gauche et statut (`Badge`) à droite. Actions de la vignette en haut à droite de l'aperçu, au survol, au focus ou à la sélection ; case de sélection en haut à gauche (`multiple`).
-4. **`footer`** : compteur à gauche ; en mode `pages`, « 1–50 sur 312 » et le composant `Pagination` à droite (‹ 1 2 3 … 7 › ; sous 641 px : ‹ Page 2 sur 7 ›) ; en mode `more`, bouton « Afficher plus » (D-175, D-359). Avec `pagination.pageSizes` : « Lignes par page [25] » avant `Pagination` (D-348).
+4. **`footer`** : compteur à gauche ; en mode `pages`, « 1–50 sur 312 » et le composant `Pagination` à droite (‹ 1 2 3 … 7 › ; sous 641 px : ‹ Page 2 sur 7 ›) ; en mode `more`, bouton « Afficher plus » (D-175, D-359). Avec `pagination.pageSizes` : « Lignes par page [25] » avant `Pagination` (D-348). Avec `itemName`, le compteur nomme ce qu'il compte (« 6 modules ») ; avec `summary`, les phrases de l'app suivent le compteur, séparées par « · » : « 6 modules · 1 à configurer · 1 mise à jour » (D-455).
 5. **`empty`** (à la place de `toolbar`, `list` et `footer` quand il n'y a aucun élément) : `EmptyState` avec icône, titre, phrase et l'action principale de la page en zone `empty` (D-176).
 6. **`forbidden`** (si `isForbidden`, à la place de tout sauf le titre) : `EmptyState` variante `forbidden` (cadenas), « Vous n'avez pas accès à cette liste », « Demandez l'accès à un administrateur. », bouton « Demander l'accès » si `onRequestAccess` (D-351).
 
@@ -48,6 +48,8 @@ Ne pas l'utiliser pour :
 | `allowsUnsort` | `boolean` | `false` | Tri à trois états : croissant, décroissant, ordre d'origine (D-347). |
 | `onOpen` | `(row) => void` | aucun | Ouverture (double-clic ou Entrée), dans une vue fermable (D-021). |
 | `pagination` | `{ mode?: "more" \| "pages", pageSize?, pageSizes? }` | `{ mode: "more", pageSize: 50 }` | Pied de liste (D-175). `pageSizes` (mode `pages`) : `true` (25, 50, 100) ou une liste ; choix mémorisé (D-348). |
+| `itemName` | `{ one, other }` | « élément(s) » de `messages` | Nom de ce que compte le pied, au singulier et au pluriel ; le pluriel suit la langue (D-455). |
+| `summary` | `(string \| false \| null \| undefined)[]` | aucun | Résumé de la collection après le compteur, phrases jointes par « · » ; une phrase vide est ignorée (D-455). |
 | `empty` | `{ title, description?, icon? }` | — (obligatoire) | État vide : « Aucune demande ». |
 | `isForbidden` | `boolean` | `false` | Accès refusé : état dédié à la place de la liste (D-351). |
 | `forbidden` | `{ title?, description? }` | textes de `messages` | Textes de l'accès refusé : « Vous n'avez pas accès à ces demandes ». |
@@ -75,6 +77,7 @@ Ne pas l'utiliser pour :
 - Pas de regroupement de lignes ni de tri multiple.
 - Pas de réordonnancement des colonnes par glisser ; le menu « Colonnes » ne fait que masquer.
 - Pas de bandeau en tête de page (D-159).
+- Pas de contenu libre ni de couleur dans le pied : `summary` est du texte (D-455).
 - Pas de `className` ni de `style`.
 
 ## États
@@ -101,6 +104,7 @@ Ne pas l'utiliser pour :
 | Les filtres, le tri, les colonnes masquées et les lignes par page sont mémorisés par page ; la recherche et la sélection ne le sont pas (D-177) | verrouillé | `Memorisation`, `Colonnes`, `LignesParPage` |
 | Pied « more » : « 50 sur 312 » et « Afficher plus » ajoute une page ; « pages » : « 1–50 sur 312 » et `Pagination` (numéros, précédente, suivante ; focus gardé dans la pagination) ; une nouvelle page s'affiche depuis le haut ; une recherche ou un filtre ramène à la page 1 (D-175, D-359) | verrouillé | `Pagination`, `PaginationDefilement`, `AfficherPlus` |
 | Tout tient sur une page : le pied ne montre que le compteur « 12 éléments » (D-175) | verrouillé | `ParDefaut` |
+| Pied résumé : compteur nommé (`itemName`), puis les phrases de `summary` jointes par « · », après la plage en mode `pages` ; phrases vides ignorées ; texte du pied, sans couleur ; le pied passe à la ligne entre deux phrases, jamais au milieu (D-455) | réglable par l'app (`itemName`, `summary`) | `ResumeDuPied`, `ResumeDuPiedPagine` |
 | Clic ou flèches : sélection (`onSelect`) ; double-clic ou Entrée : ouverture (`onOpen`) | verrouillé | `Ouverture` |
 | Lignes cochées : barre « n sélectionnés », actions groupées, « Tout désélectionner » (D-178) | verrouillé | `Selection` |
 | Vide : `EmptyState` avec l'action `primary` de la page ; pas de barre ni de pied (D-176) | verrouillé | `Vide` |
@@ -123,6 +127,7 @@ Ne pas l'utiliser pour :
 - Libellés de filtre : nom au singulier (« État ») et première entrée « Tous les états ». Un filtre fait 160 px (`Select` largeur `sm`) : un libellé plus long est coupé.
 - Recherche : `SearchInput`, 320 px (D-078) ; `search.label` complète « Rechercher dans … » (« les demandes »). Défaut : le titre en minuscules.
 - Les libellés internes (compteur, pagination, sélection) sont dans `messages` (D-089).
+- `summary` : 3 phrases au plus, chacune « nombre + état » au minuscule (« 1 à configurer », « 2 mises à jour ») ; jamais une phrase à zéro ; ce qui compte le plus en premier. Le résumé dit l'état de toute la collection, pas de la vue filtrée (D-455).
 
 ## Densité
 Hauteurs de ligne de `Table` et `List` (`--row-h`, `--row2-h`). Marges de l'en-tête, de la barre et du pied : `--pad` (16 px en web, 12 px en desktop). Pied : hauteur `--bar-h`. Barre de sélection : même hauteur que la barre d'outils (`--row-h`), la liste ne bouge pas.
@@ -131,7 +136,7 @@ Hauteurs de ligne de `Table` et `List` (`--row-h`, `--row2-h`). Marges de l'en-t
 Ordre de tabulation : actions de l'en-tête, recherche, filtres, liste, pied. Dans la liste : clavier de `Table` ou `List` ; en grille, les flèches se déplacent dans les deux sens, comme les vignettes à l'écran (D-414). Mod+F n'est pas pris par le gabarit.
 
 ## Accessibilité
-Le titre est un `h1`. La liste porte le nom du titre. En grille, l'aperçu est décoratif (le titre nomme la vignette). Le compteur du pied est une région `aria-live="polite"`. La pagination est un `nav` nommé « Pagination ».
+Le titre est un `h1`. La liste porte le nom du titre. En grille, l'aperçu est décoratif (le titre nomme la vignette). Le compteur du pied, avec son résumé, est une région `aria-live="polite"`. La pagination est un `nav` nommé « Pagination ».
 
 ## Taille d'écran
 Sous 640 px : actions de l'en-tête dans « … » (D-117) ; la barre passe à la ligne (recherche pleine largeur, filtres dessous).
@@ -146,7 +151,7 @@ Zone `main` d'`AppShell` (layout-rules, gabarit ListPage). Le panneau de détail
 `ActionBar`, `SearchInput`, `Select`, `Table`, `List`, `EmptyState`, `FormattedValue`, `Button`, `Pagination`, `Badge` (grille). Rien d'autre.
 
 ## Décisions
-D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434
+D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434, D-455
 
 ## Questions ouvertes
 Aucune.

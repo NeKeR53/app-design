@@ -119,6 +119,17 @@ export interface ListPageProps<Row extends { id: string }> {
    * choix des lignes par page, mémorisé ; `true` vaut `[25, 50, 100]`.
    */
   pagination?: { mode?: "more" | "pages"; pageSize?: number; pageSizes?: true | ReadonlyArray<number> };
+  /**
+   * Nom de ce qui est compté dans le pied, au singulier et au pluriel : « 6 modules » au lieu de
+   * « 6 éléments » (D-455). Le pluriel suit la langue de `messages`.
+   */
+  itemName?: { one: string; other: string };
+  /**
+   * Résumé de la collection, après le compteur du pied et séparé par « · » :
+   * `["1 à configurer", "2 mises à jour"]` (D-455). L'app compte et écrit chaque phrase ;
+   * une phrase vide est ignorée.
+   */
+  summary?: ReadonlyArray<string | false | null | undefined>;
   /** État vide (D-176). */
   empty: { title: string; description?: string; icon?: ReactNode };
   /** L'utilisateur n'a pas le droit de voir la liste : état « accès refusé » à la place de tout le reste. */
@@ -175,6 +186,8 @@ export function ListPage<Row extends { id: string }>({
   allowsUnsort = false,
   onOpen,
   pagination,
+  itemName,
+  summary,
   empty,
   isForbidden = false,
   forbidden,
@@ -559,13 +572,24 @@ export function ListPage<Row extends { id: string }>({
         </span>
       ) : null;
     footer = (
-      <div className="flex min-h-(--bar-h) items-center gap-3 border-t border-line px-(--pad) text-sm text-fg-3 tabular-nums">
-        <span aria-live="polite">
-          {fits
-            ? m.itemCount(nf.format(total))
-            : mode === "pages"
-              ? m.rangeOf(nf.format((current - 1) * pageSize + 1), nf.format((current - 1) * pageSize + shown.length), nf.format(total))
-              : m.shownOf(nf.format(shown.length), nf.format(total))}
+      <div className="flex min-h-(--bar-h) flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-(--pad) py-1 text-sm text-fg-3 tabular-nums">
+        <span aria-live="polite" className="min-w-0">
+          {[
+            fits
+              ? itemName
+                ? `${nf.format(total)} ${new Intl.PluralRules(m.locale).select(total) === "one" ? itemName.one : itemName.other}`
+                : m.itemCount(nf.format(total))
+              : mode === "pages"
+                ? m.rangeOf(nf.format((current - 1) * pageSize + 1), nf.format((current - 1) * pageSize + shown.length), nf.format(total))
+                : m.shownOf(nf.format(shown.length), nf.format(total)),
+            // Résumé de l'app (D-455) : des phrases jointes par « · » ; le pied passe à la ligne entre deux phrases, jamais au milieu.
+            ...(summary ?? []).filter((part): part is string => typeof part === "string" && part.trim() !== ""),
+          ].map((part, i, all) => (
+            <Fragment key={i}>
+              {i > 0 && " "}
+              <span className="whitespace-nowrap">{i < all.length - 1 ? `${part} ·` : part}</span>
+            </Fragment>
+          ))}
         </span>
         {!fits && mode === "more" && shown.length < total && (
           <Button size="sm" onPress={() => setPage(current + 1)} isPending={remote && isLoading}>

@@ -114,6 +114,50 @@ export const ParDefaut: Story = {
   },
 };
 
+/**
+ * Pied avec le nom de ce qui est compté et un résumé de la collection par état (D-455) :
+ * l'app compte et écrit chaque phrase ; une phrase vide est ignorée. Sans ces options, le pied ne change pas.
+ */
+export const ResumeDuPied: Story = {
+  render: () => {
+    const [rows, setRows] = useState(DOUZE);
+    const count = (etat: string) => rows.filter((r) => r.etat === etat).length;
+    const n = count("attente");
+    const refusees = count("refusee");
+    return (
+      <div>
+        <button type="button" onClick={() => setRows(DOUZE.slice(0, 1))}>
+          Garder une demande
+        </button>
+        <Frame
+          {...base({
+            rows,
+            itemName: { one: "demande", other: "demandes" },
+            summary: [n > 0 && `${n} en attente`, refusees > 0 && `${refusees} refusée${refusees > 1 ? "s" : ""}`, ""],
+          })}
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const foot = () => [...canvasElement.querySelectorAll("[aria-live=polite]")].at(-1)?.textContent;
+    await expect(foot()).toBe("12 demandes · 2 en attente · 2 refusées");
+    await userEvent.click(c.getByRole("button", { name: "Garder une demande" }));
+    await waitFor(() => expect(foot()).toBe("1 demande"));
+  },
+};
+
+/** Pied paginé : le résumé suit la plage affichée (D-455). */
+export const ResumeDuPiedPagine: Story = {
+  render: () => <Frame {...base({ rows: CENT_VINGT, pagination: { mode: "pages" }, itemName: { one: "demande", other: "demandes" }, summary: ["24 en attente"] })} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect([...canvasElement.querySelectorAll("[aria-live=polite]")].at(-1)?.textContent).toBe("1–50 sur 120 · 24 en attente");
+    await expect(c.getByRole("navigation", { name: "Pagination" })).toBeVisible();
+  },
+};
+
 /** Recherche sans casse ni accents, chaque mot doit apparaître ; texte trouvé en gras (D-087). */
 export const Recherche: Story = {
   render: () => <Frame {...base()} />,

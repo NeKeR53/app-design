@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.35.0] — 2026-12-02
+
+### Ajouté
+- `ListPage` : `itemName: { one, other }`, nom de ce que compte le pied (« 6 modules ») ; `summary`, phrases de l'app après le compteur, jointes par « · » : « 6 modules · 1 à configurer · 1 mise à jour ». Sans ces options, le pied ne change pas (D-455).
+
 ## [1.34.1] — 2026-12-02
 
 ### Corrigé

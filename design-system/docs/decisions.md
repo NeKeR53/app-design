@@ -3295,3 +3295,11 @@
 - Raison : l'audit des Réglages d'Alfred trouvait jusqu'à 15 listes à la suite et un curseur pour des niveaux nommés. Les seuils reprennent ceux des specs (`RadioButtonGroup` et `Select` : 5) ; ce que D-426 et D-206 disaient déjà n'est pas répété.
 - Options écartées : les 6 règles du brouillon telles quelles (Q2 A : 3 doublons, seuil de 4 contraire aux specs) ; tout dans les specs, sans vue d'ensemble (Q2 C) ; « une section garde sa place » (doublon de D-426).
 - Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/SettingsPage-v2.html (Q2 B).
+
+## D-455 — ListPage : un pied qui résume la collection
+- Date : 2026-12-02
+- Portée : ListPage
+- Décision : deux options facultatives du pied. `itemName: { one, other }` nomme ce que compte le compteur (« 6 modules » au lieu de « 6 éléments ») ; le pluriel suit la langue de `messages` (`Intl.PluralRules`). `summary: (string | false | null | undefined)[]` : des phrases de l'app, après le compteur ou la plage, jointes par « · » ; les phrases vides sont ignorées. Texte du pied (`--fs-sm`, `--fg-3`), sans couleur ; dans la même région `aria-live` que le compteur ; le pied passe à la ligne entre deux phrases, jamais au milieu. Le résumé dit l'état de toute la collection, 3 phrases au plus, jamais une phrase à zéro. Sans ces options, le pied ne change pas.
+- Raison : une page de suivi doit dire en une ligne ce qui demande du travail (« 1 à configurer », « 1 partage en échec ») sans ouvrir de filtre. L'app connaît ses états et ses comptes, y compris en `remote` ; le gabarit ne garde que la mise en forme, donc rien de métier.
+- Options écartées : des compteurs calculés par le gabarit (`summary: { label, count(row) }[]`, Q1 B : faux en `remote`, pluriels impossibles) ; un contenu libre (`footerContent: ReactNode`, Q1 C : casse D-172 et D-200) ; des pastilles de couleur par état (Q3 B : les états sont déjà dans les `Badge` des lignes, le pied reste discret).
+- Validation : par délégation de l'utilisateur, 2026-12-02 — maquette d'Alfred docs/validation/refonte-reglages-v1.html (page Modules), docs/validation/components/ListPage-v2.html. Stories `ResumeDuPied`, `ResumeDuPiedPagine`.
