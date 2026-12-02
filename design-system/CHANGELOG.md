@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.36.5] — 2026-12-03
+
+### Corrigé
+- `ChatMessage` : le fondu de la rangée d'actions suit les tokens de mouvement (`--dur-fast`, `--ease`) et devient immédiat en mouvement réduit. Avant, il durait 150 ms en dur, avec la courbe par défaut de Tailwind (D-461). API inchangée. Vérifié dans `ActionsAuFocus`.
+
 ## [1.36.4] — 2026-12-03
 
 ### Modifié

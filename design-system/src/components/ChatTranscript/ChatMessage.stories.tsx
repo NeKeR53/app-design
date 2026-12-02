@@ -103,6 +103,11 @@ export const ActionsAuFocus: Story = {
     const c = within(canvasElement);
     const row = canvasElement.querySelector("[data-message-actions]") as HTMLElement;
     await expect(getComputedStyle(row).opacity).toBe("0");
+    // Fondu des tokens de mouvement : il suit `--dur-fast` et `--ease` (D-014, D-461).
+    row.style.setProperty("--dur-fast", "0ms");
+    await expect(getComputedStyle(row).transitionDuration).toBe("0s");
+    row.style.removeProperty("--dur-fast");
+    await expect(getComputedStyle(row).transitionTimingFunction).toBe("cubic-bezier(0.2, 0, 0, 1)");
     c.getByRole("button", { name: "Avant" }).focus();
     await userEvent.tab();
     await expect(c.getByRole("button", { name: "Copier le message" })).toHaveFocus();

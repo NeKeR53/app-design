@@ -45,7 +45,7 @@ Ne pas l'utiliser pour :
 | État | Rendu |
 |---|---|
 | Repos | Rangée d'actions cachée (opacité 0, sans pointeur). |
-| Survol du message ou focus dedans | Rangée visible, fondu de 150 ms. |
+| Survol du message ou focus dedans | Rangée visible, fondu de `--dur-fast` (120 ms), courbe `--ease` ; immédiat en mouvement réduit (D-461). |
 | Écran tactile (`pointer: coarse`) | Rangée toujours visible. |
 | Modification | Champ à la place du corps, avec « Annuler » et « Envoyer » ; rangée cachée. |
 | Envoyé, pas encore pris (`delivery="sending"`) | Bulle sans fond, contour 1 px en pointillés `--line-strong`, texte `--fg`, même taille (D-443) ; rangée toujours affichée ; pas d'icône avant `meta` : `meta` dit l'envoi (« Envoi en cours »), et `WorkStatus` reste le seul indicateur qui tourne dans la conversation (D-457) ; `aria-busy` sur l'`article`. Redevient une bulle normale quand l'agent le lit. |
@@ -92,7 +92,7 @@ Dans `ChatTranscript` seulement. Avec `MessageQueue` `stack`, un message en file
 Contient `Button` (modification) et les icônes internes `Clock` et `CircleAlert` (états d'envoi). Reçoit `MessageActions`, `Markdown`, `AttachmentChip`, `SourceList`.
 
 ## Décisions
-D-375, D-411, D-442, D-443, D-457
+D-375, D-411, D-442, D-443, D-457, D-461
 
 ## Questions ouvertes
 Aucune.

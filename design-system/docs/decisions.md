@@ -3347,3 +3347,11 @@
 - Raison : le glissement relie l'ancien choix au nouveau, avec la même durée que l'interrupteur ; aucune dépendance de plus. Inspiré de Fluid Functionalism (anatomie seulement, aucun code repris).
 - Options écartées : fondu de 120 ms d'un segment à l'autre (rendu d'avant) ; 180 ms ; largeur réservée (gain d'environ 1 px) ; glissement dans `Tabs` (règle validée, cas de la fermeture, du défilement et de la variante soulignée).
 - Validation : docs/validation/components/SelectionIndicator-v1.html (Q1 B, Q2 A, Q3 A). Story `Glissement`.
+
+## D-461 — ChatMessage : le fondu des actions suit les tokens de mouvement
+- Date : 2026-12-03
+- Portée : ChatMessage (applique D-014, complète D-375)
+- Décision : la rangée d'actions apparaît et disparaît en `--dur-fast` (120 ms), courbe `--ease`. En mouvement réduit, elle est immédiate.
+- Raison : le fondu durait 150 ms en dur et ignorait le mouvement réduit ; sa classe `ease-out` n'existe pas dans le thème Socle (vu lors d'un audit anti-slop).
+- Options écartées : garder 150 ms et n'ajouter que `motion-reduce` (une durée hors des trois de D-014).
+- Validation : accord de l'utilisateur dans la conversation, 2026-12-03 (1.36.5), correctif sans page. Story `ActionsAuFocus`.

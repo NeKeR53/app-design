@@ -61,9 +61,9 @@ export interface MessageContextValue {
 
 export const MessageContext = createContext<MessageContextValue | null>(null);
 
-/** Rangée d'actions : cachée au repos, visible au survol, au focus et sur écran tactile (D-375). */
+/** Rangée d'actions : cachée au repos, visible au survol, au focus et sur écran tactile (D-375), en fondu `--dur-fast` (D-461). */
 const actionRow = cx(
-  "absolute z-[1] items-center opacity-0 pointer-events-none transition-opacity duration-150 ease-out",
+  "absolute z-[1] items-center opacity-0 pointer-events-none transition-opacity duration-[var(--dur-fast)] ease-standard",
   "group-hover/msg:pointer-events-auto group-hover/msg:opacity-100 group-focus-within/msg:pointer-events-auto group-focus-within/msg:opacity-100",
   "pointer-coarse:pointer-events-auto pointer-coarse:opacity-100",
 );
