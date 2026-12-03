@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.39.0] — 2026-12-03
+
+### Ajouté
+- Thème d'organisation : le token `primary-mix`, la couleur mêlée au bouton principal survolé ou pressé. Sans lui, rien ne change (D-470).
+
+### Documentation
+- Un thème peut suivre l'objet ouvert, avec l'accent de cet objet dans ses pages (D-470).
+
 ## [1.38.0] — 2026-12-03
 
 ### Ajouté

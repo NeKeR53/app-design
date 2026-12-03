@@ -48,6 +48,7 @@ export const THEME_TOKENS = [
   "side-line",
   "primary",
   "primary-fg",
+  "primary-mix",
   "focus",
   "highlight",
   "table-head-bg",

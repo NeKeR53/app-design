@@ -3419,3 +3419,11 @@
 - Raison : on distingue ses messages, et on voit que l'agent travaille.
 - Options écartées : conversation grise.
 - Validation : docs/validation/components/Couleur-v1.html (Q6 B), par l'utilisateur, 1.38.0.
+
+## D-470 — L'accent peut suivre l'objet ouvert
+- Date : 2026-12-03
+- Portée : global, SocleProvider (précise « une seule couleur d'accent par app », D-029, D-337)
+- Décision : une app peut changer son thème selon l'objet ouvert, quand cet objet a une couleur choisie par l'utilisateur. Un seul accent est visible à la fois. Il porte la sélection, le survol, l'action principale, les liens et le focus. Les fonds, la sidebar et les couleurs d'état ne changent pas. Hors de l'objet, l'app reprend son accent. Le thème accepte `primary-mix`, pour qu'un bouton principal coloré garde son contraste au survol (D-467).
+- Raison : on sait dans quel objet on travaille sans lire son nom ; la couleur garde un sens.
+- Options écartées : accent discret, sans les fonds de sélection (A) ; toute la fenêtre teintée, sidebar comprise (C) ; app teintée en permanence.
+- Validation : maquette de OneApp (output/design/couleurs, Q1 non, Q2 B), par l'utilisateur, 1.39.0.
