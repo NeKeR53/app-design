@@ -576,6 +576,9 @@ export interface SocleMessages {
   /** Bouton d'arrêt d'une tâche. */
   taskStop: (title: string) => string;
   /** Résumé : tâches finies (réussies ou non). */
+  /** Issue d'une tâche de fond finie (D-472). */
+  taskFailed: string;
+  taskStopped: string;
   tasksFinished: (count: number) => string;
   /** Résumé : tâches en échec, en `--danger`. */
   tasksFailed: (count: number) => string;
@@ -1055,6 +1058,8 @@ export const frenchMessages: SocleMessages = {
   tasksLabel: "Tâches en arrière-plan",
   tasksEmpty: "Aucune tâche en cours",
   taskStop: (t) => `Arrêter ${t}`,
+  taskFailed: "En échec",
+  taskStopped: "Arrêtée",
   tasksFinished: (n) => `${n} terminée${s(n)}`,
   tasksFailed: (n) => `${n} en échec`,
   workTool: (name) => `Outil en cours : ${name}`,

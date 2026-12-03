@@ -1,6 +1,6 @@
 # BackgroundTasks
 Statut : validé (2026-11-25, par délégation de l'utilisateur) — Version : depuis 1.19.0
-Validation : docs/validation/components/BackgroundTasks-v1.html
+Validation : docs/validation/components/BackgroundTasks-v1.html ; docs/validation/components/BackgroundTasks-v2.html (D-472)
 
 ## Rôle
 Tâches qui durent, lancées par un agent ou par l'app : une commande en arrière-plan (un serveur), un sous-agent, un script long. On voit ce qui tourne, depuis quand, et on l'arrête ; puis combien de tâches sont finies, et combien ont échoué (D-401).
@@ -14,9 +14,13 @@ Ne pas l'utiliser pour :
    1. icône du type, 16 px, `--fg-2` : `command` terminal, `agent` robot, `other` outil ;
    2. libellé en `--fg`, coupé sur une ligne, texte complet en info-bulle ;
    3. durée écoulée en `--fs-sm`, `--fg-3`, chiffres tabulaires, mise à jour chaque seconde (« 1 min 5 s », format de `WorkStatus`) ;
-   4. bouton d'arrêt : `IconButton` carré plein, toujours visible (pas au survol), nommé « Arrêter {libellé} ».
+   4. étape en cours (facultative), sous le libellé, en `--fs-sm`, `--fg-3`, coupée sur une ligne ;
+   5. chevron de dépli (avec `detail`) : icône, libellé, étape et chevron forment un seul bouton ;
+   6. bouton d'arrêt : `IconButton` carré plein, toujours visible (pas au survol), nommé « Arrêter {libellé} ».
 2. **Ligne de résumé** (facultative, dès qu'une tâche est finie) : « 82 terminées » en `--fs-sm`, `--fg-3` à gauche ; « 3 en échec » en `--danger`, `--fw-medium`, à droite.
-3. **Vide** : « Aucune tâche en cours », en `--fg-3`.
+   Avec `history`, cette ligne est un bouton : il déplie la liste des tâches finies (icône, libellé, « En échec » en `--danger` ou « Arrêtée », durée figée).
+3. **Déroulé** (facultatif) : `detail`, sous la ligne, aligné sur le libellé, créé au dépli.
+4. **Vide** : « Aucune tâche en cours », en `--fg-3`.
 
 ## Variantes
 Aucune.
@@ -24,14 +28,14 @@ Aucune.
 ## Options
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `tasks` | `{ id, title, kind?, startedAt, onStop? }[]` | — (obligatoire) | Tâches en cours. `startedAt` : horodatage en ms ou date. Sans `onStop`, pas de bouton : l'app ne sait pas arrêter cette tâche. Une promesse rendue par `onStop` garde le bouton en attente. |
-| `finished` | `number` | 0 | Tâches finies, échecs compris. |
-| `failed` | `number` | 0 | Tâches finies en échec. |
+| `tasks` | `{ id, title, kind?, startedAt, onStop?, step?, detail? }[]` | — (obligatoire) | Tâches en cours. `startedAt` : horodatage en ms ou date. Sans `onStop`, pas de bouton : l'app ne sait pas arrêter cette tâche. Une promesse rendue par `onStop` garde le bouton en attente. |
+| `finished` | `number` | longueur de `history`, sinon 0 | Tâches finies, échecs compris. |
+| `failed` | `number` | échecs de `history`, sinon 0 | Tâches finies en échec. |
+| `history` | `{ id, title, kind?, startedAt, endedAt, status?, detail? }[]` | aucun | Tâches finies, la plus récente d'abord ; `status` : `done` (défaut), `error`, `stopped`. Donne aussi `finished` et `failed` s'ils manquent (D-472). |
 | `label` | `string` | « Tâches en arrière-plan » | Nom accessible de la liste. |
 
 ## Exclus
-- Pas de sortie de la tâche ni de journal : l'app ouvre `LogViewer` ou `Terminal` ailleurs.
-- Pas de liste des tâches finies : seulement leur compte.
+- Pas de journal complet ni de terminal : le déroulé reste court ; l'app ouvre `LogViewer` ou `Terminal` ailleurs.
 - Pas de sélection ni de tri.
 - Pas de `className` ni de `style`.
 
@@ -47,6 +51,8 @@ Aucune.
 | Le bouton d'arrêt est toujours visible ; il appelle `onStop` et attend sa promesse | verrouillé | `Arret` |
 | Résumé : terminées à gauche, échecs en `--danger` à droite ; absent tant que rien n'est fini | verrouillé | `Resume` |
 | Sans tâche ni tâche finie : « Aucune tâche en cours » | verrouillé | `Vide` |
+| Avec `detail`, la ligne se déplie ; le contenu n'est créé qu'au dépli | verrouillé | `Deroule` |
+| Avec `history`, le résumé se déplie sur les tâches finies | verrouillé | `Historique` |
 
 ## Contenu
 - Libellé : la commande ou la description donnée par l'agent, telle quelle.
@@ -56,11 +62,12 @@ Aucune.
 Ligne de `--row-h` (34 px en web, 28 px en desktop).
 
 ## Clavier
-Tab atteint chaque bouton d'arrêt, dans l'ordre des lignes. Les lignes ne prennent pas le focus.
+Tab atteint, dans l'ordre des lignes, le bouton de dépli (avec `detail`) puis le bouton d'arrêt, enfin le résumé (avec `history`). Entrée ou Espace déplie et replie. Une ligne sans déroulé ne prend pas le focus.
 
 ## Accessibilité
 - Liste `ul` nommée par `label`.
 - Durée dans `role="timer"` : non annoncée chaque seconde.
+- Dépli : `aria-expanded` ; le déroulé est un groupe nommé par le libellé. L'étape n'est pas annoncée à chaque changement.
 - Bouton nommé « Arrêter {libellé} ».
 - Icône du type décorative.
 
@@ -77,7 +84,7 @@ Dans le contenu d'une section de `Drawer` (« Tâches en arrière-plan » du pan
 `IconButton`, `Tooltip` (libellé coupé).
 
 ## Décisions
-D-107, D-401
+D-107, D-401, D-472
 
 ## Questions ouvertes
 Aucune.

@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.41.0] — 2026-12-03
+
+### Ajouté
+- `BackgroundTasks` : `step` (étape en cours sous le libellé), `detail` (déroulé de la tâche, au dépli) et `history` (liste des tâches finies, derrière la ligne de résumé). Facultatifs : sans eux, rien ne change (D-472). Type `FinishedBackgroundTask`. Stories `Deroule` et `Historique`.
+
 ## [1.40.0] — 2026-12-03
 
 ### Modifié

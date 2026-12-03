@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { ActivityGroup } from "../AgentActivity/AgentActivity";
+import { Code } from "../Code/Code";
 import { type BackgroundTask, BackgroundTasks } from "./BackgroundTasks";
 
 const meta: Meta<typeof BackgroundTasks> = {
@@ -90,5 +92,71 @@ export const AppelArret: Story = {
   play: async ({ args, canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Arrêter Sous-agent" }));
     await expect(args.tasks[0]?.onStop).toHaveBeenCalledOnce();
+  },
+};
+
+/** Étape en cours sous le libellé ; la ligne se déplie sur le déroulé fourni par l'app, l'arrêt reste à part. */
+export const Deroule: Story = {
+  args: {
+    tasks: [
+      {
+        id: "1",
+        kind: "agent",
+        title: "Relire le module de facturation",
+        step: "Lit src/factures/total.ts",
+        startedAt: ago(42),
+        onStop: fn(),
+        detail: (
+          <ActivityGroup
+            groupAbove={10}
+            items={[
+              { id: "a", kind: "search", verb: "Recherché", object: "arrondi" },
+              { id: "b", kind: "read", verb: "Lu", object: "total.ts", status: "running" },
+            ]}
+          />
+        ),
+      },
+      { id: "2", kind: "command", title: "npm run dev", startedAt: ago(70), onStop: fn(), detail: <Code block>ready in 312 ms</Code> },
+    ],
+  },
+  play: async ({ args, canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByText("Lit src/factures/total.ts")).toBeVisible();
+    await expect(c.queryByText("total.ts")).not.toBeInTheDocument();
+    const row = c.getByRole("button", { name: "Relire le module de facturation, Lit src/factures/total.ts" });
+    await expect(row).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(row);
+    await expect(row).toHaveAttribute("aria-expanded", "true");
+    await expect(c.getByText("total.ts")).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: "Arrêter Relire le module de facturation" }));
+    await expect(args.tasks[0]?.onStop).toHaveBeenCalledOnce();
+    await expect(row).toHaveAttribute("aria-expanded", "true");
+    row.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(c.queryByText("total.ts")).not.toBeInTheDocument();
+  },
+};
+
+/** Le résumé se déplie sur les tâches finies, avec leur issue et leur durée figée. */
+export const Historique: Story = {
+  args: {
+    tasks: [],
+    history: [
+      { id: "1", kind: "agent", title: "Chercher les doublons", startedAt: ago(90), endedAt: ago(30), detail: <p>3 doublons trouvés</p> },
+      { id: "2", kind: "command", title: "cargo build", startedAt: ago(200), endedAt: ago(195), status: "error" },
+      { id: "3", kind: "command", title: "npm run dev", startedAt: ago(500), endedAt: ago(490), status: "stopped" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const summary = c.getByRole("button", { name: /3 terminées/ });
+    await expect(summary).toHaveTextContent("1 en échec");
+    await expect(c.queryByText("cargo build")).not.toBeInTheDocument();
+    await userEvent.click(summary);
+    await expect(c.getAllByRole("listitem")).toHaveLength(3);
+    await expect(c.getByText(/En échec/)).toBeVisible();
+    await expect(c.getByText(/Arrêtée/)).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: "Chercher les doublons" }));
+    await expect(c.getByText("3 doublons trouvés")).toBeVisible();
   },
 };

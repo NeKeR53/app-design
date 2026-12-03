@@ -3435,3 +3435,11 @@
 - Raison : demande de l'utilisateur dans Alfred ; la ligne en échec ne pouvait pas se masquer et encombrait la conversation.
 - Options écartées : une option facultative (deux comportements pour un même geste) ; un résumé sans compte ni couleur (l'échec serait caché).
 - Validation : demande de l'utilisateur, 2026-12-03 (« dès lors que je n'ouvre pas la liste des outils, je ne les vois pas ») — docs/validation/components/AgentActivity-v4.html
+
+## D-472 — BackgroundTasks : étape, déroulé et tâches finies
+- Date : 2026-12-03
+- Portée : BackgroundTasks (assouplit, dans D-401, « pas de sortie ni de liste des tâches finies »)
+- Décision : trois options facultatives. `step` : l'étape en cours, sous le libellé, en `--fs-sm` et `--fg-3`. `detail` : le déroulé rendu par l'app, créé au dépli de la ligne (chevron, `aria-expanded`). `history` : les tâches finies, la plus récente d'abord ; la ligne de résumé devient un bouton qui déplie leur liste, avec l'issue (« En échec » en `--danger`, « Arrêtée ») et la durée figée. Le bouton d'arrêt reste hors du bouton de dépli.
+- Raison : un titre et une durée ne disent pas ce que fait un sous-agent ; l'utilisateur veut voir ce qui se passe.
+- Options écartées : ouvrir le déroulé dans une modale (on perd la conversation de vue) ; une liste des finies toujours visible (elle pousse le reste du panneau).
+- Validation : demande de l'utilisateur dans Alfred, choix délégués, 2026-12-03. docs/validation/components/BackgroundTasks-v2.html. Stories `Deroule`, `Historique`.
