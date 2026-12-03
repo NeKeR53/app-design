@@ -30,10 +30,10 @@ export interface BadgeProps {
   tone?: StatusTone;
 }
 
-/** Statut : point coloré et libellé, sans fond (D-160). */
+/** Statut : point coloré et libellé, sans fond (D-160), ou à pastille teintée (D-468). */
 export function Badge({ children, tone = "neutral" }: BadgeProps) {
   return (
-    <span className="inline-flex max-w-full min-w-0 shrink-0 items-center gap-1.5 font-sans text-xs whitespace-nowrap text-fg-2">
+    <span data-tone={tone} className="socle-badge inline-flex max-w-full min-w-0 shrink-0 items-center gap-1.5 font-sans text-xs whitespace-nowrap text-fg-2">
       <Dot tone={tone} />
       <span className="min-w-0 truncate">{children}</span>
     </span>

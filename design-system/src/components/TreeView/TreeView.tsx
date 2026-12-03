@@ -316,7 +316,7 @@ export function TreeView({
         {...(n.isDisabled ? { isDisabled: true } : {})}
         className={cx(
           "group/row relative flex h-(--row-h) cursor-default items-center gap-1 rounded-md pr-1 text-fg outline-none select-none pointer-coarse:h-11",
-          "data-hovered:bg-hover data-selected:bg-selected data-selected:data-hovered:bg-selected",
+          "data-hovered:bg-hover data-selected:bg-row-selected data-selected:data-hovered:bg-row-selected",
           "data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 outline-focus data-focus-visible:outline-solid",
           "data-disabled:opacity-40 data-dragging:opacity-50",
           "data-drop-target:bg-selected data-drop-target:outline-2 data-drop-target:-outline-offset-2 data-drop-target:outline-accent data-drop-target:outline-solid",

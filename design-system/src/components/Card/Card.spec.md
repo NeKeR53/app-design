@@ -29,6 +29,7 @@ Ne pas l'utiliser pour :
 |---|---|---|---|
 | `variant` | `"default" \| "metric"` | `"default"` | Carte simple ou chiffre clé. |
 | `title` | `string` | aucun | Titre (`default`). Obligatoire pour une carte cliquable. |
+| `icon` / `hue` | `ReactNode` / `Hue` | aucun | `default` : icône de 16 px avant le titre, décorative, et sa teinte, visible avec `SocleProvider color="tinted"` (D-466). |
 | `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Niveau du titre, selon la hiérarchie de la page. |
 | `children` | `ReactNode` | aucun | Contenu (`default`). |
 | `label` | `string` | — (obligatoire en `metric`) | Ce qui est compté. |

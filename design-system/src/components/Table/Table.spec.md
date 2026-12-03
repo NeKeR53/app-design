@@ -125,6 +125,9 @@ Zone `list` de `ListPage`, seul. Jamais dans le panneau de détail ni dans la si
 ## Composition
 Contient `Checkbox` (à spécifier), `IconButton`, `DropdownMenu`, `Tooltip` `Skeleton` (D-165) et `EmptyState` (D-166) pour ses états (D-169). Une cellule de statut reçoit un `Badge` ou un `BadgeDot` (D-160, D-162).
 
+## Couleur teintée
+Avec `SocleProvider color="tinted"` : ligne choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
+
 ## Décisions
 D-004, D-007, D-021, D-025, D-026, D-039, D-040, D-053, D-054, D-062, D-063, D-064, D-065, D-066, D-067, D-084, D-085, D-086, D-087, D-270, D-271, D-272, D-273, D-274, D-275, D-276, D-277 (remplacée), D-337, D-434, D-439, D-440
 

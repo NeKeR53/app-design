@@ -113,6 +113,9 @@ Le bouton ne montre pas d'erreur. Après un échec, l'écran l'affiche (notifica
 ## Composition
 Contient une icône facultative et un indicateur d'attente. Boutons voisins espacés de 8 px. Se combine avec `IconButton` dans une barre d'actions ; ne contient pas de `DropdownMenu`. Contient un `Tooltip` seulement avec `disabledReason`.
 
+## Couleur teintée
+Avec `SocleProvider color="tinted"` : bouton principal en `--accent` (D-467). Sans elle, rendu inchangé.
+
 ## Décisions
 D-011, D-014, D-028, D-040, D-059, D-089, D-100, D-101, D-102, D-103, D-104, D-105, D-106, D-338
 

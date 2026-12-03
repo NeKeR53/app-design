@@ -3371,3 +3371,51 @@
 - Raison : on voit et on change au même endroit, sans modale ; la forme « Mod+… » (D-006) reste la seule.
 - Options écartées : une modale de saisie (un clic de plus, et les Réglages sont déjà une modale) ; un champ texte (il faut connaître la syntaxe) ; une liste de combinaisons proposées (trop pauvre) ; des raccourcis à plusieurs frappes.
 - Validation : docs/validation/components/SettingsPage-v4.html, par délégation de l'utilisateur (« Oui, lance-le »), 1.37.0. Story `RaccourciClavier`.
+
+## D-464 — Couleur « teintée » : le fond prend un peu de l'accent
+- Date : 2026-12-03
+- Portée : global, tokens, SocleProvider (assouplit D-001 et D-012 sur demande de l'app)
+- Décision : `SocleProvider` gagne `color` : `neutral` (défaut, rendu inchangé) ou `tinted`. En `tinted`, la sidebar, les survols, les sélections et les traits mêlent l'accent aux gris : 6 % en clair, 10 % en sombre pour la sidebar. En sombre, le contenu prend 2,5 %. `tinted` pose aussi D-466 à D-469. Un thème d'organisation garde la main sur ses tokens.
+- Raison : monochrome, l'app paraît plate et l'accent choisi ne se voit presque pas ; la couleur continue de porter un sens (où, qui, quel état, quoi faire).
+- Options écartées : gris pur (reste le défaut) ; teinte marquée (12 %).
+- Validation : docs/validation/components/Couleur-v1.html (Q1 B), par l'utilisateur, 1.38.0.
+
+## D-465 — Pas de feuille posée : le contenu reste à plat
+- Date : 2026-12-03
+- Portée : AppShell
+- Décision : en `tinted`, le contenu reste au même plan que la barre et la sidebar, séparés par un trait. Aucune ombre ajoutée.
+- Raison : choix de l'utilisateur ; les ombres restent réservées à ce qui flotte.
+- Options écartées : feuille aux coins arrondis posée sur le fond (recommandée).
+- Validation : docs/validation/components/Couleur-v1.html (Q2 A), par l'utilisateur, 1.38.0.
+
+## D-466 — Une teinte par section
+- Date : 2026-12-03
+- Portée : Sidebar.Item, AppShell, Card, tokens
+- Décision : huit teintes nommées `--hue-steel`, `blue`, `violet`, `pink`, `red`, `orange`, `green`, `teal`, en clair et en sombre (type `Hue`). Options facultatives : `Sidebar.Item` `hue` ; `AppShell` `pageIcon` et `pageHue` ; `Card` `icon` et `hue`. La barre d'onglets mobile reprend la teinte. La teinte ne colore que l'icône, seulement en `tinted`, et ne remplace jamais le libellé.
+- Raison : on retrouve une section sans la lire ; les teintes ne se confondent ni avec les états ni avec les séries de graphique (D-338).
+- Options écartées : icônes grises ; seule l'icône active en accent.
+- Validation : docs/validation/components/Couleur-v1.html (Q3 C), par l'utilisateur, 1.38.0.
+
+## D-467 — Bouton principal en accent quand l'app est teintée
+- Date : 2026-12-03
+- Portée : Button, SplitButton, Slider, ProgressIndicator (complète D-102)
+- Décision : en `tinted`, `--primary` vaut `--accent`. Au survol et à la pression, il se mêle à `--fg` (`--primary-mix`), pour que le contraste ne baisse pas. En `neutral`, D-102 ne change pas.
+- Raison : l'action principale est unique par zone : la couleur y reste rare.
+- Options écartées : bouton noir.
+- Validation : docs/validation/components/Couleur-v1.html (Q4 B), par l'utilisateur, 1.38.0.
+
+## D-468 — Statuts, avatars et ligne choisie teintés
+- Date : 2026-12-03
+- Portée : Badge, Avatar, List, Table, TreeView, TileGrid (assouplit D-160 et D-163 sur demande de l'app)
+- Décision : en `tinted`, `Badge` prend un fond de son ton à 13 % et un rayon plein (`pending` : un contour) ; point et libellé restent. `Avatar` prend une teinte stable tirée du nom. La ligne choisie est en accent à 9 % (`--row-selected`). En `neutral`, rien ne change.
+- Raison : un état et une personne se repèrent d'un coup d'œil dans un tableau ; le sens reste dans le libellé.
+- Options écartées : points sans fond, avatars neutres.
+- Validation : docs/validation/components/Couleur-v1.html (Q5 B), par l'utilisateur, 1.38.0.
+
+## D-469 — Conversation en accent
+- Date : 2026-12-03
+- Portée : ChatMessage, ChatComposer, WorkStatus
+- Décision : en `tinted`, la bulle de l'utilisateur est en accent à 12 % (`--bubble`), le bouton d'envoi est plein en accent quand l'envoi est possible, et la roue de `WorkStatus` est en accent.
+- Raison : on distingue ses messages, et on voit que l'agent travaille.
+- Options écartées : conversation grise.
+- Validation : docs/validation/components/Couleur-v1.html (Q6 B), par l'utilisateur, 1.38.0.

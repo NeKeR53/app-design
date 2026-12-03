@@ -153,7 +153,7 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
                     ? "border border-dashed border-line-strong px-[11px] py-[7px] text-fg"
                     : pending === "queued"
                       ? "border border-dashed border-line-strong px-[11px] py-[7px] text-fg-2"
-                      : "bg-surface-side px-3 py-2 text-fg",
+                      : "bg-bubble px-3 py-2 text-fg",
                 )}
               >
                 {children}

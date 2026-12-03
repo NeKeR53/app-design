@@ -16,6 +16,8 @@ import { ACCENT_KEYS, themeAttributes, themeContrastIssues, themeVariables, type
 
 export type Platform = "web" | "macos" | "windows";
 export type Density = "web" | "desktop";
+/** Dosage de la couleur (D-464) : gris purs, ou surfaces et contenus teintés par l'accent. */
+export type ColorMode = "neutral" | "tinted";
 export type ColorScheme = "system" | "light" | "dark";
 
 /**
@@ -36,6 +38,11 @@ export interface WindowControls {
 export interface SocleProviderProps {
   /** Couleur d'accent de l'app, en hexadécimal (#rrggbb). Défaut : bleu T2 (D-012). */
   accent?: string;
+  /**
+   * Couleur (D-464 à D-469). `neutral` (défaut) : gris purs, accent réservé au sens. `tinted` : menu et barres teintés par
+   * l'accent, bouton principal en accent, statuts et avatars teintés, icônes de section en couleur (`hue`).
+   */
+  color?: ColorMode;
   /** Densité par défaut. Défaut : `desktop` en Tauri, `web` sinon (D-004). */
   density?: Density;
   /** Plateforme. Défaut : détection automatique (D-020). */
@@ -141,7 +148,7 @@ function accentCss(vars: NonNullable<ReturnType<typeof accentVariables>>): strin
   );
 }
 
-export function SocleProvider({ accent, density, platform, isFullscreen = false, windowControls, storageKey = "socle", messages, notifications, theme, children }: SocleProviderProps) {
+export function SocleProvider({ accent, color = "neutral", density, platform, isFullscreen = false, windowControls, storageKey = "socle", messages, notifications, theme, children }: SocleProviderProps) {
   const resolvedPlatform = useMemo(() => platform ?? detectPlatform(), [platform]);
   const isMac = resolvedPlatform === "macos" || (resolvedPlatform === "web" && detectIsMac());
   const defaultDensity: Density = density ?? (resolvedPlatform === "web" ? "web" : "desktop");
@@ -183,6 +190,16 @@ export function SocleProvider({ accent, density, platform, isFullscreen = false,
     document.head.appendChild(style);
     return () => style.remove();
   }, [accent]);
+
+  // Couleur teintée (D-464) : attribut lu par tokens/tinted.css et styles.css. Rien en neutre.
+  useEffect(() => {
+    if (color !== "tinted") return;
+    const root = document.documentElement;
+    root.dataset.socleColor = "tinted";
+    return () => {
+      delete root.dataset.socleColor;
+    };
+  }, [color]);
 
   // Thème d'organisation (D-337) : variables en style en ligne sur <html> pour le mode actif,
   // réécrites quand le mode change ; attributs des variantes signature. Rien sans thème.

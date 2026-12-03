@@ -54,6 +54,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 |---|---|---|---|
 | `Sidebar.Item` : `id`, `icon`, `label` | — | — (obligatoires) | Élément de navigation. |
 | `Sidebar.Item` : `actions` | `{ icon, label, onPress }[]` (2 au plus) | aucune | Actions à droite (D-002, D-007, D-053). « … » ouvre un `DropdownMenu`. |
+| `Sidebar.Item` : `hue` | `Hue` | aucune | Teinte de l'icône, propre à la section ; visible avec `SocleProvider color="tinted"` (D-466). |
 | `Sidebar.Item` : `count` | `number` | aucun | Compteur gris à droite ; « 99+ » au-delà de 99 (D-044). Exclu avec `indicator`. |
 | `Sidebar.Item` : `indicator` | `"external" \| "locked" \| "activity"` | aucun | Indicateur permanent à droite, avec info-bulle (D-055). Exclu avec `count`. |
 | `Sidebar.Item` : `children` | `Sidebar.Item[]` sans icône | aucun | Sous-pages, sur un seul niveau (D-056). |

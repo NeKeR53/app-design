@@ -426,3 +426,43 @@
     background: Highlight;
   }
 }
+
+/*
+ * Couleur « teintée » (D-464 à D-469) : `SocleProvider color="tinted"`. Les surfaces sont dans tokens/tinted.css.
+ * Hors couche : ces règles passent avant les utilitaires. Sans l'attribut, rien ne change.
+ */
+:root[data-socle-color="tinted"] .socle-hue {
+  color: var(--hue);
+}
+:root[data-socle-color="tinted"] .socle-avatar {
+  background-color: color-mix(in oklab, var(--hue) var(--avatar-tint), var(--surface));
+  color: color-mix(in oklab, var(--hue) var(--avatar-ink), var(--fg));
+}
+/* Pastille : fond pâle du ton ; le point et le libellé restent (D-160). */
+:root[data-socle-color="tinted"] .socle-badge {
+  --tone: var(--fg-3);
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background-color: color-mix(in oklab, var(--tone) 13%, var(--surface));
+  color: color-mix(in oklab, var(--tone) 72%, var(--fg));
+}
+:root[data-socle-color="tinted"] .socle-badge[data-tone="info"] { --tone: var(--info); }
+:root[data-socle-color="tinted"] .socle-badge[data-tone="success"] { --tone: var(--success); }
+:root[data-socle-color="tinted"] .socle-badge[data-tone="warning"] { --tone: var(--warning); }
+:root[data-socle-color="tinted"] .socle-badge[data-tone="danger"] { --tone: var(--danger); }
+:root[data-socle-color="tinted"] .socle-badge[data-tone="pending"] {
+  background-color: transparent;
+  color: var(--fg-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+/* Conversation : envoi possible et travail en cours en accent (D-469). */
+:root[data-socle-color="tinted"] .socle-send button:not([data-disabled], [data-pending]) {
+  background-color: var(--primary);
+  color: var(--primary-fg);
+}
+:root[data-socle-color="tinted"] .socle-send button[data-hovered]:not([data-disabled], [data-pending]) {
+  background-color: color-mix(in srgb, var(--primary) 82%, var(--primary-mix));
+}
+:root[data-socle-color="tinted"] .socle-work {
+  --spinner-fg: var(--accent);
+}

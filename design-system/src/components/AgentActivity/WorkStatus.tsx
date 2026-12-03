@@ -47,7 +47,7 @@ export function WorkStatus({ phase = "working", toolName, label, startedAt }: Wo
             ? m.workApproval
             : m.workWorking);
   return (
-    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 py-3 font-sans text-md text-fg-2 tabular-nums">
+    <div className="socle-work flex flex-wrap items-center gap-x-1.5 gap-y-1 py-3 font-sans text-md text-fg-2 tabular-nums">
       <Spinner size="sm" decorative />
       {/* Région polie : seul le libellé y est, il est lu quand il change. */}
       <span role="status" className="min-w-0 [overflow-wrap:anywhere]">

@@ -86,7 +86,7 @@ export function TileGrid({ label, items, selectionMode = "single", selectedKeys,
       textValue={it.title}
       className={cx(
         "group/item relative flex min-w-0 cursor-default flex-col overflow-hidden rounded-lg border border-line bg-surface outline-none",
-        "data-hovered:border-line-strong data-selected:border-line-strong data-selected:bg-selected",
+        "data-hovered:border-line-strong data-selected:border-line-strong data-selected:bg-row-selected",
         insetFocusRing,
       )}
     >

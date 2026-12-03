@@ -1,4 +1,5 @@
 /* Tous les tokens : base (couleurs, typographie, espacements…) et densités. */
 @import "./base.css";
+@import "./tinted.css";
 @import "./themes/web.css";
 @import "./themes/desktop.css";

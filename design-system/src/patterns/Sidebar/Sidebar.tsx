@@ -7,6 +7,7 @@ import type { Key, Selection } from "react-aria-components";
 import { Button, Tree, TreeItem, TreeItemContent } from "react-aria-components/Tree";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
+import { hueStyle, type Hue } from "../../lib/hue";
 import { AlertTriangle, ChevronDown, ChevronRight, ChevronsUpDown, ExternalArrow, Folder, Lock, MoreHorizontal, Settings } from "../../icons";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { DropdownMenu, useRowMenu } from "../../components/DropdownMenu/DropdownMenu";
@@ -27,6 +28,8 @@ export interface SidebarItemProps {
   id: string;
   /** Icône obligatoire (D-052), sauf pour une sous-page. */
   icon?: ReactNode;
+  /** Teinte de l'icône, propre à la section (D-466). Visible avec `SocleProvider color="tinted"`. */
+  hue?: Hue;
   label: string;
   /** Compteur gris ; « 99+ » au-delà de 99 (D-044). Exclu avec `indicator`. */
   count?: number;
@@ -374,7 +377,7 @@ const INDICATORS = {
 } as const;
 
 /* ---------- Sidebar.Item ---------- */
-function Item({ id, icon, label, count, indicator, actions, children }: SidebarItemProps) {
+function Item({ id, icon, hue, label, count, indicator, actions, children }: SidebarItemProps) {
   const { depth, last } = useContext(Depth);
   const hidden = useContext(HiddenNavIds);
   const currentRef = useCurrentPageRef(id);
@@ -388,7 +391,7 @@ function Item({ id, icon, label, count, indicator, actions, children }: SidebarI
         {({ isExpanded }) => (
           <>
             <Connector depth={depth} last={last} />
-            {depth === 0 && <span className="mr-2 inline-grid w-4 shrink-0 place-items-center">{icon}</span>}
+            {depth === 0 && <span {...hueStyle(hue)} className={cx("mr-2 inline-grid w-4 shrink-0 place-items-center", hue && "socle-hue")}>{icon}</span>}
             <OverflowTooltip text={label} beside />
             {hasKids && (
               <Button slot="chevron" aria-label={isExpanded ? m.collapseItem(label) : m.expandItem(label)} className={cx(buttonReset, "ml-1 inline-grid size-4 place-items-center rounded-sm text-fg-3 data-hovered:bg-selected")}>

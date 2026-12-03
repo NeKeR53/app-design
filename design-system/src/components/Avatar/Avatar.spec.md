@@ -24,7 +24,7 @@ Une seule, à fond neutre. Dans la sidebar, le fond passe à `--selected` pour r
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | 24, 32 ou 40 px. |
 
 ## Exclus
-- Pas de fond teinté calculé à partir du nom (D-163).
+- Pas de fond teinté calculé à partir du nom (D-163), sauf quand l'app est en `color="tinted"` : teinte stable tirée du nom (D-468).
 - Pas de pastille de présence, pas de groupe d'avatars empilés, pas d'action au clic dans cette version.
 
 ## États

@@ -8,6 +8,7 @@ import { Dialog as AriaDialog } from "react-aria-components/Dialog";
 import { Modal, ModalOverlay } from "react-aria-components/Modal";
 import { useMessages, useSocle, useStoredState, type WindowControls as WindowControlsActions } from "../../provider/SocleProvider";
 import { buttonReset, cx, focusRing, nativeFocusRing } from "../../lib/cx";
+import { hueStyle, type Hue } from "../../lib/hue";
 import { ChevronLeft, ChevronRight, ListDetail, Maximize, Minimize, MoreHorizontal, PanelLeft, X } from "../../icons";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs";
@@ -17,11 +18,17 @@ export interface TabbarEntry {
   id: string;
   label: string;
   icon: ReactNode;
+  /** Teinte de l'icône (D-466). Celle de l'élément de la sidebar par défaut. */
+  hue?: Hue;
 }
 
 export interface AppShellProps {
   /** Nom de la page, dans la barre supérieure. */
   pageTitle: string;
+  /** Icône de la page, avant son nom (D-466). Sans elle, le nom seul. */
+  pageIcon?: ReactNode;
+  /** Teinte de `pageIcon` ; la même que l'entrée de la sidebar. Visible avec `SocleProvider color="tinted"`. */
+  pageHue?: Hue;
   /** Vues de la page en onglets (D-021). */
   views?: TabItem[];
   activeView?: string;
@@ -107,7 +114,7 @@ function useMedia(query: string): boolean {
   return match;
 }
 
-export function AppShell({ pageTitle, views, activeView, onViewChange, onViewClose, actions, sidebar, detail, detailWidth: detailKind = "default", detailExpandable = false, isDetailOpen, onDetailOpenChange, tabbar, history = true, children }: AppShellProps) {
+export function AppShell({ pageTitle, pageIcon, pageHue, views, activeView, onViewChange, onViewClose, actions, sidebar, detail, detailWidth: detailKind = "default", detailExpandable = false, isDetailOpen, onDetailOpenChange, tabbar, history = true, children }: AppShellProps) {
   const { isMac, platform, isFullscreen, windowControls } = useSocle();
   const m = useMessages();
   const isMobile = useMedia("(max-width: 640px)");
@@ -237,7 +244,7 @@ export function AppShell({ pageTitle, views, activeView, onViewChange, onViewClo
   // Barre d'onglets mobile : 4 entrées au plus, puis « Plus » (D-003, D-019).
   const nav = navItems(sidebar);
   const entries: TabbarEntry[] = (
-    tabbar ?? (nav.some((n) => n.tabbar) ? nav.filter((n) => n.tabbar) : nav).map((n) => ({ id: n.id, label: n.label, icon: n.icon }))
+    tabbar ?? (nav.some((n) => n.tabbar) ? nav.filter((n) => n.tabbar) : nav).map((n) => ({ id: n.id, label: n.label, icon: n.icon, ...(n.hue ? { hue: n.hue } : {}) }))
   ).slice(0, 4);
   const hidden = new Set(entries.map((e) => e.id));
 
@@ -302,6 +309,11 @@ export function AppShell({ pageTitle, views, activeView, onViewChange, onViewClo
         </div>
         {/* Windows : 138 px pour les boutons de fenêtre, plus l'écart de 8 px de la barre (`pr-2`) avant eux (D-459). */}
         <div className={cx("flex min-w-0 flex-1 items-center gap-2 pl-4 max-tablet:pl-2", winControls ? "pr-[146px]" : "pr-2")}>
+          {pageIcon && (
+            <span aria-hidden {...hueStyle(pageHue)} className={cx("inline-grid size-4 shrink-0 place-items-center [&>svg]:size-4", pageHue && "socle-hue")}>
+              {pageIcon}
+            </span>
+          )}
           <h1 className="m-0 max-w-[40%] shrink-0 truncate text-md font-heading">{pageTitle}</h1>
           {views && views.length > 0 && activeView && onViewChange && (
             <>
@@ -372,7 +384,7 @@ export function AppShell({ pageTitle, views, activeView, onViewChange, onViewClo
                 aria-current={on ? "page" : false}
                 className={cx(buttonReset, "flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-md text-xs", on ? "text-fg" : "text-fg-2", focusRing)}
               >
-                <span className="inline-grid size-5 place-items-center [&>svg]:size-5">{e.icon}</span>
+                <span {...hueStyle(e.hue)} className={cx("inline-grid size-5 place-items-center [&>svg]:size-5", e.hue && "socle-hue")}>{e.icon}</span>
                 {e.label}
               </Button>
             );

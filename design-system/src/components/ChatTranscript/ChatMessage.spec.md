@@ -91,6 +91,9 @@ Dans `ChatTranscript` seulement. Avec `MessageQueue` `stack`, un message en file
 ## Composition
 Contient `Button` (modification) et les icônes internes `Clock` et `CircleAlert` (états d'envoi). Reçoit `MessageActions`, `Markdown`, `AttachmentChip`, `SourceList`.
 
+## Couleur teintée
+Avec `SocleProvider color="tinted"` : bulle de l'utilisateur en accent à 12 % (D-469). Sans elle, rendu inchangé.
+
 ## Décisions
 D-375, D-411, D-442, D-443, D-457, D-461
 

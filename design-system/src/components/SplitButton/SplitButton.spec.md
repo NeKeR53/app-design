@@ -95,6 +95,9 @@ Là où irait le `Button` de l'action : pied de formulaire, barre d'outils, en-t
 ## Composition
 `Button`, `DropdownMenu` et `DropdownMenu.Item`, `Tooltip`, `Button` de React Aria pour le chevron.
 
+## Couleur teintée
+Avec `SocleProvider color="tinted"` : bouton principal en `--accent` (D-467). Sans elle, rendu inchangé.
+
 ## Décisions
 D-040, D-049, D-100, D-101, D-102, D-103, D-105, D-338, D-365.
 

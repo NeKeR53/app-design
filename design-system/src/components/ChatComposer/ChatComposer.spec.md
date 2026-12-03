@@ -125,6 +125,9 @@ En bas d'une conversation, sous `ChatTranscript`, suivi de `ChatOptions`. Une se
 ## Composition
 `MessageQueue`, `AttachmentList` et `AttachmentChip`, `DropdownMenu`, `IconButton`, `MentionInput`, Tooltip de React Aria (« Arrêter »). Icônes internes `Plus`, `Paperclip`, `Square`, `ArrowUp`.
 
+## Couleur teintée
+Avec `SocleProvider color="tinted"` : bouton d'envoi plein en accent quand l'envoi est possible (D-469). Sans elle, rendu inchangé.
+
 ## Décisions
 D-001, D-006, D-035, D-107, D-371, D-372, D-373, D-374.
 

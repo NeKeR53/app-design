@@ -1,8 +1,9 @@
 /*
- * Avatar : image ou initiales, sur fond neutre. Spec : Avatar.spec.md. Décision : D-163.
+ * Avatar : image ou initiales, sur fond neutre, ou teinté (`color="tinted"`). Spec : Avatar.spec.md. Décisions : D-163, D-468.
  */
 import { useState } from "react";
 import { cx } from "../../lib/cx";
+import { hueOf, hueStyle } from "../../lib/hue";
 
 export interface AvatarProps {
   /** Nom de la personne ou de l'élément : nom accessible et source des initiales. */
@@ -37,8 +38,9 @@ export function Avatar({ name, src, size = "md" }: AvatarProps) {
     <span
       role="img"
       aria-label={name}
+      {...hueStyle(hueOf(name))}
       className={cx(
-        "inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-(--avatar-bg,var(--field)) font-sans leading-none font-semibold text-fg select-none",
+        "socle-avatar inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-(--avatar-bg,var(--field)) font-sans leading-none font-semibold text-fg select-none",
         SIZE[size],
       )}
     >

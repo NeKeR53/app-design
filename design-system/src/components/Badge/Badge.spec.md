@@ -32,7 +32,7 @@ Ne pas l'utiliser pour :
 | `tone` | `StatusTone` | `"neutral"` | Ton (voir Variantes). |
 
 ## Exclus
-- Pas de pastille à fond ni de fond teinté (D-160).
+- Pas de pastille à fond ni de fond teinté (D-160), sauf quand l'app est en `color="tinted"` : fond du ton à 13 %, contour seul pour `pending` ; point et libellé restent (D-468).
 - Pas d'icône à la place du point, pas de couleur libre, pas de `className`.
 - Pas d'action au clic : un statut se modifie dans le panneau de détail.
 

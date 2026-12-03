@@ -255,6 +255,7 @@ export function ChatComposer({
           </Slot>
         )}
         <Slot>
+        <span className="socle-send contents">
         <IconButton
           icon={<ArrowUp />}
           label={sendLabel}
@@ -264,6 +265,7 @@ export function ChatComposer({
           isPending={isPending}
           onPress={() => submit("now")}
         />
+        </span>
         </Slot>
       </div>
       {onAddFiles && (

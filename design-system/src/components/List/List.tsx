@@ -109,7 +109,7 @@ export function List({
         twoLines ? "min-h-(--row2-h) py-1.5" : "min-h-(--row-h)",
         // Sur tactile, 44 px au moins (List.spec.md, Taille d'écran).
         "pointer-coarse:min-h-11",
-        "data-hovered:bg-hover data-selected:bg-selected data-selected:data-hovered:bg-selected",
+        "data-hovered:bg-hover data-selected:bg-row-selected data-selected:data-hovered:bg-row-selected",
         insetFocusRing,
       )}
     >

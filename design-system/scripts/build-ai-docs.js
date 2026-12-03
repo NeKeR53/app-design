@@ -96,7 +96,7 @@ Ce fichier est livré avec le package. Il décrit la version installée : lis-le
 - Avant d'utiliser un composant, lire sa spec dans [specs/](specs/) : options, comportements, contenu, accessibilité.
 
 ${recipesSection}## Mise en place
-1. À la racine de l'app : \`import "${pkg.name}/styles.css";\` puis envelopper l'app dans \`<SocleProvider>\` (accent, densité, plateforme, préfixe de mémorisation, libellés traduits avec \`messages\`, thème d'organisation avec \`theme\`).
+1. À la racine de l'app : \`import "${pkg.name}/styles.css";\` puis envelopper l'app dans \`<SocleProvider>\` (accent, couleur \`color\`, densité, plateforme, préfixe de mémorisation, libellés traduits avec \`messages\`, thème d'organisation avec \`theme\`).
 2. Avec Tailwind, dans le CSS principal : \`@import "tailwindcss";\` puis \`@import "${pkg.name}/theme.css";\` (seules les couleurs Socle existent).
 3. Garde-fous, selon le linter de l'app :
    - **Biome** (2.6 ou plus récent) : \`"extends": ["${pkg.name}/biome"]\` dans \`biome.json\`. \`biome lint\` (ou \`biome check\`) signale les imports interdits (librairie headless, chemins internes de \`${pkg.name}\`), \`style\` et \`className\` sur un composant Socle, et les couleurs en dur dans le code et le CSS. Limite : la règle reconnaît un composant Socle par son nom ; un import renommé (\`Button as B\`) lui échappe. Une exception justifiée : \`// biome-ignore lint/plugin: <raison>\`.

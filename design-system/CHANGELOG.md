@@ -2,6 +2,16 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.38.0] — 2026-12-03
+
+### Ajouté
+- `SocleProvider` : option `color="tinted"` (défaut `neutral`, rendu inchangé). L'accent teinte la sidebar, les survols et les sélections ; le bouton principal passe en accent ; statuts, avatars, ligne choisie et conversation se teintent (D-464 à D-469). Type `ColorMode`.
+- Huit teintes d'identité `--hue-*` et le type `Hue` (D-466). `Sidebar.Item` `hue`, `AppShell` `pageIcon` et `pageHue`, `Card` `icon` et `hue`.
+- Tokens `--row-selected`, `--bubble` et `--primary-mix`, égaux par défaut aux valeurs d'avant.
+
+### Corrigé
+- `SOCLE_VERSION` était restée à 1.36.6 dans la 1.37.0.
+
 ## [1.37.0] — 2026-12-03
 
 ### Ajouté

@@ -26,6 +26,7 @@ Aucune variante visuelle. La disposition dépend de la largeur (D-013) et de la 
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `pageTitle` | `string` | — (obligatoire) | Nom de la page, dans la barre supérieure. |
+| `pageIcon` / `pageHue` | `ReactNode` / `Hue` | aucun | Icône de 16 px avant le nom, décorative, et sa teinte, visible avec `SocleProvider color="tinted"` (D-466). |
 | `views` | `{ id, label, closable?, isDirty? }[]` | aucune | Vues de la page en onglets (D-021) ; `isDirty` : vue modifiée (Tabs, D-349). |
 | `activeView` / `onViewChange` / `onViewClose` | — | — | Vue active et ses événements. |
 | `actions` | slot `ReactNode` : `ActionBar` `zone="topbar"` et boutons-icônes `IconButton` | aucune | Actions de la page (D-222). Le slot prend la place libre ; `ActionBar` y replie ses actions selon la place (D-221). |

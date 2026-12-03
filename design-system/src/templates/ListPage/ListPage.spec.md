@@ -150,6 +150,9 @@ Zone `main` d'`AppShell` (layout-rules, gabarit ListPage). Le panneau de détail
 ## Composition
 `ActionBar`, `SearchInput`, `Select`, `Table`, `List`, `EmptyState`, `FormattedValue`, `Button`, `Pagination`, `Badge` (grille). Rien d'autre.
 
+## Couleur teintée
+Avec `SocleProvider color="tinted"` : tuile choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
+
 ## Décisions
 D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434, D-455
 

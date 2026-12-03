@@ -58,7 +58,7 @@ const chevronRest: Record<SplitButtonVariant, string> = {
 
 const chevronInteractive: Record<SplitButtonVariant, string> = {
   primary:
-    "data-hovered:bg-[color-mix(in_srgb,var(--primary)_82%,var(--surface))] data-pressed:bg-[color-mix(in_srgb,var(--primary)_72%,var(--surface))] data-pending:bg-primary",
+    "data-hovered:bg-[color-mix(in_srgb,var(--primary)_82%,var(--primary-mix))] data-pressed:bg-[color-mix(in_srgb,var(--primary)_72%,var(--primary-mix))] data-pending:bg-primary",
   secondary: "data-hovered:bg-hover data-pressed:bg-selected data-pending:bg-field",
 };
 

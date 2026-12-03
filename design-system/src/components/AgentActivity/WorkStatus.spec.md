@@ -70,6 +70,9 @@ En bas de `ChatTranscript`, sous le dernier outil, pendant la réponse seulement
 ## Composition
 `Spinner`.
 
+## Couleur teintée
+Avec `SocleProvider color="tinted"` : roue en accent (D-469). Sans elle, rendu inchangé.
+
 ## Décisions
 D-360, D-376
 

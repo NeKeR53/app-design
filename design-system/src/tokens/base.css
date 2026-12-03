@@ -97,6 +97,20 @@
   --chart-seq-4: #256abf;
   --chart-seq-5: #104281;
 
+  /* Teintes d'identité (D-466, D-468) : une section, une personne. Ni un état, ni une série de graphique. */
+  --hue-steel: #3d6b7d;
+  --hue-blue: #2563c4;
+  --hue-violet: #7a45c2;
+  --hue-pink: #b33c78;
+  --hue-red: #c0392b;
+  --hue-orange: #a65a12;
+  --hue-green: #2e7a43;
+  --hue-teal: #16786f;
+
+  --row-selected: var(--selected);       /* ligne choisie d'une liste ou d'un tableau (D-468) */
+  --bubble: var(--surface-side);               /* message de l'utilisateur (D-469) */
+  --primary-mix: var(--surface);         /* couleur mêlée au bouton principal survolé ou pressé (D-467) */
+
   /* ---------- Typographie ---------- */
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
@@ -213,6 +227,14 @@
     --chart-seq-3: #2a78d6;
     --chart-seq-4: #5598e7;
     --chart-seq-5: #86b6ef;
+    --hue-steel: #819fab;
+    --hue-blue: #719ad9;
+    --hue-violet: #a986d7;
+    --hue-pink: #ce80a7;
+    --hue-red: #d67e75;
+    --hue-orange: #c59465;
+    --hue-green: #77a985;
+    --hue-teal: #68a7a1;
     color-scheme: dark;
   }
 }
@@ -275,6 +297,14 @@
   --chart-seq-3: #2a78d6;
   --chart-seq-4: #5598e7;
   --chart-seq-5: #86b6ef;
+  --hue-steel: #819fab;
+  --hue-blue: #719ad9;
+  --hue-violet: #a986d7;
+  --hue-pink: #ce80a7;
+  --hue-red: #d67e75;
+  --hue-orange: #c59465;
+  --hue-green: #77a985;
+  --hue-teal: #68a7a1;
   color-scheme: dark;
 }
 

@@ -39,6 +39,7 @@
 ### Ton
 - **Sobre fidèle** (D-001) : neutres légèrement chauds, rayons moyens, respiration confortable.
 - **Monochrome** : la couleur d'accent ne porte que du sens (sélection forte, interrupteur actif, non-lu, lien). Les états succès, alerte, erreur et info ont leurs propres couleurs.
+- **Teinté, sur demande** (D-464 à D-469) : une app peut demander `color="tinted"`. L'accent teinte alors le menu et les sélections, l'action principale, les statuts, les personnes et la conversation ; chaque section peut avoir sa teinte (`--hue-*`). La couleur garde un sens et ne remplace jamais un libellé. Ni dégradé, ni ombre de plus.
 - **Surfaces par rôle** : surface principale, surface secondaire (sidebar), sélection, survol, champ, trait. La hiérarchie s'inverse entre clair et sombre.
 - **Pas de décoration** : pas de dégradés, des ombres réservées à ce qui flotte (overlay, menus, feuilles), des traits fins pour séparer.
 

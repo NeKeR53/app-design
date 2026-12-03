@@ -65,7 +65,7 @@ const rest: Record<ButtonVariant, string> = {
 /** Survol et pression ; désactivés par React Aria quand le bouton est désactivé ou en attente, omis quand il est inactif. */
 const interactive: Record<ButtonVariant, string> = {
   primary:
-    "data-hovered:bg-[color-mix(in_srgb,var(--primary)_82%,var(--surface))] data-pressed:bg-[color-mix(in_srgb,var(--primary)_72%,var(--surface))]",
+    "data-hovered:bg-[color-mix(in_srgb,var(--primary)_82%,var(--primary-mix))] data-pressed:bg-[color-mix(in_srgb,var(--primary)_72%,var(--primary-mix))]",
   secondary: "data-hovered:bg-hover data-pressed:bg-selected",
   subtle: "data-hovered:bg-hover data-hovered:text-fg data-pressed:bg-selected",
   // Le mélange avec --fg fonce en clair et éclaircit en sombre.

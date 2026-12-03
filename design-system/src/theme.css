@@ -75,6 +75,8 @@
   --color-chart-seq-3: var(--chart-seq-3);
   --color-chart-seq-4: var(--chart-seq-4);
   --color-chart-seq-5: var(--chart-seq-5);
+  --color-row-selected: var(--row-selected);
+  --color-bubble: var(--bubble);
   --color-transparent: transparent;
   --color-current: currentColor;
 

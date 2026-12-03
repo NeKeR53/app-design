@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Link as RACLink } from "react-aria-components/Link";
 import { buttonReset, cx } from "../../lib/cx";
+import { hueStyle, type Hue } from "../../lib/hue";
 import { useMessages } from "../../provider/SocleProvider";
 import { Sparkline } from "../Chart/Chart";
 import { ArrowDown, ArrowUp, Minus } from "../../icons";
@@ -44,6 +45,10 @@ export interface CardDefaultProps extends CardCommonProps {
   variant?: "default";
   /** Titre. Obligatoire pour une carte cliquable : c'est le nom de la cible. */
   title?: string;
+  /** Icône de 16 px avant le titre, décorative (D-466). */
+  icon?: ReactNode;
+  /** Teinte de `icon`. Visible avec `SocleProvider color="tinted"`. */
+  hue?: Hue;
   /** Contenu libre. */
   children?: ReactNode;
 }
@@ -130,6 +135,8 @@ export function Card(props: CardProps) {
   const m = useMessages();
   const { headingLevel = 3, href, onPress, actions } = props;
   const metric = props.variant === "metric";
+  const icon = props.variant === "metric" ? undefined : props.icon;
+  const hue = props.variant === "metric" ? undefined : props.hue;
   const name = metric ? props.label : props.title;
   const clickable = Boolean(href || onPress) && Boolean(name);
   const Heading = `h${headingLevel}` as const;
@@ -169,7 +176,16 @@ export function Card(props: CardProps) {
       {refreshing && <ReloadBar placement="overlay" label={m.refreshing} />}
       {(heading || menu) && (
         <div className="flex min-w-0 items-start justify-between gap-2">
-          {heading}
+          {icon && heading ? (
+            <div className="flex min-w-0 items-center gap-2">
+              <span aria-hidden {...hueStyle(hue)} className={cx("inline-grid size-4 shrink-0 place-items-center [&>svg]:size-4", hue && "socle-hue")}>
+                {icon}
+              </span>
+              {heading}
+            </div>
+          ) : (
+            heading
+          )}
           {menu}
         </div>
       )}

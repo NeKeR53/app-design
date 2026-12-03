@@ -128,6 +128,9 @@ Zone de contenu : colonne d'une page, zone `list` de `ListPage`, section de `Dra
 ## Composition
 Contient `ActionBar` (donc `IconButton`, `DropdownMenu`, la confirmation `useConfirm`), `Link` (« Réessayer »), `EmptyState`, `Tooltip`. Repose sur React Aria `Tree` et `useDragAndDrop`.
 
+## Couleur teintée
+Avec `SocleProvider color="tinted"` : ligne choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
+
 ## Décisions
 D-026, D-039, D-040, D-042, D-066, D-089, D-110, D-114, D-115, D-116, D-260, D-261, D-262, D-263, D-264, D-265, D-266, D-267, D-268
 

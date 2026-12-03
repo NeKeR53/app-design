@@ -336,7 +336,7 @@ export function Table<T extends { id: string }>({
                   id={row.id}
                   className={cx(
                     "group/row cursor-default outline-none",
-                    "data-hovered:[&>td]:bg-hover data-selected:[&>td]:bg-selected data-selected:data-hovered:[&>td]:bg-selected",
+                    "data-hovered:[&>td]:bg-hover data-selected:[&>td]:bg-row-selected data-selected:data-hovered:[&>td]:bg-row-selected",
                     insetFocusRing,
                   )}
                 >
