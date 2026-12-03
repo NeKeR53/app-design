@@ -1,0 +1,214 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState, type ReactNode } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { AppShell } from "./AppShell";
+import { TopBarActionsProvider } from "./TopBarActions";
+import { Sidebar } from "../Sidebar/Sidebar";
+import { ActionBar, type Action } from "../ActionBar/ActionBar";
+import { IconButton } from "../../components/IconButton/IconButton";
+import { Bell, Plus, RotateCcw } from "../../icons";
+import { Page, PageGrid, PageSection } from "../../templates/Page/Page";
+import { ListPage } from "../../templates/ListPage/ListPage";
+import { Doc } from "../../../.storybook/story-icons";
+
+/**
+ * Actions des gabarits dans la barre du haut (D-555) : l'app pose `TopBarActionsProvider` ; `Page` et `ListPage` lui
+ * remettent leurs actions au lieu de les dessiner. La barre du haut les dessine en `ActionBar` zone `topbar`.
+ */
+const spies = { refresh: fn(), add: fn(), error: fn(), create: fn() };
+
+const meta: Meta = {
+  title: "Patterns/AppShell/Actions des gabarits",
+  parameters: { layout: "fullscreen" },
+  beforeEach: () => {
+    for (const spy of Object.values(spies)) spy.mockClear();
+  },
+};
+export default meta;
+type Story = StoryObj;
+
+/** AppShell dont la barre du haut reçoit les actions du gabarit. */
+function Shell({ title, children }: { title: string; children: ReactNode }) {
+  const [actions, setActions] = useState<Action[]>([]);
+  const [subject, setSubject] = useState<string>();
+  return (
+    <div style={{ height: 420 }}>
+      <AppShell
+        pageTitle={title}
+        actions={
+          <>
+            <IconButton icon={<Bell />} label="Notifications" />
+            {actions.length > 0 && <ActionBar zone="topbar" actions={actions} {...(subject ? { subject } : {})} />}
+          </>
+        }
+        sidebar={
+          <Sidebar selectedId="home" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+            <Sidebar.Item id="home" icon={<Doc />} label={title} />
+          </Sidebar>
+        }>
+        <TopBarActionsProvider
+          onChange={(next, options) => {
+            setActions(next ?? []);
+            setSubject(options.subject);
+          }}>
+          {children}
+        </TopBarActionsProvider>
+      </AppShell>
+    </div>
+  );
+}
+
+function Maison({ onRefresh, onAdd, onError }: { onRefresh: () => unknown; onAdd: () => unknown; onError?: (action: Action, error: unknown) => void }) {
+  // Une nouvelle liste d'actions à chaque rendu, comme dans une vraie page : la barre du haut n'est rappelée que si
+  // ce qui se voit change.
+  const [count, setCount] = useState(0);
+  return (
+    <Page
+      actionsLabel="Maison"
+      actions={[
+        { id: "refresh", label: "Actualiser", icon: <RotateCcw />, onPress: () => { setCount((n) => n + 1); return onRefresh(); } },
+        { id: "add", label: "Ajouter un élément", primary: true, onPress: onAdd },
+      ]}
+      {...(onError ? { onActionError: onError } : {})}>
+      <PageGrid columns={3}>
+        <PageSection framed title="Caméra du Raspberry">Bureau</PageSection>
+        <PageSection framed title="Lumière du salon">Salon</PageSection>
+        <PageSection framed title={`Température du salon (${count})`}>Salon</PageSection>
+      </PageGrid>
+    </Page>
+  );
+}
+
+/** Page composée : ses actions montent dans la barre du haut ; plus de barre d'outils (D-555). */
+export const PageComposee: Story = {
+  render: () => (
+    <Shell title="Maison">
+      <Maison onRefresh={spies.refresh} onAdd={spies.add} />
+    </Shell>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const banner = c.getByRole("banner");
+    await waitFor(() => expect(within(banner).getByRole("button", { name: "Ajouter un élément" })).toBeVisible());
+    await expect(within(banner).getByRole("button", { name: "Actualiser" })).toBeVisible();
+    // Pas de barre d'outils dans la page.
+    await expect(canvasElement.querySelector("[data-page-toolbar]")).toBeNull();
+    await userEvent.click(within(banner).getByRole("button", { name: "Actualiser" }));
+    await expect(spies.refresh).toHaveBeenCalledTimes(1);
+    // La page s'est redessinée : l'action garde sa place et appelle sa dernière version.
+    await waitFor(() => expect(c.getByText("Température du salon (1)")).toBeVisible());
+    await userEvent.click(within(banner).getByRole("button", { name: "Actualiser" }));
+    await waitFor(() => expect(c.getByText("Température du salon (2)")).toBeVisible());
+    await userEvent.click(within(banner).getByRole("button", { name: "Ajouter un élément" }));
+    await expect(spies.add).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** L'échec d'une action montée revient à `onActionError` du gabarit. */
+export const EchecDuneAction: Story = {
+  render: () => (
+    <Shell title="Maison">
+      <Maison onRefresh={() => Promise.reject(new Error("Service injoignable"))} onAdd={fn()} onError={spies.error} />
+    </Shell>
+  ),
+  play: async ({ canvasElement }) => {
+    const banner = within(canvasElement).getByRole("banner");
+    await waitFor(() => expect(within(banner).getByRole("button", { name: "Actualiser" })).toBeVisible());
+    await userEvent.click(within(banner).getByRole("button", { name: "Actualiser" }));
+    await waitFor(() => expect(spies.error).toHaveBeenCalledTimes(1));
+    await expect(spies.error.mock.calls[0]![0]).toMatchObject({ id: "refresh" });
+  },
+};
+
+/** Page démontée : la barre du haut ne garde pas ses actions. */
+export const PageQuittee: Story = {
+  render: () => {
+    function Toggle() {
+      const [shown, setShown] = useState(true);
+      return (
+        <Shell title="Maison">
+          <button type="button" onClick={() => setShown(false)}>
+            Quitter
+          </button>
+          {shown && <Maison onRefresh={fn()} onAdd={fn()} />}
+        </Shell>
+      );
+    }
+    return <Toggle />;
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const banner = c.getByRole("banner");
+    await waitFor(() => expect(within(banner).getByRole("button", { name: "Actualiser" })).toBeVisible());
+    await userEvent.click(c.getByRole("button", { name: "Quitter" }));
+    await waitFor(() => expect(within(banner).queryByRole("button", { name: "Actualiser" })).toBeNull());
+  },
+};
+
+const rows = [
+  { id: "1", titre: "Achat d'écran", etat: "Ouverte" },
+  { id: "2", titre: "Badge perdu", etat: "Fermée" },
+];
+
+/** ListPage : ses actions montent, son en-tête disparaît, son titre est déjà dans la barre du haut (D-555, Q1 A). */
+export const ListeSansEnTete: Story = {
+  render: () => (
+    <Shell title="Demandes">
+      <ListPage
+        title="Demandes"
+        description="Les demandes de l'équipe."
+        rows={rows}
+        columns={[
+          { id: "titre", label: "Titre" },
+          { id: "etat", label: "État" },
+        ]}
+        empty={{ title: "Aucune demande" }}
+        actions={[{ id: "new", label: "Nouvelle demande", icon: <Plus />, primary: true, onPress: spies.create }]}
+      />
+    </Shell>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const banner = c.getByRole("banner");
+    await waitFor(() => expect(within(banner).getByRole("button", { name: "Nouvelle demande" })).toBeVisible());
+    // Un seul titre : celui de la barre du haut.
+    const titles = c.getAllByRole("heading", { level: 1 });
+    await expect(titles).toHaveLength(1);
+    await expect(banner).toContainElement(titles[0]!);
+    await expect(titles[0]).toHaveTextContent("Demandes");
+    await expect(c.queryByText("Les demandes de l'équipe.")).toBeNull();
+    await expect(c.getByRole("combobox", { name: /Rechercher/ })).toBeVisible();
+    await userEvent.click(within(banner).getByRole("button", { name: "Nouvelle demande" }));
+    await expect(spies.create).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** Liste vide : l'action principale reste dans l'état vide et quitte la barre du haut (D-176). */
+export const ListeVide: Story = {
+  render: () => (
+    <Shell title="Demandes">
+      <ListPage
+        title="Demandes"
+        rows={[]}
+        columns={[{ id: "titre", label: "Titre" }]}
+        empty={{ title: "Aucune demande" }}
+        actions={[{ id: "new", label: "Nouvelle demande", icon: <Plus />, primary: true, onPress: fn() }]}
+      />
+    </Shell>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await waitFor(() => expect(c.getByText("Aucune demande")).toBeVisible());
+    await expect(within(c.getByRole("banner")).queryByRole("button", { name: "Nouvelle demande" })).toBeNull();
+    await expect(c.getAllByRole("button", { name: "Nouvelle demande" })).toHaveLength(1);
+  },
+};
+
+/** Sans `TopBarActionsProvider`, rien ne change : les actions restent dans la barre d'outils de la page. */
+export const SansFournisseur: Story = {
+  render: () => <div style={{ height: 300 }}><Maison onRefresh={fn()} onAdd={fn()} /></div>,
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole("toolbar", { name: "Maison" });
+    await expect(within(bar).getByRole("button", { name: "Ajouter un élément" })).toBeVisible();
+  },
+};

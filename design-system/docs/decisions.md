@@ -4089,3 +4089,12 @@
 - Raison : Retour d'Alexandre depuis OneApp : Usine doit pouvoir tout replier ou tout déplier, comme Secrets.
 - Options écartées : Un bouton « Tout replier » dans le tableau (une seconde barre au-dessus du tableau).
 - Validation : demande d'Alexandre, 7 décembre 2026. Story `Table/GroupesControles`.
+
+## D-555 — Actions des gabarits dans la barre du haut
+- Date : 2026-12-03 (publiée en 1.43.0 hors suite pour Alfred), reprise en 1.61.0 le 2026-12-07
+- Portée : AppShell, Page, ListPage (précise D-217 et D-111 pour la zone `header` de `ListPage`)
+- Décision : `TopBarActionsProvider`, facultatif, posé par l'app autour du gabarit. Dessous, `Page` et `ListPage` remettent leurs `actions` à la barre du haut (`onChange`) au lieu de les dessiner ; l'app les rend en `ActionBar` zone `topbar`. `Page` n'a plus de barre d'outils sans `toolbar`. `ListPage` n'a plus d'en-tête : le titre est déjà dans la barre du haut, la description n'est pas affichée (Q1 A) ; liste vide, l'action principale reste seulement dans l'état vide (D-176). Les actions remises sont stables ; une action appelle sa dernière version, puis `onActionDone` ou `onActionError`. Sans fournisseur, rien ne change. `DetailPage` ne change pas.
+- Rapport à D-498 : `AppShell.PageBar` couvre une page rendue dans l'arbre d'AppShell ; `TopBarActionsProvider` couvre un gabarit rendu ailleurs (iframe d'Alfred), qui remet ses actions à l'app. Avec `toolbarAppearance="band"` (D-532), le bandeau n'apparaît que pour `toolbar`.
+- Raison : demande de l'utilisateur dans Alfred ; deux actions coûtaient un second bandeau sous la barre du haut, qui en avait la place.
+- Options écartées : changer seulement les règles d'Alfred (les pages existantes à réécrire) ; garder l'en-tête de `ListPage` quand il a une description (B).
+- Validation : par l'utilisateur, 2026-12-03 (approche « automatique », Q1 A) — docs/validation/components/BarreDuHaut-actions-v1.html. Stories `PageComposee`, `EchecDuneAction`, `PageQuittee`, `ListeSansEnTete`, `ListeVide`, `SansFournisseur`.

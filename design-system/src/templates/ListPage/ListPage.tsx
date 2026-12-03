@@ -20,6 +20,7 @@ import { ActionBar, arrangeActions, useActionRunner, type Action } from "../../p
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
 import { DropOverlay, useFileDrop } from "../../lib/fileDrop";
+import { useTopBarActions } from "../../patterns/AppShell/TopBarActions";
 import { TileGrid, TilePreview, type ListPageThumbnail, type TileData } from "./TileGrid";
 
 export type { ListPageThumbnail } from "./TileGrid";
@@ -348,6 +349,11 @@ export function ListPage<Row extends { id: string }>({
 
   const firstLoad = rows === undefined;
   const isEmpty = !firstLoad && !hasError && (rows.length === 0 && (!remote || !criteria));
+  // Actions de l'en-tête : la principale passe dans l'état vide (D-176) ; aucune sur une liste refusée.
+  const headerActions = isForbidden ? [] : isEmpty ? actions.map((a) => (a.primary ? { ...a, isHidden: true } : a)) : actions;
+  // La barre du haut de l'app reçoit les actions quand elle le permet : la page n'a plus d'en-tête, son titre est
+  // déjà dans la barre du haut (D-555).
+  const inTopBar = useTopBarActions(headerActions, { subject: title, onError: onActionError, onDone: onActionDone });
   const terms = [...query.split(/\s+/).filter(Boolean), ...filters.flatMap((f) => f.options.filter((o) => o.id === activeFilters[f.id]).map((o) => o.label))];
 
   const { run } = useActionRunner({ onError: onActionError, onDone: onActionDone });
@@ -608,15 +614,17 @@ export function ListPage<Row extends { id: string }>({
 
   return (
     <div className="socle-box relative flex h-full min-h-0 flex-col font-sans text-md text-fg" data-dragging={showDrop || undefined} {...dropProps}>
-      <header className="flex flex-wrap items-start gap-3 px-(--pad) pt-(--pad) pb-2">
-        <div className="min-w-0 flex-1">
-          <h1 className="m-0 text-lg font-heading">{title}</h1>
-          {description && <p className="m-0 mt-0.5 text-sm text-fg-2">{description}</p>}
-        </div>
-        {actions.length > 0 && !isForbidden && (
-          <ActionBar zone="header" actions={isEmpty ? actions.map((a) => (a.primary ? { ...a, isHidden: true } : a)) : actions} subject={title} {...(onActionError ? { onError: onActionError } : {})} {...(onActionDone ? { onDone: onActionDone } : {})} />
-        )}
-      </header>
+      {!inTopBar && (
+        <header className="flex flex-wrap items-start gap-3 px-(--pad) pt-(--pad) pb-2">
+          <div className="min-w-0 flex-1">
+            <h1 className="m-0 text-lg font-heading">{title}</h1>
+            {description && <p className="m-0 mt-0.5 text-sm text-fg-2">{description}</p>}
+          </div>
+          {headerActions.length > 0 && (
+            <ActionBar zone="header" actions={headerActions} subject={title} {...(onActionError ? { onError: onActionError } : {})} {...(onActionDone ? { onDone: onActionDone } : {})} />
+          )}
+        </header>
+      )}
       {isForbidden ? (
         <EmptyState
           variant="forbidden"

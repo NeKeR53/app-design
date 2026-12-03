@@ -5,6 +5,7 @@ import { useId, type ReactNode } from "react";
 import { cx } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
+import { useTopBarActions } from "../../patterns/AppShell/TopBarActions";
 import { Button } from "../../components/Button/Button";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
@@ -332,7 +333,10 @@ export function Page({
 }: PageProps) {
   const refreshing = isRefreshing && state === "ready";
   const m = useMessages();
-  const hasBar = toolbar !== undefined || (actions && actions.length > 0);
+  // La barre du haut de l'app reçoit les actions quand elle le permet (D-555) : la barre d'outils ne les dessine pas.
+  const inTopBar = useTopBarActions(actions, { subject: actionsLabel, onError: onActionError, onDone: onActionDone });
+  const barActions = inTopBar ? undefined : actions;
+  const hasBar = toolbar !== undefined || (barActions && barActions.length > 0);
   const { dropProps, showDrop } = useFileDrop({ onDropFiles, isDraggingFiles });
   const content = state === "loading" ? <PageSkeleton label={loadingLabel} /> : state === "error" ? <PageError onRetry={onRetry} /> : children;
   return (
@@ -342,7 +346,7 @@ export function Page({
           width={width}
           appearance={toolbarAppearance}
           toolbar={toolbar}
-          actions={actions}
+          actions={barActions}
           actionsLabel={actionsLabel}
           onActionError={onActionError}
           onActionDone={onActionDone}
