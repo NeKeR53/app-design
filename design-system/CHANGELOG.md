@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.37.0] — 2026-12-03
+
+### Ajouté
+- `SettingsPage` : ligne `shortcut`, un raccourci clavier qu'on change en appuyant sur les touches, avec conflit nommé, retrait et retour au défaut (D-463). Story `RaccourciClavier`.
+- `shortcutFromEvent`, `matchesShortcut`, `isUsableShortcut`, `formatShortcut` : lire, comparer et afficher un raccourci « Mod+… ».
+
 ## [1.36.6] — 2026-12-03
 
 ### Corrigé

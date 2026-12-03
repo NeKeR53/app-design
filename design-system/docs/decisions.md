@@ -3363,3 +3363,11 @@
 - Raison : React Aria ne signale le survol que sur une ligne sélectionnable ou cliquable, donc les actions ne paraissaient jamais à la souris. Un bouton masqué refusait le focus des flèches, et le focus du tableau se perdait (vu dans OneApp, « Restaurer » une sauvegarde).
 - Options écartées : actions toujours visibles sans sélection (contraire à D-066) ; imposer une action de ligne pour obtenir le survol (change le clic).
 - Validation : utilisateur, 2026-12-03 (1.36.6). Story `ActionsSansSelection`, page `Table-v5`.
+
+## D-463 — SettingsPage : un raccourci clavier se change en appuyant sur les touches
+- Date : 2026-12-03
+- Portée : SettingsPage (ligne `shortcut` ; applique D-006, D-204)
+- Décision : la ligne `shortcut` montre le raccourci dans une pastille à cadre. Un clic ouvre la saisie ; les touches pressées sont enregistrées tout de suite. Échap annule, Retour arrière retire, un bouton rétablit la valeur par défaut. Une combinaison sans Mod ni Ctrl (hors touche de fonction), ou déjà prise, est refusée avec sa raison. Socle exporte `shortcutFromEvent`, `matchesShortcut`, `isUsableShortcut` et `formatShortcut` : l'app lit et affiche les raccourcis comme Socle.
+- Raison : on voit et on change au même endroit, sans modale ; la forme « Mod+… » (D-006) reste la seule.
+- Options écartées : une modale de saisie (un clic de plus, et les Réglages sont déjà une modale) ; un champ texte (il faut connaître la syntaxe) ; une liste de combinaisons proposées (trop pauvre) ; des raccourcis à plusieurs frappes.
+- Validation : docs/validation/components/SettingsPage-v4.html, par délégation de l'utilisateur (« Oui, lance-le »), 1.37.0. Story `RaccourciClavier`.

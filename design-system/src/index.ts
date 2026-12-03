@@ -133,7 +133,10 @@ export type {
   SettingMenuOption,
   SettingMenuSection,
   SettingTag,
+  ShortcutSetting,
 } from "./templates/SettingsPage/SettingsPage";
+export { formatShortcut, isUsableShortcut, matchesShortcut, shortcutFromEvent } from "./lib/shortcut";
+export type { KeyNames, ShortcutKeys } from "./lib/shortcut";
 export { Page, PageSection, PageGrid } from "./templates/Page/Page";
 export type { PageProps, PageSectionProps, PageGridProps, PageGridColumns, PageEmpty, PageWidth } from "./templates/Page/Page";
 export { ChatPage } from "./templates/ChatPage/ChatPage";

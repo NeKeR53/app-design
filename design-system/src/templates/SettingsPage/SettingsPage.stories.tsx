@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Copy } from "../../../.storybook/story-icons";
 import { Button } from "../../components/Button/Button";
@@ -783,5 +783,101 @@ export const EtatSousLaDescription: Story = {
     const row = services.querySelector('[data-setting="b"]') as HTMLElement;
     const desc = within(row).getByText("Connectez-vous pour l'utiliser.");
     await expect(within(row).getByText("Non connecté").getBoundingClientRect().top).toBeGreaterThanOrEqual(desc.getBoundingClientRect().bottom - 1);
+  },
+};
+
+/* ---------- 1.37.0 : raccourci clavier (D-463) ---------- */
+
+function ShortcutBox({ onChange, onAppKey }: { onChange: (id: string, v: string | null) => void; onAppKey: () => void }) {
+  const [keys, setKeys] = useState<Record<string, string | null>>({ palette: "Mod+K", create: "Mod+N", voice: "Mod+Shift+D", rename: null });
+  const names: Record<string, string> = { palette: "Palette de commandes", create: "Nouvel élément", voice: "Dictée", rename: "Renommer" };
+  const defaults: Record<string, string | null> = { palette: "Mod+K", create: "Mod+N", voice: "Mod+Shift+D", rename: "F2" };
+  useEffect(() => {
+    window.addEventListener("keydown", onAppKey);
+    return () => window.removeEventListener("keydown", onAppKey);
+  }, [onAppKey]);
+  const groups: SettingsGroup[] = [
+    {
+      id: "main",
+      categories: [
+        {
+          id: "keys",
+          label: "Raccourcis",
+          icon: <Key />,
+          sections: [
+            {
+              id: "app",
+              title: "Application",
+              description: "Cliquez sur un raccourci, puis appuyez sur les touches.",
+              settings: Object.keys(keys).map((id) => ({
+                type: "shortcut" as const,
+                id,
+                label: names[id] as string,
+                value: keys[id] ?? null,
+                defaultValue: defaults[id] ?? null,
+                usedBy: (s: string) => names[Object.keys(keys).find((k) => k !== id && keys[k] === s) ?? ""],
+                onChange: (v: string | null) => {
+                  onChange(id, v);
+                  setKeys((k) => ({ ...k, [id]: v }));
+                },
+              })),
+            },
+          ],
+        },
+      ],
+    },
+  ];
+  return (
+    <Box height={520}>
+      <SettingsPage groups={groups} selectedId="keys" />
+    </Box>
+  );
+}
+
+const press = (init: KeyboardEventInit) =>
+  (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init }));
+
+/** Ligne `shortcut` : un clic, puis les touches ; conflit, retrait, retour au défaut (D-463). */
+export const RaccourciClavier: Story = {
+  render: (args) => (
+    <SocleProvider platform="windows">
+      <ShortcutBox {...(args as unknown as { onChange: () => void; onAppKey: () => void })} />
+    </SocleProvider>
+  ),
+  args: { onChange: fn(), onAppKey: fn() } as never,
+  play: async ({ canvasElement, args }) => {
+    const h = args as unknown as Record<string, ReturnType<typeof fn>>;
+    const c = within(canvasElement);
+    const button = (label: string) => c.getByRole("button", { name: new RegExp(`Changer le raccourci : ${label}`) });
+    await expect(button("Dictée")).toHaveTextContent("Ctrl+Maj+D");
+    await userEvent.click(button("Dictée"));
+    await expect(button("Dictée")).toHaveTextContent("Appuyez sur les touches…");
+    h.onAppKey?.mockClear();
+    // Une lettre seule gênerait la frappe ; un raccourci pris est nommé.
+    press({ key: "g", code: "KeyG" });
+    await expect(await c.findByText(/Ajoutez Ctrl/)).toBeVisible();
+    press({ key: "k", code: "KeyK", ctrlKey: true });
+    await expect(await c.findByText("Déjà pris par « Palette de commandes ». Choisissez d'autres touches.")).toBeVisible();
+    await expect(h.onChange).not.toHaveBeenCalled();
+    press({ key: "G", code: "KeyG", ctrlKey: true, altKey: true });
+    await expect(h.onChange).toHaveBeenLastCalledWith("voice", "Mod+Alt+G");
+    await waitFor(() => expect(button("Dictée")).toHaveTextContent("Ctrl+Alt+G"));
+    // Rien n'a atteint l'app pendant la saisie.
+    await expect(h.onAppKey).not.toHaveBeenCalled();
+    await userEvent.click(c.getByRole("button", { name: "Rétablir le raccourci par défaut de Dictée" }));
+    await expect(h.onChange).toHaveBeenLastCalledWith("voice", "Mod+Shift+D");
+    // Échap annule ; Retour arrière retire.
+    h.onChange?.mockClear();
+    await userEvent.click(button("Nouvel élément"));
+    press({ key: "Escape", code: "Escape" });
+    await waitFor(() => expect(button("Nouvel élément")).toHaveTextContent("Ctrl+N"));
+    await expect(h.onChange).not.toHaveBeenCalled();
+    await userEvent.click(button("Nouvel élément"));
+    press({ key: "Backspace", code: "Backspace" });
+    await expect(h.onChange).toHaveBeenLastCalledWith("create", null);
+    await waitFor(() => expect(button("Nouvel élément")).toHaveTextContent("Aucun"));
+    await userEvent.click(button("Renommer"));
+    press({ key: "F2", code: "F2" });
+    await expect(h.onChange).toHaveBeenLastCalledWith("rename", "F2");
   },
 };

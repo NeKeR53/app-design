@@ -73,12 +73,13 @@ Champs communs : `id` (obligatoire), `label` (obligatoire, nom accessible du con
 | `info` | `value: string`, `isCode?: boolean` | Texte `--fg-2`, ou `Code` | Lecture seule. |
 | `choice` | `value: string \| null`, `options: { id, label, description?, isDisabled? }[]` (2 à 5), `onChange(id)` | `RadioButtonGroup` à libellé masqué, sous le texte, pleine largeur (D-451) | Immédiate, à chaque choix, flèches comprises (D-204). |
 | `selects` | `selects: SettingSelectPart[]` (1 ou 2) | Une pastille à cadre par partie, chacune ouvre un `DropdownMenu` à choix coché (D-452) | Immédiate, par partie (D-204). |
+| `shortcut` | `value: string \| null` (« Mod+Shift+D »), `defaultValue?: string \| null`, `onChange(value \| null)`, `usedBy?: (shortcut) => string \| null` | Pastille à cadre, en saisie après un clic (D-463) ; `IconButton` « Rétablir » si la valeur n'est pas celle par défaut | Immédiate, aux touches pressées (D-204). |
 
 `SettingSelectPart` : `id`, `label` (nom du réglage, dans le nom accessible « <valeur> : <label> »), `value: string | null`, `options` (`{ id, label, isDisabled?, disabledReason? }[]`, ou sections `{ title?, options }[]`), `onChange(id)`, `placeholder?` (défaut « Choisir… »), `footerAction?: { label, onPress }` (élément en pied du menu, après un trait). Une partie sans option disparaît.
 
 `onChange` peut rendre une promesse : si elle rejette, la valeur précédente revient et un toast `danger` s'affiche (D-204).
 
-Quel type pour quelle valeur : le tableau « Quel contrôle pour quelle valeur » de `layout-rules.md` (D-454). Un oui / non : `switch`. 2 à 5 choix à comparer, ou avec une phrase chacun : `choice`. Plus de 5, ou des valeurs courtes connues : `select`. Une valeur faite de deux parties (modèle et effort) : `selects`. Une échelle de niveaux nommés : `choice` ou `select`, jamais un curseur.
+Quel type pour quelle valeur : le tableau « Quel contrôle pour quelle valeur » de `layout-rules.md` (D-454). Un oui / non : `switch`. 2 à 5 choix à comparer, ou avec une phrase chacun : `choice`. Plus de 5, ou des valeurs courtes connues : `select`. Une valeur faite de deux parties (modèle et effort) : `selects`. Une échelle de niveaux nommés : `choice` ou `select`, jamais un curseur. Un raccourci clavier : `shortcut`.
 
 ## Options
 | Option | Type | Défaut | Description |
@@ -98,6 +99,7 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 - Ligne : par défaut ; contrôle désactivé (`isDisabled`, opacité 40 %) ; erreur de saisie sous le champ (`text`, D-132) ; action en attente (bouton en chargement, D-116).
 - `choice` : choix survolé (bord `--fg-3`), coché (accent, D-135), option désactivée ; ligne désactivée : tout le groupe à 40 %.
 - `selects` : pastille survolée et menu ouvert `--hover` ; désactivée à 40 % ; option inactive avec sa raison, atteignable aux flèches (D-340).
+- `shortcut` : au repos (« Ctrl+Maj+D », ou « Aucun » en `--fg-3`) ; en saisie, bord accent, « Appuyez sur les touches… », et sous le libellé « Échap annule, Retour arrière retire le raccourci. » ; refusé, la raison en `--danger` à la place (D-463).
 - Section en chargement (`isLoading`) : squelettes de lignes après 200 ms (D-165), `aria-busy` ; titre et actions restent (D-453).
 - Rubrique en chargement : squelettes après 200 ms (D-165, D-209).
 - Rubrique en erreur : message centré « Impossible de charger ces réglages », « Réessayer » (D-209).
@@ -109,6 +111,7 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 - Clic sur une rubrique : son contenu s'affiche, remonté en haut (D-207).
 - `selects` : le menu s'ouvre sous la pastille (`bottom end`), sans se retourner ; une longue liste défile dans la place disponible, et l'action de pied reste visible en bas, sous un trait (1.34.1).
 - `switch`, `select`, `choice`, chaque partie de `selects` : appliqués tout de suite ; `text` : à Entrée ou à la sortie du champ, si la valeur a changé et passe la vérification ; Échap rétablit (D-204). Pas de toast de réussite.
+- `shortcut` : un clic ouvre la saisie ; la première combinaison valable est enregistrée. Il faut Mod ou Ctrl, ou une touche de fonction : une lettre seule gênerait la frappe. Un raccourci déjà pris (`usedBy`) est refusé en nommant l'action ; la saisie continue. Pendant la saisie, aucune touche n'atteint l'app ni la modale. Sortir du bouton annule. L'app garde le raccourci et le déclenche, avec `matchesShortcut` (D-463).
 - Échec d'enregistrement : valeur précédente rétablie, toast `danger` « Le réglage n'a pas été enregistré. » avec le message de l'erreur (D-204).
 - Dans un `Modal`, un réglage changé ne bloque pas le clic hors (D-208).
 - `statusColumn` : les lignes `item` de la section partagent trois colonnes (texte, état, actions) ; l'état s'aligne à gauche dans sa colonne, les actions à droite. Une ligne sans étiquette garde sa cellule vide. Plus d'une étiquette : seule la première s'affiche, avec un avertissement en développement (D-454, D-456).
@@ -138,6 +141,7 @@ Hauteurs des rubriques et des contrôles : `--row-h`.
 - `text` : Entrée applique, Échap rétablit la valeur enregistrée (un second Échap ferme la modale).
 - `choice` : Tab entre sur le choix coché ; flèches haut et bas changent le choix et l'appliquent ; Tab sort.
 - `selects` : un arrêt de Tab par pastille ; Entrée, Espace ou flèche bas ouvrent le menu ; flèches, Entrée, Échap dans le menu (DropdownMenu).
+- `shortcut` : Entrée ou Espace ouvre la saisie ; Échap annule ; Retour arrière ou Suppr retire ; Tab annule et passe au contrôle suivant (le clavier n'est jamais piégé).
 - Dans un `Modal` : focus d'abord dans la recherche (premier champ, D-125).
 
 ## Accessibilité
@@ -146,13 +150,14 @@ Hauteurs des rubriques et des contrôles : `--row-h`.
 - Chaque contrôle porte le libellé de sa ligne comme nom accessible ; la description lui est liée (`aria-describedby`).
 - `choice` : `radiogroup` nommé par le libellé de la ligne ; la phrase de chaque choix en est la description.
 - `selects` : groupe nommé par le libellé de la ligne ; chaque pastille « <valeur> : <label> » (« Modèle avancé : Modèle »), `aria-haspopup` ; options `menuitemradio`, cochée `aria-checked`.
+- `shortcut` : bouton « <raccourci> : Changer le raccourci : <label> » ; l'aide et le refus sont annoncés (`role="status"`).
 - Section en chargement : `aria-busy`.
 - Actions d'un `item` : groupe « Actions sur {libellé} » (ActionBar).
 - Rubrique en chargement : `aria-busy` ; erreur : `role="alert"`.
 - Cibles : `--row-h` au moins.
 
 ## Taille d'écran (D-208)
-Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, en liste, avec un chevron à droite de chaque rubrique ; choisir une rubrique montre son contenu, avec la flèche « Retour aux rubriques » devant le titre. Les contrôles `select`, `text` et `selects` passent sous le texte de la ligne, sur toute la largeur ; `choice` y est déjà. Avec `statusColumn`, l'étiquette d'état revient sous la description (D-456). Au-dessus de 640 px : les deux colonnes.
+Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, en liste, avec un chevron à droite de chaque rubrique ; choisir une rubrique montre son contenu, avec la flèche « Retour aux rubriques » devant le titre. Les contrôles `select`, `text`, `selects` et `shortcut` passent sous le texte de la ligne, sur toute la largeur ; `choice` y est déjà. Avec `statusColumn`, l'étiquette d'état revient sous la description (D-456). Au-dessus de 640 px : les deux colonnes.
 
 ## Erreurs
 - Saisie invalide (`text`) : message sous le champ, bord rouge (D-132) ; la valeur n'est pas envoyée.

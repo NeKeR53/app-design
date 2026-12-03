@@ -1,5 +1,5 @@
 /*
- * Gabarit des réglages. Spec : SettingsPage.spec.md (D-015, D-200 à D-209, D-451 à D-453).
+ * Gabarit des réglages. Spec : SettingsPage.spec.md (D-015, D-200 à D-209, D-451 à D-453, D-463).
  * L'app décrit ses rubriques et ses réglages par des données ; le gabarit dessine les contrôles,
  * applique chaque changement tout de suite (D-007) et rétablit la valeur en cas d'échec.
  */
@@ -17,12 +17,13 @@ import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { Badge, type StatusTone } from "../../components/Badge/Badge";
 import { Toggle } from "../../components/Toggle/Toggle";
 import { TextInput } from "../../components/TextInput/TextInput";
-import { ChevronLeft, ChevronRight, ExternalArrow } from "../../icons";
+import { ChevronLeft, ChevronRight, ExternalArrow, RotateCcw } from "../../icons";
 import { useConfirmFn } from "../../lib/confirm";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { CenterMessage, RetryButton, norm } from "../../lib/results";
 import { ActionBar, confirmRequest, type Action } from "../../patterns/ActionBar/ActionBar";
-import { useMessages, useNotify, useStoredState } from "../../provider/SocleProvider";
+import { formatShortcut, isUsableShortcut, shortcutFromEvent } from "../../lib/shortcut";
+import { useMessages, useNotify, useSocle, useStoredState } from "../../provider/SocleProvider";
 
 /* ---------- Modèle (D-200) ---------- */
 
@@ -153,8 +154,20 @@ export interface SelectsSetting extends SettingBase {
   selects: SettingSelectPart[];
 }
 
+/** Un raccourci clavier que l'utilisateur change en appuyant sur les touches (D-463). */
+export interface ShortcutSetting extends SettingBase {
+  type: "shortcut";
+  /** « Mod+Shift+D » ; nul : aucun raccourci. */
+  value: string | null;
+  /** Valeur par défaut : un bouton y revient quand elle diffère. */
+  defaultValue?: string | null;
+  onChange: Apply<string | null>;
+  /** Nom de l'action qui utilise déjà ce raccourci, ou rien ; il n'est alors pas pris. */
+  usedBy?: (shortcut: string) => string | null | undefined;
+}
+
 /** Une ligne de réglage ; le type choisit le contrôle (D-200). */
-export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSetting | ItemSetting | InfoSetting | ChoiceSetting | SelectsSetting;
+export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSetting | ItemSetting | InfoSetting | ChoiceSetting | SelectsSetting | ShortcutSetting;
 
 export interface SettingsSection {
   id: string;
@@ -673,6 +686,99 @@ function SelectsRow({ setting, narrow }: { setting: SelectsSetting; narrow: bool
   );
 }
 
+/** Saisie d'un raccourci : un clic, puis les touches (D-463). */
+function ShortcutRow({ setting, narrow }: { setting: ShortcutSetting; narrow: boolean }) {
+  const m = useMessages();
+  const { isMac } = useSocle();
+  const [value, apply] = useApplied<string | null>(setting.value, setting.onChange);
+  const [recording, setRecording] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const hintId = useId();
+  const stop = () => {
+    setRecording(false);
+    setProblem(null);
+  };
+  const latest = useRef({ setting, value, apply });
+  latest.current = { setting, value, apply };
+
+  // Pendant la saisie, aucune touche ne va plus loin : ni raccourci de l'app, ni fermeture de la modale.
+  useEffect(() => {
+    if (!recording) return;
+    const swallow = (e: globalThis.KeyboardEvent) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      const bare = !e.metaKey && !e.ctrlKey && !e.altKey;
+      // Tab quitte la saisie : le clavier n'est jamais piégé.
+      if (e.key === "Tab" && bare) return stop();
+      swallow(e);
+      if (e.repeat || e.isComposing) return;
+      const { setting: row, value: current, apply: save } = latest.current;
+      if (e.key === "Escape" && bare) return stop();
+      if ((e.key === "Backspace" || e.key === "Delete") && bare) {
+        stop();
+        if (current !== null) void save(null);
+        return;
+      }
+      const pressed = shortcutFromEvent(e, isMac);
+      if (!pressed) return;
+      if (!isUsableShortcut(pressed)) return setProblem(m.shortcutNeedsModifier(formatShortcut("Mod", isMac, m)));
+      const other = pressed === current ? null : row.usedBy?.(pressed);
+      if (other) return setProblem(m.shortcutUsedBy(other));
+      stop();
+      if (pressed !== current) void save(pressed);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keyup", swallow, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keyup", swallow, true);
+    };
+  }, [recording, isMac, m]);
+
+  const shown = value ? formatShortcut(value, isMac, m) : m.shortcutNone;
+  const text = recording ? m.shortcutRecording : shown;
+  const changed = setting.defaultValue !== undefined && value !== setting.defaultValue;
+  return (
+    <Row
+      setting={setting}
+      narrow={narrow}
+      wraps
+      below={
+        recording ? (
+          <div id={hintId} role="status" className={cx("max-w-[72ch] text-sm", problem ? "text-danger" : "text-fg-3")}>
+            {problem ?? m.shortcutHint}
+          </div>
+        ) : undefined
+      }
+      control={
+        <div className="flex items-center gap-1">
+          {changed && !recording && (
+            <IconButton
+              icon={<RotateCcw />}
+              label={m.shortcutReset(setting.label)}
+              {...(setting.isDisabled ? { isDisabled: true } : {})}
+              onPress={() => void apply(setting.defaultValue ?? null)}
+            />
+          )}
+          <RACButton
+            aria-label={`${text} : ${m.shortcutChange(setting.label)}`}
+            {...(recording ? { "aria-describedby": hintId } : {})}
+            isDisabled={Boolean(setting.isDisabled)}
+            onPress={() => (recording ? stop() : setRecording(true))}
+            onBlur={stop}
+            data-recording={recording || undefined}
+            className={cx(recording ? pillClass.replace("border-line-strong", "border-accent") : pillClass, "min-w-24 justify-center", recording && "text-fg-2", !recording && !value && "text-fg-3")}
+          >
+            {text}
+          </RACButton>
+        </div>
+      }
+    />
+  );
+}
+
 function SettingLine({ setting, narrow, statusColumn }: { setting: Setting; narrow: boolean; statusColumn?: boolean }) {
   switch (setting.type) {
     case "switch":
@@ -691,6 +797,8 @@ function SettingLine({ setting, narrow, statusColumn }: { setting: Setting; narr
       return <ChoiceRow setting={setting} narrow={narrow} />;
     case "selects":
       return <SelectsRow setting={setting} narrow={narrow} />;
+    case "shortcut":
+      return <ShortcutRow setting={setting} narrow={narrow} />;
   }
 }
 

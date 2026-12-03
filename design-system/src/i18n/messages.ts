@@ -193,6 +193,14 @@ export interface SocleMessages {
   noSettingsFound: string;
   backToSections: string;
   settingNotSaved: string;
+  /* Ligne `shortcut` (D-463) */
+  shortcutNone: string;
+  shortcutRecording: string;
+  shortcutHint: string;
+  shortcutNeedsModifier: (key: string) => string;
+  shortcutUsedBy: (name: string) => string;
+  shortcutReset: (label: string) => string;
+  shortcutChange: (label: string) => string;
   settingsLoadError: string;
   settingsLoadErrorText: string;
   loadingSettings: string;
@@ -749,6 +757,13 @@ export const frenchMessages: SocleMessages = {
   noSettingsFound: "Aucune rubrique trouvée.",
   backToSections: "Retour aux rubriques",
   settingNotSaved: "Le réglage n'a pas été enregistré.",
+  shortcutNone: "Aucun",
+  shortcutRecording: "Appuyez sur les touches…",
+  shortcutHint: "Échap annule, Retour arrière retire le raccourci.",
+  shortcutNeedsModifier: (key) => `Ajoutez ${key}, ou prenez une touche de fonction (F1 à F12).`,
+  shortcutUsedBy: (name) => `Déjà pris par « ${name} ». Choisissez d'autres touches.`,
+  shortcutReset: (label) => `Rétablir le raccourci par défaut de ${label}`,
+  shortcutChange: (label) => `Changer le raccourci : ${label}`,
   settingsLoadError: "Impossible de charger ces réglages",
   settingsLoadErrorText: "Le service ne répond pas. Réessayez dans un instant.",
   loadingSettings: "Chargement des réglages",

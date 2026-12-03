@@ -141,6 +141,7 @@ Une page qui ne ressemble à aucune recette suit les gabarits et la règle « Vu
 | un choix parmi plus de 5, ou des valeurs courtes connues (langue, fuseau) | `Select` (ligne `select`) ; plus de 15 : `ComboBox` |
 | une échelle de niveaux nommés (Faible, Moyen, Élevé) | comme un choix ci-dessus ; jamais un curseur |
 | une valeur continue, approximative (volume, seuil, opacité) | `Slider` |
+| un raccourci clavier | ligne `shortcut` de `SettingsPage` (D-463) |
 | une valeur exacte (quantité, montant, durée) | `NumberField` |
 
 - Un contrôle par idée. Une valeur faite de plusieurs parties (modèle et effort, date et heure) est un seul contrôle, le même partout où elle se règle (ligne `selects` dans les réglages, D-452).
