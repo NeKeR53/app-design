@@ -3443,3 +3443,11 @@
 - Raison : un titre et une durée ne disent pas ce que fait un sous-agent ; l'utilisateur veut voir ce qui se passe.
 - Options écartées : ouvrir le déroulé dans une modale (on perd la conversation de vue) ; une liste des finies toujours visible (elle pousse le reste du panneau).
 - Validation : demande de l'utilisateur dans Alfred, choix délégués, 2026-12-03. docs/validation/components/BackgroundTasks-v2.html. Stories `Deroule`, `Historique`.
+
+## D-473 — BackgroundTasks : ouvrir une tâche dans une modale
+- Date : 2026-12-03
+- Portée : BackgroundTasks (revient sur l'option écartée de D-472)
+- Décision : `onOpen`, facultatif, sur une tâche en cours ou finie. La ligne (icône, libellé, étape) devient un bouton sans chevron, `aria-haspopup="dialog"` ; l'arrêt reste à part. `onOpen` passe avant `detail`. Le contenu de la modale est à l'app : `LogViewer` pour une commande, les outils et le compte rendu pour un agent.
+- Raison : déplié dans le panneau, le déroulé est à l'étroit et pousse le reste ; l'utilisateur veut l'ouvrir pour voir ce qui se passe.
+- Options écartées : retirer `detail` (version majeure) ; le garder comme seul choix.
+- Validation : demande de l'utilisateur dans Alfred, 2026-12-03. docs/validation/components/BackgroundTasks-v3.html. Story `Ouverture`.

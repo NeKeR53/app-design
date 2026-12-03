@@ -160,3 +160,25 @@ export const Historique: Story = {
     await expect(c.getByText("3 doublons trouvés")).toBeVisible();
   },
 };
+
+/** La ligne ouvre la tâche ailleurs : pas de chevron, l'arrêt reste à part, les finies s'ouvrent aussi. */
+export const Ouverture: Story = {
+  args: {
+    tasks: [{ id: "1", kind: "command", title: "npm run dev", step: "Prêt", startedAt: ago(70), onStop: fn(), onOpen: fn(), detail: <p>ignoré</p> }],
+    history: [{ id: "2", kind: "agent", title: "Chercher les doublons", startedAt: ago(90), endedAt: ago(30), onOpen: fn() }],
+  },
+  play: async ({ args, canvasElement }) => {
+    const c = within(canvasElement);
+    const row = c.getByRole("button", { name: "npm run dev, Prêt" });
+    await expect(row).toHaveAttribute("aria-haspopup", "dialog");
+    await expect(row).not.toHaveAttribute("aria-expanded");
+    await userEvent.click(row);
+    await expect(args.tasks[0]?.onOpen).toHaveBeenCalledOnce();
+    await expect(c.queryByText("ignoré")).not.toBeInTheDocument();
+    await userEvent.click(c.getByRole("button", { name: "Arrêter npm run dev" }));
+    await expect(args.tasks[0]?.onOpen).toHaveBeenCalledOnce();
+    await userEvent.click(c.getByRole("button", { name: /1 terminée/ }));
+    await userEvent.click(c.getByRole("button", { name: "Chercher les doublons" }));
+    await expect(args.history?.[0]?.onOpen).toHaveBeenCalledOnce();
+  },
+};

@@ -1,5 +1,5 @@
 /*
- * Tâches de fond d'un agent ou d'un processus. Spec : BackgroundTasks.spec.md. Décisions : D-401, D-472.
+ * Tâches de fond d'un agent ou d'un processus. Spec : BackgroundTasks.spec.md. Décisions : D-401, D-472, D-473.
  * Une ligne par tâche en cours (icône du type, libellé coupé, durée qui avance, bouton d'arrêt toujours visible),
  * avec, si l'app les fournit, son étape en cours et son déroulé au dépli. Puis une ligne de résumé des tâches finies,
  * les échecs en `--danger` ; avec `history`, elle se déplie sur la liste des tâches finies.
@@ -33,6 +33,10 @@ export interface BackgroundTask {
   step?: string;
   /** Déroulé de la tâche, créé au dépli : mission, outils appelés, sortie, résultat. Rend la ligne dépliable (D-472). */
   detail?: ReactNode;
+  /**
+   * Ouvre la tâche ailleurs, le plus souvent dans un `Modal` : la ligne devient un bouton (D-473). Passe avant `detail`.
+   */
+  onOpen?: () => void;
 }
 
 export interface FinishedBackgroundTask extends Omit<BackgroundTask, "onStop" | "step"> {
@@ -82,7 +86,8 @@ function TaskLine({
   const panelId = useId();
   const Icon = ICONS[task.kind ?? "other"];
   const step = "step" in task ? task.step : undefined;
-  const expandable = task.detail !== undefined && task.detail !== null && task.detail !== false;
+  const openTask = task.onOpen;
+  const expandable = !openTask && task.detail !== undefined && task.detail !== null && task.detail !== false;
   const title = (
     <>
       <Icon size={16} className="shrink-0 text-fg-2" />
@@ -95,7 +100,20 @@ function TaskLine({
   return (
     <li className="flex min-w-0 flex-col text-md text-fg">
       <div className="flex min-h-(--row-h) min-w-0 items-center gap-2">
-        {expandable ? (
+        {openTask ? (
+          <Button
+            aria-haspopup="dialog"
+            aria-label={step ? `${task.title}, ${step}` : task.title}
+            onPress={openTask}
+            className={cx(
+              buttonReset,
+              "flex min-w-0 flex-1 items-center gap-2 rounded-sm text-start text-md text-fg data-hovered:text-fg-2",
+              focusRing,
+            )}
+          >
+            {title}
+          </Button>
+        ) : expandable ? (
           <Button
             aria-expanded={open}
             aria-label={step ? `${task.title}, ${step}` : task.title}

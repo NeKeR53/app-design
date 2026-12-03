@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.42.0] — 2026-12-03
+
+### Ajouté
+- `BackgroundTasks` : `onOpen`, sur une tâche en cours ou finie. La ligne devient un bouton qui ouvre la tâche, le plus souvent dans un `Modal` ; il passe avant `detail` (D-473). Story `Ouverture`.
+
 ## [1.41.0] — 2026-12-03
 
 ### Ajouté
