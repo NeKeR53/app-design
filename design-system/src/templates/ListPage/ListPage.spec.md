@@ -1,6 +1,6 @@
 # ListPage
-Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.2.0
-Validation : docs/validation/components/ListPage-v1.html (par délégation de l'utilisateur, 2026-11-23) ; pied résumé : docs/validation/components/ListPage-v2.html (par délégation de l'utilisateur, 2026-12-02)
+Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.2.0 ; actions dans la barre du haut depuis 1.66.0
+Validation : docs/validation/components/ListPage-v1.html (par délégation de l'utilisateur, 2026-11-23) ; pied résumé : docs/validation/components/ListPage-v2.html (par délégation de l'utilisateur, 2026-12-02) ; actions dans la barre du haut : docs/validation/components/BarreDuHaut-actions-v1.html (par l'utilisateur, 2026-12-03, Q1 A)
 
 ## Rôle
 Gabarit d'une page qui liste des éléments de même nature : demandes, contacts, factures, fichiers. L'app **décrit** sa page par des données (titre, colonnes typées, filtres, actions) ; le gabarit dessine tout, y compris le chargement, le vide, l'absence de résultat et l'erreur (D-173). Il se place dans la zone `main` d'`AppShell`.
@@ -10,7 +10,7 @@ Ne pas l'utiliser pour :
 - une page composée de plusieurs blocs (tableau de bord) : assembler `Table` ou `List` à la main.
 
 ## Anatomie
-1. **`header`** (obligatoire) : titre de la page (`--fs-lg`, `--fw-semibold`) et description courte facultative (`--fs-sm`, `--fg-2`) à gauche ; actions de la page à droite, en `ActionBar` zone `header` (D-111).
+1. **`header`** (obligatoire) : titre de la page (`--fs-lg`, `--fw-semibold`) et description courte facultative (`--fs-sm`, `--fg-2`) à gauche ; actions de la page à droite, en `ActionBar` zone `header` (D-111). Sous un `TopBarActionsProvider`, pas d'en-tête : le titre est déjà dans la barre du haut, les actions y montent, la description n'est pas affichée (D-561).
 2. **`toolbar`** (si recherche, filtres ou choix des colonnes) : `SearchInput` puis les filtres en `Select` à gauche (D-174) ; bouton « Colonnes » à droite si `allowColumnChoice` (D-346). Quand des lignes sont cochées, la barre devient la barre de sélection : « 3 sélectionnés », « Tout désélectionner », et les actions groupées en `ActionBar` zone `toolbar` à droite (D-178). Avec `allowSelectAll`, toute la page cochée et d'autres éléments ailleurs : lien « Sélectionner les 312 éléments » ; choisi, la barre dit « 312 éléments sélectionnés » et « Effacer la sélection » (D-345).
 3. **`list`** (obligatoire) : `Table` (défaut), `List` ou grille de vignettes, selon `layout`. Chaque cellule est une `FormattedValue` du type de sa colonne (D-170, D-172). Actions de ligne en zone `row` (D-114).
    Grille (`grid`, D-414) : vignettes de 200 px de large au moins, autant par ligne que la place le permet, 12 px d'écart. Chaque vignette : trait `--line`, rayon 12 px, fond `--surface` ; aperçu 4:3 sur `--surface-side` (image recadrée par le haut ; sans image, icône du type de fichier de 32 px et son nom en capitales, `--fs-xs`, `--fg-3` ; ni image ni type : aperçu vide) ; puis titre (`--fw-medium`, coupé), sous-titre (`--fs-sm`, `--fg-2`), méta à gauche et statut (`Badge`) à droite. Actions de la vignette en haut à droite de l'aperçu, au survol, au focus ou à la sélection ; case de sélection en haut à gauche (`multiple`).
@@ -30,7 +30,7 @@ Ne pas l'utiliser pour :
 |---|---|---|---|
 | `title` | `string` | — (obligatoire) | Titre de la page : « Demandes ». |
 | `description` | `string` | aucune | Une phrase sous le titre. |
-| `actions` | `Action[]` | aucune | Actions de la page (zone `header`). L'action `primary` revient dans l'état vide. |
+| `actions` | `Action[]` | aucune | Actions de la page (zone `header`). L'action `primary` revient dans l'état vide. Sous un `TopBarActionsProvider`, elles montent dans la barre du haut ; l'action `primary` la quitte quand la liste est vide (D-561). |
 | `rows` | `Row[] \| undefined` | — (obligatoire) | Les lignes, chacune avec un `id` texte. `undefined` : premier chargement. |
 | `columns` | `ListPageColumn<Row>[]` | — (obligatoire) | Colonnes : `{ id, label, value?, sortable?, required?, …ValueFormat }`. `id` est lu dans la ligne, sauf si `value(row)` est donné. La première est le nom de l'élément. `required` : le menu « Colonnes » ne la masque pas. |
 | `layout` | `"table" \| "list" \| "grid"` | `"table"` | Variante (D-414). |
@@ -97,6 +97,7 @@ Ne pas l'utiliser pour :
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
+| Sous un `TopBarActionsProvider` : pas d'en-tête, actions dans la barre du haut ; liste vide, l'action principale reste dans l'état vide seulement ; liste refusée, aucune action (D-561) | réglable par app | `ListeSansEnTete`, `ListeVide` |
 | La recherche filtre les lignes à chaque frappe (2 caractères, D-080), sans casse ni accents, chaque mot devant apparaître ; le texte trouvé passe en gras (D-087) | verrouillé | `Recherche` |
 | Un filtre garde les lignes dont la valeur est la clé choisie (ou la contient, pour une liste) ; les filtres se combinent en ET (D-174) | verrouillé | `Filtres` |
 | « Effacer la recherche » vide la recherche et les filtres (D-176) | verrouillé | `AucunResultat` |
@@ -154,7 +155,7 @@ Zone `main` d'`AppShell` (layout-rules, gabarit ListPage). Le panneau de détail
 Avec `SocleProvider color="tinted"` : tuile choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
 
 ## Décisions
-D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434, D-455
+D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434, D-455, D-561
 
 ## Questions ouvertes
 Aucune.

@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.66.0] — 2026-12-07
+
+### Ajouté
+- `TopBarActionsProvider` : posé par l'app autour du gabarit, il reçoit les actions de `Page` et `ListPage` pour la barre du haut (`ActionBar` zone `topbar`). Dessous, `Page` n'a plus de barre d'outils sans `toolbar`, et `ListPage` n'a plus d'en-tête. Sans lui, rien ne change (D-561). Pour une page dans une iframe, là où `AppShell.PageBar` (D-498) ne peut pas atteindre la barre. Types `TopBarActionsListener`, `TopBarActionsOptions`, `TopBarActionsProviderProps`. Stories « Actions des gabarits ». Reprend la 1.43.0 publiée à part pour Alfred le 2026-12-03 (branche `barre-du-haut-actions`), hors de la suite des versions. Publiée d'abord en local sous le numéro 1.61.0 (D-555), pris entre-temps par `Modal` xl.
+
 ## [1.65.0] — 2026-12-07
 
 ### Modifié

@@ -4137,3 +4137,12 @@
 - Raison : retour d'Alexandre sur le panneau d'une variable de Secrets dans OneApp : dans une section de panneau, le champ « Clé » était collé au champ « Secret », alors que le `Fieldset` des valeurs était espacé.
 - Options écartées : un conteneur de pile à ajouter par l'app (oubliable, la règle doit tenir seule) ; une pile flex dans chaque section de `Drawer` (casse les lignes de propriétés, qui se suivent sans écart).
 - Validation : demande d'Alexandre, 7 décembre 2026. Story `Drawer/ChampsEspaces` (mesure de l'écart).
+
+## D-561 — Actions des gabarits dans la barre du haut
+- Date : 2026-12-03 (publiée en 1.43.0 hors suite pour Alfred), reprise en 1.66.0 le 2026-12-07
+- Portée : AppShell, Page, ListPage (précise D-217 et D-111 pour la zone `header` de `ListPage`)
+- Décision : `TopBarActionsProvider`, facultatif, posé par l'app autour du gabarit. Dessous, `Page` et `ListPage` remettent leurs `actions` à la barre du haut (`onChange`) au lieu de les dessiner ; l'app les rend en `ActionBar` zone `topbar`. `Page` n'a plus de barre d'outils sans `toolbar`. `ListPage` n'a plus d'en-tête : le titre est déjà dans la barre du haut, la description n'est pas affichée (Q1 A) ; liste vide, l'action principale reste seulement dans l'état vide (D-176). Les actions remises sont stables ; une action appelle sa dernière version, puis `onActionDone` ou `onActionError`. Sans fournisseur, rien ne change. `DetailPage` ne change pas.
+- Rapport à D-498 : `AppShell.PageBar` couvre une page rendue dans l'arbre d'AppShell ; `TopBarActionsProvider` couvre un gabarit rendu ailleurs (iframe d'Alfred), qui remet ses actions à l'app. Avec `toolbarAppearance="band"` (D-532), le bandeau n'apparaît que pour `toolbar`.
+- Raison : demande de l'utilisateur dans Alfred ; deux actions coûtaient un second bandeau sous la barre du haut, qui en avait la place.
+- Options écartées : changer seulement les règles d'Alfred (les pages existantes à réécrire) ; garder l'en-tête de `ListPage` quand il a une description (B).
+- Validation : par l'utilisateur, 2026-12-03 (approche « automatique », Q1 A) — docs/validation/components/BarreDuHaut-actions-v1.html. Stories `PageComposee`, `EchecDuneAction`, `PageQuittee`, `ListeSansEnTete`, `ListeVide`, `SansFournisseur`.
