@@ -235,16 +235,21 @@ export const IconesDesOutils: Story = {
   },
 };
 
-/** Une erreur reste visible, en rouge, même groupe replié. */
-export const ErreurVisible: Story = {
+/** Groupe replié : le résumé, en rouge, compte les échecs ; l'outil en échec ne se voit qu'une fois déplié (D-471). */
+export const ErreurRepliee: Story = {
   render: () => <ActivityGroup items={[...DONE.slice(0, 4), { id: "5", kind: "command", verb: "Exécuté", object: "npm test", status: "error", detail: "FAIL src/dates.test.ts" }]} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const head = c.getByRole("button", { name: "5 outils exécutés · 1 en échec" });
     await expect(head).toHaveAttribute("aria-expanded", "false");
+    await expect(within(head).getByText("5 outils exécutés · 1 en échec")).toHaveClass("text-danger");
+    await expect(c.queryByText("Échec")).toBeNull();
+    await expect(c.queryByText("npm test")).toBeNull();
+    await userEvent.click(head);
     await expect(c.getByText("Échec")).toBeVisible();
     await expect(c.getByText("npm test")).toBeVisible();
-    await expect(c.queryByText("formatDate")).toBeNull();
+    await userEvent.click(head);
+    await expect(c.queryByText("npm test")).toBeNull();
   },
 };
 

@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.40.0] — 2026-12-03
+
+### Modifié
+- `ActivityGroup` replié : aucun outil ne se voit, même en échec. Le résumé en `--danger` compte les échecs ; l'outil et sa sortie se voient une fois le groupe déplié. Aucune option ne change (D-471).
+
 ## [1.39.0] — 2026-12-03
 
 ### Ajouté

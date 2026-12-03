@@ -1,8 +1,9 @@
 /*
  * Travail de l'agent : une ligne par outil, groupe repliable. Spec : AgentActivity.spec.md. Décisions : D-376, D-384.
  * Repris des activités de l'app de référence : icône par type, verbe et objet, roue pendant l'exécution,
- * « Échec » en rouge qui reste visible, sortie de l'outil en lecture seule (2 à 12 lignes). Groupe au-delà de 3 (Chat-v1, Q7 A).
+ * « Échec » en rouge, sortie de l'outil en lecture seule (2 à 12 lignes). Groupe au-delà de 3 (Chat-v1, Q7 A).
  * D-384 (AgentActivity-v2) : objet en lien (`onObjectPress`), pièces sous la sortie (`attachments`), état « Arrêté » (`stopped`).
+ * D-471 (AgentActivity-v4) : groupe replié, aucun outil ne se voit, même en échec ; le résumé en rouge les compte.
  * D-444 (AgentOrchestration-v1) : `kind="delegate"`, travail confié à un autre agent ; D-446 : `ActivityGroup exchange`.
  */
 import { Children, type ReactNode, useId, useState } from "react";
@@ -287,7 +288,7 @@ function ToolActivity(props: AgentActivityProps) {
 /**
  * Suite d'outils. Jusqu'à 3, une ligne chacun ; au-delà, un résumé repliable
  * (« 5 outils exécutés · 1 en cours · 1 en échec · 1 arrêté »), déplié tant qu'un outil tourne.
- * Replié, un outil en échec reste visible sous le résumé.
+ * Replié, aucun outil ne se voit, même en échec : le résumé, en rouge, compte les échecs (D-471).
  */
 export function ActivityGroup(props: ActivityGroupProps) {
   if (props.exchange) return <ExchangeGroup {...props} exchange={props.exchange} />;
@@ -366,7 +367,7 @@ function ToolGroup({ items = [], defaultExpanded, groupAbove = GROUP_ABOVE }: Ac
         <span className={cx("min-w-0 truncate", failed > 0 && !open && "text-danger")}>{summary}</span>
         <ChevronDown size={12} className={cx("shrink-0 text-fg-3", !open && "-rotate-90")} />
       </Button>
-      {open ? (
+      {open && (
         <ol id={panel} aria-label={summary} className="relative m-0 max-h-[280px] list-none overflow-y-auto overscroll-contain p-0 ps-1">
           {items.map(({ id, ...item }) => (
             <li key={id}>
@@ -374,18 +375,6 @@ function ToolGroup({ items = [], defaultExpanded, groupAbove = GROUP_ABOVE }: Ac
             </li>
           ))}
         </ol>
-      ) : (
-        failed > 0 && (
-          <ol className="m-0 list-none p-0 ps-1">
-            {items
-              .filter((i) => i.status === "error")
-              .map(({ id, ...item }) => (
-                <li key={id}>
-                  <AgentActivity {...item} />
-                </li>
-              ))}
-          </ol>
-        )
       )}
     </div>
   );

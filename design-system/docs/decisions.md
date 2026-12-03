@@ -2637,7 +2637,7 @@
 
 ## D-376 — AgentActivity, ActivityGroup, WorkStatus, WorkSummary
 - Date : 2026-11-23
-- Portée : AgentActivity, ActivityGroup, WorkStatus, WorkSummary
+- Portée : AgentActivity, ActivityGroup, WorkStatus, WorkSummary (échec visible groupe replié : remplacé par D-471)
 - Décision : chaque outil tient sur une ligne : icône du type, verbe, objet en chasse fixe ; pendant l'exécution, un Spinner remplace l'icône. Un échec affiche « Échec » en `--danger` et reste visible, même groupe replié. Au-delà de 3 outils, un résumé repliable « n outils exécutés · x en cours · y en échec », déplié tant qu'un outil tourne. La sortie d'un outil est en lecture seule, sur 2 à 12 lignes. `WorkStatus` montre l'étape et « depuis 12 s » : seul le libellé est annoncé (`status`), le temps écoulé est un `timer`. Après le tour, `WorkSummary` replie le travail derrière « A travaillé pendant 42 s · 4 outils appelés » ; la réponse reste visible.
 - Raison : on suit le travail pendant qu'il se fait, sans encombrer la conversation ensuite.
 - Options écartées : travail toujours déplié ; annonce de chaque seconde.
@@ -3427,3 +3427,11 @@
 - Raison : on sait dans quel objet on travaille sans lire son nom ; la couleur garde un sens.
 - Options écartées : accent discret, sans les fonds de sélection (A) ; toute la fenêtre teintée, sidebar comprise (C) ; app teintée en permanence.
 - Validation : maquette de OneApp (output/design/couleurs, Q1 non, Q2 B), par l'utilisateur, 1.39.0.
+
+## D-471 — ActivityGroup replié : aucun outil visible, même en échec
+- Date : 2026-12-03
+- Portée : ActivityGroup (remplace, dans D-376, « un échec reste visible, même groupe replié »)
+- Décision : groupe replié, seul le résumé se voit. Il reste en `--danger` et dit « n en échec ». L'outil en échec, « Échec » et sa sortie se voient une fois le groupe déplié. Sans résumé (nombre d'outils sous `groupAbove`), les lignes ne changent pas.
+- Raison : demande de l'utilisateur dans Alfred ; la ligne en échec ne pouvait pas se masquer et encombrait la conversation.
+- Options écartées : une option facultative (deux comportements pour un même geste) ; un résumé sans compte ni couleur (l'échec serait caché).
+- Validation : demande de l'utilisateur, 2026-12-03 (« dès lors que je n'ouvre pas la liste des outils, je ne les vois pas ») — docs/validation/components/AgentActivity-v4.html

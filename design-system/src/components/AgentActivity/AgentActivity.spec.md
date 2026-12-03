@@ -1,6 +1,6 @@
 # AgentActivity
 Statut : validé (2026-11-23) — Version : depuis la version qui suit 1.0.0
-Validation : docs/validation/components/Chat-v1.html (Q7 A, Q11 A) ; docs/validation/components/AgentActivity-v2.html (Q1 A, Q2 A, Q3 A, D-384) ; docs/validation/components/AgentOrchestration-v1.html (D-444, D-446, D-449)
+Validation : docs/validation/components/Chat-v1.html (Q7 A, Q11 A) ; docs/validation/components/AgentActivity-v2.html (Q1 A, Q2 A, Q3 A, D-384) ; docs/validation/components/AgentOrchestration-v1.html (D-444, D-446, D-449) ; docs/validation/components/AgentActivity-v4.html (D-471)
 
 ## Rôle
 `AgentActivity` montre un outil appelé par l'agent sur une ligne, ou un travail confié à un autre agent (`kind="delegate"`, D-444) ; `ActivityGroup` montre une suite d'outils et la groupe derrière un résumé au-delà de 3, ou du seuil choisi par l'app (D-376, D-390), ou un échange direct entre deux agents (`exchange`, D-446).
@@ -71,7 +71,7 @@ Ne pas l'utiliser pour :
 | Échec | « Échec » visible en `--danger`. |
 | Arrêté | Icône du type ; « Arrêté » visible en `--fg-3` (D-384). |
 | Groupe avec arrêtés | « · n arrêté(s) » dans le résumé ; replié, les outils arrêtés ne restent pas visibles (D-384). |
-| Groupe replié avec échec | Résumé en `--danger` ; les outils en échec restent visibles sous le résumé. |
+| Groupe replié avec échec | Résumé en `--danger`, « · n en échec » ; aucun outil visible, même en échec (D-471). |
 | Délégation en cours | Robot, sans roue ; « En cours » lu (D-391, D-444). |
 | Délégation en échec ou arrêtée | « · Échec » en `--danger` ou « · Arrêté » en `--fg-3` après le nom (D-444). |
 | Échange replié | En-tête seul ; « Arrêter l'échange » reste au bout (D-446). |
@@ -89,7 +89,7 @@ Ne pas l'utiliser pour :
 | Ligne repliée : une icône par type d'outil appelé, dans l'ordre du premier appel, 6 au plus, décoratives, avant le résumé (D-394) | verrouillé | `IconesDesOutils` |
 | Résumé « n outils · r en cours » pendant le travail, « n outils exécutés » ensuite ; à jour à chaque outil (D-390) | verrouillé | `GroupeEnCours`, `UneLigneRepliee` |
 | Déplié tant qu'un outil tourne, replié à la fin (sauf choix de l'utilisateur) | verrouillé | `GroupeEnCours` |
-| Un outil en échec reste visible, groupe replié | verrouillé | `ErreurVisible` |
+| Groupe replié, aucun outil ne se voit, même en échec ; le résumé en `--danger` compte les échecs (D-471) | verrouillé | `ErreurRepliee` |
 | Avec `onObjectPress`, l'objet est un lien ; la sortie s'ouvre par un chevron à part | réglable par l'app (`onObjectPress`) | `ObjetCliquable` |
 | Les pièces viennent sous le texte de la sortie ; une pièce seule rend la ligne ouvrable | réglable par l'app (`attachments`) | `Pieces` |
 | « Arrêté » en `--fg-3`, compté dans le résumé, pas gardé visible groupe replié | verrouillé | `Arrete` |
@@ -120,7 +120,7 @@ Tab atteint le résumé, chaque ligne ouvrable, puis, dans un échange, « Arrê
 Identique ; l'objet se coupe avec une ellipse.
 
 ## Erreurs
-Un outil en échec : « Échec » en rouge, toujours visible ; sa sortie dans `detail`.
+Un outil en échec : « Échec » en rouge sur sa ligne ; groupe replié, compté dans le résumé en rouge (D-471) ; sa sortie dans `detail`.
 
 ## Placement
 Dans `ChatTranscript`, entre les messages, ou dans `WorkSummary`. Une délégation se place à l'endroit où l'agent confie le travail ; un échange, là où il commence.
@@ -129,7 +129,7 @@ Dans `ChatTranscript`, entre les messages, ou dans `WorkSummary`. Une délégati
 `Button` de React Aria, `Button` et `IconButton` de Socle, `Link`, icônes internes `SquareTerminal`, `Pencil`, `Search`, `BookOpen`, `Folder`, `Brain`, `Bot`, `Square`, `Wrench`, `ChevronDown`.
 
 ## Décisions
-D-360, D-376, D-384, D-391, D-437, D-444, D-446, D-449
+D-360, D-376, D-384, D-391, D-437, D-444, D-446, D-449, D-471
 
 ## Questions ouvertes
 Aucune.

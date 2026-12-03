@@ -52,7 +52,7 @@ Celle d'`Accordion` : bouton avec `aria-expanded`, contenu nommé par le titre.
 Identique.
 
 ## Erreurs
-Sans objet : un outil en échec reste visible dans son `ActivityGroup`.
+Sans objet : un outil en échec est compté dans le résumé de son `ActivityGroup` (D-471).
 
 ## Placement
 Dans `ChatTranscript`, au-dessus de la réponse finale d'un tour terminé.
