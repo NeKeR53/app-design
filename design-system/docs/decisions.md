@@ -3532,3 +3532,11 @@
 - Raison : dans OneApp, un champ Jira de type date et heure gardait un champ maison.
 - Options écartées : un `TimeField` dans le volet du calendrier (deux endroits pour une valeur) ; une valeur avec fuseau (les champs de formulaire de l'app sont locaux, comme `datetime-local`).
 - Validation : carte blanche de l'utilisateur, 2026-12-04 (choix délégués). docs/validation/components/Champs-pilotes-v1.html. Story `DateEtHeure`.
+
+## D-484 — Sidebar : état d'un élément sur deux lignes, succès ou échec, avec sa raison
+- Date : 2026-12-04
+- Portée : Sidebar (Sidebar.TreeItem), précise D-044 (le point de non-lu garde son sens) et D-393 (les signes d'état laissent la place aux actions)
+- Décision : `status` accepte `"success"` et `"danger"` en plus de `"warning"`. Trois icônes de 14 px, de forme différente : cercle coché en `--success` (fini avec succès), triangle en `--warning` (à traiter), cercle « ! » en `--danger` (en échec). Nouvelle option `statusLabel`, facultative : la raison de l'état, nom accessible de l'icône et info-bulle au survol (celle de l'indicateur, D-055). Sans elle, le nom du ton : « Terminé », « À traiter », « En échec ». Au focus clavier, les actions prennent la place des signes (D-393) : la raison est lue avec la ligne. Sans ces options, rien ne change.
+- Raison : dans OneApp, un agent fini n'avait que le point de non-lu, en `--highlight` ; avec l'accent rouille du thème, il se lisait comme une erreur. Le triangle n'avait ni info-bulle ni raison (« À faire » fixe) : l'utilisateur ne savait pas pourquoi il était là. Une liste de tâches ou de conversations a ce besoin dans toute app.
+- Options écartées : un point coloré par ton (se confond avec le point de non-lu, se lit seulement par la couleur) ; la raison en nom accessible seul, sans info-bulle (invisible à la souris).
+- Validation : docs/validation/components/Sidebar-v5.html, Q1 : A (trois icônes) et Q2 : A (info-bulle et nom accessible), choix de l'utilisateur le 2026-12-04. Story `EtatEtRaison`.

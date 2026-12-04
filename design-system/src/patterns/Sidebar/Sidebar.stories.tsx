@@ -363,6 +363,40 @@ export const PointsDeMemeTaille: Story = {
   },
 };
 
+/**
+ * État d'un élément sur deux lignes (D-484) : fini avec succès, à traiter, en échec. La forme change avec le ton ;
+ * `statusLabel` donne la raison, lue par le lecteur d'écran et montrée en info-bulle au survol. Sans `statusLabel`,
+ * le nom du ton.
+ */
+export const EtatEtRaison: Story = {
+  render: () => (
+    <div className="h-[320px] w-(--side-w)">
+      <Sidebar selectedId="x" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+        <Sidebar.Section id="conv" title="Conversations">
+          <Sidebar.TreeItem id="a" title="Correction des tests" subtitle="Terminé · 14:02" status="success" statusLabel="Terminé avec succès" unread />
+          <Sidebar.TreeItem id="b" title="Migration du schéma" subtitle="Tests en erreur" status="danger" statusLabel="En échec : 3 tests en erreur" />
+          <Sidebar.TreeItem id="c" title="Revue du contrat" subtitle="Question posée" status="warning" statusLabel="Question : quel environnement ?" />
+          <Sidebar.TreeItem id="d" title="Nettoyage" subtitle="Hier" status="danger" />
+        </Sidebar.Section>
+      </Sidebar>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const sign = (row: string, name: string) => within(c.getByRole("row", { name: new RegExp(`^${row}`) })).getByRole("img", { name });
+    await expect(sign("Correction des tests", "Terminé avec succès")).toHaveClass("text-success");
+    await expect(sign("Migration du schéma", "En échec : 3 tests en erreur")).toHaveClass("text-danger");
+    await expect(sign("Revue du contrat", "Question : quel environnement ?")).toHaveClass("text-warning");
+    // Sans raison : le nom du ton.
+    await expect(sign("Nettoyage", "En échec")).toBeInTheDocument();
+    // Le point de non-lu garde son sens, à côté de l'icône d'état (D-044).
+    await expect(within(c.getByRole("row", { name: /^Correction des tests/ })).getByRole("img", { name: "Non lu" })).toBeInTheDocument();
+    // Au survol de l'icône, la raison s'affiche en info-bulle.
+    await userEvent.hover(sign("Migration du schéma", "En échec : 3 tests en erreur"));
+    await waitFor(() => expect(within(document.body).getByText("En échec : 3 tests en erreur", { selector: ":not([role=img])" })).toBeVisible());
+  },
+};
+
 const created = fn();
 
 /** « + » sur le titre d'une section : au survol seulement, il ne replie pas la section (D-392). */
