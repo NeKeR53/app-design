@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.44.0] — 2026-12-04
+
+### Ajouté
+- `Table` : `grow` sur une colonne, facultatif. Les colonnes `grow` se partagent la place restante ; la première colonne prend alors sa `width` (240 px par défaut). Sans `grow`, rien ne change (D-477). Story `ColonnesQuiGrandissent`.
+
 ## [1.43.0] — 2026-12-04
 
 ### Modifié

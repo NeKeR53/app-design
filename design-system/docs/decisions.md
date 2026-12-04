@@ -3476,3 +3476,11 @@
 - Raison : dans OneApp, les boutons-icônes de socle-ui (gris au survol) voisinaient avec des boutons qui se coloraient ; l'utilisateur préfère l'icône colorée, avec le fond qui garde la zone visible. `--accent-text` reste lisible sur `--hover` dans tous les thèmes : OneApp clair 5,8:1, sombre 6,3:1, pire teinte produit 4,3:1 (seuil 3:1 pour une icône).
 - Options écartées : icône en accent sans fond (la zone cliquable ne se voit plus) ; fond gris et icône foncée (D-037 tel quel).
 - Choix de l'utilisateur : option C de l'aperçu (fond de survol et icône en accent), 2026-12-04.
+
+## D-477 — Table : colonnes qui partagent la place restante
+- Date : 2026-12-04
+- Portée : Table (précise D-274)
+- Décision : option `grow` sur une colonne, facultative. Les colonnes `grow` se partagent la place restante, leur `width` devient leur largeur minimale. Dès qu'une colonne grandit, la première colonne prend sa `width` (240 px par défaut) au lieu de la place restante. Sans `grow`, rien ne change.
+- Raison : dans l'Usine de OneApp, la colonne du conteneur prenait presque toute la largeur et les environnements, à 160 px, restaient collés à droite ; l'utilisateur veut que chaque environnement prenne plus de place.
+- Options écartées : répartir toujours la place entre toutes les colonnes (change tous les tableaux) ; une largeur en pourcentage (dépend de la fenêtre, se règle mal).
+- Validation : demande de l'utilisateur dans OneApp (« chaque environnement doit prendre plus de place »), 2026-12-04. Story `ColonnesQuiGrandissent`.

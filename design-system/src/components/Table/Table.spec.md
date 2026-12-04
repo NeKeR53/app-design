@@ -28,7 +28,7 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 ## Options
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `columns` | `{ id, label, align?, width?, sortable?, required? }[]` | — (obligatoire) | Colonnes. `align: "end"` pour les nombres. Une `width` sous 80 px est aussi la largeur minimale, 32 px au moins (D-274). `required` : jamais masquée par `hiddenColumns` (D-346). |
+| `columns` | `{ id, label, align?, width?, grow?, sortable?, required? }[]` | — (obligatoire) | Colonnes. `align: "end"` pour les nombres. Une `width` sous 80 px est aussi la largeur minimale, 32 px au moins (D-274). `required` : jamais masquée par `hiddenColumns` (D-346). `grow` : la colonne partage la place restante avec les autres colonnes `grow`, sa `width` devient sa largeur minimale ; la première colonne prend alors sa `width` (240 px par défaut) (D-477). |
 | `rows` | `{ id, … }[]` | — (obligatoire) | Lignes. |
 | `selectionMode` | `"none" \| "single" \| "multiple"` | `"single"` | Sélection. |
 | `sortDescriptor` / `onSortChange` | — | aucun | Tri courant. Avec `allowsUnsort`, `onSortChange` reçoit `null` pour l'ordre d'origine. |

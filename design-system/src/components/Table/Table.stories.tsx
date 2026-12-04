@@ -564,3 +564,26 @@ export const VolumeDansUnePage: Story = {
     await expect(canvasElement.querySelectorAll('[role="row"]').length).toBeLessThan(100);
   },
 };
+
+/** Colonnes qui grandissent (D-477) : une matrice dont les environnements se partagent la largeur. */
+const MATRIX_COLS: TableColumn[] = [
+  { id: "name", label: "Composant · conteneur", width: 260 },
+  { id: "prod", label: "Production", width: 120, grow: true },
+  { id: "rec", label: "Recette", width: 120, grow: true },
+  { id: "dev", label: "Développement", width: 120, grow: true },
+];
+const MATRIX_ROWS = ["api", "web", "worker", "batch"].map((name, i) => ({ id: `m${i}`, name, prod: "1.4.2", rec: "1.5.0", dev: "1.6.0-rc" }));
+export const ColonnesQuiGrandissent: Story = {
+  render: () => (
+    <div style={{ width: 1100 }}>
+      <Table label="Conteneurs par environnement" columns={MATRIX_COLS} rows={MATRIX_ROWS} storageId="storybook:table:grow" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [first = 0, prod = 0, , dev = 0] = [...canvasElement.querySelectorAll('[role="columnheader"]')].map((h) => h.getBoundingClientRect().width);
+    // La première garde sa largeur ; les environnements se partagent le reste, à parts égales.
+    await expect(Math.round(first)).toBe(260);
+    await expect(Math.abs(prod - dev)).toBeLessThan(2);
+    await expect(prod).toBeGreaterThan(260);
+  },
+};

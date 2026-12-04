@@ -25,6 +25,11 @@ export interface TableColumn {
   align?: "start" | "end";
   /** Largeur par défaut en px ; la première colonne prend la place restante. Sous 80 px, elle est aussi la largeur minimale (D-274). */
   width?: number;
+  /**
+   * La colonne partage la place restante avec les autres colonnes `grow` ; sa `width` devient sa largeur minimale.
+   * Dès qu'une colonne grandit, la première colonne prend sa `width` (240 px par défaut) au lieu de la place restante (D-477).
+   */
+  grow?: boolean;
   sortable?: boolean;
   /** Colonne toujours affichée : `hiddenColumns` ne la masque pas. La première colonne l'est toujours. */
   required?: boolean;
@@ -157,6 +162,8 @@ export function Table<T extends { id: string }>({
   // Colonnes masquées par l'app ou l'utilisateur ; la principale et les `required` restent (D-346).
   const hidden = new Set(hiddenColumns ?? []);
   const columns = allColumns.filter((c, i) => i === 0 || c.required || !hidden.has(c.id));
+  // Des colonnes qui grandissent (D-477) : la première ne prend plus toute la place restante.
+  const anyGrow = columns.some((c, i) => i > 0 && c.grow);
   // Largeurs mémorisées par tableau (D-067) ; un double-clic sur la poignée rend la largeur par défaut.
   const [widths, setWidths] = useStoredState<Record<string, number>>(`table:${key}:widths`, {});
   const [version, setVersion] = useState(0);
@@ -297,8 +304,12 @@ export function Table<T extends { id: string }>({
                   isRowHeader={i === 0}
                   allowsSorting={Boolean(col.sortable)}
                   {...(i === 0
-                    ? { minWidth: 160 }
-                    : { defaultWidth: widths[col.id] ?? col.width ?? 140, minWidth: Math.max(NARROW_W, Math.min(MIN_W, col.width ?? MIN_W)), maxWidth: MAX_W })}
+                    ? anyGrow
+                      ? { defaultWidth: widths[col.id] ?? col.width ?? FIRST_W, minWidth: 160 }
+                      : { minWidth: 160 }
+                    : col.grow
+                      ? { defaultWidth: widths[col.id] ?? "1fr", minWidth: Math.max(NARROW_W, col.width ?? MIN_W) }
+                      : { defaultWidth: widths[col.id] ?? col.width ?? 140, minWidth: Math.max(NARROW_W, Math.min(MIN_W, col.width ?? MIN_W)), maxWidth: MAX_W })}
                   className={cx(
                     "group/col relative cursor-default border-b border-line text-sm font-medium text-fg-2 outline-none data-hovered:text-fg",
                     // En-tête virtuel : le <thead> n'a plus de hauteur, chaque colonne porte le fond (D-474).
@@ -454,6 +465,9 @@ export function Table<T extends { id: string }>({
     </div>
   );
 }
+
+/** Largeur par défaut de la première colonne quand d'autres colonnes grandissent (D-477). */
+const FIRST_W = 240;
 
 /** Seuil de virtualisation (D-474) : au-delà, seules les lignes visibles sont rendues. */
 const VIRTUAL_FROM = 100;
