@@ -127,7 +127,7 @@
   </section>
   <section class="box">
     <h2>À décider</h2>
-    <ol><li>Q1 — Quels signes d'état ? (recommandé : A, forme + couleur)</li><li>Q2 — Comment dire la raison ? (recommandé : A, info-bulle et nom)</li></ol>
+    <ol><li><s>Q1 — Quels signes d'état ?</s> Validé : A, trois icônes (2026-12-04).</li><li>Q2 — Comment dire la raison ? (recommandé : A, info-bulle et nom)</li></ol>
   </section>
 
   <section class="box">
@@ -178,7 +178,8 @@ statusLabel?: string;                          // nom accessible et info-bulle d
       '</div><div class="l2"><span class="s">' + r.s + "</span></div></div>").join("");
   };
   render(document.getElementById("now"), "now");
-  const choice = JSON.parse(localStorage.getItem("sidebar-v5") || "{}");
+  // Choix validés par l'utilisateur : Q1 A (2026-12-04).
+  const choice = { ...JSON.parse(localStorage.getItem("sidebar-v5") || "{}"), Q1: "A" };
   const nextMode = () => (choice.Q1 === "B" ? "dots" : choice.Q2 === "B" ? "notip" : "icons");
   const refresh = () => {
     render(document.getElementById("next"), nextMode());
