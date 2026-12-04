@@ -1,6 +1,6 @@
 # Sidebar
-Statut : validé (2026-11-21, v1 et v2) — Version : depuis 0.1.0 ; hauteur des lignes et espace de travail : 1.1.0 (D-368, D-369) ; icône de l'espace : 1.3.0 (D-379), par délégation de l'utilisateur
-Validation : docs/validation/components/Sidebar-v1.html (sections et éléments sur deux lignes), docs/validation/components/Sidebar-v2.html (éléments du haut), docs/validation/components/Sidebar-footer-v1.html (pied : par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Sidebar-v3.html (trait et ouverture dépliée, D-420), docs/validation/components/Sidebar-v4.html (points de même taille, D-421 : par délégation de l'utilisateur, 2026-11-26)
+Statut : validé (2026-11-21, v1 et v2) — Version : depuis 0.1.0 ; hauteur des lignes et espace de travail : 1.1.0 (D-368, D-369) ; icône de l'espace : 1.3.0 (D-379), par délégation de l'utilisateur ; état succès / échec et raison : 1.46.0 (D-480)
+Validation : docs/validation/components/Sidebar-v1.html (sections et éléments sur deux lignes), docs/validation/components/Sidebar-v2.html (éléments du haut), docs/validation/components/Sidebar-footer-v1.html (pied : par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Sidebar-v3.html (trait et ouverture dépliée, D-420), docs/validation/components/Sidebar-v4.html (points de même taille, D-421 : par délégation de l'utilisateur, 2026-11-26), docs/validation/components/Sidebar-v5.html (état succès / échec et raison, D-480)
 
 ## Rôle
 Navigation principale d'une app, dans la colonne de gauche d'AppShell. Elle choisit la **page** ; elle n'ouvre ni ne ferme jamais d'onglet de vue (D-021).
@@ -26,7 +26,7 @@ Ne pas l'utiliser pour :
 5. Actions (facultatives, deux au plus) : boutons-icônes de 22 px et de 4 px de rayon (D-040), par exemple « + » et « … » ; elles remplacent le compteur quand elles s'affichent (D-053).
 
 ### `Sidebar.TreeItem` — élément sur deux lignes, avec enfants
-1. Ligne 1 : titre, chevron s'il a des enfants, icône d'état facultative à droite (alerte, en cours).
+1. Ligne 1 : titre, chevron s'il a des enfants, icône d'état facultative à droite : succès (cercle coché, `--success`), à traiter (triangle, `--warning`), en échec (cercle « ! », `--danger`), avec sa raison en info-bulle (D-480) ; point « En cours » ; point de non-lu.
 2. Ligne 2 : sous-titre en `--fg-2`, coupé ; étiquette facultative à droite en `--fg-3`.
 3. Enfants (facultatifs) : des `TreeItem` d'un seul niveau, en retrait. Une fois dépliés, ils sont reliés au parent par un trait vertical de 1 px en `--tree-line` ; le dernier enfant se termine par un coude arrondi de 8 px (D-042). Une fois repliés, ils sont résumés par une ligne de 24 px sous le parent (« 4 éléments · 2 non lus ») ; un clic sur la ligne les déplie (D-043). Par défaut, un parent s'ouvre replié, sauf si un enfant est la page courante ; `defaultExpanded` l'ouvre déplié (D-420).
 4. Bouton « … » (automatique si l'app fournit des actions) : visible au survol, au focus et sur l'élément sélectionné ; il ouvre un `DropdownMenu`. Place : ligne 1, tout à droite, après le point non lu et l'icône d'état ; son icône s'aligne sur le bord droit de l'étiquette de la ligne 2 (D-368).
@@ -63,7 +63,9 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | `Sidebar.Section` : `limit` | `number` | `5` | Nombre d'éléments affichés avant « Afficher plus (n) » (D-045). |
 | `Sidebar.Section` : `actions` | `{ icon, label, onPress }[]` (2 au plus) | aucune | Actions du titre de la section, à droite, en boutons-icônes de 22 px ; visibles au survol, au focus clavier et menu ouvert (D-386, D-392). Exemple : « + » pour créer un élément de la section. |
 | `Sidebar.TreeItem` : `id`, `title` | — | — (obligatoires) | Élément sur deux lignes. |
-| `Sidebar.TreeItem` : `subtitle`, `meta`, `status`, `children`, `actions` | — | aucun | Sous-titre, étiquette, icône d'état, enfants, actions du menu « … ». |
+| `Sidebar.TreeItem` : `subtitle`, `meta`, `children`, `actions` | — | aucun | Sous-titre, étiquette, enfants, actions du menu « … ». |
+| `Sidebar.TreeItem` : `status` | `"success" \| "warning" \| "danger"` | aucun | Icône d'état de 14 px à droite du titre : cercle coché en `--success` (fini avec succès), triangle en `--warning` (à traiter), cercle « ! » en `--danger` (en échec). La forme change avec le ton : l'état se lit sans la couleur (D-480). |
+| `Sidebar.TreeItem` : `statusLabel` | `string` | nom du ton (« Terminé », « À traiter », « En échec ») | Raison de l'état : nom accessible de l'icône et info-bulle au survol (D-480). Exemple : « En échec : 3 tests en erreur ». |
 | `Sidebar.TreeItem` : `quickActions` | `{ icon, label, onPress }[]` | aucune | Actions en bouton-icône avant le « … », au survol, au focus et sur l'élément sélectionné ; deux boutons au plus en tout (une avec `actions`, deux sans). Une action rapide n'est pas répétée dans le menu (D-381). |
 | `Sidebar.TreeItem` : `indicator` | `"activity"` | aucun | Point gris de 8 px qui pulse, « En cours », à droite du titre, le même que `Sidebar.Item` (D-055, D-385, D-395). |
 | `Sidebar.TreeItem` : `defaultExpanded` | `boolean` | `false` | Ouvre le parent déplié, enfants et trait visibles, sans ligne résumé, tant que l'utilisateur ne l'a ni replié ni déplié : son choix, mémorisé, l'emporte toujours. Relu à chaque rendu, jamais mémorisé (D-420). Exemple : des tâches lancées par une conversation, à suivre d'un coup d'œil. |
@@ -107,6 +109,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | TreeItem : le chevron replie ou déplie les enfants, sans sélectionner ; la ligne résumé les déplie (D-043) ; état mémorisé ; trait et coude sous les enfants dépliés (D-042) | verrouillé | `Enfants` |
 | TreeItem : `defaultExpanded` ouvre le parent déplié ; le choix mémorisé de l'utilisateur l'emporte (D-420) | réglable par app (`defaultExpanded`) | `DeplieParDefaut`, `ChoixMemoriseLEmporte` |
 | TreeItem : le point « En cours » et le point de non-lu font 8 px tous les deux, et tombent dans la même colonne, à droite du titre (D-395, D-421) | verrouillé | `PointsDeMemeTaille` |
+| TreeItem : l'icône d'état change de forme avec le ton ; sa raison (`statusLabel`) est son nom accessible et son info-bulle au survol ; le point de non-lu reste à côté (D-480) | réglable par app (`status`, `statusLabel`) | `EtatEtRaison` |
 | Actions et « … » : visibles au survol, au focus clavier et tant que leur menu est ouvert, jamais sur le seul élément sélectionné ; elles remplacent alors le compteur ou les signes d’état ; sur tactile, appui long (D-007, D-053, D-054, D-386, D-393) | verrouillé | `ActionsAuSurvol` |
 | Hauteur de ligne fixe au survol, au focus et à la sélection ; icône du « … » alignée sur l'étiquette de la ligne 2 (D-368) | verrouillé | `HauteurStable` |
 | Section longue : « Afficher plus (n) » au-delà de `limit` ; choix mémorisé ; l'élément sélectionné reste toujours visible (D-045) | réglable par app (`limit`) | `SectionLongue` |

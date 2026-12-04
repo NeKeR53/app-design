@@ -8,7 +8,7 @@ import { Button, Tree, TreeItem, TreeItemContent } from "react-aria-components/T
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { hueStyle, type Hue } from "../../lib/hue";
-import { AlertTriangle, ChevronDown, ChevronRight, ChevronsUpDown, ExternalArrow, Folder, Lock, MoreHorizontal, Settings } from "../../icons";
+import { AlertTriangle, ChevronDown, CircleAlert, CircleCheck, ChevronRight, ChevronsUpDown, ExternalArrow, Folder, Lock, MoreHorizontal, Settings } from "../../icons";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { DropdownMenu, useRowMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { Tooltip } from "../../components/Tooltip/Tooltip";
@@ -49,8 +49,13 @@ export interface SidebarTreeItemProps {
   subtitle?: string;
   /** Étiquette à droite de la ligne 2. */
   meta?: string;
-  /** Icône d'état à droite de la ligne 1. */
-  status?: "warning";
+  /**
+   * Icône d'état à droite de la ligne 1 (D-480) : `success` (cercle coché, `--success`), `warning` (triangle,
+   * `--warning`, à traiter) ou `danger` (cercle « ! », `--danger`, en échec). Forme et couleur différentes.
+   */
+  status?: "success" | "warning" | "danger";
+  /** Raison de l'état : nom accessible de l'icône et info-bulle au survol (D-480). Défaut : le nom du ton. */
+  statusLabel?: string;
   /** Point de non-lu (D-044). */
   unread?: boolean;
   /** Point vert « En cours », le même que `Sidebar.Item` (D-055, D-385). */
@@ -440,7 +445,14 @@ function Item({ id, icon, hue, label, count, indicator, actions, children }: Sid
 }
 
 /* ---------- Sidebar.TreeItem ---------- */
-function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions, quickActions, children }: SidebarTreeItemProps) {
+/** Icônes d'état d'un élément sur deux lignes : la forme change avec le ton, pas seulement la couleur (D-480). */
+const STATUSES = {
+  success: { icon: <CircleCheck size={14} />, tone: "text-success", label: "done" },
+  warning: { icon: <AlertTriangle size={14} />, tone: "text-warning", label: "toDo" },
+  danger: { icon: <CircleAlert size={14} />, tone: "text-danger", label: "failed" },
+} as const;
+
+function TwoLine({ id, title, subtitle, meta, status, statusLabel, unread, indicator, actions, quickActions, children }: SidebarTreeItemProps) {
   const m = useMessages();
   const { depth, last } = useContext(Depth);
   const ctx = useSidebar();
@@ -467,7 +479,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
                 <span className="flex-1" />
                 {/* Signes d'état : quand les actions apparaissent (survol, focus clavier, menu ouvert), elles prennent
                     leur place, comme pour le compteur d'un élément ; ensuite, les signes reviennent (D-393). */}
-                {(indicator || unread || status === "warning") && (
+                {(indicator || unread || status) && (
                   <span
                     className={cx(
                       "flex shrink-0 items-center gap-1.5",
@@ -482,10 +494,14 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
                     )}
                     {/* Point de non-lu de 8 px, la taille du point « En cours » : les deux tombent dans la même colonne (D-421). */}
                     {unread && <span role="img" aria-label={m.unread} className="size-2 shrink-0 rounded-full bg-highlight" />}
-                    {status === "warning" && (
-                      <span role="img" aria-label={m.toDo} className="text-warning">
-                        <AlertTriangle size={14} />
-                      </span>
+                    {/* Icône d'état : sa raison est son nom et son info-bulle (D-480). */}
+                    {status && (
+                      <HintTooltip
+                        label={statusLabel || m[STATUSES[status].label]}
+                        frameClass={cx("inline-grid place-items-center", STATUSES[status].tone)}
+                      >
+                        {STATUSES[status].icon}
+                      </HintTooltip>
                     )}
                   </span>
                 )}

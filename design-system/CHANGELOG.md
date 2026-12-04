@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.46.0] — 2026-12-04
+
+### Ajouté
+- `Sidebar.TreeItem` : `status` accepte `"success"` (cercle coché, `--success`) et `"danger"` (cercle « ! », `--danger`) en plus de `"warning"` ; `statusLabel`, facultatif, donne la raison de l'état : nom accessible de l'icône et info-bulle au survol. Sans eux, rien ne change (D-480). Story `EtatEtRaison`.
+
+### Modifié
+- `Sidebar.TreeItem` : l'icône `status="warning"` a une info-bulle ; son nom par défaut reste « À traiter ».
+
 ## [1.45.1] — 2026-12-04
 
 ### Corrigé

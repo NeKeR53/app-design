@@ -32,6 +32,9 @@ export interface SocleMessages {
   unreadCount: (n: number) => string;
   unread: string;
   toDo: string;
+  /** État d'un élément sur deux lignes : fini avec succès, en échec (D-480). */
+  done: string;
+  failed: string;
   showMoreCount: (n: number) => string;
   showLess: string;
   actionsOn: (title: string) => string;
@@ -622,6 +625,8 @@ export const frenchMessages: SocleMessages = {
   unreadCount: (n) => `${n} non lu${s(n)}`,
   unread: "Non lu",
   toDo: "À traiter",
+  done: "Terminé",
+  failed: "En échec",
   showMoreCount: (n) => `Afficher plus (${n})`,
   showLess: "Afficher moins",
   actionsOn: (t) => `Actions sur ${t}`,
