@@ -37,9 +37,11 @@ export function fieldRoot(width: FieldWidth | undefined = "full") {
  * Cadre d'un champ (D-130) : fond surface, bord marqué, bord plus foncé au survol,
  * anneau accent au focus, bord rouge en erreur. Lecture seule : fond gris, sans survol (D-131).
  */
-export function fieldBox({ isReadOnly = false }: { isReadOnly?: boolean | undefined } = {}) {
+export function fieldBox({ isReadOnly = false, isCode = false }: { isReadOnly?: boolean | undefined; isCode?: boolean | undefined } = {}) {
   return cx(
-    "socle-box m-0 w-full min-w-0 rounded-md border font-sans text-md text-fg outline-none",
+    // Code (D-481) : chasse fixe à la place de la police du texte.
+    "socle-box m-0 w-full min-w-0 rounded-md border text-md text-fg outline-none",
+    isCode ? "font-mono" : "font-sans",
     "transition-colors duration-[var(--dur-fast)] ease-standard",
     "outline-focus data-focused:outline-2 data-focused:outline-solid data-focused:outline-offset-1",
     "data-focus-visible:outline-2 data-focus-visible:outline-solid outline-focus data-focus-visible:outline-offset-1",

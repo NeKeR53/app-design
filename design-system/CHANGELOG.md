@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.46.0] — 2026-12-04
+
+### Ajouté
+- `NumberField` : `id`, `inputRef`, `onFocus`, `onBlur` et `onKeyDown`, facultatifs, portés par l'élément saisi. `onBlur` et Entrée arrivent après la relecture de la saisie, avec la valeur à jour : l'app peut n'enregistrer qu'à ce moment. Sans eux, rien ne change (D-480). Story `PiloteParLApp`.
+- `TextArea` : `isCode`, facultatif : chasse fixe, sans correction orthographique, autocorrection ni majuscule automatique, pour un script ou un code source (D-481). Story `Code`.
+- `ComboBox` : `inputValue` et `onInputChange` (choix simple), facultatifs : l'app pilote le texte du champ, le pré-remplit et le garde tel quel sans choix ; `autoFocus`. Sans eux, rien ne change (D-482). Story `TexteSaisi`.
+- `DatePicker` : `granularity`, `"day"` par défaut ou `"minute"` : date et heure, valeur « AAAA-MM-JJTHH:mm » comme `datetime-local` (D-483). Story `DateEtHeure`.
+
 ## [1.45.1] — 2026-12-04
 
 ### Corrigé

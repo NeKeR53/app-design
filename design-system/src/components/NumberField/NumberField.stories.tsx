@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { NumberField } from "./NumberField";
 
@@ -181,5 +181,68 @@ export const LectureSeule: Story = {
     await userEvent.click(input);
     await userEvent.keyboard("{ArrowUp}{Shift>}{ArrowUp}{/Shift}{PageUp}");
     await expect(plain((input as HTMLInputElement).value)).toBe("1 250");
+  },
+};
+
+/** Rang d'une carte : l'app garde un brouillon et n'enregistre qu'à Entrée ou à la sortie du champ ; le texte est sélectionné à l'entrée (D-480). */
+function Brouillon() {
+  const ref = useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = useState<number | null>(3);
+  const [saved, setSaved] = useState<number | null>(3);
+  const [saves, setSaves] = useState(0);
+  const save = () => {
+    setSaved(draft);
+    setSaves((n) => n + 1);
+  };
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <NumberField
+        label="Rang"
+        id="rang"
+        inputRef={ref}
+        autoFocus
+        value={draft}
+        onChange={setDraft}
+        onFocus={() => ref.current?.select()}
+        onBlur={save}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") save();
+          else event.continuePropagation();
+        }}
+      />
+      <output data-testid="saved">{saved ?? "—"}</output>
+      <output data-testid="saves">{saves}</output>
+      <button type="button">Après</button>
+    </div>
+  );
+}
+
+/** Pilotage par l'app : `id`, `inputRef`, `autoFocus`, `onFocus`, `onBlur` et `onKeyDown` ; les pas des flèches restent un brouillon (D-480). */
+export const PiloteParLApp: Story = {
+  render: () => <Brouillon />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const input = c.getByRole("textbox", { name: /^Rang/ }) as HTMLInputElement;
+    const saved = c.getByTestId("saved");
+    const saves = c.getByTestId("saves");
+    await expect(input).toHaveAttribute("id", "rang");
+    // autoFocus, et le texte est sélectionné à l'entrée (onFocus + inputRef).
+    await waitFor(() => expect(input).toHaveFocus());
+    await waitFor(() => expect([input.selectionStart, input.selectionEnd]).toEqual([0, 1]));
+    // Les flèches changent le brouillon (onChange), pas la valeur enregistrée.
+    await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+    await waitFor(() => expect(input).toHaveValue("5"));
+    await expect(saved).toHaveTextContent("3");
+    await expect(saves).toHaveTextContent("0");
+    // Entrée enregistre la valeur affichée.
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(saved).toHaveTextContent("5"));
+    await expect(saves).toHaveTextContent("1");
+    // Une saisie tapée est relue avant onBlur : l'app enregistre la nouvelle valeur, pas l'ancienne.
+    await userEvent.keyboard("{Control>}a{/Control}8");
+    await userEvent.tab();
+    await waitFor(() => expect(saved).toHaveTextContent("8"));
+    await expect(saves).toHaveTextContent("2");
+    await expect(input).not.toHaveFocus();
   },
 };

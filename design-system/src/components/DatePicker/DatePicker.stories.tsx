@@ -322,3 +322,43 @@ export const PlageInversee: StoryObj<typeof DateRangePicker> = {
     await waitFor(() => expect(c.getByText("La date de fin doit suivre la date de début.")).toBeVisible());
   },
 };
+
+function DateTime() {
+  const [v, setV] = useState<string | null>("2026-11-24T09:30");
+  return (
+    <div className="flex flex-col gap-2">
+      <DatePicker label="Début de l'intervention" granularity="minute" isRequired value={v} onChange={setV} />
+      <output data-testid="v">{v ?? "—"}</output>
+    </div>
+  );
+}
+
+/** Date et heure (`granularity="minute"`) : segments heure et minute après la date ; le calendrier choisit le jour et garde l'heure ; valeur « AAAA-MM-JJTHH:mm » (D-483). */
+export const DateEtHeure: Story = {
+  render: () => <DateTime />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const segments = c.getAllByRole("spinbutton");
+    await expect(segments).toHaveLength(5);
+    const [, , , hour, minute] = segments;
+    await expect(hour).toHaveAccessibleName(/heure/i);
+    await expect(minute).toHaveAccessibleName(/minute/i);
+    await expect(hour).toHaveAttribute("aria-valuenow", "9");
+    await expect(minute).toHaveAttribute("aria-valuenow", "30");
+    // Le cadre, plus large (md), tient la date et l'heure sans déborder.
+    const group = c.getByRole("group");
+    await expect(group.scrollWidth).toBeLessThanOrEqual(group.clientWidth + 1);
+    await userEvent.click(hour!);
+    await userEvent.keyboard("14");
+    await waitFor(() => expect(minute).toHaveFocus());
+    await userEvent.keyboard("45");
+    await waitFor(() => expect(c.getByTestId("v")).toHaveTextContent("2026-11-24T14:45"));
+    // Le calendrier change le jour, l'heure reste.
+    await userEvent.click(c.getByRole("button", { name: /Ouvrir le calendrier/ }));
+    const d = await waitFor(() => dialog());
+    await userEvent.click(within(d).getByRole("button", { name: "Mois suivant" }));
+    await userEvent.click(within(d).getByRole("button", { name: /\s3 décembre 2026/ }));
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+    await expect(c.getByTestId("v")).toHaveTextContent("2026-12-03T14:45");
+  },
+};

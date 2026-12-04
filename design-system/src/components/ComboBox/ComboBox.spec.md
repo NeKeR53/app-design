@@ -41,6 +41,18 @@ Les options communes de `Field` (`label`, `hideLabel`, `description`, `isRequire
 | `allowsCustomValue` | `boolean` | `false` | Ligne « Ajouter « texte » » (D-142). |
 | `onCreate` | `(text) => ComboBoxItem \| Promise<ComboBoxItem>` | aucune | Avec `allowsCustomValue` : l'app crée l'élément (en local ou par son API) et le renvoie ; il est choisi (D-142). Sans elle, l'élément a pour libellé le texte saisi. |
 | `placeholder` | `string` | aucun | Texte d'aide dans le champ vide. |
+| `inputValue` | `string` | aucun | Choix simple : texte du champ, piloté par l'app (pré-rempli, lu pour une recherche, gardé tel quel sans choix) (D-482). |
+| `onInputChange` | `(text) => void` | aucune | Choix simple : texte changé, à chaque frappe et à chaque choix (libellé de l'élément) (D-482). |
+| `autoFocus` | `boolean` | `false` | Focus à l'ouverture (premier champ d'une modale) (D-482). |
+
+**Texte piloté par l'app (D-482).** Sans `inputValue`, le champ garde son texte : rien ne change. Avec `inputValue`, le texte affiché est toujours `inputValue` ; l'app le met à jour dans `onInputChange`. Le texte et la valeur restent séparés :
+- `value` ne change qu'à un choix (D-147) : taper ne vide pas la valeur ; l'app la vide elle-même si son usage le demande ;
+- un choix appelle `onChange(id)`, puis `onInputChange(libellé)` ;
+- quitter le champ et Échap (liste fermée) ne rétablissent plus le texte de la valeur choisie : un texte sans choix (une adresse e-mail tapée) reste à l'écran, et l'app le valide tel quel ; Échap, liste fermée, remonte aux parents ;
+- Entrée choisit l'élément mis en avant si la liste en montre un ; sinon elle ne fait rien dans le champ (le formulaire peut l'envoyer) ;
+- `items` filtre toujours sur le texte tapé, `loadItems` le reçoit toujours (2 caractères, 300 ms) : une recherche lancée par l'app passe par `loadItems` ;
+- avec `allowsCustomValue`, « Ajouter « texte » » et `onCreate(text)` restent inchangés ; `inputValue` donne seulement à l'app le texte en cours (nom de création).
+En choix multiple, `inputValue` n'existe pas : le texte sert à chercher l'étiquette suivante.
 
 `validate` reçoit la valeur (id, ou liste d'ids). Un ComboBox obligatoire est vide sans aucun choix ; en choix multiple, aussi avec une liste vide (D-132). Message : « Choisissez une valeur pour « <libellé> ». », ou `requiredMessage` (D-344).
 
@@ -82,6 +94,7 @@ Les options communes de `Field` (`label`, `hideLabel`, `description`, `isRequire
 | Valeur libre : « Ajouter « texte » » en tête si aucun élément n'a ce libellé ; le premier élément trouvé reste mis en avant (D-142) | verrouillé | `ValeurLibre` |
 | Source asynchrone : 2 caractères, 300 ms ; seule la dernière réponse s'affiche ; attente et erreur visibles ; « Réessayer » relance (D-145) | verrouillé | `Asynchrone` |
 | La liste se place sous le champ, au-dessus si la place manque ; jamais coupée par un bord | verrouillé | `Ouverture` |
+| Choix simple, texte piloté par l'app (`inputValue`, `onInputChange`) : pré-rempli, gardé à la sortie et à Échap sans choix ; un choix donne la valeur et le libellé ; `autoFocus` donne le focus à l'ouverture ; sans ces options, rien ne change (D-482) | réglable par l'app | `TexteSaisi` |
 
 ## Contenu
 - Libellé et description d'un élément : une ligne, coupés avec « … » ; la description se coupe d'abord (D-146).
@@ -109,7 +122,7 @@ Le champ prend la largeur demandée (`width`), jamais plus que sa colonne. Sur m
 Erreur de validation : sous le champ, au moment de D-022 (D-130, D-132). Erreur de chargement (asynchrone) : ligne dans la liste avec « Réessayer » ; le choix reste possible après une nouvelle frappe (D-145).
 
 ## Niveau de réglage
-Toutes les règles sont verrouillées. Options par usage : `selectionMode`, source, `allowsCustomValue`, `width`.
+Toutes les règles sont verrouillées, sauf le texte du champ, que l'app peut piloter en choix simple (D-482). Options par usage : `selectionMode`, source, `allowsCustomValue`, `width`, `inputValue`.
 
 ## Placement
 Celui de `Field` : sections de `FormPage`, formulaire dans une modale, ligne de réglage de `SettingsPage` (libellé masqué). Jamais dans la `toolbar`, la `topbar`, la `sidebar`, ni dans une ligne du panneau de détail (D-141, spec Field).
@@ -118,7 +131,7 @@ Celui de `Field` : sections de `FormPage`, formulaire dans une modale, ligne de 
 Reprend l'anatomie commune des champs (`Field`, D-130 à D-133), des étiquettes au style de `SearchInput` et une liste au style du `DropdownMenu`. Ne contient pas d'autre champ. Ne se combine pas avec `SearchInput` dans un même usage.
 
 ## Décisions
-D-006, D-022, D-040, D-047, D-050, D-073, D-074, D-081, D-082, D-087, D-089, D-130, D-131, D-132, D-133, D-134, D-140, D-141, D-142, D-143, D-144, D-145, D-146, D-147
+D-006, D-022, D-040, D-047, D-050, D-073, D-074, D-081, D-082, D-087, D-089, D-130, D-131, D-132, D-133, D-134, D-140, D-141, D-142, D-143, D-144, D-145, D-146, D-147 ; D-482
 
 ## Questions ouvertes
 Aucune.

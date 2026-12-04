@@ -3500,3 +3500,35 @@
 - Raison : dans OneApp sous WebView2, changer de produit laissait le menu figé plusieurs centaines de millisecondes en dev. Mesure (Chrome, CPU ÷4, 12 produits) avec les lignes mémorisées côté app : clic → produit sélectionné 392 → 280 ms.
 - Options écartées : remplacer la sélection de React Aria par `aria-current` (change le contrat d'accessibilité de la spec).
 - Validation : demande de l'utilisateur dans OneApp (« toutes les optimisations sur main »), 2026-12-04.
+
+## D-480 — NumberField : focus, sortie et clavier pilotés par l'app
+- Date : 2026-12-04
+- Portée : NumberField (même principe que D-478 pour TextInput et TextArea)
+- Décision : six options facultatives sur l'élément saisi. `id` et `inputRef` comme D-478 ; `autoFocus` existait déjà. `onFocus` : le champ prend le focus (sélectionner le texte). `onBlur` : le champ perd le focus, après la relecture de la saisie ; `onChange` a déjà reçu la valeur. `onKeyDown` : touche pressée, après les touches du champ (Entrée a déjà relu la saisie) ; sans `continuePropagation`, la touche ne remonte pas, comme TextInput. Ces fonctions sont appelées dans leur dernière version : l'app voit la valeur que `onChange` vient de lui donner. Sans ces options, rien ne change.
+- Raison : dans OneApp, le rang et l'estimation d'une carte s'enregistrent seulement à Entrée ou à la sortie du champ ; `onChange` suit chaque pas des flèches, l'app garde donc un brouillon. Une saisie sur place sélectionne le texte à l'ouverture et Entrée l'enregistre.
+- Options écartées : passer `onKeyDown` au NumberField de React Aria (il appelle la fonction de l'app avant de relire la saisie, avec l'événement brut, sans `continuePropagation`) ; un `onCommit(value)` propre au NumberField (une option de plus quand `onBlur` et `onKeyDown` suffisent et suivent TextInput).
+- Validation : carte blanche de l'utilisateur pour finir la migration des champs de OneApp en respectant socle-ui, 2026-12-04 (choix délégués). docs/validation/components/Champs-pilotes-v1.html. Story `PiloteParLApp`.
+
+## D-481 — TextArea : saisie de code (isCode)
+- Date : 2026-12-04
+- Portée : TextArea ; `fieldBox` (Field) reçoit le choix de la police
+- Décision : option facultative `isCode`. Le texte prend la chasse fixe (`--font-mono`) ; la correction orthographique, l'autocorrection et la majuscule automatique sont coupées (`spellcheck="false"`, `autocorrect="off"`, `autocapitalize="off"`). Anatomie, hauteur ajustée, passage à la ligne et Tab inchangés. Pas de coloration, pas de numéros de ligne. Sans elle, rien ne change.
+- Raison : dans OneApp, un formulaire saisit des scripts PowerShell ; le correcteur soulignait chaque commande et la majuscule automatique changeait le texte. `CodeField` est réservé aux codes à usage unique de 4 à 8 caractères (spec CodeField) : il ne convient pas.
+- Options écartées : `MarkdownEditor` (texte mis en forme, pas un script) ; un composant d'éditeur de code (coloration, numéros : besoin absent).
+- Validation : carte blanche de l'utilisateur, 2026-12-04 (choix délégués). docs/validation/components/Champs-pilotes-v1.html. Story `Code`.
+
+## D-482 — ComboBox : texte du champ piloté par l'app
+- Date : 2026-12-04
+- Portée : ComboBox, choix simple (précise D-147 : le texte n'est plus rétabli quand l'app le pilote)
+- Décision : options facultatives `inputValue` et `onInputChange` (choix simple), et `autoFocus` (les deux modes). Avec `inputValue`, le texte affiché est celui de l'app ; `onInputChange` reçoit chaque frappe et, à un choix, le libellé de l'élément. La valeur ne change toujours qu'à un choix (D-147). La sortie et Échap (liste fermée) ne rétablissent plus le texte : un texte sans choix reste, l'app le valide tel quel. `items` filtre et `loadItems` cherche sur le texte tapé, comme avant ; `allowsCustomValue` et `onCreate` sont inchangés. Sans ces options, rien ne change. Les noms suivent React Aria (`inputValue`, `onInputChange`), mais le champ n'est pas le ComboBox de React Aria (étiquettes, « Ajouter », lignes d'attente) : la règle est codée dans socle.
+- Raison : dans OneApp, le champ « Personne » accepte une adresse e-mail tapée sans la choisir et lance la recherche Keycloak sur le texte ; le choix d'une ressource utilise le texte comme nom de création.
+- Options écartées : vider la valeur à chaque frappe (change le contrat D-147 ; l'app le fait si son usage le demande) ; `inputValue` en choix multiple (le texte y sert à chercher l'étiquette suivante).
+- Validation : carte blanche de l'utilisateur, 2026-12-04 (choix délégués). docs/validation/components/Champs-pilotes-v1.html. Story `TexteSaisi`.
+
+## D-483 — DatePicker : date et heure (granularity)
+- Date : 2026-12-04
+- Portée : DatePicker (pas DateRangePicker) ; précise D-354
+- Décision : option facultative `granularity`, `"day"` (défaut) ou `"minute"`. À la minute, les segments heure et minute suivent la date, au format horaire de la langue ; le calendrier choisit le jour et garde l'heure saisie (00:00 sans heure). Valeur, `minValue` et `maxValue` en ISO local « AAAA-MM-JJTHH:mm », comme `input type="datetime-local"`, sans fuseau ni secondes ; une date seule vaut 00:00. Largeur par défaut `md`. Les messages de borne écrivent l'heure. Sans l'option, rien ne change.
+- Raison : dans OneApp, un champ Jira de type date et heure gardait un champ maison.
+- Options écartées : un `TimeField` dans le volet du calendrier (deux endroits pour une valeur) ; une valeur avec fuseau (les champs de formulaire de l'app sont locaux, comme `datetime-local`).
+- Validation : carte blanche de l'utilisateur, 2026-12-04 (choix délégués). docs/validation/components/Champs-pilotes-v1.html. Story `DateEtHeure`.

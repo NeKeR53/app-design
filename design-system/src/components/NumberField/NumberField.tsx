@@ -2,9 +2,17 @@
  * Champ nombre. Spec : NumberField.spec.md.
  * Validation : docs/validation/components/Nouveaux-P1-v1.html (N1 à N3, options A).
  * Moteur : NumberField de React Aria (format de la langue, rôle, flèches ↑ ↓, Origine / Fin).
+ * D-480 : focus, sortie et clavier pilotés par l'app.
  */
-import { useContext, type KeyboardEvent } from "react";
-import { Button, Group, Input, NumberField as RACNumberField, NumberFieldStateContext } from "react-aria-components/NumberField";
+import { useContext, useLayoutEffect, useRef, type KeyboardEvent, type Ref } from "react";
+import {
+  Button,
+  Group,
+  Input,
+  NumberField as RACNumberField,
+  NumberFieldStateContext,
+  type NumberFieldProps as RACNumberFieldProps,
+} from "react-aria-components/NumberField";
 import { FieldError } from "react-aria-components/FieldError";
 import { I18nProvider } from "react-aria-components/I18nProvider";
 import { Text } from "react-aria-components/Text";
@@ -41,6 +49,22 @@ export interface NumberFieldProps extends FieldBaseProps {
   /** Exemple de valeur, jamais une consigne. */
   placeholder?: string;
   autoFocus?: boolean;
+  /** Identifiant du champ saisi, pour y renvoyer depuis ailleurs (D-480). */
+  id?: string;
+  /** Élément saisi : l'app lui donne le focus ou sélectionne son texte (D-480). */
+  inputRef?: Ref<HTMLInputElement>;
+  /** Le champ prend le focus (D-480). */
+  onFocus?: () => void;
+  /**
+   * Le champ perd le focus, après la relecture de la saisie : `onChange` a déjà reçu la valeur.
+   * L'app enregistre ici une valeur dont les pas des flèches ne sont qu'un brouillon (D-480).
+   */
+  onBlur?: () => void;
+  /**
+   * Touche pressée dans le champ, après les touches du champ (Entrée a déjà relu la saisie) ;
+   * sans `continuePropagation`, la touche ne remonte pas (D-480).
+   */
+  onKeyDown?: RACNumberFieldProps["onKeyDown"];
 }
 
 /** Options transmises en interne : une clé peut valoir `undefined` (exactOptionalPropertyTypes). */
@@ -105,6 +129,31 @@ function useLargeStep(step: number, minValue: number | undefined, maxValue: numb
   };
 }
 
+type AppKeyDown = NonNullable<RACNumberFieldProps["onKeyDown"]>;
+
+/**
+ * Touche pour l'app, comme dans TextInput : sans `continuePropagation`, elle ne remonte pas (D-480).
+ * Posée sur l'élément saisi, elle passe après les touches du champ : Entrée a déjà relu la saisie.
+ */
+function withPropagation(handler: AppKeyDown) {
+  return (e: KeyboardEvent<HTMLInputElement>) => {
+    let stop = true;
+    handler({
+      ...e,
+      preventDefault: () => e.preventDefault(),
+      isDefaultPrevented: () => e.isDefaultPrevented(),
+      stopPropagation: () => {
+        stop = true;
+      },
+      continuePropagation: () => {
+        stop = false;
+      },
+      isPropagationStopped: () => stop,
+    });
+    if (stop && !e.isPropagationStopped()) e.stopPropagation();
+  };
+}
+
 function NumberBox({
   isReadOnly,
   unit,
@@ -113,7 +162,9 @@ function NumberBox({
   minValue,
   maxValue,
   formatOptions,
-}: Loose<Pick<NumberFieldProps, "isReadOnly" | "unit" | "placeholder" | "minValue" | "maxValue" | "formatOptions">> & { step: number }) {
+  inputRef,
+  onKeyDown,
+}: Loose<Pick<NumberFieldProps, "isReadOnly" | "unit" | "placeholder" | "minValue" | "maxValue" | "formatOptions" | "inputRef" | "onKeyDown">> & { step: number }) {
   const m = useMessages();
   const onKeyDownCapture = useLargeStep(step, minValue, maxValue, formatOptions);
   return (
@@ -122,7 +173,7 @@ function NumberBox({
         className={cx(fieldBox({ isReadOnly }), focusWithin, "flex h-(--row-h) items-stretch overflow-hidden", isReadOnly && "pr-8")}
       >
         <Input
-          {...defined({ placeholder })}
+          {...defined({ placeholder, ref: inputRef, onKeyDown: onKeyDown ? withPropagation(onKeyDown) : undefined })}
           className={cx("m-0 h-full min-w-0 flex-1 border-0 bg-transparent pl-2.5 font-sans text-md text-right text-fg tabular-nums outline-none placeholder:text-fg-3", unit ? "pr-1" : "pr-2.5")}
         />
         {unit && (
@@ -165,9 +216,19 @@ export function NumberField({
   formatOptions,
   unit,
   placeholder,
+  inputRef,
+  onFocus,
+  onBlur,
+  onKeyDown,
   ...rest
 }: NumberFieldProps) {
   const m = useMessages();
+  // Entrée et la sortie relisent la saisie (flushSync) avant d'appeler l'app : on appelle sa fonction
+  // du dernier rendu, qui voit la valeur que `onChange` vient de lui donner (D-480).
+  const latest = useRef({ onFocus, onBlur, onKeyDown });
+  useLayoutEffect(() => {
+    latest.current = { onFocus, onBlur, onKeyDown };
+  });
   const toNumber = (n: number | null | undefined) => (n === null ? Number.NaN : n);
   const fromNumber = (n: number) => (Number.isNaN(n) ? null : n);
   return (
@@ -186,6 +247,8 @@ export function NumberField({
           maxValue,
           step,
           formatOptions,
+          onFocus: onFocus ? () => latest.current.onFocus?.() : undefined,
+          onBlur: onBlur ? () => latest.current.onBlur?.() : undefined,
         })}
         // Bornes vérifiées en quittant le champ, avec un message (D-356) : la valeur saisie n'est pas corrigée en silence.
         commitBehavior="validate"
@@ -204,6 +267,8 @@ export function NumberField({
           minValue={minValue}
           maxValue={maxValue}
           formatOptions={formatOptions}
+          inputRef={inputRef}
+          onKeyDown={onKeyDown ? (e) => latest.current.onKeyDown?.(e) : undefined}
         />
         {description && (
           <Text slot="description" className="socle-desc text-sm text-fg-3 group-data-invalid/field:hidden">

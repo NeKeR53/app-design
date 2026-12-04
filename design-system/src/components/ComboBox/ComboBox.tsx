@@ -1,7 +1,7 @@
 /*
  * ComboBox : champ de formulaire qui propose une liste de choix pendant la saisie.
  * Choix simple ou multiple, source locale ou asynchrone (D-140).
- * Spec : ComboBox.spec.md. Décisions : D-140 à D-147 ; anatomie des champs : Field.spec.md (D-130 à D-134).
+ * Spec : ComboBox.spec.md. Décisions : D-140 à D-147 ; D-482 (texte piloté par l'app) ; anatomie des champs : Field.spec.md (D-130 à D-134).
  * Le champ n'est pas un ComboBox de React Aria (étiquettes, « Ajouter », lignes d'attente dans la liste) :
  * il fournit lui-même les contextes de libellé, d'aide et d'erreur pour reprendre les pièces de Field.
  */
@@ -44,6 +44,8 @@ interface ComboBoxBaseProps extends FieldBaseProps {
   allowsCustomValue?: boolean;
   /** Crée l'élément pour « Ajouter » ; sans elle, l'id et le libellé sont le texte (D-142). */
   onCreate?: (text: string) => ComboBoxItem | Promise<ComboBoxItem>;
+  /** Focus à l'ouverture (premier champ d'une modale) (D-482). */
+  autoFocus?: boolean;
 }
 
 export interface ComboBoxSingleProps extends ComboBoxBaseProps {
@@ -53,6 +55,13 @@ export interface ComboBoxSingleProps extends ComboBoxBaseProps {
   onChange?: (value: string | null) => void;
   /** Renvoie la phrase qui dit quoi corriger, ou rien (D-132). */
   validate?: (value: string | null) => string | null | undefined;
+  /**
+   * Texte du champ, piloté par l'app (D-482) : pré-rempli, lu pour une recherche, gardé tel quel
+   * sans choix. La sortie et Échap ne le rétablissent plus ; un choix le remplace par le libellé.
+   */
+  inputValue?: string;
+  /** Texte du champ changé : frappe, choix (libellé), rétablissement (D-482). */
+  onInputChange?: (text: string) => void;
 }
 
 export interface ComboBoxMultipleProps extends ComboBoxBaseProps {
@@ -135,6 +144,7 @@ export function ComboBox(props: ComboBoxProps) {
     selectedItems,
     allowsCustomValue = false,
     onCreate,
+    autoFocus,
   } = props;
   const multiple = props.selectionMode === "multiple";
   const m = useMessages();
@@ -167,17 +177,25 @@ export function ComboBox(props: ComboBoxProps) {
   const selectedLabel = !multiple && ids[0] ? labelOf(ids[0]) : "";
 
   /* ---------- Texte, liste ---------- */
-  const [text, setText] = useState(selectedLabel);
+  // Choix simple : l'app peut piloter le texte (D-482) ; sinon le champ le garde.
+  const single = props.selectionMode !== "multiple" ? props : null;
+  const textControlled = single?.inputValue !== undefined;
+  const [ownText, setOwnText] = useState(selectedLabel);
+  const text = single?.inputValue ?? ownText;
+  const setText = (next: string) => {
+    if (!textControlled) setOwnText(next);
+    if (next !== text) single?.onInputChange?.(next);
+  };
   const [typed, setTyped] = useState(false); // le texte vient de la frappe : il filtre
   const [open, setOpen] = useState(false);
   const [hlState, setHlState] = useState<{ key: string; i: number }>({ key: "", i: -1 });
   const [armed, setArmed] = useState<number | null>(null); // étiquette mise en avant (D-147)
   const [focused, setFocused] = useState(false);
 
-  // En choix simple, le texte suit la valeur quand on n'est pas en train de taper.
+  // En choix simple, le texte suit la valeur quand on n'est pas en train de taper, sauf s'il est à l'app (D-482).
   useEffect(() => {
-    if (!multiple && !focused) setText(selectedLabel);
-  }, [multiple, focused, selectedLabel]);
+    if (!multiple && !focused && !textControlled) setOwnText(selectedLabel);
+  }, [multiple, focused, selectedLabel, textControlled]);
 
   /* ---------- Source asynchrone (D-145, D-081, D-082) ---------- */
   const [remote, setRemote] = useState<AsyncState>({ status: "short" });
@@ -347,7 +365,7 @@ export function ComboBox(props: ComboBoxProps) {
       if (open) {
         e.preventDefault();
         closeList();
-      } else if (typed || text !== (multiple ? "" : selectedLabel)) {
+      } else if (!textControlled && (typed || text !== (multiple ? "" : selectedLabel))) {
         e.preventDefault();
         restoreText();
       }
@@ -373,7 +391,9 @@ export function ComboBox(props: ComboBoxProps) {
       setFocused(false);
       closeList();
       setArmed(null);
-      restoreText(); // la valeur ne change jamais sans un choix (D-147)
+      // La valeur ne change jamais sans un choix (D-147) ; un texte piloté par l'app reste tel quel (D-482).
+      if (textControlled) setTyped(false);
+      else restoreText();
       if (dirty) setShown(check);
     }, 0);
   };
@@ -466,6 +486,7 @@ export function ComboBox(props: ComboBoxProps) {
           aria-invalid={isInvalid || undefined}
           aria-required={isRequired || undefined}
           autoComplete="off"
+          autoFocus={autoFocus}
           disabled={isDisabled}
           readOnly={isReadOnly}
           placeholder={multiple && ids.length ? "" : placeholder}

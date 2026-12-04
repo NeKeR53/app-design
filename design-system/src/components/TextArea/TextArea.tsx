@@ -1,6 +1,6 @@
 /*
  * Champ de texte sur plusieurs lignes, qui grandit avec le texte. Spec : TextArea.spec.md.
- * Décisions : D-022, D-130 à D-133 ; D-343 (limite dépassable), D-344 (message d'obligation) ; D-478 (focus et clavier pilotés par l'app). Adapté du starter Tailwind de React Aria (Apache 2.0).
+ * Décisions : D-022, D-130 à D-133 ; D-343 (limite dépassable), D-344 (message d'obligation) ; D-478 (focus et clavier pilotés par l'app) ; D-481 (code). Adapté du starter Tailwind de React Aria (Apache 2.0).
  */
 import { useCallback, useId, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { TextArea as RACTextArea, TextField as RACTextField, type TextFieldProps as RACTextFieldProps } from "react-aria-components/TextField";
@@ -34,6 +34,11 @@ export interface TextAreaProps extends FieldBaseProps {
   onKeyDown?: RACTextFieldProps["onKeyDown"];
   /** Le champ prend le focus (D-478). */
   onFocus?: () => void;
+  /**
+   * Code ou script (PowerShell, YAML) : chasse fixe, sans correction orthographique,
+   * autocorrection ni majuscule automatique (D-481).
+   */
+  isCode?: boolean;
 }
 
 /** Ajuste la hauteur au texte, entre minRows et maxRows lignes (D-133). */
@@ -65,6 +70,7 @@ export function TextArea({
   defaultValue,
   onChange,
   inputRef,
+  isCode = false,
   ...rest
 }: TextAreaProps) {
   const m = useMessages();
@@ -101,7 +107,12 @@ export function TextArea({
           ref={setRef}
           rows={minRows}
           {...defined({ placeholder })}
-          className={cx(fieldBox({ isReadOnly }), "block resize-none px-2.5 py-1.5 leading-(--lh) placeholder:text-fg-3", isReadOnly && "pr-8")}
+          {...(isCode ? { spellCheck: false, autoCorrect: "off", autoCapitalize: "off" } : {})}
+          className={cx(
+            fieldBox({ isReadOnly, isCode }),
+            "block resize-none px-2.5 py-1.5 leading-(--lh) placeholder:text-fg-3",
+            isReadOnly && "pr-8",
+          )}
         />
         {isReadOnly && <ReadOnlyLock />}
       </div>

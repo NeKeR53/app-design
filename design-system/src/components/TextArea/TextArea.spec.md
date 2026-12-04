@@ -6,7 +6,8 @@ Validation : docs/validation/components/FormFields-v1.html
 Champ de saisie d'un texte libre sur plusieurs lignes : une note, une description, un commentaire.
 Ne pas l'utiliser pour :
 - une seule ligne : prendre `TextInput` ;
-- un texte mis en forme (titres, listes, liens) : prendre `MarkdownEditor`.
+- un texte mis en forme (titres, listes, liens) : prendre `MarkdownEditor` ;
+- un code à usage unique reçu par SMS ou e-mail : prendre `CodeField`. Un script ou un code source se saisit ici, avec `isCode` (D-481).
 
 ## Anatomie
 Celle de `Field` (Field.spec.md), plus :
@@ -31,10 +32,12 @@ Les options communes de `Field`, plus :
 | `inputRef` | `Ref<HTMLTextAreaElement>` | aucune | Élément saisi : l'app lui donne le focus (D-478). |
 | `onKeyDown` | `(event) => void` | aucune | Touche pressée dans le champ : Ctrl+Entrée qui envoie, Échap qui annule (D-478). Entrée seule garde le retour à la ligne. |
 | `onFocus` | `() => void` | aucune | Le champ prend le focus (D-478). |
+| `isCode` | `boolean` | `false` | Code ou script (PowerShell, YAML, requête) : chasse fixe (`--font-mono`), sans correction orthographique, autocorrection ni majuscule automatique (D-481). |
 
 ## Exclus
 - Pas de poignée de redimensionnement (D-133).
 - Pas de mise en forme, pas d'envoi à Entrée (zone de message de discussion : autre composant).
+- Avec `isCode` : pas de coloration syntaxique, pas de numéros de ligne, pas d'indentation à Tab (Tab sort du champ) (D-481).
 - Les exclusions de `Field`.
 
 ## États
@@ -48,6 +51,7 @@ Ceux de `Field`. Compteur : « n caractères en trop » en `--danger` au-delà d
 | Limite dépassable : pas de `maxlength` natif, un collage n'est pas coupé ; au-delà, compteur en `--danger`, lu par une zone `aria-live="polite"` 1 s après la dernière frappe ; erreur « Saisissez n caractères au plus. » en quittant le champ ou à l'envoi, envoi refusé (D-343) | verrouillé | `LimiteDepassable` |
 | Vérification : celle de `Field` (D-132) | verrouillé | `Verification` |
 | `inputRef`, `id`, `onKeyDown`, `onFocus` portent sur l'élément saisi ; la hauteur ajustée ne change pas ; sans eux, rien ne change (D-478) | réglable par l'app | `FocusEtClavier` |
+| `isCode` : chasse fixe `--font-mono`, `spellcheck="false"`, `autocorrect="off"`, `autocapitalize="off"` ; le texte saisi reste tel quel ; anatomie, hauteur ajustée, passage à la ligne et Tab inchangés ; sans elle, rien ne change (D-481) | réglable | `Code` |
 
 ## Contenu
 Les lignes trop longues passent à la ligne. Les règles de libellé, d'aide et d'erreur sont celles de `Field`.
@@ -74,7 +78,7 @@ Celui de `Field`.
 `Field` et un `textarea`.
 
 ## Décisions
-D-022, D-130, D-131, D-132, D-133 ; D-478
+D-022, D-130, D-131, D-132, D-133 ; D-478, D-481
 
 ## Questions ouvertes
 Aucune.

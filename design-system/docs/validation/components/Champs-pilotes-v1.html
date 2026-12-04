@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NumberField, TextArea, ComboBox et DatePicker pilotés par l'app (D-480 à D-483)</title>
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--fg:#17212b;--fg-2:#4a5562;--line:#d9dee4;--accent:#2f6fde;--radius:8px;font-family:system-ui,sans-serif}
+[data-theme=dark]{--bg:#15191e;--surface:#1d2228;--fg:#e8ecf0;--fg-2:#a7b0ba;--line:#333b44;--accent:#6c9cf0}
+body{margin:0;background:var(--bg);color:var(--fg);font-size:14px;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:24px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f8a4c;color:#fff;font-size:12px;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+label{display:block;font-weight:500;margin-bottom:4px}
+input,textarea{width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.err{color:#c0392b;font-size:13px}
+button{font:inherit;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+code{font-size:12.5px}
+.mono{font-family:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace}
+.row{display:flex;gap:8px;align-items:center}
+.muted{color:var(--fg-2)}
+</style>
+</head>
+<body>
+<main>
+<p><span class="badge">VALIDÉ le 2026-12-04</span> <span class="muted">— choix délégués (carte blanche pour finir la migration des champs de OneApp)</span></p>
+<h1>NumberField, TextArea, ComboBox et DatePicker pilotés par l'app</h1>
+<p>Quatre options facultatives. Sans elles, chaque champ se dessine et se comporte comme en 1.45.1. <button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'':'dark'">Clair / sombre</button></p>
+
+<h2>Actuellement / Proposition</h2>
+<div class="cols">
+  <div class="card">
+    <h3>Actuellement (1.45.1)</h3>
+    <p class="muted"><b>NumberField</b> : <code>onChange</code> suit chaque pas des flèches ; l'app ne sait pas quand la saisie est finie (pas de <code>onBlur</code>, pas d'Entrée), ni sélectionner le texte.</p>
+    <p class="muted"><b>TextArea</b> : un script PowerShell est souligné par le correcteur, la première lettre passe en majuscule.</p>
+    <p class="muted"><b>ComboBox</b> : un texte tapé sans choix est effacé à la sortie ; l'app ne peut ni pré-remplir le texte ni le lire.</p>
+    <p class="muted"><b>DatePicker</b> : au jour seulement ; un champ Jira date et heure reste maison.</p>
+  </div>
+  <div class="card">
+    <h3>Proposition (1.46.0) — jouable</h3>
+    <label for="rang">Rang (D-480)</label>
+    <div class="row"><input id="rang" value="3" style="width:120px;text-align:right"><span id="rs" class="muted">Enregistré : 3</span></div>
+    <p class="muted">Flèches : brouillon. Entrée ou sortie : enregistré. Le texte est sélectionné à l'entrée.</p>
+    <label for="ps">Script PowerShell (D-481)</label>
+    <textarea id="ps" class="mono" rows="3" spellcheck="false" autocorrect="off" autocapitalize="off">get-Service | where Status -eq 'Running'</textarea>
+    <label for="pe" style="margin-top:12px">Personne (D-482)</label>
+    <input id="pe" value="ines.b@exemple.org"><p class="muted">Texte gardé à la sortie sans choix ; un choix le remplace par le libellé.</p>
+    <label for="dh">Début de l'intervention (D-483)</label>
+    <input id="dh" type="datetime-local" value="2026-11-24T09:30" style="width:240px"><p class="muted">Valeur : <code id="dv">2026-11-24T09:30</code></p>
+  </div>
+</div>
+<script>
+var r=document.getElementById('rang'),saved=function(){document.getElementById('rs').textContent='Enregistré : '+r.value};
+r.addEventListener('focus',function(){r.select()});r.addEventListener('blur',saved);
+r.addEventListener('keydown',function(e){if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();r.value=Number(r.value||0)+(e.key==='ArrowUp'?1:-1)}else if(e.key==='Enter')saved()});
+document.getElementById('dh').addEventListener('input',function(){document.getElementById('dv').textContent=this.value});
+</script>
+
+<h2>Déjà décidé</h2>
+<ul>
+<li>D-478 : <code>id</code>, <code>inputRef</code>, <code>onKeyDown</code>, <code>onFocus</code> sur TextInput et TextArea ; D-480 étend le principe à NumberField.</li>
+<li>D-356 : flèches, pas de dix, bornes vérifiées en quittant le champ (NumberField), inchangés.</li>
+<li>D-147 : la valeur d'un ComboBox ne change jamais sans un choix ; toujours vrai avec D-482.</li>
+<li>D-354 : calendrier d'un mois, saisie par segments ; inchangés à la minute.</li>
+<li>CodeField : réservé aux codes à usage unique de 4 à 8 caractères ; il ne sert pas aux scripts.</li>
+</ul>
+
+<h2>Décisions (D-480 à D-483)</h2>
+<table>
+<tr><th>Option</th><th>Composant</th><th>Usage</th><th>Décision</th></tr>
+<tr><td><code>id</code>, <code>inputRef</code>, <code>onFocus</code>, <code>onBlur</code>, <code>onKeyDown</code></td><td>NumberField</td><td>Enregistrer à Entrée ou à la sortie ; sélectionner le texte ; <code>onBlur</code> et Entrée arrivent après la relecture de la saisie. Sans <code>continuePropagation</code>, la touche ne remonte pas.</td><td>D-480</td></tr>
+<tr><td><code>isCode</code></td><td>TextArea</td><td>Script ou code : chasse fixe, sans correcteur, autocorrection ni majuscule automatique.</td><td>D-481</td></tr>
+<tr><td><code>inputValue</code>, <code>onInputChange</code>, <code>autoFocus</code></td><td>ComboBox (choix simple)</td><td>Texte piloté par l'app : pré-rempli, lu pour la recherche, gardé tel quel sans choix. La valeur ne change qu'à un choix.</td><td>D-482</td></tr>
+<tr><td><code>granularity="minute"</code></td><td>DatePicker</td><td>Date et heure, « AAAA-MM-JJTHH:mm » comme <code>datetime-local</code> ; le calendrier garde l'heure.</td><td>D-483</td></tr>
+</table>
+<p class="muted">Écartés : <code>onKeyDown</code> confié au NumberField de React Aria (appelé avant la relecture, sans <code>continuePropagation</code>) ; un éditeur de code coloré ; vider la valeur du ComboBox à chaque frappe ; l'heure dans le volet du calendrier.</p>
+
+<h2>Avant / après</h2>
+<table>
+<tr><th>Composant</th><th>Ce qui change</th><th>Type</th><th>Décision</th></tr>
+<tr><td>NumberField</td><td>Avant : pas d'accès à l'élément saisi ni à la fin de saisie. Après : <code>id</code>, <code>inputRef</code>, <code>onFocus</code>, <code>onBlur</code>, <code>onKeyDown</code>. Rendu identique.</td><td>Nouvelles options facultatives (mineure)</td><td>D-480</td></tr>
+<tr><td>TextArea</td><td>Avant : police du texte, correcteur actif. Après, avec <code>isCode</code> : <code>--font-mono</code>, correcteur, autocorrection et majuscule coupés.</td><td>Nouvelle option facultative (mineure)</td><td>D-481</td></tr>
+<tr><td>ComboBox</td><td>Avant : texte propre au champ, rétabli à la sortie. Après, avec <code>inputValue</code> : texte de l'app, gardé sans choix ; <code>autoFocus</code>.</td><td>Nouvelles options facultatives (mineure)</td><td>D-482</td></tr>
+<tr><td>DatePicker</td><td>Avant : jour seulement. Après, avec <code>granularity="minute"</code> : segments heure et minute, largeur <code>md</code>.</td><td>Nouvelle option facultative (mineure)</td><td>D-483</td></tr>
+</table>
+<p class="muted">Stories : <code>PiloteParLApp</code> (NumberField), <code>Code</code> (TextArea), <code>TexteSaisi</code> (ComboBox), <code>DateEtHeure</code> (DatePicker), avec tests d'interaction.</p>
+</main>
+</body>
+</html>

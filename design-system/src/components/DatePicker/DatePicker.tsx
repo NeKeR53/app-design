@@ -2,6 +2,7 @@
  * Champ de date et champ de plage de dates. Spec : DatePicker.spec.md.
  * Validation : docs/validation/components/Nouveaux-P1-v1.html (D1 à D4, options A).
  * Moteur : DatePicker, DateRangePicker, DateInput de React Aria. Dates en chaînes ISO à l'API.
+ * D-483 : date et heure (`granularity="minute"`), valeur « AAAA-MM-JJTHH:mm ».
  */
 import { useContext, useMemo, type ReactNode } from "react";
 import { DatePicker as RACDatePicker, DateInput, DateSegment, type DateValue } from "react-aria-components/DatePicker";
@@ -20,9 +21,9 @@ import type { SocleMessages } from "../../i18n/messages";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { FieldLabel, ReadOnlyLock, defined, errorText, fieldBox, fieldRoot, type FieldBaseProps } from "../Field/Field";
 import { RangeCalendar, SingleCalendar } from "./Calendar";
-import { formatLong, toCalendarDate, toIso, type DateRange, type IsoDate } from "./dates";
+import { formatLong, toCalendarDate, toDateValue, toIso, toIsoValue, type DateGranularity, type DateRange, type IsoDate } from "./dates";
 
-export type { DateRange, IsoDate } from "./dates";
+export type { DateGranularity, DateRange, IsoDate } from "./dates";
 
 interface DateFieldOptions extends FieldBaseProps {
   /** Première date permise, ISO (« 2026-01-01 ») ; vérifiée en quittant le champ. */
@@ -37,7 +38,12 @@ interface DateFieldOptions extends FieldBaseProps {
 }
 
 export interface DatePickerProps extends DateFieldOptions {
-  /** Date choisie, ISO « AAAA-MM-JJ » ; null : vide. */
+  /**
+   * Précision (D-483) : `day` (défaut), ou `minute` pour une date et une heure ; les segments heure et minute
+   * s'ajoutent, le calendrier choisit le jour. Valeurs, bornes comprises, en « AAAA-MM-JJTHH:mm ».
+   */
+  granularity?: DateGranularity;
+  /** Date choisie, ISO « AAAA-MM-JJ » (« AAAA-MM-JJTHH:mm » à la minute) ; null : vide. */
   value?: IsoDate | null;
   defaultValue?: IsoDate | null;
   /** Appelé quand la date est complète ou vidée. */
@@ -161,9 +167,14 @@ function DateHelp({
   );
 }
 
-function useBounds(minValue: IsoDate | undefined, maxValue: IsoDate | undefined, isDateUnavailable: ((d: IsoDate) => boolean) | undefined) {
-  const min = useMemo(() => toCalendarDate(minValue), [minValue]);
-  const max = useMemo(() => toCalendarDate(maxValue), [maxValue]);
+function useBounds(
+  minValue: IsoDate | undefined,
+  maxValue: IsoDate | undefined,
+  isDateUnavailable: ((d: IsoDate) => boolean) | undefined,
+  granularity: DateGranularity = "day",
+) {
+  const min = useMemo(() => toDateValue(minValue, granularity), [minValue, granularity]);
+  const max = useMemo(() => toDateValue(maxValue, granularity), [maxValue, granularity]);
   const unavailable = useMemo(() => (isDateUnavailable ? (d: DateValue) => isDateUnavailable(toIso(d)) : undefined), [isDateUnavailable]);
   return { min, max, unavailable };
 }
@@ -176,7 +187,8 @@ export function DatePicker({
   isRequired,
   requiredMessage,
   isReadOnly,
-  width = "sm",
+  granularity = "day",
+  width = granularity === "minute" ? "md" : "sm",
   value,
   defaultValue,
   onChange,
@@ -186,7 +198,7 @@ export function DatePicker({
   ...rest
 }: DatePickerProps) {
   const m = useMessages();
-  const { min, max, unavailable } = useBounds(minValue, maxValue, isDateUnavailable);
+  const { min, max, unavailable } = useBounds(minValue, maxValue, isDateUnavailable, granularity);
   return (
     <I18nProvider locale={m.locale}>
       <RACDatePicker
@@ -195,14 +207,14 @@ export function DatePicker({
           isRequired,
           isReadOnly,
           isInvalid: error ? true : undefined,
-          value: value === undefined ? undefined : toCalendarDate(value),
-          defaultValue: defaultValue === undefined ? undefined : toCalendarDate(defaultValue),
+          value: value === undefined ? undefined : toDateValue(value, granularity),
+          defaultValue: defaultValue === undefined ? undefined : toDateValue(defaultValue, granularity),
           minValue: min ?? undefined,
           maxValue: max ?? undefined,
           isDateUnavailable: unavailable,
-          onChange: onChange ? (d: DateValue | null) => onChange(d ? toIso(d) : null) : undefined,
+          onChange: onChange ? (d: DateValue | null) => onChange(d ? toIsoValue(d, granularity) : null) : undefined,
         })}
-        granularity="day"
+        granularity={granularity}
         shouldCloseOnSelect
         className={fieldRoot(width)}
       >

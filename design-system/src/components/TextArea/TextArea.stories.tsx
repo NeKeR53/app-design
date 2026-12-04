@@ -133,3 +133,32 @@ export const FocusEtClavier: Story = {
     await expect(area.getBoundingClientRect().height).toBeGreaterThan(0);
   },
 };
+
+/** Script dans un formulaire : chasse fixe, sans correction ni majuscule automatique ; le texte saisi reste tel quel (D-481). */
+export const Code: Story = {
+  render: function Render() {
+    const [value, setValue] = useState("");
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <TextArea label="Script PowerShell" isCode value={value} onChange={setValue} width="lg" />
+        <TextArea label="Commentaire" width="lg" />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const code = c.getByRole("textbox", { name: /^Script PowerShell/ });
+    const text = c.getByRole("textbox", { name: /^Commentaire/ });
+    const mono = getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim();
+    await expect(getComputedStyle(code).fontFamily).toBe(mono);
+    await expect(getComputedStyle(text).fontFamily).not.toBe(mono);
+    await expect(code).toHaveAttribute("spellcheck", "false");
+    await expect(code).toHaveAttribute("autocorrect", "off");
+    await expect(code).toHaveAttribute("autocapitalize", "off");
+    // Sans isCode, rien ne change.
+    await expect(text).not.toHaveAttribute("spellcheck");
+    await userEvent.click(code);
+    await userEvent.keyboard("get-Service | where Status -eq 'Running'");
+    await expect(code).toHaveValue("get-Service | where Status -eq 'Running'");
+  },
+};

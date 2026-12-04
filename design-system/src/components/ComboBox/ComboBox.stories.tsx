@@ -290,3 +290,60 @@ export const Verification: Story = {
     await expect(c.getByText("(facultatif)")).toBeInTheDocument();
   },
 };
+
+/** Champ « Personne » : l'app pilote le texte, pré-rempli, gardé tel quel sans choix ; un choix le remplace par le libellé (D-482). */
+function Personne() {
+  const [text, setText] = useState("hugo");
+  const [value, setValue] = useState<string | null>(null);
+  return (
+    <div className="flex w-[480px] flex-col gap-3">
+      <ComboBox
+        label="Personne"
+        placeholder="Nom ou adresse e-mail"
+        autoFocus
+        loadItems={api}
+        inputValue={text}
+        onInputChange={setText}
+        value={value}
+        onChange={setValue}
+      />
+      <output data-testid="text">{text}</output>
+      <output data-testid="value">{JSON.stringify(value)}</output>
+      <button type="button">Après</button>
+    </div>
+  );
+}
+
+/** Texte piloté par l'app : `inputValue`, `onInputChange`, `autoFocus` (D-482). */
+export const TexteSaisi: Story = {
+  render: () => <Personne />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const input = c.getByRole("combobox", { name: /Personne/ });
+    // Pré-rempli par l'app, focus à l'ouverture, liste fermée.
+    await waitFor(() => expect(input).toHaveFocus());
+    await expect(input).toHaveValue("hugo");
+    await expect(input).toHaveAttribute("aria-expanded", "false");
+    // Une adresse tapée sans suggestion : la sortie la garde, la valeur reste vide.
+    await userEvent.clear(input);
+    await userEvent.type(input, "ines.b@exemple.org");
+    await waitFor(() => expect(body().getByText("Aucun résultat")).toBeInTheDocument(), { timeout: 2000 });
+    await expect(c.getByTestId("text")).toHaveTextContent("ines.b@exemple.org");
+    await userEvent.tab();
+    await waitFor(() => expect(input).toHaveAttribute("aria-expanded", "false"));
+    await expect(input).toHaveValue("ines.b@exemple.org");
+    await expect(valueOf(canvasElement)).toBeNull();
+    // Échap, liste fermée : le texte de l'app reste.
+    await userEvent.click(input);
+    await userEvent.keyboard("{Escape}");
+    await expect(input).toHaveValue("ines.b@exemple.org");
+    // Un choix : la valeur change, le texte devient le libellé.
+    await userEvent.clear(input);
+    await userEvent.type(input, "mdur");
+    await waitFor(() => expect(body().getAllByRole("option")).toHaveLength(1), { timeout: 2000 });
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(valueOf(canvasElement)).toBe("p0"));
+    await expect(c.getByTestId("text")).toHaveTextContent("Marie Durand");
+    await expect(input).toHaveValue("Marie Durand");
+  },
+};

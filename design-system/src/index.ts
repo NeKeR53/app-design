@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.45.0";
+export const SOCLE_VERSION = "1.46.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -169,7 +169,7 @@ export type { ProgressIndicatorProps, StepItem, StepStatus } from "./components/
 export { Popover } from "./components/Popover/Popover";
 export type { PopoverProps, PopoverWidth, PopoverPlacement } from "./components/Popover/Popover";
 export { DatePicker, DateRangePicker } from "./components/DatePicker/DatePicker";
-export type { DatePickerProps, DateRangePickerProps, DatePreset, DateRange, IsoDate } from "./components/DatePicker/DatePicker";
+export type { DatePickerProps, DateRangePickerProps, DatePreset, DateRange, DateGranularity, IsoDate } from "./components/DatePicker/DatePicker";
 export { Alert } from "./components/Alert/Alert";
 export type { AlertProps, AlertTone, AlertAction } from "./components/Alert/Alert";
 export { NumberField } from "./components/NumberField/NumberField";
