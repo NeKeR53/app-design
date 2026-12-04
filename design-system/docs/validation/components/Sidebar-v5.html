@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidebar v5 — état d'un élément sur deux lignes (succès, échec, raison)</title>
+<style>
+  :root {
+    --bg: #faf9f7; --surface: #ffffff; --side-bg: #f3f1ee; --fg: #1f1e1c; --fg-2: #55524c; --fg-3: #85817a;
+    --line: #e4e1dc; --hover: #ebe8e3; --selected: #e2ded8; --accent: #ae5528; --highlight: #ae5528;
+    --success: #15803d; --warning: #b45309; --danger: #c62828; --tip-bg: #1f1e1c; --tip-fg: #ffffff;
+    --row2-h: 48px; --fs: 13px; --fs-sm: 12px;
+  }
+  [data-theme="dark"] {
+    --bg: #1b1a18; --surface: #232220; --side-bg: #1f1e1c; --fg: #f1efeb; --fg-2: #c4c0b8; --fg-3: #8f8a82;
+    --line: #34322e; --hover: #2c2a27; --selected: #36332f; --accent: #de8e69; --highlight: #de8e69;
+    --success: #5cc98a; --warning: #e0a24a; --danger: #f07167; --tip-bg: #f1efeb; --tip-fg: #1f1e1c;
+  }
+  [data-density="web"] { --row2-h: 56px; --fs: 14px; --fs-sm: 13px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: var(--fs)/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 16px; margin: 0; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: var(--warning); color: #fff; }
+  .toggles { margin-left: auto; display: flex; gap: 8px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 6px; padding: 4px 10px; }
+  button[aria-pressed="true"] { background: var(--selected); }
+  main { padding: 24px; display: grid; gap: 28px; max-width: 1200px; }
+  section h2 { font-size: 14px; margin: 0 0 4px; }
+  section p.lead { margin: 0 0 12px; color: var(--fg-2); }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .card > .cap { padding: 8px 12px; border-bottom: 1px solid var(--line); font-weight: 600; display: flex; justify-content: space-between; }
+  .card > .cap small { font-weight: 400; color: var(--fg-3); }
+  .card.chosen { outline: 2px solid var(--accent); }
+  .card.dropped { opacity: .45; }
+  /* Sidebar factice */
+  .side { background: var(--side-bg); padding: 8px; width: 100%; }
+  .sec { font-size: var(--fs-sm); color: var(--fg-3); padding: 6px 8px; }
+  .row { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: var(--row2-h); padding: 4px 8px; border-radius: 8px; }
+  .row:hover, .row:focus-visible { background: var(--hover); outline: none; }
+  .row:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+  .row.sel { background: var(--selected); }
+  .l1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .l1 .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .l2 { display: flex; gap: 6px; color: var(--fg-2); font-size: var(--fs-sm); min-width: 0; }
+  .l2 .s { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .l2 .m { color: var(--fg-3); font-size: 11px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .dot.unread { background: var(--highlight); }
+  .dot.activity { background: var(--fg-3); animation: pulse 1.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .dot.activity { animation: none; } }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .ico { width: 14px; height: 14px; flex: none; display: inline-grid; place-items: center; position: relative; }
+  .ico svg { width: 14px; height: 14px; }
+  .warning { color: var(--warning); } .success { color: var(--success); } .danger { color: var(--danger); }
+  .ico[data-tip]:hover::after, .ico[data-tip]:focus-visible::after {
+    content: attr(data-tip); position: absolute; right: 0; top: 20px; z-index: 5; white-space: pre; max-width: 280px;
+    background: var(--tip-bg); color: var(--tip-fg); font-size: 12px; padding: 4px 8px; border-radius: 6px; }
+  .note { color: var(--fg-3); font-size: 12px; padding: 8px 12px; border-top: 1px solid var(--line); }
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .vote { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+  .box ul, .box ol { margin: 6px 0 0; padding-left: 20px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  code { font-size: 12px; }
+</style>
+</head>
+<body data-theme="light" data-density="desktop">
+<header>
+  <h1>Sidebar v5 — état d'un élément sur deux lignes</h1>
+  <span class="badge" id="status">PROPOSITION</span>
+  <div class="toggles">
+    <button data-toggle="theme" aria-pressed="false">Sombre</button>
+    <button data-toggle="density" aria-pressed="false">Web (confortable)</button>
+    <button id="copy">Copier mes choix</button>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>Le besoin</h2>
+    <p class="lead">Une liste de tâches ou de conversations dans la sidebar (exemple : des agents) doit dire, d'un coup d'œil, « fini avec succès », « en échec » ou « à traiter », et dire pourquoi. Aujourd'hui, <code>Sidebar.TreeItem</code> n'a que <code>status="warning"</code> (triangle, nom accessible fixe « À traiter », sans info-bulle) et le point de non-lu (<code>--highlight</code>, l'accent). Une tâche finie avec succès n'a donc que le point de non-lu : avec un accent chaud (rouille), il se lit comme une erreur.</p>
+  </section>
+
+  <section>
+    <h2>Actuellement / Proposition</h2>
+    <div class="pair">
+      <div class="card"><div class="cap">Actuellement <small>socle-ui 1.45.1</small></div><div class="side" id="now"></div>
+        <div class="note">Fini : point d'accent seul. Échec et « à traiter » : même triangle, sans raison. Survolez : aucune info-bulle.</div></div>
+      <div class="card"><div class="cap">Proposition <small>1.46.0, option facultative</small></div><div class="side" id="next"></div>
+        <div class="note">Survolez ou tabulez sur une icône : la raison s'affiche. Le point de non-lu garde son sens.</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Q1 — Quels signes d'état ?</h2>
+    <div class="options" data-q="Q1">
+      <div class="card" data-opt="A"><div class="cap">A — trois icônes <small>recommandé</small></div><div class="side" data-render="icons"></div>
+        <div class="note"><code>status</code> : <code>"success"</code> (cercle coché, <code>--success</code>), <code>"warning"</code> (triangle, <code>--warning</code>), <code>"danger"</code> (cercle « ! », <code>--danger</code>). Forme et couleur différentes : lisible sans la couleur (contraste élevé, daltonisme).</div></div>
+      <div class="card" data-opt="B"><div class="cap">B — point coloré par ton</div><div class="side" data-render="dots"></div>
+        <div class="note">Un point de 8 px vert, orange ou rouge. Plus discret, mais il se confond avec le point de non-lu et se lit seulement par la couleur.</div></div>
+    </div>
+    <div class="vote" data-q="Q1"><button data-v="A">Valider A</button><button data-v="B">Valider B</button><button data-v="Autre">Autre</button></div>
+  </section>
+
+  <section>
+    <h2>Q2 — Comment dire la raison ?</h2>
+    <div class="options" data-q="Q2">
+      <div class="card" data-opt="A"><div class="cap">A — <code>statusLabel</code> : nom et info-bulle <small>recommandé</small></div><div class="side" data-render="tip"></div>
+        <div class="note"><code>statusLabel?: string</code>. L'icône est annoncée avec ce texte et l'affiche en info-bulle au survol et au focus clavier (même info-bulle que l'indicateur, D-055). Sans <code>statusLabel</code> : le nom par défaut du ton (« Terminé », « À traiter », « En échec »).</div></div>
+      <div class="card" data-opt="B"><div class="cap">B — nom accessible seul</div><div class="side" data-render="notip"></div>
+        <div class="note">Le texte est annoncé, mais aucune info-bulle : la raison n'est visible que si l'app la met dans le sous-titre.</div></div>
+    </div>
+    <div class="vote" data-q="Q2"><button data-v="A">Valider A</button><button data-v="B">Valider B</button><button data-v="Autre">Autre</button></div>
+  </section>
+
+  <section class="box">
+    <h2>Déjà décidé</h2>
+    <ul>
+      <li>D-044, D-421 : le point de non-lu (8 px, <code>--highlight</code>) garde son sens « non lu » ; il reste à côté de l'icône d'état.</li>
+      <li>D-055, D-395 : l'indicateur « En cours » (point gris qui pulse) ne change pas.</li>
+      <li>D-393 : les signes d'état laissent la place aux actions au survol, au focus et menu ouvert.</li>
+      <li>D-368 : la hauteur de la ligne ne change pas.</li>
+      <li>Option facultative : sans elle, le rendu est celui de 1.45.1 (version mineure).</li>
+    </ul>
+  </section>
+  <section class="box">
+    <h2>À décider</h2>
+    <ol><li>Q1 — Quels signes d'état ? (recommandé : A, forme + couleur)</li><li>Q2 — Comment dire la raison ? (recommandé : A, info-bulle et nom)</li></ol>
+  </section>
+
+  <section class="box">
+    <h2>API proposée</h2>
+<pre><code>status?: "success" | "warning" | "danger";   // "warning" inchangé
+statusLabel?: string;                          // nom accessible et info-bulle de l'icône
+
+&lt;Sidebar.TreeItem id="a1" title="Correction des tests"
+  subtitle="Terminé · 14:02" status="success" statusLabel="Terminé avec succès" unread /&gt;</code></pre>
+  </section>
+
+  <section class="box">
+    <h2>Avant / après</h2>
+    <p class="lead">À remplir après le code : captures Storybook 1.45.1 / 1.46.0 et tableau récapitulatif.</p>
+  </section>
+</main>
+<script>
+  const ICON = {
+    warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+    danger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>',
+  };
+  const rows = [
+    { t: "Correction des tests", s: "Terminé · 14:02", tone: "success", reason: "Terminé avec succès", unread: true },
+    { t: "Migration du schéma", s: "En échec · Tests en erreur", tone: "danger", reason: "En échec : 3 tests en erreur" },
+    { t: "Revue du contrat d'API", s: "Réponse attendue · Quel environnement ?", tone: "warning", reason: "Question : quel environnement ?" },
+    { t: "Export des données", s: "Partiel · un fichier manquant", tone: "warning", reason: "Partiel : un fichier annoncé est manquant" },
+    { t: "Documentation", s: "Lecture du dépôt…", activity: true, sel: true },
+    { t: "Nettoyage", s: "En veille · hier" },
+  ];
+  const sign = (r, mode) => {
+    let out = "";
+    if (r.activity) out += '<span class="dot activity" role="img" aria-label="En cours"></span>';
+    if (mode === "now") {
+      if (r.unread || r.tone === "success") out += '<span class="dot unread" role="img" aria-label="Non lu"></span>';
+      if (r.tone === "danger" || r.tone === "warning") out += '<span class="ico warning" role="img" aria-label="À traiter">' + ICON.warning + "</span>";
+      return out;
+    }
+    if (r.unread) out += '<span class="dot unread" role="img" aria-label="Non lu"></span>';
+    if (!r.tone) return out;
+    if (mode === "dots") return out + '<span class="dot" style="background:var(--' + r.tone + ')" role="img" aria-label="' + r.reason + '"></span>';
+    const tip = mode === "notip" ? "" : ' data-tip="' + r.reason + '" tabindex="0"';
+    return out + '<span class="ico ' + r.tone + '" role="img" aria-label="' + r.reason + '"' + tip + ">" + ICON[r.tone] + "</span>";
+  };
+  const render = (el, mode) => {
+    el.innerHTML = '<div class="sec">Agents</div>' + rows.map((r) =>
+      '<div class="row' + (r.sel ? " sel" : "") + '" tabindex="0"><div class="l1"><span class="t">' + r.t + "</span>" + sign(r, mode) +
+      '</div><div class="l2"><span class="s">' + r.s + "</span></div></div>").join("");
+  };
+  render(document.getElementById("now"), "now");
+  const choice = JSON.parse(localStorage.getItem("sidebar-v5") || "{}");
+  const nextMode = () => (choice.Q1 === "B" ? "dots" : choice.Q2 === "B" ? "notip" : "icons");
+  const refresh = () => {
+    render(document.getElementById("next"), nextMode());
+    document.querySelectorAll("[data-render]").forEach((el) => render(el, el.dataset.render === "tip" ? "icons" : el.dataset.render));
+    document.querySelectorAll(".options").forEach((group) => {
+      const picked = choice[group.dataset.q];
+      group.querySelectorAll("[data-opt]").forEach((card) => {
+        card.classList.toggle("chosen", picked === card.dataset.opt);
+        card.classList.toggle("dropped", Boolean(picked) && picked !== card.dataset.opt && picked !== "Autre");
+      });
+    });
+    document.querySelectorAll(".vote button").forEach((b) => b.setAttribute("aria-pressed", String(choice[b.parentElement.dataset.q] === b.dataset.v)));
+  };
+  document.querySelectorAll(".vote button").forEach((b) => b.addEventListener("click", () => {
+    choice[b.parentElement.dataset.q] = b.dataset.v;
+    localStorage.setItem("sidebar-v5", JSON.stringify(choice));
+    refresh();
+  }));
+  document.getElementById("copy").addEventListener("click", () => {
+    const text = ["Q1", "Q2"].map((q) => q + " : " + (choice[q] || "?")).join(" ; ");
+    navigator.clipboard?.writeText(text);
+    document.getElementById("copy").textContent = "Copié : " + text;
+  });
+  document.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => {
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", String(on));
+    if (b.dataset.toggle === "theme") document.body.dataset.theme = on ? "dark" : "light";
+    else document.body.dataset.density = on ? "web" : "desktop";
+  }));
+  refresh();
+</script>
+</body>
+</html>
