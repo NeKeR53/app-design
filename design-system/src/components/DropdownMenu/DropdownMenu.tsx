@@ -34,6 +34,7 @@ import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
 import { ariaShortcut, formatShortcut } from "../../lib/shortcut";
 import { Check, ChevronRight } from "../../icons";
+import { topLayerOf, PopoverTopLayer, TopLayer } from "../../lib/topLayer";
 
 /* ---------- Contexte : un menu réserve la colonne d'icônes si un de ses éléments en a une (D-047) ---------- */
 const IconColumn = createContext(false);
@@ -108,11 +109,13 @@ export function DropdownMenu({ trigger, label, title, placement = "bottom start"
   return (
     <MenuTrigger {...(isOpen !== undefined ? { isOpen } : {})} {...(onOpenChange ? { onOpenChange } : {})}>
       {trigger}
-      <Popover placement={placement} offset={4} containerPadding={8} className={popoverClass}>
-        <MenuBody label={label} title={title}>
-          {children}
-        </MenuBody>
-      </Popover>
+      <PopoverTopLayer>
+        <Popover placement={placement} offset={4} containerPadding={8} className={popoverClass}>
+          <MenuBody label={label} title={title}>
+            {children}
+          </MenuBody>
+        </Popover>
+      </PopoverTopLayer>
     </MenuTrigger>
   );
 }
@@ -131,9 +134,11 @@ export function PinnedMenu({
   return (
     <MenuTrigger>
       {trigger}
-      <Popover placement={placement} shouldFlip={false} offset={4} containerPadding={8} className={popoverClass}>
-        <MenuBody label={label}>{children}</MenuBody>
-      </Popover>
+      <PopoverTopLayer>
+        <Popover placement={placement} shouldFlip={false} offset={4} containerPadding={8} className={popoverClass}>
+          <MenuBody label={label}>{children}</MenuBody>
+        </Popover>
+      </PopoverTopLayer>
     </MenuTrigger>
   );
 }
@@ -188,25 +193,32 @@ function AnchoredMenu({
   }, [isOpen, point]);
 
   const triggerRef = (point ? pointRef : anchor) as RefObject<Element | null>;
+  // Dans un <dialog> modal, le menu va dans ce dialog (D-486) : celui de l'élément visé, ou celui qui est sous le point.
+  const layerAnchor = () => (point ? document.elementFromPoint(point.x, point.y) : (anchor as RefObject<Element | null>).current);
   return (
     <>
       {point &&
         isOpen &&
-        createPortal(<span ref={pointRef} aria-hidden className="pointer-events-none fixed size-0" style={{ left: point.x, top: point.y }} />, document.body)}
+        createPortal(
+          <span ref={pointRef} aria-hidden className="pointer-events-none fixed size-0" style={{ left: point.x, top: point.y }} />,
+          topLayerOf(document.elementFromPoint(point.x, point.y)) ?? document.body,
+        )}
       {(!point || isOpen) && (
-        <Popover
-          triggerRef={triggerRef}
-          isOpen={isOpen}
-          onOpenChange={(open) => onOpenChange?.(open)}
-          placement={placement}
-          offset={point ? 0 : 4}
-          containerPadding={8}
-          className={popoverClass}
-        >
-          <MenuBody label={label} title={title} onClose={() => onOpenChange?.(false)}>
-            {children}
-          </MenuBody>
-        </Popover>
+        <TopLayer anchor={layerAnchor}>
+          <Popover
+            triggerRef={triggerRef}
+            isOpen={isOpen}
+            onOpenChange={(open) => onOpenChange?.(open)}
+            placement={placement}
+            offset={point ? 0 : 4}
+            containerPadding={8}
+            className={popoverClass}
+          >
+            <MenuBody label={label} title={title} onClose={() => onOpenChange?.(false)}>
+              {children}
+            </MenuBody>
+          </Popover>
+        </TopLayer>
       )}
     </>
   );
@@ -507,13 +519,15 @@ function Submenu({ label, icon, children }: DropdownMenuSubmenuProps) {
       <RACMenuItem textValue={label} className={itemClass}>
         {({ hasSubmenu }) => <ItemContent icon={icon} label={label} hasSubmenu={hasSubmenu} />}
       </RACMenuItem>
-      <Popover offset={-2} crossOffset={-5} containerPadding={8} className={popoverClass}>
-        <IconColumn.Provider value={hasIcon(children)}>
-          <RACMenu aria-label={label} className="outline-none">
-            {children}
-          </RACMenu>
-        </IconColumn.Provider>
-      </Popover>
+      <PopoverTopLayer>
+        <Popover offset={-2} crossOffset={-5} containerPadding={8} className={popoverClass}>
+          <IconColumn.Provider value={hasIcon(children)}>
+            <RACMenu aria-label={label} className="outline-none">
+              {children}
+            </RACMenu>
+          </IconColumn.Provider>
+        </Popover>
+      </PopoverTopLayer>
     </SubmenuTrigger>
   );
 }

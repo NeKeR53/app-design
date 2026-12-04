@@ -56,6 +56,16 @@
   }
 }
 
+/*
+ * Calque des surcouches dans un <dialog> modal (D-486, lib/topLayer.tsx) : le calque laisse passer les clics
+ * vers le dialog ; ses surcouches (bulle, volet, menu, liste) les reçoivent.
+ */
+@layer base {
+  [data-socle-top-layer] > * {
+    pointer-events: auto;
+  }
+}
+
 /* Barre de rechargement des résultats (D-084) ; fixe si l'utilisateur réduit les animations. */
 @layer base {
   .socle-reload {

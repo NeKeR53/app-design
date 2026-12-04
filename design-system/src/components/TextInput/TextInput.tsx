@@ -1,13 +1,15 @@
 /*
  * Champ de saisie d'une ligne. Spec : TextInput.spec.md.
- * Décisions : D-022, D-130 à D-133 ; D-343 (limite dépassable), D-344 (message d'obligation) ; D-478 (focus et clavier pilotés par l'app).
+ * Décisions : D-022, D-130 à D-133 ; D-343 (limite dépassable), D-344 (message d'obligation) ; D-478 (focus et clavier pilotés par l'app) ;
+ * D-488 (mentions « @Nom » dans le texte).
  * Adapté du starter Tailwind de React Aria (Apache 2.0).
  */
-import { useId, useState, type Ref } from "react";
+import { useCallback, useId, useRef, useState, type Ref } from "react";
 import { Input, TextField as RACTextField, type TextFieldProps as RACTextFieldProps } from "react-aria-components/TextField";
 import { useMessages } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
 import { CharCount, FieldHelp, FieldLabel, ReadOnlyLock, defined, fieldBox, fieldRoot, withMaxLength, type FieldBaseProps } from "../Field/Field";
+import { useTextMentions, type TextMentions } from "../Field/textMentions";
 
 export interface TextInputProps extends FieldBaseProps {
   value?: string;
@@ -34,6 +36,11 @@ export interface TextInputProps extends FieldBaseProps {
   onKeyDown?: RACTextFieldProps["onKeyDown"];
   /** Le champ prend le focus : sélectionner le texte, ouvrir une aide (D-478). */
   onFocus?: () => void;
+  /**
+   * Mentions dans le texte (D-488) : taper @ en début de mot propose ces éléments ; le choix écrit « @Nom »
+   * dans la valeur, qui reste un texte. Le champ devient un combobox ; `onKeyDown` reçoit les touches que la liste laisse.
+   */
+  mentions?: TextMentions;
 }
 
 export function TextInput({
@@ -53,6 +60,8 @@ export function TextInput({
   defaultValue,
   onChange,
   inputRef,
+  mentions,
+  onKeyDown,
   ...rest
 }: TextInputProps) {
   const m = useMessages();
@@ -60,34 +69,50 @@ export function TextInput({
   const [inner, setInner] = useState(defaultValue ?? "");
   const text = value ?? inner;
   const over = maxLength !== undefined && text.length > maxLength;
+  const setText = (v: string) => {
+    if (value === undefined) setInner(v);
+    onChange?.(v);
+  };
+  // Le champ garde sa propre référence (ancre des mentions) et la partage avec l'app (D-478).
+  const own = useRef<HTMLInputElement>(null);
+  const setRef = useCallback(
+    (el: HTMLInputElement | null) => {
+      own.current = el;
+      if (typeof inputRef === "function") inputRef(el);
+      else if (inputRef) inputRef.current = el;
+    },
+    [inputRef],
+  );
+  const mention = useTextMentions({ mentions, label, value: text, setValue: setText, onKeyDown, multiline: false, fieldRef: own });
   return (
     <RACTextField
       {...defined(rest)}
       {...defined({
         isRequired,
         isReadOnly,
-        value,
-        defaultValue,
+        // Avec des mentions, le champ insère du texte : sa valeur est toujours pilotée (D-488).
+        value: mentions ? text : value,
+        defaultValue: mentions ? undefined : defaultValue,
+        onKeyDown: mention.onKeyDown,
         validate: withMaxLength(validate, maxLength, m),
         isInvalid: error ? true : undefined,
         "aria-describedby": over ? countId : undefined,
       })}
-      onChange={(v) => {
-        if (value === undefined) setInner(v);
-        onChange?.(v);
-      }}
+      onChange={setText}
       type={type}
       className={fieldRoot(width)}
     >
       <FieldLabel isRequired={isRequired} hidden={hideLabel}>{label}</FieldLabel>
       <div className="relative">
         <Input
-          ref={inputRef}
+          ref={setRef}
           {...defined({ placeholder })}
+          {...mention.inputProps}
           className={cx(fieldBox({ isReadOnly }), "h-(--row-h) px-2.5 placeholder:text-fg-3", isReadOnly && "pr-8")}
         />
         {isReadOnly && <ReadOnlyLock />}
       </div>
+      {mention.list}
       <FieldHelp
         description={description}
         error={error}

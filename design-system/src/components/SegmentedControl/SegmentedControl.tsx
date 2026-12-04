@@ -9,6 +9,7 @@ import { SelectionIndicator } from "react-aria-components/SelectionIndicator";
 import { Tooltip as RACTooltip, TooltipTriggerStateContext, type TooltipTriggerState } from "react-aria-components/Tooltip";
 import { cx, focusRing } from "../../lib/cx";
 import { TOOLTIP_CLASS, TOOLTIP_DELAY } from "../Tooltip/Tooltip";
+import { TopLayer } from "../../lib/topLayer";
 
 export interface SegmentedOption {
   /** Valeur rendue par `onChange`. */
@@ -79,9 +80,11 @@ function SegmentTip({ anchor, text, isHovered, isFocusVisible }: { anchor: RefOb
   );
   return (
     <TooltipTriggerStateContext.Provider value={state}>
-      <RACTooltip triggerRef={anchor} placement="bottom" offset={6} containerPadding={8} className={TOOLTIP_CLASS}>
-        {text}
-      </RACTooltip>
+      <TopLayer anchor={anchor}>
+        <RACTooltip triggerRef={anchor} placement="bottom" offset={6} containerPadding={8} className={TOOLTIP_CLASS}>
+          {text}
+        </RACTooltip>
+      </TopLayer>
     </TooltipTriggerStateContext.Provider>
   );
 }

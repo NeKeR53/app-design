@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { IconButton } from "./IconButton";
 import { ListDetail, PanelLeft, Search, Settings, X } from "../../icons";
@@ -147,5 +147,46 @@ export const SurvolAccent: Story = {
     const expected = getComputedStyle(probe).color;
     probe.remove();
     await waitFor(() => expect(getComputedStyle(button).color).toBe(expected));
+  },
+};
+
+/** Volet des secrets ouvert depuis une carte : le bouton est l'ancre et reçoit le focus à la fermeture (D-485). */
+function Carte() {
+  const opener = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const close = () => {
+    setOpen(false);
+    opener.current?.focus();
+  };
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <div className="flex items-center gap-2 rounded-md border border-line px-3 py-1">
+        <span>api-commandes</span>
+        {/* Avec un raccourci, l'info-bulle pose aussi sa référence : celle de l'app est gardée. */}
+        <IconButton buttonRef={opener} icon={<Settings />} label="Secrets de api-commandes" shortcut="Mod+J" onPress={() => setOpen(true)} />
+      </div>
+      {open && (
+        <section aria-label="Secrets de api-commandes" className="flex items-center gap-2 rounded-md border border-line p-3">
+          <output data-testid="tag">{opener.current?.tagName}</output>
+          <IconButton icon={<X />} label="Fermer le volet" onPress={close} />
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** Élément bouton pour l'app (`buttonRef`), gardé à côté de l'info-bulle et de son raccourci (D-485). */
+export const ReferenceDuBouton: Story = {
+  render: () => <Carte />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const opener = c.getByRole("button", { name: "Secrets de api-commandes" });
+    // Le raccourci reste posé sur l'élément : la référence de l'info-bulle et celle de l'app coexistent.
+    await expect(opener).toHaveAttribute("aria-keyshortcuts");
+    await userEvent.click(opener);
+    await expect(c.getByTestId("tag")).toHaveTextContent("BUTTON");
+    await userEvent.click(c.getByRole("button", { name: "Fermer le volet" }));
+    await waitFor(() => expect(opener).toHaveFocus());
+    await expect(c.queryByRole("region", { name: "Secrets de api-commandes" })).toBeNull();
   },
 };

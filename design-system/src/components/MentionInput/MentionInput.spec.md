@@ -7,7 +7,8 @@ Champ de texte multiligne où l'on cite des ressources de l'app par un caractèr
 Ne pas l'utiliser pour :
 - un texte simple, sans citation : prendre `TextArea` ;
 - choisir une valeur dans une liste : prendre `ComboBox` ;
-- des étiquettes à part du texte : prendre `TagGroup`.
+- des étiquettes à part du texte : prendre `TagGroup` ;
+- un texte où une mention s'écrit « @Nom » (commentaire, justification envoyés tels quels à un service) : prendre `TextArea` ou `TextInput` avec `mentions` (D-488).
 
 ## Anatomie
 1. **Champ** éditable, texte brut et retours à la ligne. Variante `field` : cadre de champ ; variante `plain` : sans cadre (dans `ChatComposer`).
@@ -108,7 +109,7 @@ Dans `ChatComposer` (variante `plain`), ou seul pour un commentaire qui cite des
 Élément éditable, `Spinner`, liste en portail. `MentionText` partage le rendu des pastilles avec `MessageQueue`.
 
 ## Décisions
-D-001, D-372.
+D-001, D-372 ; D-486 (liste dans un `<dialog>` modal), D-488 (renvoi vers `mentions`).
 
 ## Questions ouvertes
 Aucune.

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useRef } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "react-aria-components/Button";
 import { Tooltip } from "./Tooltip";
@@ -80,5 +81,49 @@ export const JamaisCoupee: Story = {
       expect(r.bottom).toBeLessThanOrEqual(window.innerHeight);
       expect(r.left).toBeGreaterThanOrEqual(0);
     });
+  },
+};
+
+/** Fenêtre de l'app en <dialog> natif, ouverte par showModal() : elle passe dans la couche du dessus. */
+function DialogNatif() {
+  const ref = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <Button onPress={() => ref.current?.showModal()} className={cx("rounded-md border border-line px-3 py-1 text-md text-fg", focusRing)}>
+        Ouvrir le dialog
+      </Button>
+      <dialog ref={ref} aria-label="Secrets du composant" className="m-auto rounded-lg border border-line bg-surface p-4 text-fg backdrop:bg-black/30">
+        <div className="flex items-center gap-2">
+          <Button onPress={() => ref.current?.close()} className={cx("rounded-md border border-line px-3 py-1 text-md text-fg", focusRing)}>
+            Fermer
+          </Button>
+          <Tooltip content="Copier la valeur" shortcut="Mod+C">
+            <Target label="Copier" />
+          </Tooltip>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+/** Déclencheur dans un <dialog> modal : la bulle va dans ce dialog et s'affiche au-dessus de lui (D-486). */
+export const DansUnDialogNatif: Story = {
+  render: () => <DialogNatif />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Ouvrir le dialog" }));
+    const dialog = canvasElement.querySelector("dialog") as HTMLDialogElement;
+    await waitFor(() => expect(dialog.matches(":modal")).toBe(true));
+    // Showmodal donne le focus à « Fermer » ; Tab passe sur « Copier », la bulle s'ouvre.
+    await userEvent.tab();
+    const tip = await waitFor(() => body().getByRole("tooltip"));
+    await expect(tip).toHaveTextContent("Copier la valeur");
+    // La bulle est dans le dialog, et c'est elle qui est visible à son emplacement (rien ne la recouvre).
+    await expect(dialog.contains(tip)).toBe(true);
+    await waitFor(() => {
+      const r = tip.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      expect(tip.contains(top)).toBe(true);
+    });
+    dialog.close();
   },
 };

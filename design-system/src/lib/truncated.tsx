@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Tooltip as RACTooltip, TooltipTriggerStateContext, type TooltipTriggerState } from "react-aria-components/Tooltip";
 import { TOOLTIP_CLASS, TOOLTIP_DELAY } from "../components/Tooltip/Tooltip";
+import { TopLayer } from "./topLayer";
 
 export interface TruncatedTextProps {
   text: string;
@@ -52,9 +53,11 @@ export function TruncatedText({ text, textClass = "min-w-0 truncate", highlighte
         {text}
       </span>
       <TooltipTriggerStateContext.Provider value={state}>
-        <RACTooltip triggerRef={ref} placement="bottom" offset={6} containerPadding={8} className={TOOLTIP_CLASS}>
-          {text}
-        </RACTooltip>
+        <TopLayer anchor={ref}>
+          <RACTooltip triggerRef={ref} placement="bottom" offset={6} containerPadding={8} className={TOOLTIP_CLASS}>
+            {text}
+          </RACTooltip>
+        </TopLayer>
       </TooltipTriggerStateContext.Provider>
     </>
   );

@@ -11,6 +11,7 @@ import { TruncatedText } from "../../lib/truncated";
 import { Search, X } from "../../icons";
 import { popoverClass } from "../DropdownMenu/DropdownMenu";
 import { Spinner } from "../Spinner/Spinner";
+import { TopLayer } from "../../lib/topLayer";
 
 export interface SearchTag {
   id: string;
@@ -341,40 +342,42 @@ export function SearchInput({ label, onChange, tagMode = false, tags: tagsProp, 
           <X size={14} />
         </button>
       )}
-      <Popover triggerRef={fieldRef} isOpen={open && optionCount > 0} onOpenChange={setOpen} isNonModal placement="bottom start" offset={4} containerPadding={8} className={cx(popoverClass, "w-80")}>
-        <div id={listId} role="listbox" aria-label={m.suggestions} onMouseDown={(e) => e.preventDefault()}>
-          <Option id={`${listId}-0`} active={hl === 0} onHover={() => setHl(0)} onChoose={() => choose(0)}>
-            <Search className="shrink-0 text-fg-2" />
-            <span className="truncate">{m.searchFor(text.trim())}</span>
-          </Option>
-          {suggestions && (
-            <>
-              {sugg.status !== "done" || options.length > 0 ? <div className="px-2.5 pt-1.5 pb-0.5 text-sm text-fg-3">{m.elements}</div> : null}
-              {sugg.status === "loading" && (
-                // Pas de role="status" ici : la zone d'état du champ annonce déjà « Recherche en cours ».
-                <div className="flex h-(--row-h) items-center gap-2 px-2.5 text-sm text-fg-3">
-                  <Spinner decorative />
-                  {m.searchingRow}
-                </div>
-              )}
-              {sugg.status === "error" && (
-                <div role="alert" className="flex h-(--row-h) items-center gap-2 px-2.5 text-sm text-fg-3">
-                  {m.suggestionsUnavailable}
-                  <button type="button" onClick={() => load(text.trim())} className={cx(buttonReset, "ml-auto rounded-sm px-1 text-accent-text hover:underline")}>
-                    {m.retry}
-                  </button>
-                </div>
-              )}
-              {sugg.status === "done" && options.length === 0 && <div className="flex h-(--row-h) items-center px-2.5 text-sm text-fg-3">{m.noElements}</div>}
-              {options.map((o, i) => (
-                <Option key={o.id} id={`${listId}-${i + 1}`} active={hl === i + 1} onHover={() => setHl(i + 1)} onChoose={() => choose(i + 1)}>
-                  <span className="truncate">{o.label}</span>
-                </Option>
-              ))}
-            </>
-          )}
-        </div>
-      </Popover>
+      <TopLayer anchor={fieldRef}>
+        <Popover triggerRef={fieldRef} isOpen={open && optionCount > 0} onOpenChange={setOpen} isNonModal placement="bottom start" offset={4} containerPadding={8} className={cx(popoverClass, "w-80")}>
+          <div id={listId} role="listbox" aria-label={m.suggestions} onMouseDown={(e) => e.preventDefault()}>
+            <Option id={`${listId}-0`} active={hl === 0} onHover={() => setHl(0)} onChoose={() => choose(0)}>
+              <Search className="shrink-0 text-fg-2" />
+              <span className="truncate">{m.searchFor(text.trim())}</span>
+            </Option>
+            {suggestions && (
+              <>
+                {sugg.status !== "done" || options.length > 0 ? <div className="px-2.5 pt-1.5 pb-0.5 text-sm text-fg-3">{m.elements}</div> : null}
+                {sugg.status === "loading" && (
+                  // Pas de role="status" ici : la zone d'état du champ annonce déjà « Recherche en cours ».
+                  <div className="flex h-(--row-h) items-center gap-2 px-2.5 text-sm text-fg-3">
+                    <Spinner decorative />
+                    {m.searchingRow}
+                  </div>
+                )}
+                {sugg.status === "error" && (
+                  <div role="alert" className="flex h-(--row-h) items-center gap-2 px-2.5 text-sm text-fg-3">
+                    {m.suggestionsUnavailable}
+                    <button type="button" onClick={() => load(text.trim())} className={cx(buttonReset, "ml-auto rounded-sm px-1 text-accent-text hover:underline")}>
+                      {m.retry}
+                    </button>
+                  </div>
+                )}
+                {sugg.status === "done" && options.length === 0 && <div className="flex h-(--row-h) items-center px-2.5 text-sm text-fg-3">{m.noElements}</div>}
+                {options.map((o, i) => (
+                  <Option key={o.id} id={`${listId}-${i + 1}`} active={hl === i + 1} onHover={() => setHl(i + 1)} onChoose={() => choose(i + 1)}>
+                    <span className="truncate">{o.label}</span>
+                  </Option>
+                ))}
+              </>
+            )}
+          </div>
+        </Popover>
+      </TopLayer>
     </div>
   );
 }

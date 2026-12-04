@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Popover } from "./Popover";
 import { IconButton } from "../IconButton/IconButton";
 import { Button } from "../Button/Button";
 import { TextInput } from "../TextInput/TextInput";
 import { TextArea } from "../TextArea/TextArea";
+import { DropdownMenu } from "../DropdownMenu/DropdownMenu";
 import { Settings } from "../../icons";
 
 const meta: Meta<typeof Popover> = {
@@ -119,4 +120,58 @@ export const ADroite: Story = {
       <p className="m-0 text-fg-2">Volet de 440 px, aligné sur le haut du bouton.</p>
     </Popover>
   ),
+};
+
+/** Fenêtre de l'app en <dialog> natif (showModal) : un volet et un menu ouverts depuis lui. */
+function DialogNatif() {
+  const ref = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <Button onPress={() => ref.current?.showModal()}>Ouvrir le dialog</Button>
+      <dialog ref={ref} aria-label="Secrets du composant" className="m-auto rounded-lg border border-line bg-surface p-4 text-fg">
+        <div className="flex items-center gap-2">
+          <SharePopover />
+          <DropdownMenu label="Actions du secret" trigger={<Button>Actions</Button>}>
+            <DropdownMenu.Item label="Copier" />
+            <DropdownMenu.Item label="Révéler" />
+          </DropdownMenu>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+/** Volet et menu ouverts depuis un <dialog> modal : dans ce dialog, au-dessus, utilisables ; Échap ne ferme qu'eux (D-486). */
+export const DansUnDialogNatif: Story = {
+  render: () => <DialogNatif />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Ouvrir le dialog" }));
+    const native = canvasElement.querySelector("dialog") as HTMLDialogElement;
+    await waitFor(() => expect(native.matches(":modal")).toBe(true));
+    // Volet : dans le dialog, au premier plan, son champ prend le focus et la saisie (pas inerte).
+    await userEvent.click(within(native).getByRole("button", { name: "Partager" }));
+    const panel = await waitFor(() => body().getByRole("dialog", { name: "Partager le projet" }));
+    await expect(native.contains(panel)).toBe(true);
+    const field = within(panel).getByRole("textbox", { name: /Adresse e-mail/ });
+    await waitFor(() => expect(field).toHaveFocus());
+    await userEvent.type(field, "a@b.fr");
+    await expect(field).toHaveValue("a@b.fr");
+    const r = field.getBoundingClientRect();
+    await expect(field.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))).toBe(true);
+    // Échap ferme le volet ; la touche est annulée : le dialog ne reçoit pas de demande de fermeture.
+    // (Les touches de test ne ferment pas un dialog : on lit l'annulation de l'événement, comme le navigateur.)
+    const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    await expect(field.dispatchEvent(escape)).toBe(false);
+    await waitFor(() => expect(body().queryByRole("dialog", { name: "Partager le projet" })).toBeNull());
+    await expect(native.open).toBe(true);
+    // Menu : dans le dialog, un clic choisit.
+    await userEvent.click(within(native).getByRole("button", { name: "Actions" }));
+    const menu = await waitFor(() => body().getByRole("menu"));
+    await expect(native.contains(menu)).toBe(true);
+    await userEvent.click(within(menu).getByRole("menuitem", { name: "Révéler" }));
+    await waitFor(() => expect(body().queryByRole("menu")).toBeNull());
+    await expect(native.open).toBe(true);
+    native.close();
+  },
 };

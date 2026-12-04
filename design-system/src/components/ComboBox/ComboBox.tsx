@@ -1,7 +1,8 @@
 /*
  * ComboBox : champ de formulaire qui propose une liste de choix pendant la saisie.
  * Choix simple ou multiple, source locale ou asynchrone (D-140).
- * Spec : ComboBox.spec.md. Décisions : D-140 à D-147 ; D-482 (texte piloté par l'app) ; anatomie des champs : Field.spec.md (D-130 à D-134).
+ * Spec : ComboBox.spec.md. Décisions : D-140 à D-147 ; D-482 (texte piloté par l'app) ; D-487 (liste fournie par l'app : attente,
+ * erreur, ligne « Créer », limite d'affichage) ; anatomie des champs : Field.spec.md (D-130 à D-134).
  * Le champ n'est pas un ComboBox de React Aria (étiquettes, « Ajouter », lignes d'attente dans la liste) :
  * il fournit lui-même les contextes de libellé, d'aide et d'erreur pour reprendre les pièces de Field.
  */
@@ -16,6 +17,7 @@ import { buttonReset, cx } from "../../lib/cx";
 import { Check, ChevronDown, Plus, X } from "../../icons";
 import { Spinner } from "../Spinner/Spinner";
 import { FieldHelp, FieldLabel, ReadOnlyLock, fieldBox, fieldRoot, listPopoverClass, optionClass, requiredText, sectionHeaderClass, type FieldBaseProps } from "../Field/Field";
+import { TopLayer } from "../../lib/topLayer";
 
 export interface ComboBoxItem {
   id: string;
@@ -46,6 +48,29 @@ interface ComboBoxBaseProps extends FieldBaseProps {
   onCreate?: (text: string) => ComboBoxItem | Promise<ComboBoxItem>;
   /** Focus à l'ouverture (premier champ d'une modale) (D-482). */
   autoFocus?: boolean;
+  /** Source locale : l'app charge encore `items` (cache partagé de l'app) ; ligne « Recherche… », annoncée (D-487). */
+  isLoading?: boolean;
+  /** Source locale : chargement de `items` en échec ; le message s'affiche dans la liste (D-487). */
+  loadError?: string;
+  /** Avec `loadError` : bouton « Réessayer » de la ligne d'erreur (D-487). */
+  onRetry?: () => void;
+  /**
+   * Dernière ligne de la liste, « Créer … », quand le texte tapé n'est le libellé d'aucun élément (D-487).
+   * Elle ne choisit rien : `onAction(text)` ouvre l'écran de création de l'app. Sans effet avec `allowsCustomValue`.
+   */
+  createAction?: ComboBoxCreateAction;
+  /** Message de la liste sans résultat, à la place de « Aucun résultat » (D-487). */
+  emptyMessage?: string;
+  /** Nombre d'éléments affichés au plus ; au-delà, une ligne dit combien restent et invite à affiner (D-487). */
+  maxVisibleItems?: number;
+}
+
+/** Ligne « Créer … » de la liste (D-487). */
+export interface ComboBoxCreateAction {
+  /** Libellé de la ligne, à partir du texte tapé : `(text) => \`Créer le dépôt « ${text} »\``. */
+  label: (text: string) => string;
+  /** Choix de la ligne (clic, Entrée) : la liste se ferme, la valeur ne change pas. */
+  onAction: (text: string) => void;
 }
 
 export interface ComboBoxSingleProps extends ComboBoxBaseProps {
@@ -94,7 +119,7 @@ const VALID: ValidityState = {
 };
 type Verdict = { missing: boolean; custom: string | null };
 
-type Row = { kind: "add"; text: string } | { kind: "item"; item: ComboBoxItem };
+type Row = { kind: "add"; text: string } | { kind: "create"; text: string } | { kind: "item"; item: ComboBoxItem };
 type AsyncState = { status: "short" } | { status: "loading" } | { status: "error" } | { status: "done"; items: ComboBoxItem[] };
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -145,6 +170,12 @@ export function ComboBox(props: ComboBoxProps) {
     allowsCustomValue = false,
     onCreate,
     autoFocus,
+    isLoading = false,
+    loadError,
+    onRetry,
+    createAction,
+    emptyMessage,
+    maxVisibleItems,
   } = props;
   const multiple = props.selectionMode === "multiple";
   const m = useMessages();
@@ -247,14 +278,23 @@ export function ComboBox(props: ComboBoxProps) {
     const q = norm(query);
     return (items ?? []).filter((it) => !q || norm(it.label).includes(q));
   }, [items, loadItems, remote, query]);
+  // Source locale chargée par l'app : attente et erreur viennent de l'app (D-487).
+  const localWait = !loadItems && isLoading;
+  const localError = !loadItems && !isLoading && loadError ? loadError : null;
+  const visible = useMemo(
+    () => (maxVisibleItems !== undefined && found.length > maxVisibleItems ? found.slice(0, Math.max(0, maxVisibleItems)) : found),
+    [found, maxVisibleItems],
+  );
+  const hidden = found.length - visible.length;
   const rows: Row[] = useMemo(() => {
     const r: Row[] = [];
     const exact = found.some((it) => norm(it.label) === norm(query));
-    const ready = !loadItems || remote.status === "done" || remote.status === "error";
+    const ready = loadItems ? remote.status === "done" || remote.status === "error" : !isLoading;
     if (allowsCustomValue && query && !exact && ready) r.push({ kind: "add", text: query });
-    for (const it of found) r.push({ kind: "item", item: it });
+    for (const it of visible) r.push({ kind: "item", item: it });
+    if (createAction && !allowsCustomValue && query && !exact && ready) r.push({ kind: "create", text: query });
     return r;
-  }, [found, query, allowsCustomValue, loadItems, remote.status]);
+  }, [found, visible, query, allowsCustomValue, createAction, loadItems, isLoading, remote.status]);
   const enabled = (i: number) => {
     const row = rows[i];
     return row !== undefined && !(row.kind === "item" && row.item.isDisabled);
@@ -266,7 +306,7 @@ export function ComboBox(props: ComboBoxProps) {
   };
   // La mise en avant vaut pour un jeu de lignes : quand les lignes changent, on revient au défaut
   // (le premier élément trouvé si l'on a tapé, rien sinon), sans attendre un effet.
-  const rowsKey = `${query}|${rows.map((r) => (r.kind === "add" ? "+" : r.item.id)).join(",")}`;
+  const rowsKey = `${query}|${rows.map((r) => (r.kind === "item" ? r.item.id : r.kind)).join(",")}`;
   const hl = hlState.key === rowsKey ? hlState.i : query ? firstHl(rows) : -1;
   const setHl = (i: number) => setHlState({ key: rowsKey, i });
 
@@ -283,7 +323,8 @@ export function ComboBox(props: ComboBoxProps) {
   /* ---------- Vérification (D-132) ---------- */
   const value = multiple ? ids : (ids[0] ?? null);
   const check: Verdict = (() => {
-    if (isRequired && ids.length === 0) return { missing: true, custom: null };
+    // Texte piloté par l'app sans choix (D-482) : le texte saisi tient lieu de valeur pour l'obligation (D-487).
+    if (isRequired && ids.length === 0 && !(textControlled && text.trim())) return { missing: true, custom: null };
     const v = props.validate as ((v: string | string[] | null) => string | null | undefined) | undefined;
     return { missing: false, custom: v?.(value) ?? null };
   })();
@@ -305,6 +346,12 @@ export function ComboBox(props: ComboBoxProps) {
   const choose = async (i: number) => {
     const row = rows[i];
     if (!row || !enabled(i)) return;
+    if (row.kind === "create") {
+      // « Créer … » ne choisit rien : l'app ouvre son écran de création (D-487).
+      closeList();
+      createAction?.onAction(row.text);
+      return;
+    }
     let item: ComboBoxItem;
     if (row.kind === "add") {
       item = onCreate ? await onCreate(row.text) : { id: `${row.text}#${++createdSeq}`, label: row.text };
@@ -416,7 +463,7 @@ export function ComboBox(props: ComboBoxProps) {
   /* ---------- Rendu ---------- */
   const hasIcon = rows.some((r) => r.kind === "item" && r.item.icon);
   const activeId = open && hl >= 0 ? `${listId}-${hl}` : undefined;
-  const loading = Boolean(loadItems) && open && remote.status === "loading";
+  const loading = open && (loadItems ? remote.status === "loading" : localWait);
   const describedBy = [description && !isInvalid ? helpId : null, isInvalid ? errId : null].filter(Boolean).join(" ") || undefined;
   const [hovered, setHovered] = useState(false);
 
@@ -534,63 +581,95 @@ export function ComboBox(props: ComboBoxProps) {
         </FieldErrorContext.Provider>
       </TextContext.Provider>
       {name && (multiple ? ids : ids.slice(0, 1)).map((id) => <input key={id} type="hidden" name={name} value={id} />)}
-      <Popover
-        triggerRef={frameRef}
-        isOpen={open}
-        onOpenChange={(o) => !o && closeList()}
-        isNonModal
-        placement="bottom start"
-        offset={4}
-        containerPadding={8}
-        className={listPopoverClass.replace("max-h-80", "max-h-[calc(var(--row-h)*8+10px)]")}
-      >
-        <div ref={listRef} id={listId} role="listbox" aria-label={label} aria-multiselectable={multiple || undefined} onMouseDown={(e) => e.preventDefault()}>
-          {rows.map((row, i) => {
-            if (row.kind === "add")
-              return (
-                <Option key="add" id={`${listId}-${i}`} active={hl === i} onHover={() => setHl(i)} onChoose={() => void choose(i)}>
-                  <Plus className="shrink-0 text-fg-2" />
-                  <span className="truncate">{m.addValue(row.text)}</span>
-                </Option>
-              );
+      <TopLayer anchor={frameRef}>
+        <Popover
+          triggerRef={frameRef}
+          isOpen={open}
+          onOpenChange={(o) => !o && closeList()}
+          isNonModal
+          placement="bottom start"
+          offset={4}
+          containerPadding={8}
+          className={listPopoverClass.replace("max-h-80", "max-h-[calc(var(--row-h)*8+10px)]")}
+        >
+          <div ref={listRef} id={listId} role="listbox" aria-label={label} aria-multiselectable={multiple || undefined} onMouseDown={(e) => e.preventDefault()}>
+            {rows.map((row, i) => {
+              if (row.kind === "add")
+                return (
+                  <Option key="add" id={`${listId}-${i}`} active={hl === i} onHover={() => setHl(i)} onChoose={() => void choose(i)}>
+                    <Plus className="shrink-0 text-fg-2" />
+                    <span className="truncate">{m.addValue(row.text)}</span>
+                  </Option>
+                );
+              // « Créer … » vient en dernier, après les lignes d'état (D-487).
+            if (row.kind === "create") return null;
             const it = row.item;
-            const prev = rows[i - 1];
-            const section = it.section && (prev?.kind !== "item" || prev.item.section !== it.section) ? it.section : null;
-            const sel = ids.includes(it.id);
-            return (
-              <Fragment key={it.id}>
-                {section && (
-                  <div role="presentation" className={sectionHeaderClass}>
-                    {section}
-                  </div>
-                )}
-                <Option id={`${listId}-${i}`} active={hl === i} selected={sel} disabled={it.isDisabled ?? false} onHover={() => !it.isDisabled && setHl(i)} onChoose={() => void choose(i)}>
-                  {hasIcon && <span className="inline-flex size-4 shrink-0 text-fg-2">{it.icon}</span>}
-                  <span className="min-w-0 shrink truncate">{highlight(it.label, query)}</span>
-                  {it.description && <span className="min-w-0 flex-1 shrink-[2] truncate text-sm text-fg-3">{highlight(it.description, query)}</span>}
-                  <Check className={cx("ml-auto shrink-0 text-fg", !sel && "invisible")} />
-                </Option>
-              </Fragment>
-            );
-          })}
-          {loadItems && remote.status === "short" && <Info>{m.typeMoreChars(MIN_CHARS)}</Info>}
-          {loadItems && remote.status === "loading" && (
+              const prev = rows[i - 1];
+              const section = it.section && (prev?.kind !== "item" || prev.item.section !== it.section) ? it.section : null;
+              const sel = ids.includes(it.id);
+              return (
+                <Fragment key={it.id}>
+                  {section && (
+                    <div role="presentation" className={sectionHeaderClass}>
+                      {section}
+                    </div>
+                  )}
+                  <Option id={`${listId}-${i}`} active={hl === i} selected={sel} disabled={it.isDisabled ?? false} onHover={() => !it.isDisabled && setHl(i)} onChoose={() => void choose(i)}>
+                    {hasIcon && <span className="inline-flex size-4 shrink-0 text-fg-2">{it.icon}</span>}
+                    <span className="min-w-0 shrink truncate">{highlight(it.label, query)}</span>
+                    {it.description && <span className="min-w-0 flex-1 shrink-[2] truncate text-sm text-fg-3">{highlight(it.description, query)}</span>}
+                    <Check className={cx("ml-auto shrink-0 text-fg", !sel && "invisible")} />
+                  </Option>
+                </Fragment>
+              );
+            })}
+            {loadItems && remote.status === "short" && <Info>{m.typeMoreChars(MIN_CHARS)}</Info>}
+            {loadItems && remote.status === "loading" && (
+              <Info role="status">
+                <Spinner decorative />
+                {m.searchingRow}
+              </Info>
+            )}
+            {loadItems && remote.status === "error" && (
+              <Info role="alert">
+                {m.resultsUnavailable}
+                <button type="button" onClick={() => load(query)} className={cx(buttonReset, "ml-auto rounded-sm px-1 text-accent-text hover:underline")}>
+                  {m.retry}
+                </button>
+              </Info>
+            )}
+            {hidden > 0 && <Info>{m.moreResults(hidden)}</Info>}
+          {localWait && (
             <Info role="status">
               <Spinner decorative />
               {m.searchingRow}
             </Info>
           )}
-          {loadItems && remote.status === "error" && (
+          {localError && (
             <Info role="alert">
-              {m.resultsUnavailable}
-              <button type="button" onClick={() => load(query)} className={cx(buttonReset, "ml-auto rounded-sm px-1 text-accent-text hover:underline")}>
-                {m.retry}
-              </button>
+              <span className="min-w-0 truncate" title={localError}>
+                {localError}
+              </span>
+              {onRetry && (
+                <button type="button" onClick={onRetry} className={cx(buttonReset, "ml-auto shrink-0 rounded-sm px-1 text-accent-text hover:underline")}>
+                  {m.retry}
+                </button>
+              )}
             </Info>
           )}
-          {rows.length === 0 && (!loadItems || remote.status === "done") && <Info>{m.noResults}</Info>}
-        </div>
-      </Popover>
+          {rows.every((r) => r.kind === "create") && !localWait && !localError && (!loadItems || remote.status === "done") && <Info>{emptyMessage ?? m.noResults}</Info>}
+          {rows.map(
+            (row, i) =>
+              row.kind === "create" && (
+                <Option key="create" id={`${listId}-${i}`} active={hl === i} onHover={() => setHl(i)} onChoose={() => void choose(i)}>
+                  <Plus className="shrink-0 text-fg-2" />
+                  <span className="truncate">{createAction?.label(row.text)}</span>
+                </Option>
+              ),
+          )}
+          </div>
+        </Popover>
+      </TopLayer>
     </div>
   );
 }

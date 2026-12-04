@@ -1,6 +1,6 @@
 {
   "name": "socle-ui",
-  "version": "1.46.0",
+  "version": "1.48.0",
   "description": "Socle — design system React partagé par les apps web et desktop (Tauri).",
   "private": true,
   "type": "module",
@@ -100,6 +100,7 @@
   },
   "dependencies": {
     "@internationalized/date": "^3.12.4",
+    "react-aria": "3.53.1",
     "react-aria-components": "^1.22.1"
   },
   "devDependencies": {

@@ -44,6 +44,7 @@ Aucune variante. La bulle reste sombre dans les deux modes : `--tip-bg`, `--tip-
 | Se ferme en quittant l'élément, au clic et avec Échap | verrouillé | `Fermeture` |
 | Au premier survol : apparition après 500 ms ; d'un élément à l'autre : apparition immédiate tant que la souris ne s'arrête pas plus de 500 ms hors des éléments (D-031, D-088) | verrouillé | `Delai` |
 | Apparition et disparition en fondu, 120 ms (D-014) ; aucun mouvement si l'utilisateur réduit les animations | verrouillé | `Delai` |
+| Élément dans un `<dialog>` natif ouvert par `showModal()` : la bulle va dans un calque fixe de ce dialog et s'affiche au-dessus de lui, jamais rognée par son bord ; ailleurs, rien ne change (D-486) | verrouillé | `DansUnDialogNatif` |
 
 ## Contenu
 - Largeur maximale : 240 px. Au-delà, le texte passe à la ligne.
@@ -76,7 +77,7 @@ Partout où un élément focusable a besoin d'un nom visible ou d'un complément
 Utilisée par `IconButton`, `AppShell` (titres tronqués) et `Sidebar` (éléments tronqués, bouton Réglages). Ne contient aucun autre composant.
 
 ## Décisions
-D-006, D-014, D-029, D-030, D-031, D-032, D-033, D-040, D-088
+D-006, D-014, D-029, D-030, D-031, D-032, D-033, D-040, D-088 ; D-486
 
 ## Questions ouvertes
 Aucune.

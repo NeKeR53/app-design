@@ -13,6 +13,7 @@ import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { USAGE_DANGER_AT, USAGE_STROKE, USAGE_WARN_AT, clampPercent, usageText, usageTone, type UsageTone } from "./usage";
+import { PopoverTopLayer } from "../../lib/topLayer";
 
 /** Lien d'en-tête du volet : « Tout voir → ». */
 export interface UsageRingAction {
@@ -132,38 +133,40 @@ export function UsageRing({
           <Ring value={bounded} tone={tone} />
         </Button>
       </Tooltip>
-      <AriaPopover
-        placement="top end"
-        offset={4}
-        containerPadding={8}
-        className="socle-box flex max-h-[calc(100vh-16px)] w-[440px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-lg border border-line bg-surface-raised font-sans text-md text-fg shadow-md outline-none"
-      >
-        <Dialog
-          {...(title ? { "aria-labelledby": `${id}-title` } : { "aria-label": m.usagePanel })}
-          className="flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-3 py-2.5 outline-none"
+      <PopoverTopLayer>
+        <AriaPopover
+          placement="top end"
+          offset={4}
+          containerPadding={8}
+          className="socle-box flex max-h-[calc(100vh-16px)] w-[440px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-lg border border-line bg-surface-raised font-sans text-md text-fg shadow-md outline-none"
         >
-          {(title || action) && (
-            <header className="flex shrink-0 items-baseline gap-2">
-              {title && (
-                <h2 id={`${id}-title`} className="m-0 min-w-0 flex-1 truncate text-sm font-normal text-fg-2">
-                  {title}
-                </h2>
-              )}
-              {action &&
-                (action.href !== undefined ? (
-                  <RACLink href={action.href} {...(action.onPress ? { onPress: action.onPress } : {})} className={cx(ACTION, "ml-auto shrink-0")}>
-                    {actionLabel}
-                  </RACLink>
-                ) : (
-                  <Button {...(action.onPress ? { onPress: action.onPress } : {})} className={cx(buttonReset, ACTION, "ml-auto shrink-0")}>
-                    {actionLabel}
-                  </Button>
-                ))}
-            </header>
-          )}
-          <div className="flex flex-col gap-2.5">{children}</div>
-        </Dialog>
-      </AriaPopover>
+          <Dialog
+            {...(title ? { "aria-labelledby": `${id}-title` } : { "aria-label": m.usagePanel })}
+            className="flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-3 py-2.5 outline-none"
+          >
+            {(title || action) && (
+              <header className="flex shrink-0 items-baseline gap-2">
+                {title && (
+                  <h2 id={`${id}-title`} className="m-0 min-w-0 flex-1 truncate text-sm font-normal text-fg-2">
+                    {title}
+                  </h2>
+                )}
+                {action &&
+                  (action.href !== undefined ? (
+                    <RACLink href={action.href} {...(action.onPress ? { onPress: action.onPress } : {})} className={cx(ACTION, "ml-auto shrink-0")}>
+                      {actionLabel}
+                    </RACLink>
+                  ) : (
+                    <Button {...(action.onPress ? { onPress: action.onPress } : {})} className={cx(buttonReset, ACTION, "ml-auto shrink-0")}>
+                      {actionLabel}
+                    </Button>
+                  ))}
+              </header>
+            )}
+            <div className="flex flex-col gap-2.5">{children}</div>
+          </Dialog>
+        </AriaPopover>
+      </PopoverTopLayer>
     </DialogTrigger>
   );
 }

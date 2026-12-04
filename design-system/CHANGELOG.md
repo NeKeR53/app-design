@@ -2,6 +2,17 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.48.0] — 2026-12-04
+
+### Ajouté
+- `Button` et `IconButton` : `buttonRef`, facultatif : l'élément bouton, pour que l'app lui rende le focus quand se ferme le panneau qu'il a ouvert, ou s'en serve d'ancre. Gardé à côté de la référence de l'info-bulle (`aria-keyshortcuts`). Sans elle, rien ne change (D-485). Stories `ReferenceDuBouton`.
+- `ComboBox` : liste fournie par l'app (`items` de son cache) : `isLoading` (« Recherche… » annoncé), `loadError` et `onRetry` (« Réessayer »), `maxVisibleItems` (« n résultats supplémentaires, affinez la recherche »), `emptyMessage`, et `createAction` (`{ label(text), onAction(text) }`, dernière ligne « Créer … » qui ne choisit rien). Sans elles, rien ne change (D-487). Story `ListeDeLApp`. Type `ComboBoxCreateAction`.
+- `TextInput` et `TextArea` : `mentions` (`{ items, isLoading? }`), facultatif : @ en début de mot propose des personnes ; le choix écrit « @Nom » dans la valeur, qui reste un texte. Combobox ARIA, ↑↓ Entrée Tab Échap, curseur suivi ; `label`, `description`, `error`, `isRequired`, `autoFocus`, `inputRef`, `onKeyDown` inchangés. Sans elle, rien ne change (D-488). Stories `Mentions`. Type `TextMentions`.
+
+### Corrigé
+- Info-bulles, volets, menus, listes (`Select`, `ComboBox`, `SearchInput`, mentions, `MentionInput`) et calendrier ouverts depuis un `<dialog>` natif ouvert par `showModal()` : ils passaient sous le dialog (couche du dessus), sans clic ni focus. Leur portail va maintenant dans un calque fixe de ce dialog : au-dessus, utilisables, jamais rognés par son bord. Ailleurs, rien ne change (D-486). Stories `DansUnDialogNatif` (Tooltip, Popover, ComboBox). Nouvelle dépendance directe : `react-aria` 3.53.1, la version déjà installée par `react-aria-components` (contexte de portail partagé).
+- `ComboBox` obligatoire avec `inputValue` : le texte saisi sans choix remplit le champ ; « Choisissez une valeur » seulement sans texte ni choix (D-487, précise D-482). Story `TexteLibreObligatoire`.
+
 ## [1.46.0] — 2026-12-04
 
 ### Ajouté

@@ -13,6 +13,7 @@ import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { TOOLTIP_CLASS, TOOLTIP_DELAY } from "../Tooltip/Tooltip";
 import { MessageContext } from "./ChatMessage";
+import { TooltipTopLayer } from "../../lib/topLayer";
 
 export interface MessageActionsProps {
   /** Texte du message : copié, cité en entier sans sélection, repris par « Modifier ». */
@@ -81,9 +82,11 @@ function ActionButton({
       >
         {icon}
       </Button>
-      <RACTooltip placement="top" offset={6} containerPadding={8} className={TOOLTIP_CLASS}>
-        {label}
-      </RACTooltip>
+      <TooltipTopLayer>
+        <RACTooltip placement="top" offset={6} containerPadding={8} className={TOOLTIP_CLASS}>
+          {label}
+        </RACTooltip>
+      </TooltipTopLayer>
     </TooltipTrigger>
   );
 }

@@ -22,6 +22,7 @@ import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { FieldLabel, ReadOnlyLock, defined, errorText, fieldBox, fieldRoot, type FieldBaseProps } from "../Field/Field";
 import { RangeCalendar, SingleCalendar } from "./Calendar";
 import { formatLong, toCalendarDate, toDateValue, toIso, toIsoValue, type DateGranularity, type DateRange, type IsoDate } from "./dates";
+import { PopoverTopLayer } from "../../lib/topLayer";
 
 export type { DateGranularity, DateRange, IsoDate } from "./dates";
 
@@ -118,14 +119,16 @@ function DateBox({ isReadOnly, children }: { isReadOnly: boolean | undefined; ch
 /** Volet du calendrier : surface des menus, rayon 12 px, ombre (D-328). */
 function CalendarPopover({ children }: { children: ReactNode }) {
   return (
-    <Popover
-      placement="bottom start"
-      offset={4}
-      containerPadding={8}
-      className="socle-box max-w-[calc(100vw-16px)] overflow-auto rounded-lg border border-line bg-surface-raised font-sans text-md text-fg shadow-md outline-none"
-    >
-      <Dialog className="outline-none">{children}</Dialog>
-    </Popover>
+    <PopoverTopLayer>
+      <Popover
+        placement="bottom start"
+        offset={4}
+        containerPadding={8}
+        className="socle-box max-w-[calc(100vw-16px)] overflow-auto rounded-lg border border-line bg-surface-raised font-sans text-md text-fg shadow-md outline-none"
+      >
+        <Dialog className="outline-none">{children}</Dialog>
+      </Popover>
+    </PopoverTopLayer>
   );
 }
 

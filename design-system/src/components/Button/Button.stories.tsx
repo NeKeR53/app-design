@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "./Button";
 import { ChevronLeft, Plus } from "../../icons";
@@ -197,5 +197,57 @@ export const InactifAvecRaison: Story = {
     await userEvent.keyboard(" ");
     await userEvent.click(button);
     await expect(args.onPress).not.toHaveBeenCalled();
+  },
+};
+
+/** Volet ouvert par un bouton : à la fermeture, l'app rend le focus au bouton par `buttonRef` (D-485). */
+function Volet() {
+  const opener = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const [anchor, setAnchor] = useState("");
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button
+        buttonRef={opener}
+        icon={<Plus />}
+        onPress={() => {
+          setAnchor(opener.current?.textContent ?? "");
+          setOpen(true);
+        }}
+      >
+        Nouveau ticket
+      </Button>
+      {open && (
+        <section aria-label="Nouveau ticket" className="flex items-center gap-2 rounded-md border border-line p-3">
+          <span data-testid="anchor">Ouvert par : {anchor}</span>
+          <Button
+            autoFocus
+            onPress={() => {
+              setOpen(false);
+              opener.current?.focus();
+            }}
+          >
+            Fermer
+          </Button>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** Élément bouton pour l'app : ancre lue dans `onPress`, focus rendu à la fermeture (D-485). */
+export const ReferenceDuBouton: Story = {
+  render: () => <Volet />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const opener = c.getByRole("button", { name: "Nouveau ticket" });
+    await userEvent.click(opener);
+    // L'app a lu l'élément dans `onPress`.
+    await expect(c.getByTestId("anchor")).toHaveTextContent("Ouvert par : Nouveau ticket");
+    await waitFor(() => expect(c.getByRole("button", { name: "Fermer" })).toHaveFocus());
+    await userEvent.keyboard("{Enter}");
+    // Le volet fermé, le focus revient au bouton qui l'a ouvert.
+    await waitFor(() => expect(opener).toHaveFocus());
+    await expect(c.queryByRole("region", { name: "Nouveau ticket" })).toBeNull();
   },
 };

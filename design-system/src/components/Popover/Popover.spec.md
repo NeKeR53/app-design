@@ -59,6 +59,7 @@ Jamais plus large que la fenêtre moins 16 px.
 | `isBusy` refuse toute fermeture (D-329) | réglable par l'app | `Occupe` |
 | Se place du côté où il y a de la place ; jamais coupé par un bord (layout-rules) | verrouillé | `ADroite` |
 | Ouverture et fermeture sans animation (D-026) | verrouillé | `ParDefaut` |
+| Bouton dans un `<dialog>` natif ouvert par `showModal()` : le volet va dans un calque fixe de ce dialog, au-dessus de lui, utilisable ; Échap ne ferme que le volet. Même règle pour les menus (`DropdownMenu`), les listes (`Select`, `ComboBox`, `SearchInput`, mentions) et le calendrier (`DatePicker`) ; ailleurs, rien ne change (D-486) | verrouillé | `DansUnDialogNatif` |
 
 ## Contenu
 - Titre : un nom ou un verbe à l'infinitif (« Partager le projet »), sans point final.
@@ -88,7 +89,7 @@ Ouvert depuis la `topbar`, une barre d'outils ou un élément de la `sidebar` (`
 Contient `IconButton` (×) ; reprend le rebond et le focus de `Modal` (D-122, D-125). Peut contenir `TextInput`, `TextArea`, `Select`, `Button`, `List`.
 
 ## Décisions
-D-026, D-033, D-040, D-122, D-124, D-125, D-328, D-329
+D-026, D-033, D-040, D-122, D-124, D-125, D-328, D-329 ; D-486
 
 ## Questions ouvertes
 Aucune.

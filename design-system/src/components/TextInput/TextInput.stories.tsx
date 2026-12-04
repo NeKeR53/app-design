@@ -244,3 +244,62 @@ export const FocusEtClavier: Story = {
     await expect(c.getByText("Annulé")).toBeVisible();
   },
 };
+
+/** Champ d'une ligne avec mentions, dans un <dialog> natif ouvert par showModal() (D-486, D-488). */
+function Resume() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [text, setText] = useState("");
+  return (
+    <>
+      <button type="button" onClick={() => dialog.current?.showModal()}>
+        Ouvrir
+      </button>
+      <dialog ref={dialog} aria-label="Nouveau ticket" className="m-auto w-[420px] rounded-lg border border-line bg-surface p-4 text-fg">
+        <TextInput
+          label="Résumé"
+          mentions={{
+            items: [
+              { id: "ana", label: "Ana Dupont", description: "@ana" },
+              { id: "leo.m", label: "Léo Martin", description: "@leo.m" },
+            ],
+          }}
+          value={text}
+          onChange={setText}
+        />
+      </dialog>
+      <output data-testid="value">{JSON.stringify(text)}</output>
+    </>
+  );
+}
+
+/** Une ligne : le champ est un combobox ; la liste va dans le dialog, au-dessus ; Échap ferme la liste, puis remonte au dialog (D-486, D-488). */
+export const Mentions: Story = {
+  render: () => <Resume />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Ouvrir" }));
+    const dialog = canvasElement.querySelector("dialog") as HTMLDialogElement;
+    const input = within(dialog).getByRole("combobox", { name: /Résumé/ });
+    await userEvent.click(input);
+    await userEvent.type(input, "Appeler @an");
+    const list = await waitFor(() => within(document.body).getByRole("listbox", { name: "Suggestions : Résumé" }));
+    await expect(dialog.contains(list)).toBe(true);
+    const option = within(list).getByRole("option", { name: /Ana Dupont/ });
+    const r = option.getBoundingClientRect();
+    await expect(option.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))).toBe(true);
+    // Un clic choisit ; le focus reste dans le champ.
+    await userEvent.click(option);
+    await expect(c.getByTestId("value")).toHaveTextContent(JSON.stringify("Appeler @Ana Dupont "));
+    await expect(input).toHaveFocus();
+    // Échap, liste ouverte : la liste se ferme, la touche est annulée (le dialog ne reçoit pas de demande de fermeture).
+    // Les touches de test ne ferment pas un dialog : on lit l'annulation de l'événement, comme le navigateur.
+    const escape = () => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await userEvent.type(input, "et @l");
+    await waitFor(() => expect(input).toHaveAttribute("aria-expanded", "true"));
+    await expect(escape()).toBe(false);
+    await waitFor(() => expect(input).toHaveAttribute("aria-expanded", "false"));
+    // Liste fermée : Échap n'est plus annulée, le dialog se fermerait.
+    await expect(escape()).toBe(true);
+    dialog.close();
+  },
+};

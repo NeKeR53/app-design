@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boutons, dialogs natifs, ComboBox et mentions (D-485 à D-488)</title>
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--fg:#17212b;--fg-2:#4a5562;--line:#d9dee4;--accent:#2f6fde;--radius:8px;font-family:system-ui,sans-serif}
+[data-theme=dark]{--bg:#15191e;--surface:#1d2228;--fg:#e8ecf0;--fg-2:#a7b0ba;--line:#333b44;--accent:#6c9cf0}
+body{margin:0;background:var(--bg);color:var(--fg);font-size:14px;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:24px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f8a4c;color:#fff;font-size:12px;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+label{display:block;font-weight:500;margin-bottom:4px}
+input,textarea{width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+code{font-size:12.5px}
+.list{border:1px solid var(--line);border-radius:10px;padding:4px;margin-top:4px;background:var(--surface);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.opt{padding:4px 10px;border-radius:6px}.opt.on{background:rgba(47,111,222,.12)}
+.muted{color:var(--fg-2)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);overflow:hidden}
+</style>
+</head>
+<body>
+<main>
+<p><span class="badge">VALIDÉ le 2026-12-04</span> <span class="muted">— choix délégués (carte blanche pour retirer les derniers composants maison de OneApp)</span></p>
+<h1>Boutons, dialogs natifs, ComboBox et mentions</h1>
+<p>Trois options facultatives et une correction. Sans les options, chaque composant se dessine et se comporte comme en 1.46.0. <button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'':'dark'">Clair / sombre</button></p>
+
+<h2>Actuellement / Proposition</h2>
+<div class="cols">
+  <div class="card">
+    <h3>Actuellement (1.46.0)</h3>
+    <p class="muted"><b>Button, IconButton</b> : l'app n'a pas l'élément bouton ; elle ne peut pas lui rendre le focus à la fermeture d'un panneau.</p>
+    <p class="muted"><b>&lt;dialog&gt; natif</b> : info-bulles, menus et listes vont dans <code>document.body</code>, sous le dialog (couche du dessus), sans clic.</p>
+    <p class="muted"><b>ComboBox</b> : une liste chargée par l'app n'a ni attente, ni erreur, ni « Créer », ni limite ; obligatoire avec texte libre : « Choisissez une valeur » même texte saisi.</p>
+    <p class="muted"><b>Mentions « @Nom »</b> : seul <code>MentionInput</code> (pastilles hors du texte) ; OneApp garde un champ maison.</p>
+  </div>
+  <div class="card">
+    <h3>Proposition (1.48.0) — jouable</h3>
+    <button id="open">Ouvrir le dialog natif</button>
+    <dialog id="dlg"><p>Le bouton ci-dessous a une info-bulle (au-dessus du dialog, dans son calque).</p><button title="Copier la valeur">Copier</button> <button onclick="dlg.close();open.focus()">Fermer (focus rendu au bouton, D-485)</button></dialog>
+    <label for="depot" style="margin-top:12px">Dépôt (D-487)</label>
+    <input id="depot" value="portail">
+    <div class="list"><div class="opt muted">Aucun dépôt ne correspond.</div><div class="opt on">＋ Créer le dépôt « portail »</div></div>
+    <label for="just" style="margin-top:12px">Justification (D-488)</label>
+    <textarea id="just" rows="2">Voir avec @Léa Mallet merci.</textarea>
+    <p class="muted">Tapez @ en début de mot : suggestions sous le champ ; « @Nom » écrit dans le texte.</p>
+  </div>
+</div>
+<script>
+var dlg=document.getElementById('dlg'),open=document.getElementById('open');open.onclick=function(){dlg.showModal()};
+</script>
+
+<h2>Déjà décidé</h2>
+<ul>
+<li>D-478, D-480 : <code>id</code>, <code>inputRef</code>, <code>onKeyDown</code>… sur les champs ; D-488 réutilise leurs options.</li>
+<li>D-142 : « Ajouter » en tête, mis en avant seulement sans élément ; « Créer » suit la même règle de mise en avant.</li>
+<li>D-145 : <code>loadItems</code> a ses lignes d'attente et d'erreur ; D-487 ne les change pas.</li>
+<li>D-482 : texte du ComboBox piloté par l'app ; D-487 précise l'obligation.</li>
+<li>D-372 : MentionInput, pastilles et références à part du texte ; inchangé.</li>
+</ul>
+
+<h2>Décisions (D-485 à D-488)</h2>
+<table>
+<tr><th>Option</th><th>Composant</th><th>Usage</th><th>Décision</th></tr>
+<tr><td><code>buttonRef</code></td><td>Button, IconButton</td><td>Rendre le focus au bouton à la fermeture d'un panneau ; ancre d'un volet. Gardé à côté de la référence de l'info-bulle.</td><td>D-485</td></tr>
+<tr><td>(aucune option)</td><td>Tooltip, Popover, menus, listes, calendrier</td><td>Ancre dans un <code>&lt;dialog&gt;</code> modal : portail dans un calque fixe du dialog, au-dessus, jamais rogné ; Échap ne ferme que la surcouche.</td><td>D-486</td></tr>
+<tr><td><code>isLoading</code>, <code>loadError</code>, <code>onRetry</code>, <code>createAction</code>, <code>emptyMessage</code>, <code>maxVisibleItems</code></td><td>ComboBox</td><td>Liste du cache de l'app ; « Créer … » en dernier, ne choisit rien ; « n résultats supplémentaires, affinez la recherche ». Obligatoire + <code>inputValue</code> : le texte compte.</td><td>D-487</td></tr>
+<tr><td><code>mentions</code></td><td>TextInput, TextArea</td><td>« @Nom » dans le texte ; combobox ARIA ; ↑↓ Entrée Tab Échap ; curseur suivi.</td><td>D-488</td></tr>
+</table>
+<p class="muted">Écartés : <code>onPress(element)</code> ; portail directement dans le dialog (rogné) ; API <code>popover</code> du navigateur ; <code>loadItems</code> pour une liste déjà en cache ; « Créer » en tête ; <code>mode="text"</code> sur MentionInput ; un composant <code>MentionTextArea</code>.</p>
+
+<h2>Avant / après</h2>
+<table>
+<tr><th>Composant</th><th>Ce qui change</th><th>Type</th><th>Décision</th></tr>
+<tr><td>Button, IconButton</td><td>Avant : pas d'accès à l'élément. Après : <code>buttonRef</code>. Rendu identique.</td><td>Nouvelle option facultative (mineure)</td><td>D-485</td></tr>
+<tr><td>Surcouches</td><td>Avant : sous un <code>&lt;dialog&gt;</code> modal, inertes. Après : au-dessus, utilisables. Hors dialog : identique.</td><td>Correction (mineure)</td><td>D-486</td></tr>
+<tr><td>ComboBox</td><td>Avant : liste de l'app sans état. Après : attente, erreur et « Réessayer », limite, message vide, « Créer … ».</td><td>Nouvelles options facultatives (mineure)</td><td>D-487</td></tr>
+<tr><td>TextInput, TextArea</td><td>Avant : texte seul. Après, avec <code>mentions</code> : suggestions à @, « @Nom » dans le texte.</td><td>Nouvelle option facultative (mineure)</td><td>D-488</td></tr>
+</table>
+<p class="muted">Stories : <code>ReferenceDuBouton</code> (Button, IconButton), <code>DansUnDialogNatif</code> (Tooltip, Popover, ComboBox), <code>ListeDeLApp</code> et <code>TexteLibreObligatoire</code> (ComboBox), <code>Mentions</code> (TextArea, TextInput), avec tests d'interaction.</p>
+</main>
+</body>
+</html>

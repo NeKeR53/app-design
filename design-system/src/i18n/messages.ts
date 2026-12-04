@@ -159,6 +159,8 @@ export interface SocleMessages {
   typeMoreChars: (n: number) => string;
   resultsUnavailable: string;
   noResults: string;
+  /** Liste limitée (ComboBox `maxVisibleItems`, D-487). */
+  moreResults: (count: number) => string;
   /* Valeurs typées (D-170, D-171) */
   locale: string;
   yes: string;
@@ -729,6 +731,7 @@ export const frenchMessages: SocleMessages = {
   typeMoreChars: (n) => `Tapez au moins ${n} caractères.`,
   resultsUnavailable: "Résultats indisponibles",
   noResults: "Aucun résultat",
+  moreResults: (n) => (n === 1 ? "1 résultat supplémentaire, affinez la recherche" : `${n} résultats supplémentaires, affinez la recherche`),
 
   locale: "fr-FR",
   yes: "Oui",

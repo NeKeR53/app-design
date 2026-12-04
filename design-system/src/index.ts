@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.46.0";
+export const SOCLE_VERSION = "1.48.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -71,6 +71,7 @@ export { TextInput } from "./components/TextInput/TextInput";
 export type { TextInputProps } from "./components/TextInput/TextInput";
 export { TextArea } from "./components/TextArea/TextArea";
 export type { TextAreaProps } from "./components/TextArea/TextArea";
+export type { TextMentions } from "./components/Field/textMentions";
 export { Select } from "./components/Select/Select";
 export type { SelectProps, SelectOption, SelectSection } from "./components/Select/Select";
 export type { FieldWidth } from "./components/Field/Field";
@@ -83,7 +84,7 @@ export type { ToggleProps } from "./components/Toggle/Toggle";
 export { Fieldset } from "./components/Fieldset/Fieldset";
 export type { FieldsetProps } from "./components/Fieldset/Fieldset";
 export { ComboBox } from "./components/ComboBox/ComboBox";
-export type { ComboBoxProps, ComboBoxSingleProps, ComboBoxMultipleProps, ComboBoxItem } from "./components/ComboBox/ComboBox";
+export type { ComboBoxProps, ComboBoxSingleProps, ComboBoxMultipleProps, ComboBoxItem, ComboBoxCreateAction } from "./components/ComboBox/ComboBox";
 export { FormattedValue, useFormatValue, valueSortKey, valueLayout } from "./components/FormattedValue/FormattedValue";
 export type { FormattedValueProps, ValueFormat, ValueType, StatusMap } from "./components/FormattedValue/FormattedValue";
 export { ListPage } from "./templates/ListPage/ListPage";

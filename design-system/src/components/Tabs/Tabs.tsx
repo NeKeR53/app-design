@@ -24,6 +24,7 @@ import { Check, ChevronDown, X } from "../../icons";
 import { IconButton } from "../IconButton/IconButton";
 import { itemClass, popoverClass } from "../DropdownMenu/DropdownMenu";
 import { OverflowTooltip } from "../Tooltip/OverflowTooltip";
+import { PopoverTopLayer } from "../../lib/topLayer";
 
 export interface TabItem {
   id: string;
@@ -313,59 +314,61 @@ function ViewList({ trigger, placement, items, selectedId, onSelect, onClose }: 
   return (
     <DialogTrigger isOpen={listOpen} onOpenChange={setListOpen}>
       {trigger}
-      <Popover placement={placement} offset={4} containerPadding={8} className={popoverClass}>
-        <AriaDialog aria-label={m.allViews} className="outline-none">
-          <div
-            onKeyDownCapture={(e: KeyboardEvent) => {
-              if (e.key !== "Delete" && e.key !== "Backspace") return;
-              const id = (e.target as HTMLElement).closest('[role="row"]')?.querySelector<HTMLElement>("[data-view-id]")?.dataset.viewId;
-              if (id) {
-                e.preventDefault();
-                close(id);
-              }
-            }}
-          >
-          <GridList
-            aria-label={m.allViews}
-            items={items}
-            selectionMode="single"
-            selectionBehavior="replace"
-            disallowEmptySelection
-            selectedKeys={[selectedId]}
-            onSelectionChange={(keys) => {
-              const id = keys === "all" ? undefined : [...keys][0];
-              if (id !== undefined) onSelectionChange(String(id));
-              setListOpen(false);
-            }}
-            className="outline-none"
-          >
-            {(t) => (
-              <GridListItem id={t.id} textValue={t.label} className={cx(itemClass, "group pr-1 data-hovered:bg-hover data-focus-visible:bg-hover")}>
-                {({ isSelected }) => (
-                  <>
-                    <span data-view-id={t.id} className="min-w-0 flex-1 truncate">
-                      {t.label}
-                      {t.isDirty && <span className="sr-only"> ({m.modified})</span>}
-                    </span>
-                    {t.isDirty && <span aria-hidden data-dirty="" className="size-1.5 shrink-0 rounded-full bg-fg-2" />}
-                    <span className="inline-grid w-4 shrink-0 place-items-center">{isSelected && <Check />}</span>
-                    {t.closable && (
-                      <Button
-                        aria-label={m.closeView(t.label)}
-                        onPress={() => close(t.id)}
-                        className={cx(buttonReset, "inline-grid size-5 shrink-0 place-items-center rounded-sm text-fg-2 data-hovered:bg-selected data-hovered:text-fg", focusRing)}
-                      >
-                        <X size={12} />
-                      </Button>
-                    )}
-                  </>
-                )}
-              </GridListItem>
-            )}
-          </GridList>
-          </div>
-        </AriaDialog>
-      </Popover>
+      <PopoverTopLayer>
+        <Popover placement={placement} offset={4} containerPadding={8} className={popoverClass}>
+          <AriaDialog aria-label={m.allViews} className="outline-none">
+            <div
+              onKeyDownCapture={(e: KeyboardEvent) => {
+                if (e.key !== "Delete" && e.key !== "Backspace") return;
+                const id = (e.target as HTMLElement).closest('[role="row"]')?.querySelector<HTMLElement>("[data-view-id]")?.dataset.viewId;
+                if (id) {
+                  e.preventDefault();
+                  close(id);
+                }
+              }}
+            >
+            <GridList
+              aria-label={m.allViews}
+              items={items}
+              selectionMode="single"
+              selectionBehavior="replace"
+              disallowEmptySelection
+              selectedKeys={[selectedId]}
+              onSelectionChange={(keys) => {
+                const id = keys === "all" ? undefined : [...keys][0];
+                if (id !== undefined) onSelectionChange(String(id));
+                setListOpen(false);
+              }}
+              className="outline-none"
+            >
+              {(t) => (
+                <GridListItem id={t.id} textValue={t.label} className={cx(itemClass, "group pr-1 data-hovered:bg-hover data-focus-visible:bg-hover")}>
+                  {({ isSelected }) => (
+                    <>
+                      <span data-view-id={t.id} className="min-w-0 flex-1 truncate">
+                        {t.label}
+                        {t.isDirty && <span className="sr-only"> ({m.modified})</span>}
+                      </span>
+                      {t.isDirty && <span aria-hidden data-dirty="" className="size-1.5 shrink-0 rounded-full bg-fg-2" />}
+                      <span className="inline-grid w-4 shrink-0 place-items-center">{isSelected && <Check />}</span>
+                      {t.closable && (
+                        <Button
+                          aria-label={m.closeView(t.label)}
+                          onPress={() => close(t.id)}
+                          className={cx(buttonReset, "inline-grid size-5 shrink-0 place-items-center rounded-sm text-fg-2 data-hovered:bg-selected data-hovered:text-fg", focusRing)}
+                        >
+                          <X size={12} />
+                        </Button>
+                      )}
+                    </>
+                  )}
+                </GridListItem>
+              )}
+            </GridList>
+            </div>
+          </AriaDialog>
+        </Popover>
+      </PopoverTopLayer>
     </DialogTrigger>
   );
 }

@@ -1,8 +1,8 @@
 /*
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
- * licence Apache 2.0. Spec : IconButton.spec.md.
+ * licence Apache 2.0. Spec : IconButton.spec.md. D-485 : élément bouton donné à l'app (`buttonRef`).
  */
-import { useId, type ReactNode } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 import { Button } from "react-aria-components/Button";
 import { ToggleButton } from "react-aria-components/ToggleButton";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
@@ -30,6 +30,11 @@ export interface IconButtonProps {
   onChange?: (isSelected: boolean) => void;
   /** Côté préféré de l'info-bulle. */
   tooltipPlacement?: "top" | "bottom" | "start" | "end";
+  /**
+   * Élément bouton, pour l'app (D-485) : lui rendre le focus à la fermeture d'un panneau qu'il a ouvert,
+   * ou s'en servir d'ancre. Lu dans `onPress` ou plus tard ; jamais pour changer son rendu.
+   */
+  buttonRef?: Ref<HTMLButtonElement>;
 }
 
 /** Taille `--icon-btn` (D-035), rayon 8 px (D-036, D-040), une seule variante transparente (D-037) ; au survol, fond `--hover` et icône en `--accent-text` (D-476). */
@@ -48,7 +53,7 @@ const pending = "data-pending:opacity-100 data-pending:bg-transparent";
 /** Sélectionné : fond clair, qui fonce au survol (D-034). */
 const selected = "data-selected:bg-hover data-selected:text-fg data-selected:data-hovered:bg-selected data-selected:data-hovered:text-accent-text";
 
-export function IconButton({ icon, label, shortcut, onPress, isDisabled, disabledReason, isPending = false, isSelected, onChange, tooltipPlacement = "bottom" }: IconButtonProps) {
+export function IconButton({ icon, label, shortcut, onPress, isDisabled, disabledReason, isPending = false, isSelected, onChange, tooltipPlacement = "bottom", buttonRef }: IconButtonProps) {
   const reasonId = useId();
   const off = Boolean(disabledReason);
   // Sans raccourci, l'info-bulle répète le nom accessible : on ne la relie pas par `aria-describedby`,
@@ -57,13 +62,15 @@ export function IconButton({ icon, label, shortcut, onPress, isDisabled, disable
   // Inactif : la description est la raison seule, toujours liée.
   const describedBy = off ? { "aria-describedby": reasonId, "aria-disabled": true } : shortcut ? {} : { "aria-describedby": "" };
   const disabled = isDisabled && !off ? { isDisabled } : {};
+  const ref = buttonRef ? { ref: buttonRef } : {};
   const button =
     isSelected === undefined ? (
-      <Button aria-label={label} {...describedBy} className={cx(base, pending, off && inactive)} isPending={isPending} {...(onPress && !off ? { onPress } : {})} {...disabled}>
+      <Button {...ref} aria-label={label} {...describedBy} className={cx(base, pending, off && inactive)} isPending={isPending} {...(onPress && !off ? { onPress } : {})} {...disabled}>
         {isPending ? <PendingSpinner /> : icon}
       </Button>
     ) : (
       <ToggleButton
+        {...ref}
         aria-label={label}
         {...describedBy}
         className={cx(base, selected, off && inactive)}

@@ -78,6 +78,7 @@ export default defineConfig({
       "react-aria-components/ColorSwatchPicker",
       "react-aria-components/ColorField",
       "react-aria-components/Meter",
+      "react-aria/PortalProvider",
     ],
   },
   test: {

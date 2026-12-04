@@ -44,6 +44,12 @@ Les options communes de `Field` (`label`, `hideLabel`, `description`, `isRequire
 | `inputValue` | `string` | aucun | Choix simple : texte du champ, piloté par l'app (pré-rempli, lu pour une recherche, gardé tel quel sans choix) (D-482). |
 | `onInputChange` | `(text) => void` | aucune | Choix simple : texte changé, à chaque frappe et à chaque choix (libellé de l'élément) (D-482). |
 | `autoFocus` | `boolean` | `false` | Focus à l'ouverture (premier champ d'une modale) (D-482). |
+| `isLoading` | `boolean` | `false` | Source locale : l'app charge encore `items` (son cache partagé) ; ligne « Recherche… » annoncée, roue dans le champ (D-487). |
+| `loadError` | `string` | aucune | Source locale : chargement de `items` en échec ; le message est une ligne de la liste (D-487). |
+| `onRetry` | `() => void` | aucune | Avec `loadError` : bouton « Réessayer » de cette ligne (D-487). |
+| `createAction` | `{ label: (text) => string; onAction: (text) => void }` | aucune | Dernière ligne « Créer … » : elle ne choisit rien, l'app ouvre son écran de création avec le texte tapé (D-487). |
+| `emptyMessage` | `string` | « Aucun résultat » | Message de la liste sans résultat (« Aucun dépôt ne correspond. ») (D-487). |
+| `maxVisibleItems` | `number` | aucune limite | Éléments affichés au plus ; au-delà, « n résultats supplémentaires, affinez la recherche » (D-487). |
 
 **Texte piloté par l'app (D-482).** Sans `inputValue`, le champ garde son texte : rien ne change. Avec `inputValue`, le texte affiché est toujours `inputValue` ; l'app le met à jour dans `onInputChange`. Le texte et la valeur restent séparés :
 - `value` ne change qu'à un choix (D-147) : taper ne vide pas la valeur ; l'app la vide elle-même si son usage le demande ;
@@ -53,6 +59,14 @@ Les options communes de `Field` (`label`, `hideLabel`, `description`, `isRequire
 - `items` filtre toujours sur le texte tapé, `loadItems` le reçoit toujours (2 caractères, 300 ms) : une recherche lancée par l'app passe par `loadItems` ;
 - avec `allowsCustomValue`, « Ajouter « texte » » et `onCreate(text)` restent inchangés ; `inputValue` donne seulement à l'app le texte en cours (nom de création).
 En choix multiple, `inputValue` n'existe pas : le texte sert à chercher l'étiquette suivante.
+Obligatoire avec `inputValue` : le texte saisi tient lieu de valeur ; le champ n'est vide que sans choix et sans texte (D-487, précise D-482).
+
+**Liste fournie par l'app (D-487).** Quand l'app charge elle-même `items` (cache partagé, plusieurs champs sur la même liste), elle dit où en est le chargement. Ces options valent pour `items`, pas pour `loadItems`, qui a déjà ses lignes d'attente et d'erreur (D-145).
+- `isLoading` : ligne « Recherche… » (`status`, roue) après les éléments déjà là ; roue dans le champ ; ni « Aucun résultat » ni « Créer » ni « Ajouter » pendant ce temps.
+- `loadError` : ligne d'erreur (`alert`) avec le message de l'app, et « Réessayer » si `onRetry` ; les éléments déjà là restent choisissables.
+- `maxVisibleItems` : les n premiers éléments trouvés ; puis « n résultats supplémentaires, affinez la recherche ». Le filtre porte toujours sur toute la liste.
+- `emptyMessage` remplace « Aucun résultat ».
+- `createAction` : dernière ligne, après les lignes d'état, « Créer … » avec le texte tapé, quand aucun élément n'a exactement ce libellé et que rien ne charge. Entrée ou clic : la liste se ferme, `onAction(text)` ouvre l'écran de l'app ; la valeur ne change pas. Mise en avant d'office seulement s'il n'y a aucun élément (comme « Ajouter », D-142). Avec `allowsCustomValue`, elle n'apparaît pas : « Ajouter » crée déjà.
 
 `validate` reçoit la valeur (id, ou liste d'ids). Un ComboBox obligatoire est vide sans aucun choix ; en choix multiple, aussi avec une liste vide (D-132). Message : « Choisissez une valeur pour « <libellé> ». », ou `requiredMessage` (D-344).
 
@@ -95,6 +109,9 @@ En choix multiple, `inputValue` n'existe pas : le texte sert à chercher l'étiq
 | Source asynchrone : 2 caractères, 300 ms ; seule la dernière réponse s'affiche ; attente et erreur visibles ; « Réessayer » relance (D-145) | verrouillé | `Asynchrone` |
 | La liste se place sous le champ, au-dessus si la place manque ; jamais coupée par un bord | verrouillé | `Ouverture` |
 | Choix simple, texte piloté par l'app (`inputValue`, `onInputChange`) : pré-rempli, gardé à la sortie et à Échap sans choix ; un choix donne la valeur et le libellé ; `autoFocus` donne le focus à l'ouverture ; sans ces options, rien ne change (D-482) | réglable par l'app | `TexteSaisi` |
+| Obligatoire avec `inputValue` : un texte sans choix remplit le champ ; sans texte ni choix, « Choisissez une valeur pour « <libellé> ». » (D-487, précise D-482) | verrouillé | `TexteLibreObligatoire` |
+| Liste fournie par l'app : `isLoading` (« Recherche… » annoncé), `loadError` et `onRetry` (« Réessayer »), `maxVisibleItems` (« n résultats supplémentaires, affinez la recherche »), `emptyMessage`, `createAction` (dernière ligne « Créer … », ne choisit rien) ; sans ces options, rien ne change (D-487) | réglable par l'app | `ListeDeLApp` |
+| Dans un `<dialog>` modal : la liste va dans un calque de ce dialog, au-dessus de lui (D-486) | verrouillé | `DansUnDialogNatif` |
 
 ## Contenu
 - Libellé et description d'un élément : une ligne, coupés avec « … » ; la description se coupe d'abord (D-146).
@@ -119,10 +136,10 @@ Tab entre et sort du champ (le chevron n'est pas dans l'ordre de tabulation). Fl
 Le champ prend la largeur demandée (`width`), jamais plus que sa colonne. Sur mobile, le champ prend toute la colonne ; la liste est au moins aussi large.
 
 ## Erreurs
-Erreur de validation : sous le champ, au moment de D-022 (D-130, D-132). Erreur de chargement (asynchrone) : ligne dans la liste avec « Réessayer » ; le choix reste possible après une nouvelle frappe (D-145).
+Erreur de validation : sous le champ, au moment de D-022 (D-130, D-132). Erreur de chargement (asynchrone) : ligne dans la liste avec « Réessayer » ; le choix reste possible après une nouvelle frappe (D-145). Liste chargée par l'app : son message (`loadError`) et « Réessayer » (`onRetry`) (D-487).
 
 ## Niveau de réglage
-Toutes les règles sont verrouillées, sauf le texte du champ, que l'app peut piloter en choix simple (D-482). Options par usage : `selectionMode`, source, `allowsCustomValue`, `width`, `inputValue`.
+Toutes les règles sont verrouillées, sauf le texte du champ, que l'app peut piloter en choix simple (D-482), et l'état d'une liste qu'elle charge (D-487). Options par usage : `selectionMode`, source, `allowsCustomValue`, `width`, `inputValue`, `isLoading`, `loadError`, `createAction`, `emptyMessage`, `maxVisibleItems`.
 
 ## Placement
 Celui de `Field` : sections de `FormPage`, formulaire dans une modale, ligne de réglage de `SettingsPage` (libellé masqué). Jamais dans la `toolbar`, la `topbar`, la `sidebar`, ni dans une ligne du panneau de détail (D-141, spec Field).
@@ -131,7 +148,7 @@ Celui de `Field` : sections de `FormPage`, formulaire dans une modale, ligne de 
 Reprend l'anatomie commune des champs (`Field`, D-130 à D-133), des étiquettes au style de `SearchInput` et une liste au style du `DropdownMenu`. Ne contient pas d'autre champ. Ne se combine pas avec `SearchInput` dans un même usage.
 
 ## Décisions
-D-006, D-022, D-040, D-047, D-050, D-073, D-074, D-081, D-082, D-087, D-089, D-130, D-131, D-132, D-133, D-134, D-140, D-141, D-142, D-143, D-144, D-145, D-146, D-147 ; D-482
+D-006, D-022, D-040, D-047, D-050, D-073, D-074, D-081, D-082, D-087, D-089, D-130, D-131, D-132, D-133, D-134, D-140, D-141, D-142, D-143, D-144, D-145, D-146, D-147 ; D-482, D-486, D-487
 
 ## Questions ouvertes
 Aucune.

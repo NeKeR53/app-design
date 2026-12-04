@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ComboBox, type ComboBoxItem } from "./ComboBox";
 
@@ -345,5 +345,154 @@ export const TexteSaisi: Story = {
     await waitFor(() => expect(valueOf(canvasElement)).toBe("p0"));
     await expect(c.getByTestId("text")).toHaveTextContent("Marie Durand");
     await expect(input).toHaveValue("Marie Durand");
+  },
+};
+
+/** Dépôts d'une connexion, chargés par l'app (cache partagé) : 150 noms. */
+const REPOS: ComboBoxItem[] = Array.from({ length: 150 }, (_, i) => ({ id: `r${i}`, label: `service-${String(i).padStart(3, "0")}` }));
+
+/** L'app charge la liste : attente, échec une fois, « Réessayer », puis la liste ; « Créer » ouvre son écran (D-487). */
+function Depot() {
+  const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
+  const [value, setValue] = useState<string | null>(null);
+  const [created, setCreated] = useState("");
+  const [retries, setRetries] = useState(0);
+  // Premier chargement : échec après 600 ms ; « Réessayer » : la liste arrive après 300 ms.
+  useEffect(() => {
+    if (status !== "loading") return;
+    const t = setTimeout(() => setStatus(retries ? "ready" : "error"), retries ? 300 : 600);
+    return () => clearTimeout(t);
+  }, [status, retries]);
+  return (
+    <div className="flex w-[480px] flex-col gap-3">
+      <ComboBox
+        label="Dépôt"
+        placeholder="Commencez à saisir le nom du dépôt"
+        items={status === "ready" ? REPOS : []}
+        isLoading={status === "loading"}
+        {...(status === "error" ? { loadError: "Bitbucket ne répond pas." } : {})}
+        onRetry={() => {
+          setRetries((n) => n + 1);
+          setStatus("loading");
+        }}
+        maxVisibleItems={5}
+        emptyMessage="Aucun dépôt ne correspond."
+        createAction={{ label: (text) => `Créer le dépôt « ${text} »`, onAction: setCreated }}
+        value={value}
+        onChange={setValue}
+      />
+      <output data-testid="value">{JSON.stringify(value)}</output>
+      <output data-testid="created">{created}</output>
+    </div>
+  );
+}
+
+/** Liste fournie par l'app : `isLoading`, `loadError` et `onRetry`, `maxVisibleItems`, `emptyMessage`, `createAction` (D-487). */
+export const ListeDeLApp: Story = {
+  render: () => <Depot />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const input = c.getByRole("combobox", { name: /Dépôt/ });
+    // Attente : ligne « Recherche… » annoncée, roue dans le champ ; ni « Aucun résultat » ni « Créer ».
+    await userEvent.type(input, "serv");
+    await waitFor(() => expect(within(body().getByRole("listbox")).getByRole("status")).toHaveTextContent("Recherche…"));
+    await expect(body().queryByText("Aucun dépôt ne correspond.")).toBeNull();
+    await expect(body().queryByRole("option")).toBeNull();
+    // Échec : le message de l'app et « Réessayer ».
+    const alert = await waitFor(() => within(body().getByRole("listbox")).getByRole("alert"), { timeout: 2000 });
+    await expect(alert).toHaveTextContent("Bitbucket ne répond pas.");
+    await userEvent.click(within(alert).getByRole("button", { name: "Réessayer" }));
+    // Liste chargée : 5 éléments au plus, puis le nombre restant ; « Créer « serv » » reste la dernière ligne.
+    await waitFor(() => expect(body().getAllByRole("option", { name: /^service-/ })).toHaveLength(5), { timeout: 2000 });
+    await expect(body().getByText("145 résultats supplémentaires, affinez la recherche")).toBeInTheDocument();
+    await expect(body().getByRole("listbox").lastElementChild).toHaveTextContent("Créer le dépôt « serv »");
+    await userEvent.type(input, "ice-12");
+    await waitFor(() => expect(body().getAllByRole("option", { name: /^service-/ })).toHaveLength(5));
+    await expect(body().getByText("5 résultats supplémentaires, affinez la recherche")).toBeInTheDocument();
+    // Aucun élément : message de l'app, puis « Créer … » en dernière ligne, mise en avant.
+    await userEvent.clear(input);
+    await userEvent.type(input, "portail");
+    const create = await waitFor(() => body().getByRole("option", { name: "Créer le dépôt « portail »" }));
+    await expect(body().getByText("Aucun dépôt ne correspond.")).toBeInTheDocument();
+    const list = body().getByRole("listbox");
+    await expect(list.lastElementChild).toBe(create);
+    await expect(input).toHaveAttribute("aria-activedescendant", create.id);
+    // Entrée : l'app reçoit le texte ; la liste se ferme ; la valeur ne change pas.
+    await userEvent.keyboard("{Enter}");
+    await expect(c.getByTestId("created")).toHaveTextContent("portail");
+    await waitFor(() => expect(input).toHaveAttribute("aria-expanded", "false"));
+    await expect(valueOf(canvasElement)).toBeNull();
+    // Un élément existant : choisi normalement, sans ligne « Créer » quand le libellé est exact.
+    await userEvent.clear(input);
+    await userEvent.type(input, "service-042");
+    await waitFor(() => expect(body().getAllByRole("option")).toHaveLength(1));
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(valueOf(canvasElement)).toBe("r42"));
+  },
+};
+
+/** Saisie libre obligatoire : le texte tapé tient lieu de valeur ; vide, le message d'obligation (D-482, D-487). */
+function Destinataire() {
+  const [text, setText] = useState("");
+  const [value, setValue] = useState<string | null>(null);
+  return (
+    <div className="flex w-[480px] flex-col gap-3">
+      <ComboBox label="Destinataire" isRequired items={PEOPLE} inputValue={text} onInputChange={setText} value={value} onChange={setValue} />
+      <button type="button">Après</button>
+    </div>
+  );
+}
+
+export const TexteLibreObligatoire: Story = {
+  render: () => <Destinataire />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const input = c.getByRole("combobox", { name: /Destinataire/ });
+    // Une adresse tapée sans choix : le champ est rempli, pas d'erreur à la sortie.
+    await userEvent.type(input, "ines.b@exemple.org");
+    await userEvent.click(c.getByRole("button", { name: "Après" }));
+    await waitFor(() => expect(input).toHaveAttribute("aria-expanded", "false"));
+    await expect(input).not.toHaveAttribute("aria-invalid");
+    await expect(input).toBeValid();
+    // Texte effacé : le champ obligatoire est vide.
+    await userEvent.clear(input);
+    await userEvent.click(c.getByRole("button", { name: "Après" }));
+    await waitFor(() => expect(input).toHaveAttribute("aria-invalid", "true"));
+    await expect(c.getByText("Choisissez une valeur pour « Destinataire ».")).toBeInTheDocument();
+  },
+};
+
+/** Champ dans un <dialog> natif ouvert par showModal() (D-486). */
+function DansDialog() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button type="button" onClick={() => dialog.current?.showModal()}>
+        Ouvrir
+      </button>
+      <dialog ref={dialog} aria-label="Facturation" className="m-auto w-[360px] rounded-lg border border-line bg-surface p-4 text-fg">
+        <Single />
+      </dialog>
+    </>
+  );
+}
+
+/** Dans un <dialog> modal, la liste va dans ce dialog, au-dessus de lui, sans être rognée ; un clic choisit (D-486). */
+export const DansUnDialogNatif: Story = {
+  render: () => <DansDialog />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Ouvrir" }));
+    const dialog = canvasElement.querySelector("dialog") as HTMLDialogElement;
+    const input = within(dialog).getByRole("combobox", { name: /Pays/ });
+    await userEvent.click(input);
+    await userEvent.type(input, "Fr");
+    const list = await waitFor(() => body().getByRole("listbox"));
+    await expect(dialog.contains(list)).toBe(true);
+    const option = within(list).getByRole("option", { name: "France" });
+    const r = option.getBoundingClientRect();
+    await expect(option.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))).toBe(true);
+    await userEvent.click(option);
+    await waitFor(() => expect(valueOf(dialog)).toBe("c7"));
+    dialog.close();
   },
 };

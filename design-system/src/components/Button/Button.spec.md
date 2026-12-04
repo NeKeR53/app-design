@@ -43,6 +43,7 @@ Variante signature d'un thème d'organisation (`theme.signature.buttonSecondary`
 | `form` | `string` | aucun | Identifiant du formulaire à envoyer, quand le bouton est hors du `<form>` (pied de FormPage, de modale). |
 | `aria-label` | `string` | aucun | Nom accessible plus précis quand le libellé seul est ambigu (« Approuver Projet X »). Il commence par le libellé visible (WCAG 2.5.3). |
 | `autoFocus` | `boolean` | `false` | Prend le focus à l'affichage (par exemple l'action sûre d'une confirmation). |
+| `buttonRef` | `Ref<HTMLButtonElement>` | aucune | Élément bouton, pour l'app : lui rendre le focus quand se ferme le panneau qu'il a ouvert, ou s'en servir d'ancre. Lu dans `onPress` ou plus tard, jamais pour changer le rendu (D-485). |
 
 ## Exclus
 - Pas d'icône seule : prendre `IconButton`.
@@ -72,6 +73,7 @@ Variante signature d'un thème d'organisation (`theme.signature.buttonSecondary`
 | Désactivé : aucune action | verrouillé | `Desactive` |
 | `disabledReason` : focusable, `aria-disabled`, aucune action (ni clic, ni Entrée, ni Espace, ni envoi de formulaire), raison en info-bulle et en description | verrouillé | `InactifAvecRaison` |
 | `type="submit"` envoie le formulaire, même hors du `<form>` avec `form` | verrouillé | `Formulaire` |
+| `buttonRef` reçoit l'élément bouton, avec ou sans info-bulle ; sans elle, rien ne change (D-485) | réglable par l'app | `ReferenceDuBouton` |
 | Changements d'état sans transition de couleur supérieure à 120 ms (D-014) | verrouillé | `Etats` |
 
 ## Contenu
@@ -117,7 +119,7 @@ Contient une icône facultative et un indicateur d'attente. Boutons voisins espa
 Avec `SocleProvider color="tinted"` : bouton principal en `--accent` (D-467). Sans elle, rendu inchangé.
 
 ## Décisions
-D-011, D-014, D-028, D-040, D-059, D-089, D-100, D-101, D-102, D-103, D-104, D-105, D-106, D-338
+D-011, D-014, D-028, D-040, D-059, D-089, D-100, D-101, D-102, D-103, D-104, D-105, D-106, D-338 ; D-485
 
 ## Questions ouvertes
 Aucune.

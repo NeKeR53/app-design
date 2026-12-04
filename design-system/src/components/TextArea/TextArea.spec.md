@@ -33,6 +33,7 @@ Les options communes de `Field`, plus :
 | `onKeyDown` | `(event) => void` | aucune | Touche pressée dans le champ : Ctrl+Entrée qui envoie, Échap qui annule (D-478). Entrée seule garde le retour à la ligne. |
 | `onFocus` | `() => void` | aucune | Le champ prend le focus (D-478). |
 | `isCode` | `boolean` | `false` | Code ou script (PowerShell, YAML, requête) : chasse fixe (`--font-mono`), sans correction orthographique, autocorrection ni majuscule automatique (D-481). |
+| `mentions` | `{ items: MentionItem[]; isLoading?: boolean }` | aucune | Mentions « @Nom » dans le texte : `@` propose ces éléments (D-488). Règles : celles de `TextInput` (« Mentions ») ; Maj+Entrée passe toujours à la ligne, Entrée aussi quand la liste est fermée. |
 
 ## Exclus
 - Pas de poignée de redimensionnement (D-133).
@@ -52,6 +53,7 @@ Ceux de `Field`. Compteur : « n caractères en trop » en `--danger` au-delà d
 | Vérification : celle de `Field` (D-132) | verrouillé | `Verification` |
 | `inputRef`, `id`, `onKeyDown`, `onFocus` portent sur l'élément saisi ; la hauteur ajustée ne change pas ; sans eux, rien ne change (D-478) | réglable par l'app | `FocusEtClavier` |
 | `isCode` : chasse fixe `--font-mono`, `spellcheck="false"`, `autocorrect="off"`, `autocapitalize="off"` ; le texte saisi reste tel quel ; anatomie, hauteur ajustée, passage à la ligne et Tab inchangés ; sans elle, rien ne change (D-481) | réglable | `Code` |
+| `mentions` : comme `TextInput` ; pendant le chargement, Entrée attend ; liste fermée, Entrée et Maj+Entrée passent à la ligne, Ctrl+Entrée arrive à `onKeyDown` ; sans `mentions`, rien ne change (D-488) | réglable par l'app | `Mentions` |
 
 ## Contenu
 Les lignes trop longues passent à la ligne. Les règles de libellé, d'aide et d'erreur sont celles de `Field`.
@@ -63,7 +65,7 @@ Celle de `Field` ; la hauteur d'une ligne suit `--fs-md` et `--lh`.
 Entrée ajoute une ligne. Tab sort du champ.
 
 ## Accessibilité
-React Aria `TextField` avec `TextArea` : rôle `textbox` multiligne. Le compteur est relié au champ par `aria-describedby` ; une zone `aria-live="polite"` lit « n caractères restants » ou « n caractères en trop » après une pause d'1 s.
+React Aria `TextField` avec `TextArea` : rôle `textbox` multiligne. Avec `mentions` : le rôle reste `textbox` (un `combobox` ne peut pas être multiligne), avec `aria-haspopup="listbox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` et `aria-activedescendant`, comme `MentionInput` (D-488). Le compteur est relié au champ par `aria-describedby` ; une zone `aria-live="polite"` lit « n caractères restants » ou « n caractères en trop » après une pause d'1 s.
 
 ## Taille d'écran
 Celle de `Field`.
@@ -78,7 +80,7 @@ Celui de `Field`.
 `Field` et un `textarea`.
 
 ## Décisions
-D-022, D-130, D-131, D-132, D-133 ; D-478, D-481
+D-022, D-130, D-131, D-132, D-133 ; D-478, D-481, D-486, D-488
 
 ## Questions ouvertes
 Aucune.

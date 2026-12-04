@@ -13,6 +13,7 @@ import { cx } from "../../lib/cx";
 import { TruncatedText } from "../../lib/truncated";
 import { Check, ChevronDown } from "../../icons";
 import { FieldHelp, FieldLabel, ReadOnlyLock, defined, fieldBox, fieldRoot, listPopoverClass, optionClass, sectionHeaderClass, type FieldBaseProps } from "../Field/Field";
+import { PopoverTopLayer } from "../../lib/topLayer";
 
 export interface SelectOption {
   id: string;
@@ -129,22 +130,24 @@ function EditableSelect({ label, hideLabel, description, error, isRequired, requ
         )}
       </Button>
       <FieldHelp description={description} error={error} kind="choice" label={label} requiredMessage={requiredMessage} />
-      <Popover offset={4} containerPadding={8} className={listPopoverClass}>
-        <ListBox className="outline-none">
-          {options.map((o) =>
-            isSection(o) ? (
-              <ListBoxSection key={o.title} id={o.title}>
-                <Header className={sectionHeaderClass}>{o.title}</Header>
-                {o.options.map((opt) => (
-                  <OptionItem key={opt.id} option={opt} />
-                ))}
-              </ListBoxSection>
-            ) : (
-              <OptionItem key={o.id} option={o} />
-            ),
-          )}
-        </ListBox>
-      </Popover>
+      <PopoverTopLayer>
+        <Popover offset={4} containerPadding={8} className={listPopoverClass}>
+          <ListBox className="outline-none">
+            {options.map((o) =>
+              isSection(o) ? (
+                <ListBoxSection key={o.title} id={o.title}>
+                  <Header className={sectionHeaderClass}>{o.title}</Header>
+                  {o.options.map((opt) => (
+                    <OptionItem key={opt.id} option={opt} />
+                  ))}
+                </ListBoxSection>
+              ) : (
+                <OptionItem key={o.id} option={o} />
+              ),
+            )}
+          </ListBox>
+        </Popover>
+      </PopoverTopLayer>
     </RACSelect>
   );
 }

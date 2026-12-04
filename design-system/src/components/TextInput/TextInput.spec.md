@@ -32,6 +32,16 @@ Les options communes de `Field` (`label`, `hideLabel`, `description`, `isRequire
 | `inputRef` | `Ref<HTMLInputElement>` | aucune | Élément saisi : l'app lui donne le focus (premier champ en erreur d'un formulaire qu'elle vérifie, retour après une action) (D-478). |
 | `onKeyDown` | `(event) => void` | aucune | Touche pressée dans le champ : raccourci du formulaire, comme Échap qui annule ou Ctrl+Entrée qui envoie (D-478). |
 | `onFocus` | `() => void` | aucune | Le champ prend le focus : sélectionner le texte, ouvrir une aide (D-478). |
+| `mentions` | `{ items: MentionItem[]; isLoading?: boolean }` | aucune | Mentions « @Nom » dans le texte : `@` propose ces éléments (D-488). Voir ci-dessous. |
+
+**Mentions (D-488).** Avec `mentions`, la valeur reste un texte : une mention s'y écrit « @Nom ». Les éléments viennent de l'app, déjà chargés (`items` : `{ id, label, description?, icon? }`) ; `isLoading` : l'app les charge encore.
+- `@` en début de mot (début du texte, après une espace ou `(`, `[`, `{`) ouvre la liste sous le champ ; le texte tapé après lui, jusqu'au curseur, filtre sur le libellé et la description, sans casse ni accents ; 8 suggestions au plus. Une adresse e-mail (`ana@exemple.org`) n'ouvre rien.
+- Flèches haut et bas : suggestion précédente ou suivante, en boucle. Entrée ou Tab : insère « @Nom » à la place de « @texte », suivi d'une espace sauf devant une espace ou une ponctuation ; le curseur suit. Un clic fait de même ; le focus reste dans le champ.
+- Échap ferme la liste sans rien insérer ; la touche est annulée et ne remonte pas (ni modale ni `<dialog>` ne se ferment). La liste revient au prochain mouvement du curseur ou à la prochaine frappe.
+- Liste vide : « Aucun résultat » ; pendant le chargement, « Recherche… » avec roue, `aria-busy`, et Entrée attend.
+- Liste fermée, ou touche que la liste laisse : `onKeyDown` la reçoit ; sans `onKeyDown`, elle remonte comme sans mentions.
+- Avec `mentions`, le champ insère du texte : sa valeur est toujours pilotée (`value`, sinon son état propre à partir de `defaultValue`).
+- Pas de pastille, pas de référence à part du texte, pas de recherche distante : pour une saisie à pastilles et à recherche, `MentionInput`.
 
 ## Exclus
 - Pas de nombre avec flèches (`NumberField`, à spécifier), pas de date (`DateField`, à spécifier).
@@ -52,6 +62,7 @@ Ceux de `Field` : par défaut, survol, focus, erreur, lecture seule, désactivé
 | Limite dépassable : pas de `maxlength` natif ; au-delà, compteur en `--danger`, lu après 1 s de pause, envoi refusé avec « Saisissez n caractères au plus. » (D-343) | verrouillé | `LimiteDepassable` |
 | Champ obligatoire vide : « Renseignez « <libellé> ». », libellé dans sa casse ; `requiredMessage` la remplace (D-344) | verrouillé (texte réglable) | `MessageObligatoire` |
 | `inputRef`, `id`, `onKeyDown`, `onFocus` portent sur l'élément saisi ; sans eux, rien ne change (D-478) | réglable par l'app | `FocusEtClavier` |
+| `mentions` : @ ouvre les suggestions sous le champ ; ↑↓, Entrée, Tab, clic insèrent « @Nom » ; Échap ferme la liste et la touche est annulée ; dans un `<dialog>` modal, la liste va dans le dialog (D-486) ; sans `mentions`, rien ne change (D-488) | réglable par l'app | `Mentions` |
 
 ## Contenu
 Texte plus long que le cadre : il défile dans le cadre, sans ellipse. Les règles de libellé, d'aide et d'erreur sont celles de `Field`.
@@ -64,6 +75,7 @@ Tab entre et sort ; Entrée envoie le formulaire (comportement du navigateur) ; 
 
 ## Accessibilité
 React Aria `TextField` : rôle `textbox`, libellé, aide, erreur, `aria-required`, `aria-invalid`, `aria-readonly`.
+Avec `mentions` : rôle `combobox`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` vers le `listbox` « Suggestions : <libellé> », `aria-activedescendant` vers l'option active ; le focus ne quitte jamais le champ ; l'état de la liste (« Recherche… », « Aucun résultat ») est un `status` (D-488).
 
 ## Taille d'écran
 Celle de `Field`.
@@ -78,7 +90,7 @@ Celui de `Field`.
 `Field` et un `input`.
 
 ## Décisions
-D-022, D-130, D-131, D-132, D-133 ; D-343, D-344 ; D-478
+D-022, D-130, D-131, D-132, D-133 ; D-343, D-344 ; D-478, D-486, D-488
 
 ## Questions ouvertes
 Aucune.

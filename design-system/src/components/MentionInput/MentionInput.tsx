@@ -19,6 +19,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "../../lib/cx";
+import { topLayerOf } from "../../lib/topLayer";
 import { useMessages } from "../../provider/SocleProvider";
 import { Spinner } from "../Spinner/Spinner";
 import {
@@ -439,7 +440,8 @@ function SuggestionList({
         </div>
       )}
     </div>,
-    document.body,
+    // Dans un <dialog> modal, la liste va dans ce dialog, au-dessus de lui (D-486).
+    topLayerOf(anchor.current) ?? document.body,
   );
 }
 

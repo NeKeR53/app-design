@@ -1,8 +1,8 @@
 /*
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
- * licence Apache 2.0. Spec : Button.spec.md.
+ * licence Apache 2.0. Spec : Button.spec.md. D-485 : élément bouton donné à l'app (`buttonRef`).
  */
-import { useId, type ReactNode } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { PendingSpinner } from "../../lib/pending";
@@ -35,6 +35,11 @@ export interface ButtonProps {
   /** Nom accessible plus précis ; il commence par le libellé visible (WCAG 2.5.3). */
   "aria-label"?: string;
   autoFocus?: boolean;
+  /**
+   * Élément bouton, pour l'app (D-485) : lui rendre le focus à la fermeture d'un panneau qu'il a ouvert,
+   * ou s'en servir d'ancre. Lu dans `onPress` ou plus tard ; jamais pour changer son rendu.
+   */
+  buttonRef?: Ref<HTMLButtonElement>;
 }
 
 const base = cx(
@@ -89,11 +94,13 @@ export function Button({
   form,
   autoFocus,
   "aria-label": ariaLabel,
+  buttonRef,
 }: ButtonProps) {
   const reasonId = useId();
   const inactive = Boolean(disabledReason);
   const button = (
     <RACButton
+      {...(buttonRef ? { ref: buttonRef } : {})}
       // Inactif : jamais d'envoi de formulaire, ni par clic ni par Entrée dans un champ.
       type={inactive ? "button" : type}
       className={cx(base, sizes[size], rest[variant], inactive ? inactiveClass : interactive[variant])}

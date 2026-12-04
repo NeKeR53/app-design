@@ -16,6 +16,7 @@ import { contrast, parseHex } from "../../lib/color";
 import { cx } from "../../lib/cx";
 import { fieldBox, fieldRoot, type FieldWidth } from "../Field/Field";
 import { TOOLTIP_CLASS, TOOLTIP_DELAY } from "../Tooltip/Tooltip";
+import { TopLayer } from "../../lib/topLayer";
 
 export interface ColorOption {
   /** Couleur en hexadécimal à 6 chiffres (« #2a78d6 »). */
@@ -100,9 +101,11 @@ function SwatchTip({ anchor, text, isHovered, isFocusVisible }: { anchor: RefObj
   );
   return (
     <TooltipTriggerStateContext.Provider value={state}>
-      <RACTooltip triggerRef={anchor} placement="bottom" offset={6} containerPadding={8} className={TOOLTIP_CLASS}>
-        {text}
-      </RACTooltip>
+      <TopLayer anchor={anchor}>
+        <RACTooltip triggerRef={anchor} placement="bottom" offset={6} containerPadding={8} className={TOOLTIP_CLASS}>
+          {text}
+        </RACTooltip>
+      </TopLayer>
     </TooltipTriggerStateContext.Provider>
   );
 }

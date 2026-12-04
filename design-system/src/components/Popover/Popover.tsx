@@ -11,6 +11,7 @@ import { cx } from "../../lib/cx";
 import { X } from "../../icons";
 import { IconButton } from "../IconButton/IconButton";
 import { FocusFirstField, nudge, useEscapeFlag } from "../Modal/Modal";
+import { PopoverTopLayer } from "../../lib/topLayer";
 
 export type PopoverWidth = "sm" | "md" | "lg";
 export type PopoverPlacement = "bottom start" | "bottom end" | "right start";
@@ -90,36 +91,38 @@ export function Popover({
   return (
     <DialogTrigger isOpen={open} onOpenChange={onChange}>
       {trigger}
-      <AriaPopover
-        ref={ref}
-        placement={placements[placement]}
-        offset={4}
-        containerPadding={8}
-        className={cx(
-          "socle-box flex max-h-[calc(100vh-16px)] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-lg border border-line bg-surface-raised font-sans text-md text-fg shadow-md outline-none",
-          widths[width],
-        )}
-      >
-        <AriaDialog
-          {...(title ? { "aria-labelledby": `${id}-title` } : { "aria-label": label ?? "" })}
-          className="flex min-h-0 flex-1 flex-col outline-none"
+      <PopoverTopLayer>
+        <AriaPopover
+          ref={ref}
+          placement={placements[placement]}
+          offset={4}
+          containerPadding={8}
+          className={cx(
+            "socle-box flex max-h-[calc(100vh-16px)] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-lg border border-line bg-surface-raised font-sans text-md text-fg shadow-md outline-none",
+            widths[width],
+          )}
         >
-          <div className="flex min-h-0 flex-1 flex-col" onInputCapture={markEdited} onChangeCapture={markEdited}>
-            {title && (
-              <header className="flex shrink-0 items-center gap-2 pt-2 pr-2 pb-1 pl-3.5">
-                <h2 id={`${id}-title`} className="m-0 min-w-0 flex-1 truncate text-md font-heading">
-                  {title}
-                </h2>
-                <IconButton icon={<X />} label={m.close} isDisabled={isBusy} onPress={() => setOpen(false)} />
-              </header>
-            )}
-            <div ref={body} className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto px-3.5 pb-3.5", title ? "pt-1" : "pt-3.5")}>
-              {children}
+          <AriaDialog
+            {...(title ? { "aria-labelledby": `${id}-title` } : { "aria-label": label ?? "" })}
+            className="flex min-h-0 flex-1 flex-col outline-none"
+          >
+            <div className="flex min-h-0 flex-1 flex-col" onInputCapture={markEdited} onChangeCapture={markEdited}>
+              {title && (
+                <header className="flex shrink-0 items-center gap-2 pt-2 pr-2 pb-1 pl-3.5">
+                  <h2 id={`${id}-title`} className="m-0 min-w-0 flex-1 truncate text-md font-heading">
+                    {title}
+                  </h2>
+                  <IconButton icon={<X />} label={m.close} isDisabled={isBusy} onPress={() => setOpen(false)} />
+                </header>
+              )}
+              <div ref={body} className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto px-3.5 pb-3.5", title ? "pt-1" : "pt-3.5")}>
+                {children}
+              </div>
+              <FocusFirstField body={body} />
             </div>
-            <FocusFirstField body={body} />
-          </div>
-        </AriaDialog>
-      </AriaPopover>
+          </AriaDialog>
+        </AriaPopover>
+      </PopoverTopLayer>
     </DialogTrigger>
   );
 }

@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Tooltip as RACTooltip, TooltipTriggerStateContext, type TooltipTriggerState } from "react-aria-components/Tooltip";
 import { TOOLTIP_CLASS, TOOLTIP_DELAY } from "./Tooltip";
+import { TopLayer } from "../../lib/topLayer";
 
 const HOST = '[role="tab"],[role="row"],[role="columnheader"],[role="gridcell"],[role="menuitem"],[role="menuitemradio"],button,a';
 
@@ -70,9 +71,11 @@ function Bubble({ anchor, open, setOpen, text, placement = "bottom" }: BubblePro
   );
   return (
     <TooltipTriggerStateContext.Provider value={state}>
-      <RACTooltip triggerRef={anchor} placement={placement} offset={6} containerPadding={8} className={TOOLTIP_CLASS}>
-        {text}
-      </RACTooltip>
+      <TopLayer anchor={anchor}>
+        <RACTooltip triggerRef={anchor} placement={placement} offset={6} containerPadding={8} className={TOOLTIP_CLASS}>
+          {text}
+        </RACTooltip>
+      </TopLayer>
     </TooltipTriggerStateContext.Provider>
   );
 }

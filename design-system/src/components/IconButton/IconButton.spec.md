@@ -29,6 +29,7 @@ Une seule, transparente : fond seulement au survol, à la pression ou en sélect
 | `isPending` | `boolean` | `false` | Chargement : l'icône devient une roue, clics ignorés, focus et info-bulle gardés (D-107). Exemple : « Actualiser ». Sans effet sur une bascule. |
 | `isSelected` / `onChange` | `boolean` / `(v) => void` | non défini | Si fourni, le bouton devient une bascule (`aria-pressed`). Exemple : afficher le panneau de détail. |
 | `tooltipPlacement` | `"top" \| "bottom" \| "start" \| "end"` | `"bottom"` | Côté préféré de l'info-bulle. |
+| `buttonRef` | `Ref<HTMLButtonElement>` | aucune | Élément bouton, pour l'app : lui rendre le focus quand se ferme le panneau qu'il a ouvert (« Secrets de … »), ou s'en servir d'ancre d'un volet. Lu dans `onPress` ou plus tard, jamais pour changer le rendu (D-485). |
 
 ## Exclus
 - Pas de libellé visible : prendre `Button`.
@@ -59,6 +60,7 @@ Une seule, transparente : fond seulement au survol, à la pression ou en sélect
 | Chargement : clics ignorés, focus gardé, `aria-disabled`, attente annoncée (D-107) | verrouillé | `Chargement` |
 | Sélectionné : le survol fonce le fond, pour rester visible (D-034) | verrouillé | `Bascule` |
 | Changements d'état sans transition de couleur supérieure à 120 ms (D-014) | verrouillé | `Etats` |
+| `buttonRef` reçoit l'élément bouton, à côté de la référence de l'info-bulle (`aria-keyshortcuts` gardé) ; sans elle, rien ne change (D-485) | réglable par l'app | `ReferenceDuBouton` |
 
 ## Contenu
 - Pas de texte visible : le `label` est obligatoire, et TypeScript refuse un IconButton sans `label`.
@@ -91,7 +93,7 @@ Barre supérieure (zone `actions` d'AppShell), actions d'une ligne de liste, pie
 Contient `Tooltip` et une icône. Les boutons-icônes voisins sont espacés de 2 px.
 
 ## Décisions
-D-001, D-011, D-014, D-028, D-030, D-031, D-032, D-033, D-034, D-035, D-036, D-037, D-040, D-107
+D-001, D-011, D-014, D-028, D-030, D-031, D-032, D-033, D-034, D-035, D-036, D-037, D-040, D-107 ; D-485
 
 ## Questions ouvertes
 Aucune.

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { TextArea } from "./TextArea";
 
@@ -11,6 +11,7 @@ const meta: Meta<typeof TextArea> = {
 };
 export default meta;
 type Story = StoryObj<typeof TextArea>;
+const body = () => within(document.body);
 
 export const ParDefaut: Story = {};
 
@@ -160,5 +161,89 @@ export const Code: Story = {
     await userEvent.click(code);
     await userEvent.keyboard("get-Service | where Status -eq 'Running'");
     await expect(code).toHaveValue("get-Service | where Status -eq 'Running'");
+  },
+};
+
+/** Personnes citables, chargées par l'app ; la description porte l'identifiant. */
+const USERS = [
+  { id: "ana", label: "Ana Dupont", description: "@ana" },
+  { id: "leo.m", label: "Léo Martin", description: "@leo.m" },
+  { id: "lea", label: "Léa Mallet", description: "@lea" },
+  { id: "hugo", label: "Hugo Fontaine", description: "@hugo" },
+];
+
+/** Justification d'un changement d'état : mentions « @Nom » dans le texte ; Ctrl+Entrée envoie (D-488). */
+function Justification() {
+  const [text, setText] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [sent, setSent] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 500);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="flex w-[480px] flex-col gap-3">
+      <TextArea
+        label="Justification"
+        description="Tapez @ pour citer une personne."
+        isRequired
+        autoFocus
+        mentions={{ items: loading ? [] : USERS, isLoading: loading }}
+        value={text}
+        onChange={setText}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) setSent(text);
+          else e.continuePropagation();
+        }}
+      />
+      <output data-testid="value">{JSON.stringify(text)}</output>
+      <output data-testid="sent">{sent}</output>
+    </div>
+  );
+}
+
+/** Mentions dans le texte (`mentions`) : @ ouvre les suggestions, ↑↓ Entrée Échap ; la valeur reste un texte (D-488). */
+export const Mentions: Story = {
+  render: () => <Justification />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const ta = c.getByRole("textbox", { name: /Justification/ }) as HTMLTextAreaElement;
+    const value = () => JSON.parse(c.getByTestId("value").textContent ?? '""') as string;
+    await waitFor(() => expect(ta).toHaveFocus());
+    await expect(ta).toHaveAttribute("aria-expanded", "false");
+    // @ en début de mot : liste ouverte ; l'app charge encore : « Recherche… », Entrée attend.
+    await userEvent.type(ta, "Voir avec @");
+    const list = await waitFor(() => body().getByRole("listbox", { name: "Suggestions : Justification" }));
+    await expect(ta).toHaveAttribute("aria-expanded", "true");
+    await expect(ta).toHaveAttribute("aria-controls", list.id);
+    await expect(within(list.parentElement!).getByRole("status")).toHaveTextContent("Recherche…");
+    await userEvent.keyboard("{Enter}");
+    await expect(value()).toBe("Voir avec @");
+    // Liste chargée, filtrée sans accents sur le nom et l'identifiant ; ↓ puis Entrée insère « @Nom ».
+    await userEvent.type(ta, "le");
+    await waitFor(() => expect(within(list).getAllByRole("option")).toHaveLength(2), { timeout: 2000 });
+    await userEvent.keyboard("{ArrowDown}");
+    const second = within(list).getAllByRole("option")[1]!;
+    await expect(second).toHaveTextContent("Léa Mallet");
+    await expect(ta).toHaveAttribute("aria-activedescendant", second.id);
+    await userEvent.keyboard("{Enter}");
+    await expect(value()).toBe("Voir avec @Léa Mallet ");
+    await waitFor(() => expect(ta).toHaveAttribute("aria-expanded", "false"));
+    await expect(ta.selectionStart).toBe("Voir avec @Léa Mallet ".length);
+    await userEvent.type(ta, "merci.");
+    // Une adresse e-mail n'ouvre rien.
+    await userEvent.type(ta, " ana@exemple.org");
+    await expect(ta).toHaveAttribute("aria-expanded", "false");
+    // Échap ferme la liste sans rien insérer.
+    await userEvent.type(ta, " @an");
+    await waitFor(() => expect(ta).toHaveAttribute("aria-expanded", "true"));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(ta).toHaveAttribute("aria-expanded", "false"));
+    await expect(value()).toBe("Voir avec @Léa Mallet merci. ana@exemple.org @an");
+    // Liste fermée : Maj+Entrée passe à la ligne, Ctrl+Entrée arrive à l'app.
+    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
+    await expect(value()).toBe("Voir avec @Léa Mallet merci. ana@exemple.org @an\n");
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expect(c.getByTestId("sent")).toHaveTextContent("Voir avec @Léa Mallet");
   },
 };

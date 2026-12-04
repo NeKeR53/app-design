@@ -1,12 +1,14 @@
 /*
  * Champ de texte sur plusieurs lignes, qui grandit avec le texte. Spec : TextArea.spec.md.
- * Décisions : D-022, D-130 à D-133 ; D-343 (limite dépassable), D-344 (message d'obligation) ; D-478 (focus et clavier pilotés par l'app) ; D-481 (code). Adapté du starter Tailwind de React Aria (Apache 2.0).
+ * Décisions : D-022, D-130 à D-133 ; D-343 (limite dépassable), D-344 (message d'obligation) ; D-478 (focus et clavier pilotés par l'app) ; D-481 (code) ;
+ * D-488 (mentions « @Nom » dans le texte). Adapté du starter Tailwind de React Aria (Apache 2.0).
  */
 import { useCallback, useId, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { TextArea as RACTextArea, TextField as RACTextField, type TextFieldProps as RACTextFieldProps } from "react-aria-components/TextField";
 import { useMessages } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
 import { CharCount, FieldHelp, FieldLabel, ReadOnlyLock, defined, fieldBox, fieldRoot, withMaxLength, type FieldBaseProps } from "../Field/Field";
+import { useTextMentions, type TextMentions } from "../Field/textMentions";
 
 export interface TextAreaProps extends FieldBaseProps {
   value?: string;
@@ -39,6 +41,11 @@ export interface TextAreaProps extends FieldBaseProps {
    * autocorrection ni majuscule automatique (D-481).
    */
   isCode?: boolean;
+  /**
+   * Mentions dans le texte (D-488) : taper @ en début de mot propose ces éléments ; le choix écrit « @Nom »
+   * dans la valeur, qui reste un texte. `onKeyDown` reçoit les touches que la liste laisse.
+   */
+  mentions?: TextMentions;
 }
 
 /** Ajuste la hauteur au texte, entre minRows et maxRows lignes (D-133). */
@@ -71,6 +78,8 @@ export function TextArea({
   onChange,
   inputRef,
   isCode = false,
+  mentions,
+  onKeyDown,
   ...rest
 }: TextAreaProps) {
   const m = useMessages();
@@ -91,14 +100,23 @@ export function TextArea({
     if (ref.current) fit(ref.current, minRows, maxRows);
   }, [minRows, maxRows]);
   useLayoutEffect(resize, [resize, text]);
+  const setText = (v: string) => {
+    if (value === undefined) setInner(v);
+    onChange?.(v);
+  };
+  const mention = useTextMentions({ mentions, label, value: text, setValue: setText, onKeyDown, multiline: true, fieldRef: ref });
   return (
     <RACTextField
       {...defined(rest)}
-      {...defined({ isRequired, isReadOnly, value, defaultValue, validate: withMaxLength(validate, maxLength, m), isInvalid: error ? true : undefined, "aria-describedby": maxLength ? countId : undefined })}
-      onChange={(v) => {
-        if (value === undefined) setInner(v);
-        onChange?.(v);
-      }}
+      {...defined({
+        isRequired,
+        isReadOnly,
+        // Avec des mentions, le champ insère du texte : sa valeur est toujours pilotée (D-488).
+        value: mentions ? text : value,
+        defaultValue: mentions ? undefined : defaultValue,
+        onKeyDown: mention.onKeyDown,
+        validate: withMaxLength(validate, maxLength, m), isInvalid: error ? true : undefined, "aria-describedby": maxLength ? countId : undefined })}
+      onChange={setText}
       className={fieldRoot(width)}
     >
       <FieldLabel isRequired={isRequired} hidden={hideLabel}>{label}</FieldLabel>
@@ -107,6 +125,7 @@ export function TextArea({
           ref={setRef}
           rows={minRows}
           {...defined({ placeholder })}
+          {...mention.inputProps}
           {...(isCode ? { spellCheck: false, autoCorrect: "off", autoCapitalize: "off" } : {})}
           className={cx(
             fieldBox({ isReadOnly, isCode }),
@@ -116,6 +135,7 @@ export function TextArea({
         />
         {isReadOnly && <ReadOnlyLock />}
       </div>
+      {mention.list}
       <FieldHelp
         description={description}
         error={error}
