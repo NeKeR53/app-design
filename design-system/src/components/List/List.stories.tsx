@@ -178,3 +178,22 @@ export const SurlignageEtNonLu: Story = {
     await expect(c.getByRole("img", { name: "Non lu" })).toBeVisible();
   },
 };
+
+/** Volume (D-475) : 1 500 éléments sur deux lignes ; seuls les éléments visibles existent dans la page. */
+const VOLUME_ITEMS: ListItemData[] = Array.from({ length: 1500 }, (_, i) => ({
+  id: `p${i}`,
+  title: `Personne ${i + 1}`,
+  subtitle: `personne${i + 1}@exemple.fr`,
+}));
+export const Volume: Story = {
+  render: () => (
+    <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
+      <List label="Personnes" items={VOLUME_ITEMS} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const rows = canvasElement.querySelectorAll('[role="row"]').length;
+    await expect(rows).toBeLessThan(100);
+    await expect(rows).toBeGreaterThan(5);
+  },
+};

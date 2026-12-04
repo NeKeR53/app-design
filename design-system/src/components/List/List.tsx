@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { GridList, GridListHeader, GridListItem, GridListSection } from "react-aria-components/GridList";
+import { ListLayout, Virtualizer } from "react-aria-components/Virtualizer";
 import { Button } from "react-aria-components/Button";
 import { Checkbox } from "react-aria-components/Checkbox";
 import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
@@ -66,6 +67,18 @@ const VISUAL = {
   thumbnail: "size-10 rounded-md bg-field text-fg-3 overflow-hidden",
 } as const;
 
+/** Seuil de virtualisation (D-475). */
+const VIRTUAL_FROM = 100;
+
+function MaybeVirtual({ virtual, estimatedRowHeight, children }: { virtual: boolean; estimatedRowHeight: number; children: ReactNode }) {
+  if (!virtual) return <>{children}</>;
+  return (
+    <Virtualizer layout={ListLayout} layoutOptions={{ estimatedRowHeight }}>
+      {children}
+    </Virtualizer>
+  );
+}
+
 export function List({
   label,
   items,
@@ -90,6 +103,9 @@ export function List({
   const all = groups ? groups.flatMap((g) => g.items) : (items ?? []);
   const terms = searchTerms?.filter(Boolean) ?? [];
   const twoLines = all.some((i) => i.subtitle);
+  // Au-delà de VIRTUAL_FROM éléments sans groupes, seuls les éléments visibles existent dans la page (D-475) ; les
+  // hauteurs sont estimées puis mesurées. Les listes groupées restent natives : leurs en-têtes restent collés.
+  const virtual = !groups && all.length > VIRTUAL_FROM;
   const firstLoad = isLoading && all.length === 0;
   const empty = !isLoading && !hasError && all.length === 0 && terms.length > 0;
 
@@ -164,6 +180,7 @@ export function List({
       ) : empty ? (
         <NoResults terms={terms} onClearSearch={onClearSearch} />
       ) : (
+        <MaybeVirtual virtual={virtual} estimatedRowHeight={twoLines ? 52 : 34}>
         <GridList
           aria-label={label}
           aria-busy={isLoading || undefined}
@@ -172,7 +189,7 @@ export function List({
           {...(selectedKeys ? { selectedKeys } : {})}
           {...(onSelectionChange ? { onSelectionChange: (k: Selection) => onSelectionChange(k === "all" ? new Set(all.map((i) => i.id)) : k) } : {})}
           {...(onAction ? { onAction: (k: Key) => onAction(String(k)) } : {})}
-          className="min-h-0 flex-1 overflow-auto outline-none"
+          className={cx("min-h-0 flex-1 overflow-auto outline-none", virtual && "max-h-dvh")}
         >
           {groups
             ? groups.map((g) => (
@@ -184,6 +201,7 @@ export function List({
               ))
             : all.map(renderItem)}
         </GridList>
+        </MaybeVirtual>
       )}
       {totalCount !== undefined && all.length > 0 && (
         <div className="flex items-center gap-3 px-3 py-3 text-sm text-fg-3 tabular-nums" aria-live="polite">
