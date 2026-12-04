@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { SearchInput, type SearchCriteria, type SearchSuggestion } from "./SearchInput";
+import { Button } from "../Button/Button";
 
 const meta: Meta<typeof SearchInput> = {
   title: "Composants/SearchInput",
@@ -145,5 +146,73 @@ export const EtiquetteLongue: Story = {
     await userEvent.keyboard("{Backspace}");
     await waitFor(() => expect(body().getByRole("tooltip")).toHaveTextContent(long));
     await expect(within(canvasElement).getByText(long)).not.toHaveAttribute("title");
+  },
+};
+
+function Pilote() {
+  // L'app garde le texte (préférence enregistrée) et le journal de ce qu'elle reçoit.
+  const [value, setValue] = useState("accès");
+  const [log, setLog] = useState<string[]>([]);
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <SearchInput
+          label="les demandes"
+          value={value}
+          inputRef={input}
+          onChange={(c) => {
+            setValue(c.text);
+            setLog((l) => [...l, `envoi « ${c.text} »`]);
+          }}
+          onBlur={() => setLog((l) => [...l, "sortie"])}
+        />
+        <Button onPress={() => setValue("remboursement")}>Restaurer la recherche</Button>
+        <Button onPress={() => setValue("")}>Réinitialiser les filtres</Button>
+        <Button onPress={() => input.current?.focus()}>Rechercher (palette)</Button>
+      </div>
+      <output data-testid="log" className="font-mono text-sm whitespace-pre text-fg-2">
+        {log.join("\n")}
+      </output>
+    </div>
+  );
+}
+const log = (c: HTMLElement) => within(c).getByTestId("log").textContent?.split("\n").filter(Boolean) ?? [];
+
+/**
+ * Texte piloté par l'app (`value`, `inputRef`, `onBlur`) : restauré ou vidé depuis ailleurs sans rappeler
+ * `onChange` ; la frappe garde son délai, son seuil, et l'écho de l'app ne retouche pas le texte (D-493).
+ */
+export const PiloteParLApp: Story = {
+  render: () => <Pilote />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const input = c.getByRole("combobox");
+    // Texte de départ : affiché, pas renvoyé à l'app.
+    await expect(input).toHaveValue("accès");
+    await expect(log(canvasElement)).toEqual([]);
+    // Frappe : 300 ms, puis l'app reçoit et renvoie le texte ; l'espace final tapé ensuite reste.
+    await userEvent.type(input, " vpn");
+    await waitFor(() => expect(log(canvasElement)).toEqual(["envoi « accès vpn »"]));
+    await userEvent.type(input, " ");
+    await new Promise((r) => setTimeout(r, 400));
+    await expect(input).toHaveValue("accès vpn ");
+    await expect(log(canvasElement)).toEqual(["envoi « accès vpn »"]);
+    // Vidé, puis restauré depuis ailleurs : le champ suit, sans envoi ; la sortie du champ est signalée.
+    await userEvent.click(c.getByRole("button", { name: "Réinitialiser les filtres" }));
+    await expect(input).toHaveValue("");
+    await expect(log(canvasElement)).toEqual(["envoi « accès vpn »", "sortie"]);
+    await userEvent.click(c.getByRole("button", { name: "Restaurer la recherche" }));
+    await expect(input).toHaveValue("remboursement");
+    // La commande de la palette donne le focus par `inputRef`.
+    await userEvent.click(c.getByRole("button", { name: "Rechercher (palette)" }));
+    await expect(input).toHaveFocus();
+    // Sortie avant les 300 ms : l'envoi en attente part d'abord, puis `onBlur`.
+    await userEvent.keyboard("{End} client");
+    await userEvent.tab();
+    await expect(log(canvasElement).slice(-2)).toEqual(["envoi « remboursement client »", "sortie"]);
+    await expect(input).toHaveValue("remboursement client");
+    await new Promise((r) => setTimeout(r, 400));
+    await expect(log(canvasElement)).toHaveLength(4);
   },
 };

@@ -3,8 +3,9 @@
  * Validation : docs/validation/components/Nouveaux-P1-v1.html (D1 à D4, options A).
  * Moteur : DatePicker, DateRangePicker, DateInput de React Aria. Dates en chaînes ISO à l'API.
  * D-483 : date et heure (`granularity="minute"`), valeur « AAAA-MM-JJTHH:mm ».
+ * D-495 : le volet fermé, le focus revient aux segments, jamais au bouton du calendrier ; Entrée y remonte au formulaire.
  */
-import { useContext, useMemo, type ReactNode } from "react";
+import { useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { DatePicker as RACDatePicker, DateInput, DateSegment, type DateValue } from "react-aria-components/DatePicker";
 import { DateRangePicker as RACDateRangePicker, DateRangePickerStateContext } from "react-aria-components/DateRangePicker";
 import { Button } from "react-aria-components/Button";
@@ -99,10 +100,55 @@ function Segments({ slot }: { slot?: "start" | "end" }) {
   );
 }
 
+/**
+ * Événement de React Aria envoyé à l'élément qui va recevoir le focus quand un volet se ferme ; annulable.
+ * Il sert ici à rendre le focus aux segments plutôt qu'au bouton du calendrier (D-495).
+ */
+const RESTORE_FOCUS_EVENT = "react-aria-focus-scope-restore";
+
+/**
+ * Volet fermé (jour choisi, Échap, clic dehors) : le focus revient au premier segment, comme un champ de date de
+ * bureau ; Entrée reste alors au formulaire au lieu de rouvrir le calendrier (D-495). Ouvert depuis un segment
+ * (Alt + ↓), le volet rend déjà le focus à ce segment. Entrée dans un segment remonte aux parents.
+ */
+function useDesktopFocus() {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const redirect = (e: Event) => {
+      if (!(e.target instanceof HTMLElement) || !e.target.matches("button")) return;
+      const segment = el.querySelector<HTMLElement>('[role="spinbutton"]');
+      if (!segment) return;
+      e.preventDefault();
+      segment.focus();
+    };
+    // Entrée dans un segment : React Aria la prend pour un appui sur le groupe et l'arrête, sans rien en faire.
+    // Elle remonte ici aux parents (formulaire de l'app, Mod+Entrée qui envoie, D-196), comme depuis un champ (D-495).
+    const forward = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.isComposing || !(e.target instanceof HTMLElement) || e.target.getAttribute("role") !== "spinbutton") return;
+      const parent = el.parentElement;
+      if (!parent) return;
+      e.stopPropagation();
+      const { key, code, location, repeat, ctrlKey, metaKey, shiftKey, altKey } = e;
+      const copy = new KeyboardEvent("keydown", { key, code, location, repeat, ctrlKey, metaKey, shiftKey, altKey, bubbles: true, cancelable: true, composed: true });
+      if (!parent.dispatchEvent(copy)) e.preventDefault();
+    };
+    el.addEventListener(RESTORE_FOCUS_EVENT, redirect);
+    el.addEventListener("keydown", forward);
+    return () => {
+      el.removeEventListener(RESTORE_FOCUS_EVENT, redirect);
+      el.removeEventListener("keydown", forward);
+    };
+  }, []);
+  return box;
+}
+
 function DateBox({ isReadOnly, children }: { isReadOnly: boolean | undefined; children: ReactNode }) {
   const m = useMessages();
+  const box = useDesktopFocus();
   return (
-    <div className="relative">
+    <div ref={box} className="relative">
       <Group className={cx(fieldBox({ isReadOnly }), focusWithin, "flex h-(--row-h) items-center gap-1 pl-2.5", isReadOnly ? "pr-8" : "pr-1")}>
         {children}
         {!isReadOnly && (

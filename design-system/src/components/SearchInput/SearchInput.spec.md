@@ -32,6 +32,17 @@ Aucune variante visuelle : fond `--surface`, bord `--line-strong` ; au survol, b
 | `tagMode` | `boolean` | `false` | Active les étiquettes : Entrée transforme le texte en étiquette (D-071, D-072). |
 | `tags` / `onTagsChange` | `{ id, label }[]` | `[]` | Étiquettes en place, si `tagMode`. |
 | `suggestions` | `(text, signal) => { id, label }[] \| Promise<…>` | aucune | Éléments suggérés, 5 au plus ; synchrone ou asynchrone (API) ; `signal` permet d'abandonner une requête périmée (D-074, D-077). Sans cette option, pas de liste. |
+| `value` | `string` | aucun | Texte du champ, piloté par l'app : recherche enregistrée restaurée, champ vidé depuis ailleurs (D-493). |
+| `defaultValue` | `string` | `""` | Texte de départ, sans pilotage (D-493). |
+| `inputRef` | `Ref<HTMLInputElement>` | aucune | Élément saisi : l'app lui donne le focus (commande « Rechercher » d'une palette) (D-493). |
+| `onBlur` | `() => void` | aucune | Le focus quitte le champ ; un envoi en attente part d'abord (D-493). |
+
+**Texte piloté par l'app (D-493).** Sans `value`, le champ garde son texte : rien ne change. Avec `value` :
+- une nouvelle `value` remplace le texte affiché, ferme les suggestions et annule un envoi en attente ; elle n'est pas renvoyée à `onChange` : l'app la connaît ;
+- la frappe suit les règles de D-079 et D-080 (300 ms, 2 caractères, critère vide en dessous) ; l'app met `value` à jour dans `onChange` ;
+- l'écho du texte que la barre vient d'envoyer (`value` égale au dernier `text` envoyé) ne touche pas au texte affiché : une espace finale ou une lettre tapée entre-temps restent ;
+- le texte de départ (`value` ou `defaultValue`) compte comme déjà envoyé : pas d'appel à `onChange` au montage.
+`onBlur` arrive après la fermeture des suggestions ; si un envoi attendait ses 300 ms, `onChange` le reçoit d'abord, pour que l'app enregistre les critères à jour. Sans `onBlur`, la sortie du champ n'envoie rien de plus.
 
 ## Exclus
 - Pas d'affichage ni de filtrage des résultats : chargement, erreurs, « aucun résultat », compteur et surlignage relèvent de `Table`, `List` et `ListPage` (D-077).
@@ -64,6 +75,7 @@ Aucune variante visuelle : fond `--surface`, bord `--line-strong` ; au survol, b
 | Suggestions par API : seule la réponse à la dernière saisie s'affiche ; les requêtes précédentes sont abandonnées (D-077) | verrouillé | `SuggestionsApi` |
 | Envoi des critères et demande de suggestions : à partir de 2 caractères, après 300 ms sans frappe (D-080) ; immédiat pour une étiquette, « Tout effacer » et Échap ; jamais deux fois les mêmes (D-079) | verrouillé | `Envoi` |
 | Les critères sont gardés pour la page pendant la session | verrouillé | `Memorisation` |
+| Texte piloté par l'app (`value`) : restauré ou vidé sans rappeler `onChange` ; l'écho du dernier envoi ne retouche pas le texte ; `inputRef` donne le focus ; `onBlur` après l'envoi en attente ; sans ces options, rien ne change (D-493) | réglable par l'app | `PiloteParLApp` |
 | Largeur fixe ; débordement : « +n » résume les étiquettes les plus anciennes, jamais coupées ; clic sur « +n » : toutes visibles (D-078) | verrouillé | `Debordement` |
 
 ## Contenu
@@ -95,7 +107,7 @@ Seules les erreurs de suggestions sont gérées ici : une ligne « Suggestions i
 Contient une icône interne (D-028), des `IconButton` (×) et une liste au style du `DropdownMenu`. Se combine avec `Table` ou `List`, sans les contenir.
 
 ## Décisions
-D-006, D-028, D-040, D-047, D-071, D-072, D-073, D-074, D-075, D-077, D-078, D-079, D-080, D-081, D-082, D-083, D-141
+D-006, D-028, D-040, D-047, D-071, D-072, D-073, D-074, D-075, D-077, D-078, D-079, D-080, D-081, D-082, D-083, D-141 ; D-493
 
 ## Questions ouvertes
 Aucune.

@@ -1,8 +1,8 @@
 /*
  * Barre de recherche : la barre seule, qui transmet ses critères à l'app (D-077).
- * Spec : SearchInput.spec.md. Décisions : D-071 à D-083.
+ * Spec : SearchInput.spec.md. Décisions : D-071 à D-083 ; D-493 (texte piloté par l'app).
  */
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Popover } from "react-aria-components/Popover";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { buttonReset, cx, focusWithinRing } from "../../lib/cx";
@@ -42,6 +42,18 @@ export interface SearchInputProps {
   onTagsChange?: (tags: SearchTag[]) => void;
   /** Éléments suggérés, 5 au plus ; synchrone ou asynchrone (API) (D-074, D-077). */
   suggestions?: (text: string, signal: AbortSignal) => SearchSuggestion[] | Promise<SearchSuggestion[]>;
+  /**
+   * Texte du champ, piloté par l'app (D-493) : une recherche enregistrée restaurée, un champ vidé depuis ailleurs.
+   * Le champ montre la nouvelle valeur sans rappeler `onChange` ; la frappe garde son délai et son seuil. L'écho
+   * d'un critère que la barre vient d'envoyer ne touche pas au texte en cours.
+   */
+  value?: string;
+  /** Texte de départ, sans pilotage (D-493) ; n'est pas envoyé à `onChange`. */
+  defaultValue?: string;
+  /** Élément saisi, pour lui donner le focus depuis l'app : commande « Rechercher » d'une palette (D-493). */
+  inputRef?: Ref<HTMLInputElement>;
+  /** Le focus quitte le champ (D-493) ; un envoi en attente part d'abord : `onChange` a déjà reçu les critères. */
+  onBlur?: () => void;
 }
 
 /** Délai et longueur minimale (D-080). */
@@ -52,15 +64,38 @@ type SuggState = { status: "idle" } | { status: "loading" } | { status: "error" 
 
 let tagSeq = 0;
 
-export function SearchInput({ label, onChange, tagMode = false, tags: tagsProp, onTagsChange, suggestions }: SearchInputProps) {
+/** Texte transmis à l'app : vide en dessous de 2 caractères (D-080). */
+const criteriaText = (t: string) => (t.trim().length >= MIN_CHARS ? t.trim() : "");
+
+export function SearchInput({
+  label,
+  onChange,
+  tagMode = false,
+  tags: tagsProp,
+  onTagsChange,
+  suggestions,
+  value,
+  defaultValue,
+  inputRef: inputRefProp,
+  onBlur,
+}: SearchInputProps) {
   const { isMac } = useSocle();
   const m = useMessages();
   const listId = useId();
   const fieldRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Le champ garde sa référence (Mod+F, focus après un retrait) et la partage avec l'app (D-493).
+  const setInputRef = useCallback(
+    (el: HTMLInputElement | null) => {
+      inputRef.current = el;
+      if (typeof inputRefProp === "function") inputRefProp(el);
+      else if (inputRefProp) inputRefProp.current = el;
+    },
+    [inputRefProp],
+  );
   const chipsRef = useRef<HTMLSpanElement>(null);
 
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() => value ?? defaultValue ?? "");
   const [ownTags, setOwnTags] = useState<SearchTag[]>([]);
   const tags = tagsProp ?? ownTags;
   const setTags = (t: SearchTag[]) => (onTagsChange ? onTagsChange(t) : setOwnTags(t));
@@ -73,14 +108,16 @@ export function SearchInput({ label, onChange, tagMode = false, tags: tagsProp, 
   const [sugg, setSugg] = useState<SuggState>({ status: "idle" });
 
   /* ---------- Envoi des critères (D-079, D-080) ---------- */
-  const lastSent = useRef<string>(JSON.stringify({ text: "", tags: [] }));
+  // Le texte de départ (`value` ou `defaultValue`) est connu de l'app : il compte comme déjà envoyé.
+  const lastSent = useRef<SearchCriteria>({ text: criteriaText(text), tags: tags.map((x) => x.label) });
   const sendTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const sendPending = useRef(false);
   const emit = useCallback(
     (t: string, tg: SearchTag[]) => {
-      const c: SearchCriteria = { text: t.trim().length >= MIN_CHARS ? t.trim() : "", tags: tg.map((x) => x.label) };
-      const key = JSON.stringify(c);
-      if (key === lastSent.current) return; // jamais deux fois les mêmes critères
-      lastSent.current = key;
+      sendPending.current = false;
+      const c: SearchCriteria = { text: criteriaText(t), tags: tg.map((x) => x.label) };
+      if (JSON.stringify(c) === JSON.stringify(lastSent.current)) return; // jamais deux fois les mêmes critères
+      lastSent.current = c;
       onChange(c);
     },
     [onChange],
@@ -91,6 +128,7 @@ export function SearchInput({ label, onChange, tagMode = false, tags: tagsProp, 
   };
   const emitLater = (t: string, tg: SearchTag[]) => {
     clearTimeout(sendTimer.current);
+    sendPending.current = true;
     sendTimer.current = setTimeout(() => emit(t, tg), DELAY);
   };
 
@@ -128,6 +166,25 @@ export function SearchInput({ label, onChange, tagMode = false, tags: tagsProp, 
     setSugg({ status: "loading" });
     suggTimer.current = setTimeout(() => load(v.trim()), DELAY);
   };
+  /* ---------- Texte piloté par l'app (D-493) ---------- */
+  // Une nouvelle `value` remplace le texte, sans rappeler `onChange` ; l'écho du dernier texte envoyé est ignoré,
+  // pour ne pas effacer ce que l'utilisateur tape (espace final, lettre de plus).
+  const seenValue = useRef(value);
+  useLayoutEffect(() => {
+    if (value === undefined || value === seenValue.current) return;
+    seenValue.current = value;
+    if (value === lastSent.current.text) return;
+    clearTimeout(sendTimer.current);
+    sendPending.current = false;
+    clearTimeout(suggTimer.current);
+    abort.current?.abort();
+    setText(value);
+    setArmed(false);
+    setOpen(false);
+    setSugg({ status: "idle" });
+    lastSent.current = { ...lastSent.current, text: criteriaText(value) };
+  }, [value]);
+
   useEffect(
     () => () => {
       clearTimeout(sendTimer.current);
@@ -295,7 +352,7 @@ export function SearchInput({ label, onChange, tagMode = false, tags: tagsProp, 
         </span>
       )}
       <input
-        ref={inputRef}
+        ref={setInputRef}
         role="combobox"
         aria-label={m.searchIn(label)}
         aria-expanded={open}
@@ -318,6 +375,11 @@ export function SearchInput({ label, onChange, tagMode = false, tags: tagsProp, 
           setArmed(false);
           setExpanded(false);
           setOpen(false);
+          if (onBlur) {
+            // L'app enregistre souvent à la sortie : elle reçoit d'abord les critères en attente (D-493).
+            if (sendPending.current) emitNow(text, tags);
+            onBlur();
+          }
         }}
         className="h-[calc(var(--row-h)-2px)] min-w-20 flex-1 border-0 bg-transparent p-0 px-0.5 font-[inherit] text-[length:inherit] text-fg outline-none placeholder:text-fg-3"
       />

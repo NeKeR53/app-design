@@ -3596,3 +3596,28 @@
 - Raison : dans OneApp, la carte d'un ticket se déplace entre les colonnes d'un tableau par une poignée maison, faute d'`onKeyDown` sur les boutons de Socle. Une carte qui change de colonne doit pouvoir être saisie, promenée puis déposée sans que chaque flèche enregistre : d'où la saisie, à la différence des flèches directes de Drawer et MessageQueue, qui réordonnent dans une seule liste.
 - Options écartées : flèches directes (chaque flèche enregistrerait un déplacement entre colonnes) ; un composant de tableau en colonnes avec dépôt (métier, propre à chaque app) ; `IconButton` avec `onKeyDown` (le bouton ne porterait ni la consigne ni les annonces). Hors du design system : les barres d'un planning de type Gantt, ses jalons et ses bandeaux glissables, qui sont une visualisation métier : l'app les dessine avec des éléments natifs propres à sa vue, pas avec un bouton de Socle.
 - Validation : carte blanche de l'utilisateur, 2026-12-04 (choix délégués). docs/validation/components/DragHandle-v1.html. Stories `AuClavier`, `SortieAnnule`, `ALaSouris`, `Desactivee`.
+
+## D-493 — SearchInput : texte piloté par l'app
+- Date : 2026-12-04
+- Portée : SearchInput (précise D-077 et D-079 : la barre transmet toujours des critères, l'app peut aussi poser le texte)
+- Décision : quatre options facultatives. `value` : le texte affiché suit la valeur de l'app ; une nouvelle valeur remplace le texte, ferme les suggestions, annule un envoi en attente, et n'est pas renvoyée à `onChange`. La frappe garde 300 ms et 2 caractères (D-080) ; l'écho du dernier texte envoyé ne retouche pas le texte affiché (espace finale, lettre tapée entre-temps). Le texte de départ compte comme déjà envoyé. `defaultValue` : texte de départ, sans pilotage. `inputRef` : l'élément saisi, comme D-478. `onBlur` : le focus quitte le champ, après la fermeture des suggestions ; un envoi en attente part d'abord. Sans ces options, rien ne change.
+- Raison : dans OneApp, une recherche enregistrée (préférence, état partagé entre vues, « Réinitialiser les filtres ») ne pouvait pas s'afficher : l'app remontait la barre pour la vider et effaçait le texte qu'elle ne pouvait pas montrer. La palette de commandes donne le focus à la recherche ; la sortie du champ enregistre les filtres.
+- Options écartées : `value` strictement contrôlé à chaque frappe (le texte reçu par l'app est vide sous 2 caractères et arrive après 300 ms : le champ effacerait la saisie) ; une méthode impérative `setText` (hors du modèle des options) ; envoyer les critères à chaque sortie du champ sans `onBlur` (changerait le rythme d'envoi de toutes les apps).
+- Validation : demande de l'utilisateur (options et corrections de socle-ui pour OneApp, choix délégués), 2026-12-04. docs/validation/components/Recherche-image-date-v1.html. Story `PiloteParLApp`.
+
+## D-494 — Markdown : une image rendue par l'app n'est jamais dans un `p`
+- Date : 2026-12-04
+- Portée : Markdown (précise D-303)
+- Décision : avec `renderImage`, un paragraphe qui contient une image (seule, entourée de texte ou dans un lien) est rendu en `div`, avec la marge du paragraphe ; les autres paragraphes restent des `p`. Sans `renderImage`, une image est un lien : tout reste en `p`. Une image sans adresse reste un texte, dans un `p`.
+- Raison : dans OneApp, `renderImage` rend `ImageThumbnail`, faite de `div` ; dans un `p`, React avertit « <p> cannot contain a nested <div> » et le HTML est invalide.
+- Options écartées : seulement le paragraphe qui ne contient qu'une image (une image dans une phrase garderait l'avertissement) ; sortir l'image du paragraphe (coupe la phrase en trois blocs) ; demander à l'app un rendu en `span` (ImageThumbnail est un bloc).
+- Validation : demande de l'utilisateur, 2026-12-04 (choix délégués). docs/validation/components/Recherche-image-date-v1.html. Story `ImageEnBloc`.
+
+## D-495 — DatePicker : le focus revient au champ quand le volet se ferme
+- Date : 2026-12-04
+- Portée : DatePicker et DateRangePicker (cadre commun) ; précise la spec (« Échap ferme et rend le focus au champ »)
+- Décision : le volet fermé (jour choisi au clic ou à Entrée, Échap, clic dehors), le focus revient au premier segment, jamais au bouton du calendrier ; ouvert par Alt + ↓ depuis un segment, il revient à ce segment, comme avant. Entrée dans un segment, avec ou sans Mod, remonte aux parents (formulaire de l'app, Mod+Entrée de D-196) au lieu d'être arrêtée par React Aria. Verrouillé.
+- Raison : React Aria rend le focus à l'élément qui a ouvert le volet, le bouton ; Entrée y rouvrait le calendrier au lieu d'envoyer le formulaire (OneApp). La spec disait déjà « rend le focus au champ ». Un champ de date de bureau (champ date natif, Windows) garde le focus dans le champ après un choix. Par ailleurs, le groupe de segments de React Aria traite Entrée comme un appui et l'arrête sans rien en faire : Mod+Entrée n'envoyait pas un `FormPage` depuis une date.
+- Options écartées : garder le focus sur le bouton (motif du dialogue de date de l'APG, où le bouton est le seul déclencheur ; ici les segments sont le champ) ; une option `restoreFocus` (comportement de champ, pas un réglage d'app) ; envoyer le formulaire à Entrée depuis un segment (`requestSubmit`), au-delà de ce que fait un champ de Socle (D-196 : Entrée envoie depuis un champ d'une ligne).
+- Mise en œuvre : écoute de l'événement de restauration du focus de React Aria (`react-aria-focus-scope-restore`, annulable) sur le cadre ; la story `FocusAuChamp` échoue si une version de React Aria le change.
+- Validation : demande de l'utilisateur, 2026-12-04 (choix délégués). docs/validation/components/Recherche-image-date-v1.html. Story `FocusAuChamp`.

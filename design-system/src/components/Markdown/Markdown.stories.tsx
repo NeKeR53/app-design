@@ -180,3 +180,27 @@ export const Taches: Story = {
     await expect(c.getByRole("img", { name: "À faire" })).toBeInTheDocument();
   },
 };
+
+/**
+ * Image rendue par l'app en bloc (vignette faite de `div`) : son paragraphe devient un `div`, jamais un `p`
+ * qui contiendrait un `div` (avertissement de React) ; les paragraphes sans image restent des `p` (D-494).
+ */
+export const ImageEnBloc: Story = {
+  args: {
+    children: "Avant l'image.\n\n![Schéma du réseau](reseau.png)\n\nTexte avec ![Logo](logo.png) dans la phrase.\n\nUn paragraphe sans image.",
+    renderImage: (src, alt) => (
+      <div data-testid="vignette" className="inline-block rounded-md border border-line p-2 text-sm">
+        <div>{alt}</div>
+        <div className="text-fg-3">{src}</div>
+      </div>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getAllByTestId("vignette")).toHaveLength(2);
+    await expect(canvasElement.querySelector("p div")).toBeNull();
+    await expect(c.getByText("Avant l'image.").tagName).toBe("P");
+    await expect(c.getByText("Un paragraphe sans image.").tagName).toBe("P");
+    await expect(c.getByText(/Texte avec/).tagName).toBe("DIV");
+  },
+};

@@ -68,6 +68,7 @@ Ceux de `Field` (par défaut, survol, focus, erreur, lecture seule, désactivé,
 | Segments dans l'ordre de la langue ; un segment complet passe au suivant ; ↑ ↓ changent le segment (D-354) | verrouillé | `Clavier` |
 | Calendrier d'un mois, semaine selon la langue ; « ‹ » « › » changent de mois ; choisir un jour ferme le volet (D-354) | verrouillé | `Calendrier` |
 | Au clavier dans le calendrier : flèches entre les jours, Entrée choisit, Échap ferme sans changer | verrouillé | `CalendrierClavier` |
+| Volet fermé (jour choisi au clic ou à Entrée, Échap, clic dehors) : le focus revient au premier segment, jamais au bouton du calendrier ; Entrée dans un segment, avec ou sans Mod, remonte au formulaire et ne rouvre pas le calendrier (D-495) | verrouillé | `FocusAuChamp` |
 | Titre cliquable : vue des mois, année « ‹ » « › », un mois ramène aux jours (D-354) | verrouillé | `MoisEtAnnee` |
 | Aujourd'hui encadré ; champ vide : le calendrier s'ouvre sur le mois du jour | verrouillé | `Aujourdhui` |
 | Jour indisponible barré, non choisissable ; saisi, il reçoit un message en quittant le champ (D-354, D-132) | réglable (`isDateUnavailable`) | `JourIndisponible` |
@@ -87,8 +88,8 @@ Ceux de `Field` (par défaut, survol, focus, erreur, lecture seule, désactivé,
 Hauteur du cadre `--row-h` ; cases du calendrier `--icon-btn` (28 px web, 24 px desktop, 44 px au toucher). Web et desktop suivent leurs tokens ; clair et sombre aussi.
 
 ## Clavier
-- Champ : Tab entre dans le premier segment, puis passe de segment en segment, puis au bouton calendrier. Chiffres pour taper, ↑ ↓ pour changer, Retour arrière pour vider un segment. Alt + ↓ ouvre le volet.
-- Volet : le focus va sur le jour choisi (ou aujourd'hui). Flèches entre les jours, Page haut / bas d'un mois, Entrée choisit, Échap ferme et rend le focus au champ.
+- Champ : Tab entre dans le premier segment, puis passe de segment en segment, puis au bouton calendrier. Chiffres pour taper, ↑ ↓ pour changer, Retour arrière pour vider un segment. Alt + ↓ ouvre le volet. Entrée, avec ou sans Mod, remonte au formulaire (D-495).
+- Volet : le focus va sur le jour choisi (ou aujourd'hui). Flèches entre les jours, Page haut / bas d'un mois, Entrée choisit, Échap ferme. Le volet fermé, le focus revient au premier segment du champ (au segment de départ s'il a été ouvert par Alt + ↓), jamais au bouton du calendrier (D-495).
 
 ## Accessibilité
 React Aria `DatePicker` / `DateRangePicker` : groupe nommé par le libellé, segments en `spinbutton` (« jour », « mois », « année », et « heure », « minute » à la minute), volet en `dialog`, calendrier en `grid` nommé par le mois, chaque jour nommé en entier (« mardi 24 novembre 2026 »). Langue : celle de `SocleProvider` (`messages.locale`), passée à React Aria par `I18nProvider`. Boutons nommés par le dictionnaire (« Ouvrir le calendrier », « Mois précédent », « novembre 2026, choisir le mois et l'année »).
@@ -106,7 +107,7 @@ Celui de `Field` : dans un formulaire, une barre de filtres (plage), une ligne d
 `Field`, `DateInput`, un bouton, `Popover` et `Dialog` de React Aria, `Calendar` / `RangeCalendar` (fichier interne `Calendar.tsx`).
 
 ## Décisions
-D-007, D-022, D-130, D-131, D-132, D-133, D-328, D-354 ; D-483.
+D-007, D-022, D-130, D-131, D-132, D-133, D-328, D-354 ; D-483, D-495.
 
 ## Questions ouvertes
 Aucune.

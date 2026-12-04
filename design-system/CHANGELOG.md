@@ -2,6 +2,15 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.49.0] — 2026-12-04
+
+### Ajouté
+- `SearchInput` : `value` et `defaultValue`, `inputRef`, `onBlur`, facultatifs. Avec `value`, l'app restaure une recherche enregistrée ou vide le champ depuis ailleurs, sans rappel de `onChange` ; la frappe garde 300 ms et 2 caractères, et l'écho du dernier envoi ne retouche pas le texte. `inputRef` donne l'élément saisi (focus depuis une palette) ; `onBlur` arrive après l'envoi en attente. Sans eux, rien ne change (D-493). Story `PiloteParLApp`.
+
+### Corrigé
+- `Markdown` : avec `renderImage`, le paragraphe qui porte une image est un `div` (même marge), jamais un `p` : une vignette faite de `div` (`ImageThumbnail`) ne déclenche plus l'avertissement « <p> cannot contain a nested <div> ». Sans `renderImage`, rien ne change (D-494). Story `ImageEnBloc`.
+- `DatePicker` et `DateRangePicker` : le volet fermé (jour choisi, Échap), le focus revient au premier segment au lieu du bouton du calendrier ; Entrée dans un segment, avec ou sans Mod, remonte au formulaire au lieu de rouvrir le calendrier ou d'être arrêtée (D-495). Story `FocusAuChamp`.
+
 ## [1.48.0] — 2026-12-04
 
 ### Ajouté

@@ -362,3 +362,66 @@ export const DateEtHeure: Story = {
     await expect(c.getByTestId("v")).toHaveTextContent("2026-12-03T14:45");
   },
 };
+
+function InForm() {
+  const [v, setV] = useState<string | null>("2026-11-10");
+  const [sent, setSent] = useState(0);
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onKeyDown={(e) => {
+        // Le formulaire de l'app envoie à Entrée (Mod+Entrée compris).
+        if (e.key === "Enter") {
+          e.preventDefault();
+          setSent((n) => n + 1);
+        }
+      }}
+    >
+      <DatePicker label="Date de livraison" isRequired value={v} onChange={setV} />
+      <output data-testid="v">{v ?? "—"}</output>
+      <output data-testid="sent">{sent}</output>
+    </form>
+  );
+}
+
+/**
+ * Volet fermé : le focus revient au premier segment, pas au bouton du calendrier (D-495). Entrée reste au
+ * formulaire, elle ne rouvre pas le calendrier. Vrai après un clic, Entrée ou Échap dans le calendrier.
+ */
+export const FocusAuChamp: Story = {
+  render: () => <InForm />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const [day] = c.getAllByRole("spinbutton");
+    // À la souris : un jour choisi, le focus va au jour (premier segment).
+    await userEvent.click(c.getByRole("button", { name: /Ouvrir le calendrier/ }));
+    await userEvent.click(within(await waitFor(() => dialog())).getByRole("button", { name: /\s12 novembre 2026/ }));
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(day).toHaveFocus());
+    await expect(c.getByTestId("v")).toHaveTextContent("2026-11-12");
+    // Entrée, avec ou sans Mod, remonte au formulaire ; le calendrier reste fermé.
+    await userEvent.keyboard("{Enter}");
+    await expect(c.getByTestId("sent")).toHaveTextContent("1");
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expect(c.getByTestId("sent")).toHaveTextContent("2");
+    await new Promise((r) => setTimeout(r, 200));
+    await expect(body().queryByRole("dialog")).toBeNull();
+    // Au clavier depuis le bouton : Entrée ouvre, flèche puis Entrée choisit, le focus revient au champ.
+    const trigger = c.getByRole("button", { name: /Ouvrir le calendrier/ });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(within(dialog()).getByRole("button", { name: /\s12 novembre 2026/ })).toHaveFocus());
+    await userEvent.keyboard("{ArrowRight}{Enter}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(day).toHaveFocus());
+    await expect(c.getByTestId("v")).toHaveTextContent("2026-11-13");
+    // Échap ferme sans changer et rend aussi le focus au champ.
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => dialog());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(day).toHaveFocus());
+    await expect(c.getByTestId("v")).toHaveTextContent("2026-11-13");
+  },
+};

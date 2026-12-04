@@ -1,5 +1,5 @@
 /*
- * Rendu de Markdown (GFM) en lecture. Spec : Markdown.spec.md. Décisions : D-300 à D-304.
+ * Rendu de Markdown (GFM) en lecture. Spec : Markdown.spec.md. Décisions : D-300 à D-304 ; D-494.
  * Exporté par la sous-entrée `socle-ui/markdown` (D-300) : react-markdown et remark-gfm sont
  * des dépendances facultatives, installées par l'app qui s'en sert.
  */
@@ -46,6 +46,10 @@ interface HastNode {
 
 const textOf = (node: HastNode | undefined): string =>
   !node ? "" : node.type === "text" ? (node.value ?? "") : (node.children ?? []).map(textOf).join("");
+
+/** Le nœud contient une image avec une adresse : avec `renderImage`, l'app la rend, en bloc le plus souvent (D-494). */
+const hasImage = (node: HastNode | undefined): boolean =>
+  !!node && ((node.tagName === "img" && typeof node.properties?.src === "string" && node.properties.src !== "") || (node.children ?? []).some(hasImage));
 
 /** Bloc de code avec « Copier le bloc » (D-304). */
 function CodeBlock({ text }: { text: string }) {
@@ -103,7 +107,10 @@ export const Markdown = memo(function Markdown({ children, headingLevel = 2, onL
       h4: heading(4),
       h5: heading(5),
       h6: heading(6),
-      p: ({ children: content }) => <p className="m-0 mb-3">{content}</p>,
+      // Un paragraphe qui porte une image rendue par l'app devient un bloc : son rendu (vignette, cadre) peut
+      // contenir des <div>, interdits dans un <p> (D-494). Même marge ; sans `renderImage`, toujours un <p>.
+      p: ({ children: content, node }) =>
+        renderImage && hasImage(node as HastNode | undefined) ? <div className="m-0 mb-3">{content}</div> : <p className="m-0 mb-3">{content}</p>,
       strong: ({ children: content }) => <strong className="font-semibold">{content}</strong>,
       a: ({ href, children: content }) => (href ? link(href, content) : <>{content}</>),
       code: ({ children: content }) => <Code>{content}</Code>,
