@@ -13,6 +13,7 @@ import { ChevronLeft, ChevronRight, ListDetail, Maximize, Minimize, MoreHorizont
 import { IconButton } from "../../components/IconButton/IconButton";
 import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs";
 import { HiddenNavIds, Sidebar, type SidebarItemProps, type SidebarProps } from "../Sidebar/Sidebar";
+import { useMedia } from "../../lib/media";
 
 export interface TabbarEntry {
   id: string;
@@ -100,18 +101,6 @@ function navItems(sidebar: ReactElement<SidebarProps>): SidebarItemProps[] {
     if (isValidElement<SidebarItemProps>(child) && child.type === Sidebar.Item) out.push(child.props);
   });
   return out;
-}
-
-function useMedia(query: string): boolean {
-  const [match, setMatch] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
-  useEffect(() => {
-    const m = window.matchMedia(query);
-    const on = () => setMatch(m.matches);
-    on();
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, [query]);
-  return match;
 }
 
 export function AppShell({ pageTitle, pageIcon, pageHue, views, activeView, onViewChange, onViewClose, actions, sidebar, detail, detailWidth: detailKind = "default", detailExpandable = false, isDetailOpen, onDetailOpenChange, tabbar, history = true, children }: AppShellProps) {

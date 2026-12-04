@@ -5,6 +5,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cx, nativeFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
+import type { StatusTone } from "../Badge/Badge";
 
 /** Une série : un nom et une valeur par catégorie (`null` : pas de mesure). */
 export interface ChartSeries {
@@ -19,6 +20,15 @@ export interface ChartSeries {
 export type ChartType = "bar" | "line";
 export type ChartSize = "sm" | "md";
 
+/** Repère horizontal facultatif, indépendant des séries et des catégories. */
+export interface ChartReferenceLine {
+  id: string;
+  label: string;
+  value: number;
+  /** Ton sémantique ; défaut : neutre. */
+  tone?: StatusTone;
+}
+
 export interface ChartProps {
   /** Barres (comparer des quantités) ou lignes (suivre une évolution). */
   type: ChartType;
@@ -28,6 +38,8 @@ export interface ChartProps {
   categories: ReadonlyArray<string>;
   /** De 1 à 8 séries. Couleurs `--chart-1` à `--chart-8`, dans l'ordre. Barres : 3 séries au plus. */
   series: ReadonlyArray<ChartSeries>;
+  /** Repères horizontaux nommés, inclus dans le domaine de l'axe. */
+  referenceLines?: ReadonlyArray<ChartReferenceLine>;
   /** Formate une valeur (axe, étiquette, info-bulle, tableau). Défaut : nombre français (« 1 284 »). */
   formatValue?: (value: number) => string;
   /** Étiquette directe sur une valeur (une seule série) : la dernière (défaut), la plus haute, ou aucune. */
@@ -40,6 +52,10 @@ const HEIGHT: Record<ChartSize, number> = { sm: 160, md: 232 };
 const MAX_BAR = 24;
 const MAX_BAR_SERIES = 3;
 const defaultFormat = (v: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(v);
+const referenceColor: Record<StatusTone, string> = {
+  neutral: "var(--fg-3)", pending: "var(--fg-3)", info: "var(--info)",
+  success: "var(--success)", warning: "var(--warning)", danger: "var(--danger)",
+};
 
 /** Pas « rond » (1, 2, 2,5, 5 × 10^k) pour environ quatre graduations. */
 function niceTicks(min: number, max: number): number[] {
@@ -89,21 +105,24 @@ function barPath(x: number, w: number, y0: number, y1: number) {
  * Graphique en barres ou en lignes (D-428 à D-430). Un seul arrêt de Tab ; les flèches passent d'une catégorie à
  * l'autre et l'info-bulle suit ; un tableau caché donne toutes les valeurs aux lecteurs d'écran.
  */
-export function Chart({ type, label, categories, series: allSeries, formatValue = defaultFormat, highlight = "last", size = "md" }: ChartProps) {
+export function Chart({ type, label, categories, series: allSeries, referenceLines = [], formatValue = defaultFormat, highlight = "last", size = "md" }: ChartProps) {
   const m = useMessages();
   const descId = useId();
+  const referencesId = useId();
   const [box, width] = useWidth(480);
   const [active, setActive] = useState<number | null>(null);
   const series = type === "bar" ? allSeries.slice(0, MAX_BAR_SERIES) : allSeries.slice(0, 8);
   const height = HEIGHT[size];
   const n = categories.length;
   const all = series.flatMap((s) => s.values.filter((v): v is number => v != null));
+  const references = referenceLines.filter((r) => Number.isFinite(r.value));
   const hasData = n > 0 && all.length > 0;
 
   // Géométrie du tracé : un calcul court, refait à chaque rendu.
   const geo = (() => {
-    const dataMin = Math.min(0, ...all);
-    const dataMax = Math.max(0, ...all);
+    const domain = [...all, ...references.map((r) => r.value)];
+    const dataMin = Math.min(0, ...domain);
+    const dataMax = Math.max(0, ...domain);
     const ticks = niceTicks(dataMin, dataMax);
     const lo = ticks[0] ?? 0;
     const hi = ticks[ticks.length - 1] ?? 1;
@@ -175,11 +194,21 @@ export function Chart({ type, label, categories, series: allSeries, formatValue 
           ))}
         </ul>
       )}
+      {references.length > 0 && (
+        <ul id={referencesId} aria-label="Repères horizontaux" className="m-0 mb-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-sm text-fg-2">
+          {references.map((r) => (
+            <li key={r.id} className="inline-flex items-center gap-1.5" data-reference-label={r.id}>
+              <i aria-hidden className="inline-block w-3 shrink-0 border-t-2 border-dashed" style={{ borderColor: referenceColor[r.tone ?? "neutral"] }} />
+              <span>{r.label} : <span className="tabular-nums">{formatValue(r.value)}</span></span>
+            </li>
+          ))}
+        </ul>
+      )}
       <div
         ref={box}
         role="group"
         aria-label={label}
-        aria-describedby={descId}
+        aria-describedby={`${descId}${references.length ? ` ${referencesId}` : ""}`}
         tabIndex={hasData ? 0 : -1}
         onKeyDown={onKeyDown}
         onBlur={() => setActive(null)}
@@ -199,6 +228,11 @@ export function Chart({ type, label, categories, series: allSeries, formatValue 
                 </text>
               </g>
             ))}
+            {references.map((r) => {
+              const same = references.filter((other) => other.value === r.value);
+              const offset = (same.findIndex((other) => other.id === r.id) - (same.length - 1) / 2) * 3;
+              return <line key={r.id} data-reference-line={r.id} x1={geo.left} x2={width} y1={geo.y(r.value) + offset} y2={geo.y(r.value) + offset} stroke={referenceColor[r.tone ?? "neutral"]} strokeWidth={1.5} strokeDasharray="5 4" />;
+            })}
             {active != null && type === "bar" && <rect x={geo.left + active * geo.slot} y={geo.top - 6} width={geo.slot} height={geo.plotH + 6} fill="var(--hover)" rx={4} />}
             {active != null && type === "line" && <line x1={geo.cx(active)} x2={geo.cx(active)} y1={geo.top - 6} y2={geo.top + geo.plotH} stroke="var(--line-strong)" strokeWidth={1} shapeRendering="crispEdges" />}
             {categories.map((c, i) =>

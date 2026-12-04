@@ -52,6 +52,11 @@ const filters: ListPageFilter<Demande>[] = [
   { id: "etat", label: "État", allLabel: "Tous les états", options: Object.entries(ETATS).map(([id, e]) => ({ id, label: e.label })) },
   { id: "demandeur", label: "Demandeur", allLabel: "Tous les demandeurs", options: GENS.map((g) => ({ id: g, label: g })) },
 ];
+const fourFilters: ListPageFilter<Demande>[] = [
+  ...filters,
+  { id: "tags", label: "Catégorie", allLabel: "Toutes les catégories", options: [{ id: "accès", label: "Accès" }, { id: "matériel", label: "Matériel" }] },
+  { id: "parite", label: "Groupe", allLabel: "Tous les groupes", options: [{ id: "pair", label: "Pairs" }, { id: "impair", label: "Impairs" }], value: (row) => Number(row.id.slice(2)) % 2 === 0 ? "pair" : "impair" },
+];
 /* Icônes internes de Socle, pour la démo seulement : une app passe ses propres icônes (D-011). */
 const pageActions = (onNew = fn()): Action[] => [
   { id: "new", label: "Nouvelle demande", icon: <Plus />, primary: true, onPress: onNew },
@@ -181,6 +186,46 @@ export const Filtres: Story = {
     await userEvent.click(c.getByRole("button", { name: /Tous les demandeurs/ }));
     await userEvent.click(await waitFor(() => body().getByRole("option", { name: "Tom Faure" })));
     await waitFor(() => expect(titles(canvasElement)).toEqual(["Licence du logiciel de dessin"]));
+  },
+};
+
+/** Quatre filtres directs (D-478) : le quatrième agit localement, reste mémorisé et se vide avec la recherche. */
+export const QuatreFiltres: Story = {
+  render: () => {
+    const [key, setKey] = useState(0);
+    return <><button type="button" onClick={() => setKey((n) => n + 1)}>Rouvrir</button><Frame key={key} {...base({ rows: CENT_VINGT, filters: fourFilters, storageId: "four-filters", pagination: { mode: "pages", pageSize: 25 } })} /></>;
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("combobox", { name: /Rechercher/ })).toBeVisible();
+    await expect(c.getByRole("button", { name: /Tous les groupes/ })).toBeVisible();
+    await userEvent.click(within(c.getByRole("navigation", { name: "Pagination" })).getByRole("button", { name: "Page suivante" }));
+    await expect(c.getByText("26–50 sur 120")).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: /Tous les groupes/ }));
+    await userEvent.click(await waitFor(() => body().getByRole("option", { name: "Pairs" })));
+    await waitFor(() => expect(c.getByText("1–25 sur 60")).toBeVisible());
+    await userEvent.click(c.getByRole("button", { name: "Rouvrir" }));
+    await expect(c.getByRole("button", { name: /Pairs/ })).toBeVisible();
+    await userEvent.type(c.getByRole("combobox", { name: /Rechercher/ }), "zzzz");
+    await userEvent.click(c.getByRole("button", { name: "Effacer la recherche" }));
+    await waitFor(() => expect(c.getByText("1–25 sur 120")).toBeVisible());
+    await expect(c.getByRole("button", { name: /Tous les groupes/ })).toBeVisible();
+  },
+};
+
+/** En mode distant, le quatrième filtre est transmis à l'app sans découper les lignes (D-478). */
+export const QuatreFiltresDistants: Story = {
+  render: () => {
+    const onStateChange = fn();
+    (window as unknown as { __fourFiltersState: typeof onStateChange }).__fourFiltersState = onStateChange;
+    return <Frame {...base({ rows: CENT_VINGT.slice(0, 25), filters: fourFilters, remote: true, total: 120, onStateChange })} />;
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: /Tous les groupes/ }));
+    await userEvent.click(await waitFor(() => body().getByRole("option", { name: "Pairs" })));
+    await waitFor(() => expect((window as unknown as { __fourFiltersState: ReturnType<typeof fn> }).__fourFiltersState).toHaveBeenLastCalledWith(expect.objectContaining({ filters: { parite: "pair" }, page: 1 })));
+    await expect(c.getAllByRole("rowheader")).toHaveLength(25);
   },
 };
 

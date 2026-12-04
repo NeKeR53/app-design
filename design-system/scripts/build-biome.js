@@ -4,8 +4,9 @@
 // anciens noms dépréciés compris (`export const Dialog = Modal;`, D-336).
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const index = readFileSync(join(root, "src/index.ts"), "utf8");
 const names = [...index.matchAll(/^export \{([^}]+)\} from /gm)]
   .flatMap((m) => m[1].split(","))

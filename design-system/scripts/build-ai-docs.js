@@ -6,8 +6,9 @@
 //   ai/recipes/       ← recettes de pages : <Nom>.md et ses captures <Nom>-clair.png, <Nom>-sombre.png (D-405)
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const out = join(root, "ai");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 

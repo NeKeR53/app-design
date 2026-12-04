@@ -138,6 +138,46 @@ export const AxeDense: Story = {
   },
 };
 
+/** Repères horizontaux sémantiques : seuil positif, négatif et valeurs absentes dans les séries (D-479). */
+export const ReperesHorizontaux: Story = {
+  render: () => (
+    <Chart type="line" label="Écart hebdomadaire avec seuils" categories={["L", "M", "M", "J", "V"]}
+      series={[{ id: "ecart", label: "Écart", values: [-8, null, 12, -4, 6] }]}
+      referenceLines={[{ id: "bas", label: "Seuil bas", value: -20, tone: "danger" }, { id: "haut", label: "Seuil haut", value: 25, tone: "warning" }]} />
+  ),
+  play: async ({ canvasElement }) => {
+    const group = within(canvasElement).getByRole("group", { name: "Écart hebdomadaire avec seuils" });
+    const low = group.querySelector<SVGLineElement>('[data-reference-line="bas"]')!;
+    const high = group.querySelector<SVGLineElement>('[data-reference-line="haut"]')!;
+    await expect(low).toHaveAttribute("stroke", "var(--danger)");
+    await expect(high).toHaveAttribute("stroke", "var(--warning)");
+    await expect(Number(low.getAttribute("y1"))).toBeGreaterThan(Number(high.getAttribute("y1")));
+    await expect(canvasElement.querySelector('[data-reference-label="bas"]')).toHaveTextContent("Seuil bas : -20");
+    await expect(canvasElement.querySelector('[data-reference-label="haut"]')).toHaveTextContent("Seuil haut : 25");
+    await expect(group.getAttribute("aria-describedby")).toContain(canvasElement.querySelector('[data-reference-label="bas"]')!.parentElement!.id);
+    await expect(within(canvasElement).getByRole("table")).toHaveTextContent("—");
+  },
+};
+
+/** Sur petit écran, les libellés restent dans une légende et deux repères de même valeur restent distincts. */
+export const ReperesSuperposesEtroits: Story = {
+  render: () => (
+    <div className="w-[280px]">
+      <Chart type="bar" label="Contrôles avec deux limites" categories={["A", "B", "C"]}
+        series={[{ id: "v", label: "Valeur", values: [4, 8, null] }]}
+        referenceLines={[{ id: "vigilance", label: "Vigilance", value: 6, tone: "warning" }, { id: "limite", label: "Limite", value: 6, tone: "danger" }]} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const lines = [...canvasElement.querySelectorAll<SVGLineElement>("[data-reference-line]")];
+    await expect(lines).toHaveLength(2);
+    await expect(lines[0]!.getAttribute("y1")).not.toBe(lines[1]!.getAttribute("y1"));
+    await expect(canvasElement.querySelectorAll("[data-reference-label]")).toHaveLength(2);
+    await expect(canvasElement.querySelectorAll("svg path")).toHaveLength(2);
+    await expect(canvasElement.querySelector(".socle-chart")!.scrollWidth).toBeLessThanOrEqual(280);
+  },
+};
+
 /** Petite courbe (D-429) : une série, 32 px de haut, trait de 1,5 px `--chart-1`, point sur la dernière valeur ; `role="img"` nommée. */
 export const PetiteCourbe: Story = {
   render: () => (

@@ -1,6 +1,6 @@
 # ListPage
 Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.2.0
-Validation : docs/validation/components/ListPage-v1.html (par délégation de l'utilisateur, 2026-11-23) ; pied résumé : docs/validation/components/ListPage-v2.html (par délégation de l'utilisateur, 2026-12-02)
+Validation : docs/validation/components/ListPage-v1.html (par délégation de l'utilisateur, 2026-11-23) ; pied résumé : docs/validation/components/ListPage-v2.html (par délégation de l'utilisateur, 2026-12-02) ; quatre filtres : docs/validation/components/Environmental-filters-chart-v1.html (validés par l'utilisateur, 2026-12-04)
 
 ## Rôle
 Gabarit d'une page qui liste des éléments de même nature : demandes, contacts, factures, fichiers. L'app **décrit** sa page par des données (titre, colonnes typées, filtres, actions) ; le gabarit dessine tout, y compris le chargement, le vide, l'absence de résultat et l'erreur (D-173). Il se place dans la zone `main` d'`AppShell`.
@@ -37,7 +37,7 @@ Ne pas l'utiliser pour :
 | `item` | `{ title, subtitle?, meta?, status? }` | `title` = 1re colonne | Pour `list` et `grid` : l'`id` de la colonne qui donne chaque pièce de la ligne. |
 | `thumbnail` | `(row) => { src?, type? } \| undefined` | aucun | Pour `grid` (aperçu 4:3) et `list` (visuel de 40 px) : `src`, adresse de l'image (`blob:`, `data:`, `https:`) ; sans image, `type` (« pdf », « xlsx ») choisit l'icône et s'écrit sur l'aperçu (D-414). |
 | `search` | `boolean \| { label?, text? }` | `true` | Recherche dans la barre. `label` : nom accessible (« les demandes ») ; `text(row)` : le texte où chercher (défaut : le texte affiché de toutes les colonnes). |
-| `filters` | `ListPageFilter<Row>[]` (3 au plus) | aucun | `{ id, label, allLabel, options: { id, label }[], value? }`. `value(row)` rend une clé ou une liste de clés (défaut : `row[id]`). |
+| `filters` | `ListPageFilter<Row>[]` (4 au plus) | aucun | `{ id, label, allLabel, options: { id, label }[], value? }`. `value(row)` rend une clé ou une liste de clés (défaut : `row[id]`). Le quatrième filtre est affiché directement après les trois premiers, sans changer les pages à trois filtres (D-478). |
 | `rowActions` | `(row) => Action[]` | aucune | Actions d'une ligne (zone `row`). |
 | `selectionMode` | `"single" \| "multiple"` | `"single"` | `multiple` : cases et barre de sélection. |
 | `selectedId` / `onSelect` | `string \| null` / `(row \| null) => void` | aucun | Ligne sélectionnée (clic ou flèches), par exemple pour le panneau de détail. |
@@ -99,6 +99,7 @@ Ne pas l'utiliser pour :
 |---|---|---|
 | La recherche filtre les lignes à chaque frappe (2 caractères, D-080), sans casse ni accents, chaque mot devant apparaître ; le texte trouvé passe en gras (D-087) | verrouillé | `Recherche` |
 | Un filtre garde les lignes dont la valeur est la clé choisie (ou la contient, pour une liste) ; les filtres se combinent en ET (D-174) | verrouillé | `Filtres` |
+| Quatre filtres directs : le quatrième suit la même recherche, mémorisation, effacement, pagination et transmission `remote` que les trois premiers ; sous 640 px ils passent à la ligne sous la recherche (D-478) | réglable par l'app (`filters`) | `QuatreFiltres`, `QuatreFiltresDistants` |
 | « Effacer la recherche » vide la recherche et les filtres (D-176) | verrouillé | `AucunResultat` |
 | Tri au clic sur l'en-tête, sur la valeur et non sur le texte ; vides en dernier (D-172) | verrouillé | `Tri` |
 | Les filtres, le tri, les colonnes masquées et les lignes par page sont mémorisés par page ; la recherche et la sélection ne le sont pas (D-177) | verrouillé | `Memorisation`, `Colonnes`, `LignesParPage` |
@@ -154,7 +155,7 @@ Zone `main` d'`AppShell` (layout-rules, gabarit ListPage). Le panneau de détail
 Avec `SocleProvider color="tinted"` : tuile choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
 
 ## Décisions
-D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434, D-455
+D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434, D-455, D-478
 
 ## Questions ouvertes
 Aucune.

@@ -2,6 +2,15 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.45.0] — 2026-12-04
+
+### Ajouté
+- `ListPage` : un quatrième filtre direct facultatif, avec les mêmes règles de recherche, sélection, mémorisation, effacement et pagination que les trois premiers (D-478).
+- `Chart` : `referenceLines`, repères horizontaux génériques nommés, formatés, accessibles et inclus dans l'échelle (D-479).
+
+### Corrigé
+- `useMedia` : le premier rendu d'hydratation partage désormais la valeur serveur ; le mode mobile est appliqué après hydratation. Les trois usages du hook dans Socle partagent cette correction.
+
 ## [1.44.0] — 2026-12-04
 
 ### Ajouté

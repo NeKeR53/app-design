@@ -3484,3 +3484,19 @@
 - Raison : dans l'Usine de OneApp, la colonne du conteneur prenait presque toute la largeur et les environnements, à 160 px, restaient collés à droite ; l'utilisateur veut que chaque environnement prenne plus de place.
 - Options écartées : répartir toujours la place entre toutes les colonnes (change tous les tableaux) ; une largeur en pourcentage (dépend de la fenêtre, se règle mal).
 - Validation : demande de l'utilisateur dans OneApp (« chaque environnement doit prendre plus de place »), 2026-12-04. Story `ColonnesQuiGrandissent`.
+
+## D-478 — ListPage : jusqu'à quatre filtres directs
+- Date : 2026-12-04
+- Portée : ListPage
+- Décision : `filters` accepte un quatrième `Select` direct après les trois premiers. Il suit exactement les règles existantes de recherche, filtrage local ou distant, mémorisation, effacement, pagination, clavier et repli sur petit écran. Une page avec trois filtres conserve son rendu.
+- Raison : une quatrième dimension de sélection doit rester directement accessible sans contrôle spécifique à une app.
+- Options écartées : filtre métier dans le socle ; nouveau panneau de filtres pour ce seul cas.
+- Validation : docs/validation/components/Environmental-filters-chart-v1.html ; choix de l'utilisateur « valider les quatre filtres ».
+
+## D-479 — Chart : repères horizontaux nommés
+- Date : 2026-12-04
+- Portée : Chart
+- Décision : `referenceLines` accepte des repères génériques `{ id, label, value, tone? }`. Chaque repère valide élargit le domaine, porte un trait pointillé sémantique et son libellé avec sa valeur formatée dans une liste visible et accessible. Des valeurs égales sont légèrement décalées.
+- Raison : un seuil se lit avec son nom et sa valeur, même avec des données absentes ou sur petit écran.
+- Options écartées : valeur de seuil propre à Environmental ; repère indiqué par la seule couleur.
+- Validation : docs/validation/components/Environmental-filters-chart-v1.html ; choix de l'utilisateur « valider les repères ».

@@ -2,7 +2,7 @@
  * Centre de notifications : cloche de la barre du haut, compteur et panneau.
  * Spec : NotificationCenter.spec.md. Il lit la file passée à `SocleProvider`.
  */
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Dialog as AriaDialog, DialogTrigger, Heading } from "react-aria-components/Dialog";
 import { GridList, GridListHeader, GridListItem, GridListSection } from "react-aria-components/GridList";
 import { Modal } from "react-aria-components/Modal";
@@ -12,23 +12,12 @@ import { useMessages, useNotifications } from "../../provider/SocleProvider";
 import { Bell, ChevronLeft, X } from "../../icons";
 import { Button } from "../../components/Button/Button";
 import { IconButton } from "../../components/IconButton/IconButton";
+import { useMedia } from "../../lib/media";
 import { SrOnly, ToneIcon, toneLabel } from "../../components/Toast/Toast";
 import { groupByDay, type NotificationRecord, type Notifications } from "../../components/Toast/notifications";
 
 const EMPTY: NotificationRecord[] = [];
 const noop = () => () => {};
-
-function useMedia(query: string): boolean {
-  const [match, setMatch] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
-  useEffect(() => {
-    const m = window.matchMedia(query);
-    const on = () => setMatch(m.matches);
-    on();
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, [query]);
-  return match;
-}
 
 function useItems(n: Notifications | null): NotificationRecord[] {
   return useSyncExternalStore(n ? n.subscribe : noop, n ? n.getItems : () => EMPTY, n ? n.getItems : () => EMPTY);

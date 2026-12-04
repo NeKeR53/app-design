@@ -1,6 +1,6 @@
 # Chart
 Statut : validé (2026-11-27, par délégation de l'utilisateur) — Version : depuis 1.27.0
-Validation : docs/validation/components/Relecture-Graphique-Suivi-v1.html (Q4 A, Q5 A, Q6 A)
+Validation : docs/validation/components/Relecture-Graphique-Suivi-v1.html (Q4 A, Q5 A, Q6 A) ; repères : docs/validation/components/Environmental-filters-chart-v1.html (validés par l'utilisateur, 2026-12-04)
 
 ## Rôle
 `Chart` dessine un graphique simple aux tokens du socle : des barres pour comparer des quantités, des lignes pour suivre une évolution. `Sparkline` dessine la petite courbe d'un chiffre clé, sans axe (dans `Card variant="metric"`, option `trend`).
@@ -20,6 +20,7 @@ Ne pas l'utiliser pour :
 5. Étiquette directe (une seule série) : la valeur qui compte (la dernière par défaut, ou la plus haute), en `--fs-xs` semi-gras `--fg-2`, au-dessus de la marque.
 6. Info-bulle (survol ou clavier) : catégorie en `--tip-fg-2`, puis la valeur de chaque série, aux couleurs de `Tooltip` ; posée au-dessus de la plus haute valeur de la catégorie.
 7. Repère de la catégorie active : bande `--hover` derrière les barres ; trait vertical `--line-strong` et points de 3,5 px cernés de `--surface` pour les lignes.
+8. Repères horizontaux facultatifs (D-479) : trait pointillé au niveau de la valeur, dans la couleur du ton ; liste visible au-dessus du tracé avec libellé et valeur formatée. Les repères de même valeur sont décalés de 3 px pour que chacun reste discernable.
 
 `Sparkline` : une série, 32 px de haut, toute la largeur ; trait de 1,5 px `--chart-1`, point de 2,5 px sur la dernière valeur ; ni axe, ni graduation, ni info-bulle.
 
@@ -36,6 +37,7 @@ Ne pas l'utiliser pour :
 | `label` | `string` | — (obligatoire) | Nom accessible, qui résume : « Commandes par semaine, de 212 à 312 ». |
 | `categories` | `string[]` | — (obligatoire) | Catégories de l'axe horizontal, dans l'ordre. |
 | `series` | `{ id, label, values: (number \| null)[] }[]` | — (obligatoire) | De 1 à 8 séries (3 pour des barres), une valeur par catégorie. |
+| `referenceLines` | `{ id, label, value, tone? }[]` | aucune | Repères horizontaux facultatifs ; `value` est un nombre fini, `tone` prend un ton de `StatusTone` (défaut `neutral`). Un repère non fini est ignoré. Le domaine inclut les valeurs des repères valides (D-479). |
 | `formatValue` | `(value: number) => string` | nombre français | Formate l'axe, l'étiquette, l'info-bulle et le tableau. |
 | `highlight` | `"last" \| "max" \| "none"` | `"last"` | Valeur qui reçoit l'étiquette directe (une seule série). |
 | `size` | `"sm" \| "md"` | `"md"` | Hauteur du tracé : 160 ou 232 px. |
@@ -69,6 +71,7 @@ Ne pas l'utiliser pour :
 | Survol : repère et info-bulle de la catégorie (D-430) | verrouillé | `Survol` |
 | Sans données : message, pas d'arrêt de Tab | verrouillé | `SansDonnees` |
 | Axe dense : une étiquette sur k, sans chevauchement, la dernière nommée (D-429) | verrouillé | `AxeDense` |
+| Repères : valeurs négatives et hors de la plage des séries incluses dans l'axe ; données `null` préservées ; libellés visibles et associés au groupe accessible ; deux repères superposés restent distincts (D-479) | réglable par l'app (`referenceLines`) | `ReperesHorizontaux`, `ReperesSuperposesEtroits` |
 | `Sparkline` : 32 px, `--chart-1`, nommée (D-429) | verrouillé | `PetiteCourbe` |
 | `Sparkline` hors de `Card metric` : la dernière valeur et son unité à droite (`formatValue`), sinon pas de courbe (D-435) | réglable (`formatValue`, `fromZero`) | `PetiteCourbeChiffree` |
 
@@ -91,6 +94,7 @@ Même dessin dans les deux densités ; les textes suivent `--fs-xs` et `--fs-sm`
 - Un vrai tableau, caché à l'écran, donne toutes les valeurs (légende « Données du graphique : … », une ligne par catégorie, une colonne par série) ; il décrit le groupe (`aria-describedby`).
 - La catégorie atteinte au clavier est annoncée (`aria-live="polite"`) : « S47 : 288 ».
 - Une série ne se distingue jamais par la seule couleur dans le texte : légende et info-bulle la nomment.
+- Chaque repère est nommé par son libellé et sa valeur dans la liste visible ; cette liste participe à `aria-describedby` du graphique. La couleur seule ne porte aucune information.
 - `Sparkline` : `role="img"`, nommée par `label`.
 
 ## Taille d'écran
@@ -109,7 +113,7 @@ Dans une `PageSection` (titre et description du bloc), le plus souvent côte à 
 SVG maison, sans dépendance (D-428) ; couleurs et textes aux tokens ; info-bulle aux tokens de `Tooltip` ; anneau de focus commun (`nativeFocusRing`, D-425).
 
 ## Décisions
-D-338, D-425, D-426, D-428, D-429, D-430, D-435.
+D-338, D-425, D-426, D-428, D-429, D-430, D-435, D-479.
 
 ## Questions ouvertes
 Aucune.

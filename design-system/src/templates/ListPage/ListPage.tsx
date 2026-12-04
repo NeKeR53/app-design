@@ -88,7 +88,7 @@ export interface ListPageProps<Row extends { id: string }> {
   thumbnail?: (row: Row) => ListPageThumbnail | undefined;
   /** Recherche dans la barre. Défaut : vrai. */
   search?: boolean | { label?: string; text?: (row: Row) => string };
-  /** Trois au plus. */
+  /** Quatre au plus. Les pages avec trois filtres gardent le même rendu. */
   filters?: ReadonlyArray<ListPageFilter<Row>>;
   /** Actions d'une ligne (zone `row`). */
   rowActions?: (row: Row) => ReadonlyArray<Action>;
@@ -533,7 +533,7 @@ export function ListPage<Row extends { id: string }>({
             }}
           />
         )}
-        {filters.slice(0, 3).map((f) => (
+        {filters.slice(0, 4).map((f) => (
           <Select
             key={f.id}
             label={f.label}
