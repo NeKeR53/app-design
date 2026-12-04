@@ -39,7 +39,7 @@ Aucune. Les éléments sont séparés par un trait horizontal `--line`, sans ray
 - Pas de `className` ni de `style`.
 
 ## Volume
-Au-delà de 100 éléments, sans groupes, seuls les éléments visibles sont rendus (D-475, proposition). L'apparence, le clavier et la sélection ne changent pas. Story `Volume`.
+Au-delà de 100 éléments, sans groupes, seuls les éléments visibles sont rendus (D-475). L'apparence, le clavier et la sélection ne changent pas. Story `Volume`.
 
 ## États
 Mêmes états que les lignes du tableau : survol `--hover`, sélection `--selected` fixe au survol (D-039), focus, chargement (squelettes au premier chargement, barre fine ensuite, D-084), vide (gabarit), aucun résultat avec rappel des critères et « Effacer la recherche » (D-086), erreur (message au premier chargement, bandeau au-dessus des anciens résultats ensuite, D-085).

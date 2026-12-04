@@ -3452,18 +3452,18 @@
 - Options écartées : retirer `detail` (version majeure) ; le garder comme seul choix.
 - Validation : demande de l'utilisateur dans Alfred, 2026-12-03. docs/validation/components/BackgroundTasks-v3.html. Story `Ouverture`.
 
-## D-474 — Table : lignes virtualisées au-delà de 100 lignes (proposition)
+## D-474 — Table : lignes virtualisées au-delà de 100 lignes
 - Date : 2026-12-04
-- Statut : proposition, à valider (page docs/validation/components/Table-v6.html).
+- Validation : demande de l'utilisateur dans OneApp, « Envoie le tableau virtuel », 2026-12-04. docs/validation/components/Table-v6.html. Story `Volume`.
 - Portée : Table (revient sur l'exclusion « pas de lignes virtualisées dans cette version »)
-- Décision proposée : au-delà de 100 lignes affichées (lignes de groupe comprises), seules les lignes visibles existent dans la page : `Virtualizer` et `TableLayout` de React Aria, hauteur de ligne lue sur `--row-h` (+ 12 px avec `rowDescription`). En dessous, le tableau reste un `<table>` natif, inchangé. Aucune option. Les cases virtuelles gardent l'apparence des cases natives : centrage vertical, fond d'en-tête porté par chaque colonne, ligne à pleine hauteur pour l'anneau de focus.
+- Décision : au-delà de 100 lignes affichées (lignes de groupe comprises), seules les lignes visibles existent dans la page : `Virtualizer` et `TableLayout` de React Aria, hauteur de ligne lue sur `--row-h` (+ 12 px avec `rowDescription`). En dessous, le tableau reste un `<table>` natif, inchangé. Aucune option. Les cases virtuelles gardent l'apparence des cases natives : centrage vertical, fond d'en-tête porté par chaque colonne, ligne à pleine hauteur pour l'anneau de focus.
 - Raison : dans OneApp sous WebView2, la matrice des Secrets (plus de 3 000 lignes) gelait la fenêtre plusieurs secondes à chaque ouverture ; l'ancienne table de OneApp était virtualisée.
 - Options écartées : virtualiser toujours (risque visuel sur tous les petits tableaux) ; une option `virtualized` (l'app devrait savoir quand l'activer).
 
-## D-475 — List : éléments virtualisés au-delà de 100 éléments (proposition)
+## D-475 — List : éléments virtualisés au-delà de 100 éléments
 - Date : 2026-12-04
-- Statut : proposition, à valider avec D-474 (page docs/validation/components/Table-v6.html).
+- Validation : avec D-474, 2026-12-04. Story `Volume` de List.
 - Portée : List
-- Décision proposée : au-delà de 100 éléments, liste sans groupes : seuls les éléments visibles existent dans la page (`Virtualizer` et `ListLayout` de React Aria, hauteurs estimées puis mesurées). La liste garde au plus la hauteur de la fenêtre. Les listes groupées restent natives, en-têtes collés. Aucune option.
+- Décision : au-delà de 100 éléments, liste sans groupes : seuls les éléments visibles existent dans la page (`Virtualizer` et `ListLayout` de React Aria, hauteurs estimées puis mesurées). La liste garde au plus la hauteur de la fenêtre. Les listes groupées restent natives, en-têtes collés. Aucune option.
 - Raison : même cause que D-474 ; « virtualiser tout ce qui peut l'être » (OneApp, 2026-12-04).
 - Options écartées : virtualiser aussi les listes groupées (en-têtes non collés sous React Aria).

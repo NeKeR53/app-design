@@ -53,7 +53,7 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 - Pas de `className` ni de `style`.
 
 ## Volume
-Au-delà de 100 lignes affichées (lignes de groupe comprises), seules les lignes visibles sont rendues (D-474, proposition). L'apparence, le clavier et la sélection ne changent pas. Story `Volume`.
+Au-delà de 100 lignes affichées (lignes de groupe comprises), seules les lignes visibles sont rendues (D-474). L'apparence, le clavier et la sélection ne changent pas. Story `Volume`.
 
 ## États
 | État | Rendu |

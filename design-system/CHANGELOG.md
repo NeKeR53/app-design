@@ -5,8 +5,8 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 ## [1.42.1] — 2026-12-04
 
 ### Corrigé
-- `Table` : au-delà de 100 lignes affichées, seules les lignes visibles sont rendues (`Virtualizer` et `TableLayout` de React Aria). En dessous, rien ne change. Aucune option (D-474, proposition à valider). Story `Volume`.
-- `List` : au-delà de 100 éléments, liste sans groupes, seuls les éléments visibles sont rendus (`ListLayout`). Les listes groupées ne changent pas. Aucune option (D-475, proposition à valider). Story `Volume`.
+- `Table` : au-delà de 100 lignes affichées, seules les lignes visibles sont rendues (`Virtualizer` et `TableLayout` de React Aria). En dessous, rien ne change. Aucune option (D-474). Story `Volume`.
+- `List` : au-delà de 100 éléments, liste sans groupes, seuls les éléments visibles sont rendus (`ListLayout`). Les listes groupées ne changent pas. Aucune option (D-475). Story `Volume`.
 
 ## [1.42.0] — 2026-12-03
 
