@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.45.0] — 2026-12-04
+
+### Ajouté
+- `TextInput` et `TextArea` : `id`, `inputRef`, `onKeyDown` et `onFocus`, facultatifs, portés par l'élément saisi ; `TextArea` reçoit aussi `autoFocus`. L'app donne le focus au champ en erreur, pose un raccourci propre au formulaire, sélectionne le texte à l'entrée. Sans eux, rien ne change (D-478). Stories `FocusEtClavier`.
+
 ## [1.44.0] — 2026-12-04
 
 ### Ajouté

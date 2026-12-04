@@ -3484,3 +3484,11 @@
 - Raison : dans l'Usine de OneApp, la colonne du conteneur prenait presque toute la largeur et les environnements, à 160 px, restaient collés à droite ; l'utilisateur veut que chaque environnement prenne plus de place.
 - Options écartées : répartir toujours la place entre toutes les colonnes (change tous les tableaux) ; une largeur en pourcentage (dépend de la fenêtre, se règle mal).
 - Validation : demande de l'utilisateur dans OneApp (« chaque environnement doit prendre plus de place »), 2026-12-04. Story `ColonnesQuiGrandissent`.
+
+## D-478 — TextInput et TextArea : focus et clavier pilotés par l'app
+- Date : 2026-12-04
+- Portée : TextInput, TextArea (précise D-132 : le focus sur le premier champ en erreur reste celui de `Field` quand la vérification est celle du composant)
+- Décision : quatre options facultatives sur l'élément saisi. `id` : identifiant du champ, pour y renvoyer depuis ailleurs. `inputRef` : l'élément saisi, pour que l'app lui donne le focus quand c'est elle qui vérifie le formulaire (premier champ en erreur, retour après une action). `onKeyDown` : touche pressée dans le champ (Échap annule, Ctrl+Entrée envoie) ; sans `continuePropagation`, la touche ne remonte pas, l'effet par défaut (retour à la ligne) reste. `onFocus` : le champ prend le focus (sélectionner le texte). `TextArea` reçoit aussi `autoFocus`, comme `TextInput`. Sans ces options, rien ne change.
+- Raison : dans OneApp, 33 fichiers gardaient des champs maison (shadcn) faute de pouvoir donner le focus au champ en erreur, poser un raccourci clavier propre au formulaire ou sélectionner le texte à l'entrée. Ces besoins valent pour toute app de bureau.
+- Options écartées : exposer toutes les propriétés de l'élément natif (contourne la spec) ; un `ref` sur le composant (il désignerait le cadre, pas l'élément saisi).
+- Validation : carte blanche de l'utilisateur pour finir la migration de OneApp en respectant socle-ui, 2026-12-04 (choix délégués). docs/validation/components/Champs-focus-clavier-v1.html. Stories `FocusEtClavier` de TextInput et TextArea.

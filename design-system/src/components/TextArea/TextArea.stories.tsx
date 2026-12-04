@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useRef, useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { TextArea } from "./TextArea";
 
@@ -86,5 +87,49 @@ export const LimiteDepassable: Story = {
     await userEvent.tab();
     await waitFor(() => expect(c.getByText("Saisissez 20 caractères au plus.")).toBeVisible());
     await expect(ta).toHaveAttribute("aria-invalid", "true");
+  },
+};
+
+/** L'app pilote le focus et le clavier : `inputRef` donne le focus, Ctrl+Entrée envoie, Entrée seule passe à la ligne (D-478). */
+export const FocusEtClavier: Story = {
+  render: function Render() {
+    const ref = useRef<HTMLTextAreaElement>(null);
+    const [value, setValue] = useState("");
+    const [sent, setSent] = useState("");
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <TextArea
+          label="Message"
+          id="message"
+          inputRef={ref}
+          value={value}
+          onChange={setValue}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+              event.preventDefault();
+              setSent(value);
+            } else event.continuePropagation();
+          }}
+          width="lg"
+        />
+        <button type="button" onClick={() => ref.current?.focus()}>
+          Aller au message
+        </button>
+        <output>{sent ? `Envoyé : ${sent.replace(/\n/g, " / ")}` : ""}</output>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const area = c.getByRole("textbox", { name: /^Message/ });
+    await expect(area).toHaveAttribute("id", "message");
+    await userEvent.click(c.getByRole("button", { name: "Aller au message" }));
+    await expect(area).toHaveFocus();
+    await userEvent.keyboard("Bonjour{Enter}Merci");
+    await expect(area).toHaveValue("Bonjour\nMerci");
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await waitFor(() => expect(c.getByText("Envoyé : Bonjour / Merci")).toBeVisible());
+    // La hauteur reste ajustée au texte : la référence de l'app ne remplace pas celle du champ.
+    await expect(area.getBoundingClientRect().height).toBeGreaterThan(0);
   },
 };

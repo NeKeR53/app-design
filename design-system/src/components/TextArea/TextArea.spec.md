@@ -26,6 +26,11 @@ Les options communes de `Field`, plus :
 | `maxLength` | `number` | aucune | Longueur maximale, dépassable ; affiche le compteur ; au-delà, valeur refusée (D-343). |
 | `minRows` | `number` | `3` | Hauteur de départ, en lignes (D-133). |
 | `maxRows` | `number` | `10` | Hauteur maximale, en lignes ; au-delà, le texte défile (D-133). |
+| `autoFocus` | `boolean` | `false` | Focus à l'ouverture (premier champ d'une modale) (D-478). |
+| `id` | `string` | généré | Identifiant du champ saisi, pour y renvoyer depuis ailleurs (D-478). |
+| `inputRef` | `Ref<HTMLTextAreaElement>` | aucune | Élément saisi : l'app lui donne le focus (D-478). |
+| `onKeyDown` | `(event) => void` | aucune | Touche pressée dans le champ : Ctrl+Entrée qui envoie, Échap qui annule (D-478). Entrée seule garde le retour à la ligne. |
+| `onFocus` | `() => void` | aucune | Le champ prend le focus (D-478). |
 
 ## Exclus
 - Pas de poignée de redimensionnement (D-133).
@@ -42,6 +47,7 @@ Ceux de `Field`. Compteur : « n caractères en trop » en `--danger` au-delà d
 | Compteur mis à jour à chaque frappe | verrouillé | `Compteur` |
 | Limite dépassable : pas de `maxlength` natif, un collage n'est pas coupé ; au-delà, compteur en `--danger`, lu par une zone `aria-live="polite"` 1 s après la dernière frappe ; erreur « Saisissez n caractères au plus. » en quittant le champ ou à l'envoi, envoi refusé (D-343) | verrouillé | `LimiteDepassable` |
 | Vérification : celle de `Field` (D-132) | verrouillé | `Verification` |
+| `inputRef`, `id`, `onKeyDown`, `onFocus` portent sur l'élément saisi ; la hauteur ajustée ne change pas ; sans eux, rien ne change (D-478) | réglable par l'app | `FocusEtClavier` |
 
 ## Contenu
 Les lignes trop longues passent à la ligne. Les règles de libellé, d'aide et d'erreur sont celles de `Field`.
@@ -68,7 +74,7 @@ Celui de `Field`.
 `Field` et un `textarea`.
 
 ## Décisions
-D-022, D-130, D-131, D-132, D-133
+D-022, D-130, D-131, D-132, D-133 ; D-478
 
 ## Questions ouvertes
 Aucune.

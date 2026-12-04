@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { TextInput } from "./TextInput";
 
@@ -202,5 +202,45 @@ export const MessageObligatoire: Story = {
     await expect(c.getByText("Renseignez « Commentaire ».")).toBeVisible();
     await expect(c.getByText("Renseignez « Code postal ».")).toBeVisible();
     await expect(c.getByText("Saisissez la référence du bon de commande.")).toBeVisible();
+  },
+};
+
+/** L'app pilote le focus et le clavier : `inputRef` donne le focus, `onKeyDown` reçoit Échap, `onFocus` sélectionne (D-478). */
+export const FocusEtClavier: Story = {
+  render: function Render() {
+    const ref = useRef<HTMLInputElement>(null);
+    const [value, setValue] = useState("Atelier Durand");
+    const [log, setLog] = useState("");
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <TextInput
+          label="Raison sociale"
+          id="raison-sociale"
+          inputRef={ref}
+          value={value}
+          onChange={setValue}
+          onFocus={() => ref.current?.select()}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setLog("Annulé");
+            else event.continuePropagation();
+          }}
+          width="lg"
+        />
+        <button type="button" onClick={() => ref.current?.focus()}>
+          Aller au champ
+        </button>
+        <output>{log}</output>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const input = c.getByRole("textbox", { name: /^Raison sociale/ });
+    await expect(input).toHaveAttribute("id", "raison-sociale");
+    await userEvent.click(c.getByRole("button", { name: "Aller au champ" }));
+    await expect(input).toHaveFocus();
+    await waitFor(() => expect((input as HTMLInputElement).selectionEnd).toBe("Atelier Durand".length));
+    await userEvent.keyboard("{Escape}");
+    await expect(c.getByText("Annulé")).toBeVisible();
   },
 };

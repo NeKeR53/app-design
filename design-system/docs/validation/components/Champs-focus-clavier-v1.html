@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TextInput et TextArea : focus et clavier pilotés par l'app (D-478)</title>
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--fg:#17212b;--fg-2:#4a5562;--line:#d9dee4;--accent:#2f6fde;--radius:8px;font-family:system-ui,sans-serif}
+[data-theme=dark]{--bg:#15191e;--surface:#1d2228;--fg:#e8ecf0;--fg-2:#a7b0ba;--line:#333b44;--accent:#6c9cf0}
+body{margin:0;background:var(--bg);color:var(--fg);font-size:14px;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:24px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f8a4c;color:#fff;font-size:12px;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+label{display:block;font-weight:500;margin-bottom:4px}
+input,textarea{width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.err{color:#c0392b;font-size:13px}
+button{font:inherit;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+code{font-size:12.5px}
+.muted{color:var(--fg-2)}
+</style>
+</head>
+<body>
+<main>
+<p><span class="badge">VALIDÉ le 2026-12-04</span> <span class="muted">— choix délégués (carte blanche pour finir la migration de OneApp)</span></p>
+<h1>TextInput et TextArea : focus et clavier pilotés par l'app</h1>
+<p>Aucun changement visuel : le champ se dessine comme avant. Le changement porte sur ce que l'app peut faire de l'élément saisi. <button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'':'dark'">Clair / sombre</button></p>
+
+<h2>Actuellement / Proposition</h2>
+<div class="cols">
+  <div class="card">
+    <h3>Actuellement (1.44.0)</h3>
+    <p class="muted">L'app vérifie le formulaire elle-même (fiche de connexion de OneApp). Le champ en erreur s'affiche en rouge, mais l'app ne peut pas y mettre le focus : pas d'accès à l'élément saisi. Pas de raccourci propre au formulaire (Échap, Ctrl+Entrée), pas de sélection du texte à l'entrée.</p>
+    <label>Nom</label><input value=""><p class="err">Saisissez un nom.</p>
+    <p class="muted">Résultat : OneApp garde 33 fichiers de champs maison (shadcn + Radix).</p>
+  </div>
+  <div class="card">
+    <h3>Proposition (1.45.0)</h3>
+    <p class="muted">Jouable : « Enregistrer » met le focus sur le premier champ en erreur (<code>inputRef</code>) ; dans le message, Ctrl+Entrée envoie, Entrée passe à la ligne (<code>onKeyDown</code>).</p>
+    <label for="n">Nom</label><input id="n" value=""><p class="err" id="ne" hidden>Saisissez un nom.</p>
+    <label for="m" style="margin-top:12px">Message</label><textarea id="m" rows="3"></textarea>
+    <p><button onclick="var i=document.getElementById('n');if(!i.value.trim()){document.getElementById('ne').hidden=false;i.focus()}">Enregistrer</button> <span id="sent" class="muted"></span></p>
+  </div>
+</div>
+<script>document.getElementById('m').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();document.getElementById('sent').textContent='Envoyé : '+this.value.replace(/\n/g,' / ')}});</script>
+
+<h2>Déjà décidé</h2>
+<ul><li>D-132 : vérification en quittant le champ ou à l'envoi ; focus sur le premier champ en erreur quand c'est <code>Field</code> qui vérifie.</li><li>D-022, D-130 à D-133 : anatomie et états des champs, inchangés.</li></ul>
+
+<h2>Décision (D-478)</h2>
+<table>
+<tr><th>Option</th><th>Composants</th><th>Usage</th></tr>
+<tr><td><code>id</code></td><td>TextInput, TextArea</td><td>Renvoyer au champ depuis ailleurs (lien, <code>aria-controls</code>).</td></tr>
+<tr><td><code>inputRef</code></td><td>TextInput, TextArea</td><td>Focus donné par l'app : premier champ en erreur, retour après une action.</td></tr>
+<tr><td><code>onKeyDown</code></td><td>TextInput, TextArea</td><td>Raccourci du formulaire ; <code>continuePropagation()</code> laisse remonter la touche.</td></tr>
+<tr><td><code>onFocus</code></td><td>TextInput, TextArea</td><td>Sélectionner le texte, ouvrir une aide.</td></tr>
+<tr><td><code>autoFocus</code></td><td>TextArea</td><td>Comme TextInput : premier champ d'une modale.</td></tr>
+</table>
+<p class="muted">Écartés : exposer toutes les propriétés natives (contourne la spec) ; un <code>ref</code> sur le composant (il viserait le cadre).</p>
+
+<h2>Avant / après</h2>
+<table>
+<tr><th>Composant</th><th>Ce qui change</th><th>Type</th><th>Décision</th></tr>
+<tr><td>TextInput</td><td>Avant : pas d'accès à l'élément saisi. Après : <code>id</code>, <code>inputRef</code>, <code>onKeyDown</code>, <code>onFocus</code>. Rendu identique.</td><td>Nouvelles options facultatives (mineure)</td><td>D-478</td></tr>
+<tr><td>TextArea</td><td>Avant : idem, sans <code>autoFocus</code>. Après : les mêmes options et <code>autoFocus</code> ; la hauteur ajustée au texte ne change pas.</td><td>Nouvelles options facultatives (mineure)</td><td>D-478</td></tr>
+</table>
+<p class="muted">Pas de capture : aucune différence visuelle entre 1.44.0 et 1.45.0. Stories <code>FocusEtClavier</code> (tests d'interaction).</p>
+</main>
+</body>
+</html>

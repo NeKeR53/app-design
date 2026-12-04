@@ -28,6 +28,10 @@ Les options communes de `Field` (`label`, `hideLabel`, `description`, `isRequire
 | `autoComplete` | `string` | aucun | Aide au remplissage du navigateur. |
 | `maxLength` | `number` | aucune | Longueur maximale, dépassable : au-delà, « n caractères en trop » sous le champ et valeur refusée (D-343). |
 | `autoFocus` | `boolean` | `false` | Focus à l'ouverture (premier champ d'une modale). |
+| `id` | `string` | généré | Identifiant du champ saisi, pour y renvoyer depuis ailleurs (D-478). |
+| `inputRef` | `Ref<HTMLInputElement>` | aucune | Élément saisi : l'app lui donne le focus (premier champ en erreur d'un formulaire qu'elle vérifie, retour après une action) (D-478). |
+| `onKeyDown` | `(event) => void` | aucune | Touche pressée dans le champ : raccourci du formulaire, comme Échap qui annule ou Ctrl+Entrée qui envoie (D-478). |
+| `onFocus` | `() => void` | aucune | Le champ prend le focus : sélectionner le texte, ouvrir une aide (D-478). |
 
 ## Exclus
 - Pas de nombre avec flèches (`NumberField`, à spécifier), pas de date (`DateField`, à spécifier).
@@ -47,6 +51,7 @@ Ceux de `Field` : par défaut, survol, focus, erreur, lecture seule, désactivé
 | Lecture seule : le texte se sélectionne, la valeur ne change pas (D-131) | verrouillé | `LectureSeule` |
 | Limite dépassable : pas de `maxlength` natif ; au-delà, compteur en `--danger`, lu après 1 s de pause, envoi refusé avec « Saisissez n caractères au plus. » (D-343) | verrouillé | `LimiteDepassable` |
 | Champ obligatoire vide : « Renseignez « <libellé> ». », libellé dans sa casse ; `requiredMessage` la remplace (D-344) | verrouillé (texte réglable) | `MessageObligatoire` |
+| `inputRef`, `id`, `onKeyDown`, `onFocus` portent sur l'élément saisi ; sans eux, rien ne change (D-478) | réglable par l'app | `FocusEtClavier` |
 
 ## Contenu
 Texte plus long que le cadre : il défile dans le cadre, sans ellipse. Les règles de libellé, d'aide et d'erreur sont celles de `Field`.
@@ -73,7 +78,7 @@ Celui de `Field`.
 `Field` et un `input`.
 
 ## Décisions
-D-022, D-130, D-131, D-132, D-133 ; D-343, D-344
+D-022, D-130, D-131, D-132, D-133 ; D-343, D-344 ; D-478
 
 ## Questions ouvertes
 Aucune.

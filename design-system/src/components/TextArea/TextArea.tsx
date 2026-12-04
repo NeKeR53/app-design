@@ -1,9 +1,9 @@
 /*
  * Champ de texte sur plusieurs lignes, qui grandit avec le texte. Spec : TextArea.spec.md.
- * Décisions : D-022, D-130 à D-133 ; D-343 (limite dépassable) et D-344 (message d'obligation). Adapté du starter Tailwind de React Aria (Apache 2.0).
+ * Décisions : D-022, D-130 à D-133 ; D-343 (limite dépassable), D-344 (message d'obligation) ; D-478 (focus et clavier pilotés par l'app). Adapté du starter Tailwind de React Aria (Apache 2.0).
  */
-import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
-import { TextArea as RACTextArea, TextField as RACTextField } from "react-aria-components/TextField";
+import { useCallback, useId, useLayoutEffect, useRef, useState, type Ref } from "react";
+import { TextArea as RACTextArea, TextField as RACTextField, type TextFieldProps as RACTextFieldProps } from "react-aria-components/TextField";
 import { useMessages } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
 import { CharCount, FieldHelp, FieldLabel, ReadOnlyLock, defined, fieldBox, fieldRoot, withMaxLength, type FieldBaseProps } from "../Field/Field";
@@ -24,6 +24,16 @@ export interface TextAreaProps extends FieldBaseProps {
   minRows?: number;
   /** Hauteur maximale, en lignes ; au-delà, le texte défile (D-133). Défaut : 10. */
   maxRows?: number;
+  /** Focus à l'ouverture (premier champ d'une modale). */
+  autoFocus?: boolean;
+  /** Identifiant du champ saisi, pour y renvoyer depuis ailleurs (D-478). */
+  id?: string;
+  /** Élément saisi, pour lui donner le focus depuis l'app : premier champ en erreur, retour après une action (D-478). */
+  inputRef?: Ref<HTMLTextAreaElement>;
+  /** Touche pressée dans le champ : raccourci propre au formulaire (Ctrl+Entrée envoie, Échap annule) (D-478). */
+  onKeyDown?: RACTextFieldProps["onKeyDown"];
+  /** Le champ prend le focus (D-478). */
+  onFocus?: () => void;
 }
 
 /** Ajuste la hauteur au texte, entre minRows et maxRows lignes (D-133). */
@@ -54,10 +64,20 @@ export function TextArea({
   value,
   defaultValue,
   onChange,
+  inputRef,
   ...rest
 }: TextAreaProps) {
   const m = useMessages();
   const ref = useRef<HTMLTextAreaElement>(null);
+  // Le champ garde sa propre référence (hauteur ajustée) et la partage avec l'app (D-478).
+  const setRef = useCallback(
+    (el: HTMLTextAreaElement | null) => {
+      ref.current = el;
+      if (typeof inputRef === "function") inputRef(el);
+      else if (inputRef) inputRef.current = el;
+    },
+    [inputRef],
+  );
   const countId = useId();
   const [inner, setInner] = useState(defaultValue ?? "");
   const text = value ?? inner;
@@ -78,7 +98,7 @@ export function TextArea({
       <FieldLabel isRequired={isRequired} hidden={hideLabel}>{label}</FieldLabel>
       <div className="relative">
         <RACTextArea
-          ref={ref}
+          ref={setRef}
           rows={minRows}
           {...defined({ placeholder })}
           className={cx(fieldBox({ isReadOnly }), "block resize-none px-2.5 py-1.5 leading-(--lh) placeholder:text-fg-3", isReadOnly && "pr-8")}
