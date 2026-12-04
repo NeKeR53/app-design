@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.44.1] — 2026-12-04
+
+### Corrigé
+- `Sidebar` : le contenu d'une ligne est mémorisé ; quand la sélection change, les lignes dont les propriétés ne changent pas ne se redessinent plus. Aucun changement visible ni d'API (D-478).
+
 ## [1.44.0] — 2026-12-04
 
 ### Ajouté

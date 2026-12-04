@@ -3484,3 +3484,11 @@
 - Raison : dans l'Usine de OneApp, la colonne du conteneur prenait presque toute la largeur et les environnements, à 160 px, restaient collés à droite ; l'utilisateur veut que chaque environnement prenne plus de place.
 - Options écartées : répartir toujours la place entre toutes les colonnes (change tous les tableaux) ; une largeur en pourcentage (dépend de la fenêtre, se règle mal).
 - Validation : demande de l'utilisateur dans OneApp (« chaque environnement doit prendre plus de place »), 2026-12-04. Story `ColonnesQuiGrandissent`.
+
+## D-478 — Sidebar : contenu des lignes mémorisé
+- Date : 2026-12-04
+- Portée : Sidebar (Sidebar.Item), sans changement visible ni d'API
+- Décision : le contenu d'une ligne (icône, libellé, info-bulles, compteur, actions) est un composant mémorisé. React Aria rend à nouveau toutes les lignes quand la sélection change ; une ligne dont les propriétés ne changent pas ne recrée plus son contenu. L'app garde des propriétés stables (lignes mémorisées) pour en profiter.
+- Raison : dans OneApp sous WebView2, changer de produit laissait le menu figé plusieurs centaines de millisecondes en dev. Mesure (Chrome, CPU ÷4, 12 produits) avec les lignes mémorisées côté app : clic → produit sélectionné 392 → 280 ms.
+- Options écartées : remplacer la sélection de React Aria par `aria-current` (change le contrat d'accessibilité de la spec).
+- Validation : demande de l'utilisateur dans OneApp (changement de produit trop lent), 2026-12-04.

@@ -2,7 +2,7 @@
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
  * licence Apache 2.0. Spec : Sidebar.spec.md (v1 et v2 ; pied : D-230 à D-232).
  */
-import { Children, createContext, isValidElement, useContext, useMemo, type ReactElement, type ReactNode } from "react";
+import { Children, createContext, isValidElement, memo, useContext, useMemo, type ReactElement, type ReactNode } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { Button, Tree, TreeItem, TreeItemContent } from "react-aria-components/Tree";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
@@ -377,40 +377,61 @@ const INDICATORS = {
 } as const;
 
 /* ---------- Sidebar.Item ---------- */
+/**
+ * Contenu d'une ligne, mémorisé (D-478) : React Aria rend à nouveau toutes les lignes quand la sélection change ;
+ * une ligne dont les propriétés ne changent pas garde alors son icône, son libellé, ses info-bulles et ses actions.
+ */
+const ItemBody = memo(function ItemBody({ depth, last, hue, icon, label, hasKids, isExpanded, indicator, count, actions }: {
+  depth: number;
+  last: boolean;
+  hue: SidebarItemProps["hue"];
+  icon: ReactNode;
+  label: string;
+  hasKids: boolean;
+  isExpanded: boolean;
+  indicator: SidebarItemProps["indicator"];
+  count: SidebarItemProps["count"];
+  actions: SidebarItemProps["actions"];
+}) {
+  const m = useMessages();
+  const ind = indicator ? { icon: INDICATORS[indicator].icon, label: m[INDICATORS[indicator].label] } : null;
+  return (
+    <>
+      <Connector depth={depth} last={last} />
+      {depth === 0 && <span {...hueStyle(hue)} className={cx("mr-2 inline-grid w-4 shrink-0 place-items-center", hue && "socle-hue")}>{icon}</span>}
+      <OverflowTooltip text={label} beside />
+      {hasKids && (
+        <Button slot="chevron" aria-label={isExpanded ? m.collapseItem(label) : m.expandItem(label)} className={cx(buttonReset, "ml-1 inline-grid size-4 place-items-center rounded-sm text-fg-3 data-hovered:bg-selected")}>
+          <ChevronRight size={12} className={cx("shrink-0", isExpanded && "rotate-90")} />
+        </Button>
+      )}
+      <span className="flex-1" />
+      {ind && (
+        <HintTooltip label={ind.label} frameClass="mx-1 inline-grid place-items-center text-fg-3 group-data-selected:text-fg-2">
+          {ind.icon}
+        </HintTooltip>
+      )}
+      {count !== undefined && !ind && (
+        <span className={cx("px-1 text-sm text-fg-3 tabular-nums group-data-selected:text-fg-2", Boolean(actions?.length) && "group-data-focus-visible:hidden group-data-hovered:hidden group-has-[[aria-haspopup][aria-expanded=true]]:hidden")}>
+          {count > 99 ? "99+" : count}
+        </span>
+      )}
+      {actions?.length ? <Actions actions={actions} /> : null}
+    </>
+  );
+});
+
 function Item({ id, icon, hue, label, count, indicator, actions, children }: SidebarItemProps) {
   const { depth, last } = useContext(Depth);
   const hidden = useContext(HiddenNavIds);
   const currentRef = useCurrentPageRef(id);
   if (hidden.has(id)) return null;
-  const m = useMessages();
-  const ind = indicator ? { icon: INDICATORS[indicator].icon, label: m[INDICATORS[indicator].label] } : null;
   const hasKids = Boolean(children);
   return (
     <TreeItem ref={currentRef} id={id} textValue={label} className={cx(rowBase, "h-(--row-h)", depth > 0 ? "pl-8" : "pl-2", "pr-1")}>
       <TreeItemContent>
         {({ isExpanded }) => (
-          <>
-            <Connector depth={depth} last={last} />
-            {depth === 0 && <span {...hueStyle(hue)} className={cx("mr-2 inline-grid w-4 shrink-0 place-items-center", hue && "socle-hue")}>{icon}</span>}
-            <OverflowTooltip text={label} beside />
-            {hasKids && (
-              <Button slot="chevron" aria-label={isExpanded ? m.collapseItem(label) : m.expandItem(label)} className={cx(buttonReset, "ml-1 inline-grid size-4 place-items-center rounded-sm text-fg-3 data-hovered:bg-selected")}>
-                <ChevronRight size={12} className={cx("shrink-0", isExpanded && "rotate-90")} />
-              </Button>
-            )}
-            <span className="flex-1" />
-            {ind && (
-              <HintTooltip label={ind.label} frameClass="mx-1 inline-grid place-items-center text-fg-3 group-data-selected:text-fg-2">
-                {ind.icon}
-              </HintTooltip>
-            )}
-            {count !== undefined && !ind && (
-              <span className={cx("px-1 text-sm text-fg-3 tabular-nums group-data-selected:text-fg-2", Boolean(actions?.length) && "group-data-focus-visible:hidden group-data-hovered:hidden group-has-[[aria-haspopup][aria-expanded=true]]:hidden")}>
-                {count > 99 ? "99+" : count}
-              </span>
-            )}
-            {actions?.length ? <Actions actions={actions} /> : null}
-          </>
+          <ItemBody depth={depth} last={last} hue={hue} icon={icon} label={label} hasKids={hasKids} isExpanded={isExpanded} indicator={indicator} count={count} actions={actions} />
         )}
       </TreeItemContent>
       {hasKids && withDepth(children, depth + 1)}
