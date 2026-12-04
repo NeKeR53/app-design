@@ -195,11 +195,11 @@ export function Chart({ type, label, categories, series: allSeries, referenceLin
         </ul>
       )}
       {references.length > 0 && (
-        <ul id={referencesId} aria-label="Repères horizontaux" className="m-0 mb-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-sm text-fg-2">
+        <ul id={referencesId} className="m-0 mb-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-sm text-fg-2">
           {references.map((r) => (
-            <li key={r.id} className="inline-flex items-center gap-1.5" data-reference-label={r.id}>
+            <li key={r.id} className="inline-flex max-w-full min-w-0 items-center gap-1.5" data-reference-label={r.id}>
               <i aria-hidden className="inline-block w-3 shrink-0 border-t-2 border-dashed" style={{ borderColor: referenceColor[r.tone ?? "neutral"] }} />
-              <span>{r.label} : <span className="tabular-nums">{formatValue(r.value)}</span></span>
+              <span className="min-w-0 break-words">{r.label} : <span className="tabular-nums">{formatValue(r.value)}</span></span>
             </li>
           ))}
         </ul>
