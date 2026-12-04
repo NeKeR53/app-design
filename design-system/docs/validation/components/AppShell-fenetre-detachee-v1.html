@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppShell : fenêtre détachée (D-490)</title>
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--side:#f0f2f5;--fg:#17212b;--fg-2:#4a5562;--fg-3:#78828d;--line:#d9dee4;--hover:#e9edf1;--selected:#dde3ea;--accent:#2f6fde;--warning:#b26b00;--radius:8px;font-family:system-ui,sans-serif}
+[data-theme=dark]{--bg:#15191e;--surface:#1d2228;--side:#191d22;--fg:#e8ecf0;--fg-2:#a7b0ba;--fg-3:#7d8792;--line:#333b44;--hover:#262c33;--selected:#2e353d;--accent:#6c9cf0;--warning:#e0a23a}
+body{margin:0;background:var(--bg);color:var(--fg);font-size:14px;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:24px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f8a4c;color:#fff;font-size:12px;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+button{font:inherit;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+input{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px 6px;width:100%;box-sizing:border-box}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+code{font-size:12.5px}
+.muted{color:var(--fg-2)}
+.win{display:grid;grid-template-columns:200px 1fr;grid-template-rows:36px 140px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.win.collapsed{grid-template-columns:0 1fr}
+.bar{grid-column:1/3;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:0 8px}
+.nav{background:var(--side);border-right:1px solid var(--line);overflow:hidden;padding:6px;font-size:13px}
+.content{padding:12px}
+</style>
+</head>
+<body>
+<main>
+<p><span class="badge">VALIDÉ le 2026-12-04</span> <span class="muted">— choix délégués (carte blanche pour retirer le bouton maison de OneApp en respectant socle-ui)</span></p>
+<h1>AppShell dans une fenêtre détachée</h1>
+<p>Pas de code nouveau : la spec dit qu'une fenêtre détachée qui montre une page entière prend AppShell. <button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'':'dark'">Clair / sombre</button></p>
+<h2>Actuellement / Proposition</h2>
+<div class="cols">
+  <div class="card">
+    <h3>Actuellement (1.46.0)</h3>
+    <p class="muted">La spec écarte AppShell de « toute fenêtre secondaire ». La fenêtre Agents de OneApp garde donc un cadre et un bouton de repli maison, avec le texte « Agents » et <code>aria-expanded</code>.</p>
+  </div>
+  <div class="card">
+    <h3>Proposition (1.48.0) — jouable</h3>
+    <div class="win" id="win">
+      <div class="bar"><button id="tg" aria-label="Replier la sidebar">▥</button><strong>Agents</strong></div>
+      <div class="nav">Agents<br>· Correction des tests<br>· Revue du contrat<hr>OneApp ⚙</div>
+      <div class="content">Conversation ouverte.</div>
+    </div>
+    <p class="muted">Bouton de repli d'AppShell (Mod+B), titre de page « Agents », sidebar avec pied et compte ; repli mémorisé sous le <code>storageKey</code> de la fenêtre.</p>
+  </div>
+</div>
+<script>
+document.getElementById('tg').onclick=function(){var w=document.getElementById('win');w.classList.toggle('collapsed');this.setAttribute('aria-label',w.classList.contains('collapsed')?'Déplier la sidebar':'Replier la sidebar')};
+</script>
+
+<h2>Déjà décidé</h2>
+<ul>
+<li>D-015 : Réglages et fenêtres de dialogue dans un <code>Modal</code> ; inchangé pour une fenêtre de dialogue.</li>
+<li>D-016, D-017 : sidebar dépliée à l'ouverture, état mémorisé, overlay au survol une fois repliée.</li>
+<li>D-029 : <code>storageKey</code> du provider, préfixe de tout ce qui est mémorisé.</li>
+</ul>
+
+<h2>Décision (D-490)</h2>
+<table>
+<tr><th>Cas</th><th>Composant</th><th>Décision</th></tr>
+<tr><td>Fenêtre détachée qui montre une page entière avec sa navigation</td><td>AppShell, son propre <code>storageKey</code>, <code>history={false}</code> sans historique</td><td>D-490</td></tr>
+<tr><td>Fenêtre secondaire de dialogue</td><td>Modal (inchangé)</td><td>D-015</td></tr>
+</table>
+<p class="muted">Écartés : bouton de repli à texte ; <code>aria-expanded</code> sur le bouton d'AppShell (son nom dit déjà l'état) ; gabarit propre aux fenêtres secondaires.</p>
+
+<h2>Avant / après</h2>
+<table>
+<tr><th>Composant</th><th>Ce qui change</th><th>Type</th><th>Décision</th></tr>
+<tr><td>AppShell, Modal (spec)</td><td>Avant : AppShell écarté de toute fenêtre secondaire. Après : une fenêtre détachée qui montre une page entière prend AppShell ; Modal reste pour un dialogue. Code inchangé.</td><td>Précision de spec (mineure)</td><td>D-490</td></tr>
+</table>
+<p class="muted">Story : <code>FenetreDetachee</code>, avec test d'interaction.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List : interrupteur par élément (D-491)</title>
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--side:#f0f2f5;--fg:#17212b;--fg-2:#4a5562;--fg-3:#78828d;--line:#d9dee4;--hover:#e9edf1;--selected:#dde3ea;--accent:#2f6fde;--warning:#b26b00;--radius:8px;font-family:system-ui,sans-serif}
+[data-theme=dark]{--bg:#15191e;--surface:#1d2228;--side:#191d22;--fg:#e8ecf0;--fg-2:#a7b0ba;--fg-3:#7d8792;--line:#333b44;--hover:#262c33;--selected:#2e353d;--accent:#6c9cf0;--warning:#e0a23a}
+body{margin:0;background:var(--bg);color:var(--fg);font-size:14px;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:24px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f8a4c;color:#fff;font-size:12px;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+button{font:inherit;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+input{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px 6px;width:100%;box-sizing:border-box}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+code{font-size:12.5px}
+.muted{color:var(--fg-2)}
+.list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.it{display:flex;align-items:center;gap:12px;padding:6px 12px;border-bottom:1px solid var(--line);cursor:default}
+.it:last-child{border-bottom:0}.it:hover{background:var(--hover)}
+.tx{flex:1;min-width:0}.tt{display:flex;gap:8px}.tt span:first-child{flex:1}.sub{font-size:12px;color:var(--fg-2);display:flex;gap:8px}.sub span:first-child{flex:1}
+.meta{font-size:12px;color:var(--fg-3)}.pill{font-size:11px;border-radius:999px;padding:0 6px;background:#fff3dc;color:var(--warning)}
+.sw{position:relative;width:30px;height:18px;border-radius:999px;background:var(--selected);border:0;padding:0;cursor:pointer;flex:none}
+.sw[aria-checked=true]{background:var(--accent)}.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.sw[aria-checked=true]::after{left:14px}
+</style>
+</head>
+<body>
+<main>
+<p><span class="badge">VALIDÉ le 2026-12-04</span> <span class="muted">— choix délégués (carte blanche pour retirer le bouton maison de OneApp en respectant socle-ui)</span></p>
+<h1>List : interrupteur par élément</h1>
+<p>Une option facultative, <code>itemToggle</code>. Sans elle, la liste se dessine et se comporte comme en 1.46.0. <button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'':'dark'">Clair / sombre</button></p>
+<h2>Actuellement / Proposition</h2>
+<div class="cols">
+  <div class="card">
+    <h3>Actuellement (1.46.0)</h3>
+    <p class="muted"><code>List</code> n'a pas de place pour un contrôle : les actions apparaissent au survol, à la place de la méta. OneApp garde une liste maison pour ses automatisations, chaque ligne avec son interrupteur.</p>
+  </div>
+  <div class="card">
+    <h3>Proposition (1.48.0) — jouable</h3>
+    <div class="list">
+      <div class="it" onclick="document.getElementById('o').textContent='Ouvert : Relevé du matin'"><div class="tx"><div class="tt"><span>Relevé du matin</span><span class="meta">il y a 2 h</span></div><div class="sub"><span>Chaque jour à 8:00 · Tous les produits</span></div></div><button class="sw" role="switch" aria-checked="true" aria-label="Activer Relevé du matin"></button></div>
+      <div class="it" onclick="document.getElementById('o').textContent='Ouvert : Alerte de disque'"><div class="tx"><div class="tt"><span>Alerte de disque</span></div><div class="sub"><span>Script · Serveurs de recette</span><span class="pill">Script à relire</span></div></div><button class="sw" role="switch" aria-checked="false" aria-label="Activer Alerte de disque"></button></div>
+    </div>
+    <p class="muted" id="o">Clic sur la ligne : ouvre. Clic sur l'interrupteur : bascule, sans ouvrir.</p>
+  </div>
+</div>
+<script>
+document.querySelectorAll('.sw').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();b.setAttribute('aria-checked',b.getAttribute('aria-checked')==='true'?'false':'true')})});
+</script>
+
+<h2>Déjà décidé</h2>
+<ul>
+<li>D-136, D-137 : <code>Toggle</code> de 30 × 18 px, libellé masqué dans une ligne, effet immédiat.</li>
+<li>D-066 : actions au survol, deux au plus, à la place de la méta ; inchangées.</li>
+<li>D-064, D-068 : traits horizontaux entre les éléments.</li>
+</ul>
+
+<h2>Décision (D-491)</h2>
+<table>
+<tr><th>Option</th><th>Usage</th><th>Décision</th></tr>
+<tr><td><code>itemToggle(item)</code> → <code>{ label, isSelected, onChange, isDisabled? }</code></td><td>Interrupteur au bout de l'élément, toujours visible, même colonne pour tous ; clic ou Espace : bascule sans sélectionner ni ouvrir ; flèche droite depuis l'élément l'atteint.</td><td>D-491</td></tr>
+</table>
+<p class="muted">Écartés : <code>endContent</code> libre ; interrupteur au survol ; <code>Table</code>.</p>
+
+<h2>Avant / après</h2>
+<table>
+<tr><th>Composant</th><th>Ce qui change</th><th>Type</th><th>Décision</th></tr>
+<tr><td>List</td><td>Avant : aucun contrôle dans un élément. Après, avec <code>itemToggle</code> : un interrupteur au bout de chaque élément. Sans l'option, rendu identique.</td><td>Nouvelle option facultative (mineure)</td><td>D-491</td></tr>
+</table>
+<p class="muted">Story : <code>Interrupteur</code>, avec test d'interaction.</p>
+</main>
+</body>
+</html>

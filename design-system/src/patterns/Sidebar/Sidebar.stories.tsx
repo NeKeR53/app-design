@@ -656,3 +656,81 @@ export const PageCourante: Story = {
     await expect(canvasElement.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
   },
 };
+
+const archivedConv = fn();
+
+/**
+ * Renommage sur place (D-489) : F2 sur la ligne, ou le bouton « Renommer » au survol, ouvre un champ à la place du
+ * titre, texte sélectionné. Entrée enregistre et rend le focus à la ligne ; Échap annule. « Renommer » compte parmi
+ * les deux boutons de la ligne.
+ */
+export const RenommerSurPlace: Story = {
+  render: function Render() {
+    const [sel, setSel] = useState("a");
+    const [names, setNames] = useState({ a: "Correction des tests", b: "Migration du schéma" });
+    const rename = (id: "a" | "b") => (title: string) => setNames((n) => ({ ...n, [id]: title }));
+    return (
+      <div className="h-[320px] w-(--side-w)">
+        <Sidebar selectedId={sel} onSelectionChange={setSel} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+          <Sidebar.Section id="conv" title="Conversations">
+            <Sidebar.TreeItem
+              id="a"
+              title={names.a}
+              subtitle="Terminé · 14:02"
+              onRename={rename("a")}
+              renameMaxLength={80}
+              quickActions={[{ icon: <ArrowDownToLine />, label: `Archiver ${names.a}`, onPress: archivedConv }]}
+            />
+            <Sidebar.TreeItem id="b" title={names.b} subtitle="Hier" onRename={rename("b")} />
+          </Sidebar.Section>
+        </Sidebar>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const row = () => c.getByRole("row", { name: /^Correction des tests/ });
+    // Au survol : « Renommer » (F2) puis l'action rapide ; deux boutons au plus.
+    await userEvent.hover(row());
+    const renameButton = within(row()).getByRole("button", { name: "Renommer Correction des tests" });
+    await waitFor(() => expect(renameButton).toBeVisible());
+    await expect(renameButton).toHaveAttribute("aria-keyshortcuts", "F2");
+    await expect(within(row()).getByRole("button", { name: "Archiver Correction des tests" })).toBeVisible();
+    await userEvent.unhover(row());
+    // F2 sur la ligne : champ à la place du titre, texte sélectionné.
+    row().focus();
+    await userEvent.keyboard("{F2}");
+    const field = await c.findByRole("textbox", { name: /^Nom de Correction des tests/ });
+    await waitFor(() => expect(field).toHaveFocus());
+    const input = field as HTMLInputElement;
+    await expect(input.value.slice(input.selectionStart ?? 0, input.selectionEnd ?? 0)).toBe("Correction des tests");
+    // Les touches restent dans le champ : ni la navigation de l'arbre, ni la recherche par lettre.
+    await userEvent.keyboard("Correction du schéma de test{ArrowLeft}{ArrowRight}");
+    await expect(field).toHaveValue("Correction du schéma de test");
+    await userEvent.keyboard("{Enter}");
+    const renamed = await c.findByRole("row", { name: /^Correction du schéma de test/ });
+    await waitFor(() => expect(renamed).toHaveFocus());
+    await expect(c.queryByRole("textbox")).toBeNull();
+    // Échap annule : le titre ne change pas.
+    await userEvent.keyboard("{ArrowDown}");
+    const other = c.getByRole("row", { name: /^Migration du schéma/ });
+    await waitFor(() => expect(other).toHaveFocus());
+    await userEvent.keyboard("{F2}");
+    await c.findByRole("textbox", { name: /^Nom de Migration du schéma/ });
+    await userEvent.keyboard("Autre nom{Escape}");
+    await waitFor(() => expect(c.getByRole("row", { name: /^Migration du schéma/ })).toHaveFocus());
+    // Titre vide refusé : le champ reste ouvert avec le message de Field.
+    await userEvent.keyboard("{F2}");
+    await c.findByRole("textbox", { name: /^Nom de Migration du schéma/ });
+    await userEvent.keyboard("{Backspace}{Enter}");
+    await expect(c.getByRole("textbox", { name: /^Nom de Migration du schéma/ })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    // Le bouton « Renommer » ouvre le même champ ; la sélection de la ligne ne change pas.
+    await userEvent.hover(c.getByRole("row", { name: /^Migration du schéma/ }));
+    await userEvent.click(within(c.getByRole("row", { name: /^Migration du schéma/ })).getByRole("button", { name: "Renommer Migration du schéma" }));
+    await c.findByRole("textbox", { name: /^Nom de Migration du schéma/ });
+    await expect(c.getByRole("row", { name: /^Correction du schéma de test/ })).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Escape}");
+    await expect(archivedConv).not.toHaveBeenCalled();
+  },
+};

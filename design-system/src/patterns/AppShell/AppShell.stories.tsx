@@ -628,3 +628,57 @@ export const PanneauPilote: Story = {
     await waitFor(() => expect(c.getByRole("complementary", { name: "Détail" })).toBeVisible());
   },
 };
+
+const settingsInMain = { opened: 0 };
+
+/**
+ * Fenêtre détachée qui montre une page entière avec sa navigation (une fenêtre « Agents » ouverte à côté de la fenêtre
+ * principale) : c'est un écran, elle prend AppShell (D-490). Son propre préfixe de mémorisation (`storageKey` du
+ * SocleProvider) garde le repli de sa sidebar à part ; sans historique, `history={false}`. Le bouton de repli, Mod+B
+ * et l'overlay au survol sont ceux de la fenêtre principale.
+ */
+export const FenetreDetachee: Story = {
+  render: function Render() {
+    const [sel, setSel] = useState("a");
+    return (
+      <SocleProvider platform="macos" storageKey="storybook:agents">
+        <div className="fixed inset-0">
+          <AppShell
+            pageTitle="Agents"
+            history={false}
+            sidebar={
+              <Sidebar
+                selectedId={sel}
+                onSelectionChange={setSel}
+                account={<Sidebar.Account name="OneApp" detail="Version 4.2" onSettings={() => settingsInMain.opened++} />}
+              >
+                <Sidebar.Section id="agents" title="Agents">
+                  <Sidebar.TreeItem id="a" title="Correction des tests" subtitle="Au travail" indicator="activity" />
+                  <Sidebar.TreeItem id="b" title="Revue du contrat" subtitle="Question posée" status="warning" />
+                </Sidebar.Section>
+              </Sidebar>
+            }
+          >
+            <div className="p-6">Conversation « {sel} ».</div>
+          </AppShell>
+        </div>
+      </SocleProvider>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    settingsInMain.opened = 0;
+    const c = within(canvasElement);
+    await expect(c.getByRole("heading", { name: "Agents" })).toBeVisible();
+    await expect(c.queryByRole("button", { name: "Précédent" })).toBeNull();
+    await userEvent.click(c.getByRole("button", { name: "Replier la sidebar" }));
+    await waitFor(() => expect(c.queryByRole("navigation", { name: "Navigation principale" })).toBeNull());
+    // Mémorisé sous le préfixe de la fenêtre : la fenêtre principale garde son propre état.
+    await expect(localStorage.getItem("storybook:agents:shell:sidebar-collapsed")).toBe("true");
+    await expect(localStorage.getItem("storybook:shell:sidebar-collapsed")).toBeNull();
+    await userEvent.click(c.getByRole("button", { name: "Déplier la sidebar" }));
+    await waitFor(() => expect(c.getByRole("navigation", { name: "Navigation principale" })).toBeVisible());
+    // Les réglages restent accessibles depuis le pied : l'app les ouvre dans la fenêtre principale.
+    await userEvent.click(c.getByRole("button", { name: "Réglages" }));
+    await expect(settingsInMain.opened).toBe(1);
+  },
+};

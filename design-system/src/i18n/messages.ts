@@ -458,6 +458,15 @@ export interface SocleMessages {
   queueMoved: (position: number, total: number) => string;
   sectionMove: (title: string, position: number, total: number) => string;
   sectionMoved: (title: string, position: number, total: number) => string;
+  /* DragHandle (D-492) */
+  /** Consigne lue avec la poignée. */
+  dragHandleHint: string;
+  dragLifted: string;
+  dragDropped: string;
+  dragCancelled: string;
+  /* Sidebar.TreeItem, renommage sur place (D-489) */
+  renameItem: (title: string) => string;
+  renameField: (title: string) => string;
   queueWaiting: string;
   queueEdit: (n: number) => string;
   queueRemove: (n: number) => string;
@@ -1000,6 +1009,12 @@ export const frenchMessages: SocleMessages = {
   queueMoved: (p, n) => `Message déplacé en position ${p} sur ${n}`,
   sectionMove: (t, p, n) => `Déplacer la section ${t}, position ${p} sur ${n}`,
   sectionMoved: (t, p, n) => `Section ${t} déplacée en position ${p} sur ${n}`,
+  dragHandleHint: "Espace pour saisir, flèches pour déplacer, Entrée pour déposer, Échap pour annuler",
+  dragLifted: "Saisi. Flèches pour déplacer, Entrée pour déposer, Échap pour annuler.",
+  dragDropped: "Déposé.",
+  dragCancelled: "Déplacement annulé.",
+  renameItem: (t) => `Renommer ${t}`,
+  renameField: (t) => `Nom de ${t}`,
   queueWaiting: "En file : part à la fin de l'étape en cours",
   queueEdit: (n) => `Modifier le message ${n}`,
   queueRemove: (n) => `Retirer le message ${n}`,

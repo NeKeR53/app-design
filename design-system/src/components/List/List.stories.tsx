@@ -3,7 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { List, type ListGroup, type ListItemData } from "./List";
 import { DropdownMenu } from "../DropdownMenu/DropdownMenu";
-import { MoreHorizontal } from "../../icons";
+import { MoreHorizontal, RotateCcw } from "../../icons";
 
 const meta: Meta<typeof List> = {
   title: "Composants/List",
@@ -195,5 +195,62 @@ export const Volume: Story = {
     const rows = canvasElement.querySelectorAll('[role="row"]').length;
     await expect(rows).toBeLessThan(100);
     await expect(rows).toBeGreaterThan(5);
+  },
+};
+
+const edited = fn();
+const checkedNow = fn();
+
+/**
+ * Interrupteur par élément (D-491) : des règles qu'on active ou suspend sur place. Un clic sur la ligne ouvre la règle ;
+ * un clic sur l'interrupteur, ou Espace dessus, l'active sans ouvrir ni sélectionner la ligne. Flèche droite depuis la
+ * ligne atteint l'interrupteur.
+ */
+export const Interrupteur: Story = {
+  render: function Render() {
+    const [on, setOn] = useState<Record<string, boolean>>({ a: true, b: false, c: true });
+    const items: ListItemData[] = [
+      { id: "a", title: "Relevé du matin", subtitle: "Chaque jour à 8:00 · Tous les produits", meta: "il y a 2 h" },
+      { id: "b", title: "Alerte de disque", subtitle: "Script · Serveurs de recette", status: { label: "Script à relire", tone: "warning" } },
+      { id: "c", title: "Synthèse hebdomadaire", subtitle: "Le lundi à 9:00 · Produit Paie" },
+    ];
+    return (
+      <div className="flex h-[320px] flex-col p-4">
+        <List
+          label="Automatisations"
+          items={items}
+          selectionMode="none"
+          onAction={edited}
+          itemActions={(it) => (it.id === "b" ? [] : [{ icon: <RotateCcw />, label: `Relever maintenant ${it.title}`, onPress: checkedNow }])}
+          itemToggle={(it) => ({ label: `Activer ${it.title}`, isSelected: Boolean(on[it.id]), onChange: (v) => setOn((o) => ({ ...o, [it.id]: v })) })}
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const toggle = c.getByRole("switch", { name: "Activer Alerte de disque" });
+    await expect(toggle).not.toBeChecked();
+    // Toujours visible, pas seulement au survol.
+    await expect(toggle.closest("label")).toBeVisible();
+    await userEvent.click(toggle);
+    await expect(toggle).toBeChecked();
+    // Le clic sur l'interrupteur n'ouvre pas la règle.
+    await expect(edited).not.toHaveBeenCalled();
+    // Un clic sur la ligne l'ouvre.
+    await userEvent.click(within(c.getByRole("row", { name: /^Relevé du matin/ })).getByText("Relevé du matin"));
+    await expect(edited).toHaveBeenCalledWith("a");
+    // Au clavier : flèche droite depuis la ligne, jusqu'à l'interrupteur, puis Espace.
+    const row = c.getByRole("row", { name: /^Synthèse hebdomadaire/ });
+    row.focus();
+    const sw = c.getByRole("switch", { name: "Activer Synthèse hebdomadaire" });
+    for (let i = 0; i < 3 && document.activeElement !== sw; i++) await userEvent.keyboard("{ArrowRight}");
+    await expect(sw).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect(sw).not.toBeChecked();
+    await expect(edited).toHaveBeenCalledTimes(1);
+    // Les interrupteurs tombent dans la même colonne, à droite.
+    const rights = c.getAllByRole("switch").map((s) => Math.round(s.closest("label")!.getBoundingClientRect().right));
+    await expect(new Set(rights).size).toBe(1);
   },
 };

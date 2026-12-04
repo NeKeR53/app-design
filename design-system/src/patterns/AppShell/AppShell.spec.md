@@ -1,9 +1,10 @@
 # AppShell
-Statut : validé — Version : depuis 0.1.0
-Validation : docs/validation/components/AppShell-v1.html ; actions de page : docs/validation/components/AppShell-actions-v1.html ; largeurs du détail : docs/validation/components/DetailPanel-width-v1.html (par délégation de l'utilisateur, 2026-11-23)
+Statut : validé — Version : depuis 0.1.0 ; fenêtre détachée : 1.48.0 (D-490)
+Validation : docs/validation/components/AppShell-v1.html ; actions de page : docs/validation/components/AppShell-actions-v1.html ; largeurs du détail : docs/validation/components/DetailPanel-width-v1.html (par délégation de l'utilisateur, 2026-11-23) ; fenêtre détachée : docs/validation/components/AppShell-fenetre-detachee-v1.html (D-490)
 
 ## Rôle
-Cadre commun de toutes les apps : barre supérieure, sidebar, zone de contenu, panneau de détail et, sur mobile, barre d'onglets. Chaque écran d'une app est rendu dans un AppShell. On ne l'utilise pas pour une fenêtre secondaire ou une modale : dans ce cas, prendre `Modal`.
+Cadre commun de toutes les apps : barre supérieure, sidebar, zone de contenu, panneau de détail et, sur mobile, barre d'onglets. Chaque écran d'une app est rendu dans un AppShell. On ne l'utilise pas pour une fenêtre secondaire de dialogue ou une modale : dans ce cas, prendre `Modal`.
+Une fenêtre détachée qui montre une page entière avec sa navigation (une page ouverte à côté de la fenêtre principale) est un écran : elle prend AppShell, avec son propre `storageKey` dans son `SocleProvider` (repli de la sidebar et largeur du détail mémorisés à part) et, sans historique, `history={false}`. Sa sidebar garde le pied et le compte ; Réglages s'ouvre là où l'app le décide, par exemple dans la fenêtre principale (D-490).
 
 ## Anatomie
 1. `topbar` (obligatoire) :
@@ -55,6 +56,7 @@ Aucune variante visuelle. La disposition dépend de la largeur (D-013) et de la 
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
 | Sidebar dépliée à l'ouverture, état mémorisé (D-016) | verrouillé | `SidebarMemorisee` |
+| Fenêtre détachée (page entière avec sa navigation) : même AppShell, même bouton de repli, Mod+B et overlay ; état mémorisé sous le `storageKey` de la fenêtre (D-490) | réglable par app (`storageKey`, `history`) | `FenetreDetachee` |
 | Une fois repliée, l'overlay s'ouvre au survol du bouton et se ferme 250 ms après la sortie ; un clic, Mod+B ou Entrée la redéplie (D-017) | verrouillé | `SidebarOverlay` |
 | Panneau de détail : colonne mémorisée sur bureau, overlay sur tablette, plein écran sur mobile (D-018) | verrouillé | `PanneauDetail` |
 | Panneau de détail : largeur réglable sur bureau de 240 px jusqu'à laisser 360 px au contenu, mémorisée ; le glisser capture le pointeur, même au-dessus d'une iframe (D-402) ; double-clic pour revenir au défaut ; flèches au clavier par pas de 16 px (D-025, D-402) | verrouillé | `DetailRedimensionnable`, `DetailGlisserSurIframe` |
@@ -98,7 +100,7 @@ Points de rupture à 640 et 1024 px (D-013). Voir Comportement.
 Sans objet : les erreurs sont gérées par les gabarits et les composants.
 
 ## Placement
-Racine de chaque écran, à l'intérieur du `SocleProvider` de l'app (D-029) ; un seul AppShell par fenêtre. La plateforme et le préfixe de mémorisation viennent du provider.
+Racine de chaque écran, à l'intérieur du `SocleProvider` de l'app (D-029) ; un seul AppShell par fenêtre, fenêtre détachée comprise (D-490). La plateforme et le préfixe de mémorisation viennent du provider.
 
 Options du `SocleProvider` : `accent`, `density`, `platform`, `isFullscreen` (plein écran macOS, piloté par l'app, défaut `false`, D-370), `windowControls` (boutons de fenêtre Windows : `onMinimize`, `onToggleMaximize`, `onClose`, `isMaximized`, D-422), `storageKey` (D-029), `messages` (D-089), `notifications` (D-154) et `theme`, le thème d'une organisation (D-337). Sans `theme`, le rendu est neutre et inchangé. Avec `theme`, seuls les tokens et les variantes signature changent ; le conteneur de la sidebar, son overlay et la feuille « Plus » suivent les rôles `--side-*`. Le thème peut aussi fixer les couleurs des graphiques (`--chart-*`), la graisse des titres (`typography.headingWeight`), le bouton secondaire (`signature.buttonSecondary`) et un jeu d'icônes pour les icônes internes (`icons`, D-338).
 
@@ -107,7 +109,7 @@ Contient les icônes internes de Socle (D-028), `Sidebar`, `IconButton`, `Tabs` 
 
 ## Décisions
 Libellés internes : dictionnaire `messages` de SocleProvider (D-089).
-D-003, D-004, D-006, D-013, D-015, D-016, D-017, D-018, D-019, D-020, D-021, D-025, D-026, D-027, D-028, D-029, D-220, D-221, D-222, D-240, D-241, D-242, D-253, D-337, D-338, D-370, D-422, D-458, D-459
+D-003, D-004, D-006, D-013, D-015, D-016, D-017, D-018, D-019, D-020, D-021, D-025, D-026, D-027, D-028, D-029, D-220, D-221, D-222, D-240, D-241, D-242, D-253, D-337, D-338, D-370, D-422, D-458, D-459, D-490
 
 ## Questions ouvertes
 Aucune.

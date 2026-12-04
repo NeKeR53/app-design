@@ -18,6 +18,7 @@ import { Badge, type StatusTone } from "../Badge/Badge";
 import { Skeleton as Bar, SkeletonGroup } from "../Skeleton/Skeleton";
 import { OverflowTooltip } from "../Tooltip/OverflowTooltip";
 import type { TableRowAction } from "../Table/Table";
+import { Toggle } from "../Toggle/Toggle";
 
 export interface ListItemData {
   id: string;
@@ -31,6 +32,15 @@ export interface ListItemData {
   unread?: boolean;
   /** Visuel : icône, initiales ou image, selon le type choisi pour la liste (D-069). */
   visual?: ReactNode;
+}
+
+/** Interrupteur d'un élément (D-491) : un réglage de l'élément qui s'applique tout de suite. */
+export interface ListItemToggle {
+  /** Nom accessible de l'interrupteur, par exemple « Activer Relevé du matin ». */
+  label: string;
+  isSelected: boolean;
+  onChange: (isSelected: boolean) => void;
+  isDisabled?: boolean;
 }
 
 export interface ListGroup {
@@ -56,6 +66,12 @@ export interface ListProps extends ResultsStateProps {
   onAction?: (id: string) => void;
   /** Deux actions au plus, au survol, à la place de la méta (D-066). */
   itemActions?: (item: ListItemData) => TableRowAction[];
+  /**
+   * Interrupteur au bout de l'élément, toujours visible (D-491) : activer ou suspendre l'élément. Le clic sur
+   * l'interrupteur ne sélectionne pas l'élément et n'appelle pas `onAction`. `undefined` : pas d'interrupteur pour cet
+   * élément (sa place reste vide).
+   */
+  itemToggle?: (item: ListItemData) => ListItemToggle | undefined;
   /** Pied : « n sur N » et « Afficher plus » (layout-rules, ListPage). */
   totalCount?: number;
   onLoadMore?: () => void;
@@ -90,6 +106,7 @@ export function List({
   onSelectionChange,
   onAction,
   itemActions,
+  itemToggle,
   totalCount,
   onLoadMore,
   isLoading,
@@ -112,7 +129,9 @@ export function List({
   // Clic droit ou appui long sur tactile : le menu « … » de la ligne (D-066, D-007).
   const { rowMenuProps } = useRowMenu();
 
-  const renderItem = (it: ListItemData) => (
+  const renderItem = (it: ListItemData) => {
+    const toggle = itemToggle?.(it);
+    return (
     <GridListItem
       key={it.id}
       id={it.id}
@@ -166,8 +185,20 @@ export function List({
           </span>
         )}
       </span>
+      {/* Interrupteur au bout de la ligne, centré sur la hauteur, hors des actions au survol (D-491).
+          La place reste gardée pour un élément sans interrupteur : les colonnes restent alignées. */}
+      {itemToggle && (
+        <span className="inline-flex w-[30px] shrink-0 items-center">
+          {toggle && (
+            <Toggle hideLabel isSelected={toggle.isSelected} onChange={toggle.onChange} {...(toggle.isDisabled ? { isDisabled: true } : {})}>
+              {toggle.label}
+            </Toggle>
+          )}
+        </span>
+      )}
     </GridListItem>
-  );
+    );
+  };
 
   return (
     <div className="socle-box relative flex min-h-0 flex-1 flex-col font-sans text-md text-fg" {...rowMenuProps}>

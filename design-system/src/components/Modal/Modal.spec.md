@@ -7,7 +7,7 @@ Cette spec couvre deux éléments :
 - `useConfirm`, la confirmation d'une action irréversible.
 
 ## Rôle
-`Modal` ouvre une fenêtre secondaire, bloquante, posée sur l'app : un formulaire court (créer, renommer), un aperçu à vérifier, un espace à part comme les Réglages (D-015). AppShell y renvoie pour toute fenêtre secondaire.
+`Modal` ouvre une fenêtre secondaire, bloquante, posée sur l'app : un formulaire court (créer, renommer), un aperçu à vérifier, un espace à part comme les Réglages (D-015). AppShell y renvoie pour toute fenêtre secondaire de dialogue ; une fenêtre détachée qui montre une page entière avec sa navigation prend AppShell (D-490).
 `useConfirm` demande une confirmation avant une action irréversible (supprimer, vider, révoquer), selon D-007.
 
 Ne pas l'utiliser pour :
@@ -170,7 +170,7 @@ Tout est verrouillé, sauf ce que l'app passe par props : taille, description, p
 - `Action.confirm` (modèle Action, P2) appelle `useConfirm`.
 
 ## Décisions
-D-007, D-008, D-013, D-014, D-015, D-022, D-040, D-089, D-105, D-120, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128
+D-007, D-008, D-013, D-014, D-015, D-022, D-040, D-089, D-105, D-120, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-490
 
 ## Questions ouvertes
 Aucune.

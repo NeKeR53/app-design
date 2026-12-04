@@ -41,7 +41,7 @@ export type { DrawerComposedProps, DrawerDeclarativeProps, DetailHeader, DetailS
 export { Table } from "./components/Table/Table";
 export type { TableProps, TableColumn, TableRowAction, TableCellMenu, TableCellTone } from "./components/Table/Table";
 export { List } from "./components/List/List";
-export type { ListProps, ListItemData, ListGroup } from "./components/List/List";
+export type { ListProps, ListItemData, ListItemToggle, ListGroup } from "./components/List/List";
 export { SearchInput } from "./components/SearchInput/SearchInput";
 export type { SearchInputProps, SearchCriteria, SearchSuggestion, SearchTag } from "./components/SearchInput/SearchInput";
 export { Badge, BadgeDot } from "./components/Badge/Badge";
@@ -314,6 +314,8 @@ export { trimMentionReferences } from "./components/MentionInput/mentions";
 export type { MentionItem, MentionReference, MentionTrigger } from "./components/MentionInput/mentions";
 export { MessageQueue } from "./components/MessageQueue/MessageQueue";
 export type { MessageQueueProps, QueuedMessage } from "./components/MessageQueue/MessageQueue";
+export { DragHandle } from "./components/DragHandle/DragHandle";
+export type { DragHandleProps, DragDirection } from "./components/DragHandle/DragHandle";
 export { AttachmentChip, AttachmentList } from "./components/AttachmentChip/AttachmentChip";
 export type { AttachmentChipProps, AttachmentListProps, AttachmentKind, AttachmentStatus } from "./components/AttachmentChip/AttachmentChip";
 export { ImageThumbnail, ImageGallery } from "./components/ImageThumbnail/ImageThumbnail";

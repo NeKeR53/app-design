@@ -2,18 +2,19 @@
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
  * licence Apache 2.0. Spec : Sidebar.spec.md (v1 et v2 ; pied : D-230 à D-232).
  */
-import { Children, createContext, isValidElement, memo, useContext, useMemo, type ReactElement, type ReactNode } from "react";
+import { Children, createContext, isValidElement, memo, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode, type SyntheticEvent } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { Button, Tree, TreeItem, TreeItemContent } from "react-aria-components/Tree";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { hueStyle, type Hue } from "../../lib/hue";
-import { AlertTriangle, ChevronDown, ChevronRight, ChevronsUpDown, ExternalArrow, Folder, Lock, MoreHorizontal, Settings } from "../../icons";
+import { AlertTriangle, ChevronDown, ChevronRight, ChevronsUpDown, ExternalArrow, Folder, Lock, MoreHorizontal, Pencil, Settings } from "../../icons";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { DropdownMenu, useRowMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { Tooltip } from "../../components/Tooltip/Tooltip";
 import { Avatar } from "../../components/Avatar/Avatar";
 import { HintTooltip, OverflowTooltip } from "../../components/Tooltip/OverflowTooltip";
+import { InlineEdit } from "../../components/InlineEdit/InlineEdit";
 
 /* ---------- Types ---------- */
 export interface SidebarAction {
@@ -68,6 +69,14 @@ export interface SidebarTreeItemProps {
    * l'emporte toujours. Défaut : replié, sauf si un enfant est la page courante.
    */
   defaultExpanded?: boolean;
+  /**
+   * Renommage sur place (D-489) : F2 sur la ligne, ou le bouton « Renommer » (crayon, compté dans les deux boutons
+   * de la ligne), ouvre un champ à la place du titre, texte sélectionné. Entrée ou un clic à côté enregistre, Échap
+   * annule ; titre vide refusé ; sans changement, pas d'appel. Une promesse rejetée garde le champ ouvert (InlineEdit).
+   */
+  onRename?: (title: string) => void | Promise<unknown>;
+  /** Longueur maximale du nom, dépassable comme `InlineEdit` : au-delà, compteur en erreur, enregistrement refusé (D-489). */
+  renameMaxLength?: number;
   /** Enfants, sur un seul niveau (D-042, D-043). */
   children?: ReactNode;
 }
@@ -353,10 +362,10 @@ function Actions({ actions }: { actions: SidebarAction[] }) {
   );
 }
 
-/** Action imbriquée : 22 px, rayon 4 px (D-040, D-053). */
-function SmallAction({ action, rowMenu }: { action: SidebarAction; rowMenu?: boolean }) {
+/** Action imbriquée : 22 px, rayon 4 px (D-040, D-053). `shortcut` : raccourci que Socle gère lui-même (F2, D-489). */
+function SmallAction({ action, rowMenu, shortcut }: { action: SidebarAction; rowMenu?: boolean; shortcut?: string }) {
   return (
-    <Tooltip content={action.label}>
+    <Tooltip content={action.label} {...(shortcut ? { shortcut } : {})}>
       <Button
         aria-label={action.label}
         {...(rowMenu ? { "data-row-menu": "" } : {})}
@@ -440,7 +449,14 @@ function Item({ id, icon, hue, label, count, indicator, actions, children }: Sid
 }
 
 /* ---------- Sidebar.TreeItem ---------- */
-function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions, quickActions, children }: SidebarTreeItemProps) {
+/** Le champ de renommage garde ses touches et ses clics : ni la navigation de l'arbre, ni la sélection de la ligne (D-489). */
+const keepInside = (e: SyntheticEvent) => e.stopPropagation();
+/** Touches de navigation gardées par le champ de renommage (D-489). */
+const NAV_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
+/** Lignes qui écoutent déjà F2 : l'écoute est posée une fois par élément du DOM. */
+const withF2 = new WeakSet<HTMLElement>();
+
+function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions, quickActions, onRename, renameMaxLength, children }: SidebarTreeItemProps) {
   const m = useMessages();
   const { depth, last } = useContext(Depth);
   const ctx = useSidebar();
@@ -448,8 +464,48 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
   const kids = Children.toArray(children).filter(isValidElement) as ReactElement<SidebarTreeItemProps>[];
   const unreadKids = kids.filter((k) => k.props.unread).length;
   const showSummary = kids.length > 0 && !ctx.isExpanded(id);
+  // Renommage sur place (D-489) : F2 sur la ligne ou le bouton « Renommer ».
+  const [renaming, setRenaming] = useState(false);
+  // Ligne à qui rendre le focus après Entrée ou Échap ; lue dans le DOM au moment de fermer le champ.
+  const focusBack = useRef<HTMLElement | null>(null);
+  const editorRef = useRef<HTMLSpanElement>(null);
+  const canRename = Boolean(onRename);
+  const canRenameRef = useRef(canRename);
+  canRenameRef.current = canRename;
+  const rowRef = (el: HTMLDivElement | null) => {
+    currentRef(el);
+    if (!el || withF2.has(el)) return;
+    // F2 sur la ligne elle-même (pas sur ses boutons) : React Aria ne transmet pas `onKeyDown` à la ligne.
+    withF2.add(el);
+    el.addEventListener("keydown", (e) => {
+      if (e.key !== "F2" || e.target !== el || !canRenameRef.current) return;
+      e.preventDefault();
+      setRenaming(true);
+    });
+  };
+  // Pendant la saisie, les flèches et Origine / Fin déplacent le curseur du champ : la ligne de React Aria les prend
+  // en phase de capture (passage aux boutons de la ligne, repli). Arrêtées avant React, leur effet natif reste.
+  useEffect(() => {
+    if (!renaming) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (NAV_KEYS.has(e.key) && e.target instanceof Node && editorRef.current?.contains(e.target)) e.stopPropagation();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [renaming]);
+  // Après Entrée ou Échap, le focus revient sur la ligne ; après un clic ailleurs, il reste où il est (D-489).
+  useEffect(() => {
+    const row = focusBack.current;
+    if (renaming || !row) return;
+    focusBack.current = null;
+    row.focus();
+  }, [renaming]);
+  const rename = canRename ? { icon: <Pencil />, label: m.renameItem(title), onPress: () => setRenaming(true) } : null;
+  // Deux boutons au plus : « Renommer » compte parmi eux, avant les actions rapides (D-053, D-381, D-489).
+  const quick = quickActions?.slice(0, (actions ? 1 : 2) - (rename ? 1 : 0)) ?? [];
+  const hasButtons = Boolean(actions || rename || quick.length);
   const row = (
-    <TreeItem ref={currentRef} id={id} textValue={title} className={cx(rowBase, "box-border min-h-(--row2-h) py-1", depth > 0 ? "pl-8" : "pl-2", "pr-2")}>
+    <TreeItem ref={rowRef} id={id} textValue={title} className={cx(rowBase, "box-border min-h-(--row2-h) py-1", depth > 0 ? "pl-8" : "pl-2", "pr-2")}>
       <TreeItemContent>
         {({ isExpanded }) => (
           <>
@@ -457,6 +513,41 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
             <span className="flex min-w-0 flex-1 flex-col">
               {/* Ligne du titre : hauteur fixe d'une ligne de texte (h-lh). Ni le « … » de 22 px,
                   ni l'icône d'état ne la font grandir, au survol, au focus ou à la sélection (D-368). */}
+              {renaming && onRename ? (
+                // Champ à la place du titre, texte sélectionné à l'ouverture ; le texte ne bouge pas (D-322, D-489).
+                // Il garde ses touches et ses clics.
+                <span
+                  ref={editorRef}
+                  className="block min-w-0"
+                  onKeyDown={keepInside}
+                  onKeyUp={keepInside}
+                  onPointerDown={keepInside}
+                  onPointerUp={keepInside}
+                  onMouseDown={keepInside}
+                  onClick={keepInside}
+                  onFocus={(e) => {
+                    if (e.target instanceof HTMLInputElement && !e.target.dataset.renamed) {
+                      e.target.dataset.renamed = "";
+                      e.target.select();
+                    }
+                  }}
+                >
+                  <InlineEdit
+                    value={title}
+                    label={m.renameField(title)}
+                    isRequired
+                    isEditing
+                    {...(renameMaxLength !== undefined ? { maxLength: renameMaxLength } : {})}
+                    onSave={onRename}
+                    onEditingChange={(editing) => {
+                      if (editing) return;
+                      const active = document.activeElement;
+                      focusBack.current = !active || active === document.body ? editorRef.current?.closest<HTMLElement>("[role=row]") ?? null : null;
+                      setRenaming(false);
+                    }}
+                  />
+                </span>
+              ) : (
               <span className="flex h-lh min-w-0 items-center gap-1.5">
                 <OverflowTooltip text={title} textClass="min-w-0 truncate text-fg" beside />
                 {kids.length > 0 && (
@@ -471,7 +562,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
                   <span
                     className={cx(
                       "flex shrink-0 items-center gap-1.5",
-                      Boolean(actions || quickActions?.length) &&
+                      hasButtons &&
                         "group-data-focus-visible:hidden group-data-hovered:hidden group-has-[[aria-haspopup][aria-expanded=true]]:hidden",
                     )}
                   >
@@ -490,10 +581,12 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
                   </span>
                 )}
                 {/* « … » à droite de la ligne du titre ; son icône s'aligne sur l'étiquette de la ligne 2 (D-368). */}
-                {(actions || quickActions?.length) && (
+                {hasButtons && (
                   <span className="-mr-1 hidden gap-0.5 group-data-focus-visible:inline-flex group-data-hovered:inline-flex group-has-[[aria-haspopup][aria-expanded=true]]:inline-flex">
-                    {/* Deux boutons au plus : une action rapide avec le « … », deux sans lui (D-053, D-381). */}
-                    {quickActions?.slice(0, actions ? 1 : 2).map((a) => <SmallAction key={a.label} action={a} />)}
+                    {/* Deux boutons au plus : une action rapide avec le « … », deux sans lui (D-053, D-381) ;
+                        « Renommer » en tête, avec son raccourci F2 (D-489). */}
+                    {rename && <SmallAction action={rename} shortcut="F2" />}
+                    {quick.map((a) => <SmallAction key={a.label} action={a} />)}
                     {actions && (
                       <DropdownMenu label={m.actionsOn(title)} placement="bottom end" trigger={<SmallAction action={{ icon: <MoreHorizontal />, label: m.actionsOn(title) }} rowMenu />}>
                         {actions}
@@ -502,6 +595,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
                   </span>
                 )}
               </span>
+              )}
               {(subtitle || meta) && (
                 <span className="flex min-w-0 items-center gap-1.5 text-sm">
                   <span className="min-w-0 flex-1 truncate text-fg-2">{subtitle}</span>

@@ -1,6 +1,6 @@
 # Sidebar
-Statut : validé (2026-11-21, v1 et v2) — Version : depuis 0.1.0 ; hauteur des lignes et espace de travail : 1.1.0 (D-368, D-369) ; icône de l'espace : 1.3.0 (D-379), par délégation de l'utilisateur
-Validation : docs/validation/components/Sidebar-v1.html (sections et éléments sur deux lignes), docs/validation/components/Sidebar-v2.html (éléments du haut), docs/validation/components/Sidebar-footer-v1.html (pied : par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Sidebar-v3.html (trait et ouverture dépliée, D-420), docs/validation/components/Sidebar-v4.html (points de même taille, D-421 : par délégation de l'utilisateur, 2026-11-26)
+Statut : validé (2026-11-21, v1 et v2) — Version : depuis 0.1.0 ; hauteur des lignes et espace de travail : 1.1.0 (D-368, D-369) ; icône de l'espace : 1.3.0 (D-379), par délégation de l'utilisateur ; renommage sur place : 1.48.0 (D-489)
+Validation : docs/validation/components/Sidebar-v1.html (sections et éléments sur deux lignes), docs/validation/components/Sidebar-v2.html (éléments du haut), docs/validation/components/Sidebar-footer-v1.html (pied : par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Sidebar-v3.html (trait et ouverture dépliée, D-420), docs/validation/components/Sidebar-v4.html (points de même taille, D-421 : par délégation de l'utilisateur, 2026-11-26), docs/validation/components/Sidebar-renommage-v1.html (renommage sur place, D-489)
 
 ## Rôle
 Navigation principale d'une app, dans la colonne de gauche d'AppShell. Elle choisit la **page** ; elle n'ouvre ni ne ferme jamais d'onglet de vue (D-021).
@@ -30,6 +30,7 @@ Ne pas l'utiliser pour :
 2. Ligne 2 : sous-titre en `--fg-2`, coupé ; étiquette facultative à droite en `--fg-3`.
 3. Enfants (facultatifs) : des `TreeItem` d'un seul niveau, en retrait. Une fois dépliés, ils sont reliés au parent par un trait vertical de 1 px en `--tree-line` ; le dernier enfant se termine par un coude arrondi de 8 px (D-042). Une fois repliés, ils sont résumés par une ligne de 24 px sous le parent (« 4 éléments · 2 non lus ») ; un clic sur la ligne les déplie (D-043). Par défaut, un parent s'ouvre replié, sauf si un enfant est la page courante ; `defaultExpanded` l'ouvre déplié (D-420).
 4. Bouton « … » (automatique si l'app fournit des actions) : visible au survol, au focus et sur l'élément sélectionné ; il ouvre un `DropdownMenu`. Place : ligne 1, tout à droite, après le point non lu et l'icône d'état ; son icône s'aligne sur le bord droit de l'étiquette de la ligne 2 (D-368).
+5. Renommage sur place (si l'app fournit `onRename`) : bouton « Renommer » (crayon, F2) en tête des boutons de la ligne ; en saisie, le champ d'`InlineEdit` prend la place de la ligne 1, texte à la même place ; la ligne 2 reste (D-489).
 
 ### `Sidebar.Section`
 Titre en `--fs-sm`, `--fg-3`, sans majuscules, suivi d'un chevron. Un clic sur le titre replie ou déplie la section.
@@ -64,9 +65,11 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | `Sidebar.Section` : `actions` | `{ icon, label, onPress }[]` (2 au plus) | aucune | Actions du titre de la section, à droite, en boutons-icônes de 22 px ; visibles au survol, au focus clavier et menu ouvert (D-386, D-392). Exemple : « + » pour créer un élément de la section. |
 | `Sidebar.TreeItem` : `id`, `title` | — | — (obligatoires) | Élément sur deux lignes. |
 | `Sidebar.TreeItem` : `subtitle`, `meta`, `status`, `children`, `actions` | — | aucun | Sous-titre, étiquette, icône d'état, enfants, actions du menu « … ». |
-| `Sidebar.TreeItem` : `quickActions` | `{ icon, label, onPress }[]` | aucune | Actions en bouton-icône avant le « … », au survol, au focus et sur l'élément sélectionné ; deux boutons au plus en tout (une avec `actions`, deux sans). Une action rapide n'est pas répétée dans le menu (D-381). |
+| `Sidebar.TreeItem` : `quickActions` | `{ icon, label, onPress }[]` | aucune | Actions en bouton-icône avant le « … », au survol, au focus et sur l'élément sélectionné ; deux boutons au plus en tout (une avec `actions`, deux sans), « Renommer » compris (D-489). Une action rapide n'est pas répétée dans le menu (D-381). |
 | `Sidebar.TreeItem` : `indicator` | `"activity"` | aucun | Point gris de 8 px qui pulse, « En cours », à droite du titre, le même que `Sidebar.Item` (D-055, D-385, D-395). |
 | `Sidebar.TreeItem` : `defaultExpanded` | `boolean` | `false` | Ouvre le parent déplié, enfants et trait visibles, sans ligne résumé, tant que l'utilisateur ne l'a ni replié ni déplié : son choix, mémorisé, l'emporte toujours. Relu à chaque rendu, jamais mémorisé (D-420). Exemple : des tâches lancées par une conversation, à suivre d'un coup d'œil. |
+| `Sidebar.TreeItem` : `onRename` | `(title: string) => void \| Promise` | aucune | Renommage sur place : F2 sur la ligne ou le bouton « Renommer » ouvre un champ à la place du titre, texte sélectionné ; Entrée ou un clic à côté enregistre, Échap annule ; titre vide refusé ; sans changement, pas d'appel ; une promesse rejetée garde le champ ouvert (règles d'`InlineEdit`, D-323). « Renommer » compte parmi les deux boutons de la ligne, en tête : avec `actions`, il reste seul avant le « … » ; sans, une action rapide le suit (D-489). |
+| `Sidebar.TreeItem` : `renameMaxLength` | `number` | aucune | Longueur maximale du nom, dépassable comme `InlineEdit` : au-delà, compteur en `--danger`, enregistrement refusé (D-343, D-489). |
 | `Sidebar.TreeItem` : `unread` | `boolean` | `false` | Point de 8 px en `--highlight` (l'accent par défaut) à droite du titre, de la taille du point « En cours » : les deux tombent dans la même colonne ; compté dans la ligne résumé du parent (D-044, D-421). |
 | `Sidebar.Account` : `name`, `detail`, `avatar`, `onSettings` | — | — | Compte et accès aux réglages. |
 | `Sidebar.Account` : `menu` | entrées de `DropdownMenu` | aucune | Menu du compte ; sans entrée, le nom est une simple étiquette (D-046). |
@@ -107,6 +110,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | TreeItem : le chevron replie ou déplie les enfants, sans sélectionner ; la ligne résumé les déplie (D-043) ; état mémorisé ; trait et coude sous les enfants dépliés (D-042) | verrouillé | `Enfants` |
 | TreeItem : `defaultExpanded` ouvre le parent déplié ; le choix mémorisé de l'utilisateur l'emporte (D-420) | réglable par app (`defaultExpanded`) | `DeplieParDefaut`, `ChoixMemoriseLEmporte` |
 | TreeItem : le point « En cours » et le point de non-lu font 8 px tous les deux, et tombent dans la même colonne, à droite du titre (D-395, D-421) | verrouillé | `PointsDeMemeTaille` |
+| TreeItem : `onRename` : F2 sur la ligne ou « Renommer » ouvre le champ à la place du titre, texte sélectionné ; les touches restent dans le champ (flèches, Origine, Fin, lettres) ; Entrée enregistre et rend le focus à la ligne, Échap annule et le rend aussi, un clic à côté enregistre ; titre vide refusé ; la sélection ne change pas (D-489) | réglable par app (`onRename`) | `RenommerSurPlace` |
 | Actions et « … » : visibles au survol, au focus clavier et tant que leur menu est ouvert, jamais sur le seul élément sélectionné ; elles remplacent alors le compteur ou les signes d’état ; sur tactile, appui long (D-007, D-053, D-054, D-386, D-393) | verrouillé | `ActionsAuSurvol` |
 | Hauteur de ligne fixe au survol, au focus et à la sélection ; icône du « … » alignée sur l'étiquette de la ligne 2 (D-368) | verrouillé | `HauteurStable` |
 | Section longue : « Afficher plus (n) » au-delà de `limit` ; choix mémorisé ; l'élément sélectionné reste toujours visible (D-045) | réglable par app (`limit`) | `SectionLongue` |
@@ -129,6 +133,7 @@ Hauteurs `--row-h` (Item) et `--row2-h` (TreeItem), marges comprises. La hauteur
 - Flèches haut et bas : élément précédent ou suivant, titres de section compris.
 - Flèche droite : déplie (section ou parent) ; flèche gauche : replie, ou remonte au parent.
 - Entrée : sélectionne. Maj+F10 ou la touche Menu : ouvre le menu « … ».
+- F2 (élément sur deux lignes avec `onRename`) : renomme sur place ; en saisie, Entrée enregistre, Échap annule, et le focus revient à la ligne (D-489).
 - Mod+B : replie ou déplie la sidebar (D-006).
 
 ## Accessibilité
@@ -138,6 +143,7 @@ Hauteurs `--row-h` (Item) et `--row2-h` (TreeItem), marges comprises. La hauteur
 - L'élément sélectionné porte `aria-current="page"`.
 - Un élément non lu est annoncé « non lu » ; le compteur est annoncé avec son libellé (« À valider, 3 »).
 - Les actions et le « … » ont un nom accessible et restent atteignables au clavier.
+- « Renommer » se nomme « Renommer {titre} », avec `aria-keyshortcuts="F2"` ; le champ se nomme « Nom de {titre} » (D-489).
 
 ## Taille d'écran
 Bureau et tablette : colonne de gauche. Mobile : barre d'onglets en bas, avec les éléments marqués `tabbar` (entrées fixes comprises), et feuille « Plus » pour le reste, sans doublons (D-003, D-019) ; le pied reste en bas de la feuille.
@@ -149,10 +155,10 @@ Sans objet : une section qui ne peut pas charger son contenu affiche une ligne �
 Uniquement dans la zone `sidebar` d'AppShell. Une seule sidebar par fenêtre.
 
 ## Composition
-Contient `IconButton`, `Tooltip` et `DropdownMenu`. Utilisée par `AppShell`.
+Contient `IconButton`, `Tooltip`, `DropdownMenu` et le champ d'`InlineEdit` (renommage, D-489). Utilisée par `AppShell`.
 
 ## Décisions
-D-002, D-003, D-006, D-007, D-016, D-017, D-019, D-021, D-026, D-039, D-040, D-042, D-043, D-044, D-045, D-046, D-052, D-053, D-054, D-055, D-056, D-230, D-231, D-232, D-260, D-337, D-338, D-368, D-369, D-381, D-385, D-386, D-392, D-393, D-395, D-420, D-421
+D-002, D-003, D-006, D-007, D-016, D-017, D-019, D-021, D-026, D-039, D-040, D-042, D-043, D-044, D-045, D-046, D-052, D-053, D-054, D-055, D-056, D-230, D-231, D-232, D-260, D-337, D-338, D-368, D-369, D-381, D-385, D-386, D-392, D-393, D-395, D-420, D-421, D-489
 
 ## Questions ouvertes
 Aucune.
