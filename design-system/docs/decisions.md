@@ -3492,3 +3492,11 @@
 - Raison : dans OneApp, 33 fichiers gardaient des champs maison (shadcn) faute de pouvoir donner le focus au champ en erreur, poser un raccourci clavier propre au formulaire ou sélectionner le texte à l'entrée. Ces besoins valent pour toute app de bureau.
 - Options écartées : exposer toutes les propriétés de l'élément natif (contourne la spec) ; un `ref` sur le composant (il désignerait le cadre, pas l'élément saisi).
 - Validation : carte blanche de l'utilisateur pour finir la migration de OneApp en respectant socle-ui, 2026-12-04 (choix délégués). docs/validation/components/Champs-focus-clavier-v1.html. Stories `FocusEtClavier` de TextInput et TextArea.
+
+## D-479 — Sidebar : contenu des lignes mémorisé
+- Date : 2026-12-04
+- Portée : Sidebar (Sidebar.Item), sans changement visible ni d'API
+- Décision : le contenu d'une ligne (icône, libellé, info-bulles, compteur, actions) est un composant mémorisé. React Aria rend à nouveau toutes les lignes quand la sélection change ; une ligne dont les propriétés ne changent pas ne recrée plus son contenu. L'app garde des propriétés stables (lignes mémorisées) pour en profiter.
+- Raison : dans OneApp sous WebView2, changer de produit laissait le menu figé plusieurs centaines de millisecondes en dev. Mesure (Chrome, CPU ÷4, 12 produits) avec les lignes mémorisées côté app : clic → produit sélectionné 392 → 280 ms.
+- Options écartées : remplacer la sélection de React Aria par `aria-current` (change le contrat d'accessibilité de la spec).
+- Validation : demande de l'utilisateur dans OneApp (« toutes les optimisations sur main »), 2026-12-04.
