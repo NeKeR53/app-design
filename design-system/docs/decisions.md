@@ -3467,3 +3467,12 @@
 - Décision : au-delà de 100 éléments, liste sans groupes : seuls les éléments visibles existent dans la page (`Virtualizer` et `ListLayout` de React Aria, hauteurs estimées puis mesurées). La liste garde au plus la hauteur de la fenêtre. Les listes groupées restent natives, en-têtes collés. Aucune option.
 - Raison : même cause que D-474 ; « virtualiser tout ce qui peut l'être » (OneApp, 2026-12-04).
 - Options écartées : virtualiser aussi les listes groupées (en-têtes non collés sous React Aria).
+
+## D-476 — Bouton-icône : au survol, l'icône prend la couleur d'accent (proposition)
+- Date : 2026-12-04
+- Statut : proposition, à valider (page docs/validation/components/IconButton-v2.html).
+- Portée : IconButton (et donc la barre du haut d'AppShell, NotificationCenter, tout ce qui l'utilise) ; précise D-037 et D-034 sur la couleur de l'icône.
+- Décision proposée : au survol, fond `--hover` (inchangé) et icône en `--accent-text` au lieu de `--fg`. Même règle sur un bouton sélectionné survolé. Repos, pression, désactivé et inactif ne changent pas.
+- Raison : dans OneApp, les boutons-icônes de socle-ui (gris au survol) voisinaient avec des boutons qui se coloraient ; l'utilisateur préfère l'icône colorée, avec le fond qui garde la zone visible. `--accent-text` reste lisible sur `--hover` dans tous les thèmes : OneApp clair 5,8:1, sombre 6,3:1, pire teinte produit 4,3:1 (seuil 3:1 pour une icône).
+- Options écartées : icône en accent sans fond (la zone cliquable ne se voit plus) ; fond gris et icône foncée (D-037 tel quel).
+- Choix de l'utilisateur : option C de l'aperçu (fond de survol et icône en accent), 2026-12-04.

@@ -40,11 +40,11 @@ Une seule, transparente : fond seulement au survol, à la pression ou en sélect
 | État | Rendu |
 |---|---|
 | Par défaut | Fond transparent, icône en `--fg-2`. |
-| Survol | Fond `--hover`, icône en `--fg`. |
+| Survol | Fond `--hover`, icône en `--accent-text` (D-476). |
 | Pressé | Fond `--selected`. |
 | Focus clavier | Anneau de focus `--accent`, 2 px. |
 | Sélectionné (bascule) | Fond `--hover` (clair), icône en `--fg` (D-034). |
-| Sélectionné + survol | Fond `--selected` (plus foncé) : le survol reste visible (D-034). |
+| Sélectionné + survol | Fond `--selected` (plus foncé), icône en `--accent-text` : le survol reste visible (D-034, D-476). |
 | Désactivé | Opacité 40 %, aucun survol, pas d'info-bulle. |
 | Inactif avec une raison | Opacité 40 %, ni survol ni pression ; anneau de focus visible ; info-bulle `label` puis la raison, en `--tip-fg-2`. |
 | Chargement | Une roue de 14 px remplace l'icône ; aucun survol ; `aria-disabled` (D-107). |

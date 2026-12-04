@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.43.0] — 2026-12-04
+
+### Modifié
+- `IconButton` : au survol, l'icône prend la couleur d'accent du thème (`--accent-text`) ; le fond `--hover` ne change pas. Concerne aussi la barre du haut d'`AppShell` et `NotificationCenter`. Aucune option (D-476). Story `SurvolAccent`.
+
 ## [1.42.1] — 2026-12-04
 
 ### Corrigé

@@ -134,3 +134,18 @@ export const InactifAvecRaison: Story = {
     await expect(args.onPress).not.toHaveBeenCalled();
   },
 };
+
+/** Survol (D-476) : fond `--hover` et icône en couleur d'accent du thème. */
+export const SurvolAccent: Story = {
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", { name: "Rechercher" });
+    await userEvent.hover(button);
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent-text").trim();
+    const probe = document.createElement("span");
+    probe.style.color = accent;
+    document.body.appendChild(probe);
+    const expected = getComputedStyle(probe).color;
+    probe.remove();
+    await waitFor(() => expect(getComputedStyle(button).color).toBe(expected));
+  },
+};
