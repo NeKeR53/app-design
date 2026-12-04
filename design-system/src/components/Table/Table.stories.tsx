@@ -550,3 +550,17 @@ export const Volume: Story = {
     await expect(rows).toBeGreaterThan(5);
   },
 };
+
+/** Volume dans une page qui défile (D-474) : en-tête de page puis tableau, comme les pages de OneApp. */
+export const VolumeDansUnePage: Story = {
+  render: () => (
+    <div style={{ height: "100vh", overflow: "auto", padding: "0 24px" }}>
+      <h2 style={{ margin: "16px 0" }}>Secrets par environnement</h2>
+      <p style={{ margin: "0 0 16px" }}>2 000 variables affichées</p>
+      <Table label="Variables" columns={VOLUME_COLS} rows={VOLUME} groupBy={(row) => row.group} storageId="storybook:table:volume-page" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelectorAll('[role="row"]').length).toBeLessThan(100);
+  },
+};

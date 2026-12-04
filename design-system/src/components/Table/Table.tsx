@@ -247,7 +247,9 @@ export function Table<T extends { id: string }>({
       ) : (
         <ResizableTableContainer
           key={version}
-          className="socle-focus-scroll relative min-h-0 flex-1 overflow-auto"
+          // Virtualisé dans une page qui défile elle-même : le tableau garde au plus la hauteur de la fenêtre et défile
+          // seul, sinon toutes ses lignes seraient « visibles » et rendues (D-474).
+          className={cx("socle-focus-scroll relative min-h-0 flex-1 overflow-auto", virtual && "max-h-dvh")}
           onResizeEnd={(map) => {
             const next = { ...widths };
             const resizable = new Set(columns.slice(1).map((c) => c.id));
