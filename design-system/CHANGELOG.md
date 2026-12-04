@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.42.1] — 2026-12-04
+
+### Corrigé
+- `Table` : au-delà de 100 lignes affichées, seules les lignes visibles sont rendues (`Virtualizer` et `TableLayout` de React Aria). En dessous, rien ne change. Aucune option (D-474, proposition à valider). Story `Volume`.
+
 ## [1.42.0] — 2026-12-03
 
 ### Ajouté

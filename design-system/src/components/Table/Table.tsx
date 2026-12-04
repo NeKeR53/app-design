@@ -5,6 +5,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Key, Selection, SortDescriptor } from "react-aria-components";
 import { Cell, Column, ColumnResizer, ResizableTableContainer, Row, Table as RACTable, TableBody, TableHeader } from "react-aria-components/Table";
+import { TableLayout, Virtualizer } from "react-aria-components/Virtualizer";
 import { Button } from "react-aria-components/Button";
 import { Checkbox } from "react-aria-components/Checkbox";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
@@ -206,6 +207,17 @@ export function Table<T extends { id: string }>({
     return () => obs.disconnect();
   }, [grouped]);
   const items: Array<T | GroupItem> = groupBy ? groupRows(rows, groupBy, collapsed) : rows;
+  // Au-delà de VIRTUAL_FROM lignes, seules les lignes visibles existent dans la page (D-474) : React Aria les place
+  // en cases positionnées. En dessous, le tableau reste un <table> natif, inchangé.
+  const virtual = items.length > VIRTUAL_FROM;
+  const [rowPx, setRowPx] = useState(32);
+  useLayoutEffect(() => {
+    if (!virtual || !boxRef.current) return;
+    const px = Number.parseFloat(getComputedStyle(boxRef.current).getPropertyValue("--row-h"));
+    if (Number.isFinite(px) && px > 0) setRowPx(px);
+  }, [virtual, compact]);
+  // Case virtuelle : centrée à la verticale comme une case de <table>, sans la largeur nulle du mode natif.
+  const vCell = virtual ? "flex items-center" : "max-w-0";
   const groupKeys = groupBy ? items.filter(isGroup).map((g) => g.id) : [];
 
   // Espace replie aussi la ligne de groupe ; Entrée passe par `onAction` de la ligne (D-272).
@@ -245,6 +257,7 @@ export function Table<T extends { id: string }>({
             setWidths(next);
           }}
         >
+          <MaybeVirtual virtual={virtual} rowHeight={rowPx + (rowDescription ? 12 : 0)} headingHeight={compact ? 28 : rowPx}>
           <RACTable
             aria-label={label}
             aria-busy={isLoading || undefined}
@@ -269,7 +282,7 @@ export function Table<T extends { id: string }>({
           >
             <TableHeader className="socle-table-head sticky top-0 z-[2] bg-surface">
               {multiple && (
-                <Column width={40} minWidth={40} className={cx(headH, "border-b border-line px-3 text-start")}>
+                <Column width={40} minWidth={40} className={cx(headH, "border-b border-line px-3 text-start", virtual && "flex items-center bg-surface")}>
                   <Checkbox slot="selection" aria-label={m.selectAll} className={checkboxClass}>
                     {({ isSelected, isIndeterminate }) => <Box isSelected={isSelected} isIndeterminate={isIndeterminate} />}
                   </Checkbox>
@@ -286,6 +299,8 @@ export function Table<T extends { id: string }>({
                     : { defaultWidth: widths[col.id] ?? col.width ?? 140, minWidth: Math.max(NARROW_W, Math.min(MIN_W, col.width ?? MIN_W)), maxWidth: MAX_W })}
                   className={cx(
                     "group/col relative cursor-default border-b border-line text-sm font-medium text-fg-2 outline-none data-hovered:text-fg",
+                    // En-tête virtuel : le <thead> n'a plus de hauteur, chaque colonne porte le fond (D-474).
+                    virtual && "flex items-center bg-surface",
                     headH,
                     padX,
                     col.align === "end" ? "text-end" : "text-start",
@@ -317,7 +332,7 @@ export function Table<T extends { id: string }>({
                   )}
                 </Column>
               ))}
-              {withActions && <Column width={72} minWidth={72} aria-label={m.rowActions} className={cx(headH, "border-b border-line")} />}
+              {withActions && <Column width={72} minWidth={72} aria-label={m.rowActions} className={cx(headH, "border-b border-line", virtual && "flex items-center bg-surface")} />}
             </TableHeader>
             <TableBody
               items={firstLoad ? [] : items}
@@ -328,7 +343,7 @@ export function Table<T extends { id: string }>({
               }
             >
               {(item) => {
-                if (isGroup(item)) return <GroupRow item={item} colCount={colCount} isCollapsed={collapsed.includes(item.group)} onToggle={() => toggleGroup(item.group)} countLabel={m.groupCount} />;
+                if (isGroup(item)) return <GroupRow item={item} virtual={virtual} colCount={colCount} isCollapsed={collapsed.includes(item.group)} onToggle={() => toggleGroup(item.group)} countLabel={m.groupCount} />;
                 const row = item;
                 const description = rowDescription?.(row);
                 return (
@@ -336,12 +351,14 @@ export function Table<T extends { id: string }>({
                   id={row.id}
                   className={cx(
                     "group/row cursor-default outline-none",
-                    "data-hovered:[&>td]:bg-hover data-selected:[&>td]:bg-row-selected data-selected:data-hovered:[&>td]:bg-row-selected",
+                    // Ligne virtuelle : React Aria place les cases ; la ligne prend leur hauteur pour porter l'anneau de focus.
+                    virtual && "relative h-full",
+                    "data-hovered:[&>*]:bg-hover data-selected:[&>*]:bg-row-selected data-selected:data-hovered:[&>*]:bg-row-selected",
                     insetFocusRing,
                   )}
                 >
                   {multiple && (
-                    <Cell className={cx(rowH, "border-b border-line px-3", insetFocusRing)}>
+                    <Cell className={cx(rowH, "border-b border-line px-3", virtual && "flex items-center", insetFocusRing)}>
                       <Checkbox slot="selection" className={cx(checkboxClass, "invisible group-data-hovered/row:visible group-data-focus-visible/row:visible data-selected:visible [.socle-has-checked_&]:visible pointer-coarse:visible")}>
                         {({ isSelected, isIndeterminate }) => <Box isSelected={isSelected} isIndeterminate={isIndeterminate} />}
                       </Checkbox>
@@ -370,7 +387,8 @@ export function Table<T extends { id: string }>({
                         <Cell
                           key={col.id}
                           className={cx(
-                            "max-w-0 border-b border-line p-0.5 whitespace-nowrap",
+                            vCell,
+                            "border-b border-line p-0.5 whitespace-nowrap",
                             rowH,
                             i === 0 ? "text-fg" : "text-fg-2",
                             col.align === "end" && "text-end tabular-nums",
@@ -392,7 +410,9 @@ export function Table<T extends { id: string }>({
                       <Cell
                         key={col.id}
                         className={cx(
-                          "max-w-0 truncate border-b border-line whitespace-nowrap",
+                          vCell,
+                          "truncate border-b border-line whitespace-nowrap",
+                          virtual && col.align === "end" && "justify-end",
                           rowH,
                           padX,
                           i === 0 ? "text-fg" : "text-fg-2",
@@ -403,10 +423,12 @@ export function Table<T extends { id: string }>({
                         )}
                       >
                         {i === 0 && rowIcon ? (
-                          <span className="flex min-w-0 items-center gap-2">
+                          <span className="flex min-w-0 flex-1 items-center gap-2">
                             <span className="inline-grid shrink-0 text-fg-2">{rowIcon(row)}</span>
                             <span className="min-w-0 flex-1">{content}</span>
                           </span>
+                        ) : virtual ? (
+                          <span className="block min-w-0 truncate">{content}</span>
                         ) : (
                           content
                         )}
@@ -414,7 +436,7 @@ export function Table<T extends { id: string }>({
                     );
                   })}
                   {withActions && (
-                    <Cell className={cx(rowH, "border-b border-line pr-2", insetFocusRing)}>
+                    <Cell className={cx(rowH, "border-b border-line pr-2", virtual && "flex items-center justify-end", insetFocusRing)}>
                       <RowActions actions={rowActions!(row).slice(0, 2)} rowTitle={rowTitle(row)} />
                     </Cell>
                   )}
@@ -423,10 +445,24 @@ export function Table<T extends { id: string }>({
               }}
             </TableBody>
           </RACTable>
+          </MaybeVirtual>
         </ResizableTableContainer>
       )}
       </InGridContext.Provider>
     </div>
+  );
+}
+
+/** Seuil de virtualisation (D-474) : au-delà, seules les lignes visibles sont rendues. */
+const VIRTUAL_FROM = 100;
+
+/** Virtualisation React Aria (D-474) : hauteurs fixes de ligne et d'en-tête, lues sur les jetons de densité. */
+function MaybeVirtual({ virtual, rowHeight, headingHeight, children }: { virtual: boolean; rowHeight: number; headingHeight: number; children: ReactNode }) {
+  if (!virtual) return <>{children}</>;
+  return (
+    <Virtualizer layout={TableLayout} layoutOptions={{ rowHeight, headingHeight }}>
+      {children}
+    </Virtualizer>
   );
 }
 
@@ -448,7 +484,7 @@ function groupRows<T extends { id: string }>(rows: T[], groupBy: (row: T) => str
 }
 
 /** Ligne de groupe : chevron, nom en gras, « · n lignes », sans fond ; clic, Entrée ou Espace replient (D-272). */
-function GroupRow({ item, colCount, isCollapsed, onToggle, countLabel }: { item: GroupItem; colCount: number; isCollapsed: boolean; onToggle: () => void; countLabel: (n: number) => string }) {
+function GroupRow({ item, virtual, colCount, isCollapsed, onToggle, countLabel }: { item: GroupItem; virtual: boolean; colCount: number; isCollapsed: boolean; onToggle: () => void; countLabel: (n: number) => string }) {
   return (
     <Row
       id={item.id}
@@ -456,9 +492,9 @@ function GroupRow({ item, colCount, isCollapsed, onToggle, countLabel }: { item:
       onAction={onToggle}
       data-group={item.group}
       data-collapsed={isCollapsed || undefined}
-      className={cx("group/grow cursor-default outline-none data-hovered:[&>td]:bg-hover", insetFocusRing)}
+      className={cx("group/grow cursor-default outline-none data-hovered:[&>*]:bg-hover", virtual && "relative h-full", insetFocusRing)}
     >
-      <Cell colSpan={colCount} className="h-(--row-h) border-b border-line px-2 align-bottom pb-1 pt-2">
+      <Cell colSpan={colCount} className={cx("h-(--row-h) border-b border-line px-2 align-bottom pb-1 pt-2", virtual && "flex items-end")}>
         <span className="flex min-w-0 items-center gap-1">
           <span aria-hidden className={cx("inline-grid shrink-0 text-fg-3", isCollapsed && "-rotate-90")}>
             <ChevronDown size={12} />

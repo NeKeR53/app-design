@@ -12,6 +12,9 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 // sans lui, les utilitaires ne seraient pas générés pendant les tests.
 export default defineConfig({
   plugins: [tailwindcss()],
+  // Le virtualiseur de React Aria lit `process.env.NODE_ENV` : sans valeur, il plante dans Chromium ; à « test »,
+  // il rendrait toutes les lignes. Les stories le testent comme l'app le voit (D-474).
+  define: { "process.env.NODE_ENV": JSON.stringify("development"), "process.env.VIRT_ON": "undefined" },
   // Sous-modules de React Aria déclarés d'avance : évite un rechargement pendant les tests.
   optimizeDeps: {
     include: [
@@ -25,6 +28,7 @@ export default defineConfig({
       "react-aria-components/Tree",
       "react-aria-components/useDragAndDrop",
       "react-aria-components/Table",
+      "react-aria-components/Virtualizer",
       "react-aria-components/GridList",
       "react-aria-components/SearchField",
       "react-aria-components/ComboBox",

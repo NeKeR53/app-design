@@ -46,11 +46,14 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 
 ## Exclus
 - Pas de cellule modifiable sur place dans cette version : on modifie dans le panneau de détail ou dans `FormPage`.
-- Pas de colonne figée à gauche ni de lignes virtualisées dans cette version.
+- Pas de colonne figée à gauche dans cette version.
 - Pas de couleur de fond par ligne ; par case, seulement le ton d'un écart (`cellTone`, D-440). Sinon la couleur sert aux pastilles de statut : `BadgeDot` ou `Badge` dans `renderCell` (D-276).
 - Pas de menu de case sur la colonne principale : la ligne a son menu « … » (D-066, D-439).
 - Pas de ligne de groupe en bande teintée ; pas de tri des groupes par le tableau (l'app trie `rows`).
 - Pas de `className` ni de `style`.
+
+## Volume
+Au-delà de 100 lignes affichées (lignes de groupe comprises), seules les lignes visibles sont rendues (D-474, proposition). L'apparence, le clavier et la sélection ne changent pas. Story `Volume`.
 
 ## États
 | État | Rendu |

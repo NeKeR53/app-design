@@ -3451,3 +3451,11 @@
 - Raison : déplié dans le panneau, le déroulé est à l'étroit et pousse le reste ; l'utilisateur veut l'ouvrir pour voir ce qui se passe.
 - Options écartées : retirer `detail` (version majeure) ; le garder comme seul choix.
 - Validation : demande de l'utilisateur dans Alfred, 2026-12-03. docs/validation/components/BackgroundTasks-v3.html. Story `Ouverture`.
+
+## D-474 — Table : lignes virtualisées au-delà de 100 lignes (proposition)
+- Date : 2026-12-04
+- Statut : proposition, à valider (page docs/validation/components/Table-v6.html).
+- Portée : Table (revient sur l'exclusion « pas de lignes virtualisées dans cette version »)
+- Décision proposée : au-delà de 100 lignes affichées (lignes de groupe comprises), seules les lignes visibles existent dans la page : `Virtualizer` et `TableLayout` de React Aria, hauteur de ligne lue sur `--row-h` (+ 12 px avec `rowDescription`). En dessous, le tableau reste un `<table>` natif, inchangé. Aucune option. Les cases virtuelles gardent l'apparence des cases natives : centrage vertical, fond d'en-tête porté par chaque colonne, ligne à pleine hauteur pour l'anneau de focus.
+- Raison : dans OneApp sous WebView2, la matrice des Secrets (plus de 3 000 lignes) gelait la fenêtre plusieurs secondes à chaque ouverture ; l'ancienne table de OneApp était virtualisée.
+- Options écartées : virtualiser toujours (risque visuel sur tous les petits tableaux) ; une option `virtualized` (l'app devrait savoir quand l'activer).

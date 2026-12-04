@@ -521,3 +521,32 @@ export const MenuDeCase: Story = {
     await expect(cases[0]).toHaveAttribute("aria-expanded", "false");
   },
 };
+
+/** Volume (D-474) : 2 000 lignes groupées, une colonne en matrice. Seules les lignes visibles existent dans la page. */
+const VOLUME_COLS: TableColumn[] = [
+  { id: "name", label: "Variable" },
+  { id: "prod", label: "PROD", width: 72 },
+  { id: "rec", label: "REC", width: 72 },
+  { id: "owner", label: "Responsable", width: 160 },
+];
+const VOLUME = Array.from({ length: 2000 }, (_, i) => ({
+  id: `v${i}`,
+  name: `VARIABLE_${String(i).padStart(4, "0")}`,
+  prod: i % 7 === 0 ? "Absente" : "Présente",
+  rec: i % 11 === 0 ? "Absente" : "Présente",
+  owner: ["Camille Martin", "Louis Bernard", "Hugo Petit"][i % 3],
+  group: `Produit ${Math.floor(i / 50) + 1} › composant`,
+}));
+export const Volume: Story = {
+  render: () => (
+    <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
+      <Table label="Variables" columns={VOLUME_COLS} rows={VOLUME} groupBy={(row) => row.group} storageId="storybook:table:volume" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const rows = canvasElement.querySelectorAll('[role="row"]').length;
+    // Moins de 100 lignes rendues sur 2 040 (lignes et groupes) : la page reste légère.
+    await expect(rows).toBeLessThan(100);
+    await expect(rows).toBeGreaterThan(5);
+  },
+};
