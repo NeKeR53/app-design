@@ -1,6 +1,7 @@
 /*
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
  * licence Apache 2.0. Spec : DropdownMenu.spec.md. D-514 : menu long filtrable, compteur par élément.
+ * D-523 : menu en rangée d'icônes (`layout="icons"`).
  */
 import {
   Children,
@@ -35,6 +36,8 @@ import { SearchField } from "react-aria-components/SearchField";
 import { Input } from "react-aria-components/Input";
 import { useFilter } from "react-aria-components/Autocomplete";
 import { Popover } from "react-aria-components/Popover";
+import { Dialog as AriaDialog, DialogTrigger } from "react-aria-components/Dialog";
+import { Tooltip } from "../Tooltip/Tooltip";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
 import { ariaShortcut, formatShortcut } from "../../lib/shortcut";
@@ -89,6 +92,11 @@ export interface DropdownMenuProps {
    * « Aucun résultat » quand rien ne correspond.
    */
   searchable?: boolean;
+  /**
+   * `icons` : rangée d'icônes, nom et raccourci en info-bulle (D-523). Seulement si chaque élément a une icône et
+   * qu'il y en a 6 au plus ; sinon, la liste. Sections, sous-menus et choix restent en liste.
+   */
+  layout?: "list" | "icons";
   /** `DropdownMenu.Item`, `DropdownMenu.Section`, `DropdownMenu.Separator`, `DropdownMenu.Submenu`. */
   children: ReactNode;
 }
@@ -143,7 +151,13 @@ function MenuBody({ label, title, children, onClose, searchable }: { label: stri
   );
 }
 
-export function DropdownMenu({ trigger, label, title, placement = "bottom start", anchor, isOpen, onOpenChange, searchable, children }: DropdownMenuProps) {
+export function DropdownMenu({ trigger, label, title, placement = "bottom start", anchor, isOpen, onOpenChange, searchable, layout = "list", children }: DropdownMenuProps) {
+  const iconItems = layout === "icons" ? iconLayoutItems(children) : null;
+  if (iconItems) {
+    return (
+      <IconMenu label={label} placement={placement} anchor={anchor} trigger={trigger} isOpen={isOpen} onOpenChange={onOpenChange} items={iconItems} />
+    );
+  }
   if (anchor) {
     return (
       <AnchoredMenu label={label} title={title} placement={placement} anchor={anchor} isOpen={isOpen ?? false} onOpenChange={onOpenChange} searchable={searchable}>
@@ -267,6 +281,133 @@ function AnchoredMenu({
         </TopLayer>
       )}
     </>
+  );
+}
+
+/* ---------- Menu en rangée d'icônes (D-523) ---------- */
+/** Au plus 6 actions dans une rangée d'icônes (D-523). */
+const ICON_MENU_MAX = 6;
+
+/** Éléments d'une rangée d'icônes : des `Item` à icône seulement, 6 au plus ; sinon `null` (la liste). */
+function iconLayoutItems(children: ReactNode): DropdownMenuItemProps[] | null {
+  const out: DropdownMenuItemProps[] = [];
+  let ok = true;
+  Children.forEach(children, (child) => {
+    if (!ok || !isValidElement<DropdownMenuItemProps>(child)) return;
+    if (child.type === MenuSeparator) return;
+    if (child.type !== Item || !child.props.icon) ok = false;
+    else out.push(child.props);
+  });
+  if (!ok || out.length === 0 || out.length > ICON_MENU_MAX) return null;
+  // L'action destructrice va en dernier (D-049).
+  return [...out.filter((i) => !i.danger), ...out.filter((i) => i.danger)];
+}
+
+function IconMenu({
+  label,
+  placement,
+  anchor,
+  trigger,
+  isOpen,
+  onOpenChange,
+  items,
+}: {
+  label: string;
+  anchor: DropdownMenuProps["anchor"] | undefined;
+  trigger: ReactElement | undefined;
+  isOpen: boolean | undefined;
+  onOpenChange: DropdownMenuProps["onOpenChange"] | undefined;
+} & { placement: NonNullable<DropdownMenuProps["placement"]>; items: DropdownMenuItemProps[] }) {
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = isOpen ?? ownOpen;
+  const setOpen = (v: boolean) => {
+    if (isOpen === undefined) setOwnOpen(v);
+    onOpenChange?.(v);
+  };
+  const pointRef = useRef<HTMLSpanElement>(null);
+  const point = isPoint(anchor) ? anchor : null;
+  const row = (
+    <Popover
+      {...(anchor ? { triggerRef: (point ? pointRef : anchor) as RefObject<Element>, isOpen: open, onOpenChange: setOpen } : {})}
+      placement={placement}
+      offset={point ? 0 : 4}
+      containerPadding={8}
+      className="rounded-lg border border-line bg-surface-raised p-1 shadow-md outline-none"
+    >
+      <AriaDialog aria-label={label} className="outline-none">
+        <IconRow label={label} items={items} onDone={() => setOpen(false)} />
+      </AriaDialog>
+    </Popover>
+  );
+  if (anchor)
+    return (
+      <>
+        {point &&
+          open &&
+          createPortal(<span ref={pointRef} aria-hidden className="pointer-events-none fixed size-0" style={{ left: point.x, top: point.y }} />, document.body)}
+        {open && <TopLayer anchor={() => (point ? document.elementFromPoint(point.x, point.y) : (anchor as RefObject<Element | null>).current)}>{row}</TopLayer>}
+      </>
+    );
+  return (
+    <DialogTrigger isOpen={open} onOpenChange={setOpen}>
+      {trigger}
+      <PopoverTopLayer>{row}</PopoverTopLayer>
+    </DialogTrigger>
+  );
+}
+
+/** Rangée `menu` horizontale : ← → Début Fin, Entrée ou Espace choisissent ; le focus va à la première action. */
+function IconRow({ label, items, onDone }: { label: string; items: DropdownMenuItemProps[]; onDone: () => void }) {
+  const [focus, setFocus] = useState(0);
+  const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  useEffect(() => {
+    refs.current[0]?.focus();
+  }, []);
+  const move = (i: number) => {
+    const n = (i + items.length) % items.length;
+    setFocus(n);
+    refs.current[n]?.focus();
+  };
+  const choose = (item: DropdownMenuItemProps) => {
+    if (item.isDisabled || item.disabledReason) return;
+    onDone();
+    item.onAction?.();
+  };
+  return (
+    <div
+      role="menu"
+      aria-label={label}
+      aria-orientation="horizontal"
+      className="flex gap-0.5"
+      onKeyDown={(e) => {
+        const k = { ArrowRight: focus + 1, ArrowLeft: focus - 1, Home: 0, End: items.length - 1 }[e.key];
+        if (k === undefined) return;
+        e.preventDefault();
+        move(k);
+      }}
+    >
+      {items.map((item, i) => (
+        <Tooltip key={item.label} content={item.disabledReason ? `${item.label} : ${item.disabledReason}` : item.label} {...(item.shortcut ? { shortcut: item.shortcut } : {})}>
+          <button
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
+            type="button"
+            role="menuitem"
+            aria-label={item.label}
+            tabIndex={i === focus ? 0 : -1}
+            {...(item.isDisabled || item.disabledReason ? { "aria-disabled": true } : {})}
+            onClick={() => choose(item)}
+            className={cx(
+              "inline-grid size-(--icon-btn) cursor-default place-items-center rounded-md border-0 bg-transparent outline-none hover:bg-hover focus-visible:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-disabled:opacity-40",
+              item.danger ? "text-danger" : "text-fg-2 hover:text-fg",
+            )}
+          >
+            {item.icon}
+          </button>
+        </Tooltip>
+      ))}
+    </div>
   );
 }
 

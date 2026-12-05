@@ -3829,3 +3829,43 @@
 - Raison : Les secrets d'un produit se gèrent dans une grande modale dans OneApp.
 - Options écartées : Une page avec son panneau (on perd le contexte de la fiche produit).
 - Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q13. Stories `ModaleDeTravail`.
+
+## D-522 — CommandPalette : palette de commandes
+- Date : 2026-12-05
+- Portée : CommandPalette
+- Décision : Fenêtre sans en-tête ouverte par l'app (Mod+K) : champ en tête, groupes filtrés par la palette (`items`) ou cherchés par l'app (`search`, 200 ms après la frappe, dès `minQuery` caractères, seule la dernière réponse compte), « Récents » en tête quand le champ est vide (`historyKey`). Filtre mot par mot, sans casse ni accents.
+- Raison : OneApp a une palette maison (cmdk dans un `<dialog>`) ; le besoin est général.
+- Options écartées : Une ComboBox dans une Modal (pas de groupes chargés à part ni de raccourcis affichés).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Composants-absents-v1.html, Q1. Stories `ParDefaut`, `AucunResultat`.
+
+## D-523 — DropdownMenu : rangée d'icônes
+- Date : 2026-12-05
+- Portée : DropdownMenu
+- Décision : `layout="icons"` : les actions en rangée d'icônes (`menu` horizontal), nom et raccourci en info-bulle, action danger en dernier. 6 actions au plus, toutes avec une icône, sans section ; sinon le menu reste en liste.
+- Raison : Préférence de l'utilisateur pour les menus contextuels courts de OneApp.
+- Options écartées : Garder les libellés partout (un menu se lit sans survol).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Composants-absents-v1.html, Q5. Stories `RangeeDIcones`.
+
+## D-524 — MermaidDiagram : sous-entrée socle-ui/mermaid
+- Date : 2026-12-05
+- Portée : MermaidDiagram, Markdown
+- Décision : `MermaidDiagram` dans la sous-entrée `socle-ui/mermaid`, `mermaid` en dépendance facultative chargée au premier schéma. L'import de l'entrée enregistre le rendu des blocs « mermaid » (`registerCodeRenderer`, exporté par `socle-ui/markdown`) ; `renderCode` de Markdown passe avant. `mermaidRenderer` reste exporté pour un branchement explicite.
+- Raison : La bibliothèque est lourde : hors du paquet principal. OneApp branchait Mermaid à la main par `renderCode`.
+- Options écartées : Laisser chaque app brancher Mermaid (le rendu et les couleurs divergent d'une app à l'autre).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Composants-absents-v1.html, Q2. Stories `ParDefaut`, `DansMarkdown`.
+
+## D-525 — MermaidDiagram : couleurs du thème
+- Date : 2026-12-05
+- Portée : MermaidDiagram
+- Décision : Thème Mermaid `base`, variables tirées des jetons calculés (`--color-surface`, `--color-field`, `--color-fg`, `--color-fg-3`, `--color-line-strong`, `--color-hover`, `--color-accent`) et police du texte ; nouveau rendu quand le thème change. `securityLevel` « strict ». Rendus enchaînés un par un.
+- Raison : Mermaid dérive ses teintes et ne lit pas `var()` ; un schéma doit suivre le thème clair, sombre ou teinté.
+- Options écartées : Les thèmes fournis par Mermaid (couleurs étrangères au socle).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Composants-absents-v1.html, Q2. Stories `ParDefaut`.
+
+## D-526 — MermaidDiagram : erreurs et actions
+- Date : 2026-12-05
+- Portée : MermaidDiagram
+- Décision : Erreur de syntaxe : `Alert` « Schéma illisible » avec le message, puis le source en `Code`. Actions « Copier le source » (le texte) et « Agrandir » (Modal `xl` agrandissable), visibles au survol et au focus.
+- Raison : Un source fautif doit rester lisible et corrigeable ; un grand schéma doit pouvoir se lire en grand.
+- Options écartées : Export en image (le source suffit pour reprendre le schéma).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Composants-absents-v1.html, Q2. Stories `ErreurDeSyntaxe`, `CopierLeSource`, `Agrandir`.

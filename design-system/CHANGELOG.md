@@ -2,6 +2,17 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.53.0] — 2026-12-05
+
+### Ajouté
+- `CommandPalette` : palette de commandes, groupes filtrés ou cherchés par l'app, derniers choix (D-522). Stories `ParDefaut`, `AucunResultat`.
+- `DropdownMenu` : `layout="icons"`, rangée d'icônes pour un menu court (D-523). Story `RangeeDIcones`.
+- Sous-entrée `socle-ui/mermaid` : `MermaidDiagram` et `mermaidRenderer` ; `mermaid` (^12.3.0) en dépendance facultative, chargée au premier schéma (D-524 à D-526). Stories `ParDefaut`, `ErreurDeSyntaxe`, `CopierLeSource`, `Agrandir`, `DansMarkdown`.
+- `socle-ui/markdown` : `registerCodeRenderer` (D-524).
+
+### Modifié
+- `Markdown` : un bloc de code sans rendu par `renderCode` utilise le rendu enregistré pour son langage, s'il y en a un (D-524). Sans import de `socle-ui/mermaid`, rien ne change.
+
 ## [1.52.0] — 2026-12-05
 
 ### Ajouté

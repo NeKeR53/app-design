@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.52.0";
+export const SOCLE_VERSION = "1.53.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -62,6 +62,8 @@ export { Link } from "./components/Link/Link";
 export type { LinkProps } from "./components/Link/Link";
 export { Code } from "./components/Code/Code";
 export { Highlight } from "./components/Highlight/Highlight";
+export { CommandPalette } from "./components/CommandPalette/CommandPalette";
+export type { CommandPaletteProps, CommandGroup, CommandItem } from "./components/CommandPalette/CommandPalette";
 export type { HighlightProps } from "./components/Highlight/Highlight";
 export type { CodeProps } from "./components/Code/Code";
 export { Separator } from "./components/Separator/Separator";
