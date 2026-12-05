@@ -41,7 +41,7 @@ Chargement ; rendu ; erreur de syntaxe.
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
 | Bibliothèque chargée au premier schéma, une seule fois ; schémas rendus un par un (D-524, D-525) | réglable par l'app (`load`) | `ParDefaut` |
-| Couleurs et police tirées des jetons du thème ; nouveau rendu au changement de thème (D-525) | verrouillé | `ParDefaut` |
+| Couleurs et police tirées des jetons du thème (`--surface`, `--field`, `--fg`, `--fg-3`, `--line-strong`, `--hover`, `--accent`) ; nouveau rendu au changement de thème (D-525) | verrouillé | `ParDefaut` |
 | Nom accessible : `aria-label`, sinon `accTitle`, sinon « Schéma » | réglable par l'app (`aria-label`) | `ParDefaut` |
 | Erreur de syntaxe : Alert et source ; pas d'« Agrandir » (D-526) | verrouillé | `ErreurDeSyntaxe` |
 | « Copier le source » copie le texte, puis « Source copié » 2 s (D-526) | verrouillé | `CopierLeSource` |

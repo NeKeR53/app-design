@@ -30,6 +30,17 @@ export const ParDefaut: Story = {
     const img = await waitFor(() => c.getByRole("img", { name: "Chemin d'un ticket" }), RENDER);
     await expect(img.querySelector("svg")).not.toBeNull();
     await expect(img).toHaveTextContent("Recette");
+    // Les boîtes prennent la couleur de --field, jamais le noir d'une variable absente (D-525).
+    const probe = document.createElement("span");
+    probe.style.color = "var(--field)";
+    canvasElement.appendChild(probe);
+    const field = getComputedStyle(probe).color;
+    probe.remove();
+    const rect = img.querySelector<SVGElement>(".node rect, .node path, .node polygon");
+    await expect(rect).not.toBeNull();
+    const fill = rect ? getComputedStyle(rect).fill : "";
+    await expect(fill).not.toBe("rgb(0, 0, 0)");
+    await expect(fill).toBe(field);
   },
 };
 

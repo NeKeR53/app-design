@@ -55,13 +55,13 @@ function themeVariables(host: HTMLElement): Record<string, string> {
   host.appendChild(probe);
   try {
     const c = (token: string) => themeColor(probe, token) ?? "";
-    const surface = c("--color-surface");
-    const field = c("--color-field");
-    const fg = c("--color-fg");
-    const fg3 = c("--color-fg-3");
-    const line = c("--color-line-strong");
-    const accent = c("--color-accent");
-    const hover = c("--color-hover");
+    const surface = c("--surface");
+    const field = c("--field");
+    const fg = c("--fg");
+    const fg3 = c("--fg-3");
+    const line = c("--line-strong");
+    const accent = c("--accent");
+    const hover = c("--hover");
     const dark = Number.parseInt(surface.slice(1, 3), 16) < 128;
     return {
       darkMode: String(dark),

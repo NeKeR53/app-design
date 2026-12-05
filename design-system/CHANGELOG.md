@@ -13,6 +13,9 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 ### Modifié
 - `Markdown` : un bloc de code sans rendu par `renderCode` utilise le rendu enregistré pour son langage, s'il y en a un (D-524). Sans import de `socle-ui/mermaid`, rien ne change.
 
+### Corrigé
+- `MermaidDiagram` : les couleurs lisent les jetons réels (`--surface`, `--field`, `--fg`…), pas les noms `--color-*` de Tailwind, qui ne sont pas des variables CSS : boîtes et textes ne sortent plus en noir (D-525). La story `ParDefaut` le vérifie.
+
 ## [1.52.0] — 2026-12-05
 
 ### Ajouté

@@ -3857,7 +3857,7 @@
 ## D-525 — MermaidDiagram : couleurs du thème
 - Date : 2026-12-05
 - Portée : MermaidDiagram
-- Décision : Thème Mermaid `base`, variables tirées des jetons calculés (`--color-surface`, `--color-field`, `--color-fg`, `--color-fg-3`, `--color-line-strong`, `--color-hover`, `--color-accent`) et police du texte ; nouveau rendu quand le thème change. `securityLevel` « strict ». Rendus enchaînés un par un.
+- Décision : Thème Mermaid `base`, variables tirées des jetons calculés (`--surface`, `--field`, `--fg`, `--fg-3`, `--line-strong`, `--hover`, `--accent` ; les noms `--color-*` du `@theme inline` de Tailwind ne sont pas des variables CSS, correction 1.53.0) et police du texte ; nouveau rendu quand le thème change. `securityLevel` « strict ». Rendus enchaînés un par un.
 - Raison : Mermaid dérive ses teintes et ne lit pas `var()` ; un schéma doit suivre le thème clair, sombre ou teinté.
 - Options écartées : Les thèmes fournis par Mermaid (couleurs étrangères au socle).
 - Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Composants-absents-v1.html, Q2. Stories `ParDefaut`.
