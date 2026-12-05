@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.51.0";
+export const SOCLE_VERSION = "1.52.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -38,7 +38,7 @@ export type { AppShellProps, TabbarEntry } from "./patterns/AppShell/AppShell";
 export type { PageBarProps } from "./patterns/AppShell/PageBar";
 export { Drawer, PropertyRow } from "./patterns/Drawer/Drawer";
 export type { DrawerProps, DrawerSectionProps, PropertyRowProps, PropertyAction } from "./patterns/Drawer/Drawer";
-export type { DrawerComposedProps, DrawerDeclarativeProps, DetailHeader, DetailSection, DetailField, SectionSummary } from "./patterns/Drawer/Drawer";
+export type { DrawerComposedProps, DrawerDeclarativeProps, DetailHeader, DetailSection, DetailField, SectionSummary, DrawerForm } from "./patterns/Drawer/Drawer";
 export { Table } from "./components/Table/Table";
 export type { TableProps, TableColumn, TableRowAction, TableCellMenu, TableCellTone } from "./components/Table/Table";
 export { DataGrid } from "./components/DataGrid/DataGrid";
@@ -61,6 +61,8 @@ export type { EmptyStateProps, EmptyStateSuggestion } from "./components/EmptySt
 export { Link } from "./components/Link/Link";
 export type { LinkProps } from "./components/Link/Link";
 export { Code } from "./components/Code/Code";
+export { Highlight } from "./components/Highlight/Highlight";
+export type { HighlightProps } from "./components/Highlight/Highlight";
 export type { CodeProps } from "./components/Code/Code";
 export { Separator } from "./components/Separator/Separator";
 export type { SeparatorProps } from "./components/Separator/Separator";
@@ -171,7 +173,7 @@ export type { InlineEditProps } from "./components/InlineEdit/InlineEdit";
 export { ProgressIndicator } from "./components/ProgressIndicator/ProgressIndicator";
 export type { ProgressIndicatorProps, StepItem, StepStatus } from "./components/ProgressIndicator/ProgressIndicator";
 export { Popover } from "./components/Popover/Popover";
-export type { PopoverProps, PopoverWidth, PopoverPlacement } from "./components/Popover/Popover";
+export type { PopoverProps, PopoverWidth, PopoverPlacement, PopoverOpening } from "./components/Popover/Popover";
 export { DatePicker, DateRangePicker } from "./components/DatePicker/DatePicker";
 export type { DatePickerProps, DateRangePickerProps, DatePreset, DateRange, DateGranularity, IsoDate } from "./components/DatePicker/DatePicker";
 export { Alert } from "./components/Alert/Alert";
@@ -281,7 +283,7 @@ export type { FileUploadProps } from "./components/FileUpload/FileUpload";
 export { FileList } from "./components/FileUpload/FileList";
 export type { FileListProps, FileItem, FileStatus } from "./components/FileUpload/FileList";
 export { SegmentedControl } from "./components/SegmentedControl/SegmentedControl";
-export type { SegmentedControlProps, SegmentedOption } from "./components/SegmentedControl/SegmentedControl";
+export type { SegmentedControlProps, SegmentedOption, SegmentedSingleProps, SegmentedMultipleProps } from "./components/SegmentedControl/SegmentedControl";
 export { Pagination, pageEntries } from "./components/Pagination/Pagination";
 export type { PaginationProps, PageEntry } from "./components/Pagination/Pagination";
 export { Spinner } from "./components/Spinner/Spinner";

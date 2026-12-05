@@ -1,9 +1,10 @@
 /*
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
- * licence Apache 2.0. Spec : DropdownMenu.spec.md.
+ * licence Apache 2.0. Spec : DropdownMenu.spec.md. D-514 : menu long filtrable, compteur par élément.
  */
 import {
   Children,
+  Fragment,
   createContext,
   isValidElement,
   useContext,
@@ -29,6 +30,10 @@ import {
   SubmenuTrigger,
 } from "react-aria-components/Menu";
 import { Text } from "react-aria-components/Text";
+import { Autocomplete } from "react-aria-components/Autocomplete";
+import { SearchField } from "react-aria-components/SearchField";
+import { Input } from "react-aria-components/Input";
+import { useFilter } from "react-aria-components/Autocomplete";
 import { Popover } from "react-aria-components/Popover";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
@@ -79,29 +84,69 @@ export interface DropdownMenuProps {
   /** Ouverture pilotée par l'app. */
   isOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
+  /**
+   * Champ de filtre en tête du menu (D-514). Défaut : dès 8 éléments. Les sections gardent leurs titres ;
+   * « Aucun résultat » quand rien ne correspond.
+   */
+  searchable?: boolean;
   /** `DropdownMenu.Item`, `DropdownMenu.Section`, `DropdownMenu.Separator`, `DropdownMenu.Submenu`. */
   children: ReactNode;
+}
+
+/** À partir de ce nombre d'éléments, le menu a son champ de filtre (D-514). */
+const SEARCH_FROM = 8;
+
+/** Nombre d'éléments du menu, sections comprises. */
+function countItems(children: ReactNode): number {
+  let n = 0;
+  Children.forEach(children, (child) => {
+    if (!isValidElement<{ children?: ReactNode }>(child)) return;
+    if (child.type === Item) n++;
+    else if (child.type === Section || child.type === Fragment) n += countItems(child.props.children);
+  });
+  return n;
 }
 
 function isPoint(anchor: DropdownMenuProps["anchor"]): anchor is MenuPoint {
   return Boolean(anchor) && typeof (anchor as MenuPoint).x === "number";
 }
 
-function MenuBody({ label, title, children, onClose }: { label: string; title?: string | undefined; children: ReactNode; onClose?: () => void }) {
+function MenuBody({ label, title, children, onClose, searchable }: { label: string; title?: string | undefined; children: ReactNode; onClose?: () => void; searchable?: boolean | undefined }) {
+  const m = useMessages();
+  const { contains } = useFilter({ sensitivity: "base" });
+  const search = searchable ?? countItems(children) >= SEARCH_FROM;
+  const menu = (
+    <RACMenu
+      aria-label={label}
+      className="outline-none"
+      {...(onClose ? { onClose, ...(search ? {} : { autoFocus: "first" as const }) } : {})}
+      {...(search ? { renderEmptyState: () => <div className="px-2.5 py-1.5 text-fg-3">{m.noResults}</div> } : {})}
+    >
+      {children}
+    </RACMenu>
+  );
   return (
     <IconColumn.Provider value={hasIcon(children)}>
       {title && <div className="truncate px-2.5 pt-1.5 pb-0.5 text-sm text-fg-3">{title}</div>}
-      <RACMenu aria-label={label} className="outline-none" {...(onClose ? { onClose, autoFocus: "first" as const } : {})}>
-        {children}
-      </RACMenu>
+      {search ? (
+        // Menu long (D-514) : le focus va au filtre ; les flèches parcourent les éléments restants, Entrée choisit.
+        <Autocomplete filter={contains}>
+          <SearchField aria-label={m.filterMenu} autoFocus className="sticky top-0 z-10 bg-surface-raised pb-1">
+            <Input placeholder={m.filterPlaceholder} className="h-(--row-h) w-full rounded-md border border-line bg-field px-2.5 font-sans text-md text-fg outline-none placeholder:text-fg-3 focus:border-accent [&::-webkit-search-cancel-button]:hidden" />
+          </SearchField>
+          {menu}
+        </Autocomplete>
+      ) : (
+        menu
+      )}
     </IconColumn.Provider>
   );
 }
 
-export function DropdownMenu({ trigger, label, title, placement = "bottom start", anchor, isOpen, onOpenChange, children }: DropdownMenuProps) {
+export function DropdownMenu({ trigger, label, title, placement = "bottom start", anchor, isOpen, onOpenChange, searchable, children }: DropdownMenuProps) {
   if (anchor) {
     return (
-      <AnchoredMenu label={label} title={title} placement={placement} anchor={anchor} isOpen={isOpen ?? false} onOpenChange={onOpenChange}>
+      <AnchoredMenu label={label} title={title} placement={placement} anchor={anchor} isOpen={isOpen ?? false} onOpenChange={onOpenChange} searchable={searchable}>
         {children}
       </AnchoredMenu>
     );
@@ -111,7 +156,7 @@ export function DropdownMenu({ trigger, label, title, placement = "bottom start"
       {trigger}
       <PopoverTopLayer>
         <Popover placement={placement} offset={4} containerPadding={8} className={popoverClass}>
-          <MenuBody label={label} title={title}>
+          <MenuBody label={label} title={title} searchable={searchable}>
             {children}
           </MenuBody>
         </Popover>
@@ -170,8 +215,9 @@ function AnchoredMenu({
   anchor,
   isOpen,
   onOpenChange,
+  searchable,
   children,
-}: Required<Pick<DropdownMenuProps, "label" | "placement" | "anchor" | "isOpen">> & Pick<DropdownMenuProps, "children"> & { title: string | undefined; onOpenChange: DropdownMenuProps["onOpenChange"] }) {
+}: Required<Pick<DropdownMenuProps, "label" | "placement" | "anchor" | "isOpen">> & Pick<DropdownMenuProps, "children"> & { title: string | undefined; onOpenChange: DropdownMenuProps["onOpenChange"]; searchable: boolean | undefined }) {
   const pointRef = useRef<HTMLSpanElement>(null);
   const point = isPoint(anchor) ? anchor : null;
   const close = useRef(onOpenChange);
@@ -214,7 +260,7 @@ function AnchoredMenu({
             containerPadding={8}
             className={popoverClass}
           >
-            <MenuBody label={label} title={title} onClose={() => onOpenChange?.(false)}>
+            <MenuBody label={label} title={title} onClose={() => onOpenChange?.(false)} searchable={searchable}>
               {children}
             </MenuBody>
           </Popover>
@@ -387,6 +433,8 @@ export interface DropdownMenuItemProps {
    * et laisse le menu ouvert ; la raison s'affiche sous le libellé et en est la description. Prime sur `isDisabled`.
    */
   disabledReason?: string;
+  /** Compteur ou précision courte avant le raccourci, en `--fg-3` : « 12 » (D-514). */
+  meta?: string | number;
 }
 
 /** Clés des éléments inactifs avec une raison, dans `children` : une section de choix ne les coche pas. */
@@ -399,8 +447,9 @@ function inactiveKeys(children: ReactNode, keys = new Set<Key>()): Set<Key> {
   return keys;
 }
 
-function ItemContent({ icon, label, shortcut, isSelected, selectable, hasSubmenu, danger, reason }: {
+function ItemContent({ icon, label, shortcut, isSelected, selectable, hasSubmenu, danger, reason, meta }: {
   icon?: ReactNode;
+  meta?: string | number | undefined;
   reason?: string | undefined;
   danger?: boolean | undefined;
   label: string;
@@ -427,6 +476,7 @@ function ItemContent({ icon, label, shortcut, isSelected, selectable, hasSubmenu
       ) : (
         <span className="min-w-0 flex-1 truncate">{label}</span>
       )}
+      {meta !== undefined && meta !== "" && <span className="ml-2 shrink-0 text-sm text-fg-3 tabular-nums">{meta}</span>}
       {shortcut && <kbd className="ml-4 font-sans text-sm text-fg-3">{formatShortcut(shortcut, isMac, m)}</kbd>}
       {selectable && <span className="inline-grid w-4 shrink-0 place-items-center">{isSelected && <Check />}</span>}
       {hasSubmenu && <ChevronRight className="shrink-0 text-fg-3" />}
@@ -434,7 +484,7 @@ function ItemContent({ icon, label, shortcut, isSelected, selectable, hasSubmenu
   );
 }
 
-function Item({ label, id, onAction, icon, shortcut, danger, isDisabled, disabledReason }: DropdownMenuItemProps) {
+function Item({ label, id, onAction, icon, shortcut, danger, isDisabled, disabledReason, meta }: DropdownMenuItemProps) {
   const { isMac } = useSocle();
   const off = Boolean(disabledReason);
   // React Aria ne transmet ni `aria-keyshortcuts` ni `aria-disabled` : on les pose sur l'élément.
@@ -459,7 +509,7 @@ function Item({ label, id, onAction, icon, shortcut, danger, isDisabled, disable
       {...attrs}
     >
       {({ isSelected, selectionMode, hasSubmenu }) => (
-        <ItemContent icon={icon} label={label} shortcut={shortcut} isSelected={isSelected} selectable={selectionMode !== "none"} hasSubmenu={hasSubmenu} danger={danger} reason={disabledReason} />
+        <ItemContent icon={icon} label={label} shortcut={shortcut} isSelected={isSelected} selectable={selectionMode !== "none"} hasSubmenu={hasSubmenu} danger={danger} reason={disabledReason} meta={meta} />
       )}
     </RACMenuItem>
   );

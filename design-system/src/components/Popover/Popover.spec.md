@@ -1,6 +1,6 @@
 # Popover
 Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.2.0
-Validation : docs/validation/components/Divers-v1.html (par délégation de l'utilisateur, 2026-11-23)
+Validation : docs/validation/components/Divers-v1.html (par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
 
 ## Rôle
 Volet flottant ouvert depuis un bouton, sans voile : un contenu court et riche (texte, quelques champs, liste courte) sans quitter la page. Exemples : partager, filtrer, aperçu rapide, réglages rapides.
@@ -35,6 +35,8 @@ Jamais plus large que la fenêtre moins 16 px.
 | `placement` | `"bottom start" \| "bottom end" \| "right start"` | `"bottom end"` | Côté préféré ; il change si la place manque. `right start` : à droite d'un bouton de la sidebar. |
 | `isOpen`, `onOpenChange` | `boolean`, `(v) => void` | aucun | Ouverture pilotée par l'app. |
 | `isBusy` | `boolean` | `false` | Action en cours : rien ne ferme le volet, × désactivé (D-329). |
+| `anchorRef` | `RefObject<Element>` | aucune | À la place de `trigger` : s'ouvre sous un élément existant, avec `isOpen` et `onOpenChange` ; fermé, le focus revient à l'ancre (D-515). |
+| `subtitle` | `string` | aucun | Ligne sous le titre, en `--fg-3` (D-515). |
 
 ## Exclus
 - Pas de voile sur la page ni de flèche vers le bouton (D-328, D-033).
@@ -60,6 +62,7 @@ Jamais plus large que la fenêtre moins 16 px.
 | Se place du côté où il y a de la place ; jamais coupé par un bord (layout-rules) | verrouillé | `ADroite` |
 | Ouverture et fermeture sans animation (D-026) | verrouillé | `ParDefaut` |
 | Bouton dans un `<dialog>` natif ouvert par `showModal()` : le volet va dans un calque fixe de ce dialog, au-dessus de lui, utilisable ; Échap ne ferme que le volet. Même règle pour les menus (`DropdownMenu`), les listes (`Select`, `ComboBox`, `SearchInput`, mentions) et le calendrier (`DatePicker`) ; ailleurs, rien ne change (D-486) | verrouillé | `DansUnDialogNatif` |
+| Ancre sans bouton : ouvert d'ailleurs (raccourci, navigation), sous l'ancre ; le focus revient à l'ancre (D-515) | réglable par l'app (`anchorRef`) | `AncreExistante` |
 
 ## Contenu
 - Titre : un nom ou un verbe à l'infinitif (« Partager le projet »), sans point final.
@@ -89,7 +92,7 @@ Ouvert depuis la `topbar`, une barre d'outils ou un élément de la `sidebar` (`
 Contient `IconButton` (×) ; reprend le rebond et le focus de `Modal` (D-122, D-125). Peut contenir `TextInput`, `TextArea`, `Select`, `Button`, `List`.
 
 ## Décisions
-D-026, D-033, D-040, D-122, D-124, D-125, D-328, D-329 ; D-486
+D-026, D-033, D-040, D-122, D-124, D-125, D-328, D-329 ; D-486, D-515
 
 ## Questions ouvertes
 Aucune.

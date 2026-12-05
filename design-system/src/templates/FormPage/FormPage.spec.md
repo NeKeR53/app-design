@@ -1,6 +1,6 @@
 # FormPage
 Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.2.0
-Validation : docs/validation/components/FormPage-v1.html — par délégation de l'utilisateur, 2026-11-23 ; étapes : docs/validation/components/Nouveaux-P4-v1.html (W1, option A), choix de l'utilisateur, 2026-11-23
+Validation : docs/validation/components/FormPage-v1.html — par délégation de l'utilisateur, 2026-11-23 ; étapes : docs/validation/components/Nouveaux-P4-v1.html (W1, option A), choix de l'utilisateur, 2026-11-23, docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
 
 Cette spec couvre deux éléments :
 - le **modèle de champ** `FormField`, commun à `FormPage` et au formulaire en modale (`useOpenForm`, voir `FormDialog.spec.md`) ;
@@ -92,13 +92,15 @@ En étapes (D-364) :
 | `onCancel` | `() => void` | aucun | Sans lui, pas de bouton « Annuler ». Confirmé après une saisie (D-195). |
 | `onDirtyChange` | `(dirty: boolean) => void` | aucun | Prévient l'app d'une saisie non enregistrée (navigation à protéger). |
 | `isLoading` | `boolean` | `false` | Données en chargement : des squelettes remplacent les champs (D-193). |
+| `autosave` | `{ onSave, delay? }` | aucun | Enregistrement automatique en sections, 800 ms après la dernière saisie ; état dans l'en-tête, sans pied (D-511). |
+| `draftKey` | `string` | aucun | Brouillon local de la saisie non enregistrée, proposé au retour (Restaurer, Supprimer le brouillon) (D-511). |
 
 ## Exclus
 - Pas de champ dessiné par l'app, pas de `className` ni de `style` (D-190).
 - Pas d'interrupteur (D-137) : une valeur qui attend l'envoi est une case.
 - Pas de date ni d'heure : à ajouter avec un sélecteur de date Socle.
 - Pas de deux champs sur une ligne (D-191) : un groupe passe par `fieldset`.
-- Pas d'enregistrement automatique, pas d'action secondaire dans le pied.
+- Pas d'action secondaire dans le pied. L'enregistrement automatique n'existe qu'en sections (D-511).
 - Pas de bouton grisé (D-196).
 - En étapes : pas de saut vers une étape à venir (D-326) ; pas de sections dans une étape (un groupe passe par `fieldset`) ; pas de récapitulatif masqué ni de titre de récapitulatif réglable.
 
@@ -168,6 +170,9 @@ Dans le `main` d'AppShell (layout-rules : FormPage).
 `TextInput`, `TextArea`, `Select`, `ComboBox`, `RadioButtonGroup`, `Checkbox`, `CheckboxGroup`, `Fieldset`, `Button`, `Skeleton`, `useConfirm` ; en étapes, `ProgressIndicator` et `FormattedValue`.
 
 ## Décisions
-D-022, D-130 à D-138, D-190 à D-196 ; D-326, D-341, D-344, D-364.
+D-022, D-130 à D-138, D-190 à D-196 ; D-326, D-341, D-344, D-364, D-511
 
 ## Questions ouvertes
+
+| Enregistrement automatique : champs valides envoyés après le délai ; « Enregistrement… », « Enregistré », « À corriger », « Échec · Réessayer » dans l'en-tête (D-511) | réglable par l'app (`autosave`) | `EnregistrementAutomatique` |
+| Brouillon local : gardé à chaque saisie, proposé au retour, effacé à l'enregistrement (D-511) | réglable par l'app (`draftKey`) | `Brouillon` |

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { TabPanel, Tabs, type TabItem } from "./Tabs";
+import { DropdownMenu } from "../DropdownMenu/DropdownMenu";
 
 const meta: Meta<typeof Tabs> = {
   title: "Composants/Tabs",
@@ -255,5 +256,47 @@ export const VueModifiee: Story = {
     tab.focus();
     await userEvent.keyboard("{Delete}");
     await waitFor(() => expect(c.queryByRole("tab", { name: /Rapport T3/ })).toBeNull());
+  },
+};
+
+const onRename = fn();
+function ContentTabs() {
+  const [sel, setSel] = useState("open");
+  const items: TabItem[] = [
+    { id: "open", label: "Ouverts", meta: 12 },
+    { id: "closed", label: "Fermés", meta: 48 },
+    {
+      id: "mine",
+      label: "Mes filtres",
+      menu: { label: "Actions du filtre", items: <DropdownMenu.Item label="Renommer" onAction={onRename} /> },
+    },
+  ];
+  return (
+    <div className="flex w-[520px] flex-col gap-2">
+      <h2 className="m-0 text-lg font-heading">Tickets</h2>
+      <Tabs placement="content" pageTitle="Tickets" items={items} selectedId={sel} onSelectionChange={setSel} id="tickets" />
+      <TabPanel tabs="tickets">Contenu : {sel}</TabPanel>
+    </div>
+  );
+}
+
+/** Onglets dans le contenu (D-512) : soulignés, compteur, onglet à menu ; flèches ; pas de Mod+1 à 9. */
+export const DansLeContenu: Story = {
+  render: () => <ContentTabs />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const list = c.getByRole("tablist", { name: "Tickets" });
+    await expect(within(list).getByRole("tab", { name: /Ouverts/ })).toHaveTextContent("12");
+    await userEvent.click(within(list).getByRole("tab", { name: /Ouverts/ }));
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(within(list).getByRole("tab", { name: /Fermés/ })).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Control>}1{/Control}");
+    await expect(within(list).getByRole("tab", { name: /Fermés/ })).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{ArrowRight}{Shift>}{F10}{/Shift}");
+    const menu = await waitFor(() => body().getByRole("menu", { name: "Actions du filtre" }));
+    await userEvent.click(within(menu).getByRole("menuitem", { name: "Renommer" }));
+    await expect(onRename).toHaveBeenCalledTimes(1);
+    const sel = within(list).getByRole("tab", { name: /Mes filtres/ });
+    await expect(getComputedStyle(sel).borderBottomWidth).toBe("2px");
   },
 };

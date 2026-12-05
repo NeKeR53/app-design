@@ -2,13 +2,16 @@
  * Modal : modale avec titre, corps et pied d'actions. Spec : Modal.spec.md.
  * Moteur : ModalOverlay, Modal et Dialog de React Aria (D-008) : piège du focus,
  * retour du focus, page figée et reste de l'app masqué aux lecteurs d'écran.
+ * Fenêtre déplaçable (D-516) : non modale, sans fond, dessinée par Socle (le reste de l'app reste utilisable).
+ * Modale de travail `xl` (D-521) : barre d'outils sous le titre et panneau de détail à droite.
  */
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { Dialog as AriaDialog } from "react-aria-components/Dialog";
 import { Modal as RACModal, ModalOverlay } from "react-aria-components/Modal";
 import { cx } from "../../lib/cx";
-import { X } from "../../icons";
-import { useMessages } from "../../provider/SocleProvider";
+import { Maximize, Minimize, X } from "../../icons";
+import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { IconButton } from "../IconButton/IconButton";
 import { captureFocusOrigin, restoreFocusAfterClose, type FocusOrigin, type ReturnFocusTarget } from "./focusFallback";
 
@@ -36,6 +39,20 @@ export interface ModalProps {
    * l'élément suivant de sa collection, sinon le précédent, sinon la collection, sinon `main`.
    */
   returnFocusTo?: ReturnFocusTarget;
+  /**
+   * Fenêtre qu'on garde à côté (journal, aperçu) (D-516) : l'en-tête se glisse, Alt+Maj+flèches la déplacent au
+   * clavier, sa position est mémorisée (`storageId`). Elle n'est pas modale : pas de fond, le reste de l'app reste
+   * utilisable ; Échap la ferme quand le focus est dedans.
+   */
+  isMovable?: boolean;
+  /** Bouton « Agrandir » / « Restaurer » dans l'en-tête ; double-clic sur l'en-tête aussi (D-516). */
+  isMaximizable?: boolean;
+  /** Clé de mémoire de la position d'une fenêtre déplaçable. Défaut : le titre. */
+  storageId?: string;
+  /** Barre d'outils sous le titre (recherche, filtres, actions), comme la barre d'une page. Pour `xl` (D-521). */
+  toolbar?: ReactNode;
+  /** Panneau de détail à droite du corps, 360 px, le plus souvent un `Drawer`. Pour `xl` (D-521). */
+  detail?: ReactNode;
 }
 
 /* ---------- Pièces partagées avec la confirmation ---------- */
@@ -165,7 +182,22 @@ export function FocusFirstField({ body }: { body: RefObject<HTMLDivElement | nul
   return null;
 }
 
-export function Modal({ isOpen, onOpenChange, title, description, children, footer, size = "md", isBusy = false, returnFocusTo }: ModalProps) {
+export function Modal({
+  isOpen,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+  size = "md",
+  isBusy = false,
+  returnFocusTo,
+  isMovable = false,
+  isMaximizable = false,
+  storageId,
+  toolbar,
+  detail,
+}: ModalProps) {
   const m = useMessages();
   const id = useId();
   const modalRef = useRef<HTMLDivElement>(null);
@@ -204,22 +236,25 @@ export function Modal({ isOpen, onOpenChange, title, description, children, foot
     edited.current = true;
   };
   const flush = size === "xl";
-  return (
-    <ModalOverlay isOpen={isOpen} onOpenChange={onOverlayChange} isDismissable className={overlayClass(size)}>
-      <RACModal ref={modalRef} className={modalClass(size)}>
-        <AriaDialog
-          aria-labelledby={`${id}-title`}
-          {...(description ? { "aria-describedby": `${id}-desc` } : {})}
-          ref={dialogRef}
-          className="flex min-h-0 flex-1 flex-col outline-none"
-        >
-          {/* Repère la saisie pour le clic hors (D-122). */}
+  const [maximized, setMaximized] = useState(false);
+  useEffect(() => {
+    if (!isOpen) setMaximized(false);
+  }, [isOpen]);
+  const toggleMax = () => isMaximizable && setMaximized((v) => !v);
+  const drag = useRef<((e: PointerEvent<HTMLElement>) => void) | null>(null);
+
+  const content = (
           <div className="flex min-h-0 flex-1 flex-col" onInputCapture={markEdited} onChangeCapture={markEdited}>
           <header
+            onPointerDown={(e) => drag.current?.(e)}
+            onDoubleClick={(e) => {
+              if (!(e.target as Element).closest("button")) toggleMax();
+            }}
             className={cx(
               "flex shrink-0 items-start gap-2 pt-(--dlg-pad) pr-[calc(var(--dlg-pad)-8px)] pb-2 pl-(--dlg-pad)",
-              (flush || edges.top) && "border-b border-line",
+              (flush || edges.top || Boolean(toolbar)) && "border-b border-line",
               flush && "pb-3",
+              isMovable && !maximized && "cursor-move select-none",
             )}
           >
             <div className="min-w-0 flex-1 pt-0.5">
@@ -232,8 +267,23 @@ export function Modal({ isOpen, onOpenChange, title, description, children, foot
                 </div>
               )}
             </div>
+            {isMaximizable && (
+              <IconButton
+                icon={maximized ? <Minimize /> : <Maximize />}
+                label={maximized ? m.restoreWindow : m.maximizeWindow}
+                onPress={toggleMax}
+                tooltipPlacement="bottom"
+              />
+            )}
             <IconButton icon={<X />} label={m.close} onPress={close} isDisabled={isBusy} tooltipPlacement="bottom" />
           </header>
+          {toolbar && (
+            // Barre d'outils de la modale de travail (D-521) : comme la barre d'une page.
+            <div role="toolbar" aria-label={title} className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-(--dlg-pad) py-2">
+              {toolbar}
+            </div>
+          )}
+          <div className="flex min-h-0 flex-1">
           {children !== undefined && (
             <div
               ref={bodyRef}
@@ -245,6 +295,13 @@ export function Modal({ isOpen, onOpenChange, title, description, children, foot
               {children}
             </div>
           )}
+          {detail && (
+            // Panneau de détail dans la modale (D-521) : même place et même largeur que dans AppShell.
+            <aside aria-label={m.detailPanel} className="flex w-[360px] shrink-0 flex-col overflow-auto border-l border-line max-tablet:hidden">
+              {detail}
+            </aside>
+          )}
+          </div>
           {footer && (
             <footer
               className={cx(
@@ -257,8 +314,152 @@ export function Modal({ isOpen, onOpenChange, title, description, children, foot
             </footer>
           )}
           </div>
+  );
+
+  if (isMovable) {
+    return (
+      <MovableWindow
+        isOpen={isOpen}
+        size={size}
+        maximized={maximized}
+        storageKey={`modal:${storageId ?? title}:position`}
+        labelledBy={`${id}-title`}
+        describedBy={description ? `${id}-desc` : undefined}
+        windowRef={modalRef}
+        dragRef={drag}
+        onEscape={close}
+        isBusy={isBusy}
+      >
+        {content}
+      </MovableWindow>
+    );
+  }
+  return (
+    <ModalOverlay isOpen={isOpen} onOpenChange={onOverlayChange} isDismissable className={overlayClass(size)}>
+      <RACModal ref={modalRef} className={cx(modalClass(size), maximized && "h-full! w-full!")}>
+        <AriaDialog
+          aria-labelledby={`${id}-title`}
+          {...(description ? { "aria-describedby": `${id}-desc` } : {})}
+          ref={dialogRef}
+          className="flex min-h-0 flex-1 flex-col outline-none"
+        >
+          {/* Repère la saisie pour le clic hors (D-122). */}
+          {content}
         </AriaDialog>
       </RACModal>
     </ModalOverlay>
+  );
+}
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** Marge gardée entre la fenêtre et les bords de l'écran. */
+const EDGE = 8;
+/** Pas d'un déplacement au clavier (Alt+Maj+flèches). */
+const KEY_STEP = 16;
+
+/**
+ * Fenêtre déplaçable, non modale (D-516) : au premier plan, sans fond ; le focus y va à l'ouverture et revient au
+ * déclencheur à la fermeture ; la position, gardée dans l'écran, est mémorisée.
+ */
+function MovableWindow({
+  isOpen,
+  size,
+  maximized,
+  storageKey,
+  labelledBy,
+  describedBy,
+  windowRef,
+  dragRef,
+  onEscape,
+  isBusy,
+  children,
+}: {
+  isOpen: boolean;
+  size: ModalSize;
+  maximized: boolean;
+  storageKey: string;
+  labelledBy: string;
+  describedBy: string | undefined;
+  windowRef: RefObject<HTMLDivElement | null>;
+  dragRef: RefObject<((e: PointerEvent<HTMLElement>) => void) | null>;
+  onEscape: () => void;
+  isBusy: boolean;
+  children: ReactNode;
+}) {
+  const [stored, setStored] = useStoredState<Point | null>(storageKey, null);
+  const [pos, setPos] = useState<Point | null>(stored);
+  const clamp = (p: Point): Point => {
+    const el = windowRef.current;
+    const w = el?.offsetWidth ?? 0;
+    const h = el?.offsetHeight ?? 0;
+    return {
+      x: Math.round(Math.max(EDGE, Math.min(window.innerWidth - w - EDGE, p.x))),
+      y: Math.round(Math.max(EDGE, Math.min(window.innerHeight - h - EDGE, p.y))),
+    };
+  };
+  // Première ouverture : centrée ; ensuite, la position mémorisée, ramenée dans l'écran.
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const el = windowRef.current;
+    if (!el) return;
+    setPos(clamp(stored ?? { x: (window.innerWidth - el.offsetWidth) / 2, y: (window.innerHeight - el.offsetHeight) / 2 }));
+    // Focus à l'ouverture : premier champ, sinon la fenêtre.
+    const field = el.querySelector<HTMLElement>(FIELD);
+    (field ?? el).focus();
+  }, [isOpen]);
+  dragRef.current = (e) => {
+    if (maximized || e.button !== 0 || (e.target as Element).closest("button")) return;
+    const el = windowRef.current;
+    if (!el || !pos) return;
+    e.preventDefault();
+    const start = { x: e.clientX - pos.x, y: e.clientY - pos.y };
+    let last = pos;
+    const move = (ev: globalThis.PointerEvent) => {
+      last = clamp({ x: ev.clientX - start.x, y: ev.clientY - start.y });
+      setPos(last);
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      setStored(last);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape" && !e.defaultPrevented) {
+      e.preventDefault();
+      if (!isBusy) onEscape();
+      return;
+    }
+    const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (!d || !e.altKey || !e.shiftKey || maximized || !pos) return;
+    e.preventDefault();
+    const next = clamp({ x: pos.x + d[0]! * KEY_STEP, y: pos.y + d[1]! * KEY_STEP });
+    setPos(next);
+    setStored(next);
+  };
+  if (!isOpen || typeof document === "undefined") return null;
+  return createPortal(
+    <div
+      ref={windowRef}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={labelledBy}
+      {...(describedBy ? { "aria-describedby": describedBy } : {})}
+      {...(isBusy ? { "aria-busy": true } : {})}
+      tabIndex={-1}
+      data-movable=""
+      onKeyDown={onKeyDown}
+      className={cx(modalClass(size), "fixed z-50", maximized && "inset-2 h-auto! w-auto!")}
+      style={maximized ? undefined : { left: pos?.x ?? 0, top: pos?.y ?? 0, visibility: pos ? "visible" : "hidden" }}
+    >
+      {children}
+    </div>,
+    document.body,
   );
 }

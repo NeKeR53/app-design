@@ -1,6 +1,6 @@
 # List
 Statut : validé (2026-11-22) — Version : depuis 0.1.0 ; interrupteur par élément : 1.48.0 (D-491)
-Validation : docs/validation/components/List-v1.html, docs/validation/components/Results-states-v1.html (états des résultats), docs/validation/components/List-interrupteur-v1.html (interrupteur par élément, D-491)
+Validation : docs/validation/components/List-v1.html, docs/validation/components/Results-states-v1.html (états des résultats), docs/validation/components/List-interrupteur-v1.html (interrupteur par élément, D-491), docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
 
 ## Rôle
 Liste d'éléments qui se lisent un par un : un titre, un sous-titre, une méta. Elle sert dans la zone `list` du gabarit `ListPage` (messages, demandes, tâches, contacts) et remplace le tableau sur mobile (spec de Table).
@@ -34,6 +34,7 @@ Aucune. Les éléments sont séparés par un trait horizontal `--line`, sans ray
 | `leading` | `"icon" \| "avatar" \| "thumbnail"` | aucun | Type de visuel à gauche, le même pour toute la liste (D-069). Chaque élément fournit son icône, ses initiales ou son image. |
 | `dividers` | `boolean` | `true` | Trait entre les éléments. `false` pour une courte liste dans une section de `Drawer`, où les lignes se lisent sans trait ; la liste s'aligne alors sur le bord du contenu de la section, sans retrait (D-400). |
 | `groups` | `{ id, title, items }[]` | aucun | Groupes avec en-tête collé ; ils ne se replient pas (D-070). |
+| `onMove` | `(ids, { id, position }) => void` | aucun | Réordonner : poignée au début de l'élément ; souris, doigt, clavier (D-517). |
 
 ## Exclus
 - Pas plus de deux lignes de texte par élément : un contenu plus long va dans le panneau de détail.
@@ -57,6 +58,7 @@ Mêmes états que les lignes du tableau : survol `--hover`, sélection `--select
 | Groupes : l'en-tête du groupe en cours reste collé en haut (D-070) | verrouillé | `Groupes` |
 | Pas d'animation (D-026) | verrouillé | `Selection` |
 | Interrupteur (`itemToggle`) : toujours visible, au bout de l'élément ; clic ou Espace dessus : bascule, sans sélectionner ni ouvrir l'élément ; flèche droite depuis l'élément l'atteint ; même colonne pour tous (D-491) | réglable par app (`itemToggle`) | `Interrupteur` |
+| Réordonner : poignée au survol et au focus ; Entrée saisit, flèches, Entrée dépose, Échap annule ; l'app range ses éléments (D-517) | réglable par l'app (`onMove`) | `Reordonner` |
 
 ## Contenu
 - Titre et sous-titre coupés avec une ellipse ; texte complet en info-bulle.
@@ -92,7 +94,7 @@ Contient `Checkbox` (à spécifier), `Toggle` (D-491), `IconButton`, `DropdownMe
 Avec `SocleProvider color="tinted"` : ligne choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
 
 ## Décisions
-D-021, D-026, D-039, D-040, D-044, D-064, D-065, D-066, D-068, D-069, D-070, D-084, D-085, D-086, D-087, D-400, D-434, D-491
+D-021, D-026, D-039, D-040, D-044, D-064, D-065, D-066, D-068, D-069, D-070, D-084, D-085, D-086, D-087, D-400, D-434, D-491, D-517
 
 ## Questions ouvertes
 Aucune.

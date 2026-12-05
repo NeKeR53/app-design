@@ -55,7 +55,7 @@ export const Clavier: Story = {
     await expect(c.getByRole("radio", { name: "Liste" })).toHaveFocus();
     await userEvent.keyboard("{ArrowRight}");
     await expect(c.getByRole("radio", { name: "Grille" })).toBeChecked();
-    await expect(args.onChange).toHaveBeenLastCalledWith("grid");
+    await expect((args as { onChange?: unknown }).onChange).toHaveBeenLastCalledWith("grid");
     await userEvent.keyboard("{ArrowRight}");
     await expect(c.getByRole("radio", { name: "Carte" })).toBeChecked();
     // Le parcours boucle ; bas et haut font comme droite et gauche.
@@ -152,7 +152,7 @@ export const Glissement: Story = {
     });
     label("Carte").click();
     await waitFor(() => expect(c.getByRole("radio", { name: "Carte" })).toBeChecked());
-    await expect(args.onChange).toHaveBeenLastCalledWith("card");
+    await expect((args as { onChange?: unknown }).onChange).toHaveBeenLastCalledWith("card");
     await waitFor(() => expect(Math.abs(left(card()) - left(label("Carte")))).toBeLessThan(0.5));
     if (reduced) await expect(slides).toHaveLength(0);
     else await waitFor(() => expect(slides.some((e) => e.propertyName === "translate")).toBe(true));
@@ -225,5 +225,44 @@ export const Sombre: Story = {
     await expect(lum(card.backgroundColor)).toBeGreaterThan(lum(rail));
     await expect(ratio(off.color, rail)).toBeGreaterThanOrEqual(4.5);
     await expect(ratio(on.color, card.backgroundColor)).toBeGreaterThanOrEqual(4.5);
+  },
+};
+
+const onFilters = fn();
+const statuses = [
+  { value: "todo", label: "À faire", meta: 12 },
+  { value: "doing", label: "En cours", meta: 4 },
+  { value: "review", label: "En revue", meta: 2 },
+  { value: "blocked", label: "Bloqué", meta: 1 },
+  { value: "done", label: "Terminé", meta: 37 },
+  { value: "dropped", label: "Abandonné", meta: 3 },
+  { value: "archived", label: "Archivé", meta: 0 },
+];
+
+/** Jusqu'à 7 options, compteur par option, plusieurs choix à la fois (D-513). */
+export const PlusieursChoix: Story = {
+  render: () => <SegmentedControl label="Statuts affichés" selectionMode="multiple" options={statuses} defaultValues={["todo"]} onValuesChange={onFilters} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const todo = c.getByRole("button", { name: /À faire/ });
+    await expect(todo).toHaveAttribute("aria-pressed", "true");
+    await expect(todo).toHaveTextContent("12");
+    await userEvent.click(c.getByRole("button", { name: /En cours/ }));
+    await expect(onFilters).toHaveBeenLastCalledWith(new Set(["todo", "doing"]));
+    // Flèches entre les segments, Espace bascule.
+    await userEvent.keyboard("{ArrowRight}{ }");
+    await expect(c.getByRole("button", { name: /En revue/ })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(todo);
+    await expect(todo).toHaveAttribute("aria-pressed", "false");
+    await expect(c.getAllByRole("button")).toHaveLength(7);
+  },
+};
+
+/** Un seul choix avec compteurs. */
+export const AvecCompteurs: Story = {
+  render: () => <SegmentedControl label="Vue" options={statuses.slice(0, 3)} />,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("radio", { name: /À faire/ })).toBeChecked();
+    await expect(within(canvasElement).getByText("4")).toBeInTheDocument();
   },
 };

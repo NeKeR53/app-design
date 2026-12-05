@@ -2,6 +2,24 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.52.0] — 2026-12-05
+
+### Ajouté
+- `Drawer` : `form`, mode formulaire (pied collé en bas, Mod+Entrée, Échap avec confirmation) (D-509) ; « Tout replier » dès 3 sections et `openSectionId` (D-510) ; `form.autosave` (D-511). Stories `FormulaireDansLePanneau`, `ToutReplier`, `EnregistrementAutomatique`.
+- `FormPage` : `autosave` (état dans l'en-tête, sans pied) et `draftKey` (brouillon local proposé au retour) (D-511). Stories `EnregistrementAutomatique`, `Brouillon`.
+- `Tabs` : `placement="content"`, `meta` et `menu` par onglet (D-512). Story `DansLeContenu`.
+- `SegmentedControl` : jusqu'à 7 options, `selectionMode="multiple"`, `meta` par option (D-513). Stories `PlusieursChoix`, `AvecCompteurs`.
+- `DropdownMenu` : filtre en tête dès 8 éléments ou avec `searchable`, `meta` par élément (D-514). Story `MenuFiltrable`.
+- `Popover` : `anchorRef` à la place de `trigger`, `subtitle` (D-515). Story `AncreExistante`.
+- `Modal` : `isMovable`, `isMaximizable`, `storageId` (D-516) ; `toolbar` et `detail` pour `xl` (D-521). Stories `Deplacable`, `ModaleDeTravail`.
+- `List` : `onMove`, réordonner à la souris, au doigt et au clavier (D-517). Story `Reordonner`.
+- `Highlight` : termes recherchés en gras dans un texte libre (D-518). Stories `TermesEnGras`, `SansTerme`.
+- `TextInput` : `type="password"` avec le bouton « Afficher la valeur » (D-519). Story `MotDePasse`.
+- `Code` : `wrap` (D-520). Story `RetourALaLigne`.
+
+### Modifié
+- `DropdownMenu` : un menu de 8 éléments ou plus a désormais son filtre en tête, qui prend le focus à l'ouverture (D-514, choix validé). `searchable={false}` garde l'ancien comportement.
+
 ## [1.51.0] — 2026-12-05
 
 ### Ajouté

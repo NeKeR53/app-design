@@ -1,6 +1,6 @@
 # DropdownMenu
 Statut : validé (2026-11-21) — Version : depuis 0.1.0 ; ouverture à un point et titre depuis la version qui suit 0.2.0
-Validation : docs/validation/components/Menu-v1.html ; docs/validation/components/Divers-v1.html (D-327, par délégation de l'utilisateur, 2026-11-23)
+Validation : docs/validation/components/Menu-v1.html ; docs/validation/components/Divers-v1.html (D-327, par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
 
 ## Rôle
 Liste d'actions ou de choix qui s'ouvre depuis un bouton : « … » d'un élément, « Plus d'actions », menu du compte, liste « Toutes les vues ». Il s'ouvre aussi au clic droit sur une zone (menu contextuel), au point du clic (D-327).
@@ -41,10 +41,12 @@ Aucune variante du conteneur. Élément danger (option `danger`) : libellé et i
 | `anchor` | `{ x, y }` ou référence d'élément | aucune | Ouvre le menu à un point ou contre un élément, sans `trigger` (D-327). Avec `isOpen` et `onOpenChange`. |
 | `isOpen`, `onOpenChange` | `boolean`, `(v) => void` | aucun | Ouverture pilotée par l'app. |
 | `useContextMenu()` | crochet | — | Rend `targetProps` (à poser sur la zone : clic droit, Maj+F10, touche Menu) et `menuProps` (à poser sur `DropdownMenu`) (D-327). |
+| `searchable` | `boolean` | dès 8 éléments | Champ de filtre en tête ; sections gardées, « Aucun résultat » (D-514). |
+| `Item.meta` | `string \| number` | aucun | Compteur avant le raccourci, en `--fg-3` (D-514). |
 
 ## Exclus
 - Pas de deuxième ligne de description dans un élément dans cette version.
-- Pas de champ de recherche dans un menu : prendre la palette de commandes (Mod+K).
+- Pas de recherche hors du menu : un filtre en tête dès 8 éléments (`searchable`, D-514) ; une recherche dans toute l'app passe par la palette de commandes (Mod+K).
 - Pas de couleur, d'image ni d'avatar dans un élément, sauf le rouge de l'élément danger (D-049).
 - Pas de `className` ni de `style`.
 
@@ -72,6 +74,7 @@ Aucune variante du conteneur. Élément danger (option `danger`) : libellé et i
 | Maj+F10 ou touche Menu sur la zone : le menu s'ouvre sous elle (D-327) | verrouillé | `ClavierContextuel` |
 | Ouvert à un point : un défilement ou un redimensionnement le ferme (D-327) | verrouillé | `FermeAuDefilement` |
 | Titre facultatif en tête du menu (D-327) | réglable par l'app (`title`) | `AvecTitre` |
+| Menu de 8 éléments ou plus : filtre en tête qui prend le focus, sans tenir compte de la casse ni des accents ; flèches et Entrée sur les éléments restants (D-514) | réglable par l'app (`searchable`) | `MenuFiltrable` |
 
 ## Contenu
 - Libellé : un verbe à l'infinitif pour une action (« Renommer »), un nom pour un choix (« Date de modification »). Pas de point de suspension, sauf si l'action ouvre une fenêtre qui demande encore une saisie (« Renommer… »).
@@ -103,7 +106,7 @@ Ouvert depuis un `IconButton`, un `Button` ou un élément de `Sidebar`, ou au c
 Contient `Separator` et, au besoin, un sous-menu d'un seul niveau (D-051). Utilisé par `Tabs` (toutes les vues), `Sidebar` (« … », compte) et `AppShell` (« Plus d'actions »).
 
 ## Décisions
-D-006, D-026, D-032, D-040, D-047, D-048, D-049, D-050, D-051, D-327
+D-006, D-026, D-032, D-040, D-047, D-048, D-049, D-050, D-051, D-327, D-514
 
 ## Questions ouvertes
 Aucune.

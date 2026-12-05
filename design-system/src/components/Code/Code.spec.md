@@ -1,6 +1,6 @@
 # Code
 Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.1.0
-Validation : docs/validation/components/Display-v1.html (par délégation de l'utilisateur, 2026-11-23)
+Validation : docs/validation/components/Display-v1.html (par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
 
 ## Rôle
 Texte à chasse fixe : identifiant, chemin, commande, valeur technique (`Code`), ou extrait sur plusieurs lignes (`Code block`).
@@ -19,6 +19,7 @@ En ligne (défaut) ; bloc (`block`).
 | `children` | `ReactNode` | — (obligatoire) | Texte. |
 | `block` | `boolean` | `false` | Bloc préformaté. |
 | `label` | `string` | « Extrait de code » | Nom accessible du bloc (D-089). |
+| `wrap` | `boolean` | `false` | Passe à la ligne n'importe où au lieu de couper ou de défiler (D-520). |
 
 ## Exclus
 - Pas de coloration syntaxique, pas de numéros de ligne, pas de bouton « Copier » dans cette version.
@@ -32,6 +33,7 @@ Bloc : focus clavier avec l'anneau commun (`--focus`, 2 px, à 1 px du bord, D-4
 |---|---|---|
 | En ligne : chasse fixe, fond, rayon 4 px (D-168) | verrouillé | `EnLigne` |
 | Bloc : défilement horizontal, joignable au clavier, nommé | verrouillé | `Bloc` |
+| `wrap` : une valeur longue sans espace passe à la ligne (D-520) | réglable par l'app (`wrap`) | `RetourALaLigne` |
 
 ## Contenu
 En ligne : court, sans retour à la ligne forcé. Bloc : retours à la ligne gardés, lignes longues défilent.
@@ -58,7 +60,7 @@ Texte courant, ligne du panneau de détail, cellule de Table, aide d'un réglage
 Ne contient rien d'autre. Peut être dans un `Link`.
 
 ## Décisions
-D-089, D-168
+D-089, D-168, D-520
 
 ## Questions ouvertes
 Aucune.

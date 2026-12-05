@@ -5,6 +5,7 @@ import { Modal, type ModalSize } from "./Modal";
 import { useConfirm, type ConfirmOptions } from "./useConfirm";
 import { Button } from "../Button/Button";
 import { List } from "../List/List";
+import { TextInput } from "../TextInput/TextInput";
 import { X } from "../../icons";
 
 const meta: Meta<typeof Modal> = {
@@ -503,5 +504,81 @@ export const RetourDuFocus: Story = {
     await openWith(canvasElement, "Ouvrir");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(within(canvasElement).getByRole("textbox", { name: "Recherche" })).toHaveFocus());
+  },
+};
+
+function LogWindow() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex flex-col gap-3 p-4">
+      <Button onPress={() => setOpen(true)}>Ouvrir le journal</Button>
+      <TextInput label="Champ de la page" />
+      <Modal title="Journal du déploiement" size="md" isOpen={open} onOpenChange={setOpen} isMovable isMaximizable storageId="story-journal">
+        <p className="m-0">12:04 Démarrage…</p>
+      </Modal>
+    </div>
+  );
+}
+
+/**
+ * Fenêtre déplaçable (D-516) : non modale, sans fond ; l'en-tête se glisse, Alt+Maj+flèches la déplacent ;
+ * « Agrandir » et double-clic ; Échap ferme, le focus revient au bouton.
+ */
+export const Deplacable: Story = {
+  beforeEach: () => {
+    for (const k of Object.keys(localStorage)) if (k.includes("story-journal")) localStorage.removeItem(k);
+  },
+  render: () => <LogWindow />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const opener = c.getByRole("button", { name: "Ouvrir le journal" });
+    await userEvent.click(opener);
+    const win = await waitFor(() => body().getByRole("dialog", { name: "Journal du déploiement" }));
+    await expect(win).toHaveAttribute("aria-modal", "false");
+    // Le reste de la page reste utilisable.
+    await userEvent.click(c.getByRole("textbox", { name: /^Champ de la page/ }));
+    await userEvent.keyboard("ok");
+    await expect(c.getByRole("textbox", { name: /^Champ de la page/ })).toHaveValue("ok");
+    // Au clavier : Alt+Maj+flèche droite déplace de 16 px.
+    win.focus();
+    const left = win.getBoundingClientRect().left;
+    await userEvent.keyboard("{Alt>}{Shift>}{ArrowRight}{/Shift}{/Alt}");
+    await waitFor(() => expect(Math.round(win.getBoundingClientRect().left - left)).toBe(16));
+    // Agrandir, puis restaurer.
+    await userEvent.click(within(win).getByRole("button", { name: "Agrandir" }));
+    await waitFor(() => expect(win.getBoundingClientRect().width).toBeGreaterThan(window.innerWidth - 20));
+    await userEvent.click(within(win).getByRole("button", { name: "Restaurer" }));
+    win.focus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(opener).toHaveFocus());
+  },
+};
+
+function WorkModal() {
+  const [open, setOpen] = useState(true);
+  return (
+    <Modal
+      title="Secrets du produit Atlas"
+      size="xl"
+      isOpen={open}
+      onOpenChange={setOpen}
+      toolbar={<TextInput label="Rechercher" hideLabel placeholder="Rechercher un secret" />}
+      detail={<p className="m-0 p-4">Détail du secret choisi</p>}
+    >
+      <p className="m-0 p-4">Liste des secrets</p>
+    </Modal>
+  );
+}
+
+/** Modale de travail (D-521) : barre d'outils sous le titre, panneau de détail de 360 px à droite. */
+export const ModaleDeTravail: Story = {
+  render: () => <WorkModal />,
+  play: async () => {
+    const dlg = await waitFor(() => body().getByRole("dialog", { name: "Secrets du produit Atlas" }));
+    await expect(within(dlg).getByRole("toolbar")).toContainElement(within(dlg).getByRole("textbox", { name: "Rechercher" }));
+    const aside = within(dlg).getByRole("complementary", { name: "Panneau de détail" });
+    // Largeur de mise en page : la fenêtre s'ouvre avec un léger zoom (socle-pop).
+    await expect(aside.offsetWidth).toBe(360);
   },
 };

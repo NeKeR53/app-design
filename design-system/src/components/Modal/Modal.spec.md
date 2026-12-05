@@ -1,6 +1,6 @@
 # Modal
 Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.1.0
-Validation : docs/validation/components/Dialog-v1.html
+Validation : docs/validation/components/Dialog-v1.html, docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
 
 Cette spec couvre deux éléments :
 - `Modal`, la modale : titre, contenu, pied d'actions ;
@@ -59,6 +59,11 @@ Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 | `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Taille (D-120). |
 | `isBusy` | `boolean` | `false` | Action en cours : rien ne ferme la modale, le × est désactivé, `aria-busy`. L'app met son bouton en chargement (`Button isPending`). |
 | `returnFocusTo` | `HTMLElement \| () => HTMLElement \| null` | aucun | Élément qui reçoit le focus à la fermeture, à la place du déclencheur. Sans lui : le déclencheur, ou le focus de repli s'il a disparu (voir Comportement). |
+| `isMovable` | `boolean` | `false` | Fenêtre non modale, sans fond, déplaçable (en-tête, Alt+Maj+flèches), position mémorisée (D-516). |
+| `isMaximizable` | `boolean` | `false` | « Agrandir » / « Restaurer » et double-clic sur l'en-tête (D-516). |
+| `storageId` | `string` | le titre | Mémoire de la position d'une fenêtre déplaçable. |
+| `toolbar` | `ReactNode` | aucune | Barre d'outils sous le titre, pour `xl` (D-521). |
+| `detail` | `ReactNode` | aucun | Panneau de détail de 360 px à droite du corps, pour `xl` (D-521). |
 
 ### useConfirm
 `const confirm = useConfirm();` puis `const ok = await confirm(options);`. La promesse rend `true` si l'utilisateur confirme, `false` s'il annule.
@@ -74,7 +79,7 @@ Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 | `returnFocusTo` | `HTMLElement \| () => HTMLElement \| null` | aucun | Comme pour `Modal` : élément qui reçoit le focus à la fermeture. |
 
 ## Exclus
-- Pas de modale non bloquante, ni de position libre, ni de glisser.
+- Pas de position libre ni de glisser pour une modale bloquante : une fenêtre qu'on garde à côté est `isMovable`, non modale (D-516).
 - Pas de saisie du nom de l'élément pour confirmer.
 - Pas de modale sans × (sauf la confirmation) : une modale doit toujours pouvoir se fermer.
 - Pas de clic hors désactivable par option : la règle D-122 vaut partout.
@@ -112,6 +117,8 @@ Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 | Confirmation avec `onConfirm` : chargement, fermeture bloquée ; succès → fermeture et `true` (D-128) | verrouillé | `ConfirmationLongue` |
 | Confirmation avec `onConfirm` qui échoue : message sur place, bouton de nouveau actif (D-128) | verrouillé | `ConfirmationErreur` |
 | Sur mobile, `sm` et `md` centrées, `lg` et `xl` en plein écran (D-121) | verrouillé | `Tailles` (selon la largeur de la fenêtre de test), `Mobile` (visuel) |
+| Fenêtre déplaçable : non modale, sans fond ; glisser par l'en-tête, Alt+Maj+flèches ; gardée dans l'écran, position mémorisée ; Échap la ferme, le focus revient au déclencheur (D-516) | réglable par l'app (`isMovable`, `isMaximizable`) | `Deplacable` |
+| Modale de travail : barre d'outils sous le titre, panneau de détail à droite (D-521) | réglable par l'app (`toolbar`, `detail`) | `ModaleDeTravail` |
 
 Persistance : aucune. Le contenu n'est rendu que pendant l'ouverture : une saisie abandonnée repart de zéro.
 
@@ -170,7 +177,7 @@ Tout est verrouillé, sauf ce que l'app passe par props : taille, description, p
 - `Action.confirm` (modèle Action, P2) appelle `useConfirm`.
 
 ## Décisions
-D-007, D-008, D-013, D-014, D-015, D-022, D-040, D-089, D-105, D-120, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-490
+D-007, D-008, D-013, D-014, D-015, D-022, D-040, D-089, D-105, D-120, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-490, D-516, D-521
 
 ## Questions ouvertes
 Aucune.

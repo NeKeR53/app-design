@@ -1,10 +1,13 @@
 /*
  * FormPage : gabarit d'un long formulaire, rangé en sections ou en étapes, avec un pied collé en bas.
- * Spec : FormPage.spec.md. Décisions : D-022, D-190 à D-196 ; D-341 (récapitulatif des erreurs) ; D-364 (étapes).
+ * Spec : FormPage.spec.md. Décisions : D-022, D-190 à D-196 ; D-341 (récapitulatif des erreurs) ; D-364 (étapes) ;
+ * D-511 (enregistrement automatique, brouillon local).
  * L'app décrit les champs (FormField) ; le gabarit les dessine avec les champs Socle.
  */
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { cx } from "../../lib/cx";
+import { AutosaveStatus, useAutosave, AUTOSAVE_DELAY } from "../../lib/autosave";
+import { Alert } from "../../components/Alert/Alert";
 import {
   ErrorSummary,
   FormFields,
@@ -15,8 +18,9 @@ import {
   type FormModel,
   type FormSubmit,
   type FormValue,
+  type Raw,
 } from "../../lib/form";
-import { useMessages } from "../../provider/SocleProvider";
+import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { Button } from "../../components/Button/Button";
 import { FormattedValue, type ValueFormat } from "../../components/FormattedValue/FormattedValue";
 import { useConfirm } from "../../components/Modal/useConfirm";
@@ -62,6 +66,18 @@ interface FormPageBaseProps {
   onDirtyChange?: (dirty: boolean) => void;
   /** Données en chargement : squelettes à la place des champs (D-193). */
   isLoading?: boolean;
+  /**
+   * Enregistrement automatique (D-511), formulaire en sections : `delay` ms (800 par défaut) après la dernière
+   * saisie, si les champs sont valides, `onSave` reçoit les valeurs (mêmes retours qu'`onSubmit`). L'état
+   * (« Enregistrement… », « Enregistré », « À corriger », « Échec · Réessayer ») s'affiche dans l'en-tête ;
+   * le pied et son action principale disparaissent.
+   */
+  autosave?: { onSave: FormSubmit; delay?: number };
+  /**
+   * Brouillon local (D-511) : la saisie non enregistrée est gardée sous cette clé ; au retour, une alerte propose
+   * « Restaurer » ou « Supprimer le brouillon ». Effacé à l'enregistrement.
+   */
+  draftKey?: string;
 }
 
 /** Sections (tout sur une page) ou étapes (une à la fois, puis un récapitulatif), jamais les deux (D-364). */
@@ -84,12 +100,15 @@ const content = "w-full max-w-[880px] flex-1 px-(--pad) pt-6";
 /** Section : titre au-dessus, ou à gauche à partir de 800 px de conteneur (D-193). */
 const sectionClass = "grid grid-cols-[minmax(0,1fr)] gap-3 border-t border-line py-6 first-of-type:border-t-0 @min-[800px]:grid-cols-[240px_minmax(0,560px)] @min-[800px]:gap-8";
 
-function Header({ id, title, description }: { id: string; title: string; description?: string | undefined }) {
+function Header({ id, title, description, status }: { id: string; title: string; description?: string | undefined; status?: React.ReactNode }) {
   return (
     <header className="mb-2">
-      <h2 id={id} className="m-0 text-xl leading-[1.3] font-heading [overflow-wrap:anywhere]">
-        {title}
-      </h2>
+      <div className="flex items-baseline gap-3">
+        <h2 id={id} className="m-0 min-w-0 flex-1 text-xl leading-[1.3] font-heading [overflow-wrap:anywhere]">
+          {title}
+        </h2>
+        {status}
+      </div>
       {description && <p className="mt-1 mb-0 text-fg-2">{description}</p>}
     </header>
   );
@@ -220,7 +239,7 @@ function Recap({ id, steps, model, headingRef, onEdit }: { id: string; steps: re
 
 /* ---------- Formulaire ---------- */
 
-function FormPageBody({ title, description, sections, steps, initialValues, submitLabel, onSubmit, cancelLabel, onCancel, onDirtyChange }: FormPageProps) {
+function FormPageBody({ title, description, sections, steps, initialValues, submitLabel, onSubmit, cancelLabel, onCancel, onDirtyChange, autosave, draftKey }: FormPageProps) {
   const m = useMessages();
   const id = useId();
   const confirm = useConfirm();
@@ -228,7 +247,9 @@ function FormPageBody({ title, description, sections, steps, initialValues, subm
   // Étape en cours ; `steps.length` est le récapitulatif (D-364).
   const [step, setStep] = useState(0);
   const stepNames = useMemo(() => (steps ?? []).map((s) => new Set(inputFields(s.fields).map((f) => f.name))), [steps]);
-  const model = useFormModel(all, initialValues, onSubmit, {
+  // Enregistrement automatique (D-511) : seulement en sections ; l'envoi passe alors par `onSave`.
+  const auto = autosave && !steps ? autosave : undefined;
+  const model = useFormModel(all, initialValues, auto ? auto.onSave : onSubmit, {
     // À partir de 2 erreurs, un récapitulatif en haut du formulaire (D-341).
     summary: true,
     // Erreurs du serveur : première étape en erreur, et le récapitulatif de ses seuls champs (D-364).
@@ -240,6 +261,28 @@ function FormPageBody({ title, description, sections, steps, initialValues, subm
     },
   });
   const { dirty, status, saving } = model;
+
+  // Enregistrement automatique : planifié à chaque saisie, envoyé si les champs sont valides (D-511).
+  const saver = useAutosave(async () => (await model.submit()) !== null, model.formRef, auto?.delay ?? AUTOSAVE_DELAY);
+  const rawKey = JSON.stringify(model.raw);
+  const firstRaw = useRef(rawKey);
+  const schedule = saver.schedule;
+  useEffect(() => {
+    if (!auto || rawKey === firstRaw.current) return;
+    if (dirty) schedule();
+  }, [rawKey, dirty, auto, schedule]);
+
+  // Brouillon local (D-511) : gardé à chaque saisie, proposé au retour, effacé une fois enregistré.
+  const [draft, setDraft] = useStoredState<Raw | null>(`form:draft:${draftKey ?? ""}`, null);
+  const [offered, setOffered] = useState(() => Boolean(draftKey && draft && JSON.stringify(draft) !== rawKey));
+  useEffect(() => {
+    if (!draftKey || offered) return;
+    if (dirty) setDraft(model.raw);
+    else if (draft !== null) setDraft(null);
+  }, [rawKey, dirty, draftKey, offered]);
+  useEffect(() => {
+    if (draftKey && status === "saved") setDraft(null);
+  }, [status, draftKey]);
 
   const notify = onDirtyChange;
   useEffect(() => {
@@ -300,7 +343,33 @@ function FormPageBody({ title, description, sections, steps, initialValues, subm
       className={root}
     >
       <div className={content}>
-        <Header id={`${id}-title`} title={title} description={description} />
+        <Header id={`${id}-title`} title={title} description={description} status={auto ? <AutosaveStatus state={status === "error" && saver.state === "saved" ? "failed" : saver.state} onRetry={() => void saver.retry()} /> : undefined} />
+        {offered && draft && (
+          <div className="mt-3">
+            <Alert tone="info" title={m.draftFound}>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  onPress={() => {
+                    model.replace(draft);
+                    setOffered(false);
+                  }}
+                >
+                  {m.draftRestore}
+                </Button>
+                <Button
+                  size="sm"
+                  onPress={() => {
+                    setDraft(null);
+                    setOffered(false);
+                  }}
+                >
+                  {m.draftDelete}
+                </Button>
+              </div>
+            </Alert>
+          </div>
+        )}
         {steps && (
           <div className="mt-4 mb-2">
             <ProgressIndicator label={m.formSteps} steps={items} current={items[step]!.id} onSelect={(sid) => go(items.findIndex((s) => s.id === sid))} />
@@ -332,7 +401,7 @@ function FormPageBody({ title, description, sections, steps, initialValues, subm
         )}
       </div>
       {/* Pied collé en bas : état d'enregistrement, « Annuler », « Précédent », action principale (D-022, D-194, D-364). */}
-      <footer
+      {!auto && <footer
         className={cx(
           "sticky bottom-0 z-10 mt-6 flex flex-wrap items-center gap-2 border-t border-line bg-surface px-(--pad) py-2.5",
           "max-tablet:[&>button]:flex-1",
@@ -361,7 +430,7 @@ function FormPageBody({ title, description, sections, steps, initialValues, subm
         <Button type="submit" variant="primary" isPending={saving}>
           {steps && !isRecap ? m.forward : submitLabel}
         </Button>
-      </footer>
+      </footer>}
     </form>
   );
 }

@@ -4,6 +4,7 @@ import type { Key } from "react-aria-components";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { DropdownMenu, useContextMenu } from "./DropdownMenu";
 import { IconButton } from "../IconButton/IconButton";
+import { Button } from "../Button/Button";
 import { MoreHorizontal, Plus, Search, Settings } from "../../icons";
 
 const meta: Meta<typeof DropdownMenu> = {
@@ -244,5 +245,41 @@ export const InactifAvecRaison: Story = {
     await userEvent.keyboard("{ArrowDown}");
     await expect(document.activeElement).toHaveTextContent("Exporter");
     await userEvent.keyboard("{Escape}");
+  },
+};
+
+const onMove = fn();
+const FOLDERS = ["Atlas", "Borée", "Calypso", "Dédale", "Éole", "Frégate", "Galatée", "Hélios", "Iris"];
+
+/** Menu long (D-514) : dès 8 éléments, un filtre en tête ; sections gardées, « Aucun résultat », compteur par élément. */
+export const MenuFiltrable: Story = {
+  render: () => (
+    <DropdownMenu label="Déplacer vers" trigger={<Button>Déplacer vers…</Button>}>
+      <DropdownMenu.Section title="Projets actifs">
+        {FOLDERS.slice(0, 5).map((f, i) => (
+          <DropdownMenu.Item key={f} label={f} meta={i * 3} onAction={() => onMove(f)} />
+        ))}
+      </DropdownMenu.Section>
+      <DropdownMenu.Section title="Archives">
+        {FOLDERS.slice(5).map((f) => (
+          <DropdownMenu.Item key={f} label={f} onAction={() => onMove(f)} />
+        ))}
+      </DropdownMenu.Section>
+    </DropdownMenu>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Déplacer vers…" }));
+    const filter = await waitFor(() => body().getByRole("searchbox", { name: "Filtrer le menu" }));
+    await waitFor(() => expect(filter).toHaveFocus());
+    await expect(body().getByRole("menuitem", { name: /Dédale/ })).toHaveTextContent("9");
+    // Sans tenir compte des accents.
+    await userEvent.keyboard("eole");
+    await waitFor(() => expect(body().getAllByRole("menuitem")).toHaveLength(1));
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(onMove).toHaveBeenCalledWith("Éole");
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Déplacer vers…" }));
+    await waitFor(() => expect(body().getByRole("searchbox")).toHaveFocus());
+    await userEvent.keyboard("zzz");
+    await waitFor(() => expect(body().getByRole("menu")).toHaveTextContent("Aucun résultat"));
   },
 };

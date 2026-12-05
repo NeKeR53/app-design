@@ -175,3 +175,34 @@ export const DansUnDialogNatif: Story = {
     native.close();
   },
 };
+
+function AnchoredPopover() {
+  const anchor = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex items-center gap-3">
+      <IconButton icon={<Settings />} label="Réglages rapides" buttonRef={anchor} onPress={() => setOpen((v) => !v)} />
+      <Button size="sm" onPress={() => setOpen(true)}>Ouvrir depuis ailleurs</Button>
+      <Popover title="Réglages rapides" subtitle="Projet Atlas" width="lg" anchorRef={anchor} isOpen={open} onOpenChange={setOpen}>
+        <TextInput label="Nom affiché" />
+      </Popover>
+    </div>
+  );
+}
+
+/** Ancre sans bouton (D-515) : le volet s'ouvre sous un bouton existant, même ouvert d'ailleurs ; fermé, le focus revient à l'ancre. */
+export const AncreExistante: Story = {
+  render: () => <AnchoredPopover />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Ouvrir depuis ailleurs" }));
+    const dialog = await waitFor(() => body().getByRole("dialog", { name: "Réglages rapides" }));
+    await expect(dialog).toHaveTextContent("Projet Atlas");
+    await expect(Math.round(dialog.closest(".socle-box")!.getBoundingClientRect().width)).toBe(440);
+    const anchor = c.getByRole("button", { name: "Réglages rapides" });
+    await expect(dialog.closest(".socle-box")!.getBoundingClientRect().top).toBeGreaterThanOrEqual(anchor.getBoundingClientRect().bottom);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(anchor).toHaveFocus());
+  },
+};

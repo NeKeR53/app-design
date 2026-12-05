@@ -1,6 +1,6 @@
 # Tabs
 Statut : validé (2026-11-21) — Version : depuis 0.1.0
-Validation : docs/validation/components/Tabs-v1.html
+Validation : docs/validation/components/Tabs-v1.html, docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
 
 ## Rôle
 Onglets de vues d'une page, dans la barre supérieure d'AppShell (D-021). Ils passent d'une vue à l'autre de la même page : « Tous les documents », « Créer un rapport », « Édition du rapport ».
@@ -28,11 +28,14 @@ Variante signature d'un thème d'organisation (`theme.signature.tabs`, D-337) ; 
 | `items` | `{ id, label, closable?, isDirty? }[]` | — (obligatoire) | Vues de la page. Les vues déclarées par la page sont fixes ; une vue ouverte depuis un élément est fermable (D-021). `isDirty` : vue modifiée, non enregistrée (D-349). |
 | `selectedId` / `onSelectionChange` | `string` / `(id) => void` | — (obligatoire) | Vue active. |
 | `onClose` | `(id) => void \| boolean` | aucun | Fermeture d'une vue fermable, appelée avant tout changement de vue. Rendre `false` annule (par exemple pour confirmer). La vue de gauche ne s'active que quand l'app retire la vue active de `items`. Obligatoire si une vue a `closable`. |
+| `placement` | `"bar" \| "content"` | `bar` | `content` : onglets soulignés dans le contenu, sans Mod+1 à 9 ; nom accessible `pageTitle` (D-512). |
+| `items[].meta` | `string \| number` | aucun | Compteur après le libellé, en `--fg-3` (D-512). |
+| `items[].menu` | `{ label, items }` | aucun | Menu de l'onglet : chevron, clic droit, Maj+F10, touche Menu (D-512). |
 
 ## Exclus
-- Pas d'icône ni de badge dans un onglet dans cette version.
+- Pas d'icône dans un onglet ; un compteur passe par `meta` (D-512).
 - Pas de réordonnancement par glisser dans cette version.
-- Pas d'onglets dans le contenu d'une page dans cette version : on ajoutera une option facultative si le besoin apparaît.
+- Pas d'onglets dans le contenu sans titre de section au-dessus (`placement="content"`, D-512).
 - Pas de `className` ni de `style`.
 
 ## États
@@ -54,6 +57,7 @@ Variante signature d'un thème d'organisation (`theme.signature.tabs`, D-337) ; 
 | Vue modifiée : point à la place du ×, × au survol et au focus ; nom « <libellé> (modifié) » ; la fermeture passe par `onClose`, qui peut rendre `false` pour confirmer (D-349) | réglable par l'app (`isDirty`) | `VueModifiee` |
 | Trop de vues : la rangée défile, un chevron liste toutes les vues, l'onglet actif reste visible ; sur mobile, le titre de la vue ouvre la liste (D-027) | verrouillé | `Debordement` |
 | Changement de vue immédiat, sans animation (D-026) | verrouillé | `Selection` |
+| Onglets dans le contenu : soulignés de 2 px à l'accent, compteur, menu par onglet ; pas de raccourcis Mod+1 à 9 (D-512) | réglable par l'app (`placement`, `meta`, `menu`) | `DansLeContenu` |
 
 ## Contenu
 - Libellé tronqué au-delà de 200 px, avec le libellé complet dans une info-bulle (`Tooltip`).
@@ -87,7 +91,7 @@ Uniquement dans la barre supérieure d'AppShell, après le nom de la page et un 
 Contient `IconButton` (chevron), `Tooltip` (libellés tronqués) et un `DropdownMenu` (liste des vues). Utilisé par `AppShell`.
 
 ## Décisions
-D-006, D-021, D-026, D-027, D-038, D-039, D-040, D-041, D-337
+D-006, D-021, D-026, D-027, D-038, D-039, D-040, D-041, D-337, D-512
 
 ## Questions ouvertes
 Aucune.

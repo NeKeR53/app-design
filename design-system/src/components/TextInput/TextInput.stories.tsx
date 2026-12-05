@@ -303,3 +303,20 @@ export const Mentions: Story = {
     dialog.close();
   },
 };
+
+/** Mot de passe (D-519) : valeur masquée ; « Afficher la valeur » bascule ; ni correcteur ni autocomplétion. */
+export const MotDePasse: Story = {
+  render: () => <TextInput label="Clé d'API" type="password" defaultValue="sk-12345" />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const input = canvasElement.querySelector("input")!;
+    await expect(input).toHaveAttribute("type", "password");
+    await expect(input).toHaveAttribute("autocomplete", "off");
+    await expect(input).toHaveAttribute("spellcheck", "false");
+    const eye = c.getByRole("button", { name: "Afficher la valeur" });
+    await expect(eye).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(eye);
+    await expect(input).toHaveAttribute("type", "text");
+    await expect(eye).toHaveAttribute("aria-pressed", "true");
+  },
+};

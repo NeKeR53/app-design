@@ -1,6 +1,6 @@
 /*
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
- * licence Apache 2.0. Spec : Tabs.spec.md.
+ * licence Apache 2.0. Spec : Tabs.spec.md. D-512 : onglets dans le contenu, compteur et menu par onglet.
  */
 import {
   useEffect,
@@ -12,6 +12,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
+  type ReactNode,
 } from "react";
 import { Tab, TabList, Tabs as RACTabs } from "react-aria-components/Tabs";
 import { Button } from "react-aria-components/Button";
@@ -22,7 +23,7 @@ import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
 import { Check, ChevronDown, X } from "../../icons";
 import { IconButton } from "../IconButton/IconButton";
-import { itemClass, popoverClass } from "../DropdownMenu/DropdownMenu";
+import { DropdownMenu, isContextMenuKey, itemClass, popoverClass } from "../DropdownMenu/DropdownMenu";
 import { OverflowTooltip } from "../Tooltip/OverflowTooltip";
 import { PopoverTopLayer } from "../../lib/topLayer";
 
@@ -33,6 +34,13 @@ export interface TabItem {
   closable?: boolean;
   /** Vue modifiée, non enregistrée : un point remplace le × (le × revient au survol et au focus) ; nom « … (modifié) » (D-349). */
   isDirty?: boolean;
+  /** Compteur ou précision courte après le libellé, en `--fg-3` : « 12 » (D-512). Lu avec le libellé. */
+  meta?: string | number;
+  /**
+   * Menu de l'onglet (D-512) : un chevron après le libellé l'ouvre ; aussi le clic droit, Maj+F10 et la touche Menu
+   * sur l'onglet. `items` : `DropdownMenu.Item`, `DropdownMenu.Section`, `DropdownMenu.Separator`.
+   */
+  menu?: { label: string; items: ReactNode };
 }
 
 export interface TabsProps {
@@ -53,6 +61,12 @@ export interface TabsProps {
    * Sans lui, pas de lien `aria-controls` / `aria-labelledby`.
    */
   id?: string;
+  /**
+   * `bar` (défaut) : vues de la page, dans la barre du haut. `content` : onglets soulignés dans le contenu, sous un
+   * titre de section ; même clavier, sans les raccourcis Mod+1 à 9 (réservés aux vues de la page) (D-512).
+   * Le nom accessible est alors `pageTitle` tel quel.
+   */
+  placement?: "bar" | "content";
 }
 
 /*
@@ -114,7 +128,47 @@ const tabClass = cx(
   insetFocusRing,
 );
 
-export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle, id }: TabsProps) {
+/** Onglet dans le contenu (D-512) : souligné de 2 px à l'accent quand il est actif, sans fond. */
+const contentTabClass = cx(
+  "group relative flex h-(--row-h) max-w-[240px] shrink-0 cursor-default items-center border-b-2 border-transparent pl-1 text-md text-fg-2 select-none",
+  "data-hovered:text-fg data-selected:border-accent data-selected:font-medium data-selected:text-fg",
+  insetFocusRing,
+);
+
+/** Chevron qui ouvre le menu d'un onglet (D-512) : hors de l'ordre de tabulation, comme le ×. */
+function TabMenu({ tab }: { tab: TabItem }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  if (!tab.menu) return null;
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        tabIndex={-1}
+        data-tab-menu=""
+        aria-label={tab.menu.label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onPointerDown={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(true);
+        }}
+        className={cx(buttonReset, "ml-0.5 inline-grid size-5 shrink-0 place-items-center rounded-sm text-fg-3 hover:bg-field hover:text-fg aria-expanded:bg-field")}
+      >
+        <ChevronDown size={12} />
+      </button>
+      <DropdownMenu label={tab.menu.label} title={tab.label} anchor={ref} isOpen={open} onOpenChange={setOpen}>
+        {tab.menu.items}
+      </DropdownMenu>
+    </>
+  );
+}
+
+export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle, id, placement = "bar" }: TabsProps) {
+  const inContent = placement === "content";
   const { isMac } = useSocle();
   const m = useMessages();
   const listRef = useRef<HTMLDivElement>(null);
@@ -155,8 +209,9 @@ export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle,
     listRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [selectedId]);
 
-  // Mod+1 à 9 : vue de même rang (D-021).
+  // Mod+1 à 9 : vue de même rang (D-021). Pas pour des onglets dans le contenu (D-512).
   useEffect(() => {
+    if (inContent) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (!(isMac ? e.metaKey : e.ctrlKey) || e.altKey || e.shiftKey || !/^[1-9]$/.test(e.key)) return;
       const item = items[Number(e.key) - 1];
@@ -167,7 +222,7 @@ export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle,
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [items, isMac, onSelectionChange]);
+  }, [items, isMac, onSelectionChange, inContent]);
 
   // React Aria garde en cache le rendu des onglets : le × lit toujours l'état le plus récent.
   const latest = useRef({ items, selectedId, onSelectionChange, onClose });
@@ -201,12 +256,27 @@ export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle,
   const tabIdFromEvent = (e: { target: EventTarget }) =>
     (e.target as HTMLElement).closest('[role="tab"]')?.querySelector<HTMLElement>("[data-tab-id]")?.dataset.tabId;
   const onKeyDown = (e: KeyboardEvent) => {
+    // Maj+F10, touche Menu : le menu de l'onglet (D-512).
+    if (isContextMenuKey(e)) {
+      const trigger = (e.target as HTMLElement).closest('[role="tab"]')?.querySelector<HTMLElement>("[data-tab-menu]");
+      if (trigger) {
+        e.preventDefault();
+        trigger.click();
+      }
+      return;
+    }
     if (e.key !== "Delete" && e.key !== "Backspace") return;
     const id = tabIdFromEvent(e);
     if (id) {
       e.preventDefault();
       close(id);
     }
+  };
+  const onContextMenu = (e: MouseEvent) => {
+    const trigger = (e.target as HTMLElement).closest('[role="tab"]')?.querySelector<HTMLElement>("[data-tab-menu]");
+    if (!trigger) return;
+    e.preventDefault();
+    trigger.click();
   };
   const onAuxClick = (e: MouseEvent) => {
     if (e.button !== 1) return;
@@ -220,28 +290,31 @@ export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle,
   );
 
   return (
-    <div className="flex min-w-0 items-center gap-1">
-      {/* Bureau et tablette : rangée d'onglets */}
+    <div className={cx("flex min-w-0 items-center gap-1", inContent && "border-b border-line")}>
+      {/* Bureau et tablette : rangée d'onglets ; dans le contenu, toujours (D-512). */}
       <RACTabs
         selectedKey={selectedId}
         onSelectionChange={(k) => onSelectionChange(String(k))}
         keyboardActivation="automatic"
-        className="flex min-w-0 max-tablet:hidden"
+        className={cx("flex min-w-0", !inContent && "max-tablet:hidden")}
       >
         {/* Suppr ou Retour arrière, et clic du milieu, ferment une vue fermable (Tabs.spec.md). */}
-        <div className="flex min-w-0" onKeyDownCapture={onKeyDown} onAuxClick={onAuxClick}>
+        <div className="flex min-w-0" onKeyDownCapture={onKeyDown} onAuxClick={onAuxClick} onContextMenu={onContextMenu}>
         <TabList
           ref={listRef}
-          aria-label={m.viewsOf(pageTitle)}
+          aria-label={inContent ? pageTitle : m.viewsOf(pageTitle)}
           items={items}
-          className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]"
+          dependencies={[items]}
+          className={cx("flex min-w-0 items-center overflow-x-auto [scrollbar-width:none]", inContent ? "-mb-px gap-3" : "gap-0.5")}
         >
           {(t) => (
-            <Tab id={t.id} className={cx(tabClass, t.closable || t.isDirty ? "pr-1" : "pr-2.5")}>
+            <Tab id={t.id} className={cx(inContent ? contentTabClass : tabClass, t.closable || t.isDirty || t.menu ? "pr-1" : inContent ? "pr-1" : "pr-2.5")}>
               <span data-tab-id={t.id} className="contents">
                 <OverflowTooltip text={t.label} />
+                {t.meta !== undefined && t.meta !== "" && <span className="ml-1.5 shrink-0 text-sm text-fg-3 tabular-nums">{t.meta}</span>}
                 {t.isDirty && <span className="sr-only"> ({m.modified})</span>}
               </span>
+              <TabMenu tab={t} />
               {/* Vue modifiée : point de 6 px à la place du × ; au survol et au focus, le × revient (D-349). */}
               {t.isDirty && (
                 <span
@@ -285,7 +358,7 @@ export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle,
         <span className="max-tablet:hidden">{viewList(<IconButton icon={<ChevronDown />} label={m.allViews} />, "bottom end")}</span>
       )}
       {/* Mobile : le titre de la vue ouvre la liste des vues (D-021, D-027) */}
-      <span className="hidden min-w-0 max-tablet:inline-flex">
+      <span className={cx("hidden min-w-0", !inContent && "max-tablet:inline-flex")}>
         {viewList(
           <Button aria-label={m.currentView(current?.label ?? "")} className={cx(buttonReset, "flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1 font-medium text-fg", focusRing)}>
             <span className="truncate">{current?.label}</span>

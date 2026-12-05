@@ -1,13 +1,16 @@
 /*
  * Champ de saisie d'une ligne. Spec : TextInput.spec.md.
  * Décisions : D-022, D-130 à D-133 ; D-343 (limite dépassable), D-344 (message d'obligation) ; D-478 (focus et clavier pilotés par l'app) ;
- * D-488 (mentions « @Nom » dans le texte).
+ * D-488 (mentions « @Nom » dans le texte) ; D-519 (mot de passe avec œil).
  * Adapté du starter Tailwind de React Aria (Apache 2.0).
  */
 import { useCallback, useId, useRef, useState, type Ref } from "react";
+import { Button } from "react-aria-components/Button";
+import { Eye, EyeOff } from "../../icons";
+import { Tooltip } from "../Tooltip/Tooltip";
 import { Input, TextField as RACTextField, type TextFieldProps as RACTextFieldProps } from "react-aria-components/TextField";
 import { useMessages } from "../../provider/SocleProvider";
-import { cx } from "../../lib/cx";
+import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { CharCount, FieldHelp, FieldLabel, ReadOnlyLock, defined, fieldBox, fieldRoot, withMaxLength, type FieldBaseProps } from "../Field/Field";
 import { useTextMentions, type TextMentions } from "../Field/textMentions";
 
@@ -16,7 +19,10 @@ export interface TextInputProps extends FieldBaseProps {
   defaultValue?: string;
   onChange?: (value: string) => void;
   onBlur?: () => void;
-  /** Clavier adapté sur mobile ; `email` et `url` vérifient aussi le format. */
+  /**
+   * Clavier adapté sur mobile ; `email` et `url` vérifient aussi le format. `password` masque la valeur, avec un
+   * bouton « Afficher » au bout du champ ; ni correcteur ni autocomplétion, sauf `autoComplete` donné (D-519).
+   */
   type?: "text" | "email" | "url" | "tel" | "password";
   /** Vérification de la valeur : renvoie la phrase qui dit quoi corriger, ou null (D-132). */
   validate?: (value: string) => string | null | undefined;
@@ -62,8 +68,11 @@ export function TextInput({
   inputRef,
   mentions,
   onKeyDown,
+  autoComplete,
   ...rest
 }: TextInputProps) {
+  const [revealed, setRevealed] = useState(false);
+  const secret = type === "password";
   const m = useMessages();
   const countId = useId();
   const [inner, setInner] = useState(defaultValue ?? "");
@@ -99,7 +108,8 @@ export function TextInput({
         "aria-describedby": over ? countId : undefined,
       })}
       onChange={setText}
-      type={type}
+      type={secret && revealed ? "text" : type}
+      {...(secret ? { autoComplete: autoComplete ?? "off", spellCheck: "false", autoCorrect: "off", autoCapitalize: "off" } : defined({ autoComplete }))}
       className={fieldRoot(width)}
     >
       <FieldLabel isRequired={isRequired} hidden={hideLabel}>{label}</FieldLabel>
@@ -108,8 +118,23 @@ export function TextInput({
           ref={setRef}
           {...defined({ placeholder })}
           {...mention.inputProps}
-          className={cx(fieldBox({ isReadOnly }), "h-(--row-h) px-2.5 placeholder:text-fg-3", isReadOnly && "pr-8")}
+          className={cx(fieldBox({ isReadOnly }), "h-(--row-h) px-2.5 placeholder:text-fg-3", (isReadOnly || secret) && "pr-8", isReadOnly && secret && "pr-14")}
         />
+        {secret && (
+          // Œil au bout du champ (D-519) : bascule l'affichage, garde le focus dans le formulaire.
+          <span className={cx("absolute inset-y-0 flex items-center", isReadOnly ? "right-7" : "right-1")}>
+            <Tooltip content={revealed ? m.hideValue : m.showValue}>
+              <Button
+                aria-label={m.showValue}
+                aria-pressed={revealed}
+                onPress={() => setRevealed((v) => !v)}
+                className={cx(buttonReset, "inline-grid size-6 place-items-center rounded-sm text-fg-2 data-hovered:bg-hover data-hovered:text-fg [&>svg]:size-3.5", focusRing)}
+              >
+                {revealed ? <EyeOff /> : <Eye />}
+              </Button>
+            </Tooltip>
+          </span>
+        )}
         {isReadOnly && <ReadOnlyLock />}
       </div>
       {mention.list}
