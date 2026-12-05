@@ -536,9 +536,9 @@ export const Deplacable: Story = {
     const win = await waitFor(() => body().getByRole("dialog", { name: "Journal du déploiement" }));
     await expect(win).toHaveAttribute("aria-modal", "false");
     // Le reste de la page reste utilisable.
-    await userEvent.click(c.getByRole("textbox", { name: "Champ de la page" }));
+    await userEvent.click(c.getByRole("textbox", { name: /^Champ de la page/ }));
     await userEvent.keyboard("ok");
-    await expect(c.getByRole("textbox", { name: "Champ de la page" })).toHaveValue("ok");
+    await expect(c.getByRole("textbox", { name: /^Champ de la page/ })).toHaveValue("ok");
     // Au clavier : Alt+Maj+flèche droite déplace de 16 px.
     win.focus();
     const left = win.getBoundingClientRect().left;
@@ -578,6 +578,7 @@ export const ModaleDeTravail: Story = {
     const dlg = await waitFor(() => body().getByRole("dialog", { name: "Secrets du produit Atlas" }));
     await expect(within(dlg).getByRole("toolbar")).toContainElement(within(dlg).getByRole("textbox", { name: "Rechercher" }));
     const aside = within(dlg).getByRole("complementary", { name: "Panneau de détail" });
-    await expect(Math.round(aside.getBoundingClientRect().width)).toBe(360);
+    // Largeur de mise en page : la fenêtre s'ouvre avec un léger zoom (socle-pop).
+    await expect(aside.offsetWidth).toBe(360);
   },
 };

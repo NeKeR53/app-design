@@ -290,7 +290,11 @@ export const Reordonner: Story = {
     await expect(handle).toBeInTheDocument();
     handle.focus();
     await userEvent.keyboard("{Enter}");
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{Enter}");
+    // Le glisser au clavier démarre en différé : on attend la ligne saisie avant de choisir la place.
+    await waitFor(() => expect(canvasElement.querySelector("[data-dragging]")).not.toBeNull());
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
+    await waitFor(() => expect(canvasElement.querySelector("[data-drop-target]")).not.toBeNull());
+    await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(onReorder).toHaveBeenCalled());
     await expect(onReorder.mock.calls[0]![0]).toEqual(["a"]);
     await waitFor(() => expect(c.getAllByRole("row")[0]).toHaveTextContent("Synthèse hebdomadaire"));

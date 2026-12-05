@@ -373,12 +373,12 @@ export const FormulaireDansLePanneau: Story = {
   render: () => <FormDrawer />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole("textbox", { name: "Nom" }));
+    await userEvent.click(c.getByRole("textbox", { name: /^Nom/ }));
     await userEvent.keyboard("{Control>}{Enter}{/Control}");
     await expect(onSave).toHaveBeenCalledTimes(1);
     await userEvent.click(c.getByRole("button", { name: "Enregistrer" }));
     await expect(onSave).toHaveBeenCalledTimes(2);
-    await userEvent.click(c.getByRole("textbox", { name: "Nom" }));
+    await userEvent.click(c.getByRole("textbox", { name: /^Nom/ }));
     await userEvent.keyboard("{Escape}");
     const dlg = await waitFor(() => within(document.body).getByRole("alertdialog"));
     await expect(onCancelForm).not.toHaveBeenCalled();

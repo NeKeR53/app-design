@@ -670,7 +670,7 @@ export const EnregistrementAutomatique: StoryObj = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.queryByRole("button", { name: "Enregistrer" })).toBeNull();
-    await userEvent.type(c.getByRole("textbox", { name: "Description" }), "Refonte");
+    await userEvent.type(c.getByRole("textbox", { name: /^Description/ }), "Refonte");
     await waitFor(() => expect(autoSave).toHaveBeenCalledTimes(1), { timeout: 2000 });
     await expect(autoSave.mock.calls[0]![0]).toMatchObject({ name: "Atlas", description: "Refonte" });
     await waitFor(() => expect(c.getByRole("status")).toHaveTextContent("Enregistré"));
@@ -691,7 +691,7 @@ export const Brouillon: StoryObj = {
     const c = within(canvasElement);
     await expect(c.getByText("Un brouillon non enregistré a été retrouvé.")).toBeInTheDocument();
     await userEvent.click(c.getByRole("button", { name: "Restaurer" }));
-    await expect(c.getByRole("textbox", { name: "Description" })).toHaveValue("Brouillon gardé");
+    await expect(c.getByRole("textbox", { name: /^Description/ })).toHaveValue("Brouillon gardé");
     await expect(c.queryByText("Un brouillon non enregistré a été retrouvé.")).toBeNull();
   },
 };
