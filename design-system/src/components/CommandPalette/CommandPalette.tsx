@@ -140,7 +140,12 @@ export function CommandPalette({ isOpen, onOpenChange, groups, label, placeholde
       <RACModal className="socle-box flex max-h-[min(560px,70vh)] w-[640px] max-w-full flex-col self-start overflow-hidden rounded-lg border border-line bg-surface-raised font-sans text-md text-fg shadow-lg outline-none">
         <AriaDialog aria-label={label ?? m.commandPalette} className="flex min-h-0 flex-1 flex-col outline-none">
           <Autocomplete inputValue={query} onInputChange={setQuery}>
-            <SearchField aria-label={label ?? m.commandPalette} autoFocus className="flex shrink-0 items-center gap-2 border-b border-line px-3">
+            {/* Échap ferme la palette, même avec du texte : le champ de recherche le viderait sinon (D-522). */}
+            <SearchField
+              aria-label={label ?? m.commandPalette}
+              autoFocus
+              onKeyDown={(e) => { if (e.key === "Escape") onOpenChange(false); else e.continuePropagation(); }}
+              className="flex shrink-0 items-center gap-2 border-b border-line px-3">
               <Search className="shrink-0 text-fg-3" />
               <Input
                 placeholder={placeholder ?? m.commandPlaceholder}

@@ -35,8 +35,6 @@ export default defineConfig({
       "react-aria-components/Tabs",
       "react-aria-components/Tree",
       "react-aria-components/useDragAndDrop",
-      // Sous-entrée socle-ui/mermaid : chargée par import() dans les stories.
-      "mermaid",
       "react-aria-components/Table",
       "react-aria-components/Virtualizer",
       "react-aria-components/GridList",
