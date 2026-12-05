@@ -78,6 +78,16 @@ export interface SocleMessages {
   gridLoadingChildren: string;
   gridTrue: string;
   gridFalse: string;
+  diagramLabel: string;
+  copySource: string;
+  sourceCopied: string;
+  enlargeDiagram: string;
+  diagramError: string;
+  diagramLoading: string;
+  commandPalette: string;
+  commandPlaceholder: string;
+  recentCommands: string;
+  searchFailed: string;
   autosaveInvalid: string;
   autosaveFailed: string;
   draftFound: string;
@@ -700,6 +710,16 @@ export const frenchMessages: SocleMessages = {
   gridLoadingChildren: "Chargement des lignes enfants…",
   gridTrue: "VRAI",
   gridFalse: "FAUX",
+  diagramLabel: "Schéma",
+  copySource: "Copier le source",
+  sourceCopied: "Source copié",
+  enlargeDiagram: "Agrandir",
+  diagramError: "Schéma illisible",
+  diagramLoading: "Chargement du schéma…",
+  commandPalette: "Palette de commandes",
+  commandPlaceholder: "Rechercher une commande ou un objet…",
+  recentCommands: "Récents",
+  searchFailed: "Recherche impossible",
   autosaveInvalid: "À corriger",
   autosaveFailed: "Échec de l'enregistrement",
   draftFound: "Un brouillon non enregistré a été retrouvé.",

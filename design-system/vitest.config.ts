@@ -29,6 +29,8 @@ export default defineConfig({
       "react-aria-components/SearchField",
       "react-aria-components/ListBox",
       "react-aria-components/useDragAndDrop",
+      // Sous-entrée socle-ui/mermaid : chargée par import() dans les stories.
+      "mermaid",
       "react-aria-components/Tooltip",
       "react-aria-components/Tabs",
       "react-aria-components/Tree",

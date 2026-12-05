@@ -5,7 +5,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { DropdownMenu, useContextMenu } from "./DropdownMenu";
 import { IconButton } from "../IconButton/IconButton";
 import { Button } from "../Button/Button";
-import { MoreHorizontal, Plus, Search, Settings } from "../../icons";
+import { Copy, MoreHorizontal, Pencil, Plus, Search, Settings, X } from "../../icons";
 
 const meta: Meta<typeof DropdownMenu> = {
   title: "Composants/DropdownMenu",
@@ -281,5 +281,30 @@ export const MenuFiltrable: Story = {
     await waitFor(() => expect(body().getByRole("searchbox")).toHaveFocus());
     await userEvent.keyboard("zzz");
     await waitFor(() => expect(body().getByRole("menu")).toHaveTextContent("Aucun résultat"));
+  },
+};
+
+const onIcon = fn();
+/** Rangée d'icônes (D-523) : nom et raccourci en info-bulle ; ← → ; l'action destructrice en dernier, en rouge. */
+export const RangeeDIcones: Story = {
+  render: () => (
+    <DropdownMenu label="Actions sur la carte" layout="icons" trigger={<IconButton icon={<MoreHorizontal />} label="Actions sur la carte" />}>
+      <DropdownMenu.Item label="Supprimer" icon={<X />} danger onAction={() => onIcon("delete")} />
+      <DropdownMenu.Item label="Renommer" icon={<Pencil />} shortcut="F2" onAction={() => onIcon("rename")} />
+      <DropdownMenu.Item label="Copier" icon={<Copy />} shortcut="Mod+C" onAction={() => onIcon("copy")} />
+    </DropdownMenu>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Actions sur la carte" }));
+    const menu = await waitFor(() => body().getByRole("menu", { name: "Actions sur la carte" }));
+    await expect(menu).toHaveAttribute("aria-orientation", "horizontal");
+    const items = within(menu).getAllByRole("menuitem");
+    await expect(items.map((i) => i.getAttribute("aria-label"))).toEqual(["Renommer", "Copier", "Supprimer"]);
+    await waitFor(() => expect(items[0]).toHaveFocus());
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(items[1]).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(onIcon).toHaveBeenCalledWith("copy");
+    await waitFor(() => expect(body().queryByRole("menu")).toBeNull());
   },
 };

@@ -1,5 +1,5 @@
 /*
- * Rendu de Markdown (GFM) en lecture. Spec : Markdown.spec.md. Décisions : D-300 à D-304 ; D-494.
+ * Rendu de Markdown (GFM) en lecture. Spec : Markdown.spec.md. Décisions : D-300 à D-304 ; D-494 ; D-524.
  * Exporté par la sous-entrée `socle-ui/markdown` (D-300) : react-markdown et remark-gfm sont
  * des dépendances facultatives, installées par l'app qui s'en sert.
  */
@@ -13,6 +13,7 @@ import { Link } from "../Link/Link";
 import { Check, Copy } from "../../icons";
 import { cx, nativeFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
+import { codeRendererFor } from "../../lib/codeRenderers";
 
 export type MarkdownHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -120,7 +121,8 @@ export const Markdown = memo(function Markdown({ children, headingLevel = 2, onL
         const language = (Array.isArray(className) ? className : [className]).map(String).find((c) => c.startsWith("language-"))?.slice(9) ?? "";
         // Le rendu Markdown ajoute un retour final au contenu du bloc.
         const text = textOf(code).replace(/\n$/, "");
-        const custom = language ? renderCode?.(language, text) : undefined;
+        // `renderCode` d'abord ; sinon un rendu enregistré par une sous-entrée, comme socle-ui/mermaid (D-524).
+        const custom = language ? (renderCode?.(language, text) ?? codeRendererFor(language)?.(text)) : undefined;
         return custom !== undefined ? <div className="mb-3">{custom}</div> : <CodeBlock text={text} />;
       },
       blockquote: ({ children: content }) => (
