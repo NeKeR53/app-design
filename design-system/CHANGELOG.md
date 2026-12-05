@@ -2,6 +2,15 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.51.0] — 2026-12-05
+
+### Ajouté
+- `DataGrid` : grille éditable façon tableur. Case active et plage (Maj+flèches, glisser), saisie dans la case (taper remplace ; F2, Entrée, double-clic ; Entrée descend, Tab passe à droite, Échap annule), colonnes `text`, `number`, `select` et `checkbox`, copier-coller en TSV avec Excel, effacement, annulation (Ctrl+Z, Ctrl+Y), un lot par geste à `onChange` avec retour en arrière si sa promesse est rejetée, `validate`, `isCellReadOnly`, `rangeMenu`, lignes enfants, groupes, densité compacte, `cellTone` (D-502 à D-508). Stories `ParDefaut`, `Saisie`, `Choix`, `PlageEtCollage`, `Copie`, `CasesACocher`, `Effacer`, `ValeurRefusee`, `EnregistrementRefuse`, `LignesEnfants`, `MenuDeLaPlage`, `GroupesCompacts`.
+- `Table` : lignes enfants. Une ligne avec `children`, ou `hasChildren` et `loadChildren`, se déplie sous un chevron (16 px de retrait par niveau) ; `treegrid`, → déplie, ← replie ou remonte au parent ; `expandedIds`, `defaultExpandedIds`, `onExpandedChange`. Sans enfants, rien ne change (D-506). Story `LignesEnfants`.
+
+### Corrigé
+- Stories `ActionsNormees` et `ActualisationEnCours` d'`ActionBar` : Actualiser en tête, la barre d'outils montrant trois icônes au plus.
+
 ## [1.50.0] — 2026-12-05
 
 ### Ajouté

@@ -1,6 +1,6 @@
 /*
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
- * licence Apache 2.0. Spec : Table.spec.md. Décisions : D-062 à D-067, D-084 à D-087, D-270 à D-276, D-439, D-440.
+ * licence Apache 2.0. Spec : Table.spec.md. Décisions : D-062 à D-067, D-084 à D-087, D-270 à D-276, D-439, D-440, D-500, D-506.
  */
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Key, Selection, SortDescriptor } from "react-aria-components";
@@ -11,7 +11,8 @@ import { Checkbox } from "react-aria-components/Checkbox";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
 import { ErrorBanner, highlight, LoadError, NoResults, ReloadBar, type ResultsStateProps } from "../../lib/results";
-import { ArrowDown, ArrowUp, Check, ChevronDown, Minus } from "../../icons";
+import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronRight, Minus } from "../../icons";
+import { Spinner } from "../Spinner/Spinner";
 import { DropdownMenu, useRowMenu } from "../DropdownMenu/DropdownMenu";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { InGridContext } from "../Badge/Badge";
@@ -107,6 +108,32 @@ export interface TableBaseProps<T extends { id: string }> extends ResultsStatePr
    * après le nom, en `--fg-3` : la précision est coupée la première, les lignes restent simples.
    */
   rowDescriptionPlacement?: "below" | "inline";
+  /**
+   * Lignes enfants (D-506) : une ligne qui porte `children`, ou `hasChildren` avec `loadChildren`, se déplie sous
+   * un chevron dans la colonne principale, avec 16 px de retrait par niveau. Le tableau devient un `treegrid` :
+   * → déplie, ← replie ou remonte au parent.
+   */
+  expandedIds?: Iterable<string>;
+  /** Lignes dépliées au premier affichage. */
+  defaultExpandedIds?: Iterable<string>;
+  onExpandedChange?: (ids: Set<string>) => void;
+  /** Enfants chargés au premier dépliage d'une ligne `hasChildren` (D-506). */
+  loadChildren?: (row: T) => Promise<T[]>;
+}
+
+/** Ligne qui peut porter des enfants (D-506). */
+interface TreeRow {
+  id: string;
+  children?: readonly TreeRow[];
+  hasChildren?: boolean;
+}
+/** Place d'une ligne dans l'arbre. */
+interface TreeMeta {
+  depth: number;
+  parent: string | undefined;
+  expandable: boolean;
+  expanded: boolean;
+  loading: boolean;
 }
 
 /** Ligne de groupe (D-272) : son id ne peut pas croiser celui d'une ligne de l'app. */
@@ -162,6 +189,10 @@ export function Table<T extends { id: string }>({
   defaultCollapsedGroups,
   rowDescription,
   rowDescriptionPlacement = "below",
+  expandedIds,
+  defaultExpandedIds,
+  onExpandedChange,
+  loadChildren,
 }: TableProps<T>) {
   const m = useMessages();
   const key = storageId ?? label;
@@ -220,7 +251,83 @@ export function Table<T extends { id: string }>({
     obs.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-collapsed"] });
     return () => obs.disconnect();
   }, [grouped]);
-  const items: Array<T | GroupItem> = groupBy ? groupRows(rows, groupBy, collapsed) : rows;
+  // Lignes enfants (D-506) : arbre aplati selon les lignes dépliées.
+  const [innerExpanded, setInnerExpanded] = useState(() => new Set(defaultExpandedIds ?? []));
+  const expanded = expandedIds ? new Set(expandedIds) : innerExpanded;
+  const [loadedKids, setLoadedKids] = useState(() => new Map<string, T[]>());
+  const [loadingKids, setLoadingKids] = useState(() => new Set<string>());
+  const tree = new Map<string, TreeMeta>();
+  const withKids = (list: Array<T | GroupItem>): Array<T | GroupItem> => {
+    const out: Array<T | GroupItem> = [];
+    const walk = (row: T, depth: number, parent: string | undefined) => {
+      const kids = ((row as TreeRow).children as T[] | undefined) ?? loadedKids.get(row.id);
+      const expandable = Boolean(kids?.length) || (Boolean((row as TreeRow).hasChildren) && !kids);
+      const isOpen = expandable && expanded.has(row.id);
+      tree.set(row.id, { depth, parent, expandable, expanded: isOpen, loading: loadingKids.has(row.id) });
+      out.push(row);
+      if (isOpen && kids) for (const k of kids) walk(k, depth + 1, row.id);
+    };
+    for (const it of list) {
+      if (isGroup(it)) out.push(it);
+      else walk(it, 0, undefined);
+    }
+    return out;
+  };
+  const items: Array<T | GroupItem> = withKids(groupBy ? groupRows(rows, groupBy, collapsed) : rows);
+  const isTree = [...tree.values()].some((t) => t.expandable || t.depth > 0);
+  const setExpanded = (next: Set<string>) => {
+    if (!expandedIds) setInnerExpanded(next);
+    onExpandedChange?.(next);
+  };
+  const toggleRow = (row: T, open: boolean) => {
+    if (expanded.has(row.id) === open) return;
+    const next = new Set(expanded);
+    if (!open) {
+      next.delete(row.id);
+      setExpanded(next);
+      return;
+    }
+    next.add(row.id);
+    setExpanded(next);
+    const t = row as TreeRow;
+    if (t.children || !t.hasChildren || !loadChildren || loadedKids.has(row.id)) return;
+    setLoadingKids((set) => new Set(set).add(row.id));
+    loadChildren(row)
+      .then((kids) => setLoadedKids((map) => new Map(map).set(row.id, kids)))
+      .catch(() => {
+        const back = new Set(next);
+        back.delete(row.id);
+        setExpanded(back);
+      })
+      .finally(() =>
+        setLoadingKids((set) => {
+          const n = new Set(set);
+          n.delete(row.id);
+          return n;
+        }),
+      );
+  };
+  const rowById = new Map<string, T>();
+  for (const it of items) if (!isGroup(it)) rowById.set(it.id, it);
+  // React Aria ne pose ni `aria-level` ni `aria-expanded` sur les lignes d'un tableau : on les pose, et le rôle
+  // `treegrid`, à chaque changement des lignes (D-506).
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box || !isTree) return;
+    const sync = () => {
+      box.querySelector('[role="grid"]')?.setAttribute("role", "treegrid");
+      box.querySelectorAll<HTMLElement>("[data-tree-level]").forEach((el) => {
+        if (el.getAttribute("aria-level") !== el.dataset.treeLevel) el.setAttribute("aria-level", el.dataset.treeLevel ?? "1");
+        const exp = el.dataset.treeExpanded;
+        if (exp === undefined) el.removeAttribute("aria-expanded");
+        else if (el.getAttribute("aria-expanded") !== exp) el.setAttribute("aria-expanded", exp);
+      });
+    };
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-tree-level", "data-tree-expanded", "role"] });
+    return () => obs.disconnect();
+  }, [isTree]);
   // Au-delà de VIRTUAL_FROM lignes, seules les lignes visibles existent dans la page (D-474) : React Aria les place
   // en cases positionnées. En dessous, le tableau reste un <table> natif, inchangé.
   const virtual = items.length > VIRTUAL_FROM;
@@ -236,7 +343,29 @@ export function Table<T extends { id: string }>({
 
   // Espace replie aussi la ligne de groupe ; Entrée passe par `onAction` de la ligne (D-272).
   const onKeyDown = (e: KeyboardEvent) => {
-    if (onRowMenuKey(e) || e.key !== " " || !groupBy) return;
+    if (onRowMenuKey(e)) return;
+    // Arbre (D-506) : sur la ligne, → déplie puis entre dans les cases ; ← replie, puis remonte au parent.
+    const target = e.target as HTMLElement;
+    if (isTree && (e.key === "ArrowRight" || e.key === "ArrowLeft") && target.getAttribute("role") === "row") {
+      const id = target.dataset.treeId;
+      const row = id === undefined ? undefined : rowById.get(id);
+      const meta = id === undefined ? undefined : tree.get(id);
+      if (!row || !meta) return;
+      const rtl = getComputedStyle(target).direction === "rtl";
+      const forward = (e.key === "ArrowRight") !== rtl;
+      if (forward && meta.expandable && !meta.expanded) toggleRow(row, true);
+      else if (!forward && meta.expanded) toggleRow(row, false);
+      else if (!forward && meta.parent !== undefined) {
+        const parentId = meta.parent;
+        boxRef.current?.querySelectorAll<HTMLElement>("[data-tree-id]").forEach((el) => {
+          if (el.dataset.treeId === parentId) el.focus();
+        });
+      } else return;
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    if (e.key !== " " || !groupBy) return;
     const g = (e.target as HTMLElement).closest<HTMLElement>("[data-group]")?.dataset.group;
     if (g !== undefined) {
       e.preventDefault();
@@ -357,7 +486,7 @@ export function Table<T extends { id: string }>({
             <TableBody
               items={firstLoad ? [] : items}
               // Les cellules se redessinent quand la recherche ou le rendu change, même avec les mêmes lignes (D-087).
-              dependencies={[terms.join("\u0000"), renderCell, rowActions, cellMenu, cellTone]}
+              dependencies={[terms.join("\u0000"), renderCell, rowActions, cellMenu, cellTone, [...expanded].join("\u0000"), [...loadingKids].join("\u0000"), loadedKids]}
               renderEmptyState={() =>
                 firstLoad ? <Skeleton cols={columns.length} /> : empty ? <NoResults terms={terms} onClearSearch={onClearSearch} /> : null
               }
@@ -366,9 +495,18 @@ export function Table<T extends { id: string }>({
                 if (isGroup(item)) return <GroupRow item={item} virtual={virtual} colCount={colCount} isCollapsed={collapsed.includes(item.group)} onToggle={() => toggleGroup(item.group)} countLabel={m.groupCount} />;
                 const row = item;
                 const description = rowDescription?.(row);
+                const meta = isTree ? tree.get(row.id) : undefined;
                 return (
                 <Row
                   id={row.id}
+                  {...(meta
+                    ? {
+                        "data-tree-id": row.id,
+                        "data-tree-level": String(meta.depth + 1),
+                        ...(meta.expandable ? { "data-tree-expanded": String(meta.expanded) } : {}),
+                        ...(meta.loading ? { "aria-busy": true } : {}),
+                      }
+                    : {})}
                   className={cx(
                     "group/row cursor-default outline-none",
                     // Ligne virtuelle : React Aria place les cases ; la ligne prend leur hauteur pour porter l'anneau de focus.
@@ -448,7 +586,24 @@ export function Table<T extends { id: string }>({
                           insetFocusRing,
                         )}
                       >
-                        {i === 0 && rowIcon ? (
+                        {i === 0 && meta ? (
+                          // Ligne d'un arbre (D-506) : retrait de 16 px par niveau, chevron qui déplie au clic.
+                          <span className="flex min-w-0 flex-1 items-center gap-1" style={{ paddingInlineStart: meta.depth * 16 }}>
+                            <span
+                              aria-hidden
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (meta.expandable) toggleRow(row, !meta.expanded);
+                              }}
+                              className="inline-grid size-4 shrink-0 place-items-center text-fg-3"
+                            >
+                              {meta.loading ? <Spinner size="sm" decorative /> : meta.expandable ? meta.expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} /> : null}
+                            </span>
+                            {rowIcon ? <span className="inline-grid shrink-0 text-fg-2">{rowIcon(row)}</span> : null}
+                            <span className="min-w-0 flex-1">{content}</span>
+                          </span>
+                        ) : i === 0 && rowIcon ? (
                           <span className="flex min-w-0 flex-1 items-center gap-2">
                             <span className="inline-grid shrink-0 text-fg-2">{rowIcon(row)}</span>
                             <span className="min-w-0 flex-1">{content}</span>

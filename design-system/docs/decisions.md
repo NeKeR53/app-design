@@ -3669,3 +3669,59 @@
 - Raison : OneApp avait son `ErrorBoundary` dessiné avec `Alert` et `Accordion` ; toute app en a besoin, avec la même règle de non-divulgation.
 - Options écartées : laisser chaque app dessiner son repli.
 - Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Statuts-barre-actions-v1.html, Q6. Stories `BlocEnErreur`, `RemiseAZero`.
+
+## D-502 — DataGrid : une grille éditable distincte de Table
+- Date : 2026-12-05
+- Portée : nouveau composant DataGrid
+- Décision : la saisie façon tableur est un composant à part, `DataGrid`, avec son propre modèle (case active, plage, saisie, historique). `Table` reste en lecture : lister, trier, sélectionner des lignes, ouvrir.
+- Raison : dans `Table`, l'unité est la ligne (sélection, ouverture, menu « … ») ; dans une grille de saisie, c'est la case. Mêler les deux rend les flèches, Entrée et Espace ambigus. OneApp avait sa grille maison (exigences, tests).
+- Options écartées : une option `editable` de `Table` (deux claviers dans un composant).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/DataGrid-v1.html, Q1. Story `ParDefaut`.
+
+## D-503 — DataGrid : saisie comme dans un tableur
+- Date : 2026-12-05
+- Portée : DataGrid
+- Décision : taper un caractère remplace la valeur ; F2, Entrée ou double-clic ouvrent la saisie en gardant la valeur, curseur à la fin. En saisie, Entrée enregistre et descend (Maj : monte), Tab enregistre et passe à droite (Maj : à gauche), Échap annule, sortir de la case enregistre. Hors saisie, la grille est un seul arrêt de tabulation. Une colonne `select` ouvre un menu à coche sous la case.
+- Raison : c'est le geste attendu par qui vient d'un tableur ; la saisie en série (descendre ligne à ligne) est le cas courant.
+- Options écartées : saisie seulement par double-clic (lent au clavier) ; Tab qui parcourt les cases hors saisie (la grille piège le focus).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/DataGrid-v1.html, Q2 et Q3. Stories `Saisie`, `Choix`.
+
+## D-504 — DataGrid : copier-coller en TSV
+- Date : 2026-12-05
+- Portée : DataGrid
+- Décision : la copie donne la plage en TSV (guillemets à la manière des tableurs), cases à cocher en VRAI et FAUX, choix par leur libellé, nombres sans séparateur de milliers. Le collage part du coin de la plage ; un seul texte collé sur une plage la remplit. Les cases en lecture seule, hors de la grille ou dont la valeur est refusée sont sautées et comptées sous la grille. Couper = copier puis effacer, en un lot. Le menu « Coller » lit le presse-papiers ; si c'est refusé, il renvoie à Ctrl+V.
+- Raison : l'échange avec Excel et LibreOffice est le premier usage d'une grille de saisie.
+- Options écartées : refuser tout le collage dès qu'une case est refusée (l'utilisateur perd tout pour une case).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/DataGrid-v1.html, maquette jouable. Stories `PlageEtCollage`, `Copie`.
+
+## D-505 — DataGrid : cases à cocher qui basculent directement
+- Date : 2026-12-05
+- Portée : DataGrid
+- Décision : une colonne `checkbox` n'a pas de saisie : un clic sur la case ou Entrée la basculent ; Espace bascule toutes les cases à cocher de la plage vers la même valeur (toutes cochées si une ne l'est pas), en un seul lot.
+- Raison : ouvrir une saisie pour une case à cocher ajoute un geste sans rien apporter ; cocher une colonne entière est courant.
+- Options écartées : saisie VRAI/FAUX comme un tableur.
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/DataGrid-v1.html, Q4. Story `CasesACocher`.
+
+## D-506 — Lignes enfants dans Table et DataGrid
+- Date : 2026-12-05
+- Portée : Table, DataGrid
+- Décision : une ligne qui porte `children`, ou `hasChildren` avec `loadChildren`, est une ligne parente : chevron dans la première colonne, retrait de 16 px par niveau, enfants chargés au premier dépliage (en échec, la ligne se replie). Dépliage contrôlé ou non (`expandedIds`, `defaultExpandedIds`, `onExpandedChange`). Rôle `treegrid`, `aria-level` et `aria-expanded`. Dans `Table`, sur la ligne, → déplie et ← replie ou remonte au parent ; dans `DataGrid`, les flèches restent aux cases et Espace sur la première colonne déplie.
+- Raison : OneApp avait un arbre à colonnes maison (inventaire, exigences hiérarchiques) ; `TreeView` n'a qu'une colonne.
+- Options écartées : des colonnes dans `TreeView` (un arbre n'a pas d'en-tête ni de tri).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/DataGrid-v1.html, Q5. Stories `LignesEnfants` (Table et DataGrid).
+
+## D-507 — DataGrid : historique et lots
+- Date : 2026-12-05
+- Portée : DataGrid
+- Décision : chaque geste (saisie, collage, effacement, bascule) donne un seul lot à `onChange`, avec la valeur d'avant. La grille garde l'historique tant qu'elle est affichée : Ctrl+Z annule le dernier lot, Ctrl+Y ou Ctrl+Maj+Z le refait. Si `onChange` renvoie une promesse, la nouvelle valeur s'affiche tout de suite ; une promesse rejetée rend la valeur d'avant, retire le lot de l'historique et affiche « La modification n'a pas été enregistrée. ».
+- Raison : un collage de 200 cases doit s'annuler d'un coup, et l'app doit pouvoir enregistrer un lot en un seul appel.
+- Options écartées : historique tenu par l'app (chaque app le refait) ; un appel par case.
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/DataGrid-v1.html, Q6. Stories `CasesACocher`, `EnregistrementRefuse`.
+
+## D-508 — DataGrid : dessin de la plage
+- Date : 2026-12-05
+- Portée : DataGrid
+- Décision : la plage a un fond à 10 % de l'accent et un contour de 2 px à l'accent ; la case active, sans fond, garde un contour de 1 px. Grille sans focus : contour en `--fg-3`.
+- Raison : c'est la lecture habituelle d'un tableur, et l'accent suit le thème de l'app.
+- Options écartées : fond `--row-selected` des tableaux (confondu avec une ligne sélectionnée).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/DataGrid-v1.html, Q7. Story `PlageEtCollage`.

@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataGrid et lignes enfants — validation v1</title>
+<style>
+/* ---------- Page de validation ---------- */
+:root{--pg-bg:#f6f6f6;--pg-fg:#1a1a1a;--pg-muted:#5c5c5c;--pg-line:#e2e2e2;--pg-card:#fff;--pg-badge:#fff4e0;--pg-badge-fg:#92400e;--pg-reco:#e7f0ff;--pg-reco-fg:#1d4ed8;--pg-ok:#e3f5e8;--pg-ok-fg:#166534}
+:root[data-theme="dark"]{--pg-bg:#121212;--pg-fg:#ececec;--pg-muted:#9a9a9a;--pg-line:#2c2c2c;--pg-card:#1b1b1b;--pg-badge:#3a2a10;--pg-badge-fg:#f5c97a;--pg-reco:#16233d;--pg-reco-fg:#9cc0ff;--pg-ok:#12321d;--pg-ok-fg:#8fe0a8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--pg-bg);color:var(--pg-fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.pg{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h2.sec{font-size:16px;margin:28px 0 8px}
+.intro{color:var(--pg-muted);margin:0 0 20px}
+.badge{font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--pg-badge);color:var(--pg-badge-fg)}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media (max-width:760px){.boxes{grid-template-columns:1fr}}
+.box{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;font-size:14px}
+.box h2{font-size:14px;margin:0 0 8px;font-weight:600}.box ul,.box ol{margin:0;padding-left:20px}.box li{margin:5px 0}
+.reco{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--pg-reco);color:var(--pg-reco-fg);margin-left:4px}
+.toolbar{position:sticky;top:0;z-index:100;background:var(--pg-bg);padding:10px 0;border-bottom:1px solid var(--pg-line);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;background:var(--pg-card)}
+.seg button{border:0;background:transparent;color:var(--pg-fg);padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--pg-fg);color:var(--pg-bg)}
+.tlabel{font-size:12px;color:var(--pg-muted);margin-right:6px}
+.hint{margin:8px 0 0;color:var(--pg-muted);font-size:13px}
+.q{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:14.5px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0}
+.opt{border:1px solid var(--pg-line);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.opt.on{border-color:var(--pg-reco-fg);box-shadow:0 0 0 1px var(--pg-reco-fg)}
+.opt.dim{opacity:.55}
+.opt b{display:block;margin-bottom:2px}
+.vbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.vbtns button,.pgbtn{font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-fg);cursor:pointer}
+.vbtns button[aria-pressed="true"]{background:var(--pg-ok);color:var(--pg-ok-fg);border-color:var(--pg-ok-fg)}
+pre.api{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;font-size:12.5px;overflow:auto;line-height:1.45}
+.verdict{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--pg-card);border:1px solid var(--pg-line)}
+.verdict th,.verdict td{padding:7px 10px;border-bottom:1px solid var(--pg-line);text-align:left;vertical-align:top}
+.verdict th{font-weight:600;font-size:12.5px;color:var(--pg-muted)}
+kbd{font:12px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--pg-line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--pg-card)}
+
+/* ---------- Tokens (copie de src/tokens) ---------- */
+.tk{--surface:#fff;--surface-side:#f3f3f3;--field:#f2f2f2;--hover:#e9e9e9;--selected:#dedede;--line:#e4e4e4;--fg:#1a1a1a;--fg-2:#5c5c5c;--fg-3:#6b6b6b;
+  --accent:#1d4ed8;--success:#15803d;--warning:#b45309;--danger:#c62828;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --radius-sm:4px;--radius-md:8px;--icon:16px;--fs-sm:12.5px;--fs-md:14px;--lh:1.45;--row-h:34px;--bar-h:44px;--side-w:200px;
+  background:var(--surface);color:var(--fg);font-family:var(--font-sans);font-size:var(--fs-md);line-height:var(--lh)}
+.tk.dark{--surface:#181818;--surface-side:#222;--field:#2a2a2a;--hover:#303030;--selected:#3d3d3d;--line:#333;--fg:#ececec;--fg-2:#ababab;--fg-3:#8f8f8f;--accent:#5b8def;--success:#5cc98a;--warning:#e0a24a;--danger:#f07167}
+.tk.desktop{--fs-sm:11.5px;--fs-md:13px;--lh:1.4;--row-h:28px;--bar-h:38px;--side-w:190px}
+.tk .compact{--row-h:25px}
+
+/* ---------- Mini AppShell ---------- */
+.app{position:relative;height:520px;border:1px solid var(--pg-line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);grid-template-rows:var(--bar-h) 1fr}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side,.bar-side{display:none}}
+.app *{box-sizing:border-box}.app button{font:inherit;color:inherit}
+.ic{width:var(--icon);height:var(--icon);flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bar-side{background:var(--surface-side);border-right:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line);font-weight:600}
+.side{background:var(--surface-side);border-right:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:1px}
+.nav{display:flex;align-items:center;gap:8px;height:var(--row-h);padding:0 8px;border-radius:var(--radius-md);color:var(--fg-2)}
+.nav.on{background:var(--selected);color:var(--fg)}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.scroll{flex:1;min-height:0;overflow:auto;padding:0 16px}
+.status{display:flex;gap:16px;align-items:center;height:28px;padding:0 16px;border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--fg-3)}
+.status .err{color:var(--danger)}
+
+/* ---------- Grille ---------- */
+.grid{outline:none}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+th,td{padding:0 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line);position:relative}
+td{height:var(--row-h);color:var(--fg-2);cursor:cell;user-select:none}
+td.c0{color:var(--fg)}
+th{height:28px;font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);position:sticky;top:0;background:var(--surface);z-index:2}
+th:not(:last-child)::after{content:"";position:absolute;right:0;top:6px;bottom:6px;border-right:1px solid var(--line)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.ro{color:var(--fg-3)}
+tbody tr:hover td{background:var(--hover)}
+.tw{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+.tw .lbl{overflow:hidden;text-overflow:ellipsis}
+.chev{width:16px;height:16px;display:inline-grid;place-items:center;color:var(--fg-3);flex:none;cursor:pointer;border-radius:3px}
+.chev:hover{background:var(--selected)}
+.chev.closed svg{transform:rotate(-90deg)}
+.chev.none{visibility:hidden}
+.cb{display:inline-grid;place-items:center;width:16px;height:16px;border:1.5px solid var(--fg-3);border-radius:var(--radius-sm);vertical-align:middle;cursor:pointer}
+.cb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cb svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.4}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--fg-3)}
+/* Plage et case active : option A (cadre + fond) ou B (fond seul) */
+td.in{background:color-mix(in oklch,var(--accent) 10%,transparent)!important}
+.selB td.in{background:var(--selected)!important}
+td.act{box-shadow:inset 0 0 0 2px var(--accent)}
+.selB td.act{box-shadow:inset 0 0 0 1px var(--fg-3)}
+td.rt{border-top:0}
+td.in.et{box-shadow:inset 0 2px 0 var(--accent)}td.in.eb{box-shadow:inset 0 -2px 0 var(--accent)}
+td.in.el{box-shadow:inset 2px 0 0 var(--accent)}td.in.er{box-shadow:inset -2px 0 0 var(--accent)}
+.selB td.in.et,.selB td.in.eb,.selB td.in.el,.selB td.in.er{box-shadow:none}
+td.cut{outline:1.5px dashed var(--accent);outline-offset:-3px}
+td.bad{background:color-mix(in oklch,var(--danger) 10%,transparent);color:var(--danger)}
+td.pend::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent);opacity:.6}
+td.ed{padding:0;box-shadow:inset 0 0 0 2px var(--accent)}
+td.ed input,td.ed select{width:100%;height:100%;border:0;padding:0 8px;font:inherit;color:var(--fg);background:var(--surface);outline:none}
+td.ed.num input{text-align:right}
+.menu{position:fixed;z-index:300;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;min-width:200px;font-size:var(--fs-md)}
+.menu div{display:flex;justify-content:space-between;gap:24px;padding:4px 8px;border-radius:var(--radius-sm);cursor:pointer;color:var(--fg)}
+.menu div:hover{background:var(--hover)}
+.menu div span{color:var(--fg-3);font-size:var(--fs-sm)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.toast{position:absolute;right:16px;bottom:40px;background:var(--fg);color:var(--surface);font-size:var(--fs-sm);padding:6px 10px;border-radius:var(--radius-md);display:none}
+</style>
+</head>
+<body>
+<div class="pg">
+<h1>DataGrid et lignes enfants <span class="badge" style="background:var(--pg-ok);color:var(--pg-ok-fg)">VALIDÉ le 2026-12-05</span></h1>
+<h2 class="sec">Décisions</h2>
+<p class="hint">Q1 : A (D-502) ; Q2 : A et Q3 : A (D-503) ; Q4 : A (D-505) ; Q5 : A (D-506) ; Q6 : A (D-507) ; Q7 : A (D-508). Presse-papiers : D-504. Choix de l'utilisateur (« Go recommandation »), 2026-12-05. Codé dans socle-ui 1.51.0 : composant <code>DataGrid</code>, lignes enfants de <code>Table</code>.</p>
+<h2 class="sec">Avant / après</h2>
+<p class="hint">Avant : les grilles éditables de OneApp (exigences, tests, tableur maison) et l'arbre à colonnes sont faits main. Après : <code>DataGrid</code> (saisie, plage, copier-coller TSV, cases à cocher, annulation, lignes enfants) et <code>Table</code> avec <code>children</code> (treegrid, lecture seule). Captures à ajouter après les tests Storybook (le navigateur de test n'est pas disponible dans l'environnement où le code a été écrit).</p>
+<p class="intro">Besoin d'OneApp (règle « zéro composant maison ») : trois tableurs faits maison (secrets par environnement, présence de l'équipe, matrices et tableaux des exigences et des tests) et un arbre à colonnes (inventaire des secrets, étapes d'une fiche de test). Proposition : un composant <code>DataGrid</code> pour l'édition façon tableur, et une option <code>children</code> des lignes, commune à <code>Table</code> et <code>DataGrid</code>, pour l'arbre à colonnes. Sans ces options, rien ne change (version mineure).</p>
+
+<div class="boxes">
+  <div class="box"><h2>Actuellement</h2><ul>
+    <li><code>Table</code> exclut la cellule modifiable sur place (spec, Exclus) : on modifie dans le panneau ou dans <code>FormPage</code>.</li>
+    <li><code>TreeView</code> exclut une deuxième ligne de texte et n'a pas de colonnes.</li>
+    <li>Dans l'app, chaque tableur refait la sélection de plage, le clavier, le copier-coller et l'éditeur dans la case, avec son propre CSS (≈ 800 à 970 lignes chacun).</li>
+  </ul></div>
+  <div class="box"><h2>Déjà décidé (repris de Table)</h2><ul>
+    <li>Sans cadre, traits horizontaux seulement, pas de zébrage (D-062, D-064).</li>
+    <li>Densité <code>compact</code> : lignes de 25 px (D-271) ; <code>groupBy</code> (D-272) ; <code>cellTone</code> pour une case en écart (D-440).</li>
+    <li>Colonnes redimensionnables de 80 à 480 px (D-067) ; au-delà de 100 lignes, seules les lignes visibles sont rendues (D-474).</li>
+    <li>Écriture sans attendre : l'effet se voit tout de suite, retour arrière et notification si l'app refuse.</li>
+  </ul></div>
+</div>
+
+<div class="toolbar">
+  <span><span class="tlabel">Thème</span><span class="seg" data-tg="theme"><button aria-pressed="true" data-v="light">Clair</button><button data-v="dark">Sombre</button></span></span>
+  <span><span class="tlabel">Plateforme</span><span class="seg" data-tg="plat"><button data-v="web">Web</button><button aria-pressed="true" data-v="desktop">Desktop</button></span></span>
+  <span><span class="tlabel">Densité</span><span class="seg" data-tg="dens"><button data-v="default">Défaut</button><button aria-pressed="true" data-v="compact">Compacte</button></span></span>
+  <span><span class="tlabel">Écran</span><span class="seg" data-tg="screen"><button aria-pressed="true" data-v="grid">Tableur</button><button data-v="tree">Arbre à colonnes (Table)</button></span></span>
+  <button class="pgbtn" id="reset">Réinitialiser les données</button>
+</div>
+
+<h2 class="sec">Proposition, jouable</h2>
+<p class="hint" id="howto"></p>
+<div class="tk desktop" id="tk">
+  <div class="app">
+    <div class="bar-side"></div>
+    <div class="bar" id="bar-title">Inventaire</div>
+    <nav class="side">
+      <div class="nav"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Accueil</div>
+      <div class="nav on"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Inventaire</div>
+      <div class="nav"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Équipe</div>
+    </nav>
+    <div class="main">
+      <div class="scroll"><div class="grid compact" id="grid" tabindex="0" role="grid" aria-label="Inventaire" aria-multiselectable="true"></div></div>
+      <div class="status" id="status"></div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec">À décider</h2>
+<div id="questions"></div>
+<p class="hint">La grille joue la recommandation (A) tant qu'une question n'est pas validée. « Copier mes choix » indique les questions non validées.</p>
+<p><button class="pgbtn" id="copy">Copier mes choix</button> <span class="hint" id="copied"></span></p>
+
+<h2 class="sec">API proposée</h2>
+<pre class="api" id="api"></pre>
+
+<h2 class="sec">Écrans d'OneApp qui en ont besoin</h2>
+<table class="verdict">
+<tr><th>Écran</th><th>Aujourd'hui</th><th>Avec la proposition</th></tr>
+<tr><td>Secrets (fiche produit et page globale)</td><td><code>SecretGrid</code> maison : plage dans une colonne, Ctrl+C/V, Suppr, édition dans le panneau</td><td><code>DataGrid</code>, une colonne par environnement, <code>renderCell</code> pour la présence</td></tr>
+<tr><td>Projet › Équipes</td><td>Grille de présence maison (<code>oa-roster</code>), plage sur jours et personnes, menu contextuel</td><td><code>DataGrid</code>, colonnes <code>checkbox</code> par jour, menu de plage de l'app</td></tr>
+<tr><td>Exigences, Tests (maquettes)</td><td>Tableaux et matrice de traçabilité à refaire</td><td><code>DataGrid</code> ; étapes de test en <code>children</code> ; matrice en colonnes <code>checkbox</code></td></tr>
+<tr><td>Inventaire des secrets</td><td>Arbre maison à colonnes</td><td><code>Table</code> avec <code>children</code> (arbre à colonnes, en lecture)</td></tr>
+<tr><td>Projet › Planning</td><td>Frise de barres maison</td><td>Hors de cette page : c'est une frise (Gantt), pas une grille. Proposition séparée à venir.</td></tr>
+</table>
+
+<h2 class="sec">Avant / après</h2>
+<p class="hint">À remplir une fois le composant codé : captures Storybook de la version installée et de la branche, mêmes données.</p>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const tk=$("#tk"), grid=$("#grid");
+const LS="datagrid-v1-choices";
+const QUESTIONS=[
+ {id:"Q1",t:"Un composant à part ou une option de Table ?",o:[
+   {k:"A",reco:1,b:"DataGrid, composant à part",d:"Le curseur de case et la plage changent le clavier (rôle grid, une case à la fois) ; Table reste une liste de lignes. DataGrid reprend l'en-tête, la densité, groupBy et cellTone de Table."},
+   {k:"B",b:"Option editable de Table",d:"Un seul composant, mais deux claviers selon l'option (ligne ou case) et une spec qui double."}]},
+ {id:"Q2",live:"entry",t:"Comment entrer en édition ?",o:[
+   {k:"A",reco:1,b:"Comme un tableur",d:"Taper un caractère remplace la valeur ; F2, Entrée ou double-clic éditent à la fin du texte."},
+   {k:"B",b:"Seulement F2, Entrée ou double-clic",d:"La frappe directe ne fait rien : moins d'écrasements par erreur, mais plus lent."}]},
+ {id:"Q3",live:"enter",t:"Après Entrée dans une case en édition ?",o:[
+   {k:"A",reco:1,b:"Valide et descend",d:"Comme Excel : on saisit une colonne d'affilée. Tab valide et va à droite, Échap annule."},
+   {k:"B",b:"Valide et reste",d:"Le curseur ne bouge pas ; on descend avec la flèche."}]},
+ {id:"Q4",live:"check",t:"Les cases à cocher (matrice, présence) ?",o:[
+   {k:"A",reco:1,b:"Cochées directement",d:"Clic ou Espace cochent ; sur une plage, Espace bascule toute la plage d'un coup (un seul lot, un seul Ctrl+Z)."},
+   {k:"B",b:"Par l'édition",d:"Entrée ouvre la case, puis Espace ; plus lent, cohérent avec les autres types."}]},
+ {id:"Q5",live:"tree",t:"L'arbre à colonnes ?",o:[
+   {k:"A",reco:1,b:"Option children des lignes, dans Table et DataGrid",d:"Chevron dans la première colonne, retrait de 16 px par niveau ; hasChildren et loadChildren comme TreeView (D-266). Table : → déplie, ← replie ou remonte au parent. DataGrid : Espace sur la première colonne."},
+   {k:"B",b:"Option columns de TreeView",d:"TreeView garde son clavier d'arbre, mais il faut lui ajouter en-tête, largeurs, tri et densité : un second tableau."}]},
+ {id:"Q6",t:"Annuler (Ctrl+Z, Ctrl+Y) ?",o:[
+   {k:"A",reco:1,b:"La grille tient l'historique",d:"Chaque geste (frappe, collage, Suppr, case cochée) est un lot ; Ctrl+Z renvoie à onChange le lot inverse. Un lot refusé par l'app sort de l'historique."},
+   {k:"B",b:"L'app gère",d:"La grille transmet seulement Ctrl+Z ; chaque écran refait son historique."}]},
+ {id:"Q7",live:"sel",t:"Dessin de la plage sélectionnée ?",o:[
+   {k:"A",reco:1,b:"Cadre et fond d'accent",d:"Fond d'accent à 10 %, cadre de 2 px autour de la plage, case active cerclée."},
+   {k:"B",b:"Fond de sélection seul",d:"Le gris de sélection des lignes (--selected), case active cerclée en fin."}]},
+];
+let choices={};try{choices=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
+const pick=q=>choices[q]||"A";
+function renderQuestions(){
+  $("#questions").innerHTML=QUESTIONS.map(q=>`<div class="q"><h3>${q.id} — ${q.t}</h3><div class="opts">${q.o.map(o=>`<div class="opt ${choices[q.id]===o.k?"on":(choices[q.id]?"dim":"")}"><b>${o.k}. ${o.b}${o.reco?'<span class="reco">recommandé</span>':""}</b>${o.d}</div>`).join("")}</div><div class="vbtns">${q.o.map(o=>`<button data-q="${q.id}" data-k="${o.k}" aria-pressed="${choices[q.id]===o.k}">Valider ${o.k}</button>`).join("")}<button data-q="${q.id}" data-k="Autre" aria-pressed="${choices[q.id]==="Autre"}">Autre</button></div></div>`).join("");
+}
+$("#questions").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;choices[b.dataset.q]=b.dataset.k;localStorage.setItem(LS,JSON.stringify(choices));renderQuestions();render();});
+$("#copy").onclick=()=>{const t=QUESTIONS.map(q=>`${q.id} : ${choices[q.id]||"A (recommandé, non validé)"}`).join(" ; ");navigator.clipboard.writeText(t).then(()=>$("#copied").textContent="Copié : "+t,()=>$("#copied").textContent=t);};
+
+/* ---------- Données ---------- */
+const COLS=[
+ {id:"name",label:"Nom",type:"text",w:"30%"},
+ {id:"cat",label:"Catégorie",type:"select",options:["Matériel","Logiciel","Service"]},
+ {id:"qty",label:"Quantité",type:"number",align:"end"},
+ {id:"price",label:"Prix unitaire",type:"number",align:"end"},
+ {id:"active",label:"Actif",type:"checkbox",w:"70px"},
+ {id:"note",label:"Note",type:"text"},
+ {id:"ref",label:"Référence",type:"text",readOnly:true},
+];
+function seed(){return [
+ {id:"a",name:"Postes de travail",cat:"Matériel",qty:"",price:"",active:true,note:"",ref:"GRP-01",children:[
+   {id:"a1",name:"Portable 14 pouces",cat:"Matériel",qty:"12",price:"1180",active:true,note:"Renouvellement 2027",ref:"MAT-104"},
+   {id:"a2",name:"Écran 27 pouces",cat:"Matériel",qty:"18",price:"240",active:true,note:"",ref:"MAT-212"},
+   {id:"a3",name:"Station d'accueil",cat:"Matériel",qty:"12",price:"165",active:false,note:"En attente",ref:"MAT-318"}]},
+ {id:"b",name:"Licences",cat:"Logiciel",qty:"",price:"",active:true,note:"",ref:"GRP-02",children:[
+   {id:"b1",name:"Suite bureautique",cat:"Logiciel",qty:"30",price:"96",active:true,note:"Annuel",ref:"LOG-007"},
+   {id:"b2",name:"Éditeur de schémas",cat:"Logiciel",qty:"5",price:"210",active:true,note:"",ref:"LOG-031",children:[
+     {id:"b21",name:"Module export",cat:"Logiciel",qty:"5",price:"40",active:false,note:"",ref:"LOG-032"}]}]},
+ {id:"c",name:"Hébergement",cat:"Service",qty:"1",price:"780",active:true,note:"Mensuel",ref:"SRV-002"},
+ {id:"d",name:"Support",cat:"Service",qty:"1",price:"350",active:true,note:"",ref:"SRV-009"},
+ {id:"e",name:"Formation",cat:"Service",qty:"2",price:"900",active:false,note:"Prévue au T2",ref:"SRV-014"},
+];}
+let data=seed(), expanded=new Set(["a","b"]);
+let act={r:0,c:0}, anc={r:0,c:0}, editing=null, undo=[], redo=[], cutRange=null, bad=new Set(), menuEl=null;
+const cfg=()=>({entry:pick("Q2"),enter:pick("Q3"),check:pick("Q4"),tree:pick("Q5"),sel:pick("Q7")});
+let screen="grid";
+
+function flat(){const out=[];const walk=(rows,lvl,parent)=>rows.forEach(r=>{out.push({row:r,lvl,parent});if(r.children&&expanded.has(r.id))walk(r.children,lvl+1,r)});walk(data,0,null);return out;}
+const range=()=>({r0:Math.min(act.r,anc.r),r1:Math.max(act.r,anc.r),c0:Math.min(act.c,anc.c),c1:Math.max(act.c,anc.c)});
+const inR=(r,c,R=range())=>r>=R.r0&&r<=R.r1&&c>=R.c0&&c<=R.c1;
+const CHEV='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
+const TICK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+const fmt=(col,v)=>col.type==="number"&&v!==""?Number(v).toLocaleString("fr-FR"):(v??"");
+
+function render(){
+  const rows=flat(), C=cfg(), R=range(), tree=screen==="tree";
+  grid.classList.toggle("selB",C.sel==="B");
+  grid.setAttribute("role",tree?"treegrid":"grid");
+  let h='<table><colgroup>'+COLS.map(c=>`<col style="width:${c.w||"auto"}">`).join("")+'</colgroup><thead><tr>'+COLS.map(c=>`<th class="${c.align==="end"?"num":""}">${c.label}</th>`).join("")+'</tr></thead><tbody>';
+  rows.forEach((f,r)=>{
+    const row=f.row;
+    h+=`<tr data-r="${r}" ${tree?`aria-level="${f.lvl+1}" ${row.children?`aria-expanded="${expanded.has(row.id)}"`:""}`:""} ${tree&&r===act.r?'style="--x:1"':""}>`;
+    COLS.forEach((col,c)=>{
+      const sel=!tree&&inR(r,c,R), isAct=!tree&&r===act.r&&c===act.c, ed=editing&&editing.r===r&&editing.c===c;
+      const edges=sel?[(r===R.r0?"et":""),(r===R.r1?"eb":""),(c===R.c0?"el":""),(c===R.c1?"er":"")].join(" "):"";
+      const cls=["c"+c,col.align==="end"?"num":"",col.readOnly?"ro":"",sel?"in "+edges:"",isAct?"act":"",ed?"ed":"",cutRange&&inR(r,c,cutRange)?"cut":"",bad.has(row.id+":"+col.id)?"bad":""].join(" ");
+      let v=row[col.id], inner;
+      if(ed){inner=col.type==="select"?`<select>${col.options.map(o=>`<option ${o===editing.value?"selected":""}>${o}</option>`).join("")}</select>`:`<input value="${String(editing.value).replace(/"/g,"&quot;")}">`;}
+      else if(col.type==="checkbox"){inner=`<span class="cb ${v?"on":""}" role="checkbox" aria-checked="${!!v}" data-cb="1">${v?TICK:""}</span>`;}
+      else if(c===0&&C.tree==="A"){inner=`<span class="tw" style="padding-left:${f.lvl*16}px"><span class="chev ${row.children?(expanded.has(row.id)?"":"closed"):"none"}" data-chev="${row.id}">${CHEV}</span><span class="lbl">${fmt(col,v)}</span></span>`;}
+      else if(c===0){inner=`<span class="tw" style="padding-left:${f.lvl*16}px">${"· ".repeat(f.lvl)}${fmt(col,v)}</span>`;}
+      else inner=fmt(col,v);
+      h+=`<td class="${cls}" data-r="${r}" data-c="${c}" role="gridcell" ${sel?'aria-selected="true"':""} ${tree&&r===act.r?'style="background:var(--selected)"':""}>${inner}</td>`;
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table>';
+  grid.innerHTML=h;
+  if(editing){const el=grid.querySelector("td.ed input,td.ed select");if(el){el.focus();if(el.tagName==="INPUT"){const n=el.value.length;el.setSelectionRange(n,n);}}}
+  // barre d'état
+  const nums=[];if(!tree)for(let r=R.r0;r<=R.r1;r++)for(let c=R.c0;c<=R.c1;c++){const col=COLS[c];const v=rows[r]&&rows[r].row[col.id];if(col.type==="number"&&v!=="")nums.push(Number(v));}
+  const n=(R.r1-R.r0+1)*(R.c1-R.c0+1);
+  $("#status").innerHTML=tree?`${rows.length} lignes affichées · <span>→ déplie, ← replie ou remonte au parent</span>`:
+    `${n>1?n+" cases":"1 case"}${nums.length>1?" · Somme "+nums.reduce((a,b)=>a+b,0).toLocaleString("fr-FR"):""} · Annuler : ${undo.length} lot${undo.length>1?"s":""}${bad.size?' · <span class="err">Nombre attendu dans '+bad.size+' case'+(bad.size>1?"s":"")+'</span>':""}`;
+  $("#howto").innerHTML=tree?"Écran « arbre à colonnes » : une <code>Table</code> en lecture avec <code>children</code>. <kbd>↑</kbd><kbd>↓</kbd> changent de ligne, <kbd>→</kbd> déplie, <kbd>←</kbd> replie ou remonte au parent, Entrée ouvre.":
+    `Cliquez dans la grille. <kbd>↑↓←→</kbd> déplacent, <kbd>Maj</kbd>+flèches ou glisser étendent la plage, ${C.entry==="A"?"tapez pour remplacer, ":""}<kbd>F2</kbd>/<kbd>Entrée</kbd>/double-clic éditent, <kbd>Tab</kbd>, <kbd>Échap</kbd>, <kbd>Suppr</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>X</kbd>/<kbd>V</kbd> (format tableur, collez depuis Excel), <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd>, <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Espace</kbd> sur « Actif » ou sur un nom parent. Clic droit : menu de la plage. « Référence » est en lecture seule.`;
+  $("#api").textContent=api();
+}
+function api(){return `<DataGrid
+  aria-label="Inventaire"
+  columns={[
+    { id: "name", label: "Nom", type: "text", required: true },
+    { id: "cat", label: "Catégorie", type: "select", options: ["Matériel", "Logiciel", "Service"] },
+    { id: "qty", label: "Quantité", type: "number", align: "end" },
+    { id: "active", label: "Actif", type: "checkbox" },
+    { id: "ref", label: "Référence", readOnly: true },
+  ]}
+  rows={rows}                                  // { id, children?, hasChildren? }
+  getValue={(row, columnId) => row[columnId]}
+  onChange={(changes) => save(changes)}        // un lot par geste : [{ rowId, columnId, value, previous }]
+                                               // Promise rejetée : la grille remet les valeurs et sort le lot de l'historique
+  isCellReadOnly={(row, columnId) => …}        // facultatif, en plus de column.readOnly
+  validate={(row, columnId, value) => message} // facultatif : case en écart (cellTone danger) et message
+  renderCell={(row, columnId, value) => …}     // facultatif : pastille, Badge ; l'édition reste celle du type
+  rangeMenu={(range) => DropdownMenu items}    // facultatif : ajouté après Copier, Couper, Coller, Effacer
+  expandedIds / defaultExpandedIds / onExpandedChange / loadChildren   // lignes enfants${pick("Q5")==="A"?" (aussi sur Table)":""}
+  density="compact" groupBy={…} cellTone={…}   // repris de Table
+/>`;}
+
+/* ---------- Clavier et souris ---------- */
+function rowsNow(){return flat();}
+function clampAct(){const n=rowsNow().length;act.r=Math.max(0,Math.min(n-1,act.r));act.c=Math.max(0,Math.min(COLS.length-1,act.c));}
+function move(dr,dc,extend){act.r+=dr;act.c+=dc;clampAct();if(!extend)anc={...act};render();scrollAct();}
+function scrollAct(){const td=grid.querySelector(`td[data-r="${act.r}"][data-c="${act.c}"]`);td&&td.scrollIntoView({block:"nearest",inline:"nearest"});}
+function cellRef(r,c){const f=rowsNow()[r];return f&&{row:f.row,col:COLS[c]};}
+function startEdit(initial){const x=cellRef(act.r,act.c);if(!x||x.col.readOnly)return toast("Case en lecture seule");if(x.col.type==="checkbox")return;anc={...act};editing={r:act.r,c:act.c,value:initial!==undefined?initial:(x.row[x.col.id]??"")};render();}
+function apply(changes,label){ // changes: [{row,col,value}]
+  const lot=[];changes.forEach(ch=>{if(ch.col.readOnly)return;const prev=ch.row[ch.col.id];if(prev===ch.value)return;lot.push({row:ch.row,col:ch.col,prev,value:ch.value});});
+  if(!lot.length)return;
+  lot.forEach(l=>{l.row[l.col.id]=l.value;const key=l.row.id+":"+l.col.id;if(l.col.type==="number"&&l.value!==""&&isNaN(Number(String(l.value).replace(",","."))))bad.add(key);else bad.delete(key);});
+  undo.push(lot);redo=[];if(undo.length>50)undo.shift();
+}
+function commit(){if(!editing)return;const x=cellRef(editing.r,editing.c);const el=grid.querySelector("td.ed input,td.ed select");const v=el?el.value:editing.value;editing=null;apply([{row:x.row,col:x.col,value:x.col.type==="number"?v.replace(/\s/g,""):v}]);}
+function clearRange(){const R=range(),ch=[];for(let r=R.r0;r<=R.r1;r++)for(let c=R.c0;c<=R.c1;c++){const x=cellRef(r,c);if(x)ch.push({row:x.row,col:x.col,value:x.col.type==="checkbox"?false:""});}apply(ch);render();}
+function toggleChecks(){const R=range(),cells=[];for(let r=R.r0;r<=R.r1;r++)for(let c=R.c0;c<=R.c1;c++){const x=cellRef(r,c);if(x&&x.col.type==="checkbox")cells.push(x);}if(!cells.length)return false;const allOn=cells.every(x=>x.row[x.col.id]);apply(cells.map(x=>({row:x.row,col:x.col,value:!allOn})));render();return true;}
+function toggleExpand(id,force){const was=expanded.has(id);const want=force===undefined?!was:force;if(want)expanded.add(id);else expanded.delete(id);clampAct();anc={...act};render();}
+function tsv(){const R=range(),rows=rowsNow(),out=[];for(let r=R.r0;r<=R.r1;r++){const line=[];for(let c=R.c0;c<=R.c1;c++){const x=cellRef(r,c);let v=x.row[x.col.id];line.push(x.col.type==="checkbox"?(v?"VRAI":"FAUX"):String(v??""));}out.push(line.join("\t"));}return out.join("\n");}
+function paste(text){
+  const lines=text.replace(/\r/g,"").replace(/\n$/,"").split("\n").map(l=>l.split("\t"));const R=range(),rows=rowsNow(),ch=[];let ro=0,out=0;
+  const single=lines.length===1&&lines[0].length===1;
+  const h=single?R.r1-R.r0+1:lines.length,w=single?R.c1-R.c0+1:Math.max(...lines.map(l=>l.length));
+  for(let i=0;i<h;i++)for(let j=0;j<w;j++){const r=R.r0+i,c=R.c0+j;const raw=single?lines[0][0]:(lines[i]||[])[j];if(raw===undefined)continue;if(r>=rows.length||c>=COLS.length){out++;continue;}const x=cellRef(r,c);if(x.col.readOnly){ro++;continue;}
+    let v=raw;if(x.col.type==="checkbox")v=/^(vrai|true|1|oui|x)$/i.test(raw.trim());if(x.col.type==="number")v=raw.replace(/\s/g,"").replace(",",".");ch.push({row:x.row,col:x.col,value:v});}
+  if(cutRange){const C=cutRange,src=[];for(let r=C.r0;r<=C.r1;r++)for(let c=C.c0;c<=C.c1;c++){const x=cellRef(r,c);if(x&&!x.col.readOnly&&!inR(r,c,{r0:R.r0,r1:R.r0+h-1,c0:R.c0,c1:R.c0+w-1}))src.push({row:x.row,col:x.col,value:x.col.type==="checkbox"?false:""});}ch.push(...src);cutRange=null;}
+  apply(ch);if(!single){act={r:Math.min(rows.length-1,R.r0+h-1),c:Math.min(COLS.length-1,R.c0+w-1)};anc={r:R.r0,c:R.c0};}
+  render();if(ro||out)toast([ro?`${ro} case${ro>1?"s":""} en lecture seule ignorée${ro>1?"s":""}`:"",out?`${out} valeur${out>1?"s":""} hors de la grille`:""].filter(Boolean).join(" · "));
+}
+function doUndo(from,to){const lot=from.pop();if(!lot)return;lot.forEach(l=>{l.row[l.col.id]=from===undo?l.prev:l.value;});to.push(lot);render();toast(from===undo?"Annulé":"Rétabli");}
+let toastT;function toast(t){const el=$("#toast");el.textContent=t;el.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>el.style.display="none",1800);}
+
+grid.addEventListener("keydown",e=>{
+  if(menuEl){if(e.key==="Escape"){closeMenu();e.preventDefault();}return;}
+  const C=cfg(),mod=e.ctrlKey||e.metaKey,k=e.key,rows=rowsNow();
+  if(screen==="tree"){
+    const f=rows[act.r];
+    if(k==="ArrowDown"||k==="ArrowUp"){act.r+=k==="ArrowDown"?1:-1;clampAct();anc={...act};render();scrollAct();}
+    else if(k==="ArrowRight"&&f.row.children){if(!expanded.has(f.row.id))toggleExpand(f.row.id,true);else move(1,0);}
+    else if(k==="ArrowLeft"){if(f.row.children&&expanded.has(f.row.id))toggleExpand(f.row.id,false);else if(f.parent){act.r=rows.findIndex(x=>x.row===f.parent);anc={...act};render();}}
+    else if(k==="Enter")toast("Ouvre « "+f.row.name+" » (onAction)");
+    else return;e.preventDefault();return;
+  }
+  if(editing){
+    if(k==="Escape"){editing=null;render();grid.focus();e.preventDefault();}
+    else if(k==="Enter"){commit();if(C.enter==="A")move(1,0);else render();grid.focus();e.preventDefault();}
+    else if(k==="Tab"){commit();move(0,e.shiftKey?-1:1);grid.focus();e.preventDefault();}
+    return;
+  }
+  if(k.startsWith("Arrow")){const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[k];
+    if(mod){if(d[0])act.r=d[0]<0?0:rows.length-1;if(d[1])act.c=d[1]<0?0:COLS.length-1;if(!e.shiftKey)anc={...act};render();scrollAct();}else move(d[0],d[1],e.shiftKey);}
+  else if(k==="Home"){act.c=0;if(mod)act.r=0;if(!e.shiftKey)anc={...act};render();}
+  else if(k==="End"){act.c=COLS.length-1;if(mod)act.r=rows.length-1;if(!e.shiftKey)anc={...act};render();}
+  else if(k==="Tab"){move(0,e.shiftKey?-1:1);}
+  else if(k==="Enter"||k==="F2"){if(COLS[act.c].type==="checkbox"&&C.check==="B")toggleChecks();else startEdit();}
+  else if(k==="Escape"){cutRange=null;anc={...act};render();}
+  else if(k==="Delete"||k==="Backspace")clearRange();
+  else if(k===" "){if(COLS[act.c].type==="checkbox"&&C.check==="A")toggleChecks();else if(act.c===0&&rows[act.r].row.children)toggleExpand(rows[act.r].row.id);else if(C.entry==="A")startEdit(" ");}
+  else if(mod&&(k==="z"||k==="Z")&&!e.shiftKey)doUndo(undo,redo);
+  else if(mod&&(k==="y"||((k==="z"||k==="Z")&&e.shiftKey)))doUndo(redo,undo);
+  else if(mod&&k==="a"){anc={r:0,c:0};act={r:rows.length-1,c:COLS.length-1};render();}
+  else if(mod&&(k==="c"||k==="x"||k==="v"))return; // événements copy / cut / paste
+  else if(k==="ContextMenu"||(e.shiftKey&&k==="F10")){const td=grid.querySelector("td.act");const b=td.getBoundingClientRect();openMenu(b.left+8,b.bottom);}
+  else if(k.length===1&&!mod&&!e.altKey&&C.entry==="A"){if(COLS[act.c].type==="checkbox")return;startEdit(k);}
+  else return;
+  e.preventDefault();
+});
+grid.addEventListener("copy",e=>{if(editing||screen==="tree")return;e.clipboardData.setData("text/plain",tsv());e.preventDefault();cutRange=null;toast("Copié : "+tsv().split("\n").length+" ligne(s)");});
+grid.addEventListener("cut",e=>{if(editing||screen==="tree")return;e.clipboardData.setData("text/plain",tsv());e.preventDefault();cutRange=range();render();});
+grid.addEventListener("paste",e=>{if(editing||screen==="tree")return;e.preventDefault();paste(e.clipboardData.getData("text/plain"));});
+let dragging=false;
+grid.addEventListener("mousedown",e=>{
+  if(e.button===2)return;closeMenu();
+  const chev=e.target.closest("[data-chev]");if(chev){toggleExpand(chev.dataset.chev);e.preventDefault();grid.focus();return;}
+  const td=e.target.closest("td[data-r]");if(!td)return;
+  if(editing&&td.classList.contains("ed"))return;
+  if(editing)commit();
+  const r=+td.dataset.r,c=+td.dataset.c;act={r,c};if(!e.shiftKey)anc={r,c};
+  if(screen!=="tree"&&e.target.closest("[data-cb]")&&cfg().check==="A"){anc={r,c};toggleChecks();}else render();
+  dragging=screen!=="tree";e.preventDefault();grid.focus();
+});
+grid.addEventListener("mouseover",e=>{if(!dragging)return;const td=e.target.closest("td[data-r]");if(!td)return;const r=+td.dataset.r,c=+td.dataset.c;if(r!==act.r||c!==act.c){act={r,c};render();}});
+document.addEventListener("mouseup",()=>dragging=false);
+grid.addEventListener("dblclick",e=>{if(screen==="tree"){toast("Ouvre la ligne (onAction)");return;}const td=e.target.closest("td[data-r]");if(td&&!e.target.closest("[data-chev],[data-cb]"))startEdit();});
+grid.addEventListener("contextmenu",e=>{if(screen==="tree")return;e.preventDefault();const td=e.target.closest("td[data-r]");if(td){const r=+td.dataset.r,c=+td.dataset.c;if(!inR(r,c)){act={r,c};anc={r,c};render();}}openMenu(e.clientX,e.clientY);});
+function openMenu(x,y){closeMenu();menuEl=document.createElement("div");menuEl.className="menu";menuEl.setAttribute("role","menu");
+  const R=range(),n=(R.r1-R.r0+1)*(R.c1-R.c0+1);
+  menuEl.innerHTML=`<div data-a="copy">Copier<span>Ctrl+C</span></div><div data-a="cut">Couper<span>Ctrl+X</span></div><div data-a="paste">Coller<span>Ctrl+V</span></div><div data-a="clear">Effacer ${n>1?n+" cases":""}<span>Suppr</span></div><hr><div data-a="app">Action de l'app sur la plage…<span></span></div>`;
+  tk.appendChild(menuEl);menuEl.style.left=x+"px";menuEl.style.top=y+"px";
+  menuEl.onclick=ev=>{const a=ev.target.closest("[data-a]");if(!a)return;const act2=a.dataset.a;closeMenu();grid.focus();
+    if(act2==="copy"){navigator.clipboard.writeText(tsv()).then(()=>toast("Copié"),()=>toast("Copie refusée par le navigateur : Ctrl+C"));}
+    else if(act2==="cut"){navigator.clipboard.writeText(tsv()).catch(()=>{});cutRange=range();render();}
+    else if(act2==="paste"){navigator.clipboard.readText().then(paste,()=>toast("Lecture du presse-papiers refusée : Ctrl+V"));}
+    else if(act2==="clear")clearRange();else toast("rangeMenu : élément ajouté par l'app");};
+}
+function closeMenu(){if(menuEl){menuEl.remove();menuEl=null;}}
+document.addEventListener("mousedown",e=>{if(menuEl&&!menuEl.contains(e.target))closeMenu();});
+grid.addEventListener("focusout",e=>{if(editing&&!grid.contains(e.relatedTarget)){commit();render();}});
+
+/* ---------- Bascules ---------- */
+document.querySelectorAll(".seg").forEach(seg=>seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));const v=b.dataset.v,tg=seg.dataset.tg;
+  if(tg==="theme"){tk.classList.toggle("dark",v==="dark");document.documentElement.dataset.theme=v;}
+  if(tg==="plat")tk.classList.toggle("desktop",v==="desktop");
+  if(tg==="dens")grid.classList.toggle("compact",v==="compact");
+  if(tg==="screen"){screen=v;editing=null;anc={...act};$("#bar-title").textContent=v==="tree"?"Inventaire (arbre, lecture)":"Inventaire";}
+  render();}));
+$("#reset").onclick=()=>{data=seed();expanded=new Set(["a","b"]);undo=[];redo=[];bad.clear();cutRange=null;editing=null;act={r:0,c:0};anc={r:0,c:0};render();};
+renderQuestions();render();
+})();
+</script>
+</body>
+</html>

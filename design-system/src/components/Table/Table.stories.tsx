@@ -602,3 +602,52 @@ export const ColonnesQuiGrandissent: Story = {
     await expect(prod).toBeGreaterThan(260);
   },
 };
+
+interface Noeud { id: string; name: string; owner: string; children?: Noeud[]; hasChildren?: boolean }
+const ARBRE: Noeud[] = [
+  {
+    id: "n1",
+    name: "Plateforme",
+    owner: "Camille Martin",
+    children: [
+      { id: "n1a", name: "Authentification", owner: "Louis Bernard", children: [{ id: "n1a1", name: "Carte agent", owner: "Hugo Petit" }] },
+      { id: "n1b", name: "Journalisation", owner: "Hugo Petit" },
+    ],
+  },
+  { id: "n2", name: "Outils", owner: "Louis Bernard", hasChildren: true },
+];
+const chargerEnfants = fn(async (): Promise<Noeud[]> => [{ id: "n2a", name: "Exports", owner: "Camille Martin" }]);
+
+/**
+ * Lignes enfants (D-506) : chevron dans la colonne principale, 16 px de retrait par niveau. Sur la ligne, → déplie,
+ * ← replie puis remonte au parent ; enfants chargés au premier dépliage.
+ */
+export const LignesEnfants: Story = {
+  render: () => (
+    <div className="flex h-[360px] flex-col p-4">
+      <Table<Noeud> label="Composants" columns={[{ id: "name", label: "Nom" }, { id: "owner", label: "Responsable", width: 160 }]} rows={ARBRE} loadChildren={chargerEnfants} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await waitFor(() => expect(c.getByRole("treegrid", { name: "Composants" })).toBeInTheDocument());
+    const parent = c.getByRole("row", { name: /Plateforme/ });
+    await waitFor(() => expect(parent).toHaveAttribute("aria-expanded", "false"));
+    await userEvent.tab();
+    await expect(parent).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(parent).toHaveAttribute("aria-expanded", "true"));
+    const child = c.getByRole("row", { name: /Authentification/ });
+    await waitFor(() => expect(child).toHaveAttribute("aria-level", "2"));
+    await userEvent.keyboard("{ArrowDown}{ArrowLeft}");
+    await expect(parent).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() => expect(parent).toHaveAttribute("aria-expanded", "false"));
+    await expect(c.queryByRole("row", { name: /Authentification/ })).toBeNull();
+    // Clic sur le chevron : enfants chargés.
+    const outils = c.getByRole("row", { name: /Outils/ });
+    await userEvent.click(outils.querySelector("[aria-hidden] svg")!.parentElement!);
+    await waitFor(() => expect(c.getByRole("row", { name: /Exports/ })).toBeInTheDocument());
+    await expect(chargerEnfants).toHaveBeenCalledTimes(1);
+  },
+};
