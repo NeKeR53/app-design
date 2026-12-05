@@ -460,6 +460,7 @@
 :root[data-socle-color="tinted"] .socle-badge[data-tone="success"] { --tone: var(--success); }
 :root[data-socle-color="tinted"] .socle-badge[data-tone="warning"] { --tone: var(--warning); }
 :root[data-socle-color="tinted"] .socle-badge[data-tone="danger"] { --tone: var(--danger); }
+:root[data-socle-color="tinted"] .socle-badge[data-tone="running"] { --tone: var(--running); }
 :root[data-socle-color="tinted"] .socle-badge[data-tone="pending"] {
   background-color: transparent;
   color: var(--fg-2);
@@ -475,4 +476,35 @@
 }
 :root[data-socle-color="tinted"] .socle-work {
   --spinner-fg: var(--accent);
+}
+
+/*
+ * Point de statut en couleurs forcées (D-497) : la couleur disparaît, la forme dit le ton.
+ * Rond plein (réussi, neutre, info), losange (à surveiller), carré (échec), anneau épais (au travail),
+ * rond creux (en attente). Hors couche : ces règles passent avant les utilitaires.
+ */
+@media (forced-colors: active) {
+  .socle-dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+    border: 1px solid CanvasText;
+  }
+  .socle-dot[data-tone="neutral"] {
+    background: GrayText;
+    border-color: GrayText;
+  }
+  .socle-dot[data-tone="pending"] {
+    background: Canvas;
+  }
+  .socle-dot[data-tone="warning"] {
+    border-radius: 0;
+    transform: rotate(45deg) scale(0.85);
+  }
+  .socle-dot[data-tone="danger"] {
+    border-radius: 0;
+  }
+  .socle-dot[data-tone="running"] {
+    background: Canvas;
+    border-width: 2px;
+  }
 }

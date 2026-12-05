@@ -33,6 +33,7 @@
   --win-close: #c42b1c;         /* survol de « Fermer », bouton de fenêtre Windows, mêmes valeurs en sombre (D-422) */
   --win-close-fg: #ffffff;
   --info: #1d4ed8;
+  --running: #6d28d9;           /* au travail : en cours d'exécution (D-496) */
 
   /* Couleurs ANSI d'un terminal ou d'un journal (D-281) : au moins 4,5:1 sur --surface. */
   --ansi-0: #3a3a3a;    /* noir */
@@ -191,6 +192,8 @@
     --danger: #f07167;
     --danger-fg: #1f0a08;
     --info: #5b8def;
+  --running: #a78bfa;
+    --running: #a78bfa;
     --tip-bg: #3a3a3a;
     --tip-fg: #f2f2f2;
     --tip-fg-2: #b5b5b5;

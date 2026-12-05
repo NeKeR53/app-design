@@ -29,7 +29,7 @@ Ne pas l'utiliser pour :
 | `value` | `number` | aucune | Valeur ; sans elle, barre indéterminée. |
 | `max` | `number` | `100` | Valeur maximale ; à 100, la valeur s'affiche en pourcentage. |
 | `showValue` | `boolean` | `true` | Affiche la valeur. |
-| `tone` | `"accent" \| "warning" \| "danger"` | `"accent"` | Ton du remplissage. |
+| `tone` | `"accent" \| "warning" \| "danger" \| "running"` | `"accent"` | Ton du remplissage. `running` : un travail en cours, de la couleur du statut « au travail » (D-496). |
 
 ## Exclus
 - Pas de barre circulaire, pas de segments, pas de texte dans la barre.

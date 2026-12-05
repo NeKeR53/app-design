@@ -24,7 +24,7 @@ Ordre : icônes, « … », action principale (D-111). Écart de 2 px entre bout
 |---|---|---|---|
 | `id` | `string` | — (obligatoire) | Identifiant stable, unique dans la barre. |
 | `label` | `string` | — (obligatoire) | Verbe à l'infinitif, et objet si le contexte ne le donne pas : « Nouveau document », « Exporter en CSV ». |
-| `onPress` | `() => unknown \| Promise<unknown>` | — (obligatoire) | Ce que fait l'action. Une promesse déclenche l'attente (D-116). |
+| `onPress` | `() => unknown \| Promise<unknown>` | — (obligatoire, sauf `kind: "copy"`) | Ce que fait l'action. Une promesse déclenche l'attente (D-116). |
 | `icon` | `ReactNode` | aucune | Icône de l'app (D-011). Sans icône, l'action va dans « … », sauf l'action principale à texte. |
 | `primary` | `boolean` | `false` | L'action attendue de la zone. Une seule : la première compte. Sans effet en `row` et pour une action `danger`. |
 | `danger` | `boolean` | `false` | Action destructrice : dans « … », en rouge, en dernier, toujours confirmée (D-115). |
@@ -33,6 +33,9 @@ Ordre : icônes, « … », action principale (D-111). Écart de 2 px entre bout
 | `isDisabled` | `boolean` | `false` | L'action garde sa place, désactivée. |
 | `disabledReason` | `string` | aucune | Inactive avec une raison : le contrôle garde le focus, un clic ne lance rien ; la raison est dans l'info-bulle (bouton, bouton-icône) ou sous le libellé (entrée de « … »). Prime sur `isDisabled`. |
 | `isHidden` | `boolean` | `false` | L'action n'existe pas dans cet état ; elle n'est pas rendue. |
+| `kind` | `"refresh" \| "copy" \| "openFolder" \| "openEditor"` | aucun | Action normée (D-499) : le socle fixe l'icône (flèche circulaire, copie, dossier, chevrons de code) et le retour. `refresh` : raccourci F5, et aussi Mod+R, tant que la barre est affichée (zones `topbar`, `header`, `toolbar`), attente pendant `isRefreshing`. `copy` : copie `copyValue`, puis libellé « Copié » et coche pendant 2 s ; un échec passe par `onError`. `openFolder`, `openEditor` : une ouverture impossible donne sa raison par `disabledReason`. L'app garde le libellé (« Copier l'adresse »). |
+| `copyValue` | `string \| () => string \| Promise<string>` | aucune | `kind: "copy"` : le texte copié, ou la fonction qui le donne au clic. |
+| `isRefreshing` | `boolean` | `false` | `kind: "refresh"` : relecture en cours ; le bouton montre l'attente, F5 n'est pas relancé. |
 
 ## Règle par zone (D-111 à D-114, D-117)
 | Zone | Où | Action `primary` | Actions à icône | Sans icône, ou en trop | `danger` |
@@ -84,6 +87,7 @@ Aucune variante visuelle propre : la zone décide de la forme. Les variantes vie
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
 | La zone décide de la forme de chaque action (tableau de la règle) (D-111 à D-114) | verrouillé | `Zones` |
+| Actions normées : icône, F5 et Mod+R, « Copié » 2 s, raison d'une ouverture impossible (D-499) | verrouillé | `ActionsNormees`, `ActualisationEnCours` |
 | Ordre : icônes, « … », action principale à droite ; une seule principale (D-111) | verrouillé | `Zones` |
 | `isHidden` retire l'action ; `isDisabled` la garde, désactivée | verrouillé | `Etats` |
 | « … » contient les actions sans icône et en trop, puis un trait et les actions `danger` en rouge (D-115) | verrouillé | `DropdownMenu` |
@@ -126,7 +130,7 @@ Zones `topbar` (option `actions` d'AppShell), `header` et `toolbar` d'un gabarit
 Contient `Button`, `IconButton`, `DropdownMenu` et `Tooltip` (via `IconButton`). La confirmation passe par `useConfirm` (D-127) : la modale affichée par `SocleProvider`.
 
 ## Décisions
-D-011, D-013, D-021, D-032, D-048, D-049, D-059, D-066, D-089, D-105, D-107, D-110, D-111, D-112, D-113, D-114, D-115, D-116, D-117, D-118, D-220, D-221, D-222
+D-011, D-013, D-021, D-032, D-048, D-049, D-059, D-066, D-089, D-105, D-107, D-110, D-111, D-112, D-113, D-114, D-115, D-116, D-117, D-118, D-220, D-221, D-222, D-499
 
 ## Questions ouvertes
 Aucune.

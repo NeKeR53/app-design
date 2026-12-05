@@ -30,7 +30,7 @@ const pageActions = (): Action[] => [
 ];
 
 /** Mêmes actions, l'action principale sans icône : à texte dans la barre du haut (D-220). */
-const textPrimary = (): Action[] => pageActions().map((a) => (a.primary ? { id: a.id, label: a.label, primary: true, onPress: a.onPress } : a));
+const textPrimary = (): Action[] => pageActions().map((a) => (a.primary ? { id: a.id, label: a.label, primary: true, ...(a.onPress ? { onPress: a.onPress } : {}) } : a));
 
 const rowActions = (name: string): Action[] => [
   { id: "edit", label: "Modifier", icon: <ListDetail />, onPress: fn() },
@@ -333,5 +333,52 @@ export const AttenteMenu: Story = {
     await waitFor(() => expect(more).not.toHaveAttribute("data-pending"), { timeout: 2000 });
     await expect(args.onDone).toHaveBeenCalledTimes(1);
     await expect(args.actions[0]!.onPress).toHaveBeenCalledTimes(1);
+  },
+};
+
+const refresh = fn();
+const openFolder = fn();
+const normed = (isRefreshing = false): Action[] => [
+  { id: "editor", kind: "openEditor", label: "Ouvrir le dossier dans l'éditeur", disabledReason: "Choisissez un éditeur dans les réglages" },
+  { id: "folder", kind: "openFolder", label: "Ouvrir le dossier dans l'explorateur", onPress: openFolder },
+  { id: "copy", kind: "copy", label: "Copier l'adresse", copyValue: "https://exemple.fr/api" },
+  { id: "refresh", kind: "refresh", label: "Actualiser", onPress: refresh, isRefreshing },
+];
+
+/**
+ * Actions normées (D-499) : le socle donne l'icône et le raccourci. `refresh` répond à F5 et Mod+R tant que la barre
+ * est affichée ; `copy` copie `copyValue` puis dit « Copié » pendant 2 s ; une ouverture impossible garde sa raison.
+ */
+export const ActionsNormees: Story = {
+  beforeEach: () => {
+    refresh.mockClear();
+    const original = navigator.clipboard;
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: fn().mockResolvedValue(undefined) } });
+    return () => Object.defineProperty(navigator, "clipboard", { configurable: true, value: original });
+  },
+  render: () => <ActionBar zone="toolbar" subject="le composant" actions={normed()} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("button", { name: "Actualiser" })).toHaveAttribute("aria-keyshortcuts", "F5");
+    await userEvent.keyboard("{F5}");
+    await expect(refresh).toHaveBeenCalledTimes(1);
+    await userEvent.click(c.getByRole("button", { name: "Copier l'adresse" }));
+    await expect(navigator.clipboard.writeText).toHaveBeenCalledWith("https://exemple.fr/api");
+    await waitFor(() => expect(c.getByRole("button", { name: "Copié" })).toBeVisible());
+    await waitFor(() => expect(c.getByRole("button", { name: "Copier l'adresse" })).toBeVisible(), { timeout: 3000 });
+    await expect(c.getByRole("button", { name: "Ouvrir le dossier dans l'éditeur" })).toHaveAttribute("aria-disabled", "true");
+  },
+};
+
+/** Relecture en cours : l'action `refresh` montre l'attente et ignore F5. */
+export const ActualisationEnCours: Story = {
+  beforeEach: () => {
+    refresh.mockClear();
+  },
+  render: () => <ActionBar zone="toolbar" actions={normed(true)} />,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("button", { name: "Actualiser" })).toHaveAttribute("aria-disabled", "true");
+    await userEvent.keyboard("{F5}");
+    await expect(refresh).not.toHaveBeenCalled();
   },
 };

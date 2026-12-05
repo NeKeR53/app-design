@@ -1,5 +1,5 @@
 # Badge et BadgeDot
-Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.1.0
+Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.1.0 ; `running` et formes en contraste élevé depuis 1.50.0
 Validation : docs/validation/components/Display-v1.html (par délégation de l'utilisateur, 2026-11-23)
 
 ## Rôle
@@ -23,6 +23,9 @@ Ne pas l'utiliser pour :
 | `success` | `--success` | Terminé, actif, réussi. |
 | `warning` | `--warning` | Un vrai avertissement : « En retard ». Jamais pour « à faire ». |
 | `danger` | `--danger` | Bloqué, en échec. |
+| `running` | `--running` | Au travail, en cours d'exécution : « Déploiement en cours » (D-496). Pas pour « nouveau » (`info`). |
+
+En couleurs forcées (contraste élevé), la couleur disparaît et la forme du point dit le ton (D-497) : rond plein (`success`, `info`, `neutral` en `GrayText`), losange (`warning`), carré (`danger`), anneau épais (`running`), rond creux (`pending`).
 
 ## Options
 | Option | Type | Défaut | Description |
@@ -42,7 +45,8 @@ Statique. `BadgeDot` : focus clavier avec anneau `--accent` de 2 px, info-bulle 
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
-| Six tons, libellé toujours visible (D-160, D-161) | verrouillé | `Tons` |
+| Sept tons, libellé toujours visible (D-160, D-161, D-496) | verrouillé | `Tons` |
+| Couleurs forcées : une forme par ton (D-497) | verrouillé | `ContrasteEleve` |
 | Libellé trop long : coupé sur une ligne | verrouillé | `LibelleLong` |
 | Point seul : nom accessible, focus clavier, info-bulle, cible de 24 px (D-162) | verrouillé | `PointSeul` |
 

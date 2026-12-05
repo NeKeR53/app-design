@@ -3621,3 +3621,51 @@
 - Options écartées : garder le focus sur le bouton (motif du dialogue de date de l'APG, où le bouton est le seul déclencheur ; ici les segments sont le champ) ; une option `restoreFocus` (comportement de champ, pas un réglage d'app) ; envoyer le formulaire à Entrée depuis un segment (`requestSubmit`), au-delà de ce que fait un champ de Socle (D-196 : Entrée envoie depuis un champ d'une ligne).
 - Mise en œuvre : écoute de l'événement de restauration du focus de React Aria (`react-aria-focus-scope-restore`, annulable) sur le cadre ; la story `FocusAuChamp` échoue si une version de React Aria le change.
 - Validation : demande de l'utilisateur, 2026-12-04 (choix délégués). docs/validation/components/Recherche-image-date-v1.html. Story `FocusAuChamp`.
+
+## D-496 — Ton « au travail » (`running`)
+- Date : 2026-12-05
+- Portée : Badge, BadgeDot, ProgressBar ; nouveau token `--running` (thème d'organisation)
+- Décision : septième ton `running`, « au travail, en cours d'exécution », de la couleur `--running` (violet par défaut, #6d28d9 en clair, #a78bfa en sombre ; un thème la redéfinit). Point plein, sans animation. `ProgressBar` reçoit le même ton. `info` reste « nouveau, à lire ».
+- Raison : dans OneApp, un agent ou un déploiement qui travaille a sa couleur, distincte de l'info et de l'attente ; l'app la faisait avec un point maison (`StatusDot`). Toute app qui lance des tâches a besoin de dire « en cours » sans dire « information ».
+- Options écartées : réutiliser `info` (on ne distingue plus « en cours » d'une info) ; un anneau creux de la couleur running (se confond avec `pending` quand la couleur manque).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Statuts-barre-actions-v1.html, Q1. Story `Tons`.
+
+## D-497 — Point de statut en couleurs forcées : une forme par ton
+- Date : 2026-12-05
+- Portée : Badge, BadgeDot (point interne `Dot`)
+- Décision : en `forced-colors: active`, le point prend `CanvasText` et sa forme dit le ton : rond plein (`success`, `info`), rond `GrayText` (`neutral`), losange (`warning`), carré (`danger`), anneau épais (`running`), rond creux (`pending`). Le point porte `data-tone`.
+- Raison : en contraste élevé Windows, la couleur disparaît : plein et creux se confondaient, et tous les pleins se ressemblaient. OneApp corrigeait avec `ContrastMark`.
+- Options écartées : des signes (● ! × ◌ ○) à la place du point (plus large, autre rendu qu'en temps normal).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Statuts-barre-actions-v1.html, Q2. Story `ContrasteEleve`.
+
+## D-498 — La page remplit la barre du haut : `AppShell.PageBar`
+- Date : 2026-12-05
+- Portée : AppShell
+- Décision : composant `AppShell.PageBar`, rendu par la page où elle veut. Il remplace titre, icône, vues, panneau de détail et ses réglages donnés à AppShell, et ajoute ses actions avant celles d'AppShell ; démonté, la barre revient aux valeurs d'AppShell. Les valeurs simples remontent (comparées avant de redessiner) ; actions, icône et panneau sont rendus par portail. `pageTitle` devient facultatif.
+- Raison : AppShell est à la racine de l'app, la page est loin dessous ; OneApp avait construit son propre canal (`ShellFrame`, `PageTopBar`, `PageTopBarPortal`) pour publier titre, onglets, actions et panneau. Toute app à plusieurs pages a ce besoin.
+- Options écartées : un crochet `usePageBar()` (la barre n'apparaît plus dans l'arbre JSX de la page) ; remonter l'état à la racine (chaque page dépend de la racine).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Statuts-barre-actions-v1.html, Q3. Story `BarreDeLaPage`.
+
+## D-499 — Actions normées : Actualiser, Copier, Ouvrir le dossier, Ouvrir dans l'éditeur
+- Date : 2026-12-05
+- Portée : ActionBar (modèle `Action`)
+- Décision : champ facultatif `kind` du modèle `Action`. `refresh` : flèche circulaire, raccourci F5 (et Mod+R) écouté tant que la barre est affichée en `topbar`, `header` ou `toolbar`, attente pendant `isRefreshing`. `copy` : icône de copie, copie `copyValue` sans `onPress`, puis « Copié » et coche pendant 2 s ; un échec passe par `onError`. `openFolder` et `openEditor` : dossier et chevrons de code ; une ouverture impossible donne sa raison (`disabledReason`). L'app garde ses libellés. `onPress` devient facultatif (pour `copy`).
+- Raison : OneApp avait `RefreshButton` + `useRefreshShortcut`, `CopyButton` + `useCopyFeedback` et `FolderActions` pour avoir la même icône, le même raccourci et le même retour partout ; tout outil de bureau en a besoin.
+- Options écartées : trois composants séparés (trois API, hors du modèle Action).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Statuts-barre-actions-v1.html, Q4. Stories `ActionsNormees`, `ActualisationEnCours`.
+
+## D-500 — Table : précision sur la même ligne
+- Date : 2026-12-05
+- Portée : Table (précise D-273)
+- Décision : option `rowDescriptionPlacement`, `"below"` par défaut (D-273) ou `"inline"` : la précision suit le nom sur la même ligne, en `--fs-sm` et `--fg-3` ; elle prend la place restante et se coupe la première ; les lignes restent simples.
+- Raison : dans OneApp, un conteneur (nom, image) forçait des lignes doubles dans un tableau dense.
+- Options écartées : une colonne de plus (la précision n'est pas une propriété comparée) ; garder seulement les lignes doubles.
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Statuts-barre-actions-v1.html, Q5. Story `PrecisionEnLigne`.
+
+## D-501 — ErrorBoundary : un bloc qui plante ne fait pas tomber la page
+- Date : 2026-12-05
+- Portée : nouveau composant ErrorBoundary
+- Décision : enveloppe d'un bloc ; s'il plante au rendu, une `Alert` danger « Cette vue ne peut pas être affichée. », « Réessayer », et des détails repliés : type d'erreur et chaîne des composants, jamais le message. `resetKey` réaffiche le bloc ; `onError(error, details)` pour le rapport de l'app.
+- Raison : OneApp avait son `ErrorBoundary` dessiné avec `Alert` et `Accordion` ; toute app en a besoin, avec la même règle de non-divulgation.
+- Options écartées : laisser chaque app dessiner son repli.
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Statuts-barre-actions-v1.html, Q6. Stories `BlocEnErreur`, `RemiseAZero`.

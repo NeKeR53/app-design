@@ -73,6 +73,7 @@ export const ICON_NAMES = [
   "Brain",
   "Wrench",
   "RotateCcw",
+  "RefreshCw",
   "Shuffle",
   "Folder",
   "GitCommit",
@@ -409,6 +410,8 @@ export const Wrench = icon(
 );
 /** Relancer un message. */
 export const RotateCcw = icon(<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5" />, "RotateCcw");
+/** Actualiser (action normée `refresh`, D-499). */
+export const RefreshCw = icon(<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M3 21v-5h5" />, "RefreshCw");
 /** Repartir d'ici : nouvelle conversation à partir d'un message. */
 export const Shuffle = icon(
   <path d="m18 14 4 4-4 4M18 2l4 4-4 4M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22M2 6h1.972a4 4 0 0 1 3.6 2.2M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />,

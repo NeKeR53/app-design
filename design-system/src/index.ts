@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.49.0";
+export const SOCLE_VERSION = "1.50.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -35,6 +35,7 @@ export { Sidebar, workspaceInitial } from "./patterns/Sidebar/Sidebar"; // works
 export type { SidebarProps, SidebarItemProps, SidebarTreeItemProps, SidebarSectionProps, SidebarAccountProps, SidebarAction, SidebarWorkspaceProps, SidebarWorkspaceEntry } from "./patterns/Sidebar/Sidebar";
 export { AppShell } from "./patterns/AppShell/AppShell";
 export type { AppShellProps, TabbarEntry } from "./patterns/AppShell/AppShell";
+export type { PageBarProps } from "./patterns/AppShell/PageBar";
 export { Drawer, PropertyRow } from "./patterns/Drawer/Drawer";
 export type { DrawerProps, DrawerSectionProps, PropertyRowProps, PropertyAction } from "./patterns/Drawer/Drawer";
 export type { DrawerComposedProps, DrawerDeclarativeProps, DetailHeader, DetailSection, DetailField, SectionSummary } from "./patterns/Drawer/Drawer";
@@ -172,6 +173,8 @@ export type { PopoverProps, PopoverWidth, PopoverPlacement } from "./components/
 export { DatePicker, DateRangePicker } from "./components/DatePicker/DatePicker";
 export type { DatePickerProps, DateRangePickerProps, DatePreset, DateRange, DateGranularity, IsoDate } from "./components/DatePicker/DatePicker";
 export { Alert } from "./components/Alert/Alert";
+export { ErrorBoundary, errorDetails } from "./components/ErrorBoundary/ErrorBoundary";
+export type { ErrorBoundaryProps } from "./components/ErrorBoundary/ErrorBoundary";
 export type { AlertProps, AlertTone, AlertAction } from "./components/Alert/Alert";
 export { NumberField } from "./components/NumberField/NumberField";
 export type { NumberFieldProps } from "./components/NumberField/NumberField";

@@ -1,15 +1,15 @@
 /*
- * Modèle Action et ActionBar. Spec : ActionBar.spec.md (D-110 à D-118, D-220 à D-222).
+ * Modèle Action et ActionBar. Spec : ActionBar.spec.md (D-110 à D-118, D-220 à D-222, D-499).
  * L'app décrit ses actions par des données ; la zone décide de leur forme.
  */
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Button } from "../../components/Button/Button";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
-import { MoreHorizontal } from "../../icons";
+import { Check, CodeIcon, Copy, Folder, MoreHorizontal, RefreshCw } from "../../icons";
 import { useConfirmFn, type ConfirmRequest } from "../../lib/confirm";
 import { useMedia } from "../../lib/media";
-import { useMessages } from "../../provider/SocleProvider";
+import { useMessages, useSocle } from "../../provider/SocleProvider";
 
 /** Une action, décrite par ce qu'elle fait (D-110). */
 export interface Action {
@@ -17,8 +17,8 @@ export interface Action {
   id: string;
   /** Verbe à l'infinitif, et objet si le contexte ne le donne pas. */
   label: string;
-  /** Ce que fait l'action. Une promesse déclenche l'attente (D-116). */
-  onPress: () => unknown;
+  /** Ce que fait l'action. Une promesse déclenche l'attente (D-116). Facultatif pour `kind: "copy"`. */
+  onPress?: () => unknown;
   /** Icône de l'app (D-011). Sans icône, l'action va dans « … », sauf l'action principale à texte. */
   icon?: ReactNode;
   /** L'action attendue de la zone. Une seule : la première compte. */
@@ -37,6 +37,74 @@ export interface Action {
   disabledReason?: string;
   /** L'action n'existe pas dans cet état : elle n'est pas rendue. */
   isHidden?: boolean;
+  /**
+   * Action normée (D-499) : le socle fixe l'icône, le raccourci et le retour.
+   * `refresh` : flèche circulaire, F5 et Mod+R tant que la barre est affichée, attente pendant `isRefreshing`.
+   * `copy` : copie `copyValue` (sans `onPress` à fournir), « Copié » et coche pendant 2 s ; un échec passe par `onError`.
+   * `openFolder`, `openEditor` : dossier ou chevrons ; `disabledReason` dit pourquoi l'ouverture est impossible.
+   */
+  kind?: "refresh" | "copy" | "openFolder" | "openEditor";
+  /** `kind: "copy"` : texte copié, ou fonction qui le donne au moment du clic. */
+  copyValue?: string | (() => string | Promise<string>);
+  /** `kind: "refresh"` : relecture en cours, lancée par l'app ou par l'action. */
+  isRefreshing?: boolean;
+}
+
+const KIND_ICON = { refresh: <RefreshCw />, copy: <Copy />, openFolder: <Folder />, openEditor: <CodeIcon /> } as const;
+const COPIED_MS = 2000;
+
+/**
+ * Actions normées (D-499) : icône et raccourci par défaut, « Copié » après une copie, F5 et Mod+R pour `refresh`.
+ * Usage interne d'ActionBar ; les autres actions passent telles quelles.
+ */
+function useStandardActions(actions: ReadonlyArray<Action>, listenShortcut: boolean, run: (a: Action) => void): { actions: Action[]; refreshing: ReadonlySet<string> } {
+  const m = useMessages();
+  const { isMac } = useSocle();
+  const [copied, setCopied] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const out = actions.map((a): Action => {
+    if (!a.kind) return a;
+    const base: Action = { ...a, icon: a.icon ?? KIND_ICON[a.kind] };
+    if (a.kind === "refresh") return { ...base, shortcut: a.shortcut ?? "F5" };
+    if (a.kind === "copy") {
+      const done = copied === a.id;
+      return {
+        ...base,
+        ...(done ? { label: m.copied, icon: <Check /> } : {}),
+        onPress: async () => {
+          const raw = a.copyValue;
+          const text = typeof raw === "function" ? await raw() : (raw ?? "");
+          await navigator.clipboard.writeText(text);
+          await a.onPress?.();
+          clearTimeout(timer.current);
+          setCopied(a.id);
+          timer.current = setTimeout(() => setCopied(null), COPIED_MS);
+        },
+      };
+    }
+    return base;
+  });
+  const refresh = out.find((a) => a.kind === "refresh" && !a.isHidden && !a.isDisabled && !a.disabledReason && !a.isRefreshing);
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
+  const runRef = useRef(run);
+  runRef.current = run;
+  useEffect(() => {
+    if (!listenShortcut) return;
+    const onKey = (e: KeyboardEvent) => {
+      const mod = isMac ? e.metaKey : e.ctrlKey;
+      const isRefresh = (e.key === "F5" && !mod && !e.altKey && !e.shiftKey) || (mod && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "r");
+      const a = refreshRef.current;
+      if (!isRefresh || !a || e.defaultPrevented) return;
+      e.preventDefault();
+      runRef.current(a);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [listenShortcut, isMac]);
+  const refreshing = new Set(out.filter((a) => a.kind === "refresh" && a.isRefreshing).map((a) => a.id));
+  return { actions: out, refreshing };
 }
 
 /** Zone où se trouve la barre ; elle fixe la règle (D-111). */
@@ -147,7 +215,7 @@ export function useActionRunner({ onError, onDone }: { onError?: ActionBarProps[
     if (request && !(await confirm(request))) return;
     let result: unknown;
     try {
-      result = action.onPress();
+      result = action.onPress?.();
     } catch (error) {
       onError?.(action, error);
       return;
@@ -172,10 +240,14 @@ export function useActionRunner({ onError, onDone }: { onError?: ActionBarProps[
 }
 
 /** Barre d'actions dessinée d'après des `Action` : icônes, « … », action principale à droite. */
-export function ActionBar({ actions, zone, subject, onError, onDone }: ActionBarProps) {
+export function ActionBar({ actions: given, zone, subject, onError, onDone }: ActionBarProps) {
   const m = useMessages();
   const narrow = useMedia("(max-width: 640px)");
-  const { run, pending } = useActionRunner({ onError, onDone });
+  const runner = useActionRunner({ onError, onDone });
+  const standard = useStandardActions(given, zone === "topbar" || zone === "toolbar" || zone === "header", (a) => void runner.run(a));
+  const actions = standard.actions;
+  const run = runner.run;
+  const pending: ReadonlySet<string> = standard.refreshing.size ? new Set([...runner.pending, ...standard.refreshing]) : runner.pending;
   const group = useRef<HTMLDivElement>(null);
   const measure = useRef<HTMLSpanElement>(null);
   const full = arrangeActions(actions, zone, { narrow });
@@ -283,7 +355,8 @@ function useTopbarFit(
   const hasText = Boolean(full.primary);
   useLayoutEffect(() => {
     const el = group.current;
-    const slot = el?.parentElement;
+    // Le slot, ou un emplacement `display: contents` qu'il contient (barre publiée par la page, D-498).
+    const slot = el?.parentElement?.closest<HTMLElement>("[data-socle-fit]") ?? null;
     if (!enabled || !el || !slot || !slot.hasAttribute("data-socle-fit")) {
       setFit(undefined);
       return;
@@ -296,7 +369,7 @@ function useTopbarFit(
       const style = getComputedStyle(slot);
       const slotGap = parseFloat(style.columnGap) || 0;
       let avail = slot.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
-      for (const child of Array.from(slot.children)) if (child !== el) avail -= (child as HTMLElement).offsetWidth + slotGap;
+      for (const child of Array.from(slot.children)) if (child !== el && !child.contains(el)) avail -= (child as HTMLElement).offsetWidth + slotGap;
       const need = (icons: number, text: boolean) => {
         const inMenu = restCount + (iconCount - icons) + (hasText && !text ? 1 : 0);
         const buttons = icons + (inMenu > 0 ? 1 : 0);
@@ -316,7 +389,7 @@ function useTopbarFit(
     const ro = new ResizeObserver(compute);
     ro.observe(slot);
     if (measure.current) ro.observe(measure.current);
-    for (const child of Array.from(slot.children)) if (child !== el) ro.observe(child);
+    for (const child of Array.from(slot.children)) if (child !== el && !child.contains(el)) ro.observe(child);
     return () => {
       ro.disconnect();
       slot.style.removeProperty("--socle-fit-min");

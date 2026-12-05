@@ -2,6 +2,17 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.50.0] — 2026-12-05
+
+### Ajouté
+- `Badge`, `BadgeDot` et `ProgressBar` : ton `running` (« au travail »), couleur `--running` que le thème d'organisation peut redéfinir. Sans lui, rien ne change (D-496). Story `Tons`.
+- `Badge` et `BadgeDot` : en couleurs forcées (contraste élevé), la forme du point dit le ton : rond, losange, carré, anneau, creux (D-497). Story `ContrasteEleve`.
+- `AppShell.PageBar` : la page remplit la barre du haut (titre, icône, vues, actions, panneau de détail) depuis son propre contenu ; démontée, la barre revient aux valeurs d'AppShell. `pageTitle` devient facultatif (D-498). Story `BarreDeLaPage`.
+- `Action.kind` : actions normées `refresh` (F5 et Mod+R, attente avec `isRefreshing`), `copy` (`copyValue`, « Copié » 2 s), `openFolder` et `openEditor`, avec leur icône. `onPress` devient facultatif pour `copy`. Sans `kind`, rien ne change (D-499). Stories `ActionsNormees`, `ActualisationEnCours`.
+- `Table` : `rowDescriptionPlacement="inline"`, la précision sur la même ligne que le nom (D-500). Story `PrecisionEnLigne`.
+- `ErrorBoundary` : un bloc qui plante devient une alerte « Réessayer », sans montrer le message de l'erreur ; `resetKey`, `onError` (D-501). Stories `BlocEnErreur`, `RemiseAZero`.
+- Icône `RefreshCw`.
+
 ## [1.49.0] — 2026-12-04
 
 ### Ajouté

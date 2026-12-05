@@ -26,7 +26,7 @@ Aucune variante visuelle. La disposition dépend de la largeur (D-013) et de la 
 ## Options
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `pageTitle` | `string` | — (obligatoire) | Nom de la page, dans la barre supérieure. |
+| `pageTitle` | `string` | — (obligatoire sans `AppShell.PageBar`) | Nom de la page, dans la barre supérieure. |
 | `pageIcon` / `pageHue` | `ReactNode` / `Hue` | aucun | Icône de 16 px avant le nom, décorative, et sa teinte, visible avec `SocleProvider color="tinted"` (D-466). |
 | `views` | `{ id, label, closable?, isDirty? }[]` | aucune | Vues de la page en onglets (D-021) ; `isDirty` : vue modifiée (Tabs, D-349). |
 | `activeView` / `onViewChange` / `onViewClose` | — | — | Vue active et ses événements. |
@@ -39,6 +39,17 @@ Aucune variante visuelle. La disposition dépend de la largeur (D-013) et de la 
 | `onDetailOpenChange` | `(isOpen) => void` | aucune | Appelée quand l'utilisateur ouvre ou ferme le panneau (bouton, Mod+., Échap, fermeture de l'overlay) (D-398). |
 | `tabbar` | `{ id, label, icon }[]` (4 au plus) | les 4 premières entrées de navigation | Entrées de la barre d'onglets mobile. Les entrées fixes du bas de la Sidebar peuvent y aller (`tabbar`, D-230). |
 | `history` | `boolean` | `true` | Affiche précédent/suivant. |
+
+### `AppShell.PageBar` (D-498)
+La page remplit elle-même la barre : elle rend `<AppShell.PageBar …/>` n'importe où dans son contenu. Ses valeurs remplacent `pageTitle`, `pageIcon`, `pageHue`, `views`, `activeView`, `onViewChange`, `onViewClose`, `detail`, `detailWidth`, `detailExpandable`, `isDetailOpen` et `onDetailOpenChange` donnés à AppShell ; ses `actions` passent avant celles d'AppShell (la cloche reste au bout). Démontée avec la page, la barre revient aux valeurs d'AppShell. Hors d'AppShell, elle ne rend rien.
+
+| Option | Type | Défaut | Description |
+|---|---|---|---|
+| `title` | `string` | — (obligatoire) | Nom de la page. |
+| `icon` / `hue` | `ReactNode` / `Hue` | aucun | Comme `pageIcon` et `pageHue`. |
+| `views`, `activeView`, `onViewChange`, `onViewClose` | — | aucune | Comme sur AppShell. |
+| `actions` | `ReactNode` | aucune | `ActionBar zone="topbar"` de la page. |
+| `detail`, `detailWidth`, `detailExpandable`, `isDetailOpen`, `onDetailOpenChange` | — | aucun | Panneau de la page, comme sur AppShell. |
 
 ## Exclus
 - Pas de deuxième barre d'outils sous la barre supérieure : les filtres vont dans la `toolbar` du gabarit.
@@ -56,6 +67,7 @@ Aucune variante visuelle. La disposition dépend de la largeur (D-013) et de la 
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
 | Sidebar dépliée à l'ouverture, état mémorisé (D-016) | verrouillé | `SidebarMemorisee` |
+| La page remplit la barre par `AppShell.PageBar` ; changer de page remplace titre, vues, actions et panneau (D-498) | verrouillé | `BarreDeLaPage` |
 | Fenêtre détachée (page entière avec sa navigation) : même AppShell, même bouton de repli, Mod+B et overlay ; état mémorisé sous le `storageKey` de la fenêtre (D-490) | réglable par app (`storageKey`, `history`) | `FenetreDetachee` |
 | Une fois repliée, l'overlay s'ouvre au survol du bouton et se ferme 250 ms après la sortie ; un clic, Mod+B ou Entrée la redéplie (D-017) | verrouillé | `SidebarOverlay` |
 | Panneau de détail : colonne mémorisée sur bureau, overlay sur tablette, plein écran sur mobile (D-018) | verrouillé | `PanneauDetail` |
@@ -109,7 +121,7 @@ Contient les icônes internes de Socle (D-028), `Sidebar`, `IconButton`, `Tabs` 
 
 ## Décisions
 Libellés internes : dictionnaire `messages` de SocleProvider (D-089).
-D-003, D-004, D-006, D-013, D-015, D-016, D-017, D-018, D-019, D-020, D-021, D-025, D-026, D-027, D-028, D-029, D-220, D-221, D-222, D-240, D-241, D-242, D-253, D-337, D-338, D-370, D-422, D-458, D-459, D-490
+D-003, D-004, D-006, D-013, D-015, D-016, D-017, D-018, D-019, D-020, D-021, D-025, D-026, D-027, D-028, D-029, D-220, D-221, D-222, D-240, D-241, D-242, D-253, D-337, D-338, D-370, D-422, D-458, D-459, D-490, D-498
 
 ## Questions ouvertes
 Aucune.

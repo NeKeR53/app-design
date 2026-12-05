@@ -246,7 +246,7 @@ const VAR_COLS: TableColumn[] = [
 ];
 const STATE_LABEL = { success: "Défini", danger: "Manquant", warning: "Obsolète" };
 
-function Dense(props: { density?: "compact"; group?: boolean; double?: boolean; collapsed?: string[] }) {
+function Dense(props: { density?: "compact"; group?: boolean; double?: boolean; inline?: boolean; collapsed?: string[] }) {
   const [sel, setSel] = useState<Set<Key>>(new Set());
   return (
     <div className="flex h-[420px] flex-col p-4">
@@ -263,7 +263,8 @@ function Dense(props: { density?: "compact"; group?: boolean; double?: boolean; 
         {...(props.density ? { density: props.density } : {})}
         {...(props.group ? { groupBy: (r: Variable) => r.service } : {})}
         {...(props.collapsed ? { defaultCollapsedGroups: props.collapsed } : {})}
-        {...(props.double ? { rowDescription: (r: Variable) => r.path } : {})}
+        {...(props.double || props.inline ? { rowDescription: (r: Variable) => r.path } : {})}
+        {...(props.inline ? { rowDescriptionPlacement: "inline" as const } : {})}
       />
     </div>
   );
@@ -335,6 +336,20 @@ export const LignesDoubles: Story = {
     const row = c.getByRole("row", { name: /SMTP_HOST/ });
     await expect(row).toHaveTextContent("config/courriels.env");
     await expect(height(within(row).getByRole("rowheader"))).toBe(Math.round(rowH + 12));
+  },
+};
+
+/** Précision sur la même ligne (D-500) : après le nom, en `--fg-3` ; les lignes restent simples. */
+export const PrecisionEnLigne: Story = {
+  render: () => <Dense density="compact" inline />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const row = c.getByRole("row", { name: /SMTP_HOST/ });
+    await expect(row).toHaveTextContent("config/courriels.env");
+    await expect(height(within(row).getByRole("rowheader"))).toBe(25);
+    const name = within(row).getByText("SMTP_HOST");
+    const path = within(row).getByText("config/courriels.env");
+    await expect(path.getBoundingClientRect().left).toBeGreaterThan(name.getBoundingClientRect().right);
   },
 };
 

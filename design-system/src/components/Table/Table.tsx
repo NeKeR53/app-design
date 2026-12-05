@@ -102,6 +102,11 @@ export interface TableBaseProps<T extends { id: string }> extends ResultsStatePr
   defaultCollapsedGroups?: string[];
   /** Précision sous le nom, dans la colonne principale : toutes les lignes deviennent doubles (D-273). */
   rowDescription?: (row: T) => string | undefined;
+  /**
+   * Place de la précision (D-500) : `below` (défaut), sous le nom, lignes doubles ; `inline`, sur la même ligne,
+   * après le nom, en `--fg-3` : la précision est coupée la première, les lignes restent simples.
+   */
+  rowDescriptionPlacement?: "below" | "inline";
 }
 
 /** Ligne de groupe (D-272) : son id ne peut pas croiser celui d'une ligne de l'app. */
@@ -156,6 +161,7 @@ export function Table<T extends { id: string }>({
   groupBy,
   defaultCollapsedGroups,
   rowDescription,
+  rowDescriptionPlacement = "below",
 }: TableProps<T>) {
   const m = useMessages();
   const key = storageId ?? label;
@@ -179,7 +185,8 @@ export function Table<T extends { id: string }>({
   const toggleGroup = (g: string) => setCollapsed(collapsed.includes(g) ? collapsed.filter((x) => x !== g) : [...collapsed, g]);
   const colCount = (multiple ? 1 : 0) + columns.length + (withActions ? 1 : 0);
   // Hauteurs (D-271, D-273) : ligne simple ou double, en-tête ; marge de case resserrée en compact.
-  const rowH = rowDescription ? "h-[calc(var(--row-h)+12px)]" : "h-(--row-h)";
+  const doubleRows = Boolean(rowDescription) && rowDescriptionPlacement === "below";
+  const rowH = doubleRows ? "h-[calc(var(--row-h)+12px)]" : "h-(--row-h)";
   const headH = compact ? "h-7" : "h-(--row-h)";
   // En compact, l'interligne serré garde la ligne à 25 px même avec une pastille de 24 px.
   const padX = compact ? "px-2 py-0 leading-tight [&>*]:align-top" : "px-2.5";
@@ -266,7 +273,7 @@ export function Table<T extends { id: string }>({
             setWidths(next);
           }}
         >
-          <MaybeVirtual virtual={virtual} rowHeight={rowPx + (rowDescription ? 12 : 0)} headingHeight={compact ? 28 : rowPx}>
+          <MaybeVirtual virtual={virtual} rowHeight={rowPx + (doubleRows ? 12 : 0)} headingHeight={compact ? 28 : rowPx}>
           <RACTable
             aria-label={label}
             aria-busy={isLoading || undefined}
@@ -384,7 +391,13 @@ export function Table<T extends { id: string }>({
                     const text = isEmpty ? "—" : typeof raw === "string" ? <OverflowTooltip text={raw} textClass="block min-w-0 truncate">{highlight(raw, terms)}</OverflowTooltip> : (raw as ReactNode);
                     // Ligne double : précision sous le nom, dans la colonne principale (D-273).
                     const content =
-                      i === 0 && rowDescription ? (
+                      i === 0 && rowDescription && !doubleRows ? (
+                        // Précision sur la même ligne (D-500) : le nom garde sa place, la précision se coupe d'abord.
+                        <span className="flex min-w-0 items-baseline gap-2">
+                          <span className="flex min-w-0 flex-[0_1_auto]">{text}</span>
+                          {description ? <OverflowTooltip text={description} textClass="block min-w-0 flex-[1_1_0%] truncate text-sm text-fg-3" /> : null}
+                        </span>
+                      ) : i === 0 && rowDescription ? (
                         <span className="flex min-w-0 flex-col leading-tight">
                           <span className="min-w-0">{text}</span>
                           {description ? <OverflowTooltip text={description} textClass="block min-w-0 truncate text-sm text-fg-3" /> : null}

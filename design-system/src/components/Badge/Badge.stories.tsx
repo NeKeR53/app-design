@@ -19,11 +19,12 @@ const TONES: Array<[StatusTone, string]> = [
   ["success", "Terminé"],
   ["warning", "En retard"],
   ["danger", "Bloqué"],
+  ["running", "En cours d'exécution"],
 ];
 
 export const ParDefaut: Story = {};
 
-/** Les six tons (D-161) : le libellé est toujours visible (D-160). */
+/** Les sept tons (D-161, D-496) : le libellé est toujours visible (D-160). */
 export const Tons: Story = {
   render: () => (
     <div className="flex flex-wrap gap-4">
@@ -64,7 +65,7 @@ export const PointSeul: Story = {
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getAllByRole("img")).toHaveLength(6);
+    await expect(c.getAllByRole("img")).toHaveLength(TONES.length);
     await userEvent.tab();
     await expect(c.getByRole("img", { name: "Archivé" })).toHaveFocus();
     const tip = await waitFor(() => body().getByRole("tooltip"));
@@ -79,5 +80,27 @@ export const PointHorsGrille: Story = {
   render: () => <BadgeDot tone="success" label="Terminé" />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("img", { name: "Terminé" })).toHaveAttribute("tabindex", "0");
+  },
+};
+
+/**
+ * Couleurs forcées (D-497) : chaque point porte son ton en `data-tone`, que la feuille de style lit pour
+ * dessiner la forme (rond, losange, carré, anneau, creux). Le rendu se vérifie avec l'émulation
+ * « forced-colors: active » des outils du navigateur ; ici, on vérifie l'attribut.
+ */
+export const ContrasteEleve: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-4">
+      {TONES.map(([t, l]) => (
+        <Badge key={t} tone={t}>
+          {l}
+        </Badge>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const dots = canvasElement.querySelectorAll(".socle-dot");
+    await expect(dots).toHaveLength(TONES.length);
+    await expect([...dots].map((d) => d.getAttribute("data-tone"))).toEqual(TONES.map(([t]) => t));
   },
 };

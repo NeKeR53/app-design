@@ -30,6 +30,7 @@ export const THEME_TOKENS = [
   "danger",
   "danger-fg",
   "info",
+  "running",
   "tip-bg",
   "tip-fg",
   "tip-fg-2",

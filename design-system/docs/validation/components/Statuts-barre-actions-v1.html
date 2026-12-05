@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>socle-ui 1.50 — statuts, barre du haut, actions normées</title>
+<style>
+
+/* ---------- Page de validation ---------- */
+:root{--pg-bg:#f6f6f6;--pg-fg:#1a1a1a;--pg-muted:#5c5c5c;--pg-line:#e2e2e2;--pg-card:#fff;--pg-badge:#fff4e0;--pg-badge-fg:#92400e;--pg-reco:#e7f0ff;--pg-reco-fg:#1d4ed8;--pg-ok:#e3f5e8;--pg-ok-fg:#166534}
+:root[data-theme="dark"]{--pg-bg:#121212;--pg-fg:#ececec;--pg-muted:#9a9a9a;--pg-line:#2c2c2c;--pg-card:#1b1b1b;--pg-badge:#3a2a10;--pg-badge-fg:#f5c97a;--pg-reco:#16233d;--pg-reco-fg:#9cc0ff;--pg-ok:#12321d;--pg-ok-fg:#8fe0a8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--pg-bg);color:var(--pg-fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.pg{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h2.sec{font-size:16px;margin:28px 0 8px}
+.intro{color:var(--pg-muted);margin:0 0 20px}
+.badge{font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--pg-badge);color:var(--pg-badge-fg)}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media (max-width:760px){.boxes{grid-template-columns:1fr}}
+.box{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;font-size:14px}
+.box h2{font-size:14px;margin:0 0 8px;font-weight:600}.box ul,.box ol{margin:0;padding-left:20px}.box li{margin:5px 0}
+.reco{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--pg-reco);color:var(--pg-reco-fg);margin-left:4px}
+.toolbar{position:sticky;top:0;z-index:100;background:var(--pg-bg);padding:10px 0;border-bottom:1px solid var(--pg-line);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;background:var(--pg-card)}
+.seg button{border:0;background:transparent;color:var(--pg-fg);padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--pg-fg);color:var(--pg-bg)}
+.tlabel{font-size:12px;color:var(--pg-muted);margin-right:6px}
+.hint{margin:8px 0 0;color:var(--pg-muted);font-size:13px}
+.q{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:14.5px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0}
+.opt{border:1px solid var(--pg-line);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.opt.on{border-color:var(--pg-reco-fg);box-shadow:0 0 0 1px var(--pg-reco-fg)}
+.opt.dim{opacity:.55}
+.opt b{display:block;margin-bottom:2px}
+.vbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.vbtns button,.pgbtn{font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-fg);cursor:pointer}
+.vbtns button[aria-pressed="true"]{background:var(--pg-ok);color:var(--pg-ok-fg);border-color:var(--pg-ok-fg)}
+pre.api{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;font-size:12.5px;overflow:auto;line-height:1.45}
+.verdict{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--pg-card);border:1px solid var(--pg-line)}
+.verdict th,.verdict td{padding:7px 10px;border-bottom:1px solid var(--pg-line);text-align:left;vertical-align:top}
+.verdict th{font-weight:600;font-size:12.5px;color:var(--pg-muted)}
+kbd{font:12px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--pg-line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--pg-card)}
+
+/* ---------- Tokens (copie de src/tokens) ---------- */
+.tk{--surface:#fff;--surface-side:#f3f3f3;--field:#f2f2f2;--hover:#e9e9e9;--selected:#dedede;--line:#e4e4e4;--fg:#1a1a1a;--fg-2:#5c5c5c;--fg-3:#6b6b6b;
+  --accent:#1d4ed8;--success:#15803d;--warning:#b45309;--danger:#c62828;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --radius-sm:4px;--radius-md:8px;--icon:16px;--fs-sm:12.5px;--fs-md:14px;--lh:1.45;--row-h:34px;--bar-h:44px;--side-w:200px;
+  background:var(--surface);color:var(--fg);font-family:var(--font-sans);font-size:var(--fs-md);line-height:var(--lh)}
+.tk.dark{--surface:#181818;--surface-side:#222;--field:#2a2a2a;--hover:#303030;--selected:#3d3d3d;--line:#333;--fg:#ececec;--fg-2:#ababab;--fg-3:#8f8f8f;--accent:#5b8def;--success:#5cc98a;--warning:#e0a24a;--danger:#f07167}
+.tk.desktop{--fs-sm:11.5px;--fs-md:13px;--lh:1.4;--row-h:28px;--bar-h:38px;--side-w:190px}
+.tk .compact{--row-h:25px}
+
+/* ---------- Mini AppShell ---------- */
+.app{position:relative;height:520px;border:1px solid var(--pg-line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);grid-template-rows:var(--bar-h) 1fr}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side,.bar-side{display:none}}
+.app *{box-sizing:border-box}.app button{font:inherit;color:inherit}
+.ic{width:var(--icon);height:var(--icon);flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bar-side{background:var(--surface-side);border-right:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line);font-weight:600}
+.side{background:var(--surface-side);border-right:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:1px}
+.nav{display:flex;align-items:center;gap:8px;height:var(--row-h);padding:0 8px;border-radius:var(--radius-md);color:var(--fg-2)}
+.nav.on{background:var(--selected);color:var(--fg)}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.scroll{flex:1;min-height:0;overflow:auto;padding:0 16px}
+.status{display:flex;gap:16px;align-items:center;height:28px;padding:0 16px;border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--fg-3)}
+.status .err{color:var(--danger)}
+
+
+/* ---------- Écran ---------- */
+.tbar{display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-bottom:1px solid var(--line);min-width:0}
+.tbar .ttl{font-weight:600;white-space:nowrap}
+.tabs{display:flex;gap:2px;margin-left:8px}
+.tab{height:28px;padding:0 10px;border-radius:var(--radius-md);display:flex;align-items:center;color:var(--fg-2);font-size:var(--fs-md);cursor:pointer;border:0;background:none}
+.tab.on{background:var(--selected);color:var(--fg)}
+.tab .n{margin-left:6px;color:var(--fg-3);font-size:var(--fs-sm)}
+.sp{flex:1}
+.ib{width:28px;height:28px;border:0;background:none;border-radius:var(--radius-md);display:grid;place-items:center;color:var(--fg-2);cursor:pointer;position:relative}
+.ib:hover{background:var(--hover);color:var(--accent)}
+.ib:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ib[disabled]{opacity:.45;cursor:default}
+.ib .kbd{position:absolute;top:32px;right:0;white-space:nowrap;background:#1a1a1a;color:#fff;font-size:11.5px;padding:3px 7px;border-radius:5px;display:none;z-index:5}
+.ib:hover .kbd,.ib:focus-visible .kbd{display:block}
+.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.busy{height:2px;background:var(--accent);opacity:.7;transform-origin:left;animation:bz 1.2s ease-in-out infinite}
+@keyframes bz{0%{transform:scaleX(.1)}50%{transform:scaleX(.7)}100%{transform:scaleX(.1)}}
+.body{flex:1;min-height:0;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:16px}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+th,td{padding:0 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line)}
+td{height:var(--row-h);color:var(--fg-2)}td.m{color:var(--fg)}
+th{height:28px;font-size:var(--fs-sm);font-weight:500;color:var(--fg-2)}
+tbody tr:hover td{background:var(--hover)}
+.desc{color:var(--fg-3);font-size:var(--fs-sm);margin-left:8px}
+.two{display:flex;flex-direction:column;line-height:1.2}.two .desc{margin:0}
+tr.dbl td{height:calc(var(--row-h) + 12px)}
+.st{display:inline-flex;align-items:center;gap:6px}
+.d{display:inline-block;box-sizing:border-box;width:7px;height:7px;border-radius:50%;background:var(--fg-3);border:1.5px solid transparent;flex:none}
+.d.success{background:var(--success)}.d.warning{background:var(--warning)}.d.danger{background:var(--danger)}.d.info{background:var(--accent)}
+.d.pending{background:transparent;border-color:var(--fg-3)}
+.d.running{background:var(--running)}
+.rB .d.running{background:var(--accent)}
+.d.running.ring{background:transparent;border:2px solid var(--running)}
+.tk{--running:#7c3aed}.tk.dark{--running:#a78bfa}
+/* Contraste élevé simulé */
+.hc{--surface:#000;--surface-side:#000;--field:#000;--hover:#1a1a1a;--selected:#333;--line:#fff;--fg:#fff;--fg-2:#fff;--fg-3:#bbb;--accent:#ffff00;--success:#fff;--warning:#fff;--danger:#fff;--running:#fff}
+.hc .d{background:#fff;border-color:#fff}
+.hc .d.pending{background:#000}
+.hc.sA .d.warning{border-radius:0;transform:rotate(45deg) scale(.85)}
+.hc.sA .d.danger{border-radius:0}
+.hc.sA .d.running{background:#000;border:2px solid #fff}
+.hc.sB .d{width:auto;height:auto;background:none;border:0;border-radius:0;font-size:10px;line-height:1;color:#fff}
+.hc.sB .d::before{content:"●"}.hc.sB .d.warning::before{content:"!"}.hc.sB .d.danger::before{content:"×"}.hc.sB .d.running::before{content:"◌"}.hc.sB .d.pending::before{content:"○"}
+.alert{border:1px solid color-mix(in oklch,var(--danger) 40%,transparent);background:color-mix(in oklch,var(--danger) 8%,transparent);border-radius:var(--radius-md);padding:10px 12px;font-size:var(--fs-md)}
+.alert b{color:var(--danger);display:block}
+.alert .acts{margin-top:8px;display:flex;gap:8px;align-items:center}
+.btn{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);font-size:var(--fs-sm);cursor:pointer;color:var(--fg)}
+.alert details{margin-top:6px;color:var(--fg-3);font-size:var(--fs-sm)}
+code.det{font:11.5px ui-monospace,Menlo,Consolas,monospace}
+.sec h4{margin:0 0 4px;font-size:var(--fs-sm);color:var(--fg-2);font-weight:600}
+.toastx{position:absolute;right:16px;bottom:16px;background:var(--fg);color:var(--surface);font-size:var(--fs-sm);padding:6px 10px;border-radius:var(--radius-md);display:none}
+</style>
+</head>
+<body>
+<div class="pg">
+<h1>socle-ui 1.50 : statuts, barre du haut, actions normées <span class="badge" style="background:var(--pg-ok);color:var(--pg-ok-fg)">VALIDÉ le 2026-12-05</span></h1>
+<p class="intro">Ce qu'il manque au socle pour retirer de OneApp <code>StatusDot</code>, <code>ContrastBadgeDot</code>, la <code>ProgressBar</code> maison, <code>RefreshButton</code>, <code>CopyButton</code>, <code>FolderActions</code>, <code>ErrorBoundary</code> et le pont <code>PageTopBar</code>. Toutes les options sont facultatives : sans elles, rien ne change (version mineure).</p>
+
+<div class="boxes">
+  <div class="box"><h2>Actuellement</h2><ul>
+    <li><code>Badge</code>/<code>BadgeDot</code> : six tons, aucun pour « au travail » ; en couleurs forcées, plein et creux se confondent.</li>
+    <li><code>AppShell</code> reçoit <code>pageTitle</code>, <code>views</code> et <code>actions</code> à la racine : une page ne peut pas les publier elle-même. OneApp a son propre canal (<code>ShellFrame</code>).</li>
+    <li>Pas d'action normée pour Actualiser (F5), Copier (retour « Copié ») ni Ouvrir le dossier : chaque app refait icône, libellé et raccourci.</li>
+    <li><code>Table</code> : <code>rowDescription</code> seulement sous le nom (lignes doubles).</li>
+    <li>Pas de zone de repli quand un bloc plante.</li>
+  </ul></div>
+  <div class="box"><h2>Déjà décidé</h2><ul>
+    <li>Le statut se dit avec un mot ; le point seul est nommé et a son info-bulle (D-160, D-162).</li>
+    <li>Barre du haut : nom de la page, vues en onglets juste après, actions à droite (D-021, D-222).</li>
+    <li>Relecture en fond : contenu gardé, barre de 2 px (D-426).</li>
+    <li>Une action impossible garde sa raison dans l'info-bulle.</li>
+  </ul></div>
+</div>
+
+<div class="toolbar">
+  <span><span class="tlabel">Thème</span><span class="seg" data-tg="theme"><button aria-pressed="true" data-v="light">Clair</button><button data-v="dark">Sombre</button><button data-v="hc">Contraste élevé</button></span></span>
+  <span><span class="tlabel">Plateforme</span><span class="seg" data-tg="plat"><button data-v="web">Web</button><button aria-pressed="true" data-v="desktop">Desktop</button></span></span>
+  <span><span class="tlabel">État</span><span class="seg" data-tg="state"><button aria-pressed="true" data-v="ready">Prêt</button><button data-v="refresh">Relecture</button><button data-v="crash">Bloc en erreur</button></span></span>
+</div>
+
+<h2 class="sec">Proposition, jouable</h2>
+<p class="hint">Survolez les boutons de la barre ; <kbd>F5</kbd> actualise quand la page a le focus ; « Copier » montre « Copié » 2 s. L'écran suit les options validées plus bas.</p>
+<div class="tk desktop" id="tk">
+  <div class="app" style="height:440px">
+    <div class="bar-side"></div>
+    <div class="tbar" id="tbar"></div>
+    <nav class="side">
+      <div class="nav"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Accueil</div>
+      <div class="nav on"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>Déploiements</div>
+      <div class="nav"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Réglages</div>
+    </nav>
+    <div class="main" style="position:relative">
+      <div id="busy"></div>
+      <div class="body" id="body"></div>
+      <div class="toastx" id="toast"></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec">À décider</h2>
+<div id="questions"></div>
+<p class="hint">L'écran joue la recommandation (A) tant qu'une question n'est pas validée. « Copier mes choix » indique les questions non validées.</p>
+<p><button class="pgbtn" id="copy">Copier mes choix</button> <span class="hint" id="copied"></span></p>
+
+<h2 class="sec">API proposée</h2>
+<pre class="api" id="api"></pre>
+
+<h2 class="sec">Ce que ça retire de OneApp</h2>
+<table class="verdict">
+<tr><th>OneApp</th><th>Remplacé par</th></tr>
+<tr><td><code>StatusDot</code>, <code>ContrastBadgeDot</code>, <code>ContrastMark</code>, <code>status-dot.css</code>, <code>contrast-badge-dot.css</code></td><td><code>BadgeDot</code> / <code>Badge</code> avec <code>tone="running"</code> et les formes en contraste élevé</td></tr>
+<tr><td><code>ProgressBar</code> maison, <code>progress-bar.css</code></td><td><code>ProgressBar tone="running"</code></td></tr>
+<tr><td><code>PageTopBar</code>, <code>PageTopBarPortal</code>, <code>PanelToggleButton</code>, canal <code>ShellFrame</code>, <code>page-top-bar.css</code></td><td><code>AppShell.PageBar</code> rendu par la page</td></tr>
+<tr><td><code>RefreshButton</code> + <code>useRefreshShortcut</code>, <code>CopyButton</code> + <code>useCopyFeedback</code>, <code>FolderActions</code></td><td>Actions normées de <code>ActionBar</code> (<code>kind</code>)</td></tr>
+<tr><td><code>ErrorBoundary</code></td><td><code>ErrorBoundary</code> du socle</td></tr>
+<tr><td>Lignes doubles forcées (Usine, conteneurs)</td><td><code>rowDescriptionPlacement="inline"</code></td></tr>
+</table>
+
+<h2 class="sec">Décisions</h2>
+<p class="hint">Q1 : A (D-496) ; Q2 : A (D-497) ; Q3 : A (D-498) ; Q4 : A (D-499) ; Q5 : A (D-500) ; Q6 : A (D-501). Choix de l'utilisateur, 2026-12-05.</p>
+<h2 class="sec">Avant / après</h2>
+<p class="hint">Captures à ajouter après les tests Storybook (le navigateur de test n'est pas disponible dans l'environnement où le code a été écrit).</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const tk=$("#tk");
+const LS="socle-150-choices";
+const QUESTIONS=[
+ {id:"Q1",t:"Le ton « au travail » ?",o:[
+   {k:"A",reco:1,b:"Nouveau ton running",d:"Couleur --running du thème (OneApp : violet). Badge, BadgeDot et ProgressBar le reçoivent. Point plein, sans animation."},
+   {k:"B",b:"Réutiliser info",d:"Pas de nouveau ton : au travail et information partagent l'accent. Moins de couleurs, mais on ne distingue plus « en cours » d'une simple info."},
+   {k:"C",b:"Anneau running",d:"Nouveau ton, dessiné en anneau creux de la couleur running : se distingue de pending (creux gris) par la couleur seule."}]},
+ {id:"Q2",t:"Les statuts en contraste élevé (couleurs forcées) ?",o:[
+   {k:"A",reco:1,b:"Formes",d:"Rond plein (réussi, neutre), losange (à surveiller), carré (échec), anneau épais (au travail), rond creux (en attente). Celles de OneApp aujourd'hui."},
+   {k:"B",b:"Signes",d:"● ! × ◌ ○ à la place du point : plus lisible seul, mais plus large que 7 px et différent du rendu normal."}]},
+ {id:"Q3",t:"Comment une page remplit la barre du haut ?",o:[
+   {k:"A",reco:1,b:"AppShell.PageBar dans la page",d:"La page rend <AppShell.PageBar title views actions detail…/> ; le socle le place dans la barre. Démonté avec la page, rien ne reste."},
+   {k:"B",b:"Crochet usePageBar()",d:"Même effet par un crochet ; plus discret, mais la barre n'apparaît pas dans l'arbre JSX de la page."}]},
+ {id:"Q4",t:"Les actions Actualiser, Copier, Ouvrir le dossier ?",o:[
+   {k:"A",reco:1,b:"Actions normées d'ActionBar",d:"{ kind: \"refresh\" | \"copy\" | \"openFolder\" | \"openEditor\", … } : icône, libellé, raccourci (F5 et Mod+R), retour « Copié » et raisons d'indisponibilité fixés par le socle."},
+   {k:"B",b:"Trois composants",d:"RefreshButton, CopyButton, FolderButton : utilisables hors ActionBar, mais trois API de plus."}]},
+ {id:"Q5",t:"Précision d'une ligne de Table sur la même ligne ?",o:[
+   {k:"A",reco:1,b:"rowDescriptionPlacement=\"inline\"",d:"La précision suit le nom, en --fg-3, coupée en « … » la première. Les lignes restent simples."},
+   {k:"B",b:"Rester sous le nom",d:"Pas d'option : les lignes doubles restent la seule forme."}]},
+ {id:"Q6",t:"Un bloc qui plante ?",o:[
+   {k:"A",reco:1,b:"ErrorBoundary du socle",d:"Alert danger « Cette vue ne peut pas être affichée », Réessayer, détails techniques repliés (type d'erreur et composants, jamais le message), onError pour le rapport de l'app, resetKey."},
+   {k:"B",b:"Laisser à l'app",d:"Le socle ne fournit rien ; chaque app dessine son repli avec Alert."}]},
+];
+let choices={Q1:"A",Q2:"A",Q3:"A",Q4:"A",Q5:"A",Q6:"A"};
+const pick=q=>choices[q]||"A";
+function renderQuestions(){
+  $("#questions").innerHTML=QUESTIONS.map(q=>`<div class="q"><h3>${q.id} — ${q.t}</h3><div class="opts">${q.o.map(o=>`<div class="opt ${choices[q.id]===o.k?"on":(choices[q.id]?"dim":"")}"><b>${o.k}. ${o.b}${o.reco?'<span class="reco">recommandé</span>':""}</b>${o.d}</div>`).join("")}</div><div class="vbtns">${q.o.map(o=>`<button data-q="${q.id}" data-k="${o.k}" aria-pressed="${choices[q.id]===o.k}">Valider ${o.k}</button>`).join("")}<button data-q="${q.id}" data-k="Autre" aria-pressed="${choices[q.id]==="Autre"}">Autre</button></div></div>`).join("");
+}
+$("#questions").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;choices[b.dataset.q]=b.dataset.k;try{localStorage.setItem(LS,JSON.stringify(choices))}catch(x){}renderQuestions();render();});
+$("#copy").onclick=()=>{const t=QUESTIONS.map(q=>`${q.id} : ${choices[q.id]||"A (recommandé, non validé)"}`).join(" ; ");navigator.clipboard.writeText(t).then(()=>$("#copied").textContent="Copié : "+t,()=>$("#copied").textContent=t);};
+
+const ROWS=[
+ {n:"api-gateway",d:"v2.14.1 · 3 réplicas",s:"success",l:"Déployé"},
+ {n:"worker-import",d:"v1.8.0 · 2 réplicas",s:"running",l:"Déploiement en cours"},
+ {n:"service-auth",d:"v3.2.0",s:"warning",l:"Redémarré 4 fois"},
+ {n:"reporting",d:"v0.9.4",s:"danger",l:"Échec du démarrage"},
+ {n:"notifications",d:"pas encore déployé",s:"pending",l:"En attente"},
+];
+let state="ready",copied=false,view="list",toastT;
+const I={refresh:'<svg class="ic" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',copy:'<svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>',check:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',folder:'<svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',code:'<svg class="ic" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>',panel:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>'};
+function toast(t){const el=$("#toast");el.textContent=t;el.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>el.style.display="none",1600);}
+function refresh(){if(state==="refresh")return;setState("refresh");toast("Actualisation…");setTimeout(()=>{setState("ready");},1600);}
+function setState(v){state=v;document.querySelectorAll('[data-tg="state"] button').forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));render();}
+function render(){
+  const q1=pick("Q1"),q2=pick("Q2"),q4=pick("Q4"),q5=pick("Q5"),q6=pick("Q6");
+  tk.classList.toggle("rB",q1==="B");tk.classList.toggle("sA",q2!=="B");tk.classList.toggle("sB",q2==="B");
+  const mac=/Mac/.test(navigator.platform);
+  $("#tbar").innerHTML=`<span class="ttl">Déploiements</span><span class="tabs" role="tablist"><button class="tab ${view==="list"?"on":""}" data-view="list">Liste<span class="n">5</span></button><button class="tab ${view==="hist"?"on":""}" data-view="hist">Historique</button></span><span class="sp"></span>
+   <button class="ib" aria-label="Ouvrir le dossier dans l'éditeur" disabled>${I.code}<span class="kbd">Choisissez un éditeur dans les réglages</span></button>
+   <button class="ib" aria-label="Ouvrir le dossier dans l'explorateur" id="fold">${I.folder}<span class="kbd">Ouvrir le dossier dans l'explorateur</span></button>
+   <button class="ib" aria-label="${copied?"Copié":"Copier l'adresse"}" id="cp">${copied?I.check:I.copy}<span class="kbd">${copied?"Copié":"Copier l'adresse"}</span></button>
+   <button class="ib" aria-label="Actualiser" id="rf" ${state==="refresh"?'aria-busy="true"':""}><span class="${state==="refresh"?"spin":""}" style="display:grid">${I.refresh}</span><span class="kbd">Actualiser · ${mac?"⌘R":"F5"}</span></button>
+   <button class="ib" aria-label="Masquer le détail" aria-pressed="true">${I.panel}<span class="kbd">Masquer le détail · ${mac?"⌘.":"Ctrl+."}</span></button>`;
+  $("#busy").innerHTML=state==="refresh"?'<div class="busy"></div>':"";
+  const dot=s=>`<span class="d ${s}${s==="running"&&q1==="C"?" ring":""}" title="${ROWS.find(r=>r.s===s)?.l||s}"></span>`;
+  const inline=q5!=="B";
+  const table=`<table aria-busy="${state==="refresh"}"><colgroup><col style="width:46%"><col style="width:34px"><col></colgroup><thead><tr><th>Composant</th><th></th><th>État</th></tr></thead><tbody>${ROWS.map(r=>`<tr class="${inline?"":"dbl"}"><td class="m">${inline?`${r.n}<span class="desc">${r.d}</span>`:`<span class="two"><span>${r.n}</span><span class="desc">${r.d}</span></span>`}</td><td>${dot(r.s)}</td><td><span class="st">${dot(r.s)}${r.l}</span></td></tr>`).join("")}</tbody></table>`;
+  const crash=state==="crash"?(q6==="B"?`<div class="sec"><h4>Activité</h4><p style="color:var(--fg-3)">Sans ErrorBoundary du socle : chaque app dessine son repli.</p></div>`:`<div class="alert" role="alert"><b>Cette vue ne peut pas être affichée.</b>Réessayez pour afficher de nouveau son contenu.<div class="acts"><button class="btn" id="retry">Réessayer</button></div><details><summary>Détails techniques</summary><code class="det">TypeError ‹ ActivityChart ‹ PageSection ‹ DeploymentsPage</code></details></div>`):`<div class="sec"><h4>Activité</h4><div style="display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--fg-2)">worker-import · 62 %<span style="flex:1;height:4px;background:var(--field);border-radius:2px;overflow:hidden"><span style="display:block;height:100%;width:62%;background:${q1==="B"?"var(--accent)":"var(--running)"}"></span></span></div></div>`;
+  $("#body").innerHTML=table+crash;
+  $("#rf").onclick=refresh;
+  $("#cp").onclick=()=>{copied=true;render();setTimeout(()=>{copied=false;render();},2000);};
+  $("#fold").onclick=()=>toast("Ouvre le dossier (onPress de l'app)");
+  document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;render();});
+  const r=$("#retry");if(r)r.onclick=()=>setState("ready");
+  $("#api").textContent=api(q1,q3(),q4,q5,q6);
+}
+const q3=()=>pick("Q3");
+function api(q1,q3v,q4,q5,q6){return `// Q1, Q2
+<Badge tone="running">Déploiement en cours</Badge>
+<BadgeDot tone="running" label="Déploiement en cours" />
+<ProgressBar tone="running" value={62} label="worker-import" />
+
+// Q3
+${q3v==="B"?`usePageBar({ title: "Déploiements", views, activeView, onViewChange, actions })`:`<AppShell.PageBar
+  title="Déploiements"
+  views={[{ id: "list", label: "Liste", meta: "5" }, { id: "hist", label: "Historique" }]}
+  activeView={view} onViewChange={setView}
+  actions={actions}
+  detail={<Drawer …/>}               // le panneau de la page, avec son bouton
+/>`}
+
+// Q4
+const actions = [
+  { kind: "openEditor", path, isAvailable: hasEditor, unavailableReason: "Choisissez un éditeur dans les réglages", onPress },
+  { kind: "openFolder", path, onPress },
+  { kind: "copy", label: "Copier l'adresse", value: url },          // « Copié » 2 s ; échec → notification
+  { kind: "refresh", onPress: reload, isRefreshing },               // F5 et Mod+R tant que la page est affichée
+];
+
+// Q5
+<Table rowDescription={(row) => row.version} rowDescriptionPlacement="inline" … />
+
+// Q6
+<ErrorBoundary resetKey={productId} onError={(error, details) => report(error)}>
+  <ActivityChart />
+</ErrorBoundary>`;}
+document.addEventListener("keydown",e=>{if(e.key==="F5"&&!e.target.closest(".pg .q,input")){e.preventDefault();refresh();}});
+document.querySelectorAll(".seg").forEach(seg=>seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v,tg=seg.dataset.tg;
+  if(tg==="state"){setState(v);return;}
+  seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  if(tg==="theme"){tk.classList.toggle("dark",v==="dark");tk.classList.toggle("hc",v==="hc");document.documentElement.dataset.theme=v==="light"?"light":"dark";}
+  if(tg==="plat")tk.classList.toggle("desktop",v==="desktop");
+  render();}));
+renderQuestions();render();
+}
+</script>
+</body>
+</html>

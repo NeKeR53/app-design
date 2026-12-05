@@ -496,7 +496,7 @@ function ActionRow({ setting, narrow }: { setting: ActionSetting; narrow: boolea
     if (request && !(await confirm(request))) return;
     setPending(true);
     try {
-      await action.onPress();
+      await action.onPress?.();
     } catch (error) {
       const description = errorText(error);
       notify({ tone: "danger", title: m.actionFailed, ...(description ? { description } : {}) });

@@ -682,3 +682,66 @@ export const FenetreDetachee: Story = {
     await expect(settingsInMain.opened).toBe(1);
   },
 };
+
+function PageAvecBarre({ name }: { name: "docs" | "plan" }) {
+  const [view, setView] = useState("list");
+  const [count, setCount] = useState(0);
+  return (
+    <div className="p-6">
+      <AppShell.PageBar
+        title={name === "docs" ? "Documents" : "Planning"}
+        views={[
+          { id: "list", label: "Liste" },
+          { id: "hist", label: "Historique" },
+        ]}
+        activeView={view}
+        onViewChange={setView}
+        actions={<IconButton icon={<Plus />} label={`Ajouter (${count})`} onPress={() => setCount((n) => n + 1)} />}
+        {...(name === "docs" ? { detail: <DemoDetail /> } : {})}
+      />
+      <p className="m-0 text-fg-2">
+        Page « {name} », vue « {view} ».
+      </p>
+    </div>
+  );
+}
+
+function DemoBarreDeLaPage() {
+  const [page, setPage] = useState<"docs" | "plan">("docs");
+  return (
+    <div className="fixed inset-0">
+      <AppShell
+        sidebar={
+          <Sidebar selectedId={page} onSelectionChange={(id) => setPage(id as "docs" | "plan")} account={<Sidebar.Account name="Camille Martin" detail="Admin" onSettings={() => {}} />}>
+            <Sidebar.Item id="docs" icon={<Doc />} label="Documents" />
+            <Sidebar.Item id="plan" icon={<Doc />} label="Planning" />
+          </Sidebar>
+        }
+      >
+        <PageAvecBarre key={page} name={page} />
+      </AppShell>
+    </div>
+  );
+}
+
+/**
+ * La page remplit la barre (D-498) : titre, vues, actions et panneau viennent d'`AppShell.PageBar`, rendu dans la page.
+ * Changer de page remplace tout : la page sans panneau n'a ni colonne ni bouton de panneau.
+ */
+export const BarreDeLaPage: Story = {
+  render: () => <DemoBarreDeLaPage />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const header = canvasElement.querySelector("header")!;
+    await waitFor(() => expect(within(header).getByRole("heading", { level: 1 })).toHaveTextContent("Documents"));
+    await expect(within(header).getByRole("tab", { name: "Liste" })).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(within(header).getByRole("tab", { name: "Historique" }));
+    await expect(c.getByText(/vue « hist »/)).toBeVisible();
+    await userEvent.click(within(header).getByRole("button", { name: "Ajouter (0)" }));
+    await expect(within(header).getByRole("button", { name: "Ajouter (1)" })).toBeVisible();
+    await expect(within(header).getByRole("button", { name: "Panneau de détail" })).toBeVisible();
+    await userEvent.click(c.getByRole("row", { name: /^Planning/ }));
+    await waitFor(() => expect(within(header).getByRole("heading", { level: 1 })).toHaveTextContent("Planning"));
+    await expect(within(header).queryByRole("button", { name: "Panneau de détail" })).toBeNull();
+  },
+};

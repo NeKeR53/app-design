@@ -16,7 +16,7 @@ Ne pas l'utiliser pour :
 4. **Case de sélection** (si la sélection multiple est activée) : visible au survol et au focus, puis sur toutes les lignes dès qu'une est cochée ; la case « Tout sélectionner » de l'en-tête est toujours visible, avec un état mixte ; toujours visible sur tactile (D-065).
 5. **Actions de ligne** (facultatives, deux au plus) : à droite, dans une colonne réservée ; visibles au survol, au focus et sur la ligne sélectionnée ; « … » ouvre un `DropdownMenu`, comme le clic droit (D-066).
 6. **Ligne de groupe** (si `groupBy`) : sur toute la largeur, chevron de 12 px en `--fg-3`, nom en `--fw-semibold`, « · n lignes » en `--fg-3`, sans fond ; elle se replie (D-272).
-7. **Précision** (si `rowDescription`) : sous le nom, dans la colonne principale, en `--fs-sm` et `--fg-3` (D-273).
+7. **Précision** (si `rowDescription`) : sous le nom, dans la colonne principale, en `--fs-sm` et `--fg-3` (D-273) ; ou sur la même ligne, après le nom, avec `rowDescriptionPlacement="inline"` (D-500).
 8. **Case à menu** (si `cellMenu`) : la case entière est un bouton qui ouvre le menu de l'objet qu'elle montre (D-439).
 9. **Barre de sélection** (automatique) : quand au moins une ligne est cochée, la barre d'outils du gabarit affiche « n sélectionnés » et les actions groupées.
 
@@ -43,6 +43,7 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 | `groupBy` | `(row) => string` | aucun | Range les lignes sous des lignes de groupe repliables, dans l'ordre de première apparition (D-272). |
 | `defaultCollapsedGroups` | `string[]` | `[]` | Groupes repliés au premier affichage ; ensuite l'état est mémorisé (D-272). |
 | `rowDescription` | `(row) => string \| undefined` | aucune | Précision sous le nom : toutes les lignes deviennent doubles (D-273). |
+| `rowDescriptionPlacement` | `"below" \| "inline"` | `"below"` | `inline` : la précision suit le nom sur la même ligne, en `--fg-3`, et se coupe la première ; les lignes restent simples (D-500). |
 
 ## Exclus
 - Pas de cellule modifiable sur place dans cette version : on modifie dans le panneau de détail ou dans `FormPage`.
@@ -87,6 +88,7 @@ Au-delà de 100 lignes affichées (lignes de groupe comprises), seules les ligne
 | Densité compacte : lignes de 25 px, en-tête de 28 px ; sans l'option, rien ne change (D-271) | réglable par l'app (`density`) | `Compacte`, `DensiteParDefaut` |
 | Lignes de groupe : clic, Entrée ou Espace replient ; état mémorisé ; jamais sélectionnées ni ouvertes (D-272) | verrouillé | `Groupes` |
 | Lignes doubles : `--row-h` + 12 px (D-273) | réglable par l'app (`rowDescription`) | `LignesDoubles` |
+| Précision sur la même ligne, coupée la première (D-500) | réglable par l'app (`rowDescriptionPlacement`) | `PrecisionEnLigne` |
 | Largeur déclarée sous 80 px respectée (D-274) | verrouillé | `LargeurEtroite` |
 | En-tête coupé : libellé complet en info-bulle (D-275) | verrouillé | `EnTeteCoupe` |
 

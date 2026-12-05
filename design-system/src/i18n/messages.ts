@@ -70,6 +70,10 @@ export interface SocleMessages {
   countOf: (n: number, total: number) => string;
   loadingResults: string;
   retry: string;
+  /** ErrorBoundary (D-501). */
+  viewUnavailable: string;
+  viewUnavailableHint: string;
+  technicalDetails: string;
   notUpdated: string;
   /** Âge des résultats gardés après un échec : « Dernière mise à jour il y a 12 minutes. » (D-434). */
   lastUpdated: (when: string) => string;
@@ -666,6 +670,9 @@ export const frenchMessages: SocleMessages = {
   countOf: (n, t) => `${n} sur ${t}`,
   loadingResults: "Chargement des résultats",
   retry: "Réessayer",
+  viewUnavailable: "Cette vue ne peut pas être affichée.",
+  viewUnavailableHint: "Réessayez pour afficher de nouveau son contenu.",
+  technicalDetails: "Détails techniques",
   notUpdated: "Résultats non mis à jour : le service ne répond pas.",
   lastUpdated: (when) => `Dernière mise à jour ${when}.`,
   loadErrorTitle: "Impossible de charger les résultats",

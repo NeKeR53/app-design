@@ -1,6 +1,6 @@
 /*
  * Cadre commun de toutes les apps. Spec : AppShell.spec.md.
- * Décisions : D-003, D-016 à D-021, D-025 à D-027, D-220 à D-222, D-240 à D-242, D-370, D-422 (D-250 à D-252 retirées par D-253).
+ * Décisions : D-003, D-016 à D-021, D-025 à D-027, D-220 à D-222, D-240 à D-242, D-370, D-422, D-498 (D-250 à D-252 retirées par D-253).
  */
 import { Children, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode } from "react";
 import { Button } from "react-aria-components/Button";
@@ -13,6 +13,7 @@ import { ChevronLeft, ChevronRight, ListDetail, Maximize, Minimize, MoreHorizont
 import { IconButton } from "../../components/IconButton/IconButton";
 import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs";
 import { HiddenNavIds, Sidebar, type SidebarItemProps, type SidebarProps } from "../Sidebar/Sidebar";
+import { PageBar, PageBarContext, usePageBarHost } from "./PageBar";
 
 export interface TabbarEntry {
   id: string;
@@ -23,8 +24,8 @@ export interface TabbarEntry {
 }
 
 export interface AppShellProps {
-  /** Nom de la page, dans la barre supérieure. */
-  pageTitle: string;
+  /** Nom de la page, dans la barre supérieure. Une page qui rend `AppShell.PageBar` le remplace (D-498). */
+  pageTitle?: string;
   /** Icône de la page, avant son nom (D-466). Sans elle, le nom seul. */
   pageIcon?: ReactNode;
   /** Teinte de `pageIcon` ; la même que l'entrée de la sidebar. Visible avec `SocleProvider color="tinted"`. */
@@ -114,7 +115,25 @@ function useMedia(query: string): boolean {
   return match;
 }
 
-export function AppShell({ pageTitle, pageIcon, pageHue, views, activeView, onViewChange, onViewClose, actions, sidebar, detail, detailWidth: detailKind = "default", detailExpandable = false, isDetailOpen, onDetailOpenChange, tabbar, history = true, children }: AppShellProps) {
+export function AppShell(props: AppShellProps) {
+  // Barre publiée par la page (D-498) : ses valeurs priment sur celles données à AppShell.
+  const bar = usePageBarHost();
+  const pb = bar.state;
+
+  const { actions, sidebar, tabbar, history = true, children } = props;
+  const pageTitle = pb ? pb.title : (props.pageTitle ?? "");
+  const pageIcon = pb ? (pb.hasIcon ? <span ref={bar.slotRefs.icon} className="contents" /> : undefined) : props.pageIcon;
+  const pageHue = pb ? pb.hue : props.pageHue;
+  const views = pb ? pb.views : props.views;
+  const activeView = pb ? pb.activeView : props.activeView;
+  const onViewChange = pb ? (pb.views ? (id: string) => bar.host.callbacks.current.onViewChange?.(id) : undefined) : props.onViewChange;
+  const onViewClose = pb ? (pb.closableViews ? (id: string) => bar.host.callbacks.current.onViewClose?.(id) : undefined) : props.onViewClose;
+  const detail = pb ? (pb.hasDetail ? <div ref={bar.slotRefs.detail} className="contents" /> : undefined) : props.detail;
+  const detailKind = (pb ? pb.detailWidth : props.detailWidth) ?? "default";
+  const detailExpandable = (pb ? pb.detailExpandable : props.detailExpandable) ?? false;
+  const isDetailOpen = pb ? pb.isDetailOpen : props.isDetailOpen;
+  const onDetailOpenChange = pb ? (open: boolean) => bar.host.callbacks.current.onDetailOpenChange?.(open) : props.onDetailOpenChange;
+
   const { isMac, platform, isFullscreen, windowControls } = useSocle();
   const m = useMessages();
   const isMobile = useMedia("(max-width: 640px)");
@@ -261,6 +280,7 @@ export function AppShell({ pageTitle, pageIcon, pageHue, views, activeView, onVi
   const width = detailWidth ?? undefined;
 
   return (
+    <PageBarContext.Provider value={bar.host}>
     <div
       ref={rootRef}
       onFocus={rememberFocus}
@@ -325,6 +345,7 @@ export function AppShell({ pageTitle, pageIcon, pageHue, views, activeView, onVi
               ActionBar y replie ses actions quand la place manque (D-221), avant les onglets de vues.
               Sa largeur minimale (--socle-fit-min) est posée par ActionBar : ce qui reste tout replié. */}
           <div data-socle-fit="" className="flex min-w-[var(--socle-fit-min,min-content)] flex-1 basis-0 items-center justify-end gap-0.5">
+            <span ref={bar.slotRefs.actions} className="contents" />
             {actions}
             {detail && detailExpandable && !floating && showDetail && (
               <IconButton icon={wide ? <Minimize /> : <Maximize />} label={m.expandDetail} isSelected={wide} onChange={setWide} />
@@ -407,8 +428,12 @@ export function AppShell({ pageTitle, pageIcon, pageHue, views, activeView, onVi
         </Modal>
       </ModalOverlay>
     </div>
+    </PageBarContext.Provider>
   );
 }
+
+/** La page remplit la barre du haut (D-498). */
+AppShell.PageBar = PageBar;
 
 /** Tracés des boutons de fenêtre, à la manière de Windows 11 : 10 × 10 px, trait de 1 px (D-422). */
 const winGlyph = { width: 10, height: 10, viewBox: "0 0 10 10", fill: "none", stroke: "currentColor", strokeWidth: 1, "aria-hidden": true } as const;

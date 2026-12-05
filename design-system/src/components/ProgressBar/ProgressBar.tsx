@@ -1,5 +1,5 @@
 /*
- * Barre de progression. Spec : ProgressBar.spec.md. Décision : D-164.
+ * Barre de progression. Spec : ProgressBar.spec.md. Décisions : D-164, D-496.
  */
 import { ProgressBar as RACProgressBar } from "react-aria-components/ProgressBar";
 import { cx } from "../../lib/cx";
@@ -14,11 +14,11 @@ export interface ProgressBarProps {
   max?: number;
   /** Affiche la valeur à droite du libellé. */
   showValue?: boolean;
-  /** Ton du remplissage, pour un seuil franchi. */
-  tone?: "accent" | "warning" | "danger";
+  /** Ton du remplissage : un seuil franchi (`warning`, `danger`), ou un travail en cours (`running`, D-496). */
+  tone?: "accent" | "warning" | "danger" | "running";
 }
 
-const FILL = { accent: "bg-accent", warning: "bg-warning", danger: "bg-danger" } as const;
+const FILL = { accent: "bg-accent", warning: "bg-warning", danger: "bg-danger", running: "bg-running" } as const;
 
 /** Rail de 4 px, libellé au-dessus, valeur à droite (D-164). */
 export function ProgressBar({ label, value, max = 100, showValue = true, tone = "accent" }: ProgressBarProps) {

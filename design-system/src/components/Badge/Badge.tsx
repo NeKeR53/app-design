@@ -1,14 +1,17 @@
 /*
  * Statut : point et libellé (Badge), ou point seul nommé (BadgeDot).
- * Spec : Badge.spec.md. Décisions : D-160, D-161, D-162.
+ * Spec : Badge.spec.md. Décisions : D-160, D-161, D-162, D-496, D-497.
  */
 import { createContext, useContext } from "react";
 import { Focusable } from "react-aria-components/Focusable";
 import { cx } from "../../lib/cx";
 import { Tooltip } from "../Tooltip/Tooltip";
 
-/** Ton d'un statut (D-161). `pending` : ce qui n'a pas commencé ; `warning` : un vrai avertissement. */
-export type StatusTone = "neutral" | "pending" | "info" | "success" | "warning" | "danger";
+/**
+ * Ton d'un statut (D-161). `pending` : ce qui n'a pas commencé ; `warning` : un vrai avertissement ;
+ * `running` : au travail, en cours d'exécution (D-496).
+ */
+export type StatusTone = "neutral" | "pending" | "info" | "success" | "warning" | "danger" | "running";
 
 const TONE: Record<StatusTone, string> = {
   neutral: "bg-fg-3",
@@ -17,11 +20,12 @@ const TONE: Record<StatusTone, string> = {
   success: "bg-success",
   warning: "bg-warning",
   danger: "bg-danger",
+  running: "bg-running",
 };
 
-/** Point de 7 px, décoratif. Usage interne. */
+/** Point de 7 px, décoratif. En couleurs forcées, sa forme dit le ton (D-497). Usage interne. */
 export function Dot({ tone }: { tone: StatusTone }) {
-  return <i aria-hidden className={cx("box-border inline-block size-[7px] shrink-0 rounded-full", TONE[tone])} />;
+  return <i aria-hidden data-tone={tone} className={cx("socle-dot box-border inline-block size-[7px] shrink-0 rounded-full", TONE[tone])} />;
 }
 
 export interface BadgeProps {
