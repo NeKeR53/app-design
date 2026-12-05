@@ -339,10 +339,11 @@ export const AttenteMenu: Story = {
 const refresh = fn();
 const openFolder = fn();
 const normed = (isRefreshing = false): Action[] => [
+  // En barre d'outils, trois icônes au plus : la quatrième action passe dans « Plus d'actions » (D-111).
+  { id: "refresh", kind: "refresh", label: "Actualiser", onPress: refresh, isRefreshing },
+  { id: "copy", kind: "copy", label: "Copier l'adresse", copyValue: "https://exemple.fr/api" },
   { id: "editor", kind: "openEditor", label: "Ouvrir le dossier dans l'éditeur", disabledReason: "Choisissez un éditeur dans les réglages" },
   { id: "folder", kind: "openFolder", label: "Ouvrir le dossier dans l'explorateur", onPress: openFolder },
-  { id: "copy", kind: "copy", label: "Copier l'adresse", copyValue: "https://exemple.fr/api" },
-  { id: "refresh", kind: "refresh", label: "Actualiser", onPress: refresh, isRefreshing },
 ];
 
 /**
@@ -377,7 +378,7 @@ export const ActualisationEnCours: Story = {
   },
   render: () => <ActionBar zone="toolbar" actions={normed(true)} />,
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("button", { name: "Actualiser" })).toHaveAttribute("aria-disabled", "true");
+    await expect(within(canvasElement).getByRole("button", { name: /^Actualiser/ })).toHaveAttribute("aria-disabled", "true");
     await userEvent.keyboard("{F5}");
     await expect(refresh).not.toHaveBeenCalled();
   },
