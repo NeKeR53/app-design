@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>socle-ui 1.54 — besoins Kanban et Planning</title>
+<style>
+/* ---------- Page de validation ---------- */
+:root{--pg-bg:#f6f6f6;--pg-fg:#1a1a1a;--pg-muted:#5c5c5c;--pg-line:#e2e2e2;--pg-card:#fff;--pg-badge:#fff4e0;--pg-badge-fg:#92400e;--pg-reco:#e7f0ff;--pg-reco-fg:#1d4ed8;--pg-ok:#e3f5e8;--pg-ok-fg:#166534}
+:root[data-theme="dark"]{--pg-bg:#121212;--pg-fg:#ececec;--pg-muted:#9a9a9a;--pg-line:#2c2c2c;--pg-card:#1b1b1b;--pg-badge:#3a2a10;--pg-badge-fg:#f5c97a;--pg-reco:#16233d;--pg-reco-fg:#9cc0ff;--pg-ok:#12321d;--pg-ok-fg:#8fe0a8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--pg-bg);color:var(--pg-fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.pg{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h2.sec{font-size:16px;margin:28px 0 8px}
+.intro{color:var(--pg-muted);margin:0 0 20px}
+.badge{font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--pg-badge);color:var(--pg-badge-fg)}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media (max-width:760px){.boxes{grid-template-columns:1fr}}
+.box{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;font-size:14px}
+.box h2{font-size:14px;margin:0 0 8px;font-weight:600}.box ul,.box ol{margin:0;padding-left:20px}.box li{margin:5px 0}
+.reco{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--pg-reco);color:var(--pg-reco-fg);margin-left:4px}
+.toolbar{position:sticky;top:0;z-index:100;background:var(--pg-bg);padding:10px 0;border-bottom:1px solid var(--pg-line);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;background:var(--pg-card)}
+.seg button{border:0;background:transparent;color:var(--pg-fg);padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--pg-fg);color:var(--pg-bg)}
+.tlabel{font-size:12px;color:var(--pg-muted);margin-right:6px}
+.hint{margin:8px 0 0;color:var(--pg-muted);font-size:13px}
+.q{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:14.5px}
+.q .why{font-size:13px;color:var(--pg-muted);margin:0 0 6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0}
+.opt{border:1px solid var(--pg-line);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.opt.on{border-color:var(--pg-reco-fg);box-shadow:0 0 0 1px var(--pg-reco-fg)}
+.opt.dim{opacity:.55}
+.opt b{display:block;margin-bottom:2px}
+.vbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.vbtns button,.pgbtn{font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-fg);cursor:pointer}
+.vbtns button[aria-pressed="true"]{background:var(--pg-ok);color:var(--pg-ok-fg);border-color:var(--pg-ok-fg)}
+pre.api{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;font-size:12.5px;overflow:auto;line-height:1.45}
+.verdict{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--pg-card);border:1px solid var(--pg-line)}
+.verdict th,.verdict td{padding:7px 10px;border-bottom:1px solid var(--pg-line);text-align:left;vertical-align:top}
+.verdict th{font-weight:600;font-size:12.5px;color:var(--pg-muted)}
+kbd{font:12px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--pg-line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--pg-card)}
+
+/* ---------- Tokens (copie de src/tokens) ---------- */
+.tk{--surface:#fff;--surface-side:#f3f3f3;--field:#f2f2f2;--hover:#e9e9e9;--selected:#dedede;--line:#e4e4e4;--line-strong:#cfcfcf;--fg:#1a1a1a;--fg-2:#5c5c5c;--fg-3:#6b6b6b;
+  --accent:#1d4ed8;--success:#15803d;--warning:#b45309;--danger:#c62828;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --radius-sm:4px;--radius-md:8px;--icon:16px;--fs-xs:11.5px;--fs-sm:12.5px;--fs-md:14px;--lh:1.45;--row-h:34px;--bar-h:44px;--side-w:200px;--tl-row:38px;
+  background:var(--surface);color:var(--fg);font-family:var(--font-sans);font-size:var(--fs-md);line-height:var(--lh)}
+.tk.dark{--surface:#181818;--surface-side:#222;--field:#2a2a2a;--hover:#303030;--selected:#3d3d3d;--line:#333;--line-strong:#444;--fg:#ececec;--fg-2:#ababab;--fg-3:#8f8f8f;--accent:#5b8def;--success:#5cc98a;--warning:#e0a24a;--danger:#f07167}
+.tk.desktop{--fs-xs:11px;--fs-sm:11.5px;--fs-md:13px;--lh:1.4;--row-h:28px;--bar-h:38px;--side-w:170px;--tl-row:32px}
+
+.tk.tinted{--hue-blue:#2563eb;--hue-green:#15803d;--hue-orange:#c2410c}
+.tk.tinted.dark{--hue-blue:#6b9cff;--hue-green:#5cc98a;--hue-orange:#f0915a}
+.app{position:relative;height:640px;border:1px solid var(--pg-line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);grid-template-rows:var(--bar-h) 1fr}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side,.bar-side{display:none}}
+.app *{box-sizing:border-box}.app button{font:inherit;color:inherit}
+.ic{width:var(--icon);height:var(--icon);flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bar-side{background:var(--surface-side);border-right:1px solid var(--line)}
+.side{background:var(--surface-side);border-right:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:1px}
+.nav{display:flex;align-items:center;gap:8px;height:var(--row-h);padding:0 8px;border-radius:var(--radius-md);color:var(--fg-2)}
+.nav.on{background:var(--selected);color:var(--fg)}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+.tbar{display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-bottom:1px solid var(--line)}
+.tbar .ttl{font-weight:600}.sp{flex:1}
+.tabs{display:flex;gap:2px;margin-left:12px}.tabs span{padding:3px 10px;border-radius:6px;color:var(--fg-2);font-size:var(--fs-sm)}.tabs span.on{background:var(--selected);color:var(--fg)}
+.btn{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);font-size:var(--fs-sm);cursor:pointer;color:var(--fg);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.sub{border-color:transparent;background:transparent}.btn.sub:hover{background:var(--hover)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{height:24px;padding:0 8px}
+.status{display:flex;gap:16px;align-items:center;height:28px;padding:0 16px;border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--fg-3)}
+.status .lr{color:var(--fg-2)}
+/* ---------- KanbanBoard (proposition) ---------- */
+.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px 12px;overflow:auto}
+.col{background:var(--surface-side);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+.col.pool{background:var(--surface);border:1px solid var(--line)}
+.col.drop{outline:2px dashed var(--accent);outline-offset:-3px}
+.colh{display:flex;align-items:center;gap:8px;font-weight:600;font-size:var(--fs-sm);padding:0 4px;min-height:24px}
+.colh .n{margin-left:auto;color:var(--fg-3);font-weight:400;font-variant-numeric:tabular-nums}
+.cards{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:40px;flex:1}
+.ins{height:2px;background:var(--accent);border-radius:2px;margin:-5px 0}
+.emptyc{color:var(--fg-3);font-size:var(--fs-sm);text-align:center;padding:16px 6px;border:1px dashed var(--line);border-radius:8px}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;cursor:grab;user-select:none;touch-action:none;font-size:var(--fs-sm)}
+.card:focus{outline:none}.card:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:color-mix(in oklch,var(--accent) 5%,var(--surface))}
+.card.lift{opacity:.55}
+.card h4{margin:0;font-size:var(--fs-md);font-weight:500;line-height:1.35}
+.card code{font-size:var(--fs-xs);color:var(--fg-3)}
+.meta{color:var(--fg-3);font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.handle{margin-left:auto;width:22px;height:22px;border:0;border-radius:4px;background:none;color:var(--fg-3);cursor:grab;display:grid;place-items:center}
+.handle:hover{background:var(--hover)}.handle:focus-visible{outline:2px solid var(--accent)}
+.handle[aria-pressed="true"]{background:var(--selected);color:var(--fg)}
+.lift-ring{box-shadow:0 0 0 2px var(--accent)!important}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--fg-3);flex:none;display:inline-block}
+.tk.tinted .dot.h{background:var(--hue)}
+.av{border-radius:50%;background:var(--field);display:inline-grid;place-items:center;font-weight:600;flex:none}
+.av.sm{width:24px;height:24px;font-size:10px}.av.xs{width:18px;height:18px;font-size:8.5px}
+.tk.tinted .av.h{background:color-mix(in oklch,var(--hue) 18%,var(--surface));color:color-mix(in oklch,var(--hue) 70%,var(--fg))}
+.av.none{background:none;border:1.5px dashed var(--fg-3);color:var(--fg-3)}
+.ie{border:0;background:none;padding:0 4px;height:22px;border-radius:4px;cursor:text;color:var(--fg);font-variant-numeric:tabular-nums;font-size:var(--fs-sm)}
+.ie:hover{background:var(--hover)}.ie:focus-visible{outline:2px solid var(--accent)}
+.ie.empty{color:var(--fg-3)}
+.nf{width:64px;height:22px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--fg);font:inherit;font-size:var(--fs-sm);padding:0 4px}
+.nf:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.nf.err{outline:2px solid var(--danger)}
+.sel-p{font:inherit;font-size:var(--fs-sm);border:0;background:none;color:var(--fg);min-width:0;flex:1}
+/* Mise en page (Q8) */
+.lyt [data-l]{outline:1px dashed color-mix(in oklch,var(--warning) 80%,transparent);outline-offset:1px;position:relative}
+.lyt [data-l]::after{content:attr(data-l);position:absolute;right:0;top:-9px;font:9px ui-monospace,monospace;color:var(--warning);background:var(--surface);padding:0 2px;pointer-events:none}
+.row{display:flex;align-items:center;gap:6px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:6px}
+/* Modal */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.25);z-index:40;display:grid;place-items:center}
+.modal{width:min(440px,92%);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.3);padding:16px;display:flex;flex-direction:column;gap:10px}
+.modal h3{margin:0;font-size:15px}.modal p{margin:0;color:var(--fg-3);font-size:var(--fs-sm)}
+.modal textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--fg);font:inherit;padding:6px 8px;resize:vertical}
+.modal textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.ft{display:flex;gap:8px;justify-content:flex-end}
+.ghost{position:fixed;z-index:200;pointer-events:none;width:220px;opacity:.92;transform:rotate(2deg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.chk{font-size:13.5px}
+.chk td:first-child{white-space:nowrap;font-weight:600}
+.ok{color:var(--pg-ok-fg)}.warn{color:var(--pg-badge-fg)}
+
+/* ---------- Page entière de OneApp : AppShell, Sidebar, barre du haut (socle-ui) ---------- */
+.full{width:min(1440px,calc(100vw - 32px));margin-left:calc(50% - min(720px,50vw - 16px))}
+.app{position:relative;height:780px;border:1px solid var(--pg-line);border-radius:12px;overflow:hidden;display:grid!important;grid-template-columns:232px minmax(0,1fr)!important;grid-template-rows:var(--bar-h) minmax(0,1fr)!important}
+.tk.desktop .app{grid-template-columns:220px minmax(0,1fr)!important}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)!important}.osb{display:none!important}}
+.osb{grid-row:1/3;background:var(--surface-side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;font-size:var(--fs-md)}
+.osb .top{height:var(--bar-h);display:flex;align-items:center;gap:4px;padding:0 8px;flex:none}
+.osb .top .sbtn{width:28px;height:28px;border:0;background:none;border-radius:6px;display:grid;place-items:center;color:var(--fg-2)}
+.osb .lst{flex:1;min-height:0;overflow:auto;padding:0 6px 6px;display:flex;flex-direction:column;gap:1px}
+.osb .it{display:flex;align-items:center;gap:8px;height:var(--row-h);padding:0 8px;border-radius:var(--radius-md);color:var(--fg-2);white-space:nowrap;overflow:hidden}
+.osb .it span{overflow:hidden;text-overflow:ellipsis}
+.osb .it.on{background:var(--selected);color:var(--fg);font-weight:500}
+.osb .sec{display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-xs);color:var(--fg-3);padding:12px 8px 4px;font-weight:600}
+.osb .gl{width:16px;height:16px;border-radius:4px;display:inline-grid;place-items:center;font-size:9.5px;font-weight:700;color:var(--surface);background:var(--fg-3);flex:none}
+.osb .ag{height:auto;min-height:var(--row-h);padding:4px 8px;align-items:flex-start}
+.osb .ag small{display:block;color:var(--fg-3);font-size:var(--fs-xs);overflow:hidden;text-overflow:ellipsis}
+.osb .ag .st{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;background:var(--fg-3)}
+.osb .ag .st.run{background:var(--accent)}
+.osb .foot{border-top:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:1px;flex:none}
+.osb .acc{display:flex;align-items:center;gap:8px;padding:4px 8px}
+.osb .acc .av0{width:24px;height:24px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-size:10px;font-weight:600}
+.osb .acc small{display:block;color:var(--fg-3);font-size:var(--fs-xs)}
+.otb{display:flex;align-items:center;gap:8px;padding:0 10px 0 16px;border-bottom:1px solid var(--line);min-width:0}
+.otb .ttl{font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.otb .vw{display:flex;gap:2px;margin-left:10px;min-width:0;overflow:hidden}
+.otb .vw span{padding:4px 10px;border-radius:6px;color:var(--fg-2);font-size:var(--fs-sm);white-space:nowrap}
+.otb .vw span.on{background:var(--selected);color:var(--fg);font-weight:500}
+.otb .sp{flex:1}
+.otb .srch{display:flex;align-items:center;gap:6px;height:28px;width:260px;border-radius:var(--radius-md);background:var(--field);padding:0 8px;color:var(--fg-3);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden}
+.otb .ib{width:28px;height:28px;border:0;background:none;border-radius:6px;display:grid;place-items:center;color:var(--fg-2);flex:none;cursor:default}
+.otb .ib.on{background:var(--selected);color:var(--fg)}
+.otb .sbt{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);font-size:var(--fs-sm);display:inline-flex;align-items:center;gap:6px;color:var(--fg);white-space:nowrap}
+.otb .vsep{width:1px;height:18px;background:var(--line);margin:0 2px}
+.main{grid-column:2;grid-row:2}
+</style>
+</head>
+<body>
+<div class="pg">
+<h1>socle-ui 1.54 : besoins Kanban et Planning <span class="badge">PROPOSITION</span></h1>
+<p class="intro">Neuf besoins relevés dans les vues Kanban et Planning de OneApp. Huit demandent une décision ; un est déjà couvert. Chaque option nouvelle est facultative : rien ne change pour les apps qui ne s'en servent pas. Rien n'est codé avant la validation.</p>
+
+<h2 class="sec">Vérification dans OneApp</h2>
+<table class="verdict chk">
+<tr><th>Besoin</th><th>Ce que fait OneApp aujourd'hui</th><th>Socle 1.53</th><th>Question</th></tr>
+<tr><td>KanbanBoard</td><td><code>ProjectKanban.tsx</code> : 5 colonnes (dont « Tickets disponibles »), en-tête icône, nom, compteur et somme des jours ; recherche par colonne ; vides ; « Charger les tickets terminés » en pied ; glisser à la souris (hook maison) et au clavier par <code>DragHandle</code> ; colonne cible soulignée, trait d'insertion ; justification en Modal après le dépôt.</td><td class="warn">Absent. D-492 l'avait écarté (« propre à chaque app »).</td><td>Q1</td></tr>
+<tr><td>Card sélectionnable</td><td>Pas trouvé tel quel. La carte d'un ticket ouvre un Modal <code>xl</code> sans garder d'état choisi. L'état choisi existe sur les jalons et les bandeaux de tag du Planning (<code>aria-pressed</code>, panneau de droite).</td><td class="warn"><code>Card</code> : <code>onPress</code>, <code>href</code>, pas d'état choisi.</td><td>Q2</td></tr>
+<tr><td>Avatar xs et substitut</td><td><code>ProjectTicketCard.tsx:192</code> : initiales en 18 px, « – » si personne ; <code>ProjectAvatar</code> en 24 px dans le Planning.</td><td class="warn">24, 32, 40 px « verrouillé » (D-163) ; « ? » si pas d'initiale.</td><td>Q3</td></tr>
+<tr><td>Button trailingIcon</td><td><code>ProjectTicketCard.tsx:273</code> : « Ajouter au Kanban → », flèche écrite dans le libellé (le test la cherche).</td><td class="warn">Icône au début seulement ; « pas d'icône en fin » (D-106).</td><td>Q4</td></tr>
+<tr><td>BadgeDot teinté</td><td><code>ProjectPlanning.tsx:465</code> : point coloré du produit (<code>product-color--*</code>) avant la clé, dans « À planifier ». La carte du Kanban n'a qu'un point séparateur gris.</td><td class="warn"><code>BadgeDot</code> : tons de statut seulement. Teintes d'identité (D-466, D-468) sur Card, Sidebar, Avatar.</td><td>Q5</td></tr>
+<tr><td>LiveRegion</td><td><code>ProjectKanban.tsx:521</code> et <code>ProjectPlanning.tsx:809</code> : <code>&lt;span class="oa-sr" role="status"&gt;</code> maison ; plage de dates en <code>aria-live</code>.</td><td class="warn">Rien d'exporté. DragHandle, Page et Table ont chacun leur zone interne.</td><td>Q6</td></tr>
+<tr><td>InlineEdit pour un nombre</td><td><code>ProjectTicketCard.tsx:142, 212</code> : <code>NumberField</code> en brouillon, enregistré à Entrée ou à la sortie, hors bornes ramené à la valeur (ordre « # », durée en jours, pas 0,5).</td><td class="warn"><code>InlineEdit</code> : texte seulement.</td><td>Q7</td></tr>
+<tr><td>TextArea autoFocus</td><td><code>ProjectKanban.tsx:554</code> : justification du déplacement, <code>autoFocus</code>.</td><td class="ok">Déjà couvert depuis 1.45.0 (D-478). Le <code>node_modules</code> de OneApp était resté en 1.44.0.</td><td>Aucune</td></tr>
+<tr><td>Stack, Inline, Columns</td><td><code>projects.css</code> (855 lignes) : grille des colonnes, en-têtes et pieds de carte en flex, barres d'outils. Rien de réutilisable.</td><td class="warn"><code>Page.Grid</code> (2, 3 ou 4 colonnes) seulement.</td><td>Q8</td></tr>
+</table>
+
+<div class="boxes" style="margin-top:16px">
+  <div class="box"><h2>Déjà décidé</h2><ul>
+    <li><code>DragHandle</code> : saisir, flèches, déposer, Échap ; annonces (D-492).</li>
+    <li><code>TextArea autoFocus</code>, <code>inputRef</code>, <code>onKeyDown</code> (D-478) : rien à faire, OneApp passe à 1.53.</li>
+    <li>Teintes d'identité : huit noms, visibles seulement en <code>color="tinted"</code> (D-466, D-468). Couleur = sens (D-001).</li>
+    <li>Avatar : fond neutre, initiales, trois tailles (D-163).</li>
+    <li>Bouton : icône au début seulement (D-106).</li>
+  </ul></div>
+  <div class="box"><h2>Ce qui change une décision verrouillée</h2><ul>
+    <li>Q1 A remplace l'option écartée de D-492 (« un composant de tableau en colonnes avec dépôt »).</li>
+    <li>Q3 B ajoute une quatrième taille à D-163.</li>
+    <li>Q4 B revient sur D-106. La recommandation garde D-106.</li>
+    <li>Q5 A étend D-468 à <code>BadgeDot</code>.</li>
+  </ul></div>
+</div>
+
+<div class="toolbar">
+  <span><span class="tlabel">Thème</span><span class="seg" data-tg="theme"><button aria-pressed="true" data-v="light">Clair</button><button data-v="dark">Sombre</button></span></span>
+  <span><span class="tlabel">Couleur</span><span class="seg" data-tg="color"><button aria-pressed="true" data-v="neutral">Neutre</button><button data-v="tinted">Teintée</button></span></span>
+  <span><span class="tlabel">Densité</span><span class="seg" data-tg="dens"><button data-v="web">Web</button><button aria-pressed="true" data-v="desktop">Desktop</button></span></span>
+  <span><span class="tlabel">Mise en page</span><span class="seg" data-tg="lyt"><button aria-pressed="true" data-v="off">Cachée</button><button data-v="on">Montrer Stack, Inline, Columns</button></span></span>
+</div>
+
+<h2 class="sec">Proposition, jouable</h2>
+<p class="hint">Cliquez une carte pour la choisir (Q2). Glissez-la vers une autre colonne, ou au clavier : <kbd>Tab</kbd> jusqu'à sa poignée, <kbd>Espace</kbd>, <kbd>←</kbd><kbd>→</kbd>, <kbd>Entrée</kbd> (Échap annule). La justification s'ouvre avec le focus dans le champ (TextArea autoFocus, déjà couvert). Cliquez la durée « 2 j » pour la changer (Q7). Le bas de l'écran montre ce qui est annoncé (Q6). L'écran suit vos choix ci-dessous.</p>
+<div class="tk desktop full" id="tk">
+  <div class="app">
+    <nav class="osb" aria-label="Navigation principale"><div class="top"><button class="sbtn" aria-label="Replier la barre latérale" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M3 4h18v16H3zM9 4v16"/></svg></button></div><div class="lst"><div class="it on" aria-current="page"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 4h16v16H4zM9 4v16M15 4v16"/></svg><span>Projets</span></div><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Usine</span></div><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 7a4 4 0 1 1-3.9 5H9v2H7v2H4v-3l6.1-6.1A4 4 0 0 1 15 7z"/></svg><span>Secrets</span></div><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1a3 3 0 0 0-2.5-3M16.5 5.2a3 3 0 0 1 0 5.6"/></svg><span>Accès</span></div><div class="sec">Produits</div><div class="it "><span class="gl" aria-hidden="true">A</span><span>Atlas</span></div><div class="it "><span class="gl" aria-hidden="true">B</span><span>Borée</span></div><div class="it "><span class="gl" aria-hidden="true">C</span><span>Calypso</span></div><div class="it "><span class="gl" aria-hidden="true">D</span><span>Dune</span></div><div class="sec">Agents</div><div class="it ag"><span class="st run" aria-hidden="true"></span><span>Revue du lot A<small>Écrit les tests…</small></span></div><div class="it ag"><span class="st" aria-hidden="true"></span><span>Migration socle 1.53<small>En attente de réponse</small></span></div></div><div class="foot"><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 4v3M6 9h12v9H6zM9 13h.01M15 13h.01M3 13v2M21 13v2"/></svg><span>Agents</span></div><div class="acc"><span class="av0" aria-hidden="true">OA</span><span style="flex:1">OneApp<small>Version 8.0.0</small></span><button class="sbtn" style="border:0;background:none;color:var(--fg-2)" aria-label="Réglages" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></button></div></div></nav><div class="otb"><span class="ttl"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 4h16v16H4zM9 4v16M15 4v16"/></svg>Projets</span><span class="vw" role="tablist"><span class="on">Kanban</span><span class="">Planning</span><span class="">Équipes</span></span><span class="sp"></span><span class="srch"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>Rechercher les tickets, produits et personnes</span><button class="ib on" aria-label="Masquer les tickets disponibles" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 13h4l2 3h4l2-3h4M4 13l3-8h10l3 8v6H4z"/></svg></button><span class="sbt"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M3 12V4h8l9 9-8 8zM7.5 7.5h.01"/></svg>Tags</span><span class="sbt"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg>Jalon</span><button class="ib" aria-label="Actualiser · F5" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><span class="vsep"></span><button class="ib" aria-label="Notifications" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg></button><button class="ib" aria-label="Afficher le détail" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M3 4h18v16H3zM15 4v16"/></svg></button></div>
+    <div class="main">
+      <div class="board" id="board" role="group" aria-label="Tableau des tickets" data-l="Columns"></div>
+      <div class="status"><span class="lr" id="lr"></span></div>
+      <div id="layer"></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec">À décider</h2>
+<div id="questions"></div>
+<p class="hint">L'écran joue la recommandation (A) tant qu'une question n'est pas validée.</p>
+<p><button class="pgbtn" id="copy">Copier mes choix</button> <span class="hint" id="copied"></span></p>
+
+<h2 class="sec">API proposée</h2>
+<pre class="api" id="api"></pre>
+<p class="hint">Toutes les options sont facultatives ; sans elles, le rendu ne change pas. Version mineure (1.54.0).</p>
+
+<h2 class="sec">Avant / après</h2>
+<p class="hint">À remplir une fois codé.</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const tk=$("#tk");const LS="socle-154-kanban";
+const QUESTIONS=[
+ {id:"Q1",t:"Un KanbanBoard dans le socle ?",why:"D-492 l'avait écarté. Depuis, le Planning entre au socle (Timeline) et OneApp garde 560 lignes de tableau maison.",o:[
+   {k:"A",reco:1,b:"KanbanBoard générique",d:"Colonnes (titre, icône, compteur, résumé « 4,5 j »), cartes rendues par l'app (renderCard, avec Card), glisser à la souris et poignée au clavier (DragHandle), trait d'insertion, colonne cible soulignée, vide et pied par colonne. onMove(id, { columnId, beforeId }) peut renvoyer une promesse : refusée, la carte revient. canDrop(item, columnId) interdit une colonne. Remplace l'option écartée de D-492."},
+   {k:"B",b:"Garder D-492",d:"L'app garde sa grille et son glisser ; le socle fournit seulement DragHandle, Card et les primitives de mise en page (Q8)."}]},
+ {id:"Q2",t:"Une Card sélectionnable ?",why:"Besoin non trouvé tel quel dans OneApp : la carte ouvre un Modal. L'état choisi existe sur les jalons et tags du Planning, qui ouvrent le panneau de droite.",o:[
+   {k:"A",reco:1,b:"isSelected sur Card",d:"Contour accent et fond accent à 5 %, aria-current=\"true\" ; pour la carte dont le détail est ouvert dans le panneau (AppShell detail). Un clic choisit (onPress) ; l'app tient l'état. Pas de sélection multiple."},
+   {k:"B",b:"Pas d'état choisi",d:"La carte ouvre un Modal, comme aujourd'hui ; rien n'indique la carte ouverte quand le panneau de droite est utilisé."}]},
+ {id:"Q3",t:"Avatar : taille xs et substitut ?",why:"OneApp met des initiales de 18 px dans le pied de carte, et « – » sans personne. D-163 verrouille 24, 32 et 40 px.",o:[
+   {k:"A",reco:1,b:"Substitut seul, sm dans le pied de carte",d:"Sans name (ou name vide) : cercle en pointillé avec « – », nommé par placeholderLabel (« Non attribué »). Le pied de carte prend sm (24 px), qui tient dans une ligne desktop de 28 px. Initiales de 9 px illisibles : pas de xs."},
+   {k:"B",b:"xs (18 px) et substitut",d:"Quatrième taille, initiales en 8,5 px ; réservée aux pieds de carte et aux lignes denses. Revient sur D-163."}]},
+ {id:"Q4",t:"Button avec une icône en fin ?",why:"Une seule occurrence : « Ajouter au Kanban → », flèche écrite dans le texte. D-106 a écarté l'icône en fin.",o:[
+   {k:"A",reco:1,b:"Garder D-106",d:"Le bouton dit « Ajouter au Kanban », sans flèche : le libellé suffit et la carte change de colonne sous les yeux. Rien à coder ; OneApp retire la flèche (et son test)."},
+   {k:"B",b:"trailingIcon",d:"Icône après le libellé, exclusive de icon ; flèche ou lien externe seulement, jamais de chevron (réservé au menu). Revient sur D-106."}]},
+ {id:"Q5",t:"BadgeDot teinté ?",why:"Le Planning montre la couleur du produit par un point avant la clé du ticket.",o:[
+   {k:"A",reco:1,b:"hue sur BadgeDot",d:"Teinte d'identité (D-466), exclusive de tone ; point plein de la teinte en color=\"tinted\", gris en neutre ; nom obligatoire (le produit), info-bulle. Ce n'est pas un statut : il ne sert pas pour un état."},
+   {k:"B",b:"Pas de point teinté",d:"Le nom du produit, en texte, suffit ; la couleur reste réservée aux statuts et aux icônes de section."}]},
+ {id:"Q6",t:"Les annonces au lecteur d'écran ?",why:"OneApp pose sa propre zone role=\"status\" cachée dans chaque vue.",o:[
+   {k:"A",reco:1,b:"useAnnounce()",d:"Une seule zone polie posée par SocleProvider ; announce(\"Ticket déplacé dans En cours\") ; assertive en option, pour une erreur. Une même phrase redite est relue. Marche depuis un Modal ou un menu."},
+   {k:"B",b:"Composant LiveRegion",d:"<LiveRegion>{message}</LiveRegion> caché, posé par l'app où elle veut ; plusieurs zones possibles dans une page, ce qui fait doublon."}]},
+ {id:"Q7",t:"InlineEdit pour un nombre ?",why:"La durée et l'ordre sont des NumberField toujours visibles, enregistrés à Entrée ou à la sortie.",o:[
+   {k:"A",reco:1,b:"InlineEdit type=\"number\"",d:"Au repos, le texte « 2,5 j » ; clic, Entrée ou F2 : champ nombre (minValue, maxValue, step, unit). Entrée ou sortie enregistre, Échap annule ; hors bornes ou hors pas : message, rien n'est envoyé. Vide permis sauf isRequired. La carte reste calme."},
+   {k:"B",b:"NumberField commitOn=\"blur\"",d:"Le champ reste visible ; onChange n'est appelé qu'à Entrée ou à la sortie. Plus proche de OneApp, plus chargé dans une carte."}]},
+ {id:"Q8",t:"Des primitives de mise en page ?",why:"OneApp écrit sa mise en page en CSS (855 lignes pour Projets). Le socle n'a que Page.Grid.",o:[
+   {k:"A",reco:1,b:"Stack, Inline, Columns",d:"Stack : vertical ; Inline : horizontal, align, wrap ; Columns : colonnes égales ou minWidth. Espaces pris dans l'échelle (gap: 1 | 2 | 3 | 4 | 6), pas de className ni de style. Le cadre « Montrer » de la barre les dessine sur l'écran."},
+   {k:"B",b:"Pas de primitive",d:"Chaque gabarit porte sa mise en page ; l'app garde son CSS pour les assemblages qui n'en ont pas."}]},
+];
+let choices={};try{choices=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
+const pick=q=>{const c=choices[q];return c==="A"||c==="B"?c:"A";};
+function renderQuestions(){$("#questions").innerHTML=QUESTIONS.map(q=>`<div class="q"><h3>${q.id} — ${q.t}</h3><p class="why">${q.why}</p><div class="opts">${q.o.map(o=>`<div class="opt ${choices[q.id]===o.k?"on":(choices[q.id]?"dim":"")}"><b>${o.k}. ${o.b}${o.reco?'<span class="reco">recommandé</span>':""}</b>${o.d}</div>`).join("")}</div><div class="vbtns">${q.o.map(o=>`<button data-q="${q.id}" data-k="${o.k}" aria-pressed="${choices[q.id]===o.k}">Valider ${o.k}</button>`).join("")}<button data-q="${q.id}" data-k="Autre" aria-pressed="${choices[q.id]==="Autre"}">Autre</button></div></div>`).join("");}
+$("#questions").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;choices[b.dataset.q]=b.dataset.k;try{localStorage.setItem(LS,JSON.stringify(choices))}catch(x){}renderQuestions();draw();});
+$("#copy").onclick=()=>{const t=QUESTIONS.map(q=>`${q.id} : ${choices[q.id]||"A (recommandé, non validé)"}`).join(" ; ");navigator.clipboard.writeText(t).then(()=>$("#copied").textContent="Copié : "+t,()=>$("#copied").textContent=t);};
+
+/* ---------- Données factices ---------- */
+const PROD={atlas:{n:"Atlas",hue:"blue"},boree:{n:"Borée",hue:"green"}};
+const PEOPLE={cr:"Camille Roche",im:"Inès Martin",lp:"Louis Petit"};
+const COLS=[{id:"pool",n:"Tickets disponibles",ic:"M4 13h4l2 3h4l2-3h4M4 13l3-8h10l3 8v6H4z"},{id:"todo",n:"À faire",ic:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"},{id:"doing",n:"En cours",ic:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"},{id:"done",n:"Terminé",ic:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6"}];
+let CARDS=[
+ {id:"ATL-501",t:"Exporter en PDF",p:"atlas",col:"pool",who:null,days:null},
+ {id:"BOR-21",t:"Relances automatiques",p:"boree",col:"pool",who:null,days:2},
+ {id:"ATL-482",t:"Export CSV vide",p:"atlas",col:"todo",who:"cr",days:2},
+ {id:"ATL-491",t:"Filtre par date",p:"atlas",col:"todo",who:"cr",days:3},
+ {id:"BOR-18",t:"Journal d'audit",p:"boree",col:"todo",who:"lp",days:3.5},
+ {id:"ATL-479",t:"Lenteur à l'ouverture",p:"atlas",col:"doing",who:"im",days:4.5},
+ {id:"BOR-15",t:"Migration de la base",p:"boree",col:"doing",who:"lp",days:5},
+ {id:"ATL-455",t:"Traduire les libellés",p:"atlas",col:"done",who:"cr",days:null},
+];
+let sel=null,lifted=null,liftCol=null,drag=null,ins=null,editing=null,pending=null;
+const fmt=v=>String(v).replace(".",",");
+const ini=n=>n.split(" ").map(x=>x[0]).join("");
+function announce(t){const lr=$("#lr");lr.textContent="";requestAnimationFrame(()=>{lr.textContent=(pick("Q6")==="A"?"announce() · ":"LiveRegion · ")+t;});}
+function avatar(c){const sz=pick("Q3")==="A"?"sm":"xs";if(!c.who)return `<span class="av ${sz} none" role="img" aria-label="Non attribué">–</span>`;return `<span class="av ${sz} h" style="--hue:var(--hue-${["blue","green","orange"][Object.keys(PEOPLE).indexOf(c.who)]})" role="img" aria-label="${PEOPLE[c.who]}">${ini(PEOPLE[c.who])}</span>`;}
+function effort(c){if(c.col==="done")return `<span class="meta">${c.days?fmt(c.days)+" j":"–"}</span>`;
+  if(editing===c.id||pick("Q7")==="B")return `<input class="nf" type="number" min="0" max="365" step="0.5" value="${c.days??""}" data-nf="${c.id}" aria-label="Durée ${c.id}, en jours" placeholder="–">`;
+  return `<button class="ie ${c.days?"":"empty"}" data-ie="${c.id}" aria-label="Durée ${c.id} : ${c.days?fmt(c.days)+" jours":"non renseignée"}, modifier">${c.days?fmt(c.days)+" j":"– j"}</button>`;}
+function card(c){const isSel=pick("Q2")==="A"&&sel===c.id;const hue=pick("Q5")==="A";
+  return `<article class="card ${isSel?"sel":""} ${lifted===c.id||drag&&drag.id===c.id&&drag.active?"lift":""}" data-c="${c.id}" tabindex="0" aria-label="${c.id} ${c.t}" ${isSel?'aria-current="true"':""} data-l="Stack">
+   <div class="row" data-l="Inline">${hue?`<span class="dot h" style="--hue:var(--hue-${PROD[c.p].hue})" role="img" aria-label="Produit ${PROD[c.p].n}" title="${PROD[c.p].n}"></span>`:""}<code>${c.id}</code><span class="meta">· ${PROD[c.p].n}</span>${c.col!=="pool"?`<button class="handle" data-h="${c.id}" aria-label="Déplacer ${c.id}" aria-pressed="${lifted===c.id}" title="Déplacer · Espace"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" stroke-width="3"/></svg></button>`:""}</div>
+   <h4>${c.t}</h4>
+   ${c.col==="pool"?`<div class="row" data-l="Inline">${avatar(c)}<select class="sel-p" aria-label="Attribuer ${c.id}"><option>Choisir une personne</option>${Object.values(PEOPLE).map(p=>`<option>${p}</option>`).join("")}</select></div><div><button class="btn sub sm" data-add="${c.id}">Ajouter au Kanban${pick("Q4")==="B"?' <svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M5 12h14M13 6l6 6-6 6"/></svg>':""}</button></div>`
+   :`<div class="row" data-l="Inline">${avatar(c)}<span class="meta" style="flex:1">${c.who?PEOPLE[c.who]:"Non attribué"}</span>${effort(c)}</div>`}
+  </article>`;}
+function draw(){const b=$("#board");let h="";
+  COLS.forEach(col=>{const cs=CARDS.filter(c=>c.col===col.id);const sum=cs.reduce((s,c)=>s+(c.days||0),0);
+    h+=`<section class="col ${col.id==="pool"?"pool":""} ${(liftCol===col.id&&lifted)||(drag&&drag.active&&drag.col===col.id)?"drop":""}" data-col="${col.id}" aria-label="${col.n}" data-l="Stack"><div class="colh" data-l="Inline"><svg class="ic" viewBox="0 0 24 24"><path d="${col.ic}"/></svg>${col.n}<span class="n">${cs.length}${sum&&col.id!=="pool"?" · "+fmt(sum)+" j":""}</span></div><div class="cards">`;
+    cs.forEach(c=>{if(drag&&drag.active&&drag.col===col.id&&drag.before===c.id)h+=`<div class="ins"></div>`;h+=card(c);});
+    if(drag&&drag.active&&drag.col===col.id&&!drag.before)h+=`<div class="ins"></div>`;
+    if(!cs.length)h+=`<div class="emptyc">${col.id==="done"?"Aucun ticket terminé chargé.":"Déposer un ticket ici."}</div>`;
+    h+=`</div>${col.id==="done"?`<button class="btn sm">Charger les tickets terminés</button>`:""}</section>`;});
+  b.innerHTML=h;}
+
+/* ---------- Choisir, glisser ---------- */
+const board=$("#board");
+board.addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("input,select,.ie,[data-add],.handle"))return;const c=e.target.closest(".card");if(!c)return;
+  drag={id:c.dataset.c,x0:e.clientX,y0:e.clientY,active:false};});
+document.addEventListener("pointermove",e=>{if(!drag)return;if(!drag.active&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;
+  if(!drag.active){drag.active=true;const g=document.createElement("div");g.className="ghost";g.id="ghost";g.innerHTML=card(CARDS.find(c=>c.id===drag.id));tk.appendChild(g);}
+  const g=$("#ghost");g.style.left=(e.clientX+12)+"px";g.style.top=(e.clientY+8)+"px";
+  g.style.display="none";const t=document.elementFromPoint(e.clientX,e.clientY);g.style.display="";const col=t&&t.closest("[data-col]");
+  drag.col=col&&col.dataset.col!=="pool"?col.dataset.col:null;drag.before=null;
+  if(drag.col){const cs=[...col.querySelectorAll(".card")].filter(x=>x.dataset.c!==drag.id);for(const x of cs){const r=x.getBoundingClientRect();if(e.clientY<r.top+r.height/2){drag.before=x.dataset.c;break;}}}
+  draw();});
+document.addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;const g=$("#ghost");g&&g.remove();
+  if(!d.active){sel=pick("Q2")==="A"?(sel===d.id?null:d.id):null;draw();const el=document.querySelector(`[data-c="${d.id}"]`);el&&el.focus();if(pick("Q2")==="A")announce(sel?`${d.id} choisi : son détail s'ouvre dans le panneau.`:"Panneau fermé.");else announce(`Ouvrir ${d.id} dans un Modal.`);return;}
+  draw();if(!d.col){announce("Déplacement annulé.");return;}askMove(d.id,d.col,d.before);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drag){drag=null;const g=$("#ghost");g&&g.remove();draw();announce("Déplacement annulé.");}});
+
+/* ---------- Poignée au clavier (DragHandle, D-492) ---------- */
+const ORDER=["todo","doing","done"];
+board.addEventListener("keydown",e=>{const h=e.target.closest(".handle");
+  if(h){const id=h.dataset.h;const c=CARDS.find(x=>x.id===id);
+    if(!lifted&&(e.key===" "||e.key==="Enter")){e.preventDefault();lifted=id;liftCol=c.col;draw();refocus(id);announce(`${id} saisi dans ${colName(c.col)}. Flèches gauche et droite pour la colonne, Entrée pour déposer, Échap pour annuler.`);return;}
+    if(lifted===id&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();const i=ORDER.indexOf(liftCol);liftCol=ORDER[Math.max(0,Math.min(ORDER.length-1,i+(e.key==="ArrowRight"?1:-1)))];draw();refocus(id);announce("Colonne "+colName(liftCol));return;}
+    if(lifted===id&&(e.key===" "||e.key==="Enter")){e.preventDefault();const to=liftCol;lifted=null;liftCol=null;draw();if(to===c.col){refocus(id);announce(`${id} laissé dans ${colName(to)}.`);}else askMove(id,to,null,true);return;}
+    if(lifted===id&&e.key==="Escape"){e.preventDefault();lifted=null;liftCol=null;draw();refocus(id);announce("Déplacement annulé.");return;}}
+  const cd=e.target.closest(".card");if(cd&&e.target===cd&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sel=pick("Q2")==="A"?(sel===cd.dataset.c?null:cd.dataset.c):null;draw();document.querySelector(`[data-c="${cd.dataset.c}"]`).focus();announce(pick("Q2")==="A"?(sel?`${cd.dataset.c} choisi.`:"Panneau fermé."):`Ouvrir ${cd.dataset.c} dans un Modal.`);}});
+board.addEventListener("focusout",e=>{const h=e.target.closest&&e.target.closest(".handle");if(h&&lifted===h.dataset.h&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest(`[data-h="${lifted}"]`))){setTimeout(()=>{const cur=document.activeElement;if(lifted&&!(cur&&cur.dataset&&cur.dataset.h===lifted)){lifted=null;liftCol=null;draw();announce("Déplacement annulé.");}},0);}});
+const colName=id=>COLS.find(c=>c.id===id).n;
+function refocus(id){const h=document.querySelector(`[data-h="${id}"]`);h&&h.focus();}
+
+/* ---------- Justification (Modal + TextArea autoFocus, déjà couvert) ---------- */
+function askMove(id,col,before,kb){pending={id,col,before,kb};$("#layer").innerHTML=`<div class="scrim"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt">Justifier le déplacement</h3><p>Destination : ${colName(col)}</p><label style="font-size:var(--fs-sm);font-weight:600">Justification<textarea id="just" autofocus></textarea></label><p>Ce texte sera ajouté en commentaire au ticket.</p><div class="ft"><button class="btn" data-m="cancel">Annuler</button><button class="btn" data-m="skip">Déplacer sans message</button><button class="btn pri" data-m="ok">Confirmer le déplacement</button></div></div></div>`;
+  $("#just").focus();
+  $(".modal").onkeydown=ev=>{if(ev.key==="Escape")close("cancel");};
+  $(".modal").onclick=ev=>{const b=ev.target.closest("[data-m]");if(b)close(b.dataset.m);};}
+function close(m){const p=pending;pending=null;$("#layer").innerHTML="";if(m==="cancel"){draw();if(p.kb)refocus(p.id);announce(`${p.id} reste dans sa colonne.`);return;}
+  const c=CARDS.find(x=>x.id===p.id);CARDS=CARDS.filter(x=>x!==c);c.col=p.col;const i=p.before?CARDS.findIndex(x=>x.id===p.before):-1;if(i<0)CARDS.push(c);else CARDS.splice(i,0,c);draw();if(p.kb)refocus(p.id);announce(`${p.id} déplacé dans ${colName(p.col)}${m==="skip"?", sans message":""}.`);}
+
+/* ---------- Durée : InlineEdit nombre (Q7) ---------- */
+board.addEventListener("click",e=>{const ie=e.target.closest("[data-ie]");if(ie){editing=ie.dataset.ie;draw();const i=document.querySelector(`[data-nf="${editing}"]`);i.focus();i.select();return;}
+  const ad=e.target.closest("[data-add]");if(ad){const c=CARDS.find(x=>x.id===ad.dataset.add);if(!c.days){announce(`Renseignez la durée de ${c.id} avant de le planifier.`);return;}c.col="todo";c.who=c.who||"im";draw();announce(`${c.id} ajouté dans À faire.`);}});
+board.addEventListener("keydown",e=>{const i=e.target.closest("[data-nf]");if(!i)return;const c=CARDS.find(x=>x.id===i.dataset.nf);
+  if(e.key==="Enter"){e.preventDefault();commit(i,c);}if(e.key==="Escape"&&pick("Q7")==="A"){e.preventDefault();editing=null;draw();document.querySelector(`[data-ie="${c.id}"]`).focus();announce("Modification annulée.");}},true);
+board.addEventListener("focusout",e=>{const i=e.target.closest&&e.target.closest("[data-nf]");if(!i||!i.isConnected)return;const c=CARDS.find(x=>x.id===i.dataset.nf);commit(i,c,true);});
+function commit(i,c,blur){const v=i.value===""?null:Number(i.value);const bad=v!==null&&(v<0||v>365||!Number.isInteger(v*2));
+  if(bad){if(pick("Q7")==="A"&&!blur){i.classList.add("err");i.setAttribute("aria-invalid","true");announce("Saisissez une durée entre 0 et 365 jours, par demi-journée.");return;}editing=null;draw();announce("Durée hors bornes : valeur reprise.");return;}
+  const ch=v!==c.days;c.days=v;editing=null;draw();if(!blur){const t=document.querySelector(`[data-ie="${c.id}"]`)||document.querySelector(`[data-nf="${c.id}"]`);t&&t.focus();}if(ch)announce(`Durée de ${c.id} : ${v===null?"vide":fmt(v)+" j"}.`);}
+
+$("#api").textContent=`// Q1
+<KanbanBoard aria-label="Tableau des tickets"
+  columns={[{ id: "todo", label: "À faire", icon, summary: "4,5 j" }, …]}
+  items={tickets}                       // { id, columnId }[], dans l'ordre
+  renderCard={(t, { isLifted }) => <Card … />}
+  onMove={(id, { columnId, beforeId }) => confirmMove(id, columnId, beforeId)}   // promesse refusée : la carte revient
+  canDrop={(t, columnId) => columnId !== "pool"}
+  columnEmpty={(col) => "Déposer un ticket ici."}
+  columnFooter={(col) => col.id === "done" ? <Button …>Charger les tickets terminés</Button> : null} />
+
+<Card title="Export CSV vide" isSelected={open === id} onPress={() => setOpen(id)} />   // Q2
+<Avatar name={person?.name} placeholderLabel="Non attribué" size="sm" />             // Q3 (B : size="xs")
+<Button variant="subtle">Ajouter au Kanban</Button>                                  // Q4 A (B : trailingIcon={<ArrowRight />})
+<BadgeDot label="Atlas" hue="blue" />                                                // Q5
+const announce = useAnnounce(); announce("Ticket déplacé dans En cours");             // Q6 (B : <LiveRegion>…</LiveRegion>)
+<InlineEdit type="number" label="Durée" value={2.5} unit="j" minValue={0} maxValue={365} step={0.5}
+  onSave={(v) => save(v)} />                                                         // Q7 (value: number | null)
+<Stack gap={2}><Inline gap={1} align="center" wrap>…</Inline></Stack>               // Q8
+<Columns count={4} minWidth={180} gap={3}>…</Columns>`;
+
+document.querySelectorAll(".seg[data-tg]").forEach(seg=>seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));const v=b.dataset.v;
+  if(seg.dataset.tg==="theme"){tk.classList.toggle("dark",v==="dark");document.documentElement.dataset.theme=v;}
+  if(seg.dataset.tg==="dens")tk.classList.toggle("desktop",v==="desktop");
+  if(seg.dataset.tg==="color")tk.classList.toggle("tinted",v==="tinted");
+  if(seg.dataset.tg==="lyt")tk.classList.toggle("lyt",v==="on");
+  draw();}));
+renderQuestions();draw();announce("Tableau chargé : 8 tickets.");
+}
+</script>
+</body>
+</html>

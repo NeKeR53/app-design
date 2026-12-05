@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>socle-ui 1.54 — Timeline</title>
+<style>
+/* ---------- Page de validation ---------- */
+:root{--pg-bg:#f6f6f6;--pg-fg:#1a1a1a;--pg-muted:#5c5c5c;--pg-line:#e2e2e2;--pg-card:#fff;--pg-badge:#fff4e0;--pg-badge-fg:#92400e;--pg-reco:#e7f0ff;--pg-reco-fg:#1d4ed8;--pg-ok:#e3f5e8;--pg-ok-fg:#166534}
+:root[data-theme="dark"]{--pg-bg:#121212;--pg-fg:#ececec;--pg-muted:#9a9a9a;--pg-line:#2c2c2c;--pg-card:#1b1b1b;--pg-badge:#3a2a10;--pg-badge-fg:#f5c97a;--pg-reco:#16233d;--pg-reco-fg:#9cc0ff;--pg-ok:#12321d;--pg-ok-fg:#8fe0a8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--pg-bg);color:var(--pg-fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.pg{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h2.sec{font-size:16px;margin:28px 0 8px}
+.intro{color:var(--pg-muted);margin:0 0 20px}
+.badge{font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--pg-badge);color:var(--pg-badge-fg)}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media (max-width:760px){.boxes{grid-template-columns:1fr}}
+.box{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;font-size:14px}
+.box h2{font-size:14px;margin:0 0 8px;font-weight:600}.box ul,.box ol{margin:0;padding-left:20px}.box li{margin:5px 0}
+.reco{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--pg-reco);color:var(--pg-reco-fg);margin-left:4px}
+.toolbar{position:sticky;top:0;z-index:100;background:var(--pg-bg);padding:10px 0;border-bottom:1px solid var(--pg-line);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;background:var(--pg-card)}
+.seg button{border:0;background:transparent;color:var(--pg-fg);padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--pg-fg);color:var(--pg-bg)}
+.tlabel{font-size:12px;color:var(--pg-muted);margin-right:6px}
+.hint{margin:8px 0 0;color:var(--pg-muted);font-size:13px}
+.q{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:14.5px}
+.q .why{font-size:13px;color:var(--pg-muted);margin:0 0 6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0}
+.opt{border:1px solid var(--pg-line);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.opt.on{border-color:var(--pg-reco-fg);box-shadow:0 0 0 1px var(--pg-reco-fg)}
+.opt.dim{opacity:.55}
+.opt b{display:block;margin-bottom:2px}
+.vbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.vbtns button,.pgbtn{font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-fg);cursor:pointer}
+.vbtns button[aria-pressed="true"]{background:var(--pg-ok);color:var(--pg-ok-fg);border-color:var(--pg-ok-fg)}
+pre.api{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;font-size:12.5px;overflow:auto;line-height:1.45}
+.verdict{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--pg-card);border:1px solid var(--pg-line)}
+.verdict th,.verdict td{padding:7px 10px;border-bottom:1px solid var(--pg-line);text-align:left;vertical-align:top}
+.verdict th{font-weight:600;font-size:12.5px;color:var(--pg-muted)}
+kbd{font:12px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--pg-line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--pg-card)}
+
+/* ---------- Tokens (copie de src/tokens) ---------- */
+.tk{--surface:#fff;--surface-side:#f3f3f3;--field:#f2f2f2;--hover:#e9e9e9;--selected:#dedede;--line:#e4e4e4;--line-strong:#cfcfcf;--fg:#1a1a1a;--fg-2:#5c5c5c;--fg-3:#6b6b6b;
+  --accent:#1d4ed8;--success:#15803d;--warning:#b45309;--danger:#c62828;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --radius-sm:4px;--radius-md:8px;--icon:16px;--fs-xs:11.5px;--fs-sm:12.5px;--fs-md:14px;--lh:1.45;--row-h:34px;--bar-h:44px;--side-w:200px;--tl-row:38px;
+  background:var(--surface);color:var(--fg);font-family:var(--font-sans);font-size:var(--fs-md);line-height:var(--lh)}
+.tk.dark{--surface:#181818;--surface-side:#222;--field:#2a2a2a;--hover:#303030;--selected:#3d3d3d;--line:#333;--line-strong:#444;--fg:#ececec;--fg-2:#ababab;--fg-3:#8f8f8f;--accent:#5b8def;--success:#5cc98a;--warning:#e0a24a;--danger:#f07167}
+.tk.desktop{--fs-xs:11px;--fs-sm:11.5px;--fs-md:13px;--lh:1.4;--row-h:28px;--bar-h:38px;--side-w:170px;--tl-row:32px}
+
+/* ---------- Mini AppShell ---------- */
+.app{position:relative;height:600px;border:1px solid var(--pg-line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);grid-template-rows:var(--bar-h) 1fr}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side,.bar-side{display:none}}
+.app *{box-sizing:border-box}.app button{font:inherit;color:inherit}
+.ic{width:var(--icon);height:var(--icon);flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bar-side{background:var(--surface-side);border-right:1px solid var(--line)}
+.side{background:var(--surface-side);border-right:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:1px}
+.nav{display:flex;align-items:center;gap:8px;height:var(--row-h);padding:0 8px;border-radius:var(--radius-md);color:var(--fg-2)}
+.nav.on{background:var(--selected);color:var(--fg)}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+.tbar{display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-bottom:1px solid var(--line)}
+.tbar .ttl{font-weight:600}.sp{flex:1}
+.tabs{display:flex;gap:2px;margin-left:12px}.tabs span{padding:3px 10px;border-radius:6px;color:var(--fg-2);font-size:var(--fs-sm)}.tabs span.on{background:var(--selected);color:var(--fg)}
+.btn{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);font-size:var(--fs-sm);cursor:pointer;color:var(--fg);display:inline-flex;align-items:center;gap:6px}
+.btn.sub{border-color:transparent;background:transparent}.btn.sub:hover{background:var(--hover)}
+.ibtn{width:28px;padding:0;justify-content:center}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;padding:10px 12px}
+.body.nobl{grid-template-columns:minmax(0,1fr)}
+.status{display:flex;gap:16px;align-items:center;height:28px;padding:0 16px;border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--fg-3)}
+
+/* À planifier (composé par l'app) */
+.bl{border:1px solid var(--line);border-radius:var(--radius-md);padding:8px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto;font-size:var(--fs-sm)}
+.bl h4{margin:0;font-size:var(--fs-sm)}.bl p{margin:0;color:var(--fg-3);font-size:var(--fs-xs)}
+.bli{border:1px solid var(--line);border-radius:var(--radius-md);padding:6px 8px;background:var(--surface);cursor:grab}
+.bli code{font-size:var(--fs-xs);color:var(--fg-3)}.bli small{float:right;color:var(--fg-3)}
+
+/* ---------- Timeline (proposition) ---------- */
+.tlw{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.tlbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rng{font-size:var(--fs-sm);color:var(--fg-2);margin:0 6px;font-variant-numeric:tabular-nums}
+.zoom{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;margin-left:auto}
+.zoom button{border:0;background:none;padding:0 10px;height:26px;font-size:var(--fs-sm);cursor:pointer;color:var(--fg-2)}
+.zoom button[aria-checked="true"]{background:var(--selected);color:var(--fg)}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--fs-xs);color:var(--fg-3);margin:0;padding:0;list-style:none}
+.lgd li{display:flex;align-items:center;gap:5px}.lgd i{display:inline-block;width:14px;height:9px;border-radius:2px}
+.tl{position:relative;border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;font-size:var(--fs-sm);flex:1;min-height:0;overflow-y:auto;user-select:none;touch-action:none}
+.tl.panning{cursor:grabbing}
+.tl .r{display:grid;grid-template-columns:170px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.tl .hd{position:sticky;top:0;z-index:3;background:var(--surface)}
+.tl .hd .c{position:relative;height:20px;border-left:1px solid var(--line)}
+.tl .hd .c span{position:absolute;top:2px;font-size:var(--fs-xs);color:var(--fg-3);white-space:nowrap;padding-left:4px;border-left:1px solid var(--line);height:16px}
+.tl .hd .c span.cur{color:var(--danger);font-weight:600}
+.tl .lab{display:flex;align-items:center;gap:8px;padding:0 8px;min-width:0;height:var(--tl-row)}
+.tl .lab .nm{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.tl .lab strong{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld{display:flex;align-items:center;gap:5px;font-size:var(--fs-xs);color:var(--fg-3)}
+.ld b{display:block;width:44px;height:4px;border-radius:2px;background:var(--field);overflow:hidden}
+.ld b i{display:block;height:100%;background:var(--accent)}
+.ld.warn b i{background:var(--warning)}.ld.over b i{background:var(--danger)}.ld.over{color:var(--danger)}
+.av{width:22px;height:22px;border-radius:50%;background:var(--field);display:inline-grid;place-items:center;font-size:9.5px;font-weight:600;flex:none}
+.tl .trk{position:relative;height:var(--tl-row);border-left:1px solid var(--line);overflow:hidden}
+.tl .trk.drop{background:color-mix(in oklch,var(--accent) 8%,transparent);outline:2px dashed var(--accent);outline-offset:-2px}
+.tl .trk.bad{background:color-mix(in oklch,var(--danger) 6%,transparent)}
+.ds{position:absolute;top:0;bottom:0}
+.ds.we{background:var(--field)}
+.ds.off{background:repeating-linear-gradient(135deg,var(--field) 0 3px,transparent 3px 6px)}
+.ds.abs{background:repeating-linear-gradient(45deg,color-mix(in oklch,var(--fg-3) 28%,transparent) 0 2px,transparent 2px 6px)}
+.ds.out{background:color-mix(in oklch,var(--fg-3) 16%,transparent)}
+.vl{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.today{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--danger);opacity:.7;z-index:2;pointer-events:none}
+.mline{position:absolute;top:0;bottom:0;width:0;border-left:1.5px dashed var(--fg-3);opacity:.5;z-index:1;pointer-events:none}
+.mline.late{border-color:var(--danger)}.mline.sel{opacity:1;border-left-style:solid}
+.bar{position:absolute;top:6px;bottom:6px;border-radius:5px;background:color-mix(in oklch,var(--accent) 16%,var(--surface));border:1px solid color-mix(in oklch,var(--accent) 50%,transparent);padding:0 5px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;color:var(--fg);cursor:grab;font-size:var(--fs-xs);z-index:2}
+.bar:focus{outline:none}.bar:focus-visible,.bar.sel{box-shadow:0 0 0 2px var(--accent);z-index:3}
+.bar.late{background:color-mix(in oklch,var(--danger) 13%,var(--surface));border-color:color-mix(in oklch,var(--danger) 55%,transparent)}
+.bar.hist{background:repeating-linear-gradient(135deg,var(--field) 0 4px,var(--surface) 4px 8px);border-color:var(--line-strong);color:var(--fg-3);cursor:pointer}
+.bar.ghost{opacity:.45}
+.bar .rz{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:ew-resize}
+.bar.cont{border-left-style:dashed}
+.tl.ro .bar{cursor:pointer}.tl.ro .bar .rz{display:none}
+.grp{display:grid;grid-template-columns:170px minmax(0,1fr);border-bottom:1px solid var(--line);background:var(--surface-side)}
+.grp button{grid-column:1/-1;display:flex;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:5px 8px;cursor:pointer;font-weight:600;font-size:var(--fs-sm)}
+.grp button small{font-weight:400;color:var(--fg-3)}
+.grp button[aria-pressed="true"]{box-shadow:inset 3px 0 var(--accent)}
+.mk{position:absolute;top:3px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;border:0;background:none;cursor:pointer;font-size:var(--fs-xs);color:var(--fg-2);white-space:nowrap;padding:1px 3px;border-radius:4px;z-index:2}
+.mk i{width:9px;height:9px;transform:rotate(45deg);background:var(--fg-3);flex:none}
+.mk.late i{background:var(--danger)}.mk.late{color:var(--danger)}.mk.done i{background:var(--success)}
+.mk[aria-pressed="true"]{background:var(--selected);color:var(--fg)}
+.tip{position:fixed;z-index:200;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:6px 9px;font-size:var(--fs-sm);min-width:160px}
+.tip b{display:block}.tip span{color:var(--fg-3)}.tip.bad span{color:var(--danger)}
+.empty{padding:40px 16px;text-align:center;color:var(--fg-3)}
+.empty b{display:block;color:var(--fg);margin-bottom:4px}
+.skel{height:12px;border-radius:4px;background:var(--field);margin:13px 8px}
+/* Menu en icônes (D-523) */
+.ctx{position:absolute;z-index:31;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:4px;display:flex;gap:2px}
+.ctx button{border:0;background:none;border-radius:6px;height:30px;width:30px;display:grid;place-items:center;color:var(--fg);cursor:pointer}
+.ctx button:hover,.ctx button:focus-visible{background:var(--hover);outline:none}
+.ctx button.dg{color:var(--danger)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Page entière de OneApp : AppShell, Sidebar, barre du haut (socle-ui) ---------- */
+.full{width:min(1440px,calc(100vw - 32px));margin-left:calc(50% - min(720px,50vw - 16px))}
+.app{position:relative;height:780px;border:1px solid var(--pg-line);border-radius:12px;overflow:hidden;display:grid!important;grid-template-columns:232px minmax(0,1fr)!important;grid-template-rows:var(--bar-h) minmax(0,1fr)!important}
+.tk.desktop .app{grid-template-columns:220px minmax(0,1fr)!important}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)!important}.osb{display:none!important}}
+.osb{grid-row:1/3;background:var(--surface-side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;font-size:var(--fs-md)}
+.osb .top{height:var(--bar-h);display:flex;align-items:center;gap:4px;padding:0 8px;flex:none}
+.osb .top .sbtn{width:28px;height:28px;border:0;background:none;border-radius:6px;display:grid;place-items:center;color:var(--fg-2)}
+.osb .lst{flex:1;min-height:0;overflow:auto;padding:0 6px 6px;display:flex;flex-direction:column;gap:1px}
+.osb .it{display:flex;align-items:center;gap:8px;height:var(--row-h);padding:0 8px;border-radius:var(--radius-md);color:var(--fg-2);white-space:nowrap;overflow:hidden}
+.osb .it span{overflow:hidden;text-overflow:ellipsis}
+.osb .it.on{background:var(--selected);color:var(--fg);font-weight:500}
+.osb .sec{display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-xs);color:var(--fg-3);padding:12px 8px 4px;font-weight:600}
+.osb .gl{width:16px;height:16px;border-radius:4px;display:inline-grid;place-items:center;font-size:9.5px;font-weight:700;color:var(--surface);background:var(--fg-3);flex:none}
+.osb .ag{height:auto;min-height:var(--row-h);padding:4px 8px;align-items:flex-start}
+.osb .ag small{display:block;color:var(--fg-3);font-size:var(--fs-xs);overflow:hidden;text-overflow:ellipsis}
+.osb .ag .st{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;background:var(--fg-3)}
+.osb .ag .st.run{background:var(--accent)}
+.osb .foot{border-top:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:1px;flex:none}
+.osb .acc{display:flex;align-items:center;gap:8px;padding:4px 8px}
+.osb .acc .av0{width:24px;height:24px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-size:10px;font-weight:600}
+.osb .acc small{display:block;color:var(--fg-3);font-size:var(--fs-xs)}
+.otb{display:flex;align-items:center;gap:8px;padding:0 10px 0 16px;border-bottom:1px solid var(--line);min-width:0}
+.otb .ttl{font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.otb .vw{display:flex;gap:2px;margin-left:10px;min-width:0;overflow:hidden}
+.otb .vw span{padding:4px 10px;border-radius:6px;color:var(--fg-2);font-size:var(--fs-sm);white-space:nowrap}
+.otb .vw span.on{background:var(--selected);color:var(--fg);font-weight:500}
+.otb .sp{flex:1}
+.otb .srch{display:flex;align-items:center;gap:6px;height:28px;width:260px;border-radius:var(--radius-md);background:var(--field);padding:0 8px;color:var(--fg-3);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden}
+.otb .ib{width:28px;height:28px;border:0;background:none;border-radius:6px;display:grid;place-items:center;color:var(--fg-2);flex:none;cursor:default}
+.otb .ib.on{background:var(--selected);color:var(--fg)}
+.otb .sbt{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);font-size:var(--fs-sm);display:inline-flex;align-items:center;gap:6px;color:var(--fg);white-space:nowrap}
+.otb .vsep{width:1px;height:18px;background:var(--line);margin:0 2px}
+.main{grid-column:2;grid-row:2}
+</style>
+</head>
+<body>
+<div class="pg">
+<h1>socle-ui 1.54 : Timeline <span class="badge">PROPOSITION</span></h1>
+<p class="intro">Frise de planning générique : des lignes (personnes, équipes, machines), des barres par période, aujourd'hui, les week-ends, un zoom, le glisser et l'étirer à la souris, <kbd>Alt</kbd>+flèches au clavier, le retard en ton danger et un menu contextuel. Le périmètre est validé (Composants-absents-v1, Q4 A). Cette page fixe le détail, pour couvrir aussi l'écran Planning de OneApp. Rien n'est codé avant la validation.</p>
+
+<div class="boxes">
+  <div class="box"><h2>Actuellement dans OneApp (<code>ProjectPlanning.tsx</code>, 836 lignes)</h2><ul>
+    <li>Grille maison « personnes × jours » (le « ScheduleGrid » de l'audit) : boutons natifs pour les barres, les jalons et les bandeaux (hors socle depuis D-492).</li>
+    <li>Regroupement par personne, produit ou tag : bandeau de groupe cliquable, avec un résumé et le jalon visé.</li>
+    <li>Ligne : avatar, nom, charge de la période (ProgressBar, avertissement dès 85 %).</li>
+    <li>Jours non travaillés, absences, hors période de présence : motifs et info-bulle de raison.</li>
+    <li>Une tâche = plusieurs morceaux (coupée par les absences), en fractions de jour ; « travail antérieur » en barre grisée, non déplaçable ; libellé raccourci selon la place (clé, numéro, « • »).</li>
+    <li>Rangée de jalons (losange, statut, alerte), trait vertical sur la grille, panneau de droite à la sélection.</li>
+    <li>5 zooms (1, 2, 4 semaines, 3 et 12 mois), ‹ Aujourd'hui ›, plage annoncée ; glisser le fond pour défiler ; Maj+molette défile, Ctrl+molette zoome autour du pointeur.</li>
+    <li>Glisser une barre sur sa ligne seulement (change la priorité ; l'app recalcule) ; aperçu flottant avec les dates ou « Déposer sur la ligne de cette personne » ; Échap annule ; <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> échange avec la tâche voisine.</li>
+    <li>Colonne « À planifier » : glisser un ticket sur une ligne l'attribue (glisser-déposer HTML, type maison).</li>
+    <li>Annonces dans une zone <code>role="status"</code> cachée ; légende ; vides par groupe.</li>
+    <li>Pas de menu contextuel, pas d'étirement à la souris (la durée se change dans la carte du Kanban).</li>
+  </ul></div>
+  <div class="box"><h2>Déjà décidé</h2><ul>
+    <li>Composants-absents-v1, Q4 A : Timeline générique (barres par période, aujourd'hui, week-ends, zoom jour/semaine/mois, glisser et étirer, <kbd>Alt</kbd>+flèches, retard en danger, menu contextuel). Elle remplacera la phrase de D-492 qui laissait le Gantt hors du socle.</li>
+    <li>Couleur = sens (D-001) : barres en accent, retard en danger ; pas de couleur par produit ou par personne.</li>
+    <li>Menu contextuel en rangée d'icônes, 6 actions au plus, danger en dernier (D-523) ; il s'ouvre aussi au clavier (<kbd>Maj</kbd>+<kbd>F10</kbd>, touche Menu).</li>
+    <li>Une icône seule a un nom et une info-bulle (D-162).</li>
+    <li>Le socle ne calcule pas le planning : l'app donne les barres et reçoit les changements, qu'elle peut recaler.</li>
+  </ul></div>
+</div>
+
+<div class="toolbar">
+  <span><span class="tlabel">Thème</span><span class="seg" data-tg="theme"><button aria-pressed="true" data-v="light">Clair</button><button data-v="dark">Sombre</button></span></span>
+  <span><span class="tlabel">Densité</span><span class="seg" data-tg="dens"><button data-v="web">Web</button><button aria-pressed="true" data-v="desktop">Desktop</button></span></span>
+  <span><span class="tlabel">État</span><span class="seg" data-tg="state"><button aria-pressed="true" data-v="ready">Prêt</button><button data-v="loading">Chargement</button><button data-v="empty">Vide</button><button data-v="ro">Lecture seule</button></span></span>
+</div>
+
+<h2 class="sec">Proposition, jouable</h2>
+<p class="hint">Glissez une barre (son bord droit l'étire), glissez un ticket « À planifier » sur une ligne, glissez le fond pour défiler. Au clavier : <kbd>Tab</kbd> jusqu'à une barre, <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> la décale, avec <kbd>Maj</kbd> l'étire, <kbd>Entrée</kbd> l'ouvre, <kbd>Maj</kbd>+<kbd>F10</kbd> ouvre le menu, <kbd>Échap</kbd> annule un glisser. <kbd>Ctrl</kbd>+molette zoome, <kbd>Maj</kbd>+molette défile. L'écran suit vos choix ci-dessous (la recommandation A tant qu'une question n'est pas validée).</p>
+<div class="tk desktop full" id="tk">
+  <div class="app">
+    <nav class="osb" aria-label="Navigation principale"><div class="top"><button class="sbtn" aria-label="Replier la barre latérale" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M3 4h18v16H3zM9 4v16"/></svg></button></div><div class="lst"><div class="it on" aria-current="page"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 4h16v16H4zM9 4v16M15 4v16"/></svg><span>Projets</span></div><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Usine</span></div><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 7a4 4 0 1 1-3.9 5H9v2H7v2H4v-3l6.1-6.1A4 4 0 0 1 15 7z"/></svg><span>Secrets</span></div><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1a3 3 0 0 0-2.5-3M16.5 5.2a3 3 0 0 1 0 5.6"/></svg><span>Accès</span></div><div class="sec">Produits</div><div class="it "><span class="gl" aria-hidden="true">A</span><span>Atlas</span></div><div class="it "><span class="gl" aria-hidden="true">B</span><span>Borée</span></div><div class="it "><span class="gl" aria-hidden="true">C</span><span>Calypso</span></div><div class="it "><span class="gl" aria-hidden="true">D</span><span>Dune</span></div><div class="sec">Agents</div><div class="it ag"><span class="st run" aria-hidden="true"></span><span>Revue du lot A<small>Écrit les tests…</small></span></div><div class="it ag"><span class="st" aria-hidden="true"></span><span>Migration socle 1.53<small>En attente de réponse</small></span></div></div><div class="foot"><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 4v3M6 9h12v9H6zM9 13h.01M15 13h.01M3 13v2M21 13v2"/></svg><span>Agents</span></div><div class="acc"><span class="av0" aria-hidden="true">OA</span><span style="flex:1">OneApp<small>Version 8.0.0</small></span><button class="sbtn" style="border:0;background:none;color:var(--fg-2)" aria-label="Réglages" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></button></div></div></nav><div class="otb"><span class="ttl"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 4h16v16H4zM9 4v16M15 4v16"/></svg>Projets</span><span class="vw" role="tablist"><span class="">Kanban</span><span class="on">Planning</span><span class="">Équipes</span></span><span class="sp"></span><span class="srch"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>Rechercher les tickets, produits et personnes</span><span class="sbt"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M3 12V4h8l9 9-8 8zM7.5 7.5h.01"/></svg>Tags</span><span class="sbt"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg>Jalon</span><button class="ib" aria-label="Actualiser · F5" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><span class="vsep"></span><button class="ib" aria-label="Notifications" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg></button><button class="ib" aria-label="Afficher le détail" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M3 4h18v16H3zM15 4v16"/></svg></button></div>
+    <div class="main">
+      <div class="body" id="body">
+        <aside class="bl" id="bl"></aside>
+        <div class="tlw">
+          <div class="tlbar">
+            <span class="seg" style="border-color:var(--line);background:var(--surface);margin-right:8px"><button class="btn sub" id="grpby" style="height:26px" title="Regrouper le planning">Par produit</button></span>
+            <button class="btn ibtn" id="prev" aria-label="Période précédente" title="Période précédente"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="btn sub" id="tod">Aujourd'hui</button>
+            <button class="btn ibtn" id="next" aria-label="Période suivante" title="Période suivante"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+            <span class="rng" id="rng" aria-live="polite"></span>
+            <span class="zoom" role="radiogroup" aria-label="Zoom" id="zoom"></span>
+          </div>
+          <ul class="lgd" id="lgd" aria-label="Légende"></ul>
+          <div class="tl" id="tl" role="grid" aria-label="Planning"></div>
+        </div>
+      </div>
+      <div class="status"><span id="stat" role="status"></span></div>
+      <div id="layer"></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec">À décider</h2>
+<div id="questions"></div>
+<p class="hint">L'écran joue la recommandation (A) tant qu'une question n'est pas validée.</p>
+<p><button class="pgbtn" id="copy">Copier mes choix</button> <span class="hint" id="copied"></span></p>
+
+<h2 class="sec">API proposée</h2>
+<pre class="api" id="api"></pre>
+<p class="hint">Toutes les options sont facultatives, sauf <code>rows</code>, <code>items</code> et <code>aria-label</code>. Nouveau composant : version mineure (1.54.0).</p>
+
+<h2 class="sec">Ce que la Timeline ne fait pas</h2>
+<div class="box"><ul>
+  <li>Calculer un planning (charge, ordre, recalage après une absence) : c'est le métier de l'app ; elle renvoie la position finale.</li>
+  <li>Les dépendances entre tâches (flèches de fin à début) : pas de besoin dans OneApp ; à revoir sur demande.</li>
+  <li>La barre de choix du regroupement, la date de départ du calcul et la colonne « À planifier » : l'app les compose autour (SegmentedControl, DatePicker, List).</li>
+</ul></div>
+
+<h2 class="sec">Avant / après</h2>
+<p class="hint">À remplir une fois codé.</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const tk=$("#tk");const LS="socle-154-timeline";
+const QUESTIONS=[
+ {id:"Q1",t:"Le zoom et la navigation ?",why:"Q4 a validé « jour / semaine / mois » ; OneApp a cinq zooms en durée visible.",o:[
+   {k:"A",reco:1,b:"Trois unités : Jour, Semaine, Mois",d:"Une colonne = un jour (4 semaines visibles), une semaine (3 mois) ou un mois (12 mois). ‹ Aujourd'hui › et la plage annoncée sont dans le composant ; Ctrl+molette change d'unité autour du pointeur, Maj+molette et le glisser du fond défilent. L'app peut fixer la durée visible (visibleDays)."},
+   {k:"B",b:"Cinq durées, comme OneApp",d:"1, 2, 4 semaines, 3 et 12 mois. Plus fin, mais cinq boutons pour un réglage secondaire, et l'unité de la colonne change sans le dire."}]},
+ {id:"Q2",t:"Les lignes regroupées ?",why:"OneApp regroupe par produit ou par tag, avec un bandeau cliquable qui ouvre le panneau de droite.",o:[
+   {k:"A",reco:1,b:"groups : un bandeau par groupe",d:"Titre, icône, résumé d'une ligne (« 4 tâches · fin prévue 18 déc. »), cliquable et sélectionné (aria-pressed). Une même personne peut être dans deux groupes. Sans groups, une seule liste."},
+   {k:"B",b:"Un seul niveau",d:"L'app empile plusieurs Timeline, une par groupe : les en-têtes de dates se répètent et les défilements ne sont plus liés."}]},
+ {id:"Q3",t:"Les jours indisponibles d'une ligne ?",why:"OneApp distingue jour non travaillé, absence et hors période de présence.",o:[
+   {k:"A",reco:1,b:"dayState(rowId, date)",d:"« off », « absent », « outside », chacun avec une raison en info-bulle ; motifs neutres (hachures, gris), sans couleur ; la légende les reprend. Les week-ends communs restent grisés."},
+   {k:"B",b:"Week-ends seulement",d:"Plus simple ; les absences et la présence restent invisibles sur la frise."}]},
+ {id:"Q4",t:"La forme d'une barre ?",why:"Une tâche OneApp est coupée par les absences, compte en demi-journées et garde son travail antérieur.",o:[
+   {k:"A",reco:1,b:"Morceaux, fractions, historique",d:"Une barre peut avoir plusieurs morceaux (parts), en fractions de jour. variant=\"history\" : hachures grises, ni glisser ni étirer. Le libellé se raccourcit à la place : texte, shortLabel, puis « • », toujours complet en info-bulle."},
+   {k:"B",b:"Un intervalle en jours entiers",d:"Une barre continue. L'app doit fusionner les morceaux et arrondir : la frise ment sur les absences."}]},
+ {id:"Q5",t:"Le glisser d'une barre ?",why:"Dans OneApp, une barre ne quitte pas sa ligne : changer de personne passe par l'attribution.",o:[
+   {k:"A",reco:1,b:"Sur sa ligne, sauf si l'app l'autorise",d:"Par défaut, la barre reste sur sa ligne ; canMoveToRow(item, rowId) ouvre d'autres lignes. Aperçu flottant avec les dates ; ailleurs, « Déposer sur la ligne de Camille » en rouge. Échap annule. Le bord droit étire. Pas d'un jour (demi-jour en zoom Jour avec step={0.5})."},
+   {k:"B",b:"Libre entre les lignes",d:"Toujours permis : l'app doit refuser après coup, et la barre revient à sa place sans avoir prévenu."}]},
+ {id:"Q6",t:"Les jalons ?",why:"OneApp affiche une rangée de jalons datés, avec leur statut et un trait sur la grille.",o:[
+   {k:"A",reco:1,b:"markers : une rangée de jalons",d:"Losange et nom, ton neutre, success ou danger (avec « en retard » dans le nom accessible), trait vertical pointillé sur toutes les lignes, plein si sélectionné ; clic ou Entrée : onMarkerPress."},
+   {k:"B",b:"Pas de jalons",d:"L'app les dessine à part, hors de la grille : le trait vertical sur les lignes est perdu."}]},
+ {id:"Q7",t:"Le dépôt depuis l'extérieur ?",why:"OneApp glisse un ticket « À planifier » sur la ligne d'une personne pour le lui attribuer.",o:[
+   {k:"A",reco:1,b:"onDropToRow",d:"La Timeline accepte un glisser-déposer d'un type donné (acceptDrop: \"application/x-ticket\") : la ligne survolée est soulignée, onDropToRow(data, rowId, date) reçoit le jour sous le pointeur. Au clavier, l'app garde son choix « Attribuer à… »."},
+   {k:"B",b:"Hors du composant",d:"L'app pose ses propres zones de dépôt sur les lignes : impossible sans accès au DOM de la Timeline."}]},
+ {id:"Q8",t:"La charge d'une ligne ?",why:"OneApp montre la charge de chaque personne sur la période visible.",o:[
+   {k:"A",reco:1,b:"rowLoad(rowId, range)",d:"Petite barre de progression et pourcentage sous le nom ; ton warning ou danger donné par l'app ; nom accessible « Charge de Camille : 92 % ». Recalculée quand la période change."},
+   {k:"B",b:"Nom seul",d:"La charge quitte la frise ; l'app la met ailleurs (panneau, info-bulle)."}]},
+];
+let choices={};try{choices=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
+const pick=q=>{const c=choices[q];if(c==="A"||c==="B")return c;return "A";};
+function renderQuestions(){$("#questions").innerHTML=QUESTIONS.map(q=>`<div class="q"><h3>${q.id} — ${q.t}</h3><p class="why">${q.why}</p><div class="opts">${q.o.map(o=>`<div class="opt ${choices[q.id]===o.k?"on":(choices[q.id]?"dim":"")}"><b>${o.k}. ${o.b}${o.reco?'<span class="reco">recommandé</span>':""}</b>${o.d}</div>`).join("")}</div><div class="vbtns">${q.o.map(o=>`<button data-q="${q.id}" data-k="${o.k}" aria-pressed="${choices[q.id]===o.k}">Valider ${o.k}</button>`).join("")}<button data-q="${q.id}" data-k="Autre" aria-pressed="${choices[q.id]==="Autre"}">Autre</button></div></div>`).join("");}
+$("#questions").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;choices[b.dataset.q]=b.dataset.k;try{localStorage.setItem(LS,JSON.stringify(choices))}catch(x){}renderQuestions();setZoomLevels();draw();});
+$("#copy").onclick=()=>{const t=QUESTIONS.map(q=>`${q.id} : ${choices[q.id]||"A (recommandé, non validé)"}`).join(" ; ");navigator.clipboard.writeText(t).then(()=>$("#copied").textContent="Copié : "+t,()=>$("#copied").textContent=t);};
+
+/* ---------- Données factices ---------- */
+const BASE=Date.UTC(2026,10,23); /* lundi 23 nov. 2026 = jour 0 */
+const TODAY=12;                   /* 5 déc. 2026 */
+const dt=d=>new Date(BASE+Math.floor(d)*864e5);
+const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const fd=d=>{const x=dt(d);return x.getUTCDate()+" "+MOIS[x.getUTCMonth()];};
+const wd=d=>(dt(d).getUTCDay()+6)%7; /* 0 = lundi */
+const PEOPLE={camille:{n:"Camille Roche",off:[2]},ines:{n:"Inès Martin",abs:[[15,17]]},louis:{n:"Louis Petit",to:40}};
+const GROUPS=[{id:"atlas",n:"Atlas",rows:["camille","ines"]},{id:"boree",n:"Borée",rows:["ines","louis"]}];
+let ITEMS=[
+ {id:"h1",row:"atlas:camille",parts:[[3,7.5]],key:"ATL-455",t:"Traduire les libellés",hist:1},
+ {id:"a1",row:"atlas:camille",parts:[[8,9],[10,12.5]],key:"ATL-482",t:"Export CSV vide"},
+ {id:"a2",row:"atlas:camille",parts:[[14,16],[17,19]],key:"ATL-491",t:"Filtre par date"},
+ {id:"a3",row:"atlas:ines",parts:[[10,15],[17,19.5]],key:"ATL-479",t:"Lenteur à l'ouverture",late:1},
+ {id:"a4",row:"atlas:ines",parts:[[19.5,22]],key:"ATL-490",t:"Raccourcis clavier"},
+ {id:"b1",row:"boree:ines",parts:[[22,26]],key:"BOR-12",t:"Import des factures"},
+ {id:"b2",row:"boree:louis",parts:[[9,14]],key:"BOR-15",t:"Migration de la base"},
+ {id:"b3",row:"boree:louis",parts:[[14,17.5]],key:"BOR-18",t:"Journal d'audit"},
+];
+const MARKERS=[{id:"m0",d:4,n:"Lancement",tone:"done"},{id:"m1",d:18,n:"Livraison Atlas 2.4",tone:"late"},{id:"m2",d:30,n:"Recette Borée",tone:""}];
+let BACKLOG=[{key:"ATL-501",t:"Exporter en PDF",days:3},{key:"BOR-21",t:"Relances automatiques",days:2}];
+let undoMsg="";
+
+/* ---------- État de l'écran ---------- */
+let zoomIdx=0,viewStart=TODAY-5,sel=null,selGroup=null,selMarker=null,state="ready",drag=null,pan=null,ctxOpen=false,flat=false;
+const zoomLevels=()=>pick("Q1")==="A"?[["Jour",28],["Semaine",91],["Mois",365]]:[["1 sem.",7],["2 sem.",14],["4 sem.",28],["3 mois",92],["12 mois",365]];
+const days=()=>zoomLevels()[Math.min(zoomIdx,zoomLevels().length-1)][1];
+function setZoomLevels(){const z=zoomLevels();if(zoomIdx>=z.length)zoomIdx=z.length-1;$("#zoom").innerHTML=z.map(([l],i)=>`<button role="radio" aria-checked="${i===zoomIdx}" data-z="${i}">${l}</button>`).join("");}
+$("#zoom").onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;zoomTo(+b.dataset.z,.5);};
+function zoomTo(i,ratio){const before=days();const anchor=viewStart+before*ratio;zoomIdx=Math.max(0,Math.min(zoomLevels().length-1,i));const after=days();viewStart=Math.round(anchor-after*ratio);if(after>=365)viewStart=Math.min(viewStart,TODAY-30);setZoomLevels();draw();}
+$("#prev").onclick=()=>{viewStart-=Math.max(1,Math.round(days()/2));draw();};
+$("#next").onclick=()=>{viewStart+=Math.max(1,Math.round(days()/2));draw();};
+$("#tod").onclick=()=>{viewStart=TODAY-Math.floor(days()*.2);draw();};
+$("#grpby").onclick=()=>{flat=!flat;$("#grpby").textContent=flat?"Par personne":"Par produit";draw();};
+
+const pct=d=>((d-viewStart)/days()*100);
+const say=t=>{$("#stat").textContent=t.replace(/\.\./g,".");};
+function dayState(p,d){const P=PEOPLE[p];if(pick("Q3")!=="A")return null;if(P.to!=null&&d>P.to)return ["out","Hors période de présence (fin le "+fd(P.to)+")"];if(P.abs&&P.abs.some(([a,b])=>d>=a&&d<b))return ["abs","Absence déclarée"];if(P.off&&P.off.includes(wd(d)))return ["off","Jour non travaillé"];return null;}
+function rows(){if(pick("Q2")==="B"||flat){return Object.keys(PEOPLE).map(p=>({key:p,p}));}return GROUPS.flatMap(g=>[{group:g},...g.rows.map(p=>({key:g.id+":"+p,p,g:g.id}))]);}
+const itemsOf=r=>ITEMS.filter(it=>(r.key.includes(":")?it.row===r.key:it.row.split(":")[1]===r.key));
+function partsOf(it){let ps=it.parts;if(pick("Q4")==="B"){ps=[[Math.floor(Math.min(...ps.map(p=>p[0]))),Math.ceil(Math.max(...ps.map(p=>p[1])))]];}return ps;}
+function load(p){const a=viewStart,b=viewStart+days();let avail=0;for(let d=a;d<b;d++){if(wd(d)>4)continue;const s=PEOPLE[p];if(s.to!=null&&d>s.to)continue;if(s.abs&&s.abs.some(([x,y])=>d>=x&&d<y))continue;if(s.off&&s.off.includes(wd(d)))continue;avail++;}
+  let used=0;ITEMS.filter(it=>!it.hist&&it.row.split(":")[1]===p).forEach(it=>it.parts.forEach(([x,y])=>{used+=Math.max(0,Math.min(y,b)-Math.max(x,a));}));return avail?Math.round(used/avail*100):0;}
+function trackW(){const t=$("#tl .trk");return t?t.clientWidth:600;}
+function label(it,w){const full=it.key+" · "+it.t;if(w>=150)return full;if(w>=58)return it.key;if(w>=26)return it.key.split("-")[1];return "•";}
+
+function header(){const n=days();let top="",bot="";
+  if(n<=31){for(let d=viewStart;d<viewStart+n;d++){if(wd(d)===0||d===viewStart)top+=`<span style="left:${pct(d)}%">${fd(d)}</span>`;bot+=`<span class="${d===TODAY?"cur":""}" style="left:${pct(d)}%;width:${100/n}%;text-align:center;border-left:${wd(d)===0?"1px solid var(--line-strong)":"0"};padding:0">${n<=14||n<=31?dt(d).getUTCDate():""}</span>`;}}
+  else if(n<=92){for(let d=viewStart;d<viewStart+n;d++){if(dt(d).getUTCDate()===1||d===viewStart)top+=`<span style="left:${pct(d)}%">${MOIS[dt(d).getUTCMonth()]} ${dt(d).getUTCFullYear()}</span>`;if(wd(d)===0)bot+=`<span style="left:${pct(d)}%">${dt(d).getUTCDate()}</span>`;}}
+  else{for(let d=viewStart;d<viewStart+n;d++){if(dt(d).getUTCDate()===1||d===viewStart){const m=dt(d).getUTCMonth();if(m===0||d===viewStart)top+=`<span style="left:${pct(d)}%">${dt(d).getUTCFullYear()}</span>`;bot+=`<span style="left:${pct(d)}%">${MOIS[m]}</span>`;}}}
+  return `<div class="r hd"><div class="lab" style="height:20px;color:var(--fg-3);font-size:var(--fs-xs)">${flat||pick("Q2")==="B"?"Personnes":"Produits / personnes"}</div><div class="c">${top}</div></div><div class="r hd" style="top:21px"><div style="height:20px"></div><div class="c">${bot}</div></div>`;}
+
+function track(r){const n=days(),W=trackW();let h="";
+  /* fonds : week-ends, puis états de la ligne, fusionnés par plages */
+  let run=null;const flush=()=>{if(run){h+=`<span class="ds ${run.c}" style="left:${pct(run.a)}%;width:${(run.b-run.a)/n*100}%" title="${run.t?fd(run.a)+" · "+run.t:""}"></span>`;run=null;}};
+  for(let d=viewStart;d<viewStart+n;d++){const s=dayState(r.p,d);const c=s?s[0]:(wd(d)>4&&n<=92?"we":null);const t=s?s[1]:(c?"Week-end":"");if(run&&run.c===c&&run.t===t){run.b=d+1;continue;}flush();if(c)run={c,t,a:d,b:d+1};}flush();
+  if(n<=31)for(let d=viewStart;d<viewStart+n;d++)if(wd(d)===0)h+=`<span class="vl" style="left:${pct(d)}%"></span>`;
+  if(pick("Q6")==="A")MARKERS.forEach(m=>{if(m.d>=viewStart&&m.d<viewStart+n)h+=`<span class="mline ${m.tone==="late"?"late":""} ${selMarker===m.id?"sel":""}" style="left:${pct(m.d+.5)}%"></span>`;});
+  if(TODAY>=viewStart&&TODAY<viewStart+n)h+=`<span class="today" style="left:${pct(TODAY+.5)}%"></span>`;
+  itemsOf(r).forEach(it=>{const hist=it.hist&&pick("Q4")==="A";const ps=partsOf(it);ps.forEach(([a,b],i)=>{if(b<=viewStart||a>=viewStart+n)return;const w=(b-a)/n*W;
+    const st=drag&&drag.id===it.id&&drag.active;
+    h+=`<button class="bar ${it.late&&!hist?"late":""} ${hist?"hist":""} ${i>0?"cont":""} ${sel===it.id?"sel":""} ${st&&!drag.valid?"ghost":""}" data-it="${it.id}" data-part="${i}" style="left:${pct(a)}%;width:calc(${(b-a)/n*100}% - 2px)" aria-label="${it.key} · ${it.t}, du ${fd(ps[0][0])} au ${fd(ps[ps.length-1][1]-0.01)}${hist?", travail antérieur":it.late?", en retard":""}" title="${drag?"":it.key+" · "+it.t+" · "+(hist?"Travail antérieur":it.late?"Finit après son jalon":"Reste à faire")+" · "+fd(a)+" → "+fd(b-0.01)}" ${i>0?'tabindex="-1"':""}>${label(it,w)}${!hist&&i===ps.length-1&&state!=="ro"?'<span class="rz" data-rz="1" aria-hidden="true"></span>':""}</button>`;});});
+  return h;}
+
+function draw(){const tl=$("#tl");tl.classList.toggle("ro",state==="ro");
+  $("#rng").textContent=`${fd(viewStart)} – ${fd(viewStart+days()-1)} ${dt(viewStart+days()-1).getUTCFullYear()}`;
+  const blOn=pick("Q7")==="A"||true;$("#body").classList.toggle("nobl",false);
+  $("#bl").innerHTML=`<h4>À planifier · ${BACKLOG.length}</h4><p>${pick("Q7")==="A"?"Glissez un ticket sur la ligne d'une personne.":"Q7 B : la Timeline n'accepte pas de dépôt ; l'app garde « Attribuer à… »."}</p>`+BACKLOG.map((b,i)=>`<div class="bli" draggable="${pick("Q7")==="A"&&state!=="ro"}" data-bl="${i}"><code>${b.key}</code><small>${String(b.days).replace(".",",")} j</small><div>${b.t}</div></div>`).join("")||"";
+  const lg=[["Reste à faire","background:color-mix(in oklch,var(--accent) 16%,var(--surface));border:1px solid color-mix(in oklch,var(--accent) 50%,transparent)"]];
+  if(pick("Q4")==="A")lg.push(["Travail antérieur","background:repeating-linear-gradient(135deg,var(--field) 0 3px,var(--surface) 3px 6px);border:1px solid var(--line-strong)"]);
+  lg.push(["En retard","background:color-mix(in oklch,var(--danger) 13%,var(--surface));border:1px solid color-mix(in oklch,var(--danger) 55%,transparent)"],["Week-end","background:var(--field)"]);
+  if(pick("Q3")==="A")lg.push(["Non travaillé","background:repeating-linear-gradient(135deg,var(--field) 0 3px,transparent 3px 6px);border:1px solid var(--line)"],["Absence","background:repeating-linear-gradient(45deg,color-mix(in oklch,var(--fg-3) 28%,transparent) 0 2px,transparent 2px 6px)"],["Hors présence","background:color-mix(in oklch,var(--fg-3) 16%,transparent)"]);
+  lg.push(["Aujourd'hui","background:var(--danger);width:2px"]);if(pick("Q6")==="A")lg.push(["Jalon","background:var(--fg-3);width:9px;height:9px;transform:rotate(45deg)"]);
+  $("#lgd").innerHTML=lg.map(([l,s])=>`<li><i style="${s}"></i>${l}</li>`).join("");
+  if(state==="loading"){tl.innerHTML=header()+Array.from({length:5},()=>`<div class="r"><div class="skel" style="width:70%"></div><div class="trk"><div class="skel" style="width:${30+Math.random()*40}%;margin-left:${Math.random()*40}%"></div></div></div>`).join("");tl.setAttribute("aria-busy","true");return;}
+  tl.removeAttribute("aria-busy");
+  if(state==="empty"){tl.innerHTML=header()+`<div class="empty"><b>Aucune tâche sur cette période</b>Changez de période ou glissez un ticket « À planifier » sur une ligne.</div>`;return;}
+  let h=header();
+  if(pick("Q6")==="A"){h+=`<div class="r"><div class="lab" style="color:var(--fg-3);font-size:var(--fs-xs);height:24px">Jalons</div><div class="trk" style="height:24px">${MARKERS.filter(m=>m.d>=viewStart&&m.d<viewStart+days()).map(m=>`<button class="mk ${m.tone}" data-mk="${m.id}" aria-pressed="${selMarker===m.id}" style="left:${pct(m.d+.5)}%" aria-label="Jalon ${m.n}, ${fd(m.d)}${m.tone==="late"?", en retard":m.tone==="done"?", atteint":""}" title="${m.n} · ${fd(m.d)}"><i></i>${days()<=92?m.n:""}${m.tone==="late"?" !":""}</button>`).join("")}</div></div>`;}
+  rows().forEach(r=>{if(r.group){const g=r.group;const its=ITEMS.filter(i=>i.row.startsWith(g.id+":")&&!i.hist);const end=Math.max(...its.map(i=>i.parts[i.parts.length-1][1]));h+=`<div class="grp"><button data-grp="${g.id}" aria-pressed="${selGroup===g.id}"><svg class="ic" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/></svg>${g.n}<small>${its.length} tâches · fin prévue ${fd(end-0.01)}</small></button></div>`;return;}
+    const P=PEOPLE[r.p];const L=load(r.p);const lt=L>100?"over":L>=85?"warn":"";
+    h+=`<div class="r" role="row"><div class="lab" role="rowheader"><span class="av" aria-hidden="true">${P.n.split(" ").map(x=>x[0]).join("")}</span><span class="nm"><strong>${P.n}</strong>${pick("Q8")==="A"?`<span class="ld ${lt}" role="img" aria-label="Charge de ${P.n} : ${L} %"><b><i style="width:${Math.min(100,L)}%"></i></b>${L} %</span>`:""}</span></div><div class="trk" data-row="${r.key}" data-p="${r.p}">${track(r)}</div></div>`;});
+  tl.innerHTML=h;
+  if(sel&&document.activeElement===document.body){}
+}
+
+/* ---------- Glisser, étirer, défiler ---------- */
+const tlEl=$("#tl");
+function dayAt(x){const t=$("#tl .trk[data-row]");if(!t)return viewStart;const r=t.getBoundingClientRect();return viewStart+(x-r.left)/r.width*days();}
+function snapStep(){return days()<=31?.5:1;}
+tlEl.addEventListener("pointerdown",e=>{if(e.button!==0||state==="loading"||state==="empty")return;closeCtx();
+  const b=e.target.closest(".bar");
+  if(b){const it=ITEMS.find(i=>i.id===b.dataset.it);sel=it.id;if(state==="ro"||(it.hist&&pick("Q4")==="A")){draw();focusBar(it.id);return;}
+    drag={id:it.id,mode:e.target.closest("[data-rz]")?"resize":"move",x0:e.clientX,y0:e.clientY,orig:JSON.parse(JSON.stringify(it.parts)),row:it.row,active:false,valid:true};e.preventDefault();return;}
+  if(e.target.closest("button"))return;
+  if(e.target.closest(".trk"))pan={x0:e.clientX,v0:viewStart};});
+document.addEventListener("pointermove",e=>{
+  if(pan){const W=trackW();const nv=Math.round(pan.v0-(e.clientX-pan.x0)/W*days());if(nv!==viewStart){viewStart=nv;tlEl.classList.add("panning");draw();}return;}
+  if(!drag)return;if(!drag.active&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<5)return;drag.active=true;
+  const it=ITEMS.find(i=>i.id===drag.id);const W=trackW();const st=snapStep();const dd=Math.round((e.clientX-drag.x0)/W*days()/st)*st;
+  if(drag.mode==="move"){it.parts=drag.orig.map(([a,b])=>[a+dd,b+dd]);}else{const L=drag.orig.length-1;it.parts=drag.orig.map((p,i)=>i===L?[p[0],Math.max(p[0]+st,p[1]+dd)]:p);}
+  const t=document.elementFromPoint(e.clientX,e.clientY);const tr=t&&t.closest(".trk[data-row]");
+  const sameP=tr&&tr.dataset.p===drag.row.split(":")[1];
+  drag.valid=!!tr&&(sameP||(drag.mode==="move"&&pick("Q5")==="B"));drag.target=tr?tr.dataset.row:null;
+  document.querySelectorAll(".trk.bad").forEach(x=>x.classList.remove("bad"));if(tr&&!drag.valid)tr.classList.add("bad");
+  draw();if(tr&&!drag.valid){const q=document.querySelector(`.trk[data-row="${tr.dataset.row}"]`);q&&q.classList.add("bad");}
+  const ps=it.parts;showTip(e.clientX,e.clientY,`<b>${it.key} · ${it.t}</b><span>${drag.valid?fd(ps[0][0])+" → "+fd(ps[ps.length-1][1]-0.01)+(drag.mode==="resize"?" · "+String(ps.reduce((s,p)=>s+p[1]-p[0],0)).replace(".",",")+" j":""):"Déposer sur la ligne de "+PEOPLE[drag.row.split(":")[1]].n.split(" ")[0]}</span>`,!drag.valid);});
+document.addEventListener("pointerup",e=>{if(pan){pan=null;tlEl.classList.remove("panning");return;}if(!drag)return;const d=drag;drag=null;hideTip();const it=ITEMS.find(i=>i.id===d.id);
+  if(!d.active){draw();focusBar(it.id);say(`Ouvrir ${it.key} : l'app ouvre la fiche (onItemPress).`);return;}
+  if(!d.valid){it.parts=d.orig;draw();say("Déplacement annulé : la barre reste sur sa ligne.");return;}
+  if(d.mode==="move"&&d.target&&d.target!==it.row){const p=d.target.includes(":")?d.target:it.row.split(":")[0]+":"+d.target;it.row=p;}
+  draw();focusBar(it.id);const ps=it.parts;say(`${it.key} ${d.mode==="move"?"déplacé":"étiré"} : du ${fd(ps[0][0])} au ${fd(ps[ps.length-1][1]-0.01)}. onItemChange reçu par l'app.`);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drag){const it=ITEMS.find(i=>i.id===drag.id);it.parts=drag.orig;drag=null;hideTip();draw();say("Déplacement annulé.");}});
+tlEl.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const r=$("#tl .trk[data-row]").getBoundingClientRect();zoomTo(zoomIdx+(e.deltaY>0?1:-1),Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)));}else if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();const dv=Math.round((e.shiftKey?e.deltaY:e.deltaX)/trackW()*days());if(dv){viewStart+=dv;draw();}}},{passive:false});
+function showTip(x,y,html,bad){let t=$("#tip");if(!t){t=document.createElement("div");t.id="tip";document.body.appendChild(t);}t.className="tip"+(bad?" bad":"");t.innerHTML=html;t.style.left=Math.min(x+16,innerWidth-260)+"px";t.style.top=(y+16)+"px";}
+function hideTip(){const t=$("#tip");t&&t.remove();}
+function focusBar(id){const b=document.querySelector(`.bar[data-it="${id}"][data-part="0"]`);b&&b.focus();}
+
+/* ---------- Clavier ---------- */
+tlEl.addEventListener("keydown",e=>{const b=e.target.closest(".bar");if(!b)return;const it=ITEMS.find(i=>i.id===b.dataset.it);const hist=it.hist&&pick("Q4")==="A";
+  if(e.altKey&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();if(state==="ro"||hist){say(hist?"Travail antérieur : non déplaçable.":"Lecture seule.");return;}const d=(e.key==="ArrowLeft"?-1:1)*snapStep()*(snapStep()<1?2:1);
+    if(e.shiftKey){const L=it.parts.length-1;it.parts[L][1]=Math.max(it.parts[L][0]+snapStep(),it.parts[L][1]+d);}else it.parts=it.parts.map(([a,c])=>[a+d,c+d]);
+    sel=it.id;draw();focusBar(it.id);const ps=it.parts;say(`${it.key} : du ${fd(ps[0][0])} au ${fd(ps[ps.length-1][1]-0.01)}.`);}
+  else if(e.key==="Enter"){e.preventDefault();say(`Ouvrir ${it.key} : l'app ouvre la fiche (onItemPress).`);}
+  else if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")){e.preventDefault();sel=it.id;const r=b.getBoundingClientRect();openCtx(r.left,r.bottom+4,it);}
+  else if((e.key==="Delete"||e.key==="Backspace")&&state!=="ro"&&!hist){e.preventDefault();ITEMS=ITEMS.filter(x=>x!==it);draw();say(`${it.key} retiré du planning (onItemDelete).`);}});
+tlEl.addEventListener("click",e=>{const g=e.target.closest("[data-grp]");if(g){selGroup=selGroup===g.dataset.grp?null:g.dataset.grp;draw();say(selGroup?`Groupe ${selGroup} choisi : l'app ouvre son panneau (onGroupPress).`:"Panneau fermé.");document.querySelector(`[data-grp="${g.dataset.grp}"]`).focus();}
+  const m=e.target.closest("[data-mk]");if(m){selMarker=selMarker===m.dataset.mk?null:m.dataset.mk;draw();say(selMarker?"Jalon choisi : l'app ouvre son panneau (onMarkerPress).":"Panneau fermé.");document.querySelector(`[data-mk="${m.dataset.mk}"]`).focus();}});
+tlEl.addEventListener("contextmenu",e=>{const b=e.target.closest(".bar");if(!b)return;e.preventDefault();const it=ITEMS.find(i=>i.id===b.dataset.it);sel=it.id;draw();openCtx(e.clientX,e.clientY,it);});
+
+/* ---------- Menu contextuel (rangée d'icônes, D-523) ---------- */
+function openCtx(x,y,it){const m=$(".main").getBoundingClientRect();const ro=state==="ro"||(it.hist&&pick("Q4")==="A");
+  const acts=[["Ouvrir","Entrée","M14 3h7v7M10 14L21 3M21 14v7H3V3h7","open"]];if(!ro)acts.push(["Décaler d'un jour","Alt+→","M5 12h14M13 6l6 6-6 6","shift"],["Allonger d'un jour","Alt+Maj+→","M3 12h18M17 8l4 4-4 4M7 8l-4 4 4 4","grow"]);acts.push(["Copier la clé","Ctrl+C","M9 9h11v11H9zM5 15V5a1 1 0 0 1 1-1h9","copy"]);if(!ro)acts.push(["Retirer du planning","Suppr","M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3","del"]);
+  $("#layer").innerHTML=`<div class="ctx" role="menu" aria-orientation="horizontal" aria-label="Actions de ${it.key}" style="left:${Math.min(x-m.left,m.width-200)}px;top:${y-m.top}px">${acts.map(([l,k,d,a])=>`<button role="menuitem" data-a="${a}" title="${l} · ${k}" aria-label="${l}" class="${a==="del"?"dg":""}"><svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg></button>`).join("")}</div>`;
+  ctxOpen=it;const bs=[...document.querySelectorAll(".ctx button")];bs[0].focus();
+  $(".ctx").onkeydown=ev=>{const i=bs.indexOf(document.activeElement);if(ev.key==="ArrowRight"){bs[(i+1)%bs.length].focus();ev.preventDefault();}if(ev.key==="ArrowLeft"){bs[(i-1+bs.length)%bs.length].focus();ev.preventDefault();}if(ev.key==="Escape"){closeCtx();focusBar(it.id);}};
+  $(".ctx").onclick=ev=>{const a=ev.target.closest("[data-a]");if(!a)return;const k=a.dataset.a;closeCtx();
+    if(k==="shift"){it.parts=it.parts.map(([p,q])=>[p+1,q+1]);}if(k==="grow"){it.parts[it.parts.length-1][1]+=1;}if(k==="del"){ITEMS=ITEMS.filter(x=>x!==it);}
+    draw();if(k!=="del")focusBar(it.id);say({open:`Ouvrir ${it.key} (onItemPress).`,shift:`${it.key} décalé d'un jour.`,grow:`${it.key} allongé d'un jour.`,copy:`Clé ${it.key} copiée.`,del:`${it.key} retiré du planning.`}[k]);};}
+function closeCtx(){if(ctxOpen){$("#layer").innerHTML="";ctxOpen=false;}}
+document.addEventListener("pointerdown",e=>{if(ctxOpen&&!e.target.closest(".ctx"))closeCtx();});
+
+/* ---------- Dépôt depuis « À planifier » (Q7) ---------- */
+const MIME="application/x-ticket";
+$("#bl").addEventListener("dragstart",e=>{const i=e.target.closest("[data-bl]");if(!i)return;e.dataTransfer.setData(MIME,i.dataset.bl);e.dataTransfer.setData("text/plain",BACKLOG[+i.dataset.bl].key);e.dataTransfer.effectAllowed="move";});
+tlEl.addEventListener("dragover",e=>{if(pick("Q7")!=="A"||!e.dataTransfer.types.includes(MIME))return;const tr=e.target.closest(".trk[data-row]");document.querySelectorAll(".trk.drop").forEach(x=>x!==tr&&x.classList.remove("drop"));if(!tr)return;e.preventDefault();e.dataTransfer.dropEffect="move";tr.classList.add("drop");});
+tlEl.addEventListener("dragleave",e=>{const tr=e.target.closest(".trk[data-row]");if(tr&&!tr.contains(e.relatedTarget))tr.classList.remove("drop");});
+tlEl.addEventListener("drop",e=>{const tr=e.target.closest(".trk[data-row]");if(!tr||pick("Q7")!=="A")return;e.preventDefault();const i=+e.dataTransfer.getData(MIME);const b=BACKLOG[i];if(!b)return;const d=Math.floor(dayAt(e.clientX));
+  const row=tr.dataset.row.includes(":")?tr.dataset.row:(b.key.startsWith("ATL")?"atlas:":"boree:")+tr.dataset.row;ITEMS.push({id:"n"+Date.now(),row,parts:[[d,d+b.days]],key:b.key,t:b.t});BACKLOG.splice(i,1);draw();say(`${b.key} attribué à ${PEOPLE[tr.dataset.p].n} à partir du ${fd(d)} (onDropToRow).`);});
+
+/* ---------- API ---------- */
+$("#api").textContent=`<Timeline aria-label="Planning de l'équipe"
+  rows={people}                                 // { id, label, avatar? }[]
+  groups={products}                             // Q2 : { id, label, icon?, summary?, rowIds }[] ; onGroupPress, selectedGroup
+  items={tasks}                                 // { id, rowId, parts: { start, end }[], label, shortLabel?, tone?: "danger", variant?: "history" }
+  unit="day"                                    // Q1 : "day" | "week" | "month" ; onUnitChange ; visibleDays?
+  start={viewStart} onStartChange={setViewStart} today={today}
+  step={0.5}                                    // pas du glisser et d'Alt+flèches, en jours (défaut 1)
+  dayState={(rowId, date) => ({ kind: "absent", reason: "Absence déclarée" })}   // Q3
+  rowLoad={(rowId, range) => ({ value: 92, tone: "warning" })}                   // Q8
+  markers={milestones}                          // Q6 : { id, date, label, tone? }[] ; onMarkerPress, selectedMarker
+  canMoveToRow={(item, rowId) => false}         // Q5 (défaut : sa ligne seulement)
+  onItemChange={(id, { parts, rowId }) => …}    // glisser, étirer, Alt+flèches, menu ; l'app peut recaler
+  onItemPress={(id) => openTicket(id)}          // clic, Entrée
+  itemMenu={(item) => actions}                  // DropdownMenu layout="icons" (D-523)
+  acceptDrop="application/x-ticket"             // Q7
+  onDropToRow={(data, rowId, date) => assign(data, rowId, date)}
+  isReadOnly={saving}
+  state="ready"                                 // "loading" | "ready" ; vide : empty={{ title, description }}
+/>`;
+
+/* ---------- Bascules ---------- */
+document.querySelectorAll(".seg[data-tg]").forEach(seg=>seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));const v=b.dataset.v;
+  if(seg.dataset.tg==="theme"){tk.classList.toggle("dark",v==="dark");document.documentElement.dataset.theme=v;}
+  if(seg.dataset.tg==="dens")tk.classList.toggle("desktop",v==="desktop");
+  if(seg.dataset.tg==="state"){state=v;closeCtx();}
+  draw();}));
+window.addEventListener("resize",()=>draw());
+renderQuestions();setZoomLevels();draw();say("Planning chargé : 3 personnes, 8 tâches.");
+}
+</script>
+</body>
+</html>

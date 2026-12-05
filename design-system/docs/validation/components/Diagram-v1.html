@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>socle-ui 1.54 — Diagram</title>
+<style>
+/* ---------- Page de validation ---------- */
+:root{--pg-bg:#f6f6f6;--pg-fg:#1a1a1a;--pg-muted:#5c5c5c;--pg-line:#e2e2e2;--pg-card:#fff;--pg-badge:#fff4e0;--pg-badge-fg:#92400e;--pg-reco:#e7f0ff;--pg-reco-fg:#1d4ed8;--pg-ok:#e3f5e8;--pg-ok-fg:#166534}
+:root[data-theme="dark"]{--pg-bg:#121212;--pg-fg:#ececec;--pg-muted:#9a9a9a;--pg-line:#2c2c2c;--pg-card:#1b1b1b;--pg-badge:#3a2a10;--pg-badge-fg:#f5c97a;--pg-reco:#16233d;--pg-reco-fg:#9cc0ff;--pg-ok:#12321d;--pg-ok-fg:#8fe0a8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--pg-bg);color:var(--pg-fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.pg{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h2.sec{font-size:16px;margin:28px 0 8px}
+.intro{color:var(--pg-muted);margin:0 0 20px}
+.badge{font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--pg-badge);color:var(--pg-badge-fg)}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media (max-width:760px){.boxes{grid-template-columns:1fr}}
+.box{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;font-size:14px}
+.box h2{font-size:14px;margin:0 0 8px;font-weight:600}.box ul,.box ol{margin:0;padding-left:20px}.box li{margin:5px 0}
+.reco{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--pg-reco);color:var(--pg-reco-fg);margin-left:4px}
+.toolbar{position:sticky;top:0;z-index:100;background:var(--pg-bg);padding:10px 0;border-bottom:1px solid var(--pg-line);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;background:var(--pg-card)}
+.seg button{border:0;background:transparent;color:var(--pg-fg);padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--pg-fg);color:var(--pg-bg)}
+.tlabel{font-size:12px;color:var(--pg-muted);margin-right:6px}
+.hint{margin:8px 0 0;color:var(--pg-muted);font-size:13px}
+.q{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:14.5px}
+.q .why{font-size:13px;color:var(--pg-muted);margin:0 0 6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0}
+.opt{border:1px solid var(--pg-line);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.opt.on{border-color:var(--pg-reco-fg);box-shadow:0 0 0 1px var(--pg-reco-fg)}
+.opt.dim{opacity:.55}
+.opt b{display:block;margin-bottom:2px}
+.vbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.vbtns button,.pgbtn{font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-fg);cursor:pointer}
+.vbtns button[aria-pressed="true"]{background:var(--pg-ok);color:var(--pg-ok-fg);border-color:var(--pg-ok-fg)}
+pre.api{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;font-size:12.5px;overflow:auto;line-height:1.45}
+.verdict{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--pg-card);border:1px solid var(--pg-line)}
+.verdict th,.verdict td{padding:7px 10px;border-bottom:1px solid var(--pg-line);text-align:left;vertical-align:top}
+.verdict th{font-weight:600;font-size:12.5px;color:var(--pg-muted)}
+kbd{font:12px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--pg-line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--pg-card)}
+
+/* ---------- Tokens (copie de src/tokens) ---------- */
+.tk{--surface:#fff;--surface-side:#f3f3f3;--field:#f2f2f2;--hover:#e9e9e9;--selected:#dedede;--line:#e4e4e4;--line-strong:#cfcfcf;--fg:#1a1a1a;--fg-2:#5c5c5c;--fg-3:#6b6b6b;
+  --accent:#1d4ed8;--success:#15803d;--warning:#b45309;--danger:#c62828;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --radius-sm:4px;--radius-md:8px;--icon:16px;--fs-xs:11.5px;--fs-sm:12.5px;--fs-md:14px;--lh:1.45;--row-h:34px;--bar-h:44px;--side-w:200px;--tl-row:38px;
+  background:var(--surface);color:var(--fg);font-family:var(--font-sans);font-size:var(--fs-md);line-height:var(--lh)}
+.tk.dark{--surface:#181818;--surface-side:#222;--field:#2a2a2a;--hover:#303030;--selected:#3d3d3d;--line:#333;--line-strong:#444;--fg:#ececec;--fg-2:#ababab;--fg-3:#8f8f8f;--accent:#5b8def;--success:#5cc98a;--warning:#e0a24a;--danger:#f07167}
+.tk.desktop{--fs-xs:11px;--fs-sm:11.5px;--fs-md:13px;--lh:1.4;--row-h:28px;--bar-h:38px;--side-w:170px;--tl-row:32px}
+
+/* ---------- Mini AppShell ---------- */
+.app{position:relative;height:600px;border:1px solid var(--pg-line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);grid-template-rows:var(--bar-h) 1fr}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side,.bar-side{display:none}}
+.app *{box-sizing:border-box}.app button{font:inherit;color:inherit}
+.ic{width:var(--icon);height:var(--icon);flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bar-side{background:var(--surface-side);border-right:1px solid var(--line)}
+.side{background:var(--surface-side);border-right:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:1px}
+.nav{display:flex;align-items:center;gap:8px;height:var(--row-h);padding:0 8px;border-radius:var(--radius-md);color:var(--fg-2)}
+.nav.on{background:var(--selected);color:var(--fg)}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+.tbar{display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-bottom:1px solid var(--line)}
+.tbar .ttl{font-weight:600}.sp{flex:1}
+.btn{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);font-size:var(--fs-sm);cursor:pointer;color:var(--fg);display:inline-flex;align-items:center;gap:6px}
+.ibtn{width:28px;padding:0;justify-content:center}.btn:disabled{opacity:.45;cursor:default}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 20px}
+.dhead{display:flex;align-items:center;gap:12px}.dhead h2{margin:0;font-size:16px}
+.dtabs{display:flex;gap:2px}.dtabs span{padding:3px 10px;border-radius:6px;color:var(--fg-2);font-size:var(--fs-sm)}.dtabs span.on{background:var(--selected);color:var(--fg)}
+.dg{flex:1}.dnote{margin:0;color:var(--fg-3);font-size:var(--fs-xs)}
+.status{display:flex;gap:16px;align-items:center;height:28px;padding:0 16px;border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--fg-3)}
+.log{border:1px solid var(--line);border-radius:var(--radius-md);padding:8px;font-size:var(--fs-xs);overflow:auto;display:flex;flex-direction:column;gap:6px}
+.log h4{margin:0;font-size:var(--fs-sm)}.log p{margin:0;color:var(--fg-3)}
+.log ol{margin:0;padding-left:18px;display:flex;flex-direction:column-reverse;gap:4px}
+.log code{font-size:10.5px;color:var(--fg-2);word-break:break-word}
+/* ---------- Diagram (proposition) ---------- */
+.dg{position:relative;min-width:0;min-height:0;border:1px solid var(--line);border-radius:var(--radius-md);overflow:auto;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:16px 16px;outline:none}
+.dg:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.dgbar{position:sticky;top:6px;left:6px;z-index:6;display:inline-flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:6px}
+.zbtn{height:24px;padding:0 8px;border:0;border-radius:6px;background:none;font-size:var(--fs-xs);cursor:pointer;color:var(--fg-2)}
+.zbtn:hover{background:var(--hover)}
+.lay{position:absolute;left:0;top:0;transform-origin:0 0;width:900px;height:560px}
+.tk .log{background:var(--surface);color:var(--fg)}
+.node{position:absolute;width:200px;height:68px;border:1.5px solid var(--fg-3);border-radius:8px;background:var(--surface);padding:5px 10px;font-size:var(--fs-xs);cursor:move;user-select:none;display:flex;flex-direction:column;justify-content:center;line-height:1.3}
+.node .k{color:var(--fg-3)}.node b{font-size:var(--fs-md);font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .d{color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node.sel{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in oklch,var(--accent) 30%,transparent)}
+.node.cut{opacity:.5}
+.node.person{border-radius:34px;padding-left:44px}
+.node.person::before{content:"";position:absolute;left:12px;top:50%;width:22px;height:22px;margin-top:-14px;border-radius:50%;border:1.5px solid var(--fg-3);box-shadow:0 12px 0 -5px var(--fg-3)}
+.node.ext{border-style:dashed;background:var(--surface-side)}
+.node.db{border-radius:50%/14px}
+.node.miss{border-color:var(--warning);border-style:dashed}
+.node.miss .k{color:var(--warning)}
+.node.target{box-shadow:0 0 0 3px color-mix(in oklch,var(--accent) 45%,transparent)}
+.node input{font:inherit;font-size:var(--fs-md);font-weight:600;border:0;background:var(--field);color:var(--fg);width:100%;padding:0 3px;border-radius:3px;outline:2px solid var(--accent)}
+.port{position:absolute;right:-7px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);display:none;cursor:crosshair}
+.node:hover .port,.node.sel .port{display:block}
+.ro .port{display:none!important}.ro .node{cursor:pointer}
+.frame{position:absolute;border:1.5px dashed var(--line-strong);border-radius:10px;pointer-events:none}
+.frame span{position:absolute;left:10px;top:-10px;background:var(--surface);padding:0 6px;font-size:var(--fs-xs);color:var(--fg-2)}
+.frame span i{font-style:normal;color:var(--fg-3);margin-left:6px}
+svg.lk{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+svg.lk path.l{stroke:var(--fg-2);stroke-width:1.5;fill:none}
+svg.lk path.hit{stroke:transparent;stroke-width:14;fill:none;pointer-events:stroke;cursor:pointer}
+svg.lk g.sel path.l{stroke:var(--accent);stroke-width:2.2}
+svg.lk g:focus{outline:none}svg.lk g:focus-visible path.l{stroke:var(--accent);stroke-width:2.2}
+svg.lk text{fill:var(--fg-2);font:11px var(--font-sans);paint-order:stroke;stroke:var(--surface);stroke-width:4px}
+svg.lk path.draft{stroke:var(--accent);stroke-dasharray:5 4;stroke-width:1.5;fill:none}
+.lbin{position:absolute;z-index:5;font:12px var(--font-sans);border:0;outline:2px solid var(--accent);border-radius:4px;background:var(--surface);color:var(--fg);padding:1px 4px;width:140px;transform:translate(-50%,-50%)}
+.empty{position:absolute;inset:60px 20px auto;text-align:center;color:var(--fg-3)}.empty b{display:block;color:var(--fg)}
+.ctx{position:absolute;z-index:31;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:4px;display:flex;gap:2px}
+.ctx button{border:0;background:none;border-radius:6px;height:30px;width:30px;display:grid;place-items:center;color:var(--fg);cursor:pointer}
+.ctx button:hover,.ctx button:focus-visible{background:var(--hover);outline:none}.ctx button.dg2{color:var(--danger)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Page entière de OneApp : AppShell, Sidebar, barre du haut (socle-ui) ---------- */
+.full{width:min(1440px,calc(100vw - 32px));margin-left:calc(50% - min(720px,50vw - 16px))}
+.app{position:relative;height:780px;border:1px solid var(--pg-line);border-radius:12px;overflow:hidden;display:grid!important;grid-template-columns:232px minmax(0,1fr)!important;grid-template-rows:var(--bar-h) minmax(0,1fr)!important}
+.tk.desktop .app{grid-template-columns:220px minmax(0,1fr)!important}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)!important}.osb{display:none!important}}
+.osb{grid-row:1/3;background:var(--surface-side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;font-size:var(--fs-md)}
+.osb .top{height:var(--bar-h);display:flex;align-items:center;gap:4px;padding:0 8px;flex:none}
+.osb .top .sbtn{width:28px;height:28px;border:0;background:none;border-radius:6px;display:grid;place-items:center;color:var(--fg-2)}
+.osb .lst{flex:1;min-height:0;overflow:auto;padding:0 6px 6px;display:flex;flex-direction:column;gap:1px}
+.osb .it{display:flex;align-items:center;gap:8px;height:var(--row-h);padding:0 8px;border-radius:var(--radius-md);color:var(--fg-2);white-space:nowrap;overflow:hidden}
+.osb .it span{overflow:hidden;text-overflow:ellipsis}
+.osb .it.on{background:var(--selected);color:var(--fg);font-weight:500}
+.osb .sec{display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-xs);color:var(--fg-3);padding:12px 8px 4px;font-weight:600}
+.osb .gl{width:16px;height:16px;border-radius:4px;display:inline-grid;place-items:center;font-size:9.5px;font-weight:700;color:var(--surface);background:var(--fg-3);flex:none}
+.osb .ag{height:auto;min-height:var(--row-h);padding:4px 8px;align-items:flex-start}
+.osb .ag small{display:block;color:var(--fg-3);font-size:var(--fs-xs);overflow:hidden;text-overflow:ellipsis}
+.osb .ag .st{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;background:var(--fg-3)}
+.osb .ag .st.run{background:var(--accent)}
+.osb .foot{border-top:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:1px;flex:none}
+.osb .acc{display:flex;align-items:center;gap:8px;padding:4px 8px}
+.osb .acc .av0{width:24px;height:24px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-size:10px;font-weight:600}
+.osb .acc small{display:block;color:var(--fg-3);font-size:var(--fs-xs)}
+.otb{display:flex;align-items:center;gap:8px;padding:0 10px 0 16px;border-bottom:1px solid var(--line);min-width:0}
+.otb .ttl{font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.otb .vw{display:flex;gap:2px;margin-left:10px;min-width:0;overflow:hidden}
+.otb .vw span{padding:4px 10px;border-radius:6px;color:var(--fg-2);font-size:var(--fs-sm);white-space:nowrap}
+.otb .vw span.on{background:var(--selected);color:var(--fg);font-weight:500}
+.otb .sp{flex:1}
+.otb .srch{display:flex;align-items:center;gap:6px;height:28px;width:260px;border-radius:var(--radius-md);background:var(--field);padding:0 8px;color:var(--fg-3);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden}
+.otb .ib{width:28px;height:28px;border:0;background:none;border-radius:6px;display:grid;place-items:center;color:var(--fg-2);flex:none;cursor:default}
+.otb .ib.on{background:var(--selected);color:var(--fg)}
+.otb .sbt{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);font-size:var(--fs-sm);display:inline-flex;align-items:center;gap:6px;color:var(--fg);white-space:nowrap}
+.otb .vsep{width:1px;height:18px;background:var(--line);margin:0 2px}
+.main{grid-column:2;grid-row:2}
+</style>
+</head>
+<body>
+<div class="pg">
+<h1>socle-ui 1.54 : Diagram <span class="badge">PROPOSITION</span></h1>
+<p class="intro">Éditeur de schéma générique : des nœuds, des liaisons, édition sur place et au clavier. Le périmètre est validé (Composants-absents-v1, Q3 A). Cette page fixe le détail, pour couvrir aussi le schéma d'architecture (C4) de OneApp. C4 n'est qu'un jeu de formes. Rien n'est codé avant la validation.</p>
+
+<div class="boxes">
+  <div class="box"><h2>Actuellement dans OneApp (<code>ArchitectureDiagram.tsx</code>, 490 lignes, et <code>ArchitectureModelEditor.tsx</code>)</h2><ul>
+    <li>SVG maison. Bloc de taille fixe (250 × 76) : type en petit (« Conteneur », « Base de données »…), nom, puis technologie · description, tronqués avec info-bulle.</li>
+    <li>Types : personne, système, conteneur, base de données, composant. Externe en pointillé, « manquant » (propriétaire introuvable) en avertissement. Tous les blocs sont des rectangles.</li>
+    <li>Cadre du système autour des blocs internes, nommé « [Système logiciel] » ou « [Conteneur] », calculé depuis les positions.</li>
+    <li>Liaisons droites d'ancre à ancre, flèche, libellé tronqué au milieu, technologie en info-bulle ; une liaison se choisit (clic, Entrée).</li>
+    <li>Glisser un bloc : il se pose sur une grille de 10 ; <kbd>Alt</kbd>+flèches le déplace de 20 ; Échap annule.</li>
+    <li>Tracer une liaison depuis la pastille à droite d'un bloc ; au relâchement sur un autre bloc, OneApp ouvre la fiche de l'interaction.</li>
+    <li>Clic ou Entrée sur un bloc : fiche complète (nom, description, technologie, supprimer). Pas de renommage sur place, pas de Suppr, ni copier-coller, ni annulation.</li>
+    <li>Ctrl+molette : zoom de 30 à 300 % autour du pointeur, bouton « 100 % · Ajuster » ; sinon le schéma tient en largeur.</li>
+    <li>Vue « Contexte » en lecture seule ; « Ajuster la disposition » (calcul en couches, propre à OneApp) ; schéma vide avec une consigne.</li>
+    <li>Accessibilité : SVG nommé par un résumé (« 6 éléments et 5 interactions »), liste cachée des liaisons.</li>
+  </ul></div>
+  <div class="box"><h2>Déjà décidé</h2><ul>
+    <li>Composants-absents-v1, Q3 A : Diagram générique ; nœuds boîte, personne et externe ; liaisons tracées depuis un port ; <kbd>F2</kbd> pour renommer ; flèches pour déplacer ; <kbd>Suppr</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>Z</kbd> ; changements envoyés à l'app en lots annulables ; menu par nœud.</li>
+    <li>L'app donne le modèle (nœuds, liaisons, positions) et reçoit les changements : le socle ne garde pas de copie à lui.</li>
+    <li>Menu en rangée d'icônes, 6 actions au plus, danger en dernier (D-523), ouvert aussi au clavier.</li>
+    <li>Couleur = sens (D-001) : pas de couleur par type de nœud ; l'avertissement seul est coloré.</li>
+    <li>La disposition automatique reste à l'app (elle dépend du métier).</li>
+  </ul></div>
+</div>
+
+<div class="toolbar">
+  <span><span class="tlabel">Thème</span><span class="seg" data-tg="theme"><button aria-pressed="true" data-v="light">Clair</button><button data-v="dark">Sombre</button></span></span>
+  <span><span class="tlabel">Densité</span><span class="seg" data-tg="dens"><button data-v="web">Web</button><button aria-pressed="true" data-v="desktop">Desktop</button></span></span>
+  <span><span class="tlabel">État</span><span class="seg" data-tg="state"><button aria-pressed="true" data-v="ready">Modifiable</button><button data-v="ro">Lecture seule</button><button data-v="empty">Vide</button></span></span>
+</div>
+
+<h2 class="sec">Proposition, jouable</h2>
+<p class="hint" id="howto"></p>
+<div class="tk desktop full" id="tk">
+  <div class="app">
+    <nav class="osb" aria-label="Navigation principale"><div class="top"><button class="sbtn" aria-label="Replier la barre latérale" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M3 4h18v16H3zM9 4v16"/></svg></button></div><div class="lst"><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 4h16v16H4zM9 4v16M15 4v16"/></svg><span>Projets</span></div><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Usine</span></div><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 7a4 4 0 1 1-3.9 5H9v2H7v2H4v-3l6.1-6.1A4 4 0 0 1 15 7z"/></svg><span>Secrets</span></div><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1a3 3 0 0 0-2.5-3M16.5 5.2a3 3 0 0 1 0 5.6"/></svg><span>Accès</span></div><div class="sec">Produits</div><div class="it on"><span class="gl" aria-hidden="true">A</span><span>Atlas</span></div><div class="it "><span class="gl" aria-hidden="true">B</span><span>Borée</span></div><div class="it "><span class="gl" aria-hidden="true">C</span><span>Calypso</span></div><div class="it "><span class="gl" aria-hidden="true">D</span><span>Dune</span></div><div class="sec">Agents</div><div class="it ag"><span class="st run" aria-hidden="true"></span><span>Revue du lot A<small>Écrit les tests…</small></span></div><div class="it ag"><span class="st" aria-hidden="true"></span><span>Migration socle 1.53<small>En attente de réponse</small></span></div></div><div class="foot"><div class="it " ><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 4v3M6 9h12v9H6zM9 13h.01M15 13h.01M3 13v2M21 13v2"/></svg><span>Agents</span></div><div class="acc"><span class="av0" aria-hidden="true">OA</span><span style="flex:1">OneApp<small>Version 8.0.0</small></span><button class="sbtn" style="border:0;background:none;color:var(--fg-2)" aria-label="Réglages" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></button></div></div></nav><div class="otb"><span class="ttl"><span class="gl" style="width:18px;height:18px;border-radius:5px;display:inline-grid;place-items:center;font-size:10px;font-weight:700;color:var(--surface);background:var(--fg-3)">A</span>Atlas</span><span class="vw" role="tablist"><span class="">Composants</span><span class="">Tickets</span><span class="">Exigences</span><span class="">Tests</span><span class="on">Architecture</span><span class="">Confluence</span><span class="">Change log</span></span><span class="sp"></span><button class="ib" aria-label="Actualiser · F5" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><span class="vsep"></span><button class="ib" aria-label="Notifications" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg></button><button class="ib" aria-label="Afficher le détail" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M3 4h18v16H3zM15 4v16"/></svg></button></div>
+    <div class="main">
+      <div class="body">
+        <div class="dhead"><h2>Dossier d'architecture</h2><span class="dtabs" role="tablist" aria-label="Niveau C4"><span role="tab" aria-selected="false">Contexte</span><span role="tab" aria-selected="true" class="on">Conteneurs</span></span><span class="sp"></span><span role="toolbar" aria-label="Actions du schéma" style="display:flex;gap:6px"><button class="btn" id="add"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button><button class="btn ibtn" id="undo" aria-label="Annuler" title="Annuler · Ctrl+Z"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="btn ibtn" id="redo" aria-label="Rétablir" title="Rétablir · Ctrl+Maj+Z"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3"/></svg></button></span></div>
+        <div class="dg" id="dg" tabindex="0" role="application" aria-roledescription="schéma" aria-describedby="dghelp"><div class="dgbar"><button class="zbtn" id="zoom">100 % · Ajuster</button></div><div class="lay" id="lay"></div></div>
+        <p class="dnote">Les chapitres du dossier (contexte, conteneurs, interactions) se déduisent du schéma.</p>
+      </div>
+      <div class="status"><span id="stat" role="status"></span></div>
+      <div id="layer"></div>
+    </div>
+  </div>
+  <aside class="log" style="margin-top:12px;max-height:200px"><h4>Pour la validation : lots reçus par l'app</h4><p>Chaque geste = un lot (<code>onChange</code>). <kbd>Ctrl</kbd>+<kbd>Z</kbd> envoie le lot inverse. Ce cadre ne fait pas partie de l'écran.</p><ol id="log"></ol></aside>
+</div>
+<p class="sr" id="dghelp">Tab passe d'un nœud à l'autre. Flèches : déplacer. F2 : renommer. Entrée : ouvrir. Suppr : supprimer. Maj+F10 : menu.</p>
+
+<h2 class="sec">À décider</h2>
+<div id="questions"></div>
+<p class="hint">L'écran joue la recommandation (A) tant qu'une question n'est pas validée.</p>
+<p><button class="pgbtn" id="copy">Copier mes choix</button> <span class="hint" id="copied"></span></p>
+
+<h2 class="sec">API proposée</h2>
+<pre class="api" id="api"></pre>
+<p class="hint">Toutes les options sont facultatives, sauf <code>nodes</code>, <code>links</code> et <code>aria-label</code>. Nouveau composant : version mineure (1.54.0), dans une sous-entrée <code>socle-ui/diagram</code> pour ne pas alourdir le paquet principal (comme <code>socle-ui/mermaid</code>, D-524).</p>
+
+<h2 class="sec">Ce que le Diagram ne fait pas</h2>
+<div class="box"><ul>
+  <li>La disposition automatique et le calcul des croisements : propres au métier (C4 en couches dans OneApp). L'app envoie de nouvelles positions.</li>
+  <li>Les liaisons coudées ou routées autour des nœuds, les nœuds redimensionnables, le groupage par glisser : pas de besoin dans OneApp.</li>
+  <li>La fiche complète d'un nœud (description, technologie, propriétaire) : l'app l'ouvre sur <code>onNodeOpen</code>, dans un Modal ou le panneau de détail.</li>
+</ul></div>
+
+<h2 class="sec">Avant / après</h2>
+<p class="hint">À remplir une fois codé.</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const tk=$("#tk");const LS="socle-154-diagram";
+const QUESTIONS=[
+ {id:"Q1",t:"Les formes de nœud ?",why:"Q3 a validé boîte, personne et externe ; OneApp a aussi la base de données et le nœud « manquant ».",o:[
+   {k:"A",reco:1,b:"5 formes : boîte, personne, externe, base de données, manquant",d:"Boîte ; personne (bords ronds, pictogramme) ; externe (pointillé, fond de côté) ; base de données (bords en cylindre) ; « manquant » : contour avertissement en pointillé, « à compléter » dans le nom accessible. L'app nomme le type affiché (« Conteneur »)."},
+   {k:"B",b:"Les 3 formes de Q3",d:"La base de données redevient une boîte avec son type écrit ; « manquant » passe par le texte seul."}]},
+ {id:"Q2",t:"Le contenu d'un nœud ?",why:"OneApp montre trois lignes dans un bloc de taille fixe.",o:[
+   {k:"A",reco:1,b:"Trois lignes, taille fixe",d:"Type en petit, nom, détail (technologie · description) ; chaque ligne tronquée, complète en info-bulle et dans le nom accessible. 200 × 68 px (desktop), le même pour tous : les liaisons s'alignent."},
+   {k:"B",b:"Nom et type, taille au contenu",d:"Plus compact ; les nœuds n'ont plus la même taille et le détail n'est plus visible."}]},
+ {id:"Q3",t:"Les cadres autour d'un groupe de nœuds ?",why:"OneApp dessine le cadre du système autour des blocs internes.",o:[
+   {k:"A",reco:1,b:"frames : cadre nommé, calculé",d:"{ label, kind, nodeIds } : pointillé autour des nœuds cités, 24 px de marge, nom et type en haut à gauche ; il suit les nœuds déplacés, ne se choisit pas et ne se déplace pas seul."},
+   {k:"B",b:"Pas de cadre",d:"L'app perd le cadre du système, ou le dessine en dessous sans suivre les déplacements."}]},
+ {id:"Q4",t:"Les liaisons ?",why:"OneApp trace des droites d'ancre à ancre, choisissables, et ouvre une fiche après un tracé.",o:[
+   {k:"A",reco:1,b:"Droites, libellé renommé sur place",d:"Droite du bord d'un nœud au bord de l'autre, flèche, libellé au milieu. Après un tracé depuis le port, le libellé « Nouvelle liaison » s'ouvre en saisie ; Entrée valide, Échap garde le libellé par défaut. Une liaison se choisit (clic, Tab) ; F2 la renomme, Suppr la retire, Entrée appelle onLinkOpen."},
+   {k:"B",b:"Coudées à angle droit",d:"Plus lisibles sur un grand schéma, mais un routage à écrire et à tester ; pas de besoin dans OneApp."}]},
+ {id:"Q5",t:"Le déplacement au clavier ?",why:"Q3 a validé « flèches pour déplacer » ; OneApp déplace avec Alt+flèches.",o:[
+   {k:"A",reco:1,b:"Flèches déplacent, Tab parcourt",d:"Flèches : 8 px (la grille), Maj : 32 px. Tab et Maj+Tab passent d'un nœud à l'autre, puis aux liaisons. Une suite de flèches sur le même nœud fait un seul lot."},
+   {k:"B",b:"Alt+flèches déplacent, flèches parcourent",d:"Comme OneApp : les flèches vont au nœud voisin dans la direction. Plus proche de l'existant, mais contraire à Q3."}]},
+ {id:"Q6",t:"L'annulation ?",why:"Q3 a validé des lots annulables ; il faut dire qui tient la pile.",o:[
+   {k:"A",reco:1,b:"Le Diagram tient la pile",d:"Chaque geste envoie un lot (DiagramChange[]) à onChange. Ctrl+Z envoie le lot inverse, Ctrl+Maj+Z (ou Ctrl+Y) le rejoue ; 50 lots gardés. Un modèle changé par l'app hors du Diagram vide la pile (sinon l'inverse serait faux). canUndo/canRedo pour des boutons."},
+   {k:"B",b:"L'app tient la pile",d:"Le Diagram appelle onUndo/onRedo : l'app peut mêler d'autres changements, mais chaque app recode l'inverse de chaque lot."}]},
+ {id:"Q7",t:"Le zoom ?",why:"OneApp ajuste à la largeur et zoome à Ctrl+molette.",o:[
+   {k:"A",reco:1,b:"Ajusté, puis Ctrl+molette",d:"Le schéma tient en largeur ; Ctrl+molette zoome de 30 à 300 % autour du pointeur ; le bouton « 120 % · Ajuster » revient à l'ajustement ; Ctrl+0 aussi. On défile avec la molette."},
+   {k:"B",b:"100 % fixe",d:"Taille réelle, barres de défilement ; un grand schéma ne se voit jamais en entier."}]},
+ {id:"Q8",t:"Renommer ou ouvrir ?",why:"Q3 a validé F2 ; OneApp ouvre une fiche complète au clic.",o:[
+   {k:"A",reco:1,b:"F2 et double-clic renomment, Entrée ouvre",d:"F2 ou double-clic : le nom passe en saisie sur place. Entrée (ou le menu « Ouvrir ») appelle onNodeOpen : l'app ouvre sa fiche. Un clic choisit seulement."},
+   {k:"B",b:"Double-clic ouvre, F2 renomme",d:"Plus proche de OneApp (clic = fiche) ; le renommage à la souris passe par le menu."}]},
+];
+let choices={};try{choices=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
+const pick=q=>{const c=choices[q];return c==="A"||c==="B"?c:"A";};
+function renderQuestions(){$("#questions").innerHTML=QUESTIONS.map(q=>`<div class="q"><h3>${q.id} — ${q.t}</h3><p class="why">${q.why}</p><div class="opts">${q.o.map(o=>`<div class="opt ${choices[q.id]===o.k?"on":(choices[q.id]?"dim":"")}"><b>${o.k}. ${o.b}${o.reco?'<span class="reco">recommandé</span>':""}</b>${o.d}</div>`).join("")}</div><div class="vbtns">${q.o.map(o=>`<button data-q="${q.id}" data-k="${o.k}" aria-pressed="${choices[q.id]===o.k}">Valider ${o.k}</button>`).join("")}<button data-q="${q.id}" data-k="Autre" aria-pressed="${choices[q.id]==="Autre"}">Autre</button></div></div>`).join("");}
+$("#questions").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;choices[b.dataset.q]=b.dataset.k;try{localStorage.setItem(LS,JSON.stringify(choices))}catch(x){}renderQuestions();draw();help();});
+$("#copy").onclick=()=>{const t=QUESTIONS.map(q=>`${q.id} : ${choices[q.id]||"A (recommandé, non validé)"}`).join(" ; ");navigator.clipboard.writeText(t).then(()=>$("#copied").textContent="Copié : "+t,()=>$("#copied").textContent=t);};
+
+/* ---------- Modèle tenu par « l'app » ---------- */
+const KIND={person:"Personne",box:"Conteneur",ext:"Système externe",db:"Base de données",miss:"Conteneur · à compléter"};
+let model={nodes:[
+  {id:"u",x:24,y:40,n:"Agent du support",s:"person",d:"Traite les demandes"},
+  {id:"w",x:296,y:40,n:"Application web",s:"box",d:"React · Interface des agents"},
+  {id:"a",x:296,y:176,n:"API Atlas",s:"box",d:"Rust · Règles et droits"},
+  {id:"b",x:296,y:312,n:"Base Atlas",s:"db",d:"PostgreSQL · Tickets"},
+  {id:"r",x:568,y:312,n:"Rapports",s:"miss",d:"Propriétaire introuvable"},
+  {id:"m",x:600,y:120,n:"Messagerie",s:"ext",d:"SMTP · Envoi des courriels"}],
+ links:[{id:"l1",a:"u",b:"w",t:"Utilise"},{id:"l2",a:"w",b:"a",t:"Appelle (HTTPS)"},{id:"l3",a:"a",b:"b",t:"Lit et écrit"},{id:"l4",a:"a",b:"m",t:"Envoie"},{id:"l5",a:"r",b:"b",t:"Lit"}]};
+const FRAMES=[{label:"Atlas",kind:"[Système logiciel]",ids:["w","a","b","r"]}];
+let sel=null,selLink=null,state="ready",undo=[],redo=[],clip=null,drag=null,link=null,zoom=null,renaming=null,ctxOpen=false,arrowBatch=null;
+const W=200,H=68,GRID=8;
+const say=t=>$("#stat").textContent=t;
+const cur=()=>$("#dg");
+/* ---------- Lots ---------- */
+function apply(ch){ch.forEach(c=>{if(c.op==="move"){const n=model.nodes.find(x=>x.id===c.id);n.x=c.to.x;n.y=c.to.y;}
+  if(c.op==="rename"){const n=model.nodes.find(x=>x.id===c.id)||model.links.find(x=>x.id===c.id);if(n.n!==undefined)n.n=c.to;else n.t=c.to;}
+  if(c.op==="addNode")model.nodes.push(JSON.parse(JSON.stringify(c.node)));
+  if(c.op==="removeNode")model.nodes=model.nodes.filter(x=>x.id!==c.node.id);
+  if(c.op==="addLink")model.links.push({...c.link});
+  if(c.op==="removeLink")model.links=model.links.filter(x=>x.id!==c.link.id);});}
+function inverse(ch){return ch.slice().reverse().map(c=>c.op==="move"?{op:"move",id:c.id,to:c.from,from:c.to}:c.op==="rename"?{op:"rename",id:c.id,to:c.from,from:c.to}:c.op==="addNode"?{op:"removeNode",node:c.node}:c.op==="removeNode"?{op:"addNode",node:c.node}:c.op==="addLink"?{op:"removeLink",link:c.link}:{op:"addLink",link:c.link});}
+function send(ch,label,merge){if(!ch.length)return;apply(ch);if(merge&&undo.length&&undo[undo.length-1].merge===merge){const last=undo[undo.length-1];last.ch=last.ch.concat(ch);}else undo.push({ch,label,merge});if(undo.length>50)undo.shift();redo=[];log(ch,label);draw();}
+function log(ch,label){const li=document.createElement("li");li.innerHTML=`<b>${label}</b><br><code>${ch.map(c=>c.op+(c.id?" "+c.id:c.node?" "+c.node.id:c.link?" "+c.link.id:"")).join(", ")}</code>`;$("#log").appendChild(li);}
+function doUndo(){if(pick("Q6")!=="A"){say("Q6 B : le Diagram appelle onUndo ; l'app annule elle-même.");return;}const u=undo.pop();if(!u){say("Rien à annuler.");return;}const inv=inverse(u.ch);apply(inv);redo.push(u);log(inv,"Annuler : "+u.label);draw();say("Annulé : "+u.label+".");}
+function doRedo(){if(pick("Q6")!=="A")return;const r=redo.pop();if(!r)return;apply(r.ch);undo.push(r);log(r.ch,"Rétablir : "+r.label);draw();say("Rétabli : "+r.label+".");}
+$("#undo").onclick=doUndo;$("#redo").onclick=doRedo;
+
+/* ---------- Rendu ---------- */
+const N=id=>model.nodes.find(n=>n.id===id);
+function anchor(a,b){const ca={x:a.x+W/2,y:a.y+H/2},cb={x:b.x+W/2,y:b.y+H/2};const dx=cb.x-ca.x,dy=cb.y-ca.y;const s=Math.min((W/2)/Math.abs(dx||1e-6),(H/2)/Math.abs(dy||1e-6));return {x:ca.x+dx*s,y:ca.y+dy*s};}
+function shape(s){if(pick("Q1")==="B"){return s==="db"||s==="miss"?"box":s;}return s;}
+function draw(){const lay=$("#lay");const dg=cur();dg.classList.toggle("ro",state==="ro");
+  if(state==="empty"){lay.innerHTML=`<div class="empty"><b>Schéma vide</b>Ajoutez un élément, puis reliez-le à un autre depuis son point bleu.</div>`;dg.setAttribute("aria-label","Architecture, schéma vide");return;}
+  let h="";
+  if(pick("Q3")==="A")FRAMES.forEach(f=>{const ns=f.ids.map(N).filter(Boolean);if(!ns.length)return;const x=Math.min(...ns.map(n=>n.x))-24,y=Math.min(...ns.map(n=>n.y))-28,x2=Math.max(...ns.map(n=>n.x+W))+24,y2=Math.max(...ns.map(n=>n.y+H))+24;h+=`<div class="frame" style="left:${x}px;top:${y}px;width:${x2-x}px;height:${y2-y}px"><span>${f.label}<i>${f.kind}</i></span></div>`;});
+  let p=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-2)"/></marker><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>`;
+  model.links.forEach(l=>{const A=N(l.a),B=N(l.b);if(!A||!B)return;let d,mx,my;
+    if(pick("Q4")==="A"){const s=anchor(A,B),e=anchor(B,A);d=`M${s.x} ${s.y}L${e.x} ${e.y}`;mx=(s.x+e.x)/2;my=(s.y+e.y)/2-6;}
+    else{const sx=A.x+W,sy=A.y+H/2,ex=B.x,ey=B.y+H/2;const bx=(sx+ex)/2;d=`M${sx} ${sy}H${bx}V${ey}H${ex}`;mx=bx+4;my=(sy+ey)/2;}
+    p+=`<g data-l="${l.id}" class="${selLink===l.id?"sel":""}" tabindex="0" role="button" aria-label="Liaison ${A.n} vers ${B.n} : ${l.t}" style="pointer-events:auto"><path class="l" d="${d}" marker-end="url(#${selLink===l.id?"ar2":"ar"})"/><path class="hit" d="${d}"/><text x="${mx}" y="${my}" text-anchor="middle">${renaming&&renaming.id===l.id?"":l.t}</text></g>`;});
+  if(link&&link.to){const A=N(link.from);p+=`<path class="draft" d="M${A.x+W} ${A.y+H/2}L${link.to.x} ${link.to.y}"/>`;}
+  h+=`<svg class="lk" width="900" height="560">${p}</svg>`;
+  model.nodes.forEach(n=>{const s=shape(n.s);const det=pick("Q2")==="A";h+=`<div class="node ${s} ${sel===n.id?"sel":""} ${link&&link.over===n.id?"target":""}" data-id="${n.id}" tabindex="0" role="button" aria-label="${KIND[n.s]} ${n.n}${det?", "+n.d:""}" title="${n.n}${det?" · "+n.d:""}" style="left:${n.x}px;top:${n.y}px;${det?"":"height:auto;min-height:44px"}"><span class="k">${pick("Q1")==="B"&&n.s==="db"?"Base de données":KIND[n.s]}</span><b>${n.n}</b>${det?`<span class="d">${n.d}</span>`:""}<i class="port" data-port="${n.id}" title="Tirer une liaison"></i></div>`;});
+  lay.innerHTML=h;
+  dg.setAttribute("aria-label",`Architecture Atlas, ${model.nodes.length} éléments et ${model.links.length} liaisons`);
+  fit();$("#undo").disabled=!undo.length||pick("Q6")!=="A";$("#redo").disabled=!redo.length||pick("Q6")!=="A";
+  if(renaming){startRename(renaming.id,true);}
+}
+function fit(){const dg=cur(),lay=$("#lay");const bw=Math.max(...model.nodes.map(n=>n.x+W))+40;const ah=Math.max(...model.nodes.map(n=>n.y+H))+40;const auto=Math.min(1.4,(dg.clientWidth-4)/bw);const z=pick("Q7")==="A"?(zoom??auto):1;lay.style.transform=`scale(${z})`;lay.style.width=bw+"px";lay.style.height=ah+"px";
+  lay.parentElement.querySelector(".dgbar").style.display=pick("Q7")==="A"?"":"none";$("#zoom").textContent=`${Math.round(z*100)} %${zoom!=null?" · Ajuster":""}`;$("#zoom").title=zoom!=null?"Revenir à l'ajustement":"Ctrl+molette pour zoomer";
+  let sp=$("#sizer");if(!sp){sp=document.createElement("div");sp.id="sizer";sp.style.cssText="position:absolute;left:0;top:0;width:1px;pointer-events:none";dg.appendChild(sp);}sp.style.height=(ah*z)+"px";sp.style.width=(bw*z)+"px";}
+const Z=()=>{const m=/scale\(([\d.]+)\)/.exec($("#lay").style.transform);return m?+m[1]:1;};
+$("#zoom").onclick=()=>{zoom=null;draw();say("Schéma ajusté à la largeur.");};
+cur().addEventListener("wheel",e=>{if(pick("Q7")!=="A"||!(e.ctrlKey||e.metaKey))return;e.preventDefault();const dg=cur();const z0=Z();const z1=Math.min(3,Math.max(.3,z0*Math.exp(-e.deltaY*.0015)));const r=dg.getBoundingClientRect();const ax=e.clientX-r.left,ay=e.clientY-r.top;zoom=z1;draw();dg.scrollLeft=(dg.scrollLeft+ax)*z1/z0-ax;dg.scrollTop=(dg.scrollTop+ay)*z1/z0-ay;},{passive:false});
+function pt(e){const r=$("#lay").getBoundingClientRect();const z=Z();return {x:(e.clientX-r.left)/z,y:(e.clientY-r.top)/z};}
+
+/* ---------- Souris ---------- */
+cur().addEventListener("pointerdown",e=>{if(e.button!==0||state==="empty")return;closeCtx();if(e.target.closest("input"))return;
+  const port=e.target.closest("[data-port]");if(port&&state!=="ro"){link={from:port.dataset.port,to:pt(e)};e.preventDefault();return;}
+  const g=e.target.closest("g[data-l]");if(g){selLink=g.dataset.l;sel=null;draw();focusLink(selLink);return;}
+  const n=e.target.closest(".node");if(n){sel=n.dataset.id;selLink=null;const N0=N(sel);const p=pt(e);if(state!=="ro")drag={id:sel,dx:p.x-N0.x,dy:p.y-N0.y,from:{x:N0.x,y:N0.y},moved:false};draw();focusNode(sel);e.preventDefault();return;}
+  sel=null;selLink=null;draw();cur().focus();});
+document.addEventListener("pointermove",e=>{if(link){link.to=pt(e);const t=document.elementFromPoint(e.clientX,e.clientY);const n=t&&t.closest(".node");link.over=n&&n.dataset.id!==link.from?n.dataset.id:null;draw();return;}
+  if(drag){const p=pt(e);const n=N(drag.id);const x=Math.max(0,Math.round((p.x-drag.dx)/GRID)*GRID),y=Math.max(0,Math.round((p.y-drag.dy)/GRID)*GRID);if(x!==n.x||y!==n.y){n.x=x;n.y=y;drag.moved=true;draw();}}});
+document.addEventListener("pointerup",e=>{if(link){const to=link.over;const from=link.from;link=null;if(to){const l={id:"l"+Date.now(),a:from,b:to,t:"Nouvelle liaison"};send([{op:"addLink",link:l}],"Relier "+N(from).n+" à "+N(to).n);selLink=l.id;sel=null;if(pick("Q4")==="A"){renaming={id:l.id,link:true};draw();}else{draw();say("Liaison créée : l'app ouvre sa fiche (onLinkOpen).");}}else draw();return;}
+  if(drag){const d=drag;drag=null;const n=N(d.id);if(d.moved){const to={x:n.x,y:n.y};n.x=d.from.x;n.y=d.from.y;send([{op:"move",id:d.id,from:d.from,to}],"Déplacer "+n.n);say(n.n+" déplacé.");focusNode(d.id);}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(drag||link)){if(drag){const n=N(drag.id);n.x=drag.from.x;n.y=drag.from.y;drag=null;}link=null;draw();say("Annulé.");}});
+cur().addEventListener("dblclick",e=>{const n=e.target.closest(".node");if(!n||state==="ro")return;if(pick("Q8")==="A")startRename(n.dataset.id);else say("Ouvrir "+N(n.dataset.id).n+" : l'app ouvre sa fiche (onNodeOpen).");});
+cur().addEventListener("contextmenu",e=>{const n=e.target.closest(".node");if(!n)return;e.preventDefault();sel=n.dataset.id;draw();openCtx(e.clientX,e.clientY,sel);});
+
+/* ---------- Renommer sur place ---------- */
+function startRename(id,again){const isLink=model.links.some(l=>l.id===id);const lay=$("#lay");
+  if(isLink){const l=model.links.find(x=>x.id===id);const g=lay.querySelector(`g[data-l="${id}"] text`);if(!g)return;const x=+g.getAttribute("x"),y=+g.getAttribute("y");let i=lay.querySelector(".lbin");if(!i){i=document.createElement("input");i.className="lbin";lay.appendChild(i);i.value=l.t;}i.style.left=x+"px";i.style.top=y+"px";renaming={id};if(!again){i.focus();i.select();}else{i.focus();i.select();}
+    i.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Enter"){const v=i.value.trim()||l.t;renaming=null;if(v!==l.t)send([{op:"rename",id,from:l.t,to:v}],"Renommer la liaison");else draw();focusLink(id);}if(ev.key==="Escape"){renaming=null;draw();focusLink(id);}};i.onblur=()=>{if(renaming&&renaming.id===id){renaming=null;draw();}};return;}
+  const n=N(id);const b=lay.querySelector(`.node[data-id="${id}"] b`);if(!b)return;b.innerHTML=`<input aria-label="Nom de ${n.n}" value="${n.n.replace(/"/g,"&quot;")}">`;const i=b.querySelector("input");i.focus();i.select();renaming={id};
+  i.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Enter"){const v=i.value.trim()||n.n;renaming=null;if(v!==n.n)send([{op:"rename",id,from:n.n,to:v}],"Renommer "+n.n);else draw();focusNode(id);say("Renommé.");}if(ev.key==="Escape"){renaming=null;draw();focusNode(id);}};
+  i.onblur=()=>{if(renaming&&renaming.id===id){renaming=null;draw();}};}
+function focusNode(id){const el=document.querySelector(`.node[data-id="${id}"]`);el&&el.focus();}
+function focusLink(id){const el=document.querySelector(`g[data-l="${id}"]`);el&&el.focus();}
+
+/* ---------- Clavier ---------- */
+cur().addEventListener("keydown",e=>{if(e.target.closest("input"))return;const mod=e.ctrlKey||e.metaKey;const ro=state==="ro";
+  const nEl=e.target.closest(".node"),lEl=e.target.closest("g[data-l]");if(nEl){sel=nEl.dataset.id;selLink=null;}if(lEl){selLink=lEl.dataset.l;sel=null;}
+  const n=sel&&N(sel);
+  if(mod&&e.key.toLowerCase()==="z"){e.preventDefault();if(ro)return;e.shiftKey?doRedo():doUndo();return;}
+  if(mod&&e.key.toLowerCase()==="y"){e.preventDefault();if(!ro)doRedo();return;}
+  if(mod&&e.key==="0"){e.preventDefault();zoom=null;draw();return;}
+  if(e.key==="Tab"&&!e.altKey){const all=[...model.nodes.map(x=>["n",x.id]),...model.links.map(x=>["l",x.id])];if(!all.length)return;const i=all.findIndex(([t,id])=>id===(sel||selLink));const j=i<0?(e.shiftKey?all.length-1:0):i+(e.shiftKey?-1:1);if(j<0||j>=all.length)return;e.preventDefault();const [t,id]=all[j];if(t==="n"){sel=id;selLink=null;draw();focusNode(id);}else{selLink=id;sel=null;draw();focusLink(id);}return;}
+  if(n&&e.key.startsWith("Arrow")){const moveKeys=pick("Q5")==="A"?!e.altKey:e.altKey;if(moveKeys){e.preventDefault();if(ro)return;const d=(e.shiftKey?4:1)*GRID;const to={x:n.x,y:n.y};if(e.key==="ArrowLeft")to.x=Math.max(0,to.x-d);if(e.key==="ArrowRight")to.x+=d;if(e.key==="ArrowUp")to.y=Math.max(0,to.y-d);if(e.key==="ArrowDown")to.y+=d;send([{op:"move",id:n.id,from:{x:n.x,y:n.y},to}],"Déplacer "+n.n+" au clavier","kb-"+n.id);focusNode(n.id);say(`${n.n} : ${to.x}, ${to.y}.`);}
+    else{e.preventDefault();const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];let best=null,bd=1e9;model.nodes.forEach(m=>{if(m===n)return;const dx=m.x-n.x,dy=m.y-n.y;if(dx*dir[0]+dy*dir[1]<=0)return;const dd=Math.hypot(dx,dy);if(dd<bd){bd=dd;best=m;}});if(best){sel=best.id;draw();focusNode(best.id);}}
+    return;}
+  if(arrowBatch&&!e.key.startsWith("Arrow"))arrowBatch=null;
+  if(e.key==="F2"&&!ro){e.preventDefault();if(n)startRename(n.id);else if(selLink&&pick("Q4")==="A")startRename(selLink);return;}
+  if(e.key==="Enter"){e.preventDefault();if(n)say("Ouvrir "+n.n+" : l'app ouvre sa fiche (onNodeOpen).");else if(selLink)say("Ouvrir la liaison : l'app ouvre sa fiche (onLinkOpen).");return;}
+  if((e.key==="Delete"||e.key==="Backspace")&&!ro){e.preventDefault();if(n){const ls=model.links.filter(l=>l.a===n.id||l.b===n.id);send([...ls.map(l=>({op:"removeLink",link:{...l}})),{op:"removeNode",node:JSON.parse(JSON.stringify(n))}],"Supprimer "+n.n);sel=null;cur().focus();say(`${n.n} supprimé, avec ${ls.length} liaison${ls.length>1?"s":""}. Ctrl+Z pour annuler.`);}else if(selLink){const l=model.links.find(x=>x.id===selLink);send([{op:"removeLink",link:{...l}}],"Supprimer la liaison");selLink=null;cur().focus();say("Liaison supprimée. Ctrl+Z pour annuler.");}return;}
+  if(mod&&e.key.toLowerCase()==="c"&&n){clip=JSON.parse(JSON.stringify(n));say(n.n+" copié.");return;}
+  if(mod&&e.key.toLowerCase()==="v"&&clip&&!ro){e.preventDefault();const c={...clip,id:"n"+Date.now(),x:clip.x+24,y:clip.y+24,n:clip.n+" (copie)"};send([{op:"addNode",node:c}],"Coller "+clip.n);clip=c;sel=c.id;draw();focusNode(c.id);say("Collé.");return;}
+  if((e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10"))&&n){e.preventDefault();const r=nEl.getBoundingClientRect();openCtx(r.left,r.bottom+4,n.id);}});
+
+/* ---------- Menu par nœud (rangée d'icônes, D-523) ---------- */
+function openCtx(x,y,id){const n=N(id);const m=$(".main").getBoundingClientRect();const ro=state==="ro";
+  const acts=[["Ouvrir","Entrée","M14 3h7v7M10 14L21 3M21 14v7H3V3h7","open"]];if(!ro)acts.push(["Renommer","F2","M4 20h4L19 9l-4-4L4 16zM14 6l4 4","ren"],["Dupliquer","Ctrl+C, Ctrl+V","M9 9h11v11H9zM5 15V5a1 1 0 0 1 1-1h9","dup"]);acts.push(["Copier","Ctrl+C","M8 4h8v4H8zM6 6H4v14h16V6h-2","copy"]);if(!ro)acts.push(["Supprimer","Suppr","M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3","del"]);
+  $("#layer").innerHTML=`<div class="ctx" role="menu" aria-orientation="horizontal" aria-label="Actions de ${n.n}" style="left:${Math.min(x-m.left,m.width-200)}px;top:${y-m.top}px">${acts.map(([l,k,d,a])=>`<button role="menuitem" data-a="${a}" title="${l} · ${k}" aria-label="${l}" class="${a==="del"?"dg2":""}"><svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg></button>`).join("")}</div>`;
+  ctxOpen=true;const bs=[...document.querySelectorAll(".ctx button")];bs[0].focus();
+  $(".ctx").onkeydown=ev=>{const i=bs.indexOf(document.activeElement);if(ev.key==="ArrowRight"){bs[(i+1)%bs.length].focus();ev.preventDefault();}if(ev.key==="ArrowLeft"){bs[(i-1+bs.length)%bs.length].focus();ev.preventDefault();}if(ev.key==="Escape"){closeCtx();focusNode(id);}};
+  $(".ctx").onclick=ev=>{const a=ev.target.closest("[data-a]");if(!a)return;const k=a.dataset.a;closeCtx();
+    if(k==="open")say("Ouvrir "+n.n+" : l'app ouvre sa fiche (onNodeOpen).");
+    if(k==="ren"){startRename(id);}
+    if(k==="copy"){clip=JSON.parse(JSON.stringify(n));say(n.n+" copié.");focusNode(id);}
+    if(k==="dup"){const c={...n,id:"n"+Date.now(),x:n.x+24,y:n.y+24,n:n.n+" (copie)"};send([{op:"addNode",node:c}],"Dupliquer "+n.n);sel=c.id;draw();focusNode(c.id);}
+    if(k==="del"){const ls=model.links.filter(l=>l.a===n.id||l.b===n.id);send([...ls.map(l=>({op:"removeLink",link:{...l}})),{op:"removeNode",node:JSON.parse(JSON.stringify(n))}],"Supprimer "+n.n);sel=null;cur().focus();say(n.n+" supprimé. Ctrl+Z pour annuler.");}};}
+function closeCtx(){if(ctxOpen){$("#layer").innerHTML="";ctxOpen=false;}}
+document.addEventListener("pointerdown",e=>{if(ctxOpen&&!e.target.closest(".ctx"))closeCtx();});
+$("#add").onclick=()=>{if(state==="ro")return;const c={id:"n"+Date.now(),x:24,y:200,n:"Nouvel élément",s:"box",d:"À décrire"};if(state==="empty"){state="ready";document.querySelectorAll('[data-tg="state"] button').forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="ready"));}send([{op:"addNode",node:c}],"Ajouter un élément");sel=c.id;draw();if(pick("Q8")==="A")startRename(c.id);};
+
+function help(){$("#howto").innerHTML=`Glissez un nœud ; tirez une liaison depuis son point bleu vers un autre nœud. ${pick("Q8")==="A"?"Double-clic ou <kbd>F2</kbd> renomme, <kbd>Entrée</kbd> ouvre la fiche.":"Double-clic ouvre la fiche, <kbd>F2</kbd> renomme."} ${pick("Q5")==="A"?"Flèches : déplacer (<kbd>Maj</kbd> : grand pas) ; <kbd>Tab</kbd> : nœud suivant, puis liaisons.":"<kbd>Alt</kbd>+flèches : déplacer ; flèches : nœud voisin."} <kbd>Suppr</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd>/<kbd>Z</kbd>, <kbd>Maj</kbd>+<kbd>F10</kbd> pour le menu, <kbd>Ctrl</kbd>+molette pour zoomer. L'écran suit vos choix ci-dessous.`;}
+
+$("#api").textContent=`import { Diagram } from "socle-ui/diagram";
+
+<Diagram aria-label="Architecture Atlas"
+  nodes={nodes}            // { id, x, y, label, shape: "box" | "person" | "external" | "database", kindLabel?, detail?, isIncomplete? }  (Q1, Q2)
+  links={links}            // { id, from, to, label, description? }
+  frames={frames}          // Q3 : { id, label, kindLabel?, nodeIds }[]
+  onChange={(batch) => apply(batch)}   // DiagramChange[] : move, rename, addNode, removeNode, addLink, removeLink
+  onNodeOpen={(id) => openSheet(id)}   // Entrée, menu « Ouvrir » (Q8)
+  onLinkOpen={(id) => openLink(id)}
+  nodeMenu={(node) => extraActions}    // ajoutées avant « Supprimer », 6 au plus (D-523)
+  newNode={() => ({ label: "Nouvel élément", shape: "box" })}   // Ctrl+V, Dupliquer
+  grid={8}                             // pas du glisser et des flèches (Q5)
+  isReadOnly={level === "context"}
+  empty={{ title: "Schéma vide", description: "Ajoutez un élément, puis reliez-le." }}
+/>
+// Q6 A : useDiagramHistory() rend { canUndo, canRedo, undo, redo } pour des boutons de barre.`;
+
+document.querySelectorAll(".seg[data-tg]").forEach(seg=>seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));const v=b.dataset.v;
+  if(seg.dataset.tg==="theme"){tk.classList.toggle("dark",v==="dark");document.documentElement.dataset.theme=v;}
+  if(seg.dataset.tg==="dens")tk.classList.toggle("desktop",v==="desktop");
+  if(seg.dataset.tg==="state"){state=v;closeCtx();}
+  draw();}));
+window.addEventListener("resize",()=>draw());
+renderQuestions();help();draw();say("Schéma chargé : 6 éléments, 5 liaisons.");
+}
+</script>
+</body>
+</html>
