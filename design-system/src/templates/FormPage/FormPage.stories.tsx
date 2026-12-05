@@ -646,3 +646,52 @@ export const EtapesMobile: Story = {
     await expect(c.getByRole("button", { name: /^Client \(fait\)/ }).getBoundingClientRect().width).toBeLessThan(40);
   },
 };
+
+const autoSave = fn<(values: FormValues) => Promise<undefined>>(async () => undefined);
+const short: FormSection[] = [
+  {
+    title: "Général",
+    fields: [
+      { type: "text", name: "name", label: "Nom", isRequired: true },
+      { type: "textarea", name: "description", label: "Description" },
+    ],
+  },
+];
+
+/**
+ * Enregistrement automatique (D-511) : 800 ms après la dernière saisie, si les champs sont valides ; l'état est
+ * dans l'en-tête ; pas de pied. Un champ obligatoire vide : « À corriger », rien n'est envoyé.
+ */
+export const EnregistrementAutomatique: StoryObj = {
+  beforeEach: () => {
+    autoSave.mockClear();
+  },
+  render: () => <FormPage title="Projet Atlas" submitLabel="Enregistrer" onSubmit={fn()} sections={short} initialValues={{ name: "Atlas" }} autosave={{ onSave: autoSave, delay: 300 }} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.queryByRole("button", { name: "Enregistrer" })).toBeNull();
+    await userEvent.type(c.getByRole("textbox", { name: "Description" }), "Refonte");
+    await waitFor(() => expect(autoSave).toHaveBeenCalledTimes(1), { timeout: 2000 });
+    await expect(autoSave.mock.calls[0]![0]).toMatchObject({ name: "Atlas", description: "Refonte" });
+    await waitFor(() => expect(c.getByRole("status")).toHaveTextContent("Enregistré"));
+    await userEvent.clear(c.getByRole("textbox", { name: /Nom/ }));
+    await waitFor(() => expect(c.getByRole("status")).toHaveTextContent("À corriger"), { timeout: 2000 });
+    await expect(autoSave).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** Brouillon local (D-511) : la saisie non enregistrée est retrouvée au retour ; « Restaurer » la remet. */
+export const Brouillon: StoryObj = {
+  beforeEach: () => {
+    localStorage.setItem("storybook:form:draft:projet-atlas", JSON.stringify({ name: "Atlas", description: "Brouillon gardé" }));
+    return () => localStorage.removeItem("storybook:form:draft:projet-atlas");
+  },
+  render: () => <FormPage title="Projet Atlas" submitLabel="Enregistrer" onSubmit={fn()} sections={short} initialValues={{ name: "Atlas" }} draftKey="projet-atlas" />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByText("Un brouillon non enregistré a été retrouvé.")).toBeInTheDocument();
+    await userEvent.click(c.getByRole("button", { name: "Restaurer" }));
+    await expect(c.getByRole("textbox", { name: "Description" })).toHaveValue("Brouillon gardé");
+    await expect(c.queryByText("Un brouillon non enregistré a été retrouvé.")).toBeNull();
+  },
+};

@@ -156,7 +156,7 @@ export function inputFields(fields: readonly FormField[]): FormInputField[] {
   return fields.flatMap((f) => (f.type === "fieldset" ? f.fields : [f]));
 }
 
-type Raw = Record<string, unknown>;
+export type Raw = Record<string, unknown>;
 
 const text = (v: unknown) => (typeof v === "string" ? v : typeof v === "number" ? String(v) : "");
 const key = (v: unknown) => (typeof v === "string" ? v : typeof v === "number" ? String(v) : null);
@@ -233,6 +233,8 @@ export interface FormModel {
   fields: FormInputField[];
   raw: Raw;
   set: (name: string, value: unknown) => void;
+  /** Remplace toutes les saisies : brouillon restauré (D-511). */
+  replace: (raw: Raw) => void;
   /** Erreurs rendues par `onSubmit`, par champ (D-192). */
   errors: Record<string, string>;
   dirty: boolean;
@@ -327,6 +329,11 @@ export function useFormModel(all: readonly FormField[], initialValues: object | 
   }, []);
 
   const values = useCallback(() => toValues(fields, rawRef.current), [fields]);
+  const replace = useCallback((next: Raw) => {
+    setRaw(next);
+    setErrors({});
+    setStatus("dirty");
+  }, []);
 
   useEffect(() => {
     if (focusErrors) focusFirstInvalid(formRef.current);
@@ -428,6 +435,7 @@ export function useFormModel(all: readonly FormField[], initialValues: object | 
     fields,
     raw,
     set,
+    replace,
     errors,
     dirty,
     status: status === "dirty" && !dirty ? "idle" : status,

@@ -1,6 +1,6 @@
 # SegmentedControl
 Statut : validé (2026-11-23) — Version : depuis 1.0.0
-Validation : docs/validation/components/Nouveaux-P2-P3-v1.html (S1 et S2, options A), docs/validation/components/SelectionIndicator-v1.html (Q1 B, Q2 A)
+Validation : docs/validation/components/Nouveaux-P2-P3-v1.html (S1 et S2, options A), docs/validation/components/SelectionIndicator-v1.html (Q1 B, Q2 A), docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
 
 ## Rôle
 `SegmentedControl` choisit une option parmi 2 à 4, et l'applique tout de suite : un mode d'affichage (liste, grille), une période (jour, semaine, mois).
@@ -33,12 +33,14 @@ Ne pas l'utiliser pour :
 | `onChange` | `(value: string) => void` | aucun | Appelé dès qu'un segment est choisi. |
 | `isDisabled` | `boolean` | `false` | Tout le groupe désactivé. |
 | `name` | `string` | aucun | Nom dans le formulaire envoyé. |
+| `selectionMode` | `"single" \| "multiple"` | `single` | `multiple` : boutons bascule, `values`, `defaultValues`, `onValuesChange` (D-513). |
+| `options[].meta` | `string \| number` | aucun | Compteur après le libellé, en `--fg-3` (D-513). |
 
 ## Exclus
-- Pas d'aucun choix : un segment est toujours choisi.
+- Pas d'aucun choix en choix unique : un segment est toujours choisi. En choix multiple, aucun choix est permis (D-513).
 - Pas de variante à contour (option B écartée), pas de couleur d'accent sur le segment choisi (D-001).
 - Pas de largeur réservée au texte moyen : les voisins bougent de 1 px environ (D-460).
-- Pas de compteur ni de badge dans un segment.
+- Pas de badge dans un segment ; un compteur passe par `meta` (D-513). Pas plus de 7 options : `Select` ou `ComboBox`.
 - Pas de `className` ni de `style`.
 
 ## États
@@ -89,6 +91,8 @@ Barre d'outils d'une page composée ou d'une liste (`toolbar`), en-tête d'un pa
 `RadioGroup`, `Radio` et `SelectionIndicator` de React Aria, `Tooltip` de React Aria avec le style de l'info-bulle Socle.
 
 ## Décisions
-D-001, D-007, D-031, D-040, D-358, D-436, D-460.
+D-001, D-007, D-031, D-040, D-358, D-436, D-460, D-513
 
 ## Questions ouvertes
+
+| Jusqu'à 7 options ; plusieurs choix à la fois (`aria-pressed`), flèches et Espace ; compteur par option (D-513) | réglable par l'app (`selectionMode`, `meta`) | `PlusieursChoix`, `AvecCompteurs` |

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>socle-ui 1.52 — panneaux, formulaires, onglets, choix</title>
+<style>
+
+/* ---------- Page de validation ---------- */
+:root{--pg-bg:#f6f6f6;--pg-fg:#1a1a1a;--pg-muted:#5c5c5c;--pg-line:#e2e2e2;--pg-card:#fff;--pg-badge:#fff4e0;--pg-badge-fg:#92400e;--pg-reco:#e7f0ff;--pg-reco-fg:#1d4ed8;--pg-ok:#e3f5e8;--pg-ok-fg:#166534}
+:root[data-theme="dark"]{--pg-bg:#121212;--pg-fg:#ececec;--pg-muted:#9a9a9a;--pg-line:#2c2c2c;--pg-card:#1b1b1b;--pg-badge:#3a2a10;--pg-badge-fg:#f5c97a;--pg-reco:#16233d;--pg-reco-fg:#9cc0ff;--pg-ok:#12321d;--pg-ok-fg:#8fe0a8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--pg-bg);color:var(--pg-fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.pg{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h2.sec{font-size:16px;margin:28px 0 8px}
+.intro{color:var(--pg-muted);margin:0 0 20px}
+.badge{font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--pg-badge);color:var(--pg-badge-fg)}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media (max-width:760px){.boxes{grid-template-columns:1fr}}
+.box{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;font-size:14px}
+.box h2{font-size:14px;margin:0 0 8px;font-weight:600}.box ul,.box ol{margin:0;padding-left:20px}.box li{margin:5px 0}
+.reco{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--pg-reco);color:var(--pg-reco-fg);margin-left:4px}
+.toolbar{position:sticky;top:0;z-index:100;background:var(--pg-bg);padding:10px 0;border-bottom:1px solid var(--pg-line);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;background:var(--pg-card)}
+.seg button{border:0;background:transparent;color:var(--pg-fg);padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--pg-fg);color:var(--pg-bg)}
+.tlabel{font-size:12px;color:var(--pg-muted);margin-right:6px}
+.hint{margin:8px 0 0;color:var(--pg-muted);font-size:13px}
+.q{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:14.5px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0}
+.opt{border:1px solid var(--pg-line);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.opt.on{border-color:var(--pg-reco-fg);box-shadow:0 0 0 1px var(--pg-reco-fg)}
+.opt.dim{opacity:.55}
+.opt b{display:block;margin-bottom:2px}
+.vbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.vbtns button,.pgbtn{font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-fg);cursor:pointer}
+.vbtns button[aria-pressed="true"]{background:var(--pg-ok);color:var(--pg-ok-fg);border-color:var(--pg-ok-fg)}
+pre.api{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;font-size:12.5px;overflow:auto;line-height:1.45}
+.verdict{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--pg-card);border:1px solid var(--pg-line)}
+.verdict th,.verdict td{padding:7px 10px;border-bottom:1px solid var(--pg-line);text-align:left;vertical-align:top}
+.verdict th{font-weight:600;font-size:12.5px;color:var(--pg-muted)}
+kbd{font:12px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--pg-line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--pg-card)}
+
+/* ---------- Tokens (copie de src/tokens) ---------- */
+.tk{--surface:#fff;--surface-side:#f3f3f3;--field:#f2f2f2;--hover:#e9e9e9;--selected:#dedede;--line:#e4e4e4;--fg:#1a1a1a;--fg-2:#5c5c5c;--fg-3:#6b6b6b;
+  --accent:#1d4ed8;--success:#15803d;--warning:#b45309;--danger:#c62828;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --radius-sm:4px;--radius-md:8px;--icon:16px;--fs-sm:12.5px;--fs-md:14px;--lh:1.45;--row-h:34px;--bar-h:44px;--side-w:200px;
+  background:var(--surface);color:var(--fg);font-family:var(--font-sans);font-size:var(--fs-md);line-height:var(--lh)}
+.tk.dark{--surface:#181818;--surface-side:#222;--field:#2a2a2a;--hover:#303030;--selected:#3d3d3d;--line:#333;--fg:#ececec;--fg-2:#ababab;--fg-3:#8f8f8f;--accent:#5b8def;--success:#5cc98a;--warning:#e0a24a;--danger:#f07167}
+.tk.desktop{--fs-sm:11.5px;--fs-md:13px;--lh:1.4;--row-h:28px;--bar-h:38px;--side-w:190px}
+.tk .compact{--row-h:25px}
+
+/* ---------- Mini AppShell ---------- */
+.app{position:relative;height:520px;border:1px solid var(--pg-line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);grid-template-rows:var(--bar-h) 1fr}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side,.bar-side{display:none}}
+.app *{box-sizing:border-box}.app button{font:inherit;color:inherit}
+.ic{width:var(--icon);height:var(--icon);flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bar-side{background:var(--surface-side);border-right:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line);font-weight:600}
+.side{background:var(--surface-side);border-right:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:1px}
+.nav{display:flex;align-items:center;gap:8px;height:var(--row-h);padding:0 8px;border-radius:var(--radius-md);color:var(--fg-2)}
+.nav.on{background:var(--selected);color:var(--fg)}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.scroll{flex:1;min-height:0;overflow:auto;padding:0 16px}
+.status{display:flex;gap:16px;align-items:center;height:28px;padding:0 16px;border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--fg-3)}
+.status .err{color:var(--danger)}
+
+
+.app{grid-template-columns:var(--side-w) minmax(0,1fr) auto}
+.app.nodet{grid-template-columns:var(--side-w) minmax(0,1fr)}
+.tbar{display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-bottom:1px solid var(--line);min-width:0}
+.tbar .ttl{font-weight:600}
+.sp{flex:1}
+.ib{width:28px;height:28px;border:0;background:none;border-radius:var(--radius-md);display:grid;place-items:center;color:var(--fg-2);cursor:pointer}
+.ib:hover{background:var(--hover);color:var(--accent)}
+.ib[aria-pressed="true"]{background:var(--selected);color:var(--fg)}
+.body{flex:1;min-height:0;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:14px;font-size:var(--fs-md)}
+.h4{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin:0 0 6px}
+/* Onglets dans le contenu */
+.ctabs{display:flex;gap:16px;border-bottom:1px solid var(--line)}
+.ctab{border:0;background:none;padding:6px 0;color:var(--fg-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px;font-size:var(--fs-md)}
+.ctab.on{color:var(--fg);border-bottom-color:var(--accent)}
+.ctab .n{color:var(--fg-3);font-size:var(--fs-sm)}
+.ctabsB{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;align-self:flex-start}
+.ctabsB .ctab{padding:3px 10px;border:0;margin:0}.ctabsB .ctab.on{background:var(--selected)}
+/* Choix */
+.segc{display:inline-flex;flex-wrap:wrap;gap:2px;background:var(--field);border-radius:var(--radius-md);padding:2px}
+.segc button{border:0;background:none;padding:3px 10px;border-radius:6px;font-size:var(--fs-sm);color:var(--fg-2);cursor:pointer;display:flex;align-items:center;gap:4px}
+.segc button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:2px 10px;font-size:var(--fs-sm);color:var(--fg-2);cursor:pointer}
+.chip[aria-pressed="true"]{background:color-mix(in oklch,var(--accent) 12%,transparent);border-color:var(--accent);color:var(--fg)}
+/* Liste réordonnable */
+.lst{border-top:1px solid var(--line)}
+.li{display:flex;align-items:center;gap:8px;height:var(--row-h);padding:0 6px;border-bottom:1px solid var(--line);outline:none}
+.li:hover,.li:focus-visible{background:var(--hover)}
+.li.lift{background:var(--selected);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.grip{width:22px;height:22px;display:grid;place-items:center;color:var(--fg-3);cursor:grab;visibility:hidden;border-radius:4px}
+.li:hover .grip,.li:focus-within .grip,.li.lift .grip{visibility:visible}
+.li .meta{margin-left:auto;color:var(--fg-3);font-size:var(--fs-sm)}
+/* Drawer */
+.drawer{width:340px;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;grid-row:1/3;grid-column:3;background:var(--surface)}
+.desktop .drawer{width:320px}
+.dh{height:var(--bar-h);display:flex;align-items:center;gap:6px;padding:0 8px 0 14px;border-bottom:1px solid var(--line);font-weight:600;flex:none}
+.dh .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.save{font-weight:400;font-size:var(--fs-sm);color:var(--fg-3);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.save.err{color:var(--danger)}
+.db{flex:1;min-height:0;overflow:auto}
+.dsec{border-bottom:1px solid var(--line)}
+.dsec>button{width:100%;display:flex;align-items:center;gap:6px;border:0;background:none;padding:8px 14px;font-weight:600;font-size:var(--fs-sm);color:var(--fg);cursor:pointer;text-align:left}
+.dsec>button .sum{margin-left:auto;font-weight:400;color:var(--fg-3)}
+.dsec>button svg{transition:transform .15s}.dsec.closed>button svg{transform:rotate(-90deg)}
+.dsec .in{padding:0 14px 10px;display:flex;flex-direction:column;gap:8px}
+.dsec.closed .in{display:none}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:var(--fs-sm);color:var(--fg-2)}
+.fld input,.fld select,.fld textarea{font:inherit;font-size:var(--fs-md);color:var(--fg);background:var(--field);border:1px solid transparent;border-radius:var(--radius-md);padding:4px 8px;min-height:28px}
+.fld input:focus,.fld textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.fld .e{color:var(--danger)}
+.prow{display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-md);padding:2px 0}.prow span:first-child{color:var(--fg-3)}
+.df{flex:none;display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--line)}
+.btn{height:28px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);font-size:var(--fs-sm);cursor:pointer;color:var(--fg)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[disabled]{opacity:.5;cursor:default}
+.draft{margin:10px 14px 0;border:1px solid color-mix(in oklch,var(--warning) 40%,transparent);background:color-mix(in oklch,var(--warning) 8%,transparent);border-radius:var(--radius-md);padding:8px 10px;font-size:var(--fs-sm);display:flex;flex-direction:column;gap:6px}
+/* Menus, volet, modale */
+.pop{position:absolute;z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:var(--fs-md)}
+.menu{width:240px;padding:4px}
+.menu input{width:100%;font:inherit;border:0;border-bottom:1px solid var(--line);padding:6px 8px;background:none;color:var(--fg);outline:none;margin-bottom:4px}
+.menu .g{font-size:var(--fs-sm);color:var(--fg-3);padding:4px 8px 2px}
+.menu .it{display:flex;justify-content:space-between;padding:4px 8px;border-radius:var(--radius-sm);cursor:pointer;color:var(--fg)}
+.menu .it:hover{background:var(--hover)}.menu .it span{color:var(--fg-3);font-size:var(--fs-sm)}
+.menu .none{padding:6px 8px;color:var(--fg-3)}
+.vol{width:360px}
+.vol .vh{display:flex;align-items:center;padding:8px 8px 8px 12px;border-bottom:1px solid var(--line);font-weight:600}.vol .vh small{font-weight:400;color:var(--fg-3);margin-left:6px}
+.vol .vb{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.anchor-mark{outline:2px dashed var(--accent);outline-offset:2px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.25);z-index:50}
+.scrim.none{background:transparent;pointer-events:none}
+.modal{position:absolute;z-index:51;width:440px;height:260px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;pointer-events:auto}
+.modal.max{left:8px!important;top:8px!important;width:calc(100% - 16px);height:calc(100% - 16px)}
+.mh{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--line);font-weight:600;cursor:move;user-select:none}
+.mh .t{flex:1}
+.mb{flex:1;overflow:auto;padding:10px 14px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--fg-2);white-space:pre}
+</style>
+</head>
+<body>
+<div class="pg">
+<h1>socle-ui 1.52 : panneaux, formulaires, onglets, choix <span class="badge" style="background:var(--pg-ok);color:var(--pg-ok-fg)">VALIDÉ le 2026-12-05</span></h1>
+<h2 class="sec">Décisions</h2>
+<p class="hint">Q1 : A (D-509) ; Q2 : A (D-510) ; Q3 : A (D-511) ; Q4 : A (D-512) ; Q5 : A (D-513) ; Q6 : A (D-514) ; Q7 : A (D-515) ; Q8 : A (D-516) ; Q9 : A (D-517) ; Q10 : A (D-519) ; Q11 : A (D-518) ; Q12 : A (D-520) ; Q13 : A (D-521). Choix de l'utilisateur (« Go recommandation »), 2026-12-05. Codé dans socle-ui 1.52.0.</p>
+<h2 class="sec">Avant / après</h2>
+<p class="hint">Captures à ajouter après les tests Storybook (le navigateur de test n'est pas disponible dans l'environnement où le code a été écrit).</p>
+<p class="intro">Ce qu'il manque au socle pour retirer de OneApp <code>RightPanel</code>, <code>InfoPanel</code>, <code>PanelHeader</code>, <code>EditorForm</code>, <code>FormHeader</code>, <code>FormActions</code>, <code>EditorSaveStatus</code>, <code>AnchoredPanel</code>, <code>Dialog</code>, <code>Tabs</code>, <code>PageViewTabs</code>, <code>ChoiceButton</code>, <code>ChoicePicker</code>, <code>SettingsListButton</code> et <code>ReorderHandle</code>, et pour la modale des secrets d'une fiche produit : champ de secret, surlignage, code long, modale de travail. Options facultatives, version mineure.</p>
+
+<div class="boxes">
+  <div class="box"><h2>Actuellement</h2><ul>
+    <li><code>Drawer</code> : sections et propriétés, sans pied de formulaire ni « Tout replier ».</li>
+    <li><code>FormPage</code> exclut l'enregistrement automatique et le brouillon.</li>
+    <li><code>Tabs</code> : seulement dans la barre du haut ; pas de compteur ni d'onglet à menu.</li>
+    <li><code>SegmentedControl</code> : 2 à 4 options, un seul choix. <code>DropdownMenu</code> ne filtre pas.</li>
+    <li><code>Popover</code> s'ouvre seulement depuis son propre bouton. <code>Modal</code> ne se déplace pas.</li>
+    <li><code>List</code> ne se réordonne pas (la poignée <code>DragHandle</code> existe depuis 1.48).</li>
+  </ul></div>
+  <div class="box"><h2>Déjà décidé</h2><ul>
+    <li>Un seul panneau à droite, sur toute la hauteur, aligné sur la barre (D-018, D-240).</li>
+    <li><code>Drawer</code> : sections repliables et mémorisées, réordonnables (D-183, D-399).</li>
+    <li><code>Popover</code> : largeurs 280/360/440, fermeture refusée pendant une action (D-328, D-329).</li>
+    <li><code>Modal</code> : fermeture refusée après saisie, avec rebond (D-122).</li>
+    <li><code>DragHandle</code> : Espace saisit, flèches, Entrée dépose, Échap annule (D-492).</li>
+  </ul></div>
+</div>
+
+<div class="toolbar">
+  <span><span class="tlabel">Thème</span><span class="seg" data-tg="theme"><button aria-pressed="true" data-v="light">Clair</button><button data-v="dark">Sombre</button></span></span>
+  <span><span class="tlabel">Plateforme</span><span class="seg" data-tg="plat"><button data-v="web">Web</button><button aria-pressed="true" data-v="desktop">Desktop</button></span></span>
+  <span><span class="tlabel">Panneau</span><span class="seg" data-tg="mode"><button aria-pressed="true" data-v="form">Formulaire</button><button data-v="info">Fiche</button></span></span>
+  <button class="pgbtn" id="crash-save">Simuler un échec d'enregistrement</button>
+</div>
+
+<h2 class="sec">Proposition, jouable</h2>
+<p class="hint">Tapez dans le panneau (enregistrement automatique), changez d'onglet, cochez plusieurs choix, réordonnez la liste (glisser la poignée ou <kbd>Espace</kbd> puis <kbd>↑</kbd><kbd>↓</kbd> et <kbd>Entrée</kbd>), ouvrez « Ajouter » (menu filtrable), « Nouvel agent » (volet ancré au bouton de la barre) et « Journal » (modale déplaçable, double-clic sur son en-tête pour l'agrandir).</p>
+<div class="tk desktop" id="tk">
+  <div class="app" id="app" style="height:520px">
+    <div class="bar-side"></div>
+    <div class="tbar"><span class="ttl">Environnements</span><span class="sp"></span>
+      <button class="btn" id="b-menu">Ajouter ▾</button>
+      <button class="ib" id="b-agent" aria-label="Nouvel agent" title="Nouvel agent"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg></button>
+      <button class="ib" id="b-log" aria-label="Journal" title="Journal"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+      <button class="ib" id="b-panel" aria-label="Panneau" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+    </div>
+    <nav class="side">
+      <div class="nav"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Accueil</div>
+      <div class="nav on"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Réglages</div>
+    </nav>
+    <div class="main" style="position:relative"><div class="body" id="body"></div></div>
+    <aside class="drawer" id="drawer"></aside>
+    <div id="layer"></div>
+  </div>
+</div>
+
+<h2 class="sec">À décider</h2>
+<div id="questions"></div>
+<p class="hint">L'écran joue la recommandation (A) tant qu'une question n'est pas validée.</p>
+<p><button class="pgbtn" id="copy">Copier mes choix</button> <span class="hint" id="copied"></span></p>
+
+<h2 class="sec">API proposée</h2>
+<pre class="api" id="api"></pre>
+
+<h2 class="sec">Avant / après</h2>
+<p class="hint">À remplir une fois codé.</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const tk=$("#tk"),app=$("#app");
+const LS="socle-152-choices";
+const QUESTIONS=[
+ {id:"Q1",t:"Un formulaire dans le panneau de droite ?",o:[
+   {k:"A",reco:1,b:"Drawer en mode formulaire",d:"Drawer reçoit form={{ onSubmit, onCancel, submitLabel, isDirty, isSaving }} : pied collé en bas (Annuler, action), Mod+Entrée valide, Échap demande avant de perdre la saisie. Largeur form (D-240)."},
+   {k:"B",b:"FormPage dans le Drawer",d:"FormPage variant=\"panel\" rendu dans le corps : un seul formulaire pour page et panneau, mais deux en-têtes à concilier."}]},
+ {id:"Q2",t:"« Tout replier / Tout déplier » ?",o:[
+   {k:"A",reco:1,b:"Automatique dès 3 sections",d:"Bouton-icône dans l'en-tête du Drawer ; son libellé suit l'état. openSectionId ouvre une section et y défile (lien depuis ailleurs)."},
+   {k:"B",b:"Option collapseAll",d:"Seulement quand l'app le demande."}]},
+ {id:"Q3",t:"Enregistrement automatique ?",o:[
+   {k:"A",reco:1,b:"autosave, statut dans l'en-tête",d:"autosave={{ onSave, delay: 800 }} sur FormPage et Drawer. En-tête : « Enregistrement… », « Enregistré », « À corriger », « Échec · Réessayer ». Brouillon local restauré par une Alert (Restaurer, Supprimer)."},
+   {k:"B",b:"Statut dans le pied",d:"Même comportement, statut à gauche des boutons du pied."}]},
+ {id:"Q4",t:"Des onglets dans le contenu d'une page ?",o:[
+   {k:"A",reco:1,b:"Tabs placement=\"content\"",d:"Onglets soulignés sous un titre de section, meta (compteur) et onglet à menu ; même clavier que les onglets de la barre. Aussi meta et menu dans les vues de la barre."},
+   {k:"B",b:"SegmentedControl",d:"Pas de nouveaux onglets : le contrôle segmenté sert de bascule de vue dans le contenu."}]},
+ {id:"Q5",t:"Plus de 4 choix, ou plusieurs à la fois ?",o:[
+   {k:"A",reco:1,b:"SegmentedControl étendu",d:"Jusqu'à 7 options, selectionMode=\"multiple\", meta par option ; au-delà de 7, la spec renvoie à Select ou ComboBox."},
+   {k:"B",b:"Pastilles (TagGroup sélectionnable)",d:"Les filtres multiples deviennent des pastilles cochables ; SegmentedControl reste à 4 et à un choix."}]},
+ {id:"Q6",t:"Menu avec beaucoup d'éléments ?",o:[
+   {k:"A",reco:1,b:"DropdownMenu searchable",d:"Champ de filtre en tête dès 8 éléments (ou searchable), groupes gardés, « Aucun résultat », compteur par élément (meta)."},
+   {k:"B",b:"ComboBox",d:"Un menu long devient un ComboBox : on perd les raccourcis et les groupes du menu."}]},
+ {id:"Q7",t:"Un volet ouvert depuis un bouton existant (barre, navigation, raccourci) ?",o:[
+   {k:"A",reco:1,b:"Popover anchorRef",d:"Popover reçoit anchorRef (le buttonRef de 1.48) et isOpen sans trigger ; titre et sous-titre ; largeur lg (440). Retour du focus à l'ancre."},
+   {k:"B",b:"Garder le trigger obligatoire",d:"L'app rend un Popover par endroit qui l'ouvre."}]},
+ {id:"Q8",t:"Une fenêtre de journal qu'on garde à côté ?",o:[
+   {k:"A",reco:1,b:"Modal isMovable et isMaximizable",d:"L'en-tête se glisse, double-clic agrandit, position mémorisée par id ; sans fond grisé quand elle est déplaçable (non modale)."},
+   {k:"B",b:"Fenêtre détachée",d:"Le journal s'ouvre dans une fenêtre AppShell à part (D-490), pas de modale déplaçable."}]},
+ {id:"Q9",t:"Réordonner une liste ?",o:[
+   {k:"A",reco:1,b:"List onMove",d:"DragHandle au début de chaque ligne, au survol et au focus ; souris et clavier (D-492) ; onMove(ids, { id, position }). Actions de ligne inchangées."},
+   {k:"B",b:"Laisser à l'app",d:"L'app assemble List et DragHandle elle-même."}]},
+ {id:"Q10",t:"Un champ de mot de passe ou de secret ?",o:[
+   {k:"A",reco:1,b:"TextInput type=\"password\" avec œil",d:"Bouton-icône « Afficher » / « Masquer » au bout du champ (aria-pressed), valeur masquée par défaut, jamais de correcteur ni d'autocomplétion."},
+   {k:"B",b:"Laisser exclu",d:"Le secret reste lu dans un Code ou un panneau à part."}]},
+ {id:"Q11",t:"Surligner les termes recherchés dans un texte libre ?",o:[
+   {k:"A",reco:1,b:"Composant Highlight",d:"<Highlight text terms /> : même rendu que la Table (gras, D-087), insensible à la casse et aux accents ; réutilisé par List, TreeView et DataGrid."},
+   {k:"B",b:"Fond surligné (mark)",d:"Fond d'accent à 20 % au lieu du gras : plus visible, mais un second rendu de la recherche dans le socle."}]},
+ {id:"Q12",t:"Code long (nom ou valeur de secret) ?",o:[
+   {k:"A",reco:1,b:"Code wrap",d:"Option wrap : passe à la ligne n'importe où (overflow-wrap:anywhere) au lieu de « … »."},
+   {k:"B",b:"Garder « … » et info-bulle",d:"Pas d'option ; la valeur entière reste dans l'info-bulle."}]},
+ {id:"Q13",t:"Une grande modale de travail (secrets d'un produit) ?",o:[
+   {k:"A",reco:1,b:"Modal xl avec toolbar et detail",d:"Modal size xl reçoit toolbar (recherche, filtres, actions, comme la barre de Page) et detail (un Drawer à droite dans la modale, même rendu que dans AppShell)."},
+   {k:"B",b:"Page plutôt que modale",d:"Ce travail se fait dans une page avec son panneau ; la modale reste courte."}]},
+];
+let choices={};try{choices=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
+const pick=q=>choices[q]||"A";
+function renderQuestions(){
+  $("#questions").innerHTML=QUESTIONS.map(q=>`<div class="q"><h3>${q.id} — ${q.t}</h3><div class="opts">${q.o.map(o=>`<div class="opt ${choices[q.id]===o.k?"on":(choices[q.id]?"dim":"")}"><b>${o.k}. ${o.b}${o.reco?'<span class="reco">recommandé</span>':""}</b>${o.d}</div>`).join("")}</div><div class="vbtns">${q.o.map(o=>`<button data-q="${q.id}" data-k="${o.k}" aria-pressed="${choices[q.id]===o.k}">Valider ${o.k}</button>`).join("")}<button data-q="${q.id}" data-k="Autre" aria-pressed="${choices[q.id]==="Autre"}">Autre</button></div></div>`).join("");
+}
+$("#questions").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;choices[b.dataset.q]=b.dataset.k;try{localStorage.setItem(LS,JSON.stringify(choices))}catch(x){}renderQuestions();render();});
+$("#copy").onclick=()=>{const t=QUESTIONS.map(q=>`${q.id} : ${choices[q.id]||"A (recommandé, non validé)"}`).join(" ; ");navigator.clipboard.writeText(t).then(()=>$("#copied").textContent="Copié : "+t,()=>$("#copied").textContent=t);};
+
+const CHEV='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
+const GRIP='<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>';
+let envs=[{id:"dev",n:"Développement",m:"3 composants"},{id:"rec",n:"Recette",m:"5 composants"},{id:"pre",n:"Préproduction",m:"5 composants"},{id:"prod",n:"Production",m:"6 composants"}];
+let tab="envs",filters=new Set(["dev","prod"]),lifted=null,selected="rec",panelOpen=true,mode="form";
+let form={name:"Recette",url:"https://recette.exemple.fr",note:""},save="saved",saveT,failNext=false,closed=new Set();
+let layer=null,modalPos={x:120,y:60},modalMax=false;
+function setSave(v){save=v;renderDrawerHead();}
+function edit(k,v){form[k]=v;clearTimeout(saveT);if(!v.trim()&&k==="name"){setSave("invalid");return;}setSave("pending");saveT=setTimeout(()=>{setSave("saving");setTimeout(()=>{if(failNext){failNext=false;setSave("failed");}else setSave("saved");},700);},800);}
+function saveLabel(){return {pending:"Modifié",saving:"Enregistrement…",saved:"Enregistré",invalid:"À corriger",failed:'Échec · <a href="#" id="retry" style="color:inherit">Réessayer</a>'}[save];}
+function renderDrawerHead(){const el=$("#savest");if(el){el.innerHTML=saveLabel();el.className="save"+(save==="failed"||save==="invalid"?" err":"");const r=$("#retry");if(r)r.onclick=e=>{e.preventDefault();setSave("saving");setTimeout(()=>setSave("saved"),700);};}}
+function render(){
+  const q4=pick("Q4"),q5=pick("Q5");
+  app.classList.toggle("nodet",!panelOpen);$("#drawer").style.display=panelOpen?"":"none";$("#b-panel").setAttribute("aria-pressed",panelOpen);
+  const tabs=[{id:"envs",l:"Environnements",n:envs.length},{id:"vars",l:"Variables",n:12},{id:"hist",l:"Historique"}];
+  const tabsHtml=`<div class="${q4==="B"?"ctabsB":"ctabs"}" role="tablist">${tabs.map(t=>`<button class="ctab ${tab===t.id?"on":""}" role="tab" aria-selected="${tab===t.id}" data-tab="${t.id}">${t.l}${t.n&&q4!=="B"?`<span class="n">${t.n}</span>`:""}</button>`).join("")}${q4!=="B"?'<button class="ctab" title="Onglet à menu">Plus '+CHEV+'</button>':""}</div>`;
+  const opts=[["dev","Dév."],["rec","Recette"],["pre","Préprod."],["prod","Prod."],["qa","QA"],["demo","Démo"]];
+  const choice=q5==="B"?`<div class="chips">${opts.map(([id,l])=>`<button class="chip" aria-pressed="${filters.has(id)}" data-f="${id}">${l}</button>`).join("")}</div>`:`<div class="segc" role="group" aria-label="Environnements affichés">${opts.map(([id,l])=>`<button aria-pressed="${filters.has(id)}" data-f="${id}">${filters.has(id)?"✓ ":""}${l}</button>`).join("")}</div>`;
+  const list=`<div class="lst" role="list" aria-label="Environnements, dans l'ordre de promotion">${envs.map((e,i)=>`<div class="li ${lifted===e.id?"lift":""}" role="listitem" tabindex="0" data-env="${e.id}" ${selected===e.id?'style="background:var(--selected)"':""}><span class="grip" tabindex="-1" data-grip="${e.id}" aria-label="Déplacer ${e.n}">${GRIP}</span>${e.n}<span class="meta">${e.m}</span></div>`).join("")}</div>`;
+  $("#body").innerHTML=`${tabsHtml}<div><p class="h4">Afficher (choix multiple, ${opts.length} options)</p>${choice}</div><div><p class="h4">Ordre de promotion</p>${list}<p class="hint" id="announce" aria-live="polite" style="font-size:var(--fs-sm)"></p></div>`;
+  renderDrawer();
+  $("#api").textContent=api();
+}
+function renderDrawer(){
+  const q1=pick("Q1"),q2=pick("Q2"),q3=pick("Q3");
+  const env=envs.find(e=>e.id===selected)||envs[0];
+  const secs=mode==="form"?[
+    {id:"id",t:"Identité",c:`<label class="fld">Nom<input data-k="name" value="${form.name}">${save==="invalid"?'<span class="e">Saisissez un nom.</span>':""}</label><label class="fld">Adresse<input data-k="url" value="${form.url}"></label>`},
+    {id:"acc",t:"Accès",sum:"2 profils",c:`<label class="fld">Profil par défaut<select><option>Lecture</option><option>Déploiement</option></select></label>`},
+    {id:"note",t:"Note",c:`<label class="fld">Note<textarea data-k="note" rows="3">${form.note}</textarea></label>`}]:[
+    {id:"gen",t:"Général",c:`<div class="prow"><span>Nom</span><span>${env.n}</span></div><div class="prow"><span>Composants</span><span>${env.m}</span></div>`},
+    {id:"dep",t:"Déploiements",sum:"1 en cours",c:`<div class="prow"><span>api-gateway</span><span>v2.14.1</span></div><div class="prow"><span>worker-import</span><span>en cours</span></div>`},
+    {id:"acc2",t:"Accès",c:`<div class="prow"><span>Lecture</span><span>8 personnes</span></div>`}];
+  const allClosed=secs.every(s=>closed.has(s.id));
+  const collapseBtn=(q2==="A"&&secs.length>=3)?`<button class="ib" id="collapse" title="${allClosed?"Tout déplier":"Tout replier"}" aria-label="${allClosed?"Tout déplier":"Tout replier"}"><svg class="ic" viewBox="0 0 24 24">${allClosed?'<path d="M7 15l5 5 5-5M7 9l5-5 5 5"/>':'<path d="M7 20l5-5 5 5M7 4l5 5 5-5"/>'}</svg></button>`:"";
+  const head=`<div class="dh"><span class="t">${mode==="form"?(form.name||"Sans nom"):env.n}</span>${mode==="form"&&q3!=="B"?'<span class="save" id="savest"></span>':""}${collapseBtn}<button class="ib" id="dclose" aria-label="Fermer le panneau">✕</button></div>`;
+  const draft=mode==="form"&&q3==="A"?`<div class="draft">Un brouillon non enregistré du 4 décembre, 18 h 12, existe.<span style="display:flex;gap:6px"><button class="btn">Restaurer</button><button class="btn">Supprimer</button></span></div>`:"";
+  const body=`<div class="db">${draft}${secs.map(s=>`<section class="dsec ${closed.has(s.id)?"closed":""}"><button data-sec="${s.id}" aria-expanded="${!closed.has(s.id)}">${CHEV}${s.t}${s.sum?`<span class="sum">${s.sum}</span>`:""}</button><div class="in">${s.c}</div></section>`).join("")}</div>`;
+  const foot=mode==="form"?(q1==="A"?`<div class="df">${q3==="B"?'<span class="save" id="savest" style="margin-right:auto"></span>':""}<button class="btn">Annuler</button><button class="btn pri">Enregistrer</button></div>`:`<div class="df"><span class="hint" style="margin-right:auto">Pied de FormPage</span><button class="btn">Annuler</button><button class="btn pri">Enregistrer</button></div>`):"";
+  $("#drawer").innerHTML=head+body+foot;renderDrawerHead();
+}
+function api(){return `<Drawer
+  header={{ title: env.name }}
+  sections={sections}                         // repliables, « Tout replier » dès 3 sections ; openSectionId="acces"
+  ${pick("Q1")==="B"?`>\n  <FormPage variant="panel" …/>\n</Drawer>`:`form={{ submitLabel: "Enregistrer", onSubmit, onCancel, isDirty }}
+  autosave={{ onSave: (values) => save(values), delay: 800 }}   // statut : Enregistrement… / Enregistré / À corriger / Échec · Réessayer
+  draftKey={\`environnement-\${env.id}\`}       // brouillon local, proposé par une Alert
+/>`}
+
+<Tabs placement="content" items={[{ id: "envs", label: "Environnements", meta: "4" }, …, { id: "plus", label: "Plus", menu: [...] }]} />
+
+<SegmentedControl selectionMode="multiple" label="Environnements affichés" options={…7 au plus} value={set} onChange={setSet} />
+
+<DropdownMenu trigger={<Button>Ajouter</Button>} searchable items={groups} />   // filtre dès 8 éléments
+
+<Popover anchorRef={agentButtonRef} isOpen={open} onOpenChange={setOpen} title="Nouvel agent" subtitle="Produit Atelier" width="lg">…</Popover>
+
+<Modal id="journal-ci" title="Journal" isMovable isMaximizable isOpen={open} onOpenChange={setOpen}>…</Modal>
+
+<List items={envs} onMove={(ids, target) => reorder(ids, target)} … />`;}
+
+/* ---------- Événements ---------- */
+$("#body").addEventListener("click",e=>{
+  const t=e.target.closest("[data-tab]");if(t){tab=t.dataset.tab;render();return;}
+  const f=e.target.closest("[data-f]");if(f){const id=f.dataset.f;filters.has(id)?filters.delete(id):filters.add(id);render();return;}
+  const li=e.target.closest("[data-env]");if(li&&!e.target.closest("[data-grip]")){selected=li.dataset.env;mode=mode;render();}
+});
+function announce(t){const a=$("#announce");if(a)a.textContent=t;}
+function moveEnv(id,d){const i=envs.findIndex(e=>e.id===id),j=i+d;if(j<0||j>=envs.length)return;const [x]=envs.splice(i,1);envs.splice(j,0,x);render();document.querySelector(`[data-env="${id}"]`).focus();announce(`${x.n} : position ${j+1} sur ${envs.length}`);}
+$("#body").addEventListener("keydown",e=>{const li=e.target.closest("[data-env]");if(!li)return;const id=li.dataset.env;
+  if(e.key===" "&&!lifted){lifted=id;render();document.querySelector(`[data-env="${id}"]`).focus();announce("Saisi. Flèches pour déplacer, Entrée pour déposer, Échap pour annuler.");e.preventDefault();}
+  else if(lifted&&(e.key==="ArrowUp"||e.key==="ArrowDown")){moveEnv(id,e.key==="ArrowUp"?-1:1);e.preventDefault();}
+  else if(lifted&&(e.key==="Enter"||e.key===" ")){lifted=null;render();document.querySelector(`[data-env="${id}"]`).focus();announce("Déposé.");e.preventDefault();}
+  else if(lifted&&e.key==="Escape"){lifted=null;render();announce("Annulé.");}
+});
+let drag=null;
+$("#body").addEventListener("pointerdown",e=>{const g=e.target.closest("[data-grip]");if(!g)return;drag=g.dataset.grip;lifted=drag;render();e.preventDefault();});
+document.addEventListener("pointermove",e=>{if(!drag)return;const over=document.elementFromPoint(e.clientX,e.clientY);const li=over&&over.closest("[data-env]");if(li&&li.dataset.env!==drag){const i=envs.findIndex(x=>x.id===drag),j=envs.findIndex(x=>x.id===li.dataset.env);const [x]=envs.splice(i,1);envs.splice(j,0,x);render();}});
+document.addEventListener("pointerup",()=>{if(drag){drag=null;lifted=null;render();}});
+$("#drawer").addEventListener("input",e=>{const k=e.target.dataset.k;if(k){edit(k,e.target.value);if(k==="name")$("#drawer .dh .t").textContent=e.target.value||"Sans nom";}});
+$("#drawer").addEventListener("click",e=>{const s=e.target.closest("[data-sec]");if(s){const id=s.dataset.sec;closed.has(id)?closed.delete(id):closed.add(id);renderDrawer();return;}
+  if(e.target.closest("#collapse")){const ids=[...document.querySelectorAll("[data-sec]")].map(x=>x.dataset.sec);const all=ids.every(i=>closed.has(i));ids.forEach(i=>all?closed.delete(i):closed.add(i));renderDrawer();return;}
+  if(e.target.closest("#dclose")){panelOpen=false;render();}});
+$("#b-panel").onclick=()=>{panelOpen=!panelOpen;render();};
+$("#crash-save").onclick=()=>{failNext=true;mode="form";document.querySelectorAll('[data-tg="mode"] button').forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="form"));render();edit("note",form.note+" ");};
+/* Calque : menu, volet, modale */
+function closeLayer(){layer=null;$("#layer").innerHTML="";document.querySelectorAll(".anchor-mark").forEach(x=>x.classList.remove("anchor-mark"));}
+function place(el,btn,alignRight){const a=app.getBoundingClientRect(),b=btn.getBoundingClientRect();el.style.top=(b.bottom-a.top+4)+"px";if(alignRight)el.style.right=(a.right-b.right)+"px";else el.style.left=(b.left-a.left)+"px";}
+const ITEMS=[["Environnement",[["Environnement vide",""],["Copier un environnement","Mod+D"]]],["Variable",[["Variable",""],["Variable secrète",""],["Importer un fichier .env",""]]],["Accès",[["Profil",""],["Personne",""],["Groupe",""],["Compte de service",""]]]];
+function menu(btn){closeLayer();layer="menu";const el=document.createElement("div");el.className="pop menu";el.setAttribute("role","menu");$("#layer").appendChild(el);place(el,btn,true);
+  const draw=q=>{const searchable=pick("Q6")!=="B";let html=searchable?`<input placeholder="Filtrer…" aria-label="Filtrer le menu" value="${q}">`:"";let any=0;ITEMS.forEach(([g,its])=>{const m=its.filter(([l])=>l.toLowerCase().includes(q.toLowerCase()));if(!m.length)return;any++;html+=`<div class="g">${g}</div>`+m.map(([l,k])=>`<div class="it" role="menuitem">${l}<span>${k}</span></div>`).join("");});if(!any)html+='<div class="none">Aucun résultat</div>';el.innerHTML=html;const i=el.querySelector("input");if(i){i.focus();i.setSelectionRange(q.length,q.length);i.oninput=()=>draw(i.value);}};
+  draw("");el.onclick=e=>{if(e.target.closest(".it"))closeLayer();};}
+function popover(btn){closeLayer();layer="vol";btn.classList.add("anchor-mark");const el=document.createElement("div");el.className="pop vol";el.setAttribute("role","dialog");$("#layer").appendChild(el);place(el,btn,true);
+  el.innerHTML=pick("Q7")==="B"?`<div class="vb"><p class="hint" style="margin:0">Option B : chaque endroit qui ouvre le volet rend son propre Popover, avec son bouton.</p></div>`:`<div class="vh">Nouvel agent<small>Produit Atelier</small><span class="sp"></span><button class="ib" id="vclose" aria-label="Fermer">✕</button></div><div class="vb"><label class="fld">Consigne<textarea rows="3" placeholder="Décrivez la tâche…"></textarea></label><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" id="vcancel">Annuler</button><button class="btn pri">Lancer</button></div></div>`;
+  const ta=el.querySelector("textarea");ta&&ta.focus();el.onclick=e=>{if(e.target.closest("#vclose,#vcancel")){closeLayer();btn.focus();}};}
+function modal(){closeLayer();layer="modal";const movable=pick("Q8")!=="B";
+  if(!movable){$("#layer").innerHTML=`<div class="scrim"></div><div class="modal" style="left:calc(50% - 220px);top:120px"><div class="mh" style="cursor:default"><span class="t">Journal</span><button class="ib" id="mclose">✕</button></div><div class="mb">Option B : le journal s'ouvre dans une fenêtre détachée (AppShell, D-490).\nCette modale reste fixe.</div></div>`;}
+  else $("#layer").innerHTML=`<div class="scrim none"></div><div class="modal ${modalMax?"max":""}" id="mdl" style="left:${modalPos.x}px;top:${modalPos.y}px" role="dialog" aria-label="Journal"><div class="mh" id="mh"><span class="t">Journal · build #482</span><button class="ib" id="mmax" aria-label="${modalMax?"Rétablir":"Agrandir"}">${modalMax?"⤡":"⤢"}</button><button class="ib" id="mclose" aria-label="Fermer">✕</button></div><div class="mb">[12:04:01] Installation des dépendances…\n[12:04:19] 1 204 paquets installés\n[12:04:20] Compilation…\n[12:05:02] Tests : 1 240 réussis\n[12:05:03] Image poussée : registry/app:2.14.1\n[12:05:04] Terminé</div></div>`;
+  $("#mclose").onclick=closeLayer;const mx=$("#mmax");if(mx)mx.onclick=()=>{modalMax=!modalMax;modal();};
+  const mh=$("#mh");if(mh){let st=null;mh.ondblclick=e=>{if(!e.target.closest("button")){modalMax=!modalMax;modal();}};mh.onpointerdown=e=>{if(e.target.closest("button")||modalMax)return;st={x:e.clientX-modalPos.x,y:e.clientY-modalPos.y};mh.setPointerCapture(e.pointerId);};mh.onpointermove=e=>{if(!st)return;modalPos={x:Math.max(0,e.clientX-st.x),y:Math.max(0,e.clientY-st.y)};$("#mdl").style.left=modalPos.x+"px";$("#mdl").style.top=modalPos.y+"px";};mh.onpointerup=()=>st=null;}
+}
+$("#b-menu").onclick=e=>{layer==="menu"?closeLayer():menu(e.currentTarget);};
+$("#b-agent").onclick=e=>{layer==="vol"?closeLayer():popover(e.currentTarget);};
+$("#b-log").onclick=()=>{layer==="modal"?closeLayer():modal();};
+document.addEventListener("pointerdown",e=>{if(!layer||layer==="modal")return;if(e.target.closest(".pop,#b-menu,#b-agent"))return;closeLayer();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&layer&&!lifted){closeLayer();}});
+document.querySelectorAll(".seg").forEach(seg=>seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));const v=b.dataset.v,tg=seg.dataset.tg;
+  if(tg==="theme"){tk.classList.toggle("dark",v==="dark");document.documentElement.dataset.theme=v;}
+  if(tg==="plat")tk.classList.toggle("desktop",v==="desktop");
+  if(tg==="mode"){mode=v;panelOpen=true;}
+  render();}));
+renderQuestions();render();
+}
+</script>
+</body>
+</html>

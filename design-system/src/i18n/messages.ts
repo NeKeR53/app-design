@@ -78,6 +78,17 @@ export interface SocleMessages {
   gridLoadingChildren: string;
   gridTrue: string;
   gridFalse: string;
+  autosaveInvalid: string;
+  autosaveFailed: string;
+  draftFound: string;
+  draftRestore: string;
+  draftDelete: string;
+  collapseAll: string;
+  expandAll: string;
+  filterMenu: string;
+  filterPlaceholder: string;
+  showValue: string;
+  hideValue: string;
   showMore: string;
   countOf: (n: number, total: number) => string;
   loadingResults: string;
@@ -689,6 +700,17 @@ export const frenchMessages: SocleMessages = {
   gridLoadingChildren: "Chargement des lignes enfants…",
   gridTrue: "VRAI",
   gridFalse: "FAUX",
+  autosaveInvalid: "À corriger",
+  autosaveFailed: "Échec de l'enregistrement",
+  draftFound: "Un brouillon non enregistré a été retrouvé.",
+  draftRestore: "Restaurer",
+  draftDelete: "Supprimer le brouillon",
+  collapseAll: "Tout replier",
+  expandAll: "Tout déplier",
+  filterMenu: "Filtrer le menu",
+  filterPlaceholder: "Filtrer…",
+  showValue: "Afficher la valeur",
+  hideValue: "Masquer la valeur",
   showMore: "Afficher plus",
   countOf: (n, t) => `${n} sur ${t}`,
   loadingResults: "Chargement des résultats",

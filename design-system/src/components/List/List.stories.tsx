@@ -254,3 +254,45 @@ export const Interrupteur: Story = {
     await expect(new Set(rights).size).toBe(1);
   },
 };
+
+const onReorder = fn();
+function Reorderable() {
+  const [items, setItems] = useState<ListItemData[]>([
+    { id: "a", title: "Relevé du matin" },
+    { id: "b", title: "Synthèse hebdomadaire" },
+    { id: "c", title: "Alerte de quota" },
+  ]);
+  return (
+    <div className="flex h-[240px] flex-col">
+      <List
+        label="Routines"
+        items={items}
+        onMove={(ids, target) => {
+          onReorder(ids, target);
+          setItems((list) => {
+            const moving = list.filter((i) => ids.includes(i.id));
+            const rest = list.filter((i) => !ids.includes(i.id));
+            const at = rest.findIndex((i) => i.id === target.id) + (target.position === "after" ? 1 : 0);
+            return [...rest.slice(0, at), ...moving, ...rest.slice(at)];
+          });
+        }}
+      />
+    </div>
+  );
+}
+
+/** Réordonner (D-517) : poignée au début de l'élément ; au clavier, Entrée saisit, flèches, Entrée dépose. */
+export const Reordonner: Story = {
+  render: () => <Reorderable />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const handle = c.getByRole("button", { name: "Déplacer Relevé du matin" });
+    await expect(handle).toBeInTheDocument();
+    handle.focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{Enter}");
+    await waitFor(() => expect(onReorder).toHaveBeenCalled());
+    await expect(onReorder.mock.calls[0]![0]).toEqual(["a"]);
+    await waitFor(() => expect(c.getAllByRole("row")[0]).toHaveTextContent("Synthèse hebdomadaire"));
+  },
+};

@@ -38,3 +38,17 @@ export const Bloc: Story = {
     await expect(region).toHaveFocus();
   },
 };
+
+/** Retour à la ligne (D-520) : une valeur longue sans espace passe à la ligne au lieu de déborder. */
+export const RetourALaLigne: Story = {
+  render: () => (
+    <div className="w-[200px]">
+      <Code wrap>projets/atlas/production/base-de-donnees/MOT_DE_PASSE_ADMINISTRATEUR_PRINCIPAL</Code>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const code = canvasElement.querySelector("code")!;
+    await expect(code.getBoundingClientRect().width).toBeLessThanOrEqual(200);
+    await expect(code.getClientRects().length).toBeGreaterThan(1);
+  },
+};

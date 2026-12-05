@@ -1,9 +1,12 @@
 /*
  * Contenu du panneau de détail d'AppShell. Spec : Drawer.spec.md.
  * Décisions : D-057 à D-061. Interrupteur : composant Toggle (D-136).
- * Forme déclarative : D-180 à D-185.
+ * Forme déclarative : D-180 à D-185. Mode formulaire : D-509. Tout replier : D-510. Enregistrement automatique : D-511.
  */
-import { Children, createContext, isValidElement, useContext, useId, useMemo, useState, type ReactNode } from "react";
+import { Children, createContext, isValidElement, useContext, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { AutosaveStatus, useAutosave, AUTOSAVE_DELAY } from "../../lib/autosave";
+import { useConfirm } from "../../components/Modal/useConfirm";
+import { IconButton } from "../../components/IconButton/IconButton";
 import { useReorder } from "../../lib/reorder";
 import { ActionBar, type Action } from "../ActionBar/ActionBar";
 import { Badge, type StatusTone } from "../../components/Badge/Badge";
@@ -16,7 +19,7 @@ import { Button } from "react-aria-components/Button";
 import { Button as SocleButton } from "../../components/Button/Button";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
-import { ChevronDown, ChevronRight, GripVertical } from "../../icons";
+import { ChevronDown, ChevronRight, ChevronsUpDown, GripVertical } from "../../icons";
 import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { Tooltip } from "../../components/Tooltip/Tooltip";
 import { OverflowTooltip } from "../../components/Tooltip/OverflowTooltip";
@@ -97,9 +100,37 @@ export interface DetailSection {
   defaultCollapsed?: boolean;
 }
 
+/** Mode formulaire du panneau (D-509). */
+export interface DrawerForm {
+  /** Envoi : bouton principal, Mod+Entrée. */
+  onSubmit: () => unknown;
+  /** Libellé de l'action principale : « Enregistrer », « Créer ». */
+  submitLabel: string;
+  /** Sans lui, ni « Annuler » ni Échap. Confirmé après une saisie (`isDirty`). */
+  onCancel?: () => void;
+  /** Défaut : « Annuler ». */
+  cancelLabel?: string;
+  /** Saisie non enregistrée : « Annuler » et Échap demandent avant de la perdre. */
+  isDirty?: boolean;
+  /** Envoi en cours : action principale en attente. */
+  isSaving?: boolean;
+  /**
+   * Enregistrement automatique (D-511) : `delay` ms après la dernière saisie, si les champs sont valides, `onSave`.
+   * L'état s'affiche en haut du panneau ; le pied disparaît.
+   */
+  autosave?: { onSave: () => unknown; delay?: number };
+}
+
 interface DetailPanelCommon {
   /** Phrase quand rien n'est sélectionné. */
   emptyMessage?: string;
+  /**
+   * Le panneau est un formulaire (D-509) : pied collé en bas (« Annuler », action principale), Mod+Entrée envoie,
+   * Échap annule (en demandant avant de perdre une saisie).
+   */
+  form?: DrawerForm;
+  /** Ouvre cette section et la fait défiler jusqu'à elle : lien depuis ailleurs (D-510). */
+  openSectionId?: string;
 }
 
 /** Forme à composants : `Drawer.Section` et `PropertyRow`. */
@@ -146,14 +177,125 @@ export type DrawerProps = DrawerComposedProps | DrawerDeclarativeProps;
 const IconColumn = createContext(false);
 const ActionHandlers = createContext<{ onDone?: (a: Action) => void; onError?: (a: Action, e: unknown) => void }>({});
 
+/** État replié des sections, partagé par le panneau pour « Tout replier » (D-510). */
+const SectionsState = createContext<{ closed: Record<string, boolean>; setClosed: (v: Record<string, boolean>) => void } | null>(null);
+
+/** « Tout replier » apparaît dès 3 sections (D-510). */
+const COLLAPSE_ALL_FROM = 3;
+
 export function Drawer(props: DrawerProps) {
+  const declarative = props.header !== undefined || props.sections !== undefined || "isLoading" in props || "hasError" in props || "isNotFound" in props || "isForbidden" in props;
+  const sectionIds = declarative
+    ? ((props as DrawerDeclarativeProps).sections ?? []).map((s) => ({ id: s.id, defaultCollapsed: Boolean(s.defaultCollapsed) }))
+    : Children.toArray((props as DrawerComposedProps).children)
+        .filter((c) => isValidElement<DrawerSectionProps>(c) && c.type === Section)
+        .map((c) => {
+          const p = (c as React.ReactElement<DrawerSectionProps>).props;
+          return { id: p.id, defaultCollapsed: Boolean(p.defaultCollapsed) };
+        });
+  return (
+    <DrawerFrame form={props.form} openSectionId={props.openSectionId} sectionIds={sectionIds}>
+      {declarative ? <Declarative {...(props as DrawerDeclarativeProps)} /> : <Composed {...(props as DrawerComposedProps)} />}
+    </DrawerFrame>
+  );
+}
+
+function Composed({ children, emptyMessage }: DrawerComposedProps) {
   const m = useMessages();
-  if (props.header !== undefined || props.sections !== undefined || "isLoading" in props || "hasError" in props || "isNotFound" in props || "isForbidden" in props)
-    return <Declarative {...(props as DrawerDeclarativeProps)} />;
-  const { children, emptyMessage } = props as DrawerComposedProps;
   if (!children || Children.count(children) === 0)
     return <p className="m-0 p-8 text-center text-fg-3">{emptyMessage ?? m.detailEmpty}</p>;
   return <div className="font-sans text-md text-fg">{children}</div>;
+}
+
+/** Cadre du panneau : état des sections, « Tout replier », mode formulaire et enregistrement automatique (D-509 à D-511). */
+function DrawerFrame({ form, openSectionId, sectionIds, children }: { form: DrawerForm | undefined; openSectionId: string | undefined; sectionIds: { id: string; defaultCollapsed: boolean }[]; children: ReactNode }) {
+  const m = useMessages();
+  const confirm = useConfirm();
+  const [closed, setClosed] = useStoredState<Record<string, boolean>>("detail:sections", {});
+  const rootRef = useRef<HTMLFormElement & HTMLDivElement>(null);
+  const isOpen = (s: { id: string; defaultCollapsed: boolean }) => !(closed[s.id] ?? s.defaultCollapsed);
+  const anyOpen = sectionIds.some(isOpen);
+  const toggleAll = () => setClosed({ ...closed, ...Object.fromEntries(sectionIds.map((s) => [s.id, anyOpen])) });
+
+  // Lien vers une section : elle s'ouvre et vient à l'écran (D-510).
+  const closedRef = useRef(closed);
+  closedRef.current = closed;
+  useEffect(() => {
+    if (!openSectionId) return;
+    if (closedRef.current[openSectionId] !== false) setClosed({ ...closedRef.current, [openSectionId]: false });
+    requestAnimationFrame(() =>
+      rootRef.current?.querySelectorAll<HTMLElement>("[data-section-id]").forEach((el) => {
+        if (el.dataset.sectionId === openSectionId) el.scrollIntoView({ block: "start" });
+      }),
+    );
+  }, [openSectionId, setClosed]);
+
+  const auto = form?.autosave;
+  const saver = useAutosave(() => auto?.onSave(), rootRef, auto?.delay ?? AUTOSAVE_DELAY);
+  const showTop = sectionIds.length >= COLLAPSE_ALL_FROM || Boolean(auto);
+  const top = showTop ? (
+    <div className="flex min-h-8 items-center justify-end gap-2 px-(--pad) pt-1.5">
+      {auto && <AutosaveStatus state={saver.state} onRetry={() => void saver.retry()} />}
+      {sectionIds.length >= COLLAPSE_ALL_FROM && <IconButton icon={<ChevronsUpDown />} label={anyOpen ? m.collapseAll : m.expandAll} onPress={toggleAll} />}
+    </div>
+  ) : null;
+
+  const state = <SectionsState.Provider value={{ closed, setClosed }}>{children}</SectionsState.Provider>;
+  if (!form)
+    return (
+      <div ref={rootRef}>
+        {top}
+        {state}
+      </div>
+    );
+
+  const cancel = async () => {
+    if (!form.onCancel) return;
+    if (form.isDirty && !(await confirm({ title: m.discardTitle, message: m.discardMessage, confirmLabel: m.discard, tone: "danger" }))) return;
+    form.onCancel();
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
+    if (e.defaultPrevented) return;
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      if (!auto) rootRef.current?.requestSubmit();
+      else void saver.retry();
+    } else if (e.key === "Escape" && form.onCancel) {
+      e.preventDefault();
+      e.stopPropagation();
+      void cancel();
+    }
+  };
+  return (
+    <form
+      ref={rootRef}
+      noValidate={Boolean(auto)}
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        void form.onSubmit();
+      }}
+      onKeyDown={onKeyDown}
+      {...(auto ? { onInputCapture: saver.schedule, onChangeCapture: saver.schedule } : {})}
+      aria-busy={form.isSaving || undefined}
+      className="flex min-h-full flex-col"
+    >
+      {top}
+      <div className="flex-1">{state}</div>
+      {!auto && (
+        // Pied collé en bas du panneau (D-509) : « Annuler » puis l'action principale.
+        <footer className="sticky bottom-0 z-10 flex items-center justify-end gap-2 border-t border-line bg-surface px-(--pad) py-2.5">
+          {form.onCancel && (
+            <SocleButton size="sm" onPress={() => void cancel()} isDisabled={Boolean(form.isSaving)}>
+              {form.cancelLabel ?? m.cancel}
+            </SocleButton>
+          )}
+          <SocleButton size="sm" type="submit" variant="primary" isPending={Boolean(form.isSaving)}>
+            {form.submitLabel}
+          </SocleButton>
+        </footer>
+      )}
+    </form>
+  );
 }
 
 /* ---------- Forme déclarative (D-180 à D-184) ---------- */
@@ -346,7 +488,11 @@ function Section(props: DrawerSectionProps) {
 
 /** `after` : contenu libre et texte vide de la forme déclarative, hors de la liste `dl`. */
 function SectionFrame({ id, title, footer, summary, actions, defaultCollapsed = false, children, after, sortable }: DrawerSectionProps & { after?: ReactNode; sortable?: Sortable }) {
-  const [closed, setClosed] = useStoredState<Record<string, boolean>>("detail:sections", {});
+  const [ownClosed, setOwnClosed] = useStoredState<Record<string, boolean>>("detail:sections", {});
+  // Dans un panneau, l'état est partagé (Tout replier, D-510).
+  const shared = useContext(SectionsState);
+  const closed = shared?.closed ?? ownClosed;
+  const setClosed = shared?.setClosed ?? setOwnClosed;
   const { onDone, onError } = useContext(ActionHandlers);
   const open = !(closed[id] ?? defaultCollapsed);
   const headId = useId();
@@ -356,6 +502,7 @@ function SectionFrame({ id, title, footer, summary, actions, defaultCollapsed = 
   return (
     <section
       aria-labelledby={headId}
+      data-section-id={id}
       {...(sortable ? { "data-sortable-id": id, "data-sortable-scope": sortable.scope } : {})}
       className={cx("group/section border-b border-line px-(--pad) pt-3 pb-2.5 last:border-b-0", sortable?.dragged && "opacity-40")}
     >

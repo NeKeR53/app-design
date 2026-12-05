@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "../../components/Button/Button";
-import { Drawer, type DetailHeader, type DetailSection } from "./Drawer";
+import { Drawer, PropertyRow, type DetailHeader, type DetailSection } from "./Drawer";
+import { TextInput } from "../../components/TextInput/TextInput";
 import { DetailPanel } from "../../index";
 import type { Action } from "../ActionBar/ActionBar";
 import { Copy } from "../../../.storybook/story-icons";
@@ -346,5 +347,89 @@ export const SectionsRangees: Story = {
     await userEvent.click(c.getByRole("button", { name: "Basculer" }));
     await userEvent.click(c.getByRole("button", { name: "Basculer" }));
     await waitFor(() => expect(titles()).toEqual(["Modifications", "Plan", "Notes"]));
+  },
+};
+
+const onSave = fn();
+const onCancelForm = fn();
+function FormDrawer({ dirty = true }: { dirty?: boolean }) {
+  return (
+    <div className="w-[400px] border border-line">
+      <Drawer form={{ onSubmit: onSave, onCancel: onCancelForm, submitLabel: "Enregistrer", isDirty: dirty }}>
+        <Drawer.Section id="f-general" title="Général">
+          <TextInput label="Nom" defaultValue="Atlas" />
+        </Drawer.Section>
+      </Drawer>
+    </div>
+  );
+}
+
+/** Mode formulaire (D-509) : pied collé en bas, Mod+Entrée envoie, Échap demande avant de perdre la saisie. */
+export const FormulaireDansLePanneau: Story = {
+  beforeEach: () => {
+    onSave.mockClear();
+    onCancelForm.mockClear();
+  },
+  render: () => <FormDrawer />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("textbox", { name: "Nom" }));
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expect(onSave).toHaveBeenCalledTimes(1);
+    await userEvent.click(c.getByRole("button", { name: "Enregistrer" }));
+    await expect(onSave).toHaveBeenCalledTimes(2);
+    await userEvent.click(c.getByRole("textbox", { name: "Nom" }));
+    await userEvent.keyboard("{Escape}");
+    const dlg = await waitFor(() => within(document.body).getByRole("alertdialog"));
+    await expect(onCancelForm).not.toHaveBeenCalled();
+    await userEvent.click(within(dlg).getAllByRole("button").at(-1)!);
+    await waitFor(() => expect(onCancelForm).toHaveBeenCalledTimes(1));
+  },
+};
+
+/** Tout replier (D-510) : dès 3 sections, en haut du panneau ; le libellé suit l'état. */
+export const ToutReplier: Story = {
+  beforeEach: () => {
+    for (const k of Object.keys(localStorage)) if (k.endsWith("detail:sections")) localStorage.removeItem(k);
+  },
+  render: () => (
+    <div className="w-[400px] border border-line">
+      <Drawer>
+        <Drawer.Section id="r-a" title="Général"><PropertyRow label="Nom" value="Atlas" /></Drawer.Section>
+        <Drawer.Section id="r-b" title="Équipe"><PropertyRow label="Responsable" value="Camille Martin" /></Drawer.Section>
+        <Drawer.Section id="r-c" title="Historique"><PropertyRow label="Créé le" value="2 décembre" /></Drawer.Section>
+      </Drawer>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Tout replier" }));
+    for (const name of ["Général", "Équipe", "Historique"]) await expect(c.getByRole("button", { name })).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(c.getByRole("button", { name: "Tout déplier" }));
+    await expect(c.getByRole("button", { name: "Historique" })).toHaveAttribute("aria-expanded", "true");
+  },
+};
+
+const autoSaveDrawer = fn();
+/** Enregistrement automatique (D-511) : l'état en haut du panneau, sans pied. */
+export const EnregistrementAutomatique: Story = {
+  beforeEach: () => {
+    autoSaveDrawer.mockClear();
+  },
+  render: () => (
+    <div className="w-[400px] border border-line">
+      <Drawer form={{ onSubmit: fn(), submitLabel: "Enregistrer", autosave: { onSave: autoSaveDrawer, delay: 200 } }}>
+        <Drawer.Section id="a-general" title="Général">
+          <TextInput label="Nom" defaultValue="Atlas" isRequired />
+        </Drawer.Section>
+      </Drawer>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.queryByRole("button", { name: "Enregistrer" })).toBeNull();
+    await userEvent.type(c.getByRole("textbox", { name: /Nom/ }), " 2");
+    await waitFor(() => expect(autoSaveDrawer).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(c.getByRole("status")).toHaveTextContent("Enregistré"));
   },
 };

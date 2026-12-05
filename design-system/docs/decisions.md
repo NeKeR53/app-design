@@ -3725,3 +3725,107 @@
 - Raison : c'est la lecture habituelle d'un tableur, et l'accent suit le thème de l'app.
 - Options écartées : fond `--row-selected` des tableaux (confondu avec une ligne sélectionnée).
 - Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/DataGrid-v1.html, Q7. Story `PlageEtCollage`.
+
+## D-509 — Drawer : mode formulaire
+- Date : 2026-12-05
+- Portée : Drawer
+- Décision : Option `form` (`onSubmit`, `submitLabel`, `onCancel`, `cancelLabel`, `isDirty`, `isSaving`) : le panneau devient un formulaire, pied collé en bas (« Annuler », action principale), Mod+Entrée envoie, Échap annule et demande avant de perdre une saisie.
+- Raison : OneApp éditait dans le panneau avec un pied et des raccourcis faits main ; le panneau de détail est l'endroit naturel d'une modification courte.
+- Options écartées : `FormPage` rendu dans le panneau (deux en-têtes à concilier).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q1. Stories `FormulaireDansLePanneau`.
+
+## D-510 — Drawer : tout replier, ouvrir une section
+- Date : 2026-12-05
+- Portée : Drawer
+- Décision : Dès 3 sections, un bouton-icône en haut du panneau replie ou déplie toutes les sections ; son libellé suit l'état. `openSectionId` ouvre une section et la fait venir à l'écran. L'état replié des sections est partagé par le panneau.
+- Raison : Les panneaux longs de OneApp avaient leur propre « tout replier » et des liens vers une section.
+- Options écartées : Une option `collapseAll` à demander (oubliée dans la plupart des panneaux).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q2. Stories `ToutReplier`.
+
+## D-511 — Enregistrement automatique et brouillon local
+- Date : 2026-12-05
+- Portée : FormPage, Drawer
+- Décision : Option `autosave` (`onSave`, `delay` 800 ms par défaut) : après la dernière saisie, si les champs sont valides, enregistrement ; l'état « Enregistrement… », « Enregistré », « À corriger », « Échec · Réessayer » s'affiche dans l'en-tête, le pied disparaît. FormPage reçoit aussi `draftKey` : la saisie non enregistrée est gardée et proposée au retour (Restaurer, Supprimer le brouillon).
+- Raison : Les réglages et fiches de OneApp s'enregistraient seuls avec un statut fait main.
+- Options écartées : Statut dans le pied (moins visible quand le formulaire défile).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q3. Stories `EnregistrementAutomatique`, `Brouillon`.
+
+## D-512 — Tabs : onglets dans le contenu, compteur et menu
+- Date : 2026-12-05
+- Portée : Tabs
+- Décision : Option `placement="content"` : onglets soulignés sous un titre de section, même clavier, sans Mod+1 à 9 ; `meta` (compteur) et `menu` (chevron, clic droit, Maj+F10) par onglet, aussi pour les vues de la barre.
+- Raison : OneApp avait des onglets maison dans le contenu (fiche produit, équipe).
+- Options écartées : Le contrôle segmenté comme bascule de vue (pas de lien `tabpanel`).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q4. Stories `DansLeContenu`.
+
+## D-513 — SegmentedControl : jusqu'à 7 options, plusieurs choix, compteurs
+- Date : 2026-12-05
+- Portée : SegmentedControl
+- Décision : Jusqu'à 7 options ; `selectionMode="multiple"` (boutons bascule `aria-pressed`, `values`, `onValuesChange`, aucun choix permis) ; `meta` par option. Au-delà de 7, `Select` ou `ComboBox`.
+- Raison : Les filtres de statut de OneApp avaient 5 à 7 valeurs cumulables avec un compteur.
+- Options écartées : Des pastilles cochables (`TagGroup`) pour le choix multiple.
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q5. Stories `PlusieursChoix`, `AvecCompteurs`.
+
+## D-514 — DropdownMenu : menu long filtrable
+- Date : 2026-12-05
+- Portée : DropdownMenu
+- Décision : Dès 8 éléments (ou `searchable`), un champ de filtre en tête prend le focus ; le filtre ignore la casse et les accents, les sections restent, « Aucun résultat » quand rien ne correspond. `meta` sur un élément.
+- Raison : Les menus « Déplacer vers » et « Ajouter un membre » de OneApp dépassaient 20 éléments.
+- Options écartées : Un `ComboBox` (perd les raccourcis et les groupes du menu).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q6. Stories `MenuFiltrable`.
+
+## D-515 — Popover : ancre sans bouton, sous-titre
+- Date : 2026-12-05
+- Portée : Popover
+- Décision : `anchorRef` remplace `trigger` : le volet s'ouvre sous un élément existant (bouton de la barre, de la navigation), même ouvert par un raccourci, avec `isOpen` et `onOpenChange` ; fermé, le focus revient à l'ancre. `subtitle` sous le titre.
+- Raison : OneApp ouvrait des volets depuis des boutons déjà rendus ailleurs (barre, raccourci).
+- Options écartées : Garder `trigger` obligatoire (un Popover par endroit qui l'ouvre).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q7. Stories `AncreExistante`.
+
+## D-516 — Modal : fenêtre déplaçable et agrandissable
+- Date : 2026-12-05
+- Portée : Modal
+- Décision : `isMovable` : fenêtre non modale, sans fond, déplaçable par l'en-tête et par Alt+Maj+flèches, gardée dans l'écran, position mémorisée (`storageId`) ; Échap la ferme quand le focus est dedans. `isMaximizable` : « Agrandir » / « Restaurer » et double-clic sur l'en-tête.
+- Raison : Le journal de OneApp se garde à côté pendant qu'on travaille.
+- Options écartées : Une fenêtre détachée (D-490) : utile sur bureau, absente sur le web.
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q8. Stories `Deplacable`.
+
+## D-517 — List : réordonner
+- Date : 2026-12-05
+- Portée : List
+- Décision : `onMove(ids, { id, position })` : une poignée au début de chaque élément, au survol et au focus ; glisser à la souris ou au doigt ; au clavier, Entrée saisit, flèches, Entrée dépose, Échap annule (glisser-déposer de React Aria, annonces comprises).
+- Raison : OneApp rangeait ses listes avec une poignée maison.
+- Options écartées : Laisser l'app assembler `List` et `DragHandle` (clavier en conflit avec celui de la liste).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q9. Stories `Reordonner`.
+
+## D-518 — Highlight : termes recherchés dans un texte libre
+- Date : 2026-12-05
+- Portée : nouveau composant Highlight
+- Décision : `<Highlight text terms />` : termes en gras, sans tenir compte de la casse ni des accents ; même rendu que les tableaux et listes (D-087).
+- Raison : OneApp surlignait les résultats d'une recherche dans des cartes et des aperçus.
+- Options écartées : Un fond surligné (`mark`) : un second rendu de la recherche.
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q11. Stories `TermesEnGras`, `SansTerme`.
+
+## D-519 — TextInput : mot de passe avec œil
+- Date : 2026-12-05
+- Portée : TextInput
+- Décision : `type="password"` : bouton-icône « Afficher la valeur » au bout du champ (`aria-pressed`), valeur masquée par défaut, ni correcteur ni autocomplétion sauf `autoComplete` donné.
+- Raison : Les secrets de OneApp se saisissent et se vérifient.
+- Options écartées : Laisser le secret hors des champs.
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q10. Stories `MotDePasse`.
+
+## D-520 — Code : retour à la ligne
+- Date : 2026-12-05
+- Portée : Code
+- Décision : Option `wrap` : une valeur longue sans espace passe à la ligne n'importe où au lieu de déborder ou de défiler.
+- Raison : Noms et valeurs de secrets longs dans OneApp.
+- Options écartées : Garder « … » et l'info-bulle.
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q12. Stories `RetourALaLigne`.
+
+## D-521 — Modal : modale de travail
+- Date : 2026-12-05
+- Portée : Modal
+- Décision : `toolbar` (sous le titre : recherche, filtres, actions, comme la barre d'une page) et `detail` (panneau de 360 px à droite du corps, le plus souvent un `Drawer`), pour la taille `xl`.
+- Raison : Les secrets d'un produit se gèrent dans une grande modale dans OneApp.
+- Options écartées : Une page avec son panneau (on perd le contexte de la fiche produit).
+- Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Panneaux-formulaires-v1.html, Q13. Stories `ModaleDeTravail`.

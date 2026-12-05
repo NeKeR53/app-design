@@ -1,6 +1,6 @@
 # Drawer
 Statut : validé (2026-11-21) ; forme déclarative validée par délégation de l'utilisateur (2026-11-23) — Version : depuis 0.1.0 ; forme déclarative depuis la version qui suit 0.2.0
-Validation : docs/validation/components/DetailPanel-v1.html ; forme déclarative : docs/validation/components/DetailPanel-v2.html
+Validation : docs/validation/components/DetailPanel-v1.html ; forme déclarative : docs/validation/components/DetailPanel-v2.html, docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
 
 ## Rôle
 Contenu du panneau de détail d'AppShell (D-018) : les propriétés et les réglages de l'élément sélectionné, rangés en sections. Il se place dans le slot `detail` d'AppShell.
@@ -41,6 +41,8 @@ Aucune.
 | `Drawer.Section` : `summary` | `string \| { label, tone? }` | aucun | État court après le chevron, lisible même replié : « 2 en retard » (D-183). |
 | `Drawer.Section` : `actions` | `ReadonlyArray<Action>` | aucune | Actions de la section, à droite du titre, zone `section` (D-110, D-113, D-183). |
 | `Drawer.Section` : `defaultCollapsed` | `boolean` | `false` | Repliée tant que l'utilisateur ne l'a pas ouverte ; son choix est mémorisé (D-183). |
+| `form` | `DrawerForm` | aucun | Mode formulaire (D-509) : `onSubmit`, `submitLabel`, `onCancel`, `cancelLabel`, `isDirty`, `isSaving`, `autosave` (D-511). |
+| `openSectionId` | `string` | aucune | Ouvre cette section et la fait venir à l'écran (D-510). |
 
 ### Forme déclarative (D-180)
 | Option | Type | Défaut | Description |
@@ -125,6 +127,9 @@ Aucune.
 | Section `defaultCollapsed` repliée, ouverte au clic, choix mémorisé ; résumé visible repliée (D-183) | verrouillé | `DeclaratifReplie` |
 | États : erreur, chargement, introuvable, vide ; barre et bandeau avec données (D-184) | verrouillé | `DeclaratifEtats` |
 | Accès refusé : cadenas, « Vous n'avez pas accès à cet élément », phrase, « Demander l'accès » facultatif ; passe avant les autres états et ne montre aucune donnée (D-351) | réglable par l'app (`isForbidden`) | `AccesRefuse` |
+| Mode formulaire : pied collé en bas (« Annuler », action principale), Mod+Entrée envoie, Échap annule et demande avant de perdre une saisie (D-509) | réglable par l'app (`form`) | `FormulaireDansLePanneau` |
+| « Tout replier » / « Tout déplier » en haut du panneau dès 3 sections ; `openSectionId` ouvre une section et y défile (D-510) | verrouillé (3 sections) ; réglable par l'app (`openSectionId`) | `ToutReplier` |
+| Enregistrement automatique : état en haut du panneau, sans pied (D-511) | réglable par l'app (`form.autosave`) | `EnregistrementAutomatique` |
 
 ## Contenu
 - Libellé : un nom court, sans deux-points (« Échéance »).
@@ -158,7 +163,7 @@ Uniquement dans le slot `detail` d'AppShell.
 Contient `IconButton`, `DropdownMenu`, `Toggle` (D-136), `Button` (D-100) et `Tooltip`. Forme déclarative : `ActionBar` (D-110), `Badge` (D-160), `SkeletonGroup` et `Skeleton` (D-165), `EmptyState` (D-166), et `FormattedValue` (D-170). Peut contenir `InlineEdit` comme valeur (D-324) et `Accordion` dans une section (D-321).
 
 ## Décisions
-D-007, D-015, D-018, D-025, D-026, D-040, D-047, D-057, D-058, D-059, D-060, D-061, D-084, D-085, D-110, D-113, D-116, D-160, D-165, D-166, D-170, D-171, D-180, D-181, D-182, D-183, D-184, D-185, D-240, D-241, D-242, D-321, D-324, D-399, D-433
+D-007, D-015, D-018, D-025, D-026, D-040, D-047, D-057, D-058, D-059, D-060, D-061, D-084, D-085, D-110, D-113, D-116, D-160, D-165, D-166, D-170, D-171, D-180, D-181, D-182, D-183, D-184, D-185, D-240, D-241, D-242, D-321, D-324, D-399, D-433, D-509, D-510, D-511
 
 ## Questions ouvertes
 Aucune.

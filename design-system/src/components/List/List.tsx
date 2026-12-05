@@ -1,16 +1,17 @@
 /*
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
- * licence Apache 2.0. Spec : List.spec.md. Décisions : D-068 à D-070, D-084 à D-087.
+ * licence Apache 2.0. Spec : List.spec.md. Décisions : D-068 à D-070, D-084 à D-087, D-517 (réordonner).
  */
 import type { ReactNode } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { GridList, GridListHeader, GridListItem, GridListSection } from "react-aria-components/GridList";
+import { DropIndicator, useDragAndDrop } from "react-aria-components/useDragAndDrop";
 import { ListLayout, Virtualizer } from "react-aria-components/Virtualizer";
 import { Button } from "react-aria-components/Button";
 import { Checkbox } from "react-aria-components/Checkbox";
 import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
 import { ErrorBanner, highlight, LoadError, NoResults, ReloadBar, RetryButton, type ResultsStateProps } from "../../lib/results";
-import { Check } from "../../icons";
+import { Check, GripVertical } from "../../icons";
 import { DropdownMenu, useRowMenu } from "../DropdownMenu/DropdownMenu";
 import { useMessages } from "../../provider/SocleProvider";
 import { Tooltip } from "../Tooltip/Tooltip";
@@ -72,6 +73,11 @@ export interface ListProps extends ResultsStateProps {
    * élément (sa place reste vide).
    */
   itemToggle?: (item: ListItemData) => ListItemToggle | undefined;
+  /**
+   * Réordonner (D-517) : une poignée au début de chaque élément, au survol et au focus ; souris, doigt et clavier
+   * (Entrée saisit, flèches, Entrée dépose, Échap annule). L'app range ses éléments et les rend dans le nouvel ordre.
+   */
+  onMove?: (ids: string[], target: { id: string; position: "before" | "after" }) => void;
   /** Pied : « n sur N » et « Afficher plus » (layout-rules, ListPage). */
   totalCount?: number;
   onLoadMore?: () => void;
@@ -109,6 +115,7 @@ export function List({
   itemToggle,
   totalCount,
   onLoadMore,
+  onMove,
   isLoading,
   hasError,
   onRetry,
@@ -128,6 +135,17 @@ export function List({
 
   // Clic droit ou appui long sur tactile : le menu « … » de la ligne (D-066, D-007).
   const { rowMenuProps } = useRowMenu();
+  // Réordonner (D-517) : glisser-déposer de React Aria, entre les éléments seulement.
+  const byId = new Map(all.map((i) => [i.id, i]));
+  const { dragAndDropHooks } = useDragAndDrop({
+    getItems: (keys) => [...keys].map((k) => ({ "text/plain": byId.get(String(k))?.title ?? String(k) })),
+    onReorder: (e) => {
+      if (e.target.dropPosition === "on") return;
+      onMove?.([...e.keys].map(String), { id: String(e.target.key), position: e.target.dropPosition });
+    },
+    renderDropIndicator: (target) => <DropIndicator target={target} className="relative h-0 outline-none data-drop-target:before:absolute data-drop-target:before:inset-x-0 data-drop-target:before:-top-px data-drop-target:before:h-0.5 data-drop-target:before:bg-accent" />,
+    isDisabled: !onMove,
+  });
 
   const renderItem = (it: ListItemData) => {
     const toggle = itemToggle?.(it);
@@ -148,6 +166,16 @@ export function List({
         insetFocusRing,
       )}
     >
+      {onMove && (
+        // Poignée au début de l'élément, visible au survol et au focus (D-517), comme DragHandle (D-492).
+        <Button
+          slot="drag"
+          aria-label={m.moveItem(it.title)}
+          className={cx(buttonReset, "-ml-1.5 inline-grid size-[22px] shrink-0 cursor-grab place-items-center rounded-sm text-fg-3 opacity-0 group-data-focus-visible/item:opacity-100 group-data-hovered/item:opacity-100 data-focus-visible:opacity-100 data-hovered:bg-hover data-hovered:text-fg pointer-coarse:opacity-100 [&>svg]:size-3.5", focusRing)}
+        >
+          <GripVertical />
+        </Button>
+      )}
       {selectionMode === "multiple" && (
         <Checkbox slot="selection" className="group/cb invisible inline-grid size-4 shrink-0 place-items-center rounded-sm border-[1.5px] border-fg-3 bg-surface text-accent-fg group-data-hovered/item:visible group-data-focus-visible/item:visible data-selected:visible data-selected:border-accent data-selected:bg-accent pointer-coarse:visible">
           {({ isSelected }) => isSelected && <Check size={12} />}
@@ -220,7 +248,8 @@ export function List({
           {...(selectedKeys ? { selectedKeys } : {})}
           {...(onSelectionChange ? { onSelectionChange: (k: Selection) => onSelectionChange(k === "all" ? new Set(all.map((i) => i.id)) : k) } : {})}
           {...(onAction ? { onAction: (k: Key) => onAction(String(k)) } : {})}
-          className={cx("min-h-0 flex-1 overflow-auto outline-none", virtual && "max-h-dvh")}
+          {...(onMove ? { dragAndDropHooks } : {})}
+          className={cx("min-h-0 flex-1 overflow-auto outline-none data-drop-target:outline-none", virtual && "max-h-dvh")}
         >
           {groups
             ? groups.map((g) => (

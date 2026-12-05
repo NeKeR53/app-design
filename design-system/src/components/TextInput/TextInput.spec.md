@@ -1,6 +1,6 @@
 # TextInput
 Statut : validé (2026-11-23) — Version : depuis 0.1.0
-Validation : docs/validation/components/FormFields-v1.html
+Validation : docs/validation/components/FormFields-v1.html, docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
 
 ## Rôle
 Champ de saisie d'une ligne de texte libre : un nom, une adresse e-mail, une URL, un numéro de téléphone, un mot de passe.
@@ -45,7 +45,7 @@ Les options communes de `Field` (`label`, `hideLabel`, `description`, `isRequire
 
 ## Exclus
 - Pas de nombre avec flèches (`NumberField`, à spécifier), pas de date (`DateField`, à spécifier).
-- Pas de bouton « Afficher le mot de passe », pas de préfixe ni de suffixe, pas d'icône dans cette version.
+- Pas de préfixe ni de suffixe, pas d'icône ; seul `password` a son bouton « Afficher la valeur » (D-519).
 - Pas de compteur sous la limite (seul `TextArea` en a un) ; au-delà de `maxLength`, le compteur « n caractères en trop » apparaît (D-343).
 - Les exclusions de `Field`.
 
@@ -63,6 +63,7 @@ Ceux de `Field` : par défaut, survol, focus, erreur, lecture seule, désactivé
 | Champ obligatoire vide : « Renseignez « <libellé> ». », libellé dans sa casse ; `requiredMessage` la remplace (D-344) | verrouillé (texte réglable) | `MessageObligatoire` |
 | `inputRef`, `id`, `onKeyDown`, `onFocus` portent sur l'élément saisi ; sans eux, rien ne change (D-478) | réglable par l'app | `FocusEtClavier` |
 | `mentions` : @ ouvre les suggestions sous le champ ; ↑↓, Entrée, Tab, clic insèrent « @Nom » ; Échap ferme la liste et la touche est annulée ; dans un `<dialog>` modal, la liste va dans le dialog (D-486) ; sans `mentions`, rien ne change (D-488) | réglable par l'app | `Mentions` |
+| `type="password"` : valeur masquée, bouton « Afficher la valeur » au bout (`aria-pressed`) ; ni correcteur ni autocomplétion sauf `autoComplete` donné (D-519) | réglable par l'app (`type`) | `MotDePasse` |
 
 ## Contenu
 Texte plus long que le cadre : il défile dans le cadre, sans ellipse. Les règles de libellé, d'aide et d'erreur sont celles de `Field`.
@@ -90,7 +91,7 @@ Celui de `Field`.
 `Field` et un `input`.
 
 ## Décisions
-D-022, D-130, D-131, D-132, D-133 ; D-343, D-344 ; D-478, D-486, D-488
+D-022, D-130, D-131, D-132, D-133 ; D-343, D-344 ; D-478, D-486, D-488, D-519
 
 ## Questions ouvertes
 Aucune.
