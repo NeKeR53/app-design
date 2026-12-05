@@ -1,6 +1,6 @@
 # Table
 Statut : validé (2026-11-22, options denses le 2026-11-23) — Version : depuis 0.1.0 ; options denses à la prochaine mineure
-Validation : docs/validation/components/Table-v1.html, docs/validation/components/Table-v3.html (menu de case, 2026-11-28), docs/validation/components/Table-v4.html (case teintée, 2026-11-28), docs/validation/components/Results-states-v1.html (états des résultats), docs/validation/components/Table-v2.html (tableau dense ; par délégation de l'utilisateur, 2026-11-23)
+Validation : docs/validation/components/Table-v1.html, docs/validation/components/Table-v3.html (menu de case, 2026-11-28), docs/validation/components/Table-v4.html (case teintée, 2026-11-28), docs/validation/components/Results-states-v1.html (états des résultats), docs/validation/components/Table-v2.html (tableau dense ; par délégation de l'utilisateur, 2026-11-23), docs/validation/components/DataGrid-v1.html (lignes enfants, 2026-12-05)
 
 ## Rôle
 Tableau de données : des éléments en lignes, leurs propriétés en colonnes, avec tri et sélection. Il sert dans la zone `list` du gabarit `ListPage` quand on compare plusieurs propriétés d'un élément à l'autre.
@@ -18,7 +18,8 @@ Ne pas l'utiliser pour :
 6. **Ligne de groupe** (si `groupBy`) : sur toute la largeur, chevron de 12 px en `--fg-3`, nom en `--fw-semibold`, « · n lignes » en `--fg-3`, sans fond ; elle se replie (D-272).
 7. **Précision** (si `rowDescription`) : sous le nom, dans la colonne principale, en `--fs-sm` et `--fg-3` (D-273) ; ou sur la même ligne, après le nom, avec `rowDescriptionPlacement="inline"` (D-500).
 8. **Case à menu** (si `cellMenu`) : la case entière est un bouton qui ouvre le menu de l'objet qu'elle montre (D-439).
-9. **Barre de sélection** (automatique) : quand au moins une ligne est cochée, la barre d'outils du gabarit affiche « n sélectionnés » et les actions groupées.
+9. **Lignes enfants** (si une ligne porte `children` ou `hasChildren`) : chevron dans la colonne principale, retrait de 16 px par niveau ; attente pendant le chargement des enfants (D-506).
+10. **Barre de sélection** (automatique) : quand au moins une ligne est cochée, la barre d'outils du gabarit affiche « n sélectionnés » et les actions groupées.
 
 ## Variantes
 Aucune. Le tableau occupe toute la largeur, sans cadre (D-062). Lignes compactes (D-063), séparées par un trait horizontal `--line` ; pas de trait vertical ni de zébrage (D-064). Le tableau dense n'est pas un second composant : ce sont les options `density`, `groupBy` et `rowDescription` (D-270).
@@ -43,10 +44,12 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 | `groupBy` | `(row) => string` | aucun | Range les lignes sous des lignes de groupe repliables, dans l'ordre de première apparition (D-272). |
 | `defaultCollapsedGroups` | `string[]` | `[]` | Groupes repliés au premier affichage ; ensuite l'état est mémorisé (D-272). |
 | `rowDescription` | `(row) => string \| undefined` | aucune | Précision sous le nom : toutes les lignes deviennent doubles (D-273). |
+| `expandedIds`, `defaultExpandedIds`, `onExpandedChange` | `Iterable<string>`, `(ids: Set<string>) => void` | aucune ligne dépliée | Lignes enfants dépliées (D-506). |
+| `loadChildren` | `(row) => Promise<T[]>` | aucun | Enfants d'une ligne `hasChildren`, chargés au premier dépliage ; en échec, la ligne se replie (D-506). |
 | `rowDescriptionPlacement` | `"below" \| "inline"` | `"below"` | `inline` : la précision suit le nom sur la même ligne, en `--fg-3`, et se coupe la première ; les lignes restent simples (D-500). |
 
 ## Exclus
-- Pas de cellule modifiable sur place dans cette version : on modifie dans le panneau de détail ou dans `FormPage`.
+- Pas de cellule modifiable sur place : on modifie dans le panneau de détail, dans `FormPage`, ou dans une `DataGrid` (D-502).
 - Pas de colonne figée à gauche dans cette version.
 - Pas de couleur de fond par ligne ; par case, seulement le ton d'un écart (`cellTone`, D-440). Sinon la couleur sert aux pastilles de statut : `BadgeDot` ou `Badge` dans `renderCell` (D-276).
 - Pas de menu de case sur la colonne principale : la ligne a son menu « … » (D-066, D-439).
@@ -89,6 +92,7 @@ Au-delà de 100 lignes affichées (lignes de groupe comprises), seules les ligne
 | Lignes de groupe : clic, Entrée ou Espace replient ; état mémorisé ; jamais sélectionnées ni ouvertes (D-272) | verrouillé | `Groupes` |
 | Lignes doubles : `--row-h` + 12 px (D-273) | réglable par l'app (`rowDescription`) | `LignesDoubles` |
 | Précision sur la même ligne, coupée la première (D-500) | réglable par l'app (`rowDescriptionPlacement`) | `PrecisionEnLigne` |
+| Lignes enfants : chevron, retrait de 16 px par niveau ; sur la ligne, → déplie, ← replie puis remonte au parent ; clic sur le chevron ; enfants chargés au premier dépliage (D-506) | réglable par l'app (`children`, `hasChildren`, `loadChildren`, `expandedIds`) | `LignesEnfants` |
 | Largeur déclarée sous 80 px respectée (D-274) | verrouillé | `LargeurEtroite` |
 | En-tête coupé : libellé complet en info-bulle (D-275) | verrouillé | `EnTeteCoupe` |
 
@@ -109,6 +113,7 @@ Hauteur de ligne et d'en-tête : `--row-h` (34 px en web, 28 px en desktop) (D-0
 - Espace : coche ou décoche la ligne (sélection multiple). Mod+A : tout cocher.
 - Entrée : ouvre la ligne ; sur une case à menu, ouvre son menu (Espace aussi) (D-439). Maj+F10 ou touche Menu : menu « … » de la ligne.
 - Sur une ligne de groupe : Entrée ou Espace replient ou déplient (D-272).
+- Sur une ligne parente : → déplie, puis entre dans les cases ; ← replie ; sur une ligne enfant, ← remonte au parent (D-506).
 
 ## Accessibilité
 - Rôle `grid` (React Aria `Table`), avec `aria-sort` sur la colonne triée ; sans tri (ordre d'origine), aucune colonne ne porte `aria-sort` croissant ou décroissant.
@@ -116,6 +121,7 @@ Hauteur de ligne et d'en-tête : `--row-h` (34 px en web, 28 px en desktop) (D-0
 - La case « tout cocher » de l'en-tête a un nom : « Tout sélectionner ».
 - Les actions de ligne ont un nom qui reprend la ligne : « Archiver Rapport trimestriel ».
 - Une case à menu est un bouton `aria-haspopup="menu"` qui porte `aria-expanded` ; son menu est nommé par `label` (D-439).
+- Avec des lignes enfants, rôle `treegrid` ; chaque ligne porte `aria-level`, une ligne parente `aria-expanded`, `aria-busy` pendant le chargement (D-506).
 - La ligne de groupe porte `aria-expanded` ; elle n'est pas sélectionnable (`disabledBehavior="selection"`).
 
 ## Taille d'écran
@@ -134,7 +140,7 @@ Contient `Checkbox` (à spécifier), `IconButton`, `DropdownMenu`, `Tooltip` `Sk
 Avec `SocleProvider color="tinted"` : ligne choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
 
 ## Décisions
-D-004, D-007, D-021, D-025, D-026, D-039, D-040, D-053, D-054, D-062, D-063, D-064, D-065, D-066, D-067, D-084, D-085, D-086, D-087, D-270, D-271, D-272, D-273, D-274, D-275, D-276, D-277 (remplacée), D-337, D-434, D-439, D-440
+D-004, D-007, D-021, D-025, D-026, D-039, D-040, D-053, D-054, D-062, D-063, D-064, D-065, D-066, D-067, D-084, D-085, D-086, D-087, D-270, D-271, D-272, D-273, D-274, D-275, D-276, D-277 (remplacée), D-337, D-434, D-439, D-440, D-500, D-502, D-506
 
 ## Questions ouvertes
 Aucune.

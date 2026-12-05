@@ -66,6 +66,18 @@ export interface SocleMessages {
   /** Nom du bouton « … » d'une ligne. */
   moreActionsFor: (row: string) => string;
   groupCount: (n: number) => string;
+  /* DataGrid (D-502 à D-508) */
+  gridCopy: string;
+  gridCut: string;
+  gridPaste: string;
+  gridClear: string;
+  gridSkipped: (n: number) => string;
+  gridNotSaved: string;
+  gridNumberExpected: string;
+  gridPasteKeyboard: string;
+  gridLoadingChildren: string;
+  gridTrue: string;
+  gridFalse: string;
   showMore: string;
   countOf: (n: number, total: number) => string;
   loadingResults: string;
@@ -666,6 +678,17 @@ export const frenchMessages: SocleMessages = {
   rowAction: (a, r) => `${a} ${r}`,
   moreActionsFor: (r) => `Plus d'actions pour ${r}`,
   groupCount: (n) => `${n} ligne${n > 1 ? "s" : ""}`,
+  gridCopy: "Copier",
+  gridCut: "Couper",
+  gridPaste: "Coller",
+  gridClear: "Effacer",
+  gridSkipped: (n) => `${n} case${n > 1 ? "s" : ""} ignorée${n > 1 ? "s" : ""} : lecture seule, valeur refusée ou hors du tableau.`,
+  gridNotSaved: "La modification n'a pas été enregistrée.",
+  gridNumberExpected: "Saisissez un nombre.",
+  gridPasteKeyboard: "Pour coller ici, utilisez Ctrl+V.",
+  gridLoadingChildren: "Chargement des lignes enfants…",
+  gridTrue: "VRAI",
+  gridFalse: "FAUX",
   showMore: "Afficher plus",
   countOf: (n, t) => `${n} sur ${t}`,
   loadingResults: "Chargement des résultats",
