@@ -348,7 +348,9 @@ export function AppShell(props: AppShellProps) {
             </>
           )}
           {/* Recherche de la liste (D-531) : au centre de la place libre, jamais plus large que la recherche elle-même. */}
-          {search && <div className="flex min-w-0 flex-1 basis-0 justify-center max-tablet:hidden">{search}</div>}
+          {/* Quand la place manque, la recherche rétrécit (320 px au plus, 160 px au moins) au lieu de passer sous les
+              actions. */}
+          {search && <div className="flex min-w-40 flex-1 basis-0 justify-center max-tablet:hidden [&_[role=search]]:max-w-full">{search}</div>}
           {/* Actions de la page (D-222) : le slot prend la place libre, sans dépendre de son contenu ;
               ActionBar y replie ses actions quand la place manque (D-221), avant les onglets de vues.
               Sa largeur minimale (--socle-fit-min) est posée par ActionBar : ce qui reste tout replié. */}
