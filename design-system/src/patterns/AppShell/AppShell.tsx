@@ -37,6 +37,12 @@ export interface AppShellProps {
   onViewClose?: (id: string) => void;
   /** Actions de la page : `ActionBar zone="topbar"` et boutons-icônes `IconButton` (cloche…) (D-222). */
   actions?: ReactNode;
+  /**
+   * Recherche de la liste affichée (`SearchInput`), au centre de la barre, entre les onglets et les actions (D-531).
+   * Pour une page dont le contenu est une seule liste ou un seul tableau ; une page à plusieurs zones garde la
+   * recherche dans la barre d'outils de `Page`.
+   */
+  search?: ReactNode;
   /** La sidebar de l'app (`Sidebar`). */
   sidebar: ReactElement<SidebarProps>;
   /** Contenu du panneau de détail ; sans lui, ni colonne ni bouton (D-018). */
@@ -120,7 +126,7 @@ export function AppShell(props: AppShellProps) {
   const bar = usePageBarHost();
   const pb = bar.state;
 
-  const { actions, sidebar, tabbar, history = true, children } = props;
+  const { actions, search, sidebar, tabbar, history = true, children } = props;
   const pageTitle = pb ? pb.title : (props.pageTitle ?? "");
   const pageIcon = pb ? (pb.hasIcon ? <span ref={bar.slotRefs.icon} className="contents" /> : undefined) : props.pageIcon;
   const pageHue = pb ? pb.hue : props.pageHue;
@@ -341,6 +347,8 @@ export function AppShell(props: AppShellProps) {
               <Tabs id={viewsId} pageTitle={pageTitle} items={views} selectedId={activeView} onSelectionChange={onViewChange} {...(onViewClose ? { onClose: onViewClose } : {})} />
             </>
           )}
+          {/* Recherche de la liste (D-531) : au centre de la place libre, jamais plus large que la recherche elle-même. */}
+          {search && <div className="flex min-w-0 flex-1 basis-0 justify-center max-tablet:hidden">{search}</div>}
           {/* Actions de la page (D-222) : le slot prend la place libre, sans dépendre de son contenu ;
               ActionBar y replie ses actions quand la place manque (D-221), avant les onglets de vues.
               Sa largeur minimale (--socle-fit-min) est posée par ActionBar : ce qui reste tout replié. */}

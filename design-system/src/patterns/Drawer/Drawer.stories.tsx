@@ -433,3 +433,33 @@ export const EnregistrementAutomatique: Story = {
     await waitFor(() => expect(c.getByRole("status")).toHaveTextContent("Enregistré"));
   },
 };
+
+/** Avec un en-tête d'objet : « Tout replier » dans la ligne du titre, titre à la taille du nom de page (D-528, D-529). */
+export const ToutReplierDansLEnTete: Story = {
+  beforeEach: () => {
+    for (const k of Object.keys(localStorage)) if (k.endsWith("detail:sections")) localStorage.removeItem(k);
+  },
+  render: () => (
+    <div className="w-[400px] border border-line">
+      <Drawer
+        header={{ title: "Atlas", subtitle: "Projet" }}
+        sections={[
+          { id: "h-a", title: "Général", fields: [{ label: "Nom", value: "Atlas" }] },
+          { id: "h-b", title: "Équipe", fields: [{ label: "Responsable", value: "Camille Martin" }] },
+          { id: "h-c", title: "Historique", fields: [{ label: "Créé le", value: "2 décembre" }] },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const title = c.getByRole("heading", { name: "Atlas" });
+    const collapse = c.getByRole("button", { name: "Tout replier" });
+    // Même ligne que le titre : leurs boîtes se chevauchent verticalement.
+    const t = title.getBoundingClientRect();
+    const b = collapse.getBoundingClientRect();
+    await expect(b.top).toBeLessThan(t.bottom);
+    await userEvent.click(collapse);
+    await expect(c.getByRole("button", { name: "Général" })).toHaveAttribute("aria-expanded", "false");
+  },
+};

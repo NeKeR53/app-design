@@ -338,6 +338,7 @@ export interface SocleMessages {
   zoomIn: string;
   zoomOut: string;
   fitWidth: string;
+  fitPage: string;
   zoomPercent: (n: number) => string;
   download: string;
   readingDocument: string;
@@ -945,6 +946,7 @@ export const frenchMessages: SocleMessages = {
   zoomIn: "Zoom avant",
   zoomOut: "Zoom arrière",
   fitWidth: "Ajuster à la largeur",
+  fitPage: "Page entière",
   zoomPercent: (n) => `${n} %`,
   download: "Télécharger",
   readingDocument: "Lecture du document…",

@@ -44,6 +44,7 @@ export const ICON_NAMES = [
   "ZoomIn",
   "ZoomOut",
   "FitWidth",
+  "FitPage",
   "Download",
   "Heading1",
   "Heading2",
@@ -272,6 +273,8 @@ export const ZoomOut = icon(
   "ZoomOut",
 );
 export const FitWidth = icon(<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" />, "FitWidth");
+/** Page entière dans la zone : une feuille et ses quatre coins (D-527). */
+export const FitPage = icon(<path d="M8 4h8v16H8zM4 8V4h2M20 8V4h-2M4 16v4h2M20 16v4h-2" />, "FitPage");
 export const Download = icon(<path d="M12 4v11M7 10l5 5 5-5M5 20h14" />, "Download");
 
 /* Markdown et MarkdownEditor (D-304, D-307) */

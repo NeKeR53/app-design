@@ -33,6 +33,7 @@ Aucune. Le format choisit le contenu de la zone.
 | `label` | `string` | — (obligatoire) | Nom accessible du document : « Facture F-2026-114 ». |
 | `src` | `string` | — | Adresse `data:`, `blob:` ou `https:`. Une seule source : `src` ou `data`. |
 | `data` | `Blob \| ArrayBuffer \| Uint8Array` | — | Octets du document (un `File` déposé, une réponse lue). |
+| `initialZoom` | `"width" \| "page"` | `"width"` | Zoom à l'ouverture : ajuster à la largeur, ou page entière (largeur et hauteur). Le bouton « Page entière » de la barre fait de même à tout moment (D-527). |
 | `name` | `string` | nom du `File` | Nom du fichier : affiché dans la barre, sert à reconnaître le format. |
 | `type` | `string` | type du `Blob` | Type MIME, quand la source ne le dit pas. |
 | `loadPdf` | `() => Promise<PdfEngine>` | aucun | Charge pdf.js : `() => import("pdfjs-dist")` (D-311). Sans lui, un PDF est en erreur. |

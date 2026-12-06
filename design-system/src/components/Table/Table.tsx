@@ -68,6 +68,13 @@ export interface TableBaseProps<T extends { id: string }> extends ResultsStatePr
   /** Nom accessible du tableau. */
   label: string;
   columns: TableColumn[];
+  /**
+   * Largeur du tableau (D-530). `fill` (défaut) : il prend toute la largeur, la première colonne (ou les colonnes
+   * `grow`) occupe la place restante. `content` : chaque colonne garde sa largeur, première comprise (réglable
+   * comme les autres) ; les colonnes restent collées au nom et la place libre est à droite. Pour les tableaux à
+   * colonnes étroites et répétées (un environnement, un mois par colonne).
+   */
+  width?: "fill" | "content";
   rows: T[];
   /** Contenu d'une cellule. Défaut : la valeur texte de `row[columnId]`. */
   renderCell?: (row: T, columnId: string) => ReactNode;
@@ -193,8 +200,10 @@ export function Table<T extends { id: string }>({
   defaultExpandedIds,
   onExpandedChange,
   loadChildren,
+  width: tableWidth = "fill",
 }: TableProps<T>) {
   const m = useMessages();
+  const content = tableWidth === "content";
   const key = storageId ?? label;
   // Colonnes masquées par l'app ou l'utilisateur ; la principale et les `required` restent (D-346).
   const hidden = new Set(hiddenColumns ?? []);
@@ -395,7 +404,7 @@ export function Table<T extends { id: string }>({
           className={cx("socle-focus-scroll relative min-h-0 flex-1 overflow-auto", virtual && "max-h-dvh")}
           onResizeEnd={(map) => {
             const next = { ...widths };
-            const resizable = new Set(columns.slice(1).map((c) => c.id));
+            const resizable = new Set((content ? columns : columns.slice(1)).map((c) => c.id));
             map.forEach((v, k) => {
               if (typeof v === "number" && resizable.has(String(k))) next[String(k)] = Math.round(v);
             });
@@ -423,7 +432,7 @@ export function Table<T extends { id: string }>({
             }}
             {...(groupKeys.length ? { disabledKeys: groupKeys, disabledBehavior: "selection" as const } : {})}
             {...(onAction ? { onRowAction: (k: Key) => !String(k).startsWith(GROUP_PREFIX) && onAction(String(k)) } : {})}
-            className={cx("w-full border-separate border-spacing-0 outline-none", multiple && checkedCount > 1 && "socle-has-checked")}
+            className={cx(content ? "w-max" : "w-full", "border-separate border-spacing-0 outline-none", multiple && checkedCount > 1 && "socle-has-checked")}
           >
             <TableHeader className="socle-table-head sticky top-0 z-[2] bg-surface">
               {multiple && (
@@ -440,10 +449,10 @@ export function Table<T extends { id: string }>({
                   isRowHeader={i === 0}
                   allowsSorting={Boolean(col.sortable)}
                   {...(i === 0
-                    ? anyGrow
+                    ? anyGrow || content
                       ? { defaultWidth: widths[col.id] ?? col.width ?? FIRST_W, minWidth: 160 }
                       : { minWidth: 160 }
-                    : col.grow
+                    : col.grow && !content
                       ? { defaultWidth: widths[col.id] ?? "1fr", minWidth: Math.max(NARROW_W, col.width ?? MIN_W) }
                       : { defaultWidth: widths[col.id] ?? col.width ?? 140, minWidth: Math.max(NARROW_W, Math.min(MIN_W, col.width ?? MIN_W)), maxWidth: MAX_W })}
                   className={cx(
@@ -461,7 +470,7 @@ export function Table<T extends { id: string }>({
                       {/* Libellé coupé : libellé complet en info-bulle (D-275). */}
                       <OverflowTooltip text={col.label} />
                       {allowsSorting && <span className="inline-grid w-3 place-items-center">{sortDirection === "ascending" ? <ArrowUp size={12} /> : sortDirection === "descending" ? <ArrowDown size={12} /> : null}</span>}
-                      {i > 0 && (
+                      {(i > 0 || content) && (
                         <span
                           className="absolute top-1.5 right-0 bottom-1.5"
                           onDoubleClick={() => {

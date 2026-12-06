@@ -128,10 +128,11 @@ Aucune.
 | États : erreur, chargement, introuvable, vide ; barre et bandeau avec données (D-184) | verrouillé | `DeclaratifEtats` |
 | Accès refusé : cadenas, « Vous n'avez pas accès à cet élément », phrase, « Demander l'accès » facultatif ; passe avant les autres états et ne montre aucune donnée (D-351) | réglable par l'app (`isForbidden`) | `AccesRefuse` |
 | Mode formulaire : pied collé en bas (« Annuler », action principale), Mod+Entrée envoie, Échap annule et demande avant de perdre une saisie (D-509) | réglable par l'app (`form`) | `FormulaireDansLePanneau` |
-| « Tout replier » / « Tout déplier » en haut du panneau dès 3 sections ; `openSectionId` ouvre une section et y défile (D-510) | verrouillé (3 sections) ; réglable par l'app (`openSectionId`) | `ToutReplier` |
+| « Tout replier » / « Tout déplier » dès 3 sections : dans la ligne de l'en-tête d'objet, à droite du titre, quand il y en a un (D-528), sinon en haut du panneau ; `openSectionId` ouvre une section et y défile (D-510) | verrouillé (3 sections) ; réglable par l'app (`openSectionId`) | `ToutReplier` |
 | Enregistrement automatique : état en haut du panneau, sans pied (D-511) | réglable par l'app (`form.autosave`) | `EnregistrementAutomatique` |
 
 ## Contenu
+- Titre de l'en-tête d'objet : `--fs-md`, la taille du nom de la page dans la barre du haut ; deux lignes au plus, puis ellipse et info-bulle (D-529).
 - Libellé : un nom court, sans deux-points (« Échéance »).
 - Libellé trop long : passe à la ligne dans sa colonne de 96 px.
 - Valeur trop longue : passe à la ligne, sur trois lignes au plus, puis ellipse et info-bulle (D-058).

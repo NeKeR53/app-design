@@ -11,6 +11,7 @@ import { ArrowDown, Bell, Plus, Settings } from "../../icons";
 import { DemoDetail } from "../Drawer/Drawer.stories";
 import { Doc } from "../../../.storybook/story-icons";
 import { SocleProvider } from "../../provider/SocleProvider";
+import { SearchInput } from "../../components/SearchInput/SearchInput";
 
 const meta: Meta<typeof AppShell> = {
   title: "Patterns/AppShell",
@@ -743,5 +744,36 @@ export const BarreDeLaPage: Story = {
     await userEvent.click(c.getByRole("row", { name: /^Planning/ }));
     await waitFor(() => expect(within(header).getByRole("heading", { level: 1 })).toHaveTextContent("Planning"));
     await expect(within(header).queryByRole("button", { name: "Panneau de détail" })).toBeNull();
+  },
+};
+
+/** Recherche de la liste au centre de la barre, entre les onglets et les actions (D-531). */
+export const RechercheAuCentre: Story = {
+  render: () => (
+    <div className="fixed inset-0">
+      <AppShell
+        pageTitle="Conteneurs"
+        views={[{ id: "all", label: "Tous" }]}
+        activeView="all"
+        onViewChange={() => {}}
+        search={<SearchInput label="les conteneurs" onChange={() => {}} />}
+        actions={<IconButton icon={<Plus />} label="Ajouter" />}
+        sidebar={
+          <Sidebar selectedId="c" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+            <Sidebar.Item id="c" icon={<Doc />} label="Conteneurs" />
+          </Sidebar>
+        }
+      >
+        <div className="p-6">Liste des conteneurs.</div>
+      </AppShell>
+    </div>
+  ),
+  play: async () => {
+    const banner = body().getAllByRole("banner")[0]!;
+    const search = within(banner).getByRole("combobox", { name: /Rechercher dans les conteneurs/ });
+    const add = within(banner).getByRole("button", { name: "Ajouter" });
+    // Au centre : après les onglets, avant les actions.
+    await expect(search.getBoundingClientRect().left).toBeGreaterThan(within(banner).getByRole("tab", { name: "Tous" }).getBoundingClientRect().right);
+    await expect(search.getBoundingClientRect().right).toBeLessThan(add.getBoundingClientRect().left);
   },
 };

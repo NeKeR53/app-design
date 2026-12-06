@@ -183,6 +183,9 @@ const SectionsState = createContext<{ closed: Record<string, boolean>; setClosed
 /** « Tout replier » apparaît dès 3 sections (D-510). */
 const COLLAPSE_ALL_FROM = 3;
 
+/** « Tout replier » rangé dans la ligne de l'en-tête de l'objet, quand il y en a un (D-528). */
+const HeaderControls = createContext<ReactNode>(null);
+
 export function Drawer(props: DrawerProps) {
   const declarative = props.header !== undefined || props.sections !== undefined || "isLoading" in props || "hasError" in props || "isNotFound" in props || "isForbidden" in props;
   const sectionIds = declarative
@@ -194,7 +197,7 @@ export function Drawer(props: DrawerProps) {
           return { id: p.id, defaultCollapsed: Boolean(p.defaultCollapsed) };
         });
   return (
-    <DrawerFrame form={props.form} openSectionId={props.openSectionId} sectionIds={sectionIds}>
+    <DrawerFrame form={props.form} openSectionId={props.openSectionId} sectionIds={sectionIds} hasHeader={declarative && (props as DrawerDeclarativeProps).header !== undefined}>
       {declarative ? <Declarative {...(props as DrawerDeclarativeProps)} /> : <Composed {...(props as DrawerComposedProps)} />}
     </DrawerFrame>
   );
@@ -208,7 +211,7 @@ function Composed({ children, emptyMessage }: DrawerComposedProps) {
 }
 
 /** Cadre du panneau : état des sections, « Tout replier », mode formulaire et enregistrement automatique (D-509 à D-511). */
-function DrawerFrame({ form, openSectionId, sectionIds, children }: { form: DrawerForm | undefined; openSectionId: string | undefined; sectionIds: { id: string; defaultCollapsed: boolean }[]; children: ReactNode }) {
+function DrawerFrame({ form, openSectionId, sectionIds, hasHeader, children }: { form: DrawerForm | undefined; openSectionId: string | undefined; sectionIds: { id: string; defaultCollapsed: boolean }[]; hasHeader: boolean; children: ReactNode }) {
   const m = useMessages();
   const confirm = useConfirm();
   const [closed, setClosed] = useStoredState<Record<string, boolean>>("detail:sections", {});
@@ -232,15 +235,23 @@ function DrawerFrame({ form, openSectionId, sectionIds, children }: { form: Draw
 
   const auto = form?.autosave;
   const saver = useAutosave(() => auto?.onSave(), rootRef, auto?.delay ?? AUTOSAVE_DELAY);
-  const showTop = sectionIds.length >= COLLAPSE_ALL_FROM || Boolean(auto);
-  const top = showTop ? (
-    <div className="flex min-h-8 items-center justify-end gap-2 px-(--pad) pt-1.5">
-      {auto && <AutosaveStatus state={saver.state} onRetry={() => void saver.retry()} />}
-      {sectionIds.length >= COLLAPSE_ALL_FROM && <IconButton icon={<ChevronsUpDown />} label={anyOpen ? m.collapseAll : m.expandAll} onPress={toggleAll} />}
-    </div>
-  ) : null;
+  const collapseAll =
+    sectionIds.length >= COLLAPSE_ALL_FROM ? <IconButton icon={<ChevronsUpDown />} label={anyOpen ? m.collapseAll : m.expandAll} onPress={toggleAll} /> : null;
+  // Avec un en-tête d'objet, « Tout replier » va dans sa ligne, à droite du titre : pas de ligne à part (D-528).
+  const inTop = hasHeader ? null : collapseAll;
+  const top =
+    inTop || auto ? (
+      <div className="flex min-h-8 items-center justify-end gap-2 px-(--pad) pt-1.5">
+        {auto && <AutosaveStatus state={saver.state} onRetry={() => void saver.retry()} />}
+        {inTop}
+      </div>
+    ) : null;
 
-  const state = <SectionsState.Provider value={{ closed, setClosed }}>{children}</SectionsState.Provider>;
+  const state = (
+    <SectionsState.Provider value={{ closed, setClosed }}>
+      <HeaderControls.Provider value={hasHeader ? collapseAll : null}>{children}</HeaderControls.Provider>
+    </SectionsState.Provider>
+  );
   if (!form)
     return (
       <div ref={rootRef}>
@@ -418,16 +429,19 @@ function DetailSkeleton() {
 
 function Header({ header }: { header: DetailHeader }) {
   const { onDone, onError } = useContext(ActionHandlers);
+  const controls = useContext(HeaderControls);
   const { title, subtitle, status, actions } = header;
   return (
     <div className="sticky top-0 z-[2] border-b border-line bg-surface px-(--pad) pt-3 pb-2.5">
       <div className="flex items-start gap-2">
-        <h2 className="m-0 min-w-0 flex-1 text-lg leading-snug font-heading break-words">
+        {/* Même taille que le nom de la page dans la barre du haut (text-md), pas un titre de document (D-529). */}
+        <h2 className="m-0 min-w-0 flex-1 text-md leading-snug font-heading break-words">
           <OverflowTooltip text={title} textClass="line-clamp-2" />
         </h2>
         {actions && actions.length > 0 && (
           <ActionBar actions={actions} zone="section" subject={title} {...(onDone ? { onDone } : {})} {...(onError ? { onError } : {})} />
         )}
+        {controls}
       </div>
       {(status || subtitle) && (
         <div className="mt-1 flex min-w-0 items-center gap-2 text-sm text-fg-2">

@@ -4,7 +4,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Toolbar } from "react-aria-components/Toolbar";
-import { Download, FitWidth, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "../../icons";
+import { Download, FitPage, FitWidth, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "../../icons";
 import { cx, nativeInsetFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
@@ -35,6 +35,11 @@ export type DocumentViewerProps = Source & {
   height?: "fixed" | "fill";
   /** Page à montrer (PDF, à partir de 1) : à l'ouverture, puis à chaque nouvelle valeur, la zone y défile. Bornée au nombre de pages (D-412). */
   page?: number;
+  /**
+   * Zoom à l'ouverture : `width` (défaut) ajuste la page à la largeur ; `page` montre une page entière, hauteur
+   * comprise, pour lire la mise en page d'un coup d'œil avant de zoomer (D-527).
+   */
+  initialZoom?: "width" | "page";
 };
 
 type Shown =
@@ -55,7 +60,7 @@ const frame = (height: "fixed" | "fill") =>
   );
 
 export function DocumentViewer(props: DocumentViewerProps) {
-  const { label, name, type, loadPdf, onDownload, actions = [], height = "fixed", page } = props;
+  const { label, name, type, loadPdf, onDownload, actions = [], height = "fixed", page, initialZoom } = props;
   const m = useMessages();
   const sourceKey = props.src ?? props.data;
   const [attempt, setAttempt] = useState(0);
@@ -146,6 +151,7 @@ export function DocumentViewer(props: DocumentViewerProps) {
       onDownload={onDownload}
       actions={actions}
       page={page}
+      initialZoom={initialZoom}
     />
   );
 }
@@ -160,9 +166,11 @@ interface ZoomControls {
   canOut: boolean;
   canIn: boolean;
   fit: boolean;
+  fitPage: boolean;
   out: () => void;
   in: () => void;
   toFit: () => void;
+  toFitPage: () => void;
 }
 
 interface PageControls {
@@ -213,6 +221,7 @@ function Bar({
           <span className="min-w-12 text-center text-fg tabular-nums">{m.zoomPercent(zoom.percent)}</span>
           <IconButton icon={<ZoomIn />} label={m.zoomIn} shortcut="Mod+=" isDisabled={!zoom.canIn} onPress={zoom.in} />
           <IconButton icon={<FitWidth />} label={m.fitWidth} shortcut="Mod+0" isSelected={zoom.fit} onChange={zoom.toFit} />
+          <IconButton icon={<FitPage />} label={m.fitPage} isSelected={zoom.fitPage} onChange={zoom.toFitPage} />
           {end && sep}
         </>
       )}
@@ -231,6 +240,7 @@ function Viewer({
   onDownload,
   actions,
   page,
+  initialZoom,
 }: {
   frameClass: string;
   label: string;
@@ -240,11 +250,14 @@ function Viewer({
   onDownload: (() => void) | undefined;
   actions: ReadonlyArray<Action>;
   page: number | undefined;
+  initialZoom: "width" | "page" | undefined;
 }) {
   const m = useMessages();
   const scroller = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
-  const [zoom, setZoom] = useState<"fit" | number>("fit");
+  const [height, setHeight] = useState(0);
+  // `fit` : ajuster à la largeur (D-313) ; `page` : page entière, hauteur comprise (D-527).
+  const [zoom, setZoom] = useState<"fit" | "page" | number>(initialZoom === "page" ? "page" : "fit");
   const [current, setCurrent] = useState(1);
   const [natural, setNatural] = useState<PdfPageSize>();
 
@@ -255,7 +268,9 @@ function Viewer({
     const measure = () => {
       const style = getComputedStyle(element);
       const padding = Number.parseFloat(style.paddingLeft || "0") + Number.parseFloat(style.paddingRight || "0");
+      const paddingY = Number.parseFloat(style.paddingTop || "0") + Number.parseFloat(style.paddingBottom || "0");
       setWidth(Math.max(0, Math.floor(element.clientWidth - padding)));
+      setHeight(Math.max(0, Math.floor(element.clientHeight - paddingY)));
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
@@ -274,7 +289,10 @@ function Viewer({
   const widest = pdf ? Math.max(...pdf.sizes.map((s) => s.width)) : (natural?.width ?? 0);
   // Une image n'est jamais agrandie pour remplir la largeur ; une page de PDF, si (D-313).
   const fitScale = widest && width ? (loaded.format === "image" ? Math.min(1, width / widest) : width / widest) : 1;
-  const scale = zoom === "fit" ? fitScale : zoom;
+  const tallest = pdf ? Math.max(...pdf.sizes.map((s) => s.height)) : (natural?.height ?? 0);
+  // Page entière : la plus petite des deux échelles, pour que la page tienne en largeur et en hauteur (D-527).
+  const pageScale = tallest && height ? Math.min(fitScale, height / tallest) : fitScale;
+  const scale = zoom === "fit" ? fitScale : zoom === "page" ? pageScale : zoom;
   const scaleRef = useRef(scale);
   scaleRef.current = scale;
   const ready = loaded.format !== "image" || natural !== undefined;
@@ -282,7 +300,7 @@ function Viewer({
   // Un zoom par bouton garde en haut la page qui y était ; Ctrl+molette garde le point sous le pointeur.
   const anchorPage = useRef<number | undefined>(undefined);
   const wheelAnchor = useRef<{ x: number; y: number; ratio: number } | undefined>(undefined);
-  const changeZoom = (next: "fit" | number) => {
+  const changeZoom = (next: "fit" | "page" | number) => {
     anchorPage.current = pdf ? current : undefined;
     setZoom(next);
   };
@@ -378,9 +396,11 @@ function Viewer({
           canOut: ready && scale > MIN + 0.01,
           canIn: ready && scale < MAX - 0.01,
           fit: zoom === "fit",
+          fitPage: zoom === "page",
           out: () => zoomBy(-1),
           in: () => zoomBy(1),
           toFit: () => changeZoom("fit"),
+          toFitPage: () => changeZoom("page"),
         }}
       />
       <div

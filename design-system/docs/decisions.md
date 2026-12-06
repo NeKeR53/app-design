@@ -3869,3 +3869,43 @@
 - Raison : Un source fautif doit rester lisible et corrigeable ; un grand schéma doit pouvoir se lire en grand.
 - Options écartées : Export en image (le source suffit pour reprendre le schéma).
 - Validation : choix de l'utilisateur (recommandations), 2026-12-05. docs/validation/components/Composants-absents-v1.html, Q2. Stories `ErreurDeSyntaxe`, `CopierLeSource`, `Agrandir`.
+
+## D-527 — DocumentViewer : page entière
+- Date : 2026-12-06
+- Portée : DocumentViewer
+- Décision : Nouveau zoom « Page entière » : la page tient en largeur et en hauteur dans la zone (plus petite des deux échelles). Bouton dans la barre, après « Ajuster à la largeur » ; option `initialZoom="page"` pour ouvrir ainsi. Défaut inchangé : `width`.
+- Raison : Un aperçu d'export se lit d'abord comme une page imprimée ; on zoome ensuite.
+- Options écartées : Remplacer le zoom par défaut (changerait les visionneuses existantes).
+- Validation : demande d'Alexandre depuis OneApp (retours du 5 décembre 2026, « Go » du 6 décembre 2026). docs/validation/components/Retours-OneApp-v1 (page React servie en local), Q3.
+
+## D-528 — Drawer : « Tout replier » dans la ligne de l'en-tête
+- Date : 2026-12-06
+- Portée : Drawer
+- Décision : Avec un en-tête d'objet (`header`), « Tout replier / Tout déplier » se range à droite du titre, après ses actions. Sans en-tête, il reste sur sa ligne au-dessus des sections.
+- Raison : Une ligne à part pour une seule icône décale le titre et semble mal placée.
+- Options écartées : Le laisser au-dessus de l'en-tête (rendu actuel).
+- Validation : demande d'Alexandre depuis OneApp (retours du 5 décembre 2026, « Go » du 6 décembre 2026). docs/validation/components/Retours-OneApp-v1 (page React servie en local), Q4.
+
+## D-529 — Drawer : titre de l'objet en text-md
+- Date : 2026-12-06
+- Portée : Drawer
+- Décision : Le titre de l'en-tête d'objet passe de `text-lg` à `text-md`, la taille du nom de la page dans la barre du haut.
+- Raison : Un titre plus gros que celui de la page attire l'œil sur le panneau au lieu du contenu.
+- Options écartées : Option `titleSize` (une taille par app : moins homogène).
+- Validation : demande d'Alexandre depuis OneApp (retours du 5 décembre 2026, « Go » du 6 décembre 2026). docs/validation/components/Retours-OneApp-v1 (page React servie en local), Q2.
+
+## D-530 — Table : largeur du contenu
+- Date : 2026-12-06
+- Portée : Table
+- Décision : Option `width="content"` : chaque colonne garde sa largeur, la première comprise, qui devient réglable comme les autres ; le tableau prend la largeur de ses colonnes, la place libre est à droite. Défaut inchangé : `fill`.
+- Raison : Pour un tableau à colonnes étroites et répétées (un environnement par colonne), les valeurs restent près du nom au lieu d'être rejetées à droite ou étirées.
+- Options écartées : Une colonne de remplissage vide (en-tête sans nom).
+- Validation : demande d'Alexandre depuis OneApp (retours du 5 décembre 2026, « Go » du 6 décembre 2026). docs/validation/components/Retours-OneApp-v1 (page React servie en local), Q5.
+
+## D-531 — AppShell : recherche au centre de la barre
+- Date : 2026-12-06
+- Portée : AppShell, layout-rules
+- Décision : Option `search` : la recherche de la liste affichée (`SearchInput`) au centre de la place libre de la barre du haut, entre les onglets et les actions. Pour une page dont le contenu est une seule liste ou un seul tableau ; une page à plusieurs zones garde la recherche dans la barre d'outils de `Page`. Masquée sous 768 px.
+- Raison : Une ligne entière pour une seule recherche coûte de la hauteur ; au centre, elle se trouve sans chercher.
+- Options écartées : Recherche à droite, dans les actions (se confond avec elles).
+- Validation : demande d'Alexandre depuis OneApp (retours du 5 décembre 2026, « Go » du 6 décembre 2026). docs/validation/components/Retours-OneApp-v1 (page React servie en local), Q1.

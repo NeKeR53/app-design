@@ -31,6 +31,7 @@ Aucune variante visuelle. La disposition dépend de la largeur (D-013) et de la 
 | `views` | `{ id, label, closable?, isDirty? }[]` | aucune | Vues de la page en onglets (D-021) ; `isDirty` : vue modifiée (Tabs, D-349). |
 | `activeView` / `onViewChange` / `onViewClose` | — | — | Vue active et ses événements. |
 | `actions` | slot `ReactNode` : `ActionBar` `zone="topbar"` et boutons-icônes `IconButton` | aucune | Actions de la page (D-222). Le slot prend la place libre ; `ActionBar` y replie ses actions selon la place (D-221). |
+| `search` | slot `SearchInput` | aucune | Recherche de la liste affichée, au centre de la place libre de la barre, entre les onglets et les actions ; masquée sous 768 px. Pour une page dont le contenu est une seule liste ou un seul tableau ; sinon, la recherche reste dans la barre d'outils de `Page` (D-531). |
 | `sidebar` | slot `Sidebar` | — (obligatoire) | Contenu de la sidebar. |
 | `detail` | slot `ReactNode` | aucun | Contenu du panneau de détail ; s'il est absent, ni la colonne ni le bouton ne s'affichent. |
 | `detailWidth` | `"default" \| "form"` | `"default"` | Largeur de départ du panneau : sections (`--detail-w`) ou formulaire (`--detail-w-form`) (D-240). |

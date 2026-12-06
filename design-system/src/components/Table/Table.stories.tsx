@@ -651,3 +651,33 @@ export const LignesEnfants: Story = {
     await expect(chargerEnfants).toHaveBeenCalledTimes(1);
   },
 };
+
+/** Largeur du contenu : colonnes collées au nom, première réglable, place libre à droite (D-530). */
+export const LargeurDuContenu: Story = {
+  render: () => (
+    <div className="flex h-[300px] w-[1000px] flex-col p-4">
+      <Table
+        label="Conteneurs"
+        width="content"
+        selectionMode="none"
+        columns={[
+          { id: "name", label: "Conteneur", width: 220 },
+          { id: "int", label: "Intégration", width: 120 },
+          { id: "prod", label: "Production", width: 120 },
+        ]}
+        rows={[
+          { id: "a", name: "facturation-api", int: "2.5.0", prod: "2.4.1" },
+          { id: "b", name: "portail-web", int: "1.9.0", prod: "1.7.3" },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const grid = c.getByRole("grid", { name: "Conteneurs" });
+    // 220 + 120 + 120 : le tableau ne s'étire pas sur les 1000 px.
+    await expect(grid.getBoundingClientRect().width).toBeLessThan(600);
+    // Première colonne réglable : sa poignée existe, comme celles des autres colonnes.
+    await expect(c.getByRole("slider", { name: /Largeur de la colonne Conteneur/ })).toBeTruthy();
+  },
+};

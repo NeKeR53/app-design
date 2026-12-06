@@ -2,6 +2,16 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.54.0] — 2026-12-06
+
+### Ajouté
+- `AppShell` : `search`, la recherche de la liste au centre de la barre du haut (D-531). Story `RechercheAuCentre`.
+- `DocumentViewer` : zoom « Page entière » et `initialZoom="page"` (D-527). Story `PageEntiere`.
+- `Table` : `width="content"`, tableau à la largeur de ses colonnes, première colonne réglable (D-530). Story `LargeurDuContenu`.
+
+### Modifié
+- `Drawer` : le titre de l'en-tête d'objet passe à `text-md` (D-529) ; avec un en-tête, « Tout replier » se range dans sa ligne (D-528).
+
 ## [1.53.0] — 2026-12-05
 
 ### Ajouté

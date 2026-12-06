@@ -215,3 +215,19 @@ export const EnSituation: Story = {
     </div>
   ),
 };
+
+/** Page entière à l'ouverture : une page haute tient en largeur et en hauteur ; le bouton y revient (D-527). */
+export const PageEntiere: Story = {
+  args: { label: "Plan", src: svg(600, 900), name: "Plan.svg", height: "fixed", initialZoom: "page" },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const page = await c.findByRole("button", { name: "Page entière" });
+    await waitFor(() => expect(pressed(page)).toBe("true"));
+    const zone = c.getByRole("document");
+    await waitFor(() => expect(canvasElement.querySelector("img")!.getBoundingClientRect().height).toBeLessThanOrEqual(zone.clientHeight));
+    await userEvent.click(c.getByRole("button", { name: "Ajuster à la largeur" }));
+    await expect(pressed(c.getByRole("button", { name: "Page entière" }))).toBe("false");
+    await userEvent.click(c.getByRole("button", { name: "Page entière" }));
+    await expect(pressed(c.getByRole("button", { name: "Page entière" }))).toBe("true");
+  },
+};
