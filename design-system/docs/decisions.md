@@ -4247,3 +4247,11 @@
 - React Compiler : l'app compile son propre code, pas `node_modules` ; socle-ui fonctionne donc tel quel avec une app compilée. Le contrôle `eslint-plugin-react-hooks` 7.1.1 (règles du compilateur) relève 205 écarts dans 43 fichiers de socle-ui, surtout des lectures de `ref.current` pendant le rendu (`LogViewer` 59, `AppShell` 54) : si socle-ui était un jour compilé, ces composants seraient laissés tels quels par le compilateur, sans erreur. Les corriger fera un lot à part.
 - Raison : demande d'Alexandre relayée par le coordinateur (lot « content-visibility et contain »), 7 décembre 2026 : sous WebView2, le calcul du style et de la mise en page des zones invisibles pèse sur chaque navigation.
 - Validation : 987 stories vertes ; contrôle visuel dans OneApp (réglages, panneau de détail).
+
+## D-574 — Règles de performance écrites et contrôlées
+- Date : 2026-12-07
+- Portée : tout le dépôt ; `AGENTS.md`, `CLAUDE.md`, `scripts/check-perf.js`, `scripts/perf-baseline.json`.
+- Décision : les règles tirées des lots D-568 à D-573 sont écrites dans `AGENTS.md`, lu par les agents. Ce qui peut se contrôler est contrôlé par `scripts/check-perf.js` dans `npm run check`. Le `displayName` d'un composant exporté est obligatoire. Les autres règles sont sous cliquet par fichier : écarts aux règles de React Compiler (`eslint-plugin-react-hooks` 7.1.1, règles `refs`, `set-state-in-effect`, `immutability`…), `:has()` et `has-[…]`, écouteurs sur `document` et `window` hors module partagé, composants exportés hors `React.memo`. Un compte peut baisser, jamais monter.
+- Relevé du 7 décembre 2026 : 205 écarts React Compiler (dont `LogViewer` 59, `AppShell` 54), 137 composants hors `React.memo`, 40 écouteurs globaux, 9 `:has()`.
+- Raison : demande d'Alexandre relayée par le coordinateur, 7 décembre 2026 : que les futurs composants respectent ces règles sans qu'on les rappelle.
+- Options écartées : corriger d'un coup les 205 écarts et passer les 137 composants sous `React.memo` (lot trop large pour un seul changement ; le cliquet les fait baisser au fil des modifications) ; une simple règle écrite (rien ne la fait respecter).

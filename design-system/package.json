@@ -1,6 +1,6 @@
 {
   "name": "socle-ui",
-  "version": "1.75.0",
+  "version": "1.75.1",
   "description": "Socle — design system React partagé par les apps web et desktop (Tauri).",
   "private": true,
   "type": "module",
@@ -51,7 +51,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "check": "node scripts/check.js && node scripts/check-biome.js && npm run lint && npm run typecheck && npm run test"
+    "check": "node scripts/check.js && node scripts/check-biome.js && node scripts/check-perf.js && npm run lint && npm run typecheck && npm run test"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -133,6 +133,7 @@
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
     "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "mermaid": "12.3.0",
     "pdfjs-dist": "^6.5.438",
     "playwright": "^1.65.1",

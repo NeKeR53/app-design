@@ -1,3 +1,4 @@
+import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
@@ -5,6 +6,9 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     files: ["src/**/*.{ts,tsx}"],
+    // Règles de React Compiler : contrôlées par cliquet dans scripts/check-perf.js (D-574) ; le greffon est déclaré ici
+    // pour que les commentaires `react-hooks/…` du code soient reconnus.
+    plugins: { "react-hooks": reactHooks },
     rules: {
       // API fermée (garde-fous) : pas de className ni de style dans les props publiques.
       "no-restricted-syntax": [

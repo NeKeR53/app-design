@@ -86,6 +86,8 @@ export function RowActions({
   /** Montées aussi tant que la ligne est sélectionnée (Table, List : D-066). */
   whenSelected?: boolean;
   children: ReactNode;
+  // Composant interne (non exporté par index.ts) : les composants de socle-ui y passent leurs propres classes.
+  // eslint-disable-next-line no-restricted-syntax
   className?: string;
   [data: `data-${string}`]: string | undefined;
 }) {

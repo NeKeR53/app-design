@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.75.1] — 2026-12-07
+
+### Interne
+- `AGENTS.md` : règles de performance pour les agents (mesures, écouteurs, montage, `:has()`, `React.memo`, `content-visibility`, React Compiler) (D-574).
+- `scripts/check-perf.js`, lancé par `npm run check` : `displayName` obligatoire sur chaque composant exporté ; cliquets par fichier sur les écarts aux règles de React Compiler (`eslint-plugin-react-hooks` 7), les `:has()`, les écouteurs sur `document` et `window`, et les composants hors `React.memo` (D-574).
+
 ## [1.75.0] — 2026-12-07
 
 ### Modifié
