@@ -671,8 +671,8 @@ export function Table<T extends { id: string }>({
 /** Largeur par défaut de la première colonne quand d'autres colonnes grandissent (D-477). */
 const FIRST_W = 240;
 
-/** Seuil de virtualisation (D-474) : au-delà, seules les lignes visibles sont rendues. */
-const VIRTUAL_FROM = 100;
+/** Seuil de virtualisation (D-474, abaissé de 100 à 50 par D-565) : au-delà, seules les lignes visibles sont rendues. */
+const VIRTUAL_FROM = 50;
 
 /** Virtualisation React Aria (D-474) : hauteurs fixes de ligne et d'en-tête, lues sur les jetons de densité. */
 function MaybeVirtual({ virtual, rowHeight, headingHeight, children }: { virtual: boolean; rowHeight: number; headingHeight: number; children: ReactNode }) {

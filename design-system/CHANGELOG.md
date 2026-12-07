@@ -6,6 +6,7 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ### Modifié
 - `TreeView` : au-delà de 100 nœuds, seules les lignes visibles existent dans la page (React Aria `Virtualizer`). Clavier, plage Maj et glisser-déposer inchangés (D-565).
+- `Table` : lignes virtuelles dès 51 lignes au lieu de 101 ; apparence inchangée (D-565).
 
 ## [1.68.0] — 2026-12-07
 

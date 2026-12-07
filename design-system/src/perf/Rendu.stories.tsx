@@ -63,3 +63,15 @@ export const Table90: Story = { render: () => <TableBench n={90} />, play: run("
 export const Table400: Story = { render: () => <TableBench n={400} />, play: run("Table 400 lignes", (s) => `ELEMENT_${s}_0`) };
 export const Table3000: Story = { render: () => <TableBench n={3000} />, play: run("Table 3000 lignes", (s) => `ELEMENT_${s}_0`) };
 export const Arbre1000: Story = { render: () => <TreeBench n={1000} />, play: run("Arbre 1000 nœuds", (s) => `Dossier ${s}-0`) };
+
+/** Montage : la page montre la table dans une transition (changement de vue). */
+function MountBench({ n }: { n: number }) {
+  const [shown, setShown] = useState(0);
+  return (
+    <div className="flex h-[700px] flex-col">
+      <button type="button" data-swap onClick={() => startTransition(() => setShown((s) => s + 1))}>Changer</button>
+      {shown % 2 === 1 && <Table key={shown} label={`Montage ${n}`} columns={COLS} rows={rows(n, shown)} storageId={`perf:m${n}`} />}
+    </div>
+  );
+}
+export const MontageTable90: Story = { render: () => <MountBench n={90} /> };
