@@ -99,7 +99,7 @@ export function CheckboxGroup({ label, hideLabel, description, error, isRequired
     <RACCheckboxGroup
       {...defined(rest)}
       {...defined({ isRequired, isInvalid: error ? true : undefined })}
-      className={cx("socle-box group/field flex min-w-0 flex-col gap-1 font-sans text-md text-fg data-disabled:opacity-40", orientation === "grid" && "@container")}
+      className={cx("socle-box group/field flex min-w-0 flex-col gap-1 font-sans text-md text-fg data-disabled:opacity-40", orientation === "grid" && "@container w-full")}
     >
       <FieldLabel isRequired={isRequired} hidden={hideLabel} isReadOnly={rest.isReadOnly}>
         {label}
