@@ -4178,3 +4178,11 @@
 - Raison : la collection React Aria se met à jour d'un bloc, hors transition (`useSyncExternalStore`) ; plus elle crée de lignes dans la page, plus le clic bloque. Mesure en build de production, 1 000 nœuds remplacés dans une transition : 212 ms dont une tâche de 180 ms avant, 30 ms sans tâche longue après. `Table` était déjà virtualisé (D-474) : 3 000 lignes remplacées en 80 à 95 ms, avec au plus une tâche de 50 à 60 ms ; 90 et 400 lignes sans tâche longue. Montage d'une table de 90 lignes dans une transition, processeur ralenti 4 fois : 76 à 90 ms dont une tâche de 66 à 74 ms en `<table>` natif, 46 à 54 ms sans tâche longue en lignes virtuelles.
 - Options écartées : différer `rows` ou `nodes` par `useDeferredValue` dans le composant (une mise à jour déjà en transition n'est pas différée, et la mise à jour de la collection reste synchrone) ; une copie de la collection de React Aria (à maintenir à chaque version).
 - Validation : demande d'Alexandre (latence de navigation de OneApp), 7 décembre 2026. Stories `TreeView/Volume` et `Mesures/Rendu`.
+
+## D-566 — EventTimeline : frise d'événements par source
+- Date : 2026-12-07
+- Portée : `EventTimeline` (nouveau).
+- Décision : `EventTimeline` trace les événements d'une période, une ligne par source (nom de 100 px, piste de 560 px au moins), un point de 10 px par événement placé à sa date (entre 2 % et 98 % de la piste), au ton du verdict. Le point choisi grossit (`aria-pressed`) ; l'app montre son détail sous la frise. Un seul arrêt de Tab ; ← → dans la ligne, ↑ ↓ vers le point le plus proche dans le temps sur la ligne voisine. Chargement (`Spinner` et barre qui court sur la piste) et erreur (icône d'alerte) par source.
+- Raison : l'historique d'un produit de OneApp était une frise maison (classes `history-*`, positions en `style`) ; la règle « zéro CSS maison » la renvoie au socle. `Chart` compare des quantités et ne place pas des événements isolés.
+- Options écartées : `Chart type="line"` (une valeur par catégorie, pas d'événement daté) ; une liste (on ne voit plus ce qui arrive ensemble).
+- Validation : demande d'Alexandre (purge du CSS maison de OneApp), 7 décembre 2026. Stories `EventTimeline/ParDefaut`, `EventTimeline/Clavier`, `EventTimeline/Chargement`.

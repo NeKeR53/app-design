@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.70.0] — 2026-12-07
+
+### Ajouté
+- `EventTimeline` : frise d'événements sur une période, une ligne par source, un point par événement placé à sa date ; point choisi, flèches entre les points, chargement et erreur par source (D-566).
+
 ## [1.69.0] — 2026-12-07
 
 ### Modifié

@@ -259,6 +259,9 @@ export interface SocleMessages {
   collapse: string;
   moveItem: (label: string) => string;
   /* Terminal (D-282 à D-284) */
+  /* EventTimeline (D-566) */
+  eventTimelineLoading: (lane: string) => string;
+  eventTimelineError: (lane: string) => string;
   terminalDescription: string;
   terminalReadOnlyDescription: string;
   terminalOpening: string;
@@ -876,6 +879,8 @@ export const frenchMessages: SocleMessages = {
   expand: "Déplier",
   collapse: "Replier",
   moveItem: (l) => `Déplacer ${l}`,
+  eventTimelineLoading: (l) => `${l} en cours de chargement`,
+  eventTimelineError: (l) => `${l} indisponible`,
   terminalDescription: "Terminal interactif : la saisie est envoyée au programme. Ctrl+Maj+C copie, Ctrl+V colle, F6 pour en sortir.",
   terminalReadOnlyDescription: "Terminal en lecture seule. F6 pour en sortir.",
   terminalOpening: "Ouverture du terminal…",
