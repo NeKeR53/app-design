@@ -435,9 +435,11 @@ export function Table<T extends { id: string }>({
             {...(onAction ? { onRowAction: (k: Key) => !String(k).startsWith(GROUP_PREFIX) && onAction(String(k)) } : {})}
             className={cx(content ? "w-max" : "w-full", "border-separate border-spacing-0 outline-none", multiple && checkedCount > 1 && "socle-has-checked")}
           >
-            <TableHeader className="socle-table-head sticky top-0 z-[2] bg-surface">
+            {/* En-tête et lignes de groupe sur fond gris (`bg-field`) : on distingue d'un coup d'œil ce qui titre et ce qui est
+                donnée, comme dans une grille de tableur (D-535). */}
+            <TableHeader className="socle-table-head sticky top-0 z-[2] bg-field">
               {multiple && (
-                <Column width={40} minWidth={40} className={cx(headH, "border-b border-line px-3 text-start", virtual && "flex items-center bg-surface")}>
+                <Column width={40} minWidth={40} className={cx(headH, "border-b border-line px-3 text-start", virtual && "flex items-center bg-field")}>
                   <Checkbox slot="selection" aria-label={m.selectAll} className={checkboxClass}>
                     {({ isSelected, isIndeterminate }) => <Box isSelected={isSelected} isIndeterminate={isIndeterminate} />}
                   </Checkbox>
@@ -459,7 +461,7 @@ export function Table<T extends { id: string }>({
                   className={cx(
                     "group/col relative cursor-default border-b border-line text-sm font-medium text-fg-2 outline-none data-hovered:text-fg",
                     // En-tête virtuel : le <thead> n'a plus de hauteur, chaque colonne porte le fond (D-474).
-                    virtual && "flex items-center bg-surface",
+                    virtual && "flex items-center bg-field",
                     headH,
                     padX,
                     col.align === "end" ? "text-end" : "text-start",
@@ -491,7 +493,7 @@ export function Table<T extends { id: string }>({
                   )}
                 </Column>
               ))}
-              {withActions && <Column width={72} minWidth={72} aria-label={m.rowActions} className={cx(headH, "border-b border-line", virtual && "flex items-center bg-surface")} />}
+              {withActions && <Column width={72} minWidth={72} aria-label={m.rowActions} className={cx(headH, "border-b border-line", virtual && "flex items-center bg-field")} />}
             </TableHeader>
             <TableBody
               items={firstLoad ? [] : items}
@@ -688,7 +690,7 @@ function GroupRow({ item, virtual, colCount, isCollapsed, onToggle, countLabel }
       data-collapsed={isCollapsed || undefined}
       className={cx("group/grow cursor-default outline-none data-hovered:[&>*]:bg-hover", virtual && "relative h-full", insetFocusRing)}
     >
-      <Cell colSpan={colCount} className={cx("h-(--row-h) border-b border-line px-2 align-bottom pb-1 pt-2", virtual && "flex items-end")}>
+      <Cell colSpan={colCount} className={cx("h-(--row-h) border-b border-line bg-field px-2 align-middle", virtual && "flex items-center")}>
         <span className="flex min-w-0 items-center gap-1">
           <span aria-hidden className={cx("inline-grid shrink-0 text-fg-3", isCollapsed && "-rotate-90")}>
             <ChevronDown size={12} />

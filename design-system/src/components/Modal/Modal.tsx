@@ -47,6 +47,11 @@ export interface ModalProps {
   isMovable?: boolean;
   /** Bouton « Agrandir » / « Restaurer » dans l'en-tête ; double-clic sur l'en-tête aussi (D-516). */
   isMaximizable?: boolean;
+  /**
+   * S'ouvre agrandie, sur toute la fenêtre (D-536) : pour un outil de travail en modale (grille, tableur) qui a besoin
+   * de toute la place. « Restaurer » la ramène à sa taille. Avec `isMaximizable`.
+   */
+  defaultMaximized?: boolean;
   /** Clé de mémoire de la position d'une fenêtre déplaçable. Défaut : le titre. */
   storageId?: string;
   /** Barre d'outils sous le titre (recherche, filtres, actions), comme la barre d'une page. Pour `xl` (D-521). */
@@ -194,6 +199,7 @@ export function Modal({
   returnFocusTo,
   isMovable = false,
   isMaximizable = false,
+  defaultMaximized = false,
   storageId,
   toolbar,
   detail,
@@ -236,10 +242,10 @@ export function Modal({
     edited.current = true;
   };
   const flush = size === "xl";
-  const [maximized, setMaximized] = useState(false);
+  const [maximized, setMaximized] = useState(isMaximizable && defaultMaximized);
   useEffect(() => {
-    if (!isOpen) setMaximized(false);
-  }, [isOpen]);
+    setMaximized(isOpen && isMaximizable && defaultMaximized);
+  }, [isOpen, isMaximizable, defaultMaximized]);
   const toggleMax = () => isMaximizable && setMaximized((v) => !v);
   const drag = useRef<((e: PointerEvent<HTMLElement>) => void) | null>(null);
 

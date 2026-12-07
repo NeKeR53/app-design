@@ -7,12 +7,15 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 ### Ajouté
 - `AppShell` : `contentBar`, bandeau de la page sous la barre du haut, le même partout (D-533). Story `BandeauDeLaPage`.
 - `AppShell` : `search`, la recherche de la liste au centre de la barre du haut (D-531). Story `RechercheAuCentre`.
+- `Modal` : `defaultMaximized`, ouverte sur toute la fenêtre (D-536).
 - `Card` : `corner`, coin haut droit sur la ligne du titre, hors de la cible (D-534). Story `CoinHautDroit`.
 - `DocumentViewer` : zoom « Page entière » et `initialZoom="page"` (D-527). Story `PageEntiere`.
 - `Page` : `toolbarAppearance="band"`, barre d'outils en bandeau gris arrondi (D-532). Story `BarreEnBandeau`.
 - `Table` : `width="content"`, tableau à la largeur de ses colonnes, première colonne réglable (D-530). Story `LargeurDuContenu`.
 
 ### Modifié
+- `Table` : en-tête des colonnes et lignes de groupe sur fond gris (`bg-field`), libellé de groupe centré (D-535).
+- `AppShell` : la zone qui défile existe toujours, bandeau ou non : le contenu de la page n'est plus remonté quand le bandeau apparaît.
 - `Drawer` : le titre de l'en-tête d'objet passe à `text-md` (D-529) ; avec un en-tête, « Tout replier » se range dans sa ligne (D-528).
 
 ## [1.53.0] — 2026-12-05

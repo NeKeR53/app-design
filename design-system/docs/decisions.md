@@ -3935,3 +3935,19 @@
 - Raison : Dans un tableau de cartes (Kanban), le responsable se lit en haut à droite et se change sans ouvrir la carte ; les actions d'une carte cliquable, elles, restent dans « … ».
 - Options écartées : Mettre le responsable dans le contenu (il se perd entre la clé et les tags).
 - Validation : demande d'Alexandre depuis OneApp (Kanban), 7 décembre 2026. Story `CoinHautDroit`.
+
+## D-535 — Table : en-tête et groupes sur fond gris
+- Date : 2026-12-07
+- Portée : Table
+- Décision : L'en-tête des colonnes et les lignes de groupe prennent le fond `bg-field` ; la ligne de groupe centre son libellé dans sa hauteur. Rendu modifié de l'existant, sans nouvelle option.
+- Raison : Tous les tableaux d'une app doivent se ressembler ; le fond gris sépare ce qui titre de ce qui est donnée, comme dans la grille des secrets de OneApp que l'utilisateur prend pour modèle.
+- Options écartées : Une option `headerAppearance` (deux aspects de tableau dans la même app).
+- Validation : demande d'Alexandre depuis OneApp (Usine et Secrets homogènes), 7 décembre 2026.
+
+## D-536 — Modal : ouverte agrandie
+- Date : 2026-12-07
+- Portée : Modal
+- Décision : Option `defaultMaximized` (avec `isMaximizable`) : la modale s'ouvre sur toute la fenêtre ; « Restaurer » la ramène à sa taille. Défaut inchangé.
+- Raison : Un outil de travail ouvert en modale (grille des secrets d'un composant) a besoin de toute la place, comme sa page.
+- Options écartées : Une taille `full` (sans retour à la taille normale).
+- Validation : demande d'Alexandre depuis OneApp (secrets d'un composant), 7 décembre 2026.

@@ -389,20 +389,17 @@ export function AppShell(props: AppShellProps) {
           </div>
         )}
         {/* Panneau en colonne : le contenu garde au moins 360 px (D-241, D-402). */}
-        <main {...panelProps} id={mainDomId} data-socle-zone="main" className={cx("min-w-0 flex-1 outline-none", contentBar ? "flex flex-col overflow-hidden" : "socle-focus-scroll overflow-auto", Boolean(detail) && showDetail && !floating && "min-w-[360px]")}>
+        <main {...panelProps} id={mainDomId} data-socle-zone="main" className={cx("flex min-w-0 flex-1 flex-col overflow-hidden outline-none", Boolean(detail) && showDetail && !floating && "min-w-[360px]")}>
+          {/* Bandeau de la page (D-533) : même aspect que la barre d'outils `band` de Page (D-532). La zone qui défile
+              existe toujours, bandeau ou non : le contenu de la page n'est jamais remonté quand le bandeau apparaît. */}
           {contentBar ? (
-            <>
-              {/* Bandeau de la page (D-533) : même aspect que la barre d'outils `band` de Page (D-532). */}
-              <div data-socle-zone="content-bar" className="shrink-0 px-(--pad) pt-3">
-                <div role="toolbar" aria-label={m.pageTools} className="flex min-h-9 items-center gap-2 overflow-x-auto rounded-lg bg-field px-1.5 py-1 whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0">
-                  {contentBar}
-                </div>
+            <div data-socle-zone="content-bar" className="shrink-0 px-(--pad) pt-3">
+              <div role="toolbar" aria-label={m.pageTools} className="flex min-h-9 items-center gap-2 overflow-x-auto rounded-lg bg-field px-1.5 py-1 whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0">
+                {contentBar}
               </div>
-              <div className="socle-focus-scroll min-h-0 flex-1 overflow-auto">{children}</div>
-            </>
-          ) : (
-            children
-          )}
+            </div>
+          ) : null}
+          <div className="socle-focus-scroll min-h-0 flex-1 overflow-auto">{children}</div>
         </main>
         {detail && showDetail && (
           <DetailColumn
