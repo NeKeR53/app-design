@@ -40,7 +40,7 @@ Aucune.
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `toolbar` | `ReactNode` | aucune | Contenu libre de la barre, à gauche. Une seule ligne ; elle défile à l'horizontale si la place manque. |
-| `toolbarAppearance` | `"bar" \| "band"` | `"bar"` | `band` : la barre devient un bandeau gris aux coins arrondis, dans la marge de la page, sans filet ; il sépare les contrôles du contenu (filtres d'un tableau, niveaux d'un schéma) (D-532). Défaut `band` sous un `TopBarActionsProvider` (D-575) ; le bandeau a les écarts (4 px) et la hauteur de celui d'`AppShell` (D-538). |
+| `toolbarAppearance` | `"bar" \| "band"` | `"bar"` | `band` : la barre devient un bandeau gris aux coins arrondis, dans la marge de la page, sans filet ; il sépare les contrôles du contenu (filtres d'un tableau, niveaux d'un schéma) (D-532). Défaut `band` sous un `TopBarActionsProvider` (D-575) ; le bandeau a les écarts (4 px) et la hauteur de celui d'`AppShell` (D-538). En bandeau, le shell fixe la zone dessous : blocs à la largeur et aux coins du bandeau, 12 px entre le bandeau et chaque bloc et entre deux blocs, contenu `fill` encadré (D-592). |
 | `actions` | `Action[]` | aucune | Actions de la barre, zone `toolbar`. La barre apparaît dès que `toolbar` ou `actions` est donné. Sous un `TopBarActionsProvider`, Actualiser (`kind: "refresh"`) monte dans la barre du haut ; les autres restent à droite de la barre, en bandeau (D-561, D-575). |
 | `actionsLabel` | `string` | aucun | Sujet des actions, pour leur nom accessible. |
 | `footer` | `ReactNode` | aucun | Pied fixe. |

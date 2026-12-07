@@ -6,6 +6,7 @@ import { cx } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useTopBarActions } from "../../patterns/AppShell/TopBarActions";
+import { ContentZoneContext, useInContentZone, ZONE_BAND, ZONE_FRAME, ZONE_GAP } from "../../patterns/AppShell/contentZone";
 import { Button } from "../../components/Button/Button";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
@@ -215,9 +216,11 @@ const GRID_COLUMNS: Record<PageGridColumns, string> = {
 
 /** Blocs côte à côte dans une page composée, à l'écart des blocs de `Page` (24 px, D-213, D-403). */
 export function PageGrid({ columns = 2, children }: PageGridProps) {
+  // Sous le bandeau gris, l'écart unique de la zone (D-592).
+  const zone = useInContentZone();
   return (
     <div className="socle-page-grid @container min-w-0">
-      <div data-page-grid={columns} className={cx("grid [&>*]:min-w-0", columns === "fill" ? "content-start gap-3" : "grid-cols-1 gap-6", GRID_COLUMNS[columns])}>
+      <div data-page-grid={columns} className={cx("grid [&>*]:min-w-0", columns === "fill" ? "content-start gap-3" : cx("grid-cols-1", zone ? ZONE_GAP : "gap-6"), GRID_COLUMNS[columns])}>
         {children}
       </div>
     </div>
@@ -272,7 +275,7 @@ export function PageToolbar({
       ) : (
         // `band` : un bandeau gris aux coins arrondis, dans la marge de la page, qui sépare les contrôles du contenu (D-532).
         <PageColumn width={width}>
-          <div className="flex min-h-9 items-center gap-1 rounded-lg bg-field px-1.5 py-1">{row}</div>
+          <div data-zone-band="" className={ZONE_BAND}>{row}</div>
         </PageColumn>
       )}
     </div>
@@ -350,6 +353,8 @@ export function Page({
   const barActions = hosted ? local : actions;
   const appearance = toolbarAppearance ?? (hosted ? "band" : "bar");
   const hasBar = toolbar !== undefined || (barActions && barActions.length > 0);
+  // La zone sous le bandeau gris : géométrie fixée par le shell (D-592).
+  const zone = appearance === "band";
   const { dropProps, showDrop } = useFileDrop({ onDropFiles, isDraggingFiles });
   const content = state === "loading" ? <PageSkeleton label={loadingLabel} /> : state === "error" ? <PageError onRetry={onRetry} /> : children;
   return (
@@ -370,9 +375,27 @@ export function Page({
         {...(refreshing ? { "aria-busy": true } : {})}
         className={cx("min-h-0 flex-1", fill && state === "ready" ? "flex flex-col overflow-hidden" : "socle-focus-scroll overflow-auto")}>
         {refreshing && <ReloadBar placement="flush" label={m.refreshing} />}
-        <PageColumn width={width} layout={cx(fill && state === "ready" ? "flex min-h-0 flex-1 flex-col pt-(--pad) [&>*]:min-h-0 [&>*]:flex-1" : "flex flex-col gap-6 py-(--pad)")}>
-          {content}
-        </PageColumn>
+        {zone ? (
+          // Zone sous le bandeau (D-592) : même largeur que le bandeau, 12 px entre le bandeau et chaque bloc. Un
+          // contenu qui remplit la page (tableau, schéma) est encadré, aux coins du bandeau.
+          <ContentZoneContext.Provider value={true}>
+            <PageColumn
+              width={width}
+              layout={cx("flex flex-col pt-3 pb-(--pad)", ZONE_GAP, fill && state === "ready" && "min-h-0 flex-1")}>
+              {fill && state === "ready" ? (
+                <div data-zone-frame="" className={cx(ZONE_FRAME, "flex min-h-0 flex-1 flex-col overflow-hidden [&>*]:min-h-0 [&>*]:flex-1")}>
+                  {content}
+                </div>
+              ) : (
+                content
+              )}
+            </PageColumn>
+          </ContentZoneContext.Provider>
+        ) : (
+          <PageColumn width={width} layout={cx(fill && state === "ready" ? "flex min-h-0 flex-1 flex-col pt-(--pad) [&>*]:min-h-0 [&>*]:flex-1" : "flex flex-col gap-6 py-(--pad)")}>
+            {content}
+          </PageColumn>
+        )}
       </div>
       {footer !== undefined && (
         <footer className="shrink-0 border-t border-line text-sm text-fg-3 tabular-nums">

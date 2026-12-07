@@ -28,6 +28,17 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
+/** Zone sous le bandeau (D-592) : bandeau et bloc à la même largeur, mêmes coins, 12 px entre eux. */
+async function expectZone(band: HTMLElement, block: HTMLElement, framed: HTMLElement = block) {
+  const a = band.getBoundingClientRect();
+  const b = block.getBoundingClientRect();
+  await expect(Math.round(b.left)).toBe(Math.round(a.left));
+  await expect(Math.round(b.right)).toBe(Math.round(a.right));
+  await expect(Math.round(b.top - a.bottom)).toBe(12);
+  await expect(getComputedStyle(framed).borderTopLeftRadius).toBe(getComputedStyle(band).borderTopLeftRadius);
+  await expect(getComputedStyle(framed).borderTopWidth).toBe("1px");
+}
+
 /** AppShell dont la barre du haut reçoit les actions du gabarit. */
 function Shell({ title, children }: { title: string; children: ReactNode }) {
   const [actions, setActions] = useState<Action[]>([]);
@@ -96,6 +107,10 @@ export const PageComposee: Story = {
     const band = c.getByRole("toolbar", { name: "Maison" });
     await expect(within(band).getByRole("button", { name: "Ajouter un élément" })).toBeVisible();
     await expect(within(band).queryByRole("button", { name: "Actualiser" })).toBeNull();
+    // Le premier bloc est à la largeur du bandeau, à 12 px dessous ; 12 px aussi entre deux blocs (D-592).
+    const sections = canvasElement.querySelectorAll<HTMLElement>("[data-framed]");
+    await expectZone(band.querySelector("[data-zone-band]") as HTMLElement, sections[0]!.closest("[data-page-grid]") as HTMLElement, sections[0]!);
+    await expect(Math.round(sections[1]!.getBoundingClientRect().left - sections[0]!.getBoundingClientRect().right)).toBe(12);
     await userEvent.click(within(banner).getByRole("button", { name: "Actualiser" }));
     await expect(spies.refresh).toHaveBeenCalledTimes(1);
     // La page s'est redessinée : l'action garde sa place et appelle sa dernière version.
@@ -176,6 +191,8 @@ export const ListeSansEnTete: Story = {
     const band = await waitFor(() => c.getByRole("toolbar", { name: "Demandes" }));
     await expect(within(band).getByRole("button", { name: "Nouvelle demande" })).toBeVisible();
     await expect(within(band).getByRole("combobox", { name: /Rechercher/ })).toBeVisible();
+    // Le tableau est encadré, à la largeur du bandeau et à 12 px dessous (D-592).
+    await expectZone(band, canvasElement.querySelector("[data-zone-frame]") as HTMLElement);
     await expect(within(banner).queryByRole("button", { name: "Nouvelle demande" })).toBeNull();
     // Un seul titre : celui de la barre du haut.
     const titles = c.getAllByRole("heading", { level: 1 });

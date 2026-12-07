@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.83.0] — 2026-12-07
+
+### Modifié
+- Zone sous le bandeau gris, fixée par le shell (D-592) : `AppShell contentBar`, `Page` en bandeau et `ListPage` sous un `TopBarActionsProvider`. Le bandeau et les blocs en dessous ont la même largeur (marges `--pad`) et les mêmes coins (`rounded-lg`). Un seul écart de 12 px sépare le bandeau du premier bloc, deux blocs, et les colonnes d'une `PageGrid`. Le tableau d'une `ListPage` et son pied sont encadrés (bord `--line`) ; le contenu d'une `Page fill` aussi ; celui d'`AppShell` sous `contentBar` aussi. Une page n'en décide pas.
+
 ## [1.82.1] — 2026-12-07
 
 ### Corrigé

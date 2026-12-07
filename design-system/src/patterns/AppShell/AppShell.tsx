@@ -15,6 +15,7 @@ import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs
 import { HiddenNavIds, Sidebar, type SidebarItemProps, type SidebarProps } from "../Sidebar/Sidebar";
 import { PageBar, PageBarContext, usePageBarHost } from "./PageBar";
 import { WindowButtons } from "./WindowButtons";
+import { ContentZoneContext, ZONE_BAND, ZONE_FRAME } from "./contentZone";
 
 export interface TabbarEntry {
   id: string;
@@ -140,6 +141,7 @@ export function AppShell(props: AppShellProps) {
   const pb = bar.state;
 
   const { actions, search, contentBar, contentBarActions, sidebar, tabbar, history = true, children } = props;
+  const banded = Boolean(contentBar || contentBarActions);
   const pageTitle = pb ? pb.title : (props.pageTitle ?? "");
   const pageIcon = pb ? (pb.hasIcon ? <span ref={bar.slotRefs.icon} className="contents" /> : undefined) : props.pageIcon;
   const pageHue = pb ? pb.hue : props.pageHue;
@@ -399,10 +401,10 @@ export function AppShell(props: AppShellProps) {
         <main {...panelProps} id={mainDomId} data-socle-zone="main" className={cx("flex min-w-0 flex-1 flex-col overflow-hidden outline-none", Boolean(detail) && showDetail && !floating && "min-w-[360px]")}>
           {/* Bandeau de la page (D-533) : même aspect que la barre d'outils `band` de Page (D-532). La zone qui défile
               existe toujours, bandeau ou non : le contenu de la page n'est jamais remonté quand le bandeau apparaît. */}
-          {contentBar || contentBarActions ? (
+          {banded ? (
             <div data-socle-zone="content-bar" className="shrink-0 px-(--pad) pt-3">
               {/* Recherche, filtres et sélecteurs à gauche ; actions à droite (D-553). */}
-              <div role="toolbar" aria-label={m.pageTools} className="flex min-h-9 items-center gap-1 overflow-x-auto rounded-lg bg-field px-1.5 py-1 whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0">
+              <div role="toolbar" aria-label={m.pageTools} data-zone-band="" className={cx(ZONE_BAND, "overflow-x-auto whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0")}>
                 {contentBar}
                 {contentBarActions ? (
                   <div data-socle-zone="content-bar-actions" className="ms-auto flex items-center gap-1 [&>*]:shrink-0">
@@ -412,7 +414,13 @@ export function AppShell(props: AppShellProps) {
               </div>
             </div>
           ) : null}
-          <div className="socle-focus-scroll min-h-0 flex-1 overflow-auto">{children}</div>
+          {/* Sous le bandeau (D-592) : le contenu est encadré, à la largeur du bandeau et à 12 px de lui. Même arbre
+              avec ou sans bandeau : le contenu n'est jamais remonté quand le bandeau apparaît. */}
+          <div className={cx("flex min-h-0 flex-1 flex-col", banded && "px-(--pad) pt-3 pb-(--pad)")}>
+            <div {...(banded ? { "data-zone-frame": "" } : {})} className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", banded && ZONE_FRAME)}>
+              <ContentZoneContext.Provider value={banded}>{children}</ContentZoneContext.Provider>
+            </div>
+          </div>
         </main>
         {detail && showDetail && (
           <DetailColumn

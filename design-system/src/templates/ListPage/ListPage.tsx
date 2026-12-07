@@ -21,6 +21,7 @@ import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
 import { DropOverlay, useFileDrop } from "../../lib/fileDrop";
 import { useTopBarActions } from "../../patterns/AppShell/TopBarActions";
+import { ZONE_BAND, ZONE_FRAME, ZONE_GAP } from "../../patterns/AppShell/contentZone";
 import { TileGrid, TilePreview, type ListPageThumbnail, type TileData } from "./TileGrid";
 
 export type { ListPageThumbnail } from "./TileGrid";
@@ -532,7 +533,8 @@ export function ListPage<Row extends { id: string }>({
       // gauche, actions du contenu à droite (D-553). Sinon, la barre d'outils habituelle.
       <div
         {...(inTopBar ? { role: "toolbar", "aria-label": title } : {})}
-        className={inTopBar ? "flex min-h-9 flex-wrap items-center gap-1 rounded-lg bg-field px-1.5 py-1" : "flex flex-wrap items-center gap-2"}>
+        {...(inTopBar ? { "data-zone-band": "" } : {})}
+        className={inTopBar ? cx(ZONE_BAND, "flex-wrap") : "flex flex-wrap items-center gap-2"}>
         {search && (
           <SearchInput
             key={searchVersion}
@@ -651,11 +653,23 @@ export function ListPage<Row extends { id: string }>({
           action={<ActionBar zone="empty" actions={actions} {...(onActionError ? { onError: onActionError } : {})} {...(onActionDone ? { onDone: onActionDone } : {})} />}
         />
       ) : (
-        <>
-          {!firstLoad && toolbar && <div className={inTopBar ? "px-(--pad) pt-3 pb-2" : "px-(--pad) py-2"}>{toolbar}</div>}
-          <div ref={listRef} className="flex min-h-0 flex-1 flex-col px-[calc(var(--pad)-6px)]">{list}</div>
-          {footer}
-        </>
+        inTopBar ? (
+          // Zone sous le bandeau gris (D-592) : le bandeau et le tableau ont la même largeur, 12 px d'écart ; le
+          // tableau et son pied sont encadrés, aux coins du bandeau.
+          <div className={cx("flex min-h-0 flex-1 flex-col px-(--pad) pt-3 pb-(--pad)", ZONE_GAP)}>
+            {!firstLoad && toolbar && <div className="shrink-0">{toolbar}</div>}
+            <div data-zone-frame="" className={cx(ZONE_FRAME, "flex min-h-0 flex-1 flex-col overflow-hidden")}>
+              <div ref={listRef} className="flex min-h-0 flex-1 flex-col">{list}</div>
+              {footer}
+            </div>
+          </div>
+        ) : (
+          <>
+            {!firstLoad && toolbar && <div className="px-(--pad) py-2">{toolbar}</div>}
+            <div ref={listRef} className="flex min-h-0 flex-1 flex-col px-[calc(var(--pad)-6px)]">{list}</div>
+            {footer}
+          </>
+        )
       )}
       {showDrop && <DropOverlay marker="data-list-page-drop" label={dropLabel ?? m.listPageDropHere} />}
     </div>

@@ -807,5 +807,13 @@ export const BandeauDeLaPage: Story = {
     await expect(filter.getBoundingClientRect().left).toBeLessThan(band.getBoundingClientRect().left + 16);
     // Sous la barre du haut, hors d'elle.
     await expect(within(body().getAllByRole("banner")[0]!).queryByRole("button", { name: "Ajouter" })).toBeNull();
+    // Le contenu est encadré, à la largeur du bandeau, à 12 px dessous, aux mêmes coins (D-592).
+    const frame = document.querySelector<HTMLElement>("[data-zone-frame]")!;
+    const a = band.getBoundingClientRect();
+    const f = frame.getBoundingClientRect();
+    await expect(Math.round(f.left)).toBe(Math.round(a.left));
+    await expect(Math.round(f.right)).toBe(Math.round(a.right));
+    await expect(Math.round(f.top - a.bottom)).toBe(12);
+    await expect(getComputedStyle(frame).borderTopLeftRadius).toBe(getComputedStyle(band).borderTopLeftRadius);
   },
 };

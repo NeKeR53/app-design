@@ -4370,3 +4370,11 @@
 - Raison : le planning de OneApp plaçait barres, jalons et repères par des styles en ligne et ses propres classes ; la règle « zéro CSS, zéro style en ligne » les interdit.
 - Options écartées : un Gantt complet dans Socle (glisser, regroupements, zoom) : la logique de planning reste à l'app ; des classes générées pour chaque colonne possible.
 
+## D-592 — Zone sous le bandeau gris : même largeur, mêmes coins, un seul écart
+- Date : 2026-12-07
+- Portée : AppShell (`contentBar`), Page (`toolbarAppearance="band"`, défaut sous `TopBarActionsProvider`), ListPage (sous `TopBarActionsProvider`), PageGrid ; module interne `patterns/AppShell/contentZone.ts`. Précise D-532, D-533, D-553 et D-575.
+- Décision : le shell fixe la géométrie de la zone sous le bandeau gris. Le bandeau et chaque bloc en dessous ont la même largeur (marges `--pad`) et les mêmes coins (`rounded-lg`). Un seul écart de 12 px : au-dessus du bandeau, entre le bandeau et le premier bloc, entre deux blocs, entre les colonnes d'une `PageGrid`. Chaque bloc est encadré (bord `--line`) : une `PageSection framed`, le tableau d'une `ListPage` avec son pied, le contenu d'une `Page fill` (schéma, tableau), le contenu d'`AppShell` sous `contentBar`. La page ne choisit ni la largeur ni l'écart.
+- Raison : retour d'Alexandre dans Alfred (7 décembre 2026) : sur une liste, le bandeau était en retrait et le tableau allait de bord à bord, sans cadre ; sur une page composée, l'écart bandeau → bloc (12 px) n'était pas celui entre deux blocs (24 px). Modèle demandé : la page Consommation IA, bandeau et cartes à la même largeur, aux mêmes coins.
+- Options écartées : laisser chaque page encadrer son contenu (les apps divergent) ; 24 px partout (le bandeau s'éloigne de ce qu'il filtre).
+- Validation : stories `Patterns/AppShell/Actions des gabarits` (`PageComposee`, `ListeSansEnTete`) et `AppShell/BandeauDeLaPage`, qui mesurent largeur, écart et coins.
+
