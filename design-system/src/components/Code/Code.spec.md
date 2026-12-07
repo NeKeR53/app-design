@@ -11,7 +11,7 @@ Ne pas l'utiliser pour : un champ à copier ou modifier (champ de formulaire), u
 2. En bloc : `<pre>`, fond `--field`, rayon 8 px, marges de 12 × 10 px, `--fs-sm`.
 
 ## Variantes
-En ligne (défaut) ; bloc (`block`).
+En ligne (défaut) ; bloc (`block`) ; en ligne sans fond (`bare`, D-556).
 
 ## Options
 | Option | Type | Défaut | Description |
@@ -20,10 +20,11 @@ En ligne (défaut) ; bloc (`block`).
 | `block` | `boolean` | `false` | Bloc préformaté. |
 | `label` | `string` | « Extrait de code » | Nom accessible du bloc (D-089). |
 | `wrap` | `boolean` | `false` | Passe à la ligne n'importe où au lieu de couper ou de défiler (D-520). |
+| `bare` | `boolean` | `false` | En ligne : sans fond ni marge, dans la couleur du texte autour ; pour un nom dans un en-tête teinté (nom de branche d'une carte sélectionnée) (D-556). |
 
 ## Exclus
 - Pas de coloration syntaxique, pas de numéros de ligne, pas de bouton « Copier » dans cette version.
-- Pas de variante sans fond (D-168), pas de `className`.
+- Pas de `className`. Sans fond : seulement en ligne (`bare`, D-556), jamais en bloc.
 
 ## États
 Bloc : focus clavier avec l'anneau commun (`--focus`, 2 px, à 1 px du bord, D-425).
@@ -34,6 +35,7 @@ Bloc : focus clavier avec l'anneau commun (`--focus`, 2 px, à 1 px du bord, D-4
 | En ligne : chasse fixe, fond, rayon 4 px (D-168) | verrouillé | `EnLigne` |
 | Bloc : défilement horizontal, joignable au clavier, nommé | verrouillé | `Bloc` |
 | `wrap` : une valeur longue sans espace passe à la ligne (D-520) | réglable par l'app (`wrap`) | `RetourALaLigne` |
+| `bare` : ni fond ni marge, couleur du texte autour (D-556) | réglable par l'app (`bare`) | `SansFond` |
 
 ## Contenu
 En ligne : court, sans retour à la ligne forcé. Bloc : retours à la ligne gardés, lignes longues défilent.

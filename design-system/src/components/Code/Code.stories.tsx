@@ -52,3 +52,20 @@ export const RetourALaLigne: Story = {
     await expect(code.getClientRects().length).toBeGreaterThan(1);
   },
 };
+
+/** Sans fond (D-556) : la chasse fixe seule, sur le fond et dans la couleur de ce qui l'entoure. */
+export const SansFond: Story = {
+  render: () => (
+    <p className="bg-selected p-2 text-md text-accent-text">
+      Branche : <Code bare>develop</Code>
+    </p>
+  ),
+  play: async ({ canvasElement }) => {
+    const code = canvasElement.querySelector("code")!;
+    const p = code.parentElement!;
+    await expect(getComputedStyle(code).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    await expect(getComputedStyle(code).color).toBe(getComputedStyle(p).color);
+    await expect(getComputedStyle(code).paddingLeft).toBe("0px");
+    await expect(getComputedStyle(code).fontFamily).toMatch(/mono|Menlo|Consolas|SF Mono/i);
+  },
+};

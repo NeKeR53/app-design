@@ -4097,3 +4097,11 @@
 - Raison : Retour d'Alexandre depuis OneApp : sur un grand écran, la modale de 1080 × 720 px est trop petite ; il veut environ 75 % de la fenêtre, sans bouton pour agrandir ou réduire.
 - Options écartées : Une cinquième taille (deux tailles proches pour le même usage) ; plein écran (on perd le repère de la page derrière).
 - Validation : demande d'Alexandre, 7 décembre 2026. Story `Modal/Tailles`.
+
+## D-556 — Code en ligne sans fond (`bare`)
+- Date : 2026-12-07
+- Portée : Code (en ligne), nuance D-168
+- Décision : `Code` en ligne prend une option `bare` : chasse fixe seule, sans fond ni marge, dans la couleur et sur le fond du texte qui l'entoure. Elle sert à un nom technique dans un en-tête teinté, par exemple le nom de branche d'une carte de composant sélectionnée. Le bloc garde toujours son fond.
+- Raison : Retour d'Alexandre depuis OneApp : sur une carte sélectionnée, le fond gris du nom de branche (« master », « develop ») fait un carré qui jure avec la teinte de la carte ; il veut le texte sur le fond de la carte, comme le titre.
+- Options écartées : Fond semi-transparent (le carré reste visible) ; texte sans chasse fixe (on perd le repère d'un nom technique).
+- Validation : demande d'Alexandre, 7 décembre 2026. Story `Code/SansFond`.

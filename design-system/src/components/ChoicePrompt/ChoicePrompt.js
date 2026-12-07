@@ -1,0 +1,89 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+/*
+ * Question ou autorisation de l'agent, au-dessus de la zone de saisie. Spec : ChoicePrompt.spec.md. Décision : D-377.
+ * Reprise de la carte de question de l'app de référence : options numérotées, touches 1 à 9, « Autre réponse… ».
+ * Les options sont des actions immédiates : `ListBox` de React Aria sans sélection, avec `onAction`.
+ * D-448 : `details`, un détail repliable au contenu riche (« Mission proposée »), sous la question.
+ */
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { ChevronDown } from "../../icons";
+import { ListBox, ListBoxItem } from "react-aria-components/ListBox";
+import { Button as RACButton } from "react-aria-components/Button";
+import { Button } from "../Button/Button";
+import { buttonReset, cx, nativeFocusRing, insetFocusRing } from "../../lib/cx";
+import { useMessages } from "../../provider/SocleProvider";
+/** Ligne d'option : 32 px au moins, rayon 8 px, survol `--surface-side` (mesures de l'app de référence). */
+const optionRow = "flex min-h-8 w-full cursor-default items-center gap-2 rounded-md px-2 py-1 text-start text-md";
+/** Anneau de focus à l'intérieur de la ligne. */
+const insetFocus = insetFocusRing;
+export function ChoicePrompt({ question, kind = "question", detail, details, options, allowOther, onChoose, isDisabled = false }) {
+    const m = useMessages();
+    const headingId = useId();
+    const [other, setOther] = useState(null);
+    const otherButton = useRef(null);
+    const withOther = allowOther ?? kind === "question";
+    const kindLabel = kind === "permission" ? m.choicePermission : m.choiceQuestion;
+    // Touches 1 à 9 : seulement quand le focus est dans la carte, pas dans le champ libre.
+    // Phase de capture : la recherche au clavier de la liste ne les reçoit pas.
+    const onKeyDownCapture = (e) => {
+        if (isDisabled || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)
+            return;
+        const target = e.target;
+        if (target.closest("textarea, input"))
+            return;
+        if (!/^[1-9]$/.test(e.key))
+            return;
+        const option = options[Number(e.key) - 1];
+        if (!option)
+            return;
+        e.preventDefault();
+        e.stopPropagation();
+        onChoose({ id: option.id });
+    };
+    return (_jsxs("section", { "aria-labelledby": headingId, onKeyDownCapture: onKeyDownCapture, className: "socle-box flex flex-col gap-2 rounded-lg border border-line bg-surface py-2.5 ps-3 pe-2.5 font-sans text-fg", children: [_jsxs("header", { className: "flex items-center gap-2 text-sm text-fg-2", children: [_jsx("span", { "aria-hidden": "true", className: "grid size-4 shrink-0 place-items-center rounded-full bg-accent text-sm leading-none font-bold text-accent-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]", children: kind === "permission" ? "!" : "?" }), _jsx("span", { children: kindLabel })] }), _jsx("p", { id: headingId, className: "m-0 text-lg leading-[1.5] text-fg", children: question }), detail && _jsx("pre", { className: "m-0 overflow-auto rounded-md bg-surface-side px-3 py-2 font-mono text-sm whitespace-pre-wrap text-fg [overflow-wrap:anywhere]", children: detail }), details && _jsx(Details, { ...details }), options.length > 0 && (_jsx(ListBox, { "aria-label": m.choiceOptions, "aria-describedby": headingId, selectionMode: "none", disabledKeys: isDisabled ? options.map((o) => o.id) : [], onAction: (key) => onChoose({ id: String(key) }), className: "m-0 flex flex-col gap-0.5 p-0 outline-none", children: options.map((option, index) => (_jsxs(ListBoxItem, { id: option.id, textValue: option.label, 
+                    // React Aria filtre aria-keyshortcuts : posé directement sur l'option (comme Tooltip).
+                    ref: (el) => {
+                        if (el && index < 9)
+                            el.setAttribute("aria-keyshortcuts", String(index + 1));
+                    }, className: cx(optionRow, insetFocus, "text-fg data-hovered:bg-surface-side data-focused:bg-surface-side data-disabled:opacity-40"), children: [_jsx("kbd", { "aria-hidden": "true", className: cx("grid size-5 shrink-0 place-items-center rounded-md border border-line bg-surface font-sans text-sm text-fg-2", index >= 9 && "invisible"), children: index + 1 }), _jsxs("span", { className: "flex min-w-0 flex-col", children: [_jsx("span", { children: option.label }), option.description && _jsx("span", { className: "text-sm text-fg-2", children: option.description })] })] }, option.id))) })), withOther &&
+                (other === null ? (_jsx(RACButton, { ref: otherButton, isDisabled: isDisabled, onPress: () => setOther(""), className: cx(buttonReset, optionRow, "text-fg-2 data-hovered:bg-surface-side data-disabled:opacity-40", insetFocus), children: options.length ? m.choiceOther : m.choiceReply })) : (_jsx(OtherAnswer, { value: other, onChange: setOther, isDisabled: isDisabled, onCancel: () => {
+                        setOther(null);
+                        requestAnimationFrame(() => otherButton.current?.focus());
+                    }, onSend: () => {
+                        if (!other.trim())
+                            return;
+                        onChoose({ text: other.trim() });
+                    } })))] }));
+}
+/** Détail repliable (D-448) : bouton `--fs-sm` en `--fg-2` avec chevron, contenu sur `--surface-side`, 40 % de hauteur au plus. */
+function Details({ label, content, defaultExpanded = false }) {
+    const panel = useId();
+    const [open, setOpen] = useState(defaultExpanded);
+    return (_jsxs("div", { "data-choice-details": "", className: "flex flex-col gap-1", children: [_jsxs(RACButton, { "aria-expanded": open, ...(open ? { "aria-controls": panel } : {}), onPress: () => setOpen(!open), className: cx(buttonReset, "-ms-1 inline-flex min-h-7 w-fit cursor-default items-center gap-1.5 rounded-sm px-1.5 text-sm text-fg-2 data-hovered:text-fg", insetFocus), children: [_jsx(ChevronDown, { size: 12, className: cx("shrink-0 text-fg-3", !open && "-rotate-90") }), label] }), open && (_jsx("div", { id: panel, role: "region", "aria-label": label, className: "socle-box max-h-[40vh] min-w-0 overflow-auto rounded-md bg-surface-side px-3 py-2 text-md leading-[1.5] text-fg [overflow-wrap:anywhere]", children: content }))] }));
+}
+/** « Autre réponse… » ouvert : champ de texte, Entrée envoie, Maj+Entrée va à la ligne, Échap referme. */
+function OtherAnswer({ value, onChange, onCancel, onSend, isDisabled, }) {
+    const m = useMessages();
+    const field = useRef(null);
+    useLayoutEffect(() => field.current?.focus(), []);
+    useLayoutEffect(() => {
+        const el = field.current;
+        if (!el)
+            return;
+        el.style.height = "auto";
+        el.style.height = `${el.scrollHeight + 2}px`;
+    }, [value]);
+    return (_jsxs("div", { className: "flex flex-col gap-2", children: [_jsx("textarea", { ref: field, "aria-label": m.choiceAnswer, value: value, rows: 1, readOnly: isDisabled, onChange: (e) => onChange(e.target.value), onKeyDown: (e) => {
+                    if (e.nativeEvent.isComposing)
+                        return;
+                    if (e.key === "Escape") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onCancel();
+                    }
+                    else if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        onSend();
+                    }
+                }, className: cx("socle-box block max-h-[40vh] w-full resize-none overflow-auto rounded-md border border-line-strong bg-field px-3 py-1.5 font-sans text-md leading-[1.5] text-fg", nativeFocusRing) }), _jsxs("div", { className: "flex justify-end gap-2", children: [_jsx(Button, { size: "sm", onPress: onCancel, children: m.choiceCancel }), _jsx(Button, { size: "sm", variant: "primary", onPress: onSend, isDisabled: isDisabled || !value.trim(), children: m.choiceSend })] })] }));
+}

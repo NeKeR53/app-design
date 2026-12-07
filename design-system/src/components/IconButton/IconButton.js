@@ -1,0 +1,32 @@
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
+/*
+ * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
+ * licence Apache 2.0. Spec : IconButton.spec.md. D-485 : élément bouton donné à l'app (`buttonRef`).
+ */
+import { useId } from "react";
+import { Button } from "react-aria-components/Button";
+import { ToggleButton } from "react-aria-components/ToggleButton";
+import { buttonReset, cx, focusRing } from "../../lib/cx";
+import { PendingSpinner } from "../../lib/pending";
+import { Tooltip } from "../Tooltip/Tooltip";
+/** Taille `--icon-btn` (D-035), rayon 8 px (D-036, D-040), une seule variante transparente (D-037) ; au survol, fond `--hover` et icône en `--accent-text` (D-476). */
+const base = cx(buttonReset, "inline-grid size-(--icon-btn) shrink-0 cursor-default place-items-center rounded-md text-fg-2", "transition-colors duration-[var(--dur-fast)] ease-standard", "data-hovered:bg-hover data-hovered:text-accent-text data-pressed:bg-selected", "data-disabled:opacity-40 data-disabled:data-hovered:bg-transparent", focusRing);
+/** Inactif avec une raison : rendu désactivé, sans survol ni pression, mais focusable. */
+const inactive = "opacity-40 data-hovered:bg-transparent data-hovered:text-fg-2 data-pressed:bg-transparent";
+/** En attente (D-107) : pas d'opacité de désactivation, pas de survol. */
+const pending = "data-pending:opacity-100 data-pending:bg-transparent";
+/** Sélectionné : fond clair, qui fonce au survol (D-034). */
+const selected = "data-selected:bg-hover data-selected:text-fg data-selected:data-hovered:bg-selected data-selected:data-hovered:text-accent-text";
+export function IconButton({ icon, label, shortcut, onPress, isDisabled, disabledReason, isPending = false, isSelected, onChange, tooltipPlacement = "bottom", buttonRef }) {
+    const reasonId = useId();
+    const off = Boolean(disabledReason);
+    // Sans raccourci, l'info-bulle répète le nom accessible : on ne la relie pas par `aria-describedby`,
+    // sinon le lecteur d'écran lit le nom deux fois (Tooltip.spec.md, Accessibilité).
+    // Une valeur vide remplace celle de React Aria ; avec un raccourci, la description reste.
+    // Inactif : la description est la raison seule, toujours liée.
+    const describedBy = off ? { "aria-describedby": reasonId, "aria-disabled": true } : shortcut ? {} : { "aria-describedby": "" };
+    const disabled = isDisabled && !off ? { isDisabled } : {};
+    const ref = buttonRef ? { ref: buttonRef } : {};
+    const button = isSelected === undefined ? (_jsx(Button, { ...ref, "aria-label": label, ...describedBy, className: cx(base, pending, off && inactive), isPending: isPending, ...(onPress && !off ? { onPress } : {}), ...disabled, children: isPending ? _jsx(PendingSpinner, {}) : icon })) : (_jsx(ToggleButton, { ...ref, "aria-label": label, ...describedBy, className: cx(base, selected, off && inactive), isSelected: isSelected, ...(onChange && !off ? { onChange } : {}), ...disabled, children: icon }));
+    return (_jsxs(_Fragment, { children: [_jsx(Tooltip, { content: label, placement: tooltipPlacement, ...(shortcut ? { shortcut } : {}), ...(disabledReason ? { description: disabledReason } : {}), children: button }), disabledReason && (_jsx("span", { id: reasonId, hidden: true, children: disabledReason }))] }));
+}

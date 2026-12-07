@@ -1,0 +1,49 @@
+import { jsx as _jsx } from "react/jsx-runtime";
+import { expect, within } from "storybook/test";
+import { StatusTiles } from "./StatusTiles";
+const meta = {
+    title: "Composants/StatusTiles",
+    component: StatusTiles,
+    parameters: { layout: "padded" },
+    decorators: [(S) => _jsx("div", { className: "w-[380px]", children: S() })],
+};
+export default meta;
+const environments = [
+    { id: "int", name: "Intégration", tone: "success", label: "à jour" },
+    { id: "rec", name: "Recette", tone: "success", label: "à jour" },
+    { id: "pre", name: "Préproduction", tone: "warning", label: "2.4.1, en retard" },
+    { id: "prod", name: "Production", tone: "none", label: "rien de livré" },
+];
+/** Trois pastilles de largeur fixe, puis un segment par environnement qui prend la place restante (D-540). */
+export const ParDefaut = {
+    render: () => (_jsx(StatusTiles, { tiles: [
+            { id: "ci", label: "CI", tone: "danger", size: "sm", detail: "Pipeline #18 en échec à l'étape Tests", running: "1 exécution en cours" },
+            { id: "tag", label: "v1.8.2", tone: "success", mono: true, detail: "Dernier tag sur main" },
+            { id: "quality", label: "Qualité", tone: "warning", detail: "Seuil de qualité non atteint" },
+        ], segments: { label: "Déploiement", items: environments } })),
+    play: async ({ canvasElement }) => {
+        const c = within(canvasElement);
+        const ci = c.getByRole("img", { name: /^CI : en échec · 1 exécution en cours\. Pipeline #18/ });
+        await expect(ci.getBoundingClientRect().width).toBe(72);
+        await expect(ci.getBoundingClientRect().height).toBe(32);
+        await expect(c.getByRole("img", { name: /^v1\.8\.2 : conforme/ }).getBoundingClientRect().width).toBe(84);
+        const deploy = c.getByRole("img", { name: /^Déploiement · Intégration : à jour, Recette : à jour, Préproduction : 2\.4\.1, en retard/ });
+        const parts = deploy.querySelectorAll("[data-tone]");
+        await expect(parts).toHaveLength(4);
+        await expect(parts[0].getBoundingClientRect().width).toBeCloseTo(parts[3].getBoundingClientRect().width, 0);
+        // La rangée remplit la largeur : le dernier segment touche le bord droit.
+        await expect(Math.round(deploy.getBoundingClientRect().right)).toBe(Math.round(canvasElement.querySelector(".socle-status-tiles").getBoundingClientRect().right));
+    },
+};
+/** Sans environnement : un seul segment vide, nommé. Sans détail ni travail en cours : le nom dit le verdict. */
+export const SansEnvironnement = {
+    render: () => (_jsx(StatusTiles, { tiles: [
+            { id: "ci", label: "CI", tone: "neutral", size: "sm" },
+            { id: "tag", label: "Tag", tone: "neutral" },
+        ], segments: { label: "Déploiement", items: [] } })),
+    play: async ({ canvasElement }) => {
+        const c = within(canvasElement);
+        await expect(c.getByRole("img", { name: "CI : inconnu" })).toBeVisible();
+        await expect(c.getByRole("img", { name: "Déploiement · aucun environnement" })).toBeVisible();
+    },
+};
