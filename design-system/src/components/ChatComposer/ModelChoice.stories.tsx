@@ -66,7 +66,18 @@ function find(choice: Choice) {
   return { provider, model, efforts: model?.efforts ?? [] };
 }
 
-function ModelChoice({ initial, providerLocked = false, modelsError }: { initial: Choice; providerLocked?: boolean; modelsError?: string }) {
+function ModelChoice({
+  initial,
+  providerLocked = false,
+  modelsError,
+  harness = false,
+}: {
+  initial: Choice;
+  providerLocked?: boolean;
+  modelsError?: string;
+  /** Nouvelle conversation : le harnais a sa pastille, avant le modèle (D-557). */
+  harness?: boolean;
+}) {
   const [choice, setChoice] = useState(initial);
   const [shown, setShown] = useState(0);
   const { provider, model, efforts } = find(choice);
@@ -93,14 +104,32 @@ function ModelChoice({ initial, providerLocked = false, modelsError }: { initial
           ]}
     </DropdownMenu.Section>
   );
+  // Changer de harnais prend son modèle par défaut ; l'effort revient à « Par défaut » (D-557).
+  const pickHarness = (keys: Set<Key>) => {
+    const [next] = [...keys];
+    if (next !== undefined && next !== choice.provider) setChoice({ provider: String(next), model: null, effort: "" });
+  };
   return (
     <>
+      {harness && (
+        <DropdownMenu
+          label="Harnais"
+          placement="top end"
+          trigger={<ChatOptionButton label={provider.label} aria-label={`${provider.label} : harnais de l'agent`} />}
+        >
+          <DropdownMenu.Section title="Harnais" selectionMode="single" selectedKeys={[choice.provider]} onSelectionChange={pickHarness}>
+            {PROVIDERS.map((p) => (
+              <DropdownMenu.Item key={p.id} id={p.id} label={p.label} />
+            ))}
+          </DropdownMenu.Section>
+        </DropdownMenu>
+      )}
       <DropdownMenu
         label="Modèle de l'agent"
         placement="top end"
         trigger={<ChatOptionButton label={modelName} aria-label={`${modelName} : modèle de l'agent`} />}
       >
-        {providerLocked ? section(provider) : PROVIDERS.map(section)}
+        {providerLocked || harness ? section(provider) : PROVIDERS.map(section)}
         {providerLocked && (
           <DropdownMenu.Section title="Autres fournisseurs">
             {PROVIDERS.filter((p) => p.id !== provider.id).map((p) => (
@@ -209,5 +238,28 @@ export const ListeEnErreur: Story = {
     const menu = await body().findByRole("menu");
     await expect(within(menu).getByRole("menuitemradio", { name: "Modèle grand" })).toHaveAttribute("aria-checked", "true");
     await expect(within(menu).getByText("Le fournisseur ne répond pas. Rouvrez le menu pour réessayer.")).toBeInTheDocument();
+  },
+};
+
+/**
+ * Nouvel agent (D-557) : le harnais a sa pastille, avant le modèle ; le menu du modèle ne montre que les modèles de ce
+ * harnais. Changer de harnais prend son modèle par défaut.
+ */
+export const NouvelAgentHarnais: Story = {
+  render: () => <Frame initial={{ provider: "alpha", model: "grand", effort: "high" }} harness />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const buttons = c.getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent);
+    // La pastille du harnais vient avant celle du modèle.
+    await expect(buttons.indexOf("Fournisseur A : harnais de l'agent")).toBeLessThan(buttons.indexOf("Modèle grand : modèle de l'agent"));
+    await userEvent.click(c.getByRole("button", { name: "Modèle grand : modèle de l'agent" }));
+    const menu = await body().findByRole("menu");
+    await expect(within(menu).queryByRole("menuitemradio", { name: "Modèle B1" })).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("menu")).toBeNull());
+    await userEvent.click(c.getByRole("button", { name: "Fournisseur A : harnais de l'agent" }));
+    await userEvent.click(await body().findByRole("menuitemradio", { name: "Fournisseur B" }));
+    await expect(await c.findByRole("button", { name: "Fournisseur B : modèle de l'agent" })).toBeInTheDocument();
+    await expect(c.getByRole("button", { name: "Fournisseur B : harnais de l'agent" })).toBeInTheDocument();
   },
 };

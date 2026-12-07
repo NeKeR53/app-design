@@ -52,7 +52,8 @@ Une seule.
 | Désactivé | Opacité 40 %. |
 
 ## Assemblage : choix du modèle (D-450)
-L'app construit le choix du modèle d'un agent avec deux `ChatOptionButton`, chacun déclencheur d'un `DropdownMenu` à choix coché, ouvert au-dessus (`placement="top end"`). Pas de `Popover`, de `Select`, de `RadioButtonGroup` ni de `Slider` pour ce choix (D-380 remplacée).
+L'app construit le choix du modèle d'un agent avec deux `ChatOptionButton` (trois pour un nouvel agent, D-557), chacun déclencheur d'un `DropdownMenu` à choix coché, ouvert au-dessus (`placement="top end"`). Pas de `Popover`, de `Select`, de `RadioButtonGroup` ni de `Slider` pour ce choix (D-380 remplacée).
+0. **Pastille du harnais** (nouvel agent seulement, D-557, remplace sur ce point « le fournisseur se déduit du modèle » de D-450) : texte = le nom du harnais (le fournisseur), placée avant la pastille du modèle. Nom accessible « Codex : harnais de l'agent ». Menu : une section « Harnais » à choix coché, un élément par harnais. Changer de harnais prend son modèle par défaut ; l'effort revient à « Par défaut ». Avec elle, le menu du modèle ne montre que la section du harnais choisi. Conversation commencée : pas de pastille du harnais, le point 1 s'applique.
 1. **Pastille du modèle** : texte = le nom du modèle ; pour le modèle par défaut d'un fournisseur, le nom du fournisseur. Nom accessible « Opus 5.5 : modèle de l'agent ».
    - Menu : une `DropdownMenu.Section` `selectionMode="single"` par fournisseur, titrée par lui : « Par défaut », puis un élément par modèle affiché. Le fournisseur se déduit du modèle.
    - Fournisseur fixé (conversation commencée) : sa section seule, puis une section « Autres fournisseurs », un élément inactif par fournisseur, raison en `disabledReason` (« Nouvelle conversation pour changer de fournisseur. »).
@@ -62,7 +63,7 @@ L'app construit le choix du modèle d'un agent avec deux `ChatOptionButton`, cha
 3. Changer de modèle garde l'effort s'il existe pour le nouveau modèle, sinon revient à « Par défaut ».
 4. Pas de chevron (Exclus). Dans une page de réglages, le même choix passe par une ligne `selects` de `SettingsPage` (D-452), décrite par des données, pas par ces composants posés à la main.
 
-Story : `Simulations › Choix du modèle (D-450)`.
+Stories : `Simulations › Choix du modèle (D-450)`, dont `NouvelAgentHarnais` (D-557).
 
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
@@ -98,7 +99,7 @@ Juste sous `ChatComposer`, dans la même colonne, sans écart ajouté par l'app.
 `Button` de React Aria ; compatible avec `DropdownMenu`, `Popover` et `UsageRing`.
 
 ## Décisions
-D-001, D-101, D-371, D-450.
+D-001, D-101, D-371, D-450, D-557.
 
 ## Questions ouvertes
 Aucune.

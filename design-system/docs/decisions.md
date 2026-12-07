@@ -4105,3 +4105,11 @@
 - Raison : Retour d'Alexandre depuis OneApp : sur une carte sélectionnée, le fond gris du nom de branche (« master », « develop ») fait un carré qui jure avec la teinte de la carte ; il veut le texte sur le fond de la carte, comme le titre.
 - Options écartées : Fond semi-transparent (le carré reste visible) ; texte sans chasse fixe (on perd le repère d'un nom technique).
 - Validation : demande d'Alexandre, 7 décembre 2026. Story `Code/SansFond`.
+
+## D-557 — Choix du modèle : pastille du harnais pour un nouvel agent
+- Date : 2026-12-07
+- Portée : ChatOptions (assemblage du choix du modèle). Remplace D-450 sur un point : pour un nouvel agent, le harnais ne se déduit plus du modèle.
+- Décision : pour un nouvel agent (conversation pas encore commencée), une pastille « Harnais » vient avant celle du modèle : le nom du harnais (le fournisseur), menu à une section « Harnais » à choix coché. Le menu du modèle ne montre alors que les modèles de ce harnais. Changer de harnais prend son modèle par défaut et remet l'effort à « Par défaut ». Une fois la conversation commencée, D-450 s'applique sans changement (harnais fixé, autres harnais inactifs dans le menu du modèle).
+- Raison : demande d'Alexandre depuis OneApp (« Lancer un agent ») : le harnais est un choix à part entière, qu'il veut voir et changer d'un coup d'œil, sans chercher dans un menu de modèles rangés par harnais.
+- Options écartées : garder une seule pastille de modèle rangée par harnais (le harnais n'est pas visible) ; un `Select` de harnais au-dessus de la saisie (hors de la rangée d'options, casse D-371).
+- Validation : demande d'Alexandre, 7 décembre 2026, déjà en place dans OneApp (5e0b9e37). Story `Simulations › Choix du modèle (D-450) › NouvelAgentHarnais`.

@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [Non publié]
+
+### Ajouté
+- `ChatOptions`, assemblage du choix du modèle : pastille « Harnais » séparée, avant le modèle, pour un nouvel agent ; le menu du modèle ne montre alors que ce harnais (D-557, remplace sur ce point D-450). Story `NouvelAgentHarnais`.
+
 ## [1.62.0] — 2026-12-07
 
 ### Ajouté
