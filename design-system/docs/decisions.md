@@ -3982,3 +3982,31 @@
 - Raison : La carte Composants de OneApp lisait CI, version, qualité et déploiement d'un coup d'œil avec 316 lignes de CSS maison ; ces besoins reviennent sur d'autres tableaux de cartes. Le `Badge` reste sans fond dans le texte et les listes (D-160) : la pastille d'état est un autre rôle, un tableau de bord.
 - Options écartées : Des `Badge` à la place des pastilles (perd la lecture d'un coup d'œil et l'alignement d'une carte à l'autre) ; `PageGrid` à 4 colonnes fixes (cartes trop larges ou trop serrées selon le panneau).
 - Validation : demande d'Alexandre depuis OneApp (carte Composants), 7 décembre 2026. Stories `StatusTiles/ParDefaut`, `StatusTiles/SansEnvironnement`, `Card/LigneDInformations`, `Page/TableauDeCartes`.
+
+## D-541 — Card : coin bas droit
+- Date : 2026-12-07
+- Portée : Card (`bottomCorner`)
+- Décision : Option `bottomCorner` : un coin bas droit, en face de la dernière ligne du contenu, hors de la cible de la carte. Il porte de courtes étiquettes, comme les tags d'un ticket sur une carte de Kanban.
+- Raison : Retour d'Alexandre depuis OneApp : les tags d'un ticket se placent en bas à droite, en face de la clé et du composant, pas sous le contenu à gauche.
+- Validation : demande d'Alexandre, 7 décembre 2026.
+
+## D-542 — List sans trait : marge du survol
+- Date : 2026-12-07
+- Portée : List (`dividers={false}`)
+- Décision : Sans trait, le texte reste aligné sur le bord du contenu de la section (D-400), mais le fond du survol et de la sélection déborde de 8 px de chaque côté, aux coins arrondis.
+- Raison : Retour d'Alexandre depuis OneApp : au survol d'un ticket dans un panneau, le fond gris collait au texte.
+- Validation : demande d'Alexandre, 7 décembre 2026.
+
+## D-543 — CheckboxGroup : grille de deux colonnes
+- Date : 2026-12-07
+- Portée : CheckboxGroup (`orientation="grid"`)
+- Décision : `orientation="grid"` range les cases sur deux colonnes dès que le groupe a 18 rem de large (requête de conteneur), sur une seule en dessous.
+- Raison : Retour d'Alexandre depuis OneApp : les sept jours travaillés d'une personne prenaient toute la hauteur du panneau.
+- Validation : demande d'Alexandre, 7 décembre 2026.
+
+## D-544 — DatePicker : libellé à gauche
+- Date : 2026-12-07
+- Portée : DatePicker (`labelPlacement`)
+- Décision : `labelPlacement="side"` met le libellé à gauche et le champ à droite sur la même ligne ; l'aide et l'erreur passent sous le champ. Pour une date modifiable dans une section de `Drawer`, à la manière d'une ligne de propriété.
+- Raison : Retour d'Alexandre depuis OneApp : « Présence à partir du » et « Présence jusqu'au » à gauche, le sélecteur à droite.
+- Validation : demande d'Alexandre, 7 décembre 2026.

@@ -146,3 +146,30 @@ export const LectureSeule: Story = {
     await expect(box).toHaveClass("bg-surface-side", "text-fg-2");
   },
 };
+
+const jours = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+
+/** Grille (D-543) : deux colonnes quand la place le permet, une seule en dessous de 18 rem. */
+export const GroupeEnGrille: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6">
+      {[360, 220].map((width) => (
+        <div key={width} style={{ width }} data-testid={`w${width}`}>
+          <CheckboxGroup label="Jours travaillés" isRequired orientation="grid" defaultValue={["1", "2", "3", "4", "5"]}>
+            {jours.map((jour, i) => (
+              <Checkbox key={jour} value={String(i + 1)}>
+                {jour}
+              </Checkbox>
+            ))}
+          </CheckboxGroup>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const top = (id: string, name: string) => within(c.getByTestId(id)).getByText(name).getBoundingClientRect().top;
+    await expect(top("w360", "Mardi")).toBe(top("w360", "Lundi"));
+    await expect(top("w220", "Mardi")).toBeGreaterThan(top("w220", "Lundi"));
+  },
+};

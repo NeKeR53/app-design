@@ -425,3 +425,20 @@ export const FocusAuChamp: Story = {
     await expect(c.getByTestId("v")).toHaveTextContent("2026-11-13");
   },
 };
+
+/** Libellé à gauche, champ à droite (D-544) : une ligne de propriété modifiable dans un panneau. */
+export const LibelleACote: Story = {
+  render: () => (
+    <div className="flex w-[360px] flex-col gap-3">
+      <DatePicker label="Présence à partir du" isRequired labelPlacement="side" defaultValue="2026-09-01" />
+      <DatePicker label="Présence jusqu'au" labelPlacement="side" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const label = c.getByText("Présence à partir du");
+    const group = c.getAllByRole("group")[0]!;
+    await expect(Math.abs(label.getBoundingClientRect().top - group.getBoundingClientRect().top)).toBeLessThan(12);
+    await expect(group.getBoundingClientRect().left).toBeGreaterThan(label.getBoundingClientRect().right);
+  },
+};

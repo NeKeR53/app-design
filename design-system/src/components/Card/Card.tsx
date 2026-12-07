@@ -67,6 +67,11 @@ export interface CardDefaultProps extends CardCommonProps {
    * `Badge`). Texte `--fs-sm`, `--fg-2`, éléments espacés de 8 px, sans retour à la ligne.
    */
   meta?: ReactNode;
+  /**
+   * `default` : coin bas droit, en face de la dernière ligne du contenu, hors de la cible de la carte : courtes
+   * étiquettes (tags) (D-541).
+   */
+  bottomCorner?: ReactNode;
 }
 
 export interface CardMetricProps extends CardCommonProps {
@@ -156,6 +161,7 @@ export function Card(props: CardProps) {
   const metric = props.variant === "metric";
   const icon = props.variant === "metric" ? undefined : props.icon;
   const corner = props.variant === "metric" ? undefined : props.corner;
+  const bottomCorner = props.variant === "metric" ? undefined : props.bottomCorner;
   const hue = props.variant === "metric" ? undefined : props.hue;
   const meta = props.variant === "metric" ? undefined : props.meta;
   const name = metric ? props.label : props.title;
@@ -235,7 +241,16 @@ export function Card(props: CardProps) {
           </>
         )
       ) : (
-        props.children !== undefined && <div className="min-w-0">{props.children}</div>
+        (props.children !== undefined || bottomCorner) &&
+        (bottomCorner ? (
+          // Coin bas droit (D-541) : le contenu à gauche, les étiquettes en face de sa dernière ligne.
+          <div className="flex min-w-0 items-end justify-between gap-2">
+            <div className="min-w-0">{props.children}</div>
+            <div className="relative z-10 flex shrink-0 flex-wrap items-center justify-end gap-1">{bottomCorner}</div>
+          </div>
+        ) : (
+          <div className="min-w-0">{props.children}</div>
+        ))
       )}
       {!clickable && actions && actions.length > 0 && (
         <div className="mt-1 flex justify-end">

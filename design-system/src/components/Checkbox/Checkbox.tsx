@@ -88,8 +88,8 @@ export interface CheckboxGroupProps {
   value?: string[];
   defaultValue?: string[];
   onChange?: (value: string[]) => void;
-  /** Horizontal : 2 ou 3 options courtes (D-138). */
-  orientation?: "vertical" | "horizontal";
+  /** Horizontal : 2 ou 3 options courtes (D-138). Grille : deux colonnes si la place le permet, une sinon (D-543). */
+  orientation?: "vertical" | "horizontal" | "grid";
   /** Des `Checkbox` avec `value`. */
   children: ReactNode;
 }
@@ -99,7 +99,7 @@ export function CheckboxGroup({ label, hideLabel, description, error, isRequired
     <RACCheckboxGroup
       {...defined(rest)}
       {...defined({ isRequired, isInvalid: error ? true : undefined })}
-      className="socle-box group/field flex min-w-0 flex-col gap-1 font-sans text-md text-fg data-disabled:opacity-40"
+      className={cx("socle-box group/field flex min-w-0 flex-col gap-1 font-sans text-md text-fg data-disabled:opacity-40", orientation === "grid" && "@container")}
     >
       <FieldLabel isRequired={isRequired} hidden={hideLabel} isReadOnly={rest.isReadOnly}>
         {label}

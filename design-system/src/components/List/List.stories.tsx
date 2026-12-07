@@ -137,7 +137,7 @@ export const SansTraits: Story = {
   play: async ({ canvasElement }) => {
     const row = within(canvasElement).getByRole("row", { name: /Lire le code/ });
     await expect(getComputedStyle(row).borderBottomWidth).toBe("0px");
-    await expect(getComputedStyle(row).paddingLeft).toBe("0px");
+    await expect(getComputedStyle(row).paddingLeft).toBe("8px") // D-542 : le fond du survol déborde de 8 px, le texte reste aligné sur la section.;
   },
 };
 
@@ -298,5 +298,28 @@ export const Reordonner: Story = {
     await waitFor(() => expect(onReorder).toHaveBeenCalled());
     await expect(onReorder.mock.calls[0]![0]).toEqual(["a"]);
     await waitFor(() => expect(c.getAllByRole("row")[0]).toHaveTextContent("Synthèse hebdomadaire"));
+  },
+};
+
+/** Sans trait, au survol : le fond déborde de 8 px, le texte ne touche pas son bord (D-542). */
+export const SansTraitSurvol: Story = {
+  render: () => (
+    <div className="w-[360px] p-4">
+      <List
+        label="Tickets"
+        dividers={false}
+        selectionMode="none"
+        onAction={fn()}
+        items={[
+          { id: "a", title: "facturation/web#1 · Mentions légales", meta: "0,5 j" },
+          { id: "b", title: "facturation/web#2 · Écran de relance", meta: "0,8 j" },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement).getAllByRole("row")[0]!;
+    const text = within(row).getByText(/Mentions/);
+    await expect(text.getBoundingClientRect().left - row.getBoundingClientRect().left).toBeGreaterThanOrEqual(8);
   },
 };

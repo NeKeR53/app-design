@@ -34,6 +34,7 @@ Les options communes de `Field` (`label`, `hideLabel`, `description`, `isRequire
 | `isDateUnavailable` | `(date: string) => boolean` | aucune | Jour indisponible (férié, complet) : barré, non choisissable, refusé à la saisie. |
 | `autoFocus` | `boolean` | `false` | Focus sur le premier segment à l'ouverture. |
 | `granularity` (date) | `"day" \| "minute"` | `"day"` | `minute` : date et heure ; valeur, `minValue` et `maxValue` en ISO local `AAAA-MM-JJTHH:mm`, comme `input type="datetime-local"`, sans fuseau ; une date seule y vaut 00:00 (D-483). |
+| `labelPlacement` (date) | `"top" \| "side"` | `"top"` | `side` : libellé à gauche, champ à droite sur la même ligne, aide et erreur sous le champ. Pour une date modifiable dans une section de `Drawer` (D-544). |
 | `presets` (plage) | `{ label, value: { start, end } }[]` | aucun | Raccourcis calculés par l'app (« 7 derniers jours », « Ce mois-ci »). |
 | `startName` / `endName` (plage) | `string` | aucun | Noms des deux dates dans le formulaire envoyé (à la place de `name`). |
 `width` vaut `sm` (160 px) pour une date, `md` (240 px) pour une date et une heure et pour une plage.

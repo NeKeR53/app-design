@@ -32,7 +32,7 @@ Aucune. Les éléments sont séparés par un trait horizontal `--line`, sans ray
 | `itemActions` | `(item) => { icon, label, onPress }[]` (2 au plus) | aucune | Actions au survol (D-066). |
 | `itemToggle` | `(item) => { label, isSelected, onChange, isDisabled? } \| undefined` | aucun | Interrupteur au bout de l'élément : activer ou suspendre l'élément sur place (une règle, un abonnement), effet immédiat (Toggle, D-137). `label` est son nom accessible (« Activer Relevé du matin »). Le clic sur l'interrupteur ne sélectionne pas l'élément et n'ouvre rien (D-491). |
 | `leading` | `"icon" \| "avatar" \| "thumbnail"` | aucun | Type de visuel à gauche, le même pour toute la liste (D-069). Chaque élément fournit son icône, ses initiales ou son image. |
-| `dividers` | `boolean` | `true` | Trait entre les éléments. `false` pour une courte liste dans une section de `Drawer`, où les lignes se lisent sans trait ; la liste s'aligne alors sur le bord du contenu de la section, sans retrait (D-400). |
+| `dividers` | `boolean` | `true` | Trait entre les éléments. `false` pour une courte liste dans une section de `Drawer`, où les lignes se lisent sans trait ; le texte s'aligne alors sur le bord du contenu de la section ; le fond du survol et de la sélection déborde de 8 px de chaque côté, aux coins arrondis, pour que le texte ne touche pas son bord (D-400, D-542). |
 | `groups` | `{ id, title, items }[]` | aucun | Groupes avec en-tête collé ; ils ne se replient pas (D-070). |
 | `onMove` | `(ids, { id, position }) => void` | aucun | Réordonner : poignée au début de l'élément ; souris, doigt, clavier (D-517). |
 

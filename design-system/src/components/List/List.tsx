@@ -158,7 +158,8 @@ export function List({
         // Traits horizontaux, sans rayon (D-068) ; sélection fixe au survol (D-039).
         "group/item flex cursor-default items-center gap-3 outline-none",
         // Sans trait, la liste est posée dans une section : elle s'aligne sur son contenu, sans retrait (D-400).
-        dividers ? "border-b border-line px-3" : "px-0",
+        // Le fond du survol déborde de 8 px de chaque côté, aux coins arrondis : le texte ne touche pas son bord (D-542).
+        dividers ? "border-b border-line px-3" : "rounded-md px-2",
         twoLines ? "min-h-(--row2-h) py-1.5" : "min-h-(--row-h)",
         // Sur tactile, 44 px au moins (List.spec.md, Taille d'écran).
         "pointer-coarse:min-h-11",
@@ -249,7 +250,7 @@ export function List({
           {...(onSelectionChange ? { onSelectionChange: (k: Selection) => onSelectionChange(k === "all" ? new Set(all.map((i) => i.id)) : k) } : {})}
           {...(onAction ? { onAction: (k: Key) => onAction(String(k)) } : {})}
           {...(onMove ? { dragAndDropHooks } : {})}
-          className={cx("min-h-0 flex-1 overflow-auto outline-none data-drop-target:outline-none", virtual && "max-h-dvh")}
+          className={cx("min-h-0 flex-1 overflow-auto outline-none data-drop-target:outline-none", !dividers && "-mx-2", virtual && "max-h-dvh")}
         >
           {groups
             ? groups.map((g) => (

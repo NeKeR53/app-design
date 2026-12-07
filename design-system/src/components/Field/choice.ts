@@ -30,8 +30,11 @@ export const choiceText = "flex min-w-0 flex-col";
 export const choiceDescription = "text-sm text-fg-3";
 
 /** Liste des options d'un groupe (D-138). */
-export const groupList = (orientation: "vertical" | "horizontal" | undefined) =>
-  cx("flex", orientation === "horizontal" ? "flex-col gap-1 tablet:flex-row tablet:flex-wrap tablet:gap-x-5" : "flex-col gap-1");
+export const groupList = (orientation: "vertical" | "horizontal" | "grid" | undefined) =>
+  orientation === "grid"
+    ? // Deux colonnes dès que le groupe a 18 rem de large, une seule en dessous (D-543).
+      "grid grid-cols-1 gap-x-5 gap-y-1 @[18rem]:grid-cols-2"
+    : cx("flex", orientation === "horizontal" ? "flex-col gap-1 tablet:flex-row tablet:flex-wrap tablet:gap-x-5" : "flex-col gap-1");
 
 /**
  * Case ou rond en lecture seule (D-342, comme D-131) : fond `--surface-side`, bord `--line`,

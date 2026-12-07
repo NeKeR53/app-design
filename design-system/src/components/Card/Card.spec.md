@@ -1,5 +1,5 @@
 # Card
-Statut : validé (2026-11-23) — Version : depuis 1.0.0 ; `isLoading`, `isRefreshing`, `trend` (metric) depuis 1.27.0 ; `corner` depuis 1.54.0 ; `isSelected`, `meta` depuis 1.55.0
+Statut : validé (2026-11-23) — Version : depuis 1.0.0 ; `isLoading`, `isRefreshing`, `trend` (metric) depuis 1.27.0 ; `corner` depuis 1.54.0 ; `isSelected`, `meta`, `bottomCorner` depuis 1.55.0
 Validation : docs/validation/components/Nouveaux-P2-P3-v1.html (C1 et C2, options A) ; attente, relecture et petite courbe : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/Relecture-Graphique-Suivi-v1.html (Q1 A, Q6 A)
 
 ## Rôle
@@ -33,6 +33,7 @@ Ne pas l'utiliser pour :
 | `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Niveau du titre, selon la hiérarchie de la page. |
 | `children` | `ReactNode` | aucun | Contenu (`default`). |
 | `corner` | `ReactNode` | aucun | `default` : coin haut droit, sur la ligne du titre, hors de la cible de la carte : info courte qui se change sur place (responsable, durée) (D-534), ou les actions d'icône visibles de la carte, trois au plus (`IconButton`, menu à icône) (D-539). |
+| `bottomCorner` | `ReactNode` | aucun | `default` : coin bas droit, en face de la dernière ligne du contenu, hors de la cible : courtes étiquettes (tags d'un ticket) (D-541). |
 | `meta` | `ReactNode` | aucun | `default` : ligne de faits sous le titre (branche en `Code`, écarts en `Badge`), `--fs-sm`, `--fg-2`, une ligne (D-540). |
 | `isSelected` | `boolean` | `false` | Carte choisie, dont le contenu est montré ailleurs (panneau de détail) : bord `--accent` de 2 px à l'intérieur, `aria-current` sur la cible (D-539). |
 | `label` | `string` | — (obligatoire en `metric`) | Ce qui est compté. |

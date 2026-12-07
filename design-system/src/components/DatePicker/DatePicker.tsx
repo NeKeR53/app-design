@@ -50,6 +50,11 @@ export interface DatePickerProps extends DateFieldOptions {
   defaultValue?: IsoDate | null;
   /** Appelé quand la date est complète ou vidée. */
   onChange?: (value: IsoDate | null) => void;
+  /**
+   * Place du libellé (D-544) : `top` (défaut) au-dessus du champ ; `side` à gauche, le champ à droite sur la même
+   * ligne, l'aide et l'erreur sous le champ : une ligne de propriété modifiable dans un panneau (`Drawer`).
+   */
+  labelPlacement?: "top" | "side";
 }
 
 /** Raccourci de période, fourni par l'app (D-354, option A). */
@@ -238,6 +243,7 @@ export function DatePicker({
   isReadOnly,
   granularity = "day",
   width = granularity === "minute" ? "md" : "sm",
+  labelPlacement = "top",
   value,
   defaultValue,
   onChange,
@@ -265,7 +271,16 @@ export function DatePicker({
         })}
         granularity={granularity}
         shouldCloseOnSelect
-        className={fieldRoot(width)}
+        className={
+          labelPlacement === "side"
+            ? cx(
+                // Libellé à gauche, champ à droite (D-544) ; l'aide et l'erreur sous le champ, alignées à droite.
+                "socle-box group/field grid w-full min-w-0 items-center gap-x-3 gap-y-1 font-sans text-md text-fg data-disabled:opacity-40",
+                granularity === "minute" ? "grid-cols-[minmax(0,1fr)_15rem]" : "grid-cols-[minmax(0,1fr)_10rem]",
+                "[&>:nth-child(n+3)]:col-start-2",
+              )
+            : fieldRoot(width)
+        }
       >
         <FieldLabel isRequired={isRequired} hidden={hideLabel}>
           {label}

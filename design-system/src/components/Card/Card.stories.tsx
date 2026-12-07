@@ -406,3 +406,22 @@ export const LigneDInformations: Story = {
     await expect(c.getByText("2 à pousser").getBoundingClientRect().top).toBeCloseTo(c.getByText("3 modifiés").getBoundingClientRect().top, 0);
   },
 };
+
+/** Coin bas droit (D-541) : les tags en face de la clé, hors de la cible de la carte. */
+export const CoinBasDroit: Story = {
+  render: () => (
+    <div className="w-[320px]">
+      <Card title="Export FEC des écritures" onPress={fn()} bottomCorner={<Badge>v2.5</Badge>}>
+        <Code>facturation/api#3</Code> Facturation
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const tag = c.getByText("v2.5");
+    const key = c.getByText("facturation/api#3");
+    // Sur la ligne de la clé, à droite.
+    await expect(Math.abs(tag.getBoundingClientRect().bottom - key.getBoundingClientRect().bottom)).toBeLessThan(6);
+    await expect(tag.getBoundingClientRect().left).toBeGreaterThan(key.getBoundingClientRect().right);
+  },
+};

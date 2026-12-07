@@ -33,7 +33,7 @@ Aucune.
 | `Checkbox` : `requiredMessage` | `string` | aucun | Remplace « Cochez « <libellé> ». » (D-344). |
 | `CheckboxGroup` : `label`, `hideLabel`, `description`, `isRequired`, `requiredMessage`, `validate`, `error`, `isDisabled`, `isReadOnly`, `name` | | | Comme `Field`. `isRequired` : au moins une case ; message « Choisissez une valeur pour « <libellé> ». » (D-344). |
 | `CheckboxGroup` : `value` / `defaultValue` / `onChange` | `string[]` | `[]` | Valeurs cochées. |
-| `CheckboxGroup` : `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Horizontal : 2 ou 3 options courtes (D-138). |
+| `CheckboxGroup` : `orientation` | `"vertical" \| "horizontal" \| "grid"` | `"vertical"` | Horizontal : 2 ou 3 options courtes (D-138). Grille : deux colonnes dès que le groupe a 18 rem de large, une seule en dessous ; pour 5 à 8 options courtes (jours de la semaine) (D-543). |
 
 ## Exclus
 - Pas de case sans libellé, sauf dans `Table`.

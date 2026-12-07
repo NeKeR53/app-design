@@ -8,8 +8,14 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 - `Card` : `isSelected`, carte choisie, bord `--accent` de 2 px à l'intérieur, `aria-current` sur la cible (D-539). Story `CarteChoisie`.
 - `Card` : `corner` porte aussi les actions d'icône visibles d'une carte (trois au plus) (D-539). Story `ActionsDansLEnTete`.
 - `Card` : `meta`, ligne d'informations sous le titre (D-540). Story `LigneDInformations`.
+- `Card` : `bottomCorner`, coin bas droit en face de la dernière ligne du contenu (D-541). Story `CoinBasDroit`.
+- `CheckboxGroup` : `orientation="grid"`, deux colonnes si la place le permet (D-543). Story `GroupeEnGrille`.
+- `DatePicker` : `labelPlacement="side"`, libellé à gauche, champ à droite (D-544). Story `LibelleACote`.
 - `StatusTiles` : pastilles d'état à largeur fixe et segments d'environnement (D-540). Stories `ParDefaut`, `SansEnvironnement`.
 - `PageGrid` : `columns="fill"`, tableau de cartes, colonnes de 340 px au moins, 12 px d'écart (D-540). Story `TableauDeCartes`.
+
+### Modifié
+- `List` sans trait (`dividers={false}`) : le fond du survol déborde de 8 px de chaque côté, le texte ne touche plus son bord (D-542). Story `SansTraitSurvol`.
 
 ## [1.54.0] — 2026-12-06
 
