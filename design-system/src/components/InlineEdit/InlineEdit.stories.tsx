@@ -247,3 +247,29 @@ export const SaisieFournieEchec: Story = {
     await expect(c.getByRole("textbox", { name: /Estimation/ })).toHaveValue("4");
   },
 };
+
+/** Affichage fourni avec un lien : le lien garde son action, un clic sur le texte ouvre la saisie (D-587). */
+export const AffichageAvecLien: Story = {
+  render: () => {
+    const open = fn();
+    return (
+      <div className="w-72">
+        <InlineEdit value="Voir la maquette" label="Description" onSave={fn()}>
+          <p>
+            Voir la{" "}
+            <a href="#maquette" onClick={(e) => { e.preventDefault(); open(); }}>
+              maquette
+            </a>
+          </p>
+        </InlineEdit>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("link", { name: "maquette" }));
+    await expect(c.queryByRole("textbox")).toBeNull();
+    await userEvent.click(c.getByText(/Voir la/));
+    await expect(await c.findByRole("textbox", { name: "Description" })).toHaveFocus();
+  },
+};

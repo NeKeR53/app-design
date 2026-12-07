@@ -131,8 +131,10 @@ export function InlineEdit<T = string>({
       />
     );
 
+  // Affichage fourni (D-587) : il peut porter des blocs (texte riche) et des liens.
+  const Display = children === undefined ? "span" : "div";
   return (
-    <span
+    <Display
       className={cx(
         "socle-box relative block min-w-0 border-transparent hover:border-line-strong",
         // Anneau commun (D-425) sur la valeur : le bouton qui reçoit le focus est masqué.
@@ -143,6 +145,9 @@ export function InlineEdit<T = string>({
         // Une sélection de texte dans la valeur reste une sélection.
         const sel = window.getSelection();
         if (sel && !sel.isCollapsed && sel.anchorNode && e.currentTarget.contains(sel.anchorNode)) return;
+        // Un lien ou un bouton de l'affichage fourni garde son action (D-587).
+        const target = e.target instanceof Element ? e.target.closest(OWN_ACTION) : null;
+        if (target && target !== trigger.current && e.currentTarget.contains(target)) return;
         setEditing(true);
       }}
     >
@@ -164,9 +169,12 @@ export function InlineEdit<T = string>({
       >
         {m.editValue(label)}
       </button>
-    </span>
+    </Display>
   );
 }
+
+/** Éléments qui ont leur propre action : un clic dessus n'ouvre pas la saisie. */
+const OWN_ACTION = "a, button, input, select, textarea, summary, [role='button'], [role='link'], [contenteditable='true']";
 
 const same = (a: unknown, b: unknown) => Object.is(a, b) || (typeof a === "object" && typeof b === "object" && a !== null && b !== null && JSON.stringify(a) === JSON.stringify(b));
 
