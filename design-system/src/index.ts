@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.81.0";
+export const SOCLE_VERSION = "1.82.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -411,3 +411,5 @@ export type { OnboardingPageProps } from "./templates/OnboardingPage/OnboardingP
 /* Lignes libres qu'on réordonne (D-585) */
 export { SortableList } from "./components/SortableList/SortableList";
 export type { SortableListProps } from "./components/SortableList/SortableList";
+export { ScheduleGrid } from "./components/ScheduleGrid/ScheduleGrid";
+export type { ScheduleGridProps, ScheduleBarProps, ScheduleMilestoneProps } from "./components/ScheduleGrid/ScheduleGrid";

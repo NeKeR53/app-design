@@ -4363,3 +4363,10 @@
 - Raison : D-589 ; l'arbre des groupes Keycloak reçoit les personnes glissées.
 - Options écartées : laisser l'app lire l'élément sous le pointeur (l'arbre virtualisé n'a pas toutes ses lignes, et le clavier est perdu).
 
+## D-591 — ScheduleGrid : la frise d'un planning
+- Date : 2026-12-07
+- Portée : nouveau composant `ScheduleGrid` (`Corner`, `Period`, `Day`, `Milestones`, `Milestone`, `Band`, `FullRow`, `Label`, `Track`, `Slot`, `Bar`, `Marker`).
+- Décision : une grille d'une colonne de libellés (200 px par défaut) puis d'une colonne par jour, de même largeur. L'app pose ses en-têtes, ses lignes, ses barres, ses jalons et ses repères ; la grille les place au jour près (fractions comprises) et les dessine. Barres : prévu (plein `--primary`), passé (`--hover`), à planifier (tirets) ; retard en cadre et coin `--warning`. Cases du jour : non travaillé (`--surface-side`), absence (`--warning` à 12 %), hors présence (hachures). Repères au milieu du jour : aujourd'hui (`--danger`), jalons (tirets, pleins si choisi). Les barres et jalons sont des boutons natifs : l'app garde son glisser, ses touches et ses menus. Les éléments portent `data-schedule` (`grid`, `track`, `label`, `band`, `period`) pour ses calculs de glisser.
+- Raison : le planning de OneApp plaçait barres, jalons et repères par des styles en ligne et ses propres classes ; la règle « zéro CSS, zéro style en ligne » les interdit.
+- Options écartées : un Gantt complet dans Socle (glisser, regroupements, zoom) : la logique de planning reste à l'app ; des classes générées pour chaque colonne possible.
+

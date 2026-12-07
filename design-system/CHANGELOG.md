@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.82.0] — 2026-12-07
+
+### Ajouté
+- `ScheduleGrid` : frise d'un planning, une colonne par jour, barres, jalons, repères et cases du jour (D-591).
+
 ## [1.81.0] — 2026-12-07
 
 ### Ajouté
