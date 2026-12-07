@@ -3951,3 +3951,11 @@
 - Raison : Un outil de travail ouvert en modale (grille des secrets d'un composant) a besoin de toute la place, comme sa page.
 - Options écartées : Une taille `full` (sans retour à la taille normale).
 - Validation : demande d'Alexandre depuis OneApp (secrets d'un composant), 7 décembre 2026.
+
+## D-537 — Modal et Popover : focus à l'ouverture selon la souris ou le clavier
+- Date : 2026-12-07
+- Portée : Modal, Popover (complète D-125)
+- Décision : Ouverte à la souris (ou au doigt), une fenêtre prend le focus sur elle-même : aucun champ n'apparaît sélectionné, Tab mène au premier champ. Ouverte au clavier, rien ne change : le premier champ prend le focus pour taper tout de suite. Un élément marqué `autoFocus` le garde dans les deux cas.
+- Raison : Un champ focalisé d'office, avec son anneau, se lit comme une sélection ou une erreur quand on vient de cliquer ; au clavier, il fait gagner une frappe.
+- Options écartées : Ne jamais focaliser le premier champ (le clavier y perd).
+- Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026.

@@ -229,7 +229,15 @@ export const Occupee: Story = {
 export const FocusFormulaire: Story = {
   render: () => <Demo />,
   play: async ({ canvasElement }) => {
-    const { dialog } = await openWith(canvasElement, "Nouveau projet");
+    // Ouverte à la souris : la fenêtre a le focus, aucun champ n'est sélectionné d'avance (D-537).
+    let { dialog } = await openWith(canvasElement, "Nouveau projet");
+    await waitFor(() => expect(document.activeElement).toBe(dialog));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+    // Ouverte au clavier : le premier champ, pour taper tout de suite (D-125).
+    within(canvasElement).getByRole("button", { name: "Nouveau projet" }).focus();
+    await userEvent.keyboard("{Enter}");
+    dialog = await waitFor(() => body().getByRole("dialog"));
     await waitFor(() => expect(document.activeElement).toBe(within(dialog).getByLabelText("Nom")));
     for (let i = 0; i < 6; i++) {
       await userEvent.tab();

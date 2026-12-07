@@ -53,7 +53,9 @@ export const ParDefaut: Story = {
     const trigger = within(canvasElement).getByRole("button", { name: "Partager" });
     await userEvent.click(trigger);
     const dialog = await waitFor(() => body().getByRole("dialog", { name: "Partager le projet" }));
-    await waitFor(() => expect(within(dialog).getByRole("textbox", { name: /Adresse e-mail/ })).toHaveFocus());
+    // Ouvert à la souris : le volet a le focus, pas le champ (D-537).
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    await expect(within(dialog).getByRole("textbox", { name: /Adresse e-mail/ })).not.toHaveFocus();
     await expect(Math.round(dialog.closest(".socle-box")!.getBoundingClientRect().width)).toBe(360);
     await userEvent.click(within(dialog).getByRole("button", { name: "Fermer" }));
     await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
@@ -154,7 +156,6 @@ export const DansUnDialogNatif: Story = {
     const panel = await waitFor(() => body().getByRole("dialog", { name: "Partager le projet" }));
     await expect(native.contains(panel)).toBe(true);
     const field = within(panel).getByRole("textbox", { name: /Adresse e-mail/ });
-    await waitFor(() => expect(field).toHaveFocus());
     await userEvent.type(field, "a@b.fr");
     await expect(field).toHaveValue("a@b.fr");
     const r = field.getBoundingClientRect();

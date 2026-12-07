@@ -73,8 +73,9 @@ export const RendLesValeurs: Story = {
     await userEvent.click(c.getByRole("button", { name: "Nouveau contact" }));
     const dialog = await body().findByRole("dialog", { name: "Nouveau contact" });
     const d = within(dialog);
-    // Focus sur le premier champ (D-125) ; quatre champs simples : taille sm (D-198).
-    await waitFor(() => expect(d.getByRole("textbox", { name: "Nom" })).toHaveFocus());
+    // Ouverte à la souris : aucun champ sélectionné d'avance (D-537) ; quatre champs simples : taille sm (D-198).
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    await expect(d.getByRole("textbox", { name: "Nom" })).not.toHaveFocus();
     await expect(dialog.getBoundingClientRect().width).toBeLessThanOrEqual(400);
     // Vérification à l'envoi (D-132).
     await userEvent.click(d.getByRole("button", { name: "Ajouter" }));

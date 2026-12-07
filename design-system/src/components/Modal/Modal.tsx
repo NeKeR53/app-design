@@ -175,13 +175,32 @@ export function useEscapeFlag(open: boolean) {
 
 const FIELD = "input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [role=combobox]:not([aria-disabled=true])";
 
-/** Focus à l'ouverture (D-125) : `autoFocus` (déjà posé), sinon le premier champ du corps ; sinon React Aria focalise la modale. */
+/** Dernière façon d'agir de l'utilisateur, souris (ou doigt) ou clavier : elle décide du focus à l'ouverture (D-537). */
+let lastModality: "pointer" | "keyboard" = "keyboard";
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", () => (lastModality = "pointer"), true);
+  document.addEventListener("keydown", (e) => {
+    if (!e.metaKey && !e.ctrlKey && !e.altKey) lastModality = "keyboard";
+  }, true);
+}
+
+/**
+ * Focus à l'ouverture (D-125, D-537) : `autoFocus` (déjà posé) ; ouverte au clavier, le premier champ du corps ;
+ * ouverte à la souris, la fenêtre elle-même : rien n'apparaît sélectionné d'avance, Tab mène au premier champ.
+ */
 export function FocusFirstField({ body }: { body: RefObject<HTMLDivElement | null> }) {
   useEffect(() => {
     const el = body.current;
     if (!el) return;
     const dialog = el.closest<HTMLElement>("[role=dialog]");
     if (dialog && dialog.contains(document.activeElement) && document.activeElement !== dialog) return;
+    if (lastModality === "pointer") {
+      if (dialog && !dialog.contains(document.activeElement)) {
+        if (!dialog.hasAttribute("tabindex")) dialog.setAttribute("tabindex", "-1");
+        dialog.focus({ preventScroll: true });
+      }
+      return;
+    }
     el.querySelector<HTMLElement>(FIELD)?.focus();
   }, [body]);
   return null;
