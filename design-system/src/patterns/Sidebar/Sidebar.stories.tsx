@@ -734,3 +734,23 @@ export const RenommerSurPlace: Story = {
     await expect(archivedConv).not.toHaveBeenCalled();
   },
 };
+
+/** Terminé avec succès : point vert de 8 px, à la place du non-lu (D-545). */
+export const TermineAvecSucces: Story = {
+  render: () => (
+    <div className="h-[240px] w-(--side-w)">
+      <Sidebar selectedId="x" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+        <Sidebar.Section id="conv" title="Conversations">
+          <Sidebar.TreeItem id="a" title="Analyse des logs" subtitle="Claude Code" status="success" unread />
+          <Sidebar.TreeItem id="b" title="Module Prefect" subtitle="Codex" status="warning" />
+        </Sidebar.Section>
+      </Sidebar>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const row = within(within(canvasElement).getByRole("row", { name: /^Analyse des logs/ }));
+    const dot = row.getByRole("img", { name: "Terminé avec succès" }).getBoundingClientRect();
+    await expect([dot.width, dot.height]).toEqual([8, 8]);
+    await expect(row.queryByRole("img", { name: "Non lu" })).toBeNull();
+  },
+};

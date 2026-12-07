@@ -15,7 +15,7 @@ Ne pas l'utiliser pour :
 3. **Colonne principale** (obligatoire, la première après la sélection) : le nom de l'élément, en `--fg`, avec une icône facultative.
 4. **Case de sélection** (si la sélection multiple est activée) : visible au survol et au focus, puis sur toutes les lignes dès qu'une est cochée ; la case « Tout sélectionner » de l'en-tête est toujours visible, avec un état mixte ; toujours visible sur tactile (D-065).
 5. **Actions de ligne** (facultatives, deux au plus) : à droite, dans une colonne réservée ; visibles au survol, au focus et sur la ligne sélectionnée ; « … » ouvre un `DropdownMenu`, comme le clic droit (D-066).
-6. **Ligne de groupe** (si `groupBy`) : sur toute la largeur, chevron de 12 px en `--fg-3`, nom en `--fw-semibold`, « · n lignes » en `--fg-3`, sans fond ; elle se replie (D-272).
+6. **Ligne de groupe** (si `groupBy`) : sur toute la largeur, fond `--field`, chevron de 14 px en `--fg-3`, nom en `--fg-2` sans gras ; le nombre de lignes n'est que dans le nom accessible. Un clic n'importe où sur la ligne la replie ou la déplie (D-272, D-535, D-546).
 7. **Précision** (si `rowDescription`) : sous le nom, dans la colonne principale, en `--fs-sm` et `--fg-3` (D-273) ; ou sur la même ligne, après le nom, avec `rowDescriptionPlacement="inline"` (D-500).
 8. **Case à menu** (si `cellMenu`) : la case entière est un bouton qui ouvre le menu de l'objet qu'elle montre (D-439).
 9. **Lignes enfants** (si une ligne porte `children` ou `hasChildren`) : chevron dans la colonne principale, retrait de 16 px par niveau ; attente pendant le chargement des enfants (D-506).

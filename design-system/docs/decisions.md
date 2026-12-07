@@ -4010,3 +4010,17 @@
 - Décision : `labelPlacement="side"` met le libellé à gauche et le champ à droite sur la même ligne ; l'aide et l'erreur passent sous le champ. Pour une date modifiable dans une section de `Drawer`, à la manière d'une ligne de propriété.
 - Raison : Retour d'Alexandre depuis OneApp : « Présence à partir du » et « Présence jusqu'au » à gauche, le sélecteur à droite.
 - Validation : demande d'Alexandre, 7 décembre 2026.
+
+## D-545 — Sidebar : élément terminé avec succès
+- Date : 2026-12-07
+- Portée : Sidebar (`Sidebar.TreeItem`, `status="success"`)
+- Décision : `status` accepte `success` : un point vert (`--success`) de 8 px, « Terminé avec succès », dans la colonne du point de non-lu, qu'il remplace. Le rouge et l'accent restent pour ce qui demande une action.
+- Raison : Retour d'Alexandre depuis OneApp : un agent qui a fini son travail montrait un point rouge, lu comme une erreur.
+- Validation : demande d'Alexandre, 7 décembre 2026.
+
+## D-546 — Table : ligne de groupe discrète
+- Date : 2026-12-07
+- Portée : Table (`groupBy`)
+- Décision : La ligne de groupe garde son fond `--field` et son repli au clic sur toute la ligne. Son libellé passe en `--fg-2`, sans gras ; le chevron fait 14 px ; « · n lignes » n'est plus affiché, il reste dans le nom accessible.
+- Raison : Retour d'Alexandre depuis OneApp : les groupes de Secrets, gris et discrets, sont plus soignés que ceux d'Usine, en gras avec un compte de lignes ; le clic sur toute la ligne d'Usine, lui, est le bon comportement.
+- Validation : demande d'Alexandre, 7 décembre 2026.

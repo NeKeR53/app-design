@@ -50,8 +50,11 @@ export interface SidebarTreeItemProps {
   subtitle?: string;
   /** Étiquette à droite de la ligne 2. */
   meta?: string;
-  /** Icône d'état à droite de la ligne 1. */
-  status?: "warning";
+  /**
+   * État à droite de la ligne 1 : `warning`, triangle « À traiter » ; `success`, point vert de 8 px « Terminé avec
+   * succès », à la place du point de non-lu (D-545).
+   */
+  status?: "warning" | "success";
   /** Point de non-lu (D-044). */
   unread?: boolean;
   /** Point vert « En cours », le même que `Sidebar.Item` (D-055, D-385). */
@@ -558,7 +561,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
                 <span className="flex-1" />
                 {/* Signes d'état : quand les actions apparaissent (survol, focus clavier, menu ouvert), elles prennent
                     leur place, comme pour le compteur d'un élément ; ensuite, les signes reviennent (D-393). */}
-                {(indicator || unread || status === "warning") && (
+                {(indicator || unread || status) && (
                   <span
                     className={cx(
                       "flex shrink-0 items-center gap-1.5",
@@ -572,7 +575,9 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
                       </HintTooltip>
                     )}
                     {/* Point de non-lu de 8 px, la taille du point « En cours » : les deux tombent dans la même colonne (D-421). */}
-                    {unread && <span role="img" aria-label={m.unread} className="size-2 shrink-0 rounded-full bg-highlight" />}
+                    {unread && status !== "success" && <span role="img" aria-label={m.unread} className="size-2 shrink-0 rounded-full bg-highlight" />}
+                    {/* Terminé avec succès : point vert, de la taille du non-lu, à sa place (D-545). */}
+                    {status === "success" && <span role="img" aria-label={m.succeeded} className="size-2 shrink-0 rounded-full bg-success" />}
                     {status === "warning" && (
                       <span role="img" aria-label={m.toDo} className="text-warning">
                         <AlertTriangle size={14} />
