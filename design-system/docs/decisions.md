@@ -4341,3 +4341,11 @@
 - Décision : `children` remplace l'affichage au repos ; un clic sur un de ses liens ou boutons garde son action. `renderEditor({ value, setValue, commit, pending, label })` remplace le champ de texte par un contrôle socle-ui ; InlineEdit garde Entrée (Mod+Entrée en `multiline`), Échap, l'enregistrement au départ du focus (pas vers une surcouche du contrôle), la comparaison avant l'enregistrement et l'échec qui garde la saisie ouverte avec `actionFailed`. Le contrôle perd le focus avant d'être retiré : un champ qui relit sa saisie au blur (`NumberField`) le fait dans l'événement.
 - Raison : les champs d'un ticket dans OneApp (résumé avec mentions, description, champs de liste, durée, rang) se modifient sur place avec ces contrôles ; OneApp le faisait avec son propre InlineEdit et `inline-edit.css`.
 - Options écartées : un composant par type de valeur (même comportement répété) ; laisser l'app gérer Entrée, Échap et le départ du focus (comportement divergent entre écrans).
+
+## D-588 — Impression : la page ouverte devient le document
+- Date : 2026-12-07
+- Portée : `styles.css` (`@media print`), région des toasts (`print:hidden`).
+- Décision : à l'impression, Socle pose une feuille A4 en portrait (marges de 18, 15 et 17 mm, numéro de page en bas à droite), force les rôles du thème clair (fond blanc, texte sombre, filets gris), masque la coquille (zones `side`, `bar`, `tabbar`, `content-bar`, `detail`, contrôles de fenêtre, toasts, bulles) et déplie les zones qui défilent (`main`, `socle-focus-scroll`) sur toute leur hauteur. Les lignes de tableau, éléments de liste, blocs de code et citations ne se coupent pas ; l'en-tête d'un tableau se répète sur chaque page. Une partie propre à l'app se masque avec `print:hidden`.
+- Raison : OneApp imprime la fiche d'un produit logiciel (Ctrl+P) ; il le faisait avec `print.css`, qui visait ses anciennes classes.
+- Options écartées : laisser chaque app écrire sa feuille d'impression (règle « zéro CSS » des apps) ; un en-tête de page au nom de l'app (le contenu d'une marge de page ne lit pas de variable CSS : il faudrait un texte figé dans Socle).
+

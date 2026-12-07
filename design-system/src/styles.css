@@ -574,3 +574,91 @@
     min-height: 0;
   }
 }
+
+/*
+ * Impression (D-588) : la page ouverte devient le document. Feuille A4 numérotée, fond blanc et texte sombre quel que
+ * soit le thème, coquille masquée (barre latérale, barre du haut, onglets, bandeau, panneau de détail, toasts, bulles),
+ * zones qui défilent dépliées sur toute leur hauteur, lignes et blocs gardés entiers d'une page à l'autre. Une partie
+ * propre à l'app se masque avec l'utilitaire `print:hidden`.
+ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 18mm 15mm 17mm;
+
+    @bottom-right {
+      content: counter(page);
+      color: #5c5c5c;
+      font-size: 9pt;
+    }
+  }
+
+  /* Rôles du thème clair, au-dessus d'un thème d'organisation posé en ligne par SocleProvider. */
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --surface: #fff !important;
+    --surface-side: #fff !important;
+    --surface-raised: #fff !important;
+    --field: #fff !important;
+    --hover: #fff !important;
+    --fg: #1a1a1a !important;
+    --fg-2: #454545 !important;
+    --fg-3: #5c5c5c !important;
+    --line: #cbd3da !important;
+    --line-strong: #9aa5ae !important;
+  }
+
+  html,
+  body,
+  #root,
+  body *:has([data-socle-zone="main"]),
+  [data-socle-zone="main"],
+  .socle-focus-scroll {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #1a1a1a;
+    print-color-adjust: exact;
+  }
+  body *:has([data-socle-zone="main"]),
+  [data-socle-zone="main"] {
+    display: block !important;
+  }
+
+  [data-socle-zone="side"],
+  [data-socle-zone="bar"],
+  [data-socle-zone="tabbar"],
+  [data-socle-zone="content-bar"],
+  [data-socle-zone="detail"],
+  [data-socle-window-controls],
+  [data-socle-drag-veil],
+  [role="tooltip"] {
+    display: none !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+  tr,
+  li,
+  figure,
+  pre,
+  blockquote {
+    break-inside: avoid;
+  }
+  pre {
+    white-space: pre-wrap !important;
+  }
+  :is(p, li, td, th, dd, pre, code) {
+    overflow-wrap: anywhere;
+  }
+  a {
+    text-decoration: underline;
+  }
+}

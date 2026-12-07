@@ -94,7 +94,7 @@ export function ToastRegion({ notifications }: { notifications: Notifications })
       queue={queue}
       aria-label={m.notifications}
       // Le plus récent en bas (D-154) : la file met le plus récent en premier.
-      className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[360px] flex-col-reverse gap-2 outline-none max-tablet:right-2 max-tablet:bottom-18 max-tablet:left-2 max-tablet:w-auto"
+      className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[360px] flex-col-reverse print:hidden gap-2 outline-none max-tablet:right-2 max-tablet:bottom-18 max-tablet:left-2 max-tablet:w-auto"
     >
       {({ toast }) => {
         const c = toast.content;
