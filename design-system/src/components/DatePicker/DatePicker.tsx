@@ -20,7 +20,7 @@ import { Calendar } from "../../icons";
 import { useMessages } from "../../provider/SocleProvider";
 import type { SocleMessages } from "../../i18n/messages";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
-import { FieldLabel, ReadOnlyLock, defined, errorText, fieldBox, fieldRoot, type FieldBaseProps } from "../Field/Field";
+import { FieldLabel, ReadOnlyLock, defined, errorText, fieldBox, fieldRoot, type FieldBaseProps, fieldFocusBorder } from "../Field/Field";
 import { RangeCalendar, SingleCalendar } from "./Calendar";
 import { formatLong, toCalendarDate, toDateValue, toIso, toIsoValue, type DateGranularity, type DateRange, type IsoDate } from "./dates";
 import { PopoverTopLayer } from "../../lib/topLayer";
@@ -77,8 +77,7 @@ export interface DateRangePickerProps extends Omit<DateFieldOptions, "name"> {
 }
 
 /** Cadre : anneau de focus quand un segment a le focus (D-130). */
-const focusWithin =
-  "outline-focus data-focus-within:outline-2 data-focus-within:outline-solid data-focus-within:outline-offset-1";
+const focusWithin = cx("outline-none", fieldFocusBorder("data-focus-within"));
 
 const triggerClass = cx(
   buttonReset,

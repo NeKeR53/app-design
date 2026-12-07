@@ -35,7 +35,7 @@ export function fieldRoot(width: FieldWidth | undefined = "full") {
 
 /**
  * Cadre d'un champ (D-130) : fond surface, bord marqué, bord plus foncé au survol,
- * anneau accent au focus, bord rouge en erreur. Lecture seule : fond gris, sans survol (D-131).
+ * bord `--focus` au focus, de la même épaisseur, sans anneau autour (D-549), bord rouge en erreur. Lecture seule : fond gris, sans survol (D-131).
  */
 export function fieldBox({ isReadOnly = false, isCode = false }: { isReadOnly?: boolean | undefined; isCode?: boolean | undefined } = {}) {
   return cx(
@@ -43,16 +43,30 @@ export function fieldBox({ isReadOnly = false, isCode = false }: { isReadOnly?: 
     "socle-box m-0 w-full min-w-0 rounded-md border text-md text-fg outline-none",
     isCode ? "font-mono" : "font-sans",
     "transition-colors duration-[var(--dur-fast)] ease-standard",
-    "outline-focus data-focused:outline-2 data-focused:outline-solid data-focused:outline-offset-1",
-    "data-focus-visible:outline-2 data-focus-visible:outline-solid outline-focus data-focus-visible:outline-offset-1",
+    // Focus (D-549) : le bord prend la couleur `--focus`, même épaisseur, sans second cadre ; survol compris.
+    fieldFocusBorder("data-focused"),
     isReadOnly
       ? "border-line bg-surface-side"
       : cx(
           "border-line-strong bg-surface data-hovered:border-fg-3",
           "data-invalid:border-danger data-invalid:data-hovered:border-danger group-data-invalid/field:border-danger",
-          "group-data-open/field:outline-2 group-data-open/field:outline-solid outline-focus group-data-open/field:outline-offset-1",
+          "group-data-open/field:border-focus",
         ),
   );
+}
+
+/**
+ * Bord de focus d'un cadre de champ (D-549) : le bord garde son épaisseur et prend la couleur `--focus`, survol
+ * compris ; aucun anneau autour. Couleurs forcées : bord `Highlight`. `variant` : l'état qui porte le focus
+ * (`data-focused` du champ, `data-focus-within` d'un groupe React Aria, `focus-within` natif).
+ */
+export function fieldFocusBorder(variant: "data-focused" | "data-focus-within" | "focus-within") {
+  const map = {
+    "data-focused": "data-focused:border-focus data-focused:data-hovered:border-focus forced-colors:data-focused:border-[Highlight]",
+    "data-focus-within": "data-focus-within:border-focus data-focus-within:data-hovered:border-focus forced-colors:data-focus-within:border-[Highlight]",
+    "focus-within": "focus-within:border-focus focus-within:hover:border-focus forced-colors:focus-within:border-[Highlight]",
+  } as const;
+  return map[variant];
 }
 
 /** Liste flottante d'un Select ou d'un ComboBox (D-134) : style du DropdownMenu, au moins la largeur du cadre. */

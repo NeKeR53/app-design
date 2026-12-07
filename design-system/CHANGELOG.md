@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.56.0] — 2026-12-07
+
+### Modifié
+- Champs (`TextInput`, `TextArea`, `Select`, `ComboBox`, `NumberField`, `DatePicker`, `SearchInput`, `MentionInput`…) : au focus, le bord prend la couleur `--focus` à la même épaisseur, sans anneau autour ; plus de double cadre (D-549). `fieldFocusBorder` (interne). Story `TextInput/FocusBordure`.
+
 ## [1.55.0] — 2026-12-07
 
 ### Ajouté

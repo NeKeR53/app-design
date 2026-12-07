@@ -5,7 +5,8 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Popover } from "react-aria-components/Popover";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
-import { buttonReset, cx, focusWithinRing } from "../../lib/cx";
+import { buttonReset, cx } from "../../lib/cx";
+import { fieldFocusBorder } from "../Field/Field";
 import { ariaShortcut, formatShortcut } from "../../lib/shortcut";
 import { TruncatedText } from "../../lib/truncated";
 import { Search, X } from "../../icons";
@@ -304,8 +305,9 @@ export function SearchInput({
         // Largeur fixe de 320 px ; toute la largeur sur mobile (D-078). Bord fin (D-073).
         "socle-box relative flex min-h-(--row-h) w-80 max-tablet:w-full cursor-text items-center gap-1 rounded-md border border-line-strong bg-surface pr-1 pl-2.5 font-sans text-md text-fg-3",
         "hover:border-fg-3",
-        // Un seul anneau, sur le cadre : le champ natif n'en a pas (D-425).
-        focusWithinRing,
+        // Focus : le bord du cadre prend la couleur `--focus`, sans anneau autour (D-549) ; le champ natif n'en a pas.
+        "outline-none",
+        fieldFocusBorder("focus-within"),
         expanded && "flex-wrap py-[3px]",
       )}
     >

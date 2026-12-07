@@ -21,7 +21,7 @@ import { useMessages } from "../../provider/SocleProvider";
 import type { SocleMessages } from "../../i18n/messages";
 import { buttonReset, cx } from "../../lib/cx";
 import { ChevronDown, ChevronUp } from "../../icons";
-import { FieldLabel, ReadOnlyLock, defined, errorText, fieldBox, fieldRoot, type FieldBaseProps } from "../Field/Field";
+import { FieldLabel, ReadOnlyLock, defined, errorText, fieldBox, fieldRoot, type FieldBaseProps, fieldFocusBorder } from "../Field/Field";
 
 export interface NumberFieldProps extends FieldBaseProps {
   /** Valeur ; null : vide. */
@@ -70,8 +70,7 @@ export interface NumberFieldProps extends FieldBaseProps {
 /** Options transmises en interne : une clé peut valoir `undefined` (exactOptionalPropertyTypes). */
 type Loose<T> = { [K in keyof T]?: T[K] | undefined };
 
-const focusWithin =
-  "outline-focus data-focus-within:outline-2 data-focus-within:outline-solid data-focus-within:outline-offset-1";
+const focusWithin = cx("outline-none", fieldFocusBorder("data-focus-within"));
 
 const stepButton = cx(
   buttonReset,

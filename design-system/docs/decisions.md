@@ -4041,3 +4041,11 @@
 - Raison : Retour d'Alexandre depuis OneApp (une valeur par environnement) : « (facultatif) » sur chaque ligne chargeait le panneau.
 - Validation : demande d'Alexandre, 7 décembre 2026. Story `Fieldset/GroupeFacultatif`.
 
+
+## D-549 — Champs : focus par la couleur du bord, sans double cadre
+- Date : 2026-12-07
+- Portée : tous les cadres de champ (TextInput, TextArea, Select, ComboBox, NumberField, DatePicker, SearchInput, MentionInput, InlineEdit en saisie, ColorPicker) ; remplace l'anneau de D-425 pour ces cadres
+- Décision : Au focus, le bord du cadre garde son épaisseur (1 px) et prend la couleur `--focus` (accent), survol compris ; aucun anneau ni contour autour. Couleurs forcées : bord `Highlight`. Un champ en erreur garde son bord rouge. Boutons, lignes, cartes et cellules gardent l'anneau de D-425.
+- Raison : L'anneau de 2 px décalé de 1 px dessinait un second cadre autour du bord du champ, jugé lourd ; le champ de saisie de la page Agent, qui colore seulement son bord, est le modèle retenu.
+- Options écartées : Anneau collé au bord (épaissit le cadre) ; anneau seulement au clavier (focus invisible à la souris).
+- Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026. Story `TextInput/FocusBordure`.

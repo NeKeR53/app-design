@@ -100,9 +100,9 @@ export const Envoi: Story = {
     await userEvent.click(c.getByRole("button", { name: "Créer" }));
     await waitFor(() => expect(c.getByText("Renseignez « Raison sociale ».")).toBeVisible());
     await expect(c.getByText("Renseignez « Adresse e-mail ».")).toBeVisible();
-    await expect(c.getByRole("textbox", { name: "Raison sociale" })).toHaveFocus();
+    await expect(c.getByRole("textbox", { name: /^Raison sociale/ })).toHaveFocus();
     await expect(c.queryByText("Envoyé")).toBeNull();
-    await userEvent.type(c.getByRole("textbox", { name: "Raison sociale" }), "Atelier Durand");
+    await userEvent.type(c.getByRole("textbox", { name: /^Raison sociale/ }), "Atelier Durand");
     await userEvent.type(c.getByRole("textbox", { name: "Adresse e-mail" }), "contact@durand.fr");
     await userEvent.click(c.getByRole("button", { name: "Créer" }));
     await waitFor(() => expect(c.getByText("Envoyé")).toBeVisible());
@@ -332,5 +332,29 @@ export const ValeurEnregistree: Story = {
     await userEvent.click(c.getByRole("button", { name: "Afficher la valeur" }));
     await waitFor(() => expect(input).toHaveValue("s3cr3t"));
     await expect(input).toHaveAttribute("type", "text");
+  },
+};
+
+/**
+ * Focus (D-549) : le bord garde son épaisseur de 1 px et prend la couleur `--focus` ; aucun anneau autour, donc pas de
+ * double cadre. Au clavier comme à la souris. La recherche (`SearchInput`) suit la même règle.
+ */
+export const FocusBordure: Story = {
+  render: () => <TextInput label="Raison sociale" width="lg" />,
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole("textbox", { name: /^Raison sociale/ });
+    const rest = getComputedStyle(input).borderTopColor;
+    await userEvent.tab();
+    await expect(input).toHaveFocus();
+    await waitFor(() => expect(getComputedStyle(input).borderTopColor).not.toBe(rest));
+    const s = getComputedStyle(input);
+    await expect(s.borderTopWidth).toBe("1px");
+    await expect(s.outlineStyle).toBe("none");
+    const probe = document.createElement("i");
+    probe.style.color = "var(--focus)";
+    canvasElement.append(probe);
+    // Le bord passe en fondu (`--dur-fast`) : on attend sa couleur finale.
+    await waitFor(() => expect(getComputedStyle(input).borderTopColor).toBe(getComputedStyle(probe).color));
+    probe.remove();
   },
 };
