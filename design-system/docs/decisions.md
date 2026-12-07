@@ -3919,3 +3919,19 @@
 - Raison : Des contrôles posés dans le contenu (filtres d'un tableau, niveaux d'un schéma) doivent se détacher du contenu et de la barre du haut ; le bandeau le fait sans ligne pleine largeur.
 - Options écartées : Changer l'aspect de toutes les barres d'outils (changerait les pages existantes).
 - Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026 (modèle : la rangée Contexte / Conteneurs du schéma d'architecture). Story `BarreEnBandeau`.
+
+## D-533 — AppShell : bandeau de la page
+- Date : 2026-12-07
+- Portée : AppShell, layout-rules
+- Décision : Option `contentBar` : sous la barre du haut, un bandeau gris arrondi dans la marge du contenu, identique sur toutes les pages, qui porte les filtres et les actions propres au contenu affiché (vue d'un onglet, partie d'un document). La barre du haut garde le nom, les onglets, la recherche et les actions de l'app (actualiser, notifications, panneau). Le contenu défile sous le bandeau. Même aspect que `Page toolbarAppearance="band"` (D-532).
+- Raison : Les contrôles d'une vue montés dans la barre du haut s'y perdent et la surchargent ; un bandeau commun sépare nettement ce qui appartient au contenu.
+- Options écartées : Une barre d'outils propre à chaque page (aspects différents d'une page à l'autre).
+- Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026 (« un petit header pareil partout, comme Architecture »). Story `BandeauDeLaPage`.
+
+## D-534 — Card : coin haut droit
+- Date : 2026-12-07
+- Portée : Card
+- Décision : Option `corner` : un contenu court en haut à droite, sur la ligne du titre, hors de la cible de la carte (une carte cliquable garde son titre comme cible). Pour une info qui se change sur place : le responsable d'un ticket (avatar qui ouvre un menu), une durée.
+- Raison : Dans un tableau de cartes (Kanban), le responsable se lit en haut à droite et se change sans ouvrir la carte ; les actions d'une carte cliquable, elles, restent dans « … ».
+- Options écartées : Mettre le responsable dans le contenu (il se perd entre la clé et les tags).
+- Validation : demande d'Alexandre depuis OneApp (Kanban), 7 décembre 2026. Story `CoinHautDroit`.

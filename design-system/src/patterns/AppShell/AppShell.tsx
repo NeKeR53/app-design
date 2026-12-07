@@ -43,6 +43,12 @@ export interface AppShellProps {
    * recherche dans la barre d'outils de `Page`.
    */
   search?: ReactNode;
+  /**
+   * Bandeau de la page sous la barre du haut (D-533) : filtres et actions propres au contenu affiché (vue d'un onglet,
+   * partie d'un document), dans un bandeau gris arrondi, le même sur toutes les pages. La barre du haut garde la
+   * navigation, la recherche et les actions de l'app.
+   */
+  contentBar?: ReactNode;
   /** La sidebar de l'app (`Sidebar`). */
   sidebar: ReactElement<SidebarProps>;
   /** Contenu du panneau de détail ; sans lui, ni colonne ni bouton (D-018). */
@@ -126,7 +132,7 @@ export function AppShell(props: AppShellProps) {
   const bar = usePageBarHost();
   const pb = bar.state;
 
-  const { actions, search, sidebar, tabbar, history = true, children } = props;
+  const { actions, search, contentBar, sidebar, tabbar, history = true, children } = props;
   const pageTitle = pb ? pb.title : (props.pageTitle ?? "");
   const pageIcon = pb ? (pb.hasIcon ? <span ref={bar.slotRefs.icon} className="contents" /> : undefined) : props.pageIcon;
   const pageHue = pb ? pb.hue : props.pageHue;
@@ -383,7 +389,21 @@ export function AppShell(props: AppShellProps) {
           </div>
         )}
         {/* Panneau en colonne : le contenu garde au moins 360 px (D-241, D-402). */}
-        <main {...panelProps} id={mainDomId} data-socle-zone="main" className={cx("socle-focus-scroll min-w-0 flex-1 overflow-auto outline-none", Boolean(detail) && showDetail && !floating && "min-w-[360px]")}>{children}</main>
+        <main {...panelProps} id={mainDomId} data-socle-zone="main" className={cx("min-w-0 flex-1 outline-none", contentBar ? "flex flex-col overflow-hidden" : "socle-focus-scroll overflow-auto", Boolean(detail) && showDetail && !floating && "min-w-[360px]")}>
+          {contentBar ? (
+            <>
+              {/* Bandeau de la page (D-533) : même aspect que la barre d'outils `band` de Page (D-532). */}
+              <div data-socle-zone="content-bar" className="shrink-0 px-(--pad) pt-3">
+                <div role="toolbar" aria-label={m.pageTools} className="flex min-h-9 items-center gap-2 overflow-x-auto rounded-lg bg-field px-1.5 py-1 whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0">
+                  {contentBar}
+                </div>
+              </div>
+              <div className="socle-focus-scroll min-h-0 flex-1 overflow-auto">{children}</div>
+            </>
+          ) : (
+            children
+          )}
+        </main>
         {detail && showDetail && (
           <DetailColumn
             floating={floating}

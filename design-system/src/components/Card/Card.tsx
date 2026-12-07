@@ -51,6 +51,12 @@ export interface CardDefaultProps extends CardCommonProps {
   hue?: Hue;
   /** Contenu libre. */
   children?: ReactNode;
+  /**
+   * Coin haut droit, sur la ligne du titre (D-534) : une info courte qui se change sur place, par exemple le responsable
+   * (`Avatar` dans un bouton qui ouvre un menu) ou une durée. Hors de la cible de la carte : un clic dessus ne
+   * sélectionne pas la carte.
+   */
+  corner?: ReactNode;
 }
 
 export interface CardMetricProps extends CardCommonProps {
@@ -136,6 +142,7 @@ export function Card(props: CardProps) {
   const { headingLevel = 3, href, onPress, actions } = props;
   const metric = props.variant === "metric";
   const icon = props.variant === "metric" ? undefined : props.icon;
+  const corner = props.variant === "metric" ? undefined : props.corner;
   const hue = props.variant === "metric" ? undefined : props.hue;
   const name = metric ? props.label : props.title;
   const clickable = Boolean(href || onPress) && Boolean(name);
@@ -174,7 +181,7 @@ export function Card(props: CardProps) {
       {...(clickable ? { "data-clickable": "" } : {})}
       {...(loading || refreshing ? { "aria-busy": true } : {})}>
       {refreshing && <ReloadBar placement="overlay" label={m.refreshing} />}
-      {(heading || menu) && (
+      {(heading || menu || corner) && (
         <div className="flex min-w-0 items-start justify-between gap-2">
           {icon && heading ? (
             <div className="flex min-w-0 items-center gap-2">
@@ -186,7 +193,12 @@ export function Card(props: CardProps) {
           ) : (
             heading
           )}
-          {menu}
+          {corner || menu ? (
+            <div className="relative z-10 -my-1 flex shrink-0 items-center gap-1">
+              {corner}
+              {menu}
+            </div>
+          ) : null}
         </div>
       )}
       {metric ? (

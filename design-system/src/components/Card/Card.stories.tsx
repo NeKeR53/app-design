@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Card } from "./Card";
+import { Button } from "../Button/Button";
 
 const meta: Meta<typeof Card> = {
   title: "Composants/Card",
@@ -254,5 +255,32 @@ export const AvecCourbe: Story = {
   play: async ({ canvasElement }) => {
     const img = within(canvasElement).getByRole("img", { name: "Commandes sur 12 semaines, de 212 à 312" });
     await expect(img.getBoundingClientRect().height).toBe(32);
+  },
+};
+
+/** Coin haut droit : le responsable, qui se change sur place sans sélectionner la carte (D-534). */
+export const CoinHautDroit: Story = {
+  render: () => {
+    const select = fn();
+    const change = fn();
+    return (
+      <div className="w-[320px]">
+        <Card
+          title="Export FEC des écritures"
+          onPress={select}
+          corner={<Button size="sm" variant="subtle" onPress={change} aria-label="Responsable : Emma Dubois, changer">ED</Button>}
+        >
+          Facturation
+        </Card>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const corner = c.getByRole("button", { name: /Responsable/ });
+    const title = c.getByRole("button", { name: "Export FEC des écritures" });
+    // Même ligne que le titre.
+    await expect(corner.getBoundingClientRect().top).toBeLessThan(title.getBoundingClientRect().bottom);
+    await userEvent.click(corner);
   },
 };

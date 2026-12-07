@@ -777,3 +777,34 @@ export const RechercheAuCentre: Story = {
     await expect(search.getBoundingClientRect().right).toBeLessThan(add.getBoundingClientRect().left);
   },
 };
+
+/** Bandeau de la page sous la barre du haut : filtres et actions du contenu (D-533). */
+export const BandeauDeLaPage: Story = {
+  render: () => (
+    <div className="fixed inset-0">
+      <AppShell
+        pageTitle="Conteneurs"
+        search={<SearchInput label="les conteneurs" onChange={() => {}} />}
+        contentBar={
+          <>
+            <Button size="sm">Tous les conteneurs</Button>
+            <IconButton icon={<Plus />} label="Ajouter" />
+          </>
+        }
+        sidebar={
+          <Sidebar selectedId="c" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+            <Sidebar.Item id="c" icon={<Doc />} label="Conteneurs" />
+          </Sidebar>
+        }
+      >
+        <div className="p-3">Liste des conteneurs.</div>
+      </AppShell>
+    </div>
+  ),
+  play: async () => {
+    const band = body().getByRole("toolbar", { name: "Outils de la page" });
+    await expect(within(band).getByRole("button", { name: "Ajouter" })).toBeVisible();
+    // Sous la barre du haut, hors d'elle.
+    await expect(within(body().getAllByRole("banner")[0]!).queryByRole("button", { name: "Ajouter" })).toBeNull();
+  },
+};

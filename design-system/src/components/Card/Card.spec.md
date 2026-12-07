@@ -32,6 +32,7 @@ Ne pas l'utiliser pour :
 | `icon` / `hue` | `ReactNode` / `Hue` | aucun | `default` : icône de 16 px avant le titre, décorative, et sa teinte, visible avec `SocleProvider color="tinted"` (D-466). |
 | `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Niveau du titre, selon la hiérarchie de la page. |
 | `children` | `ReactNode` | aucun | Contenu (`default`). |
+| `corner` | `ReactNode` | aucun | `default` : coin haut droit, sur la ligne du titre, hors de la cible de la carte : info courte qui se change sur place (responsable, durée) (D-534). |
 | `label` | `string` | — (obligatoire en `metric`) | Ce qui est compté. |
 | `value` | `ReactNode` | — (obligatoire en `metric`) | La valeur, déjà formatée. |
 | `delta` | `{ text, tone?, trend? }` | aucune | Évolution : texte complet, ton `positive`, `negative` ou `neutral` (défaut), sens de la flèche `up`, `down` ou `flat` (défaut : selon le ton). |
