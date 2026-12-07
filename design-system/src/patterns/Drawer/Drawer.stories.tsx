@@ -5,6 +5,7 @@ import { Button } from "../../components/Button/Button";
 import { Drawer, PropertyRow, type DetailHeader, type DetailSection } from "./Drawer";
 import { TextInput } from "../../components/TextInput/TextInput";
 import { Select } from "../../components/Select/Select";
+import { SegmentedControl } from "../../components/SegmentedControl/SegmentedControl";
 import { DetailPanel } from "../../index";
 import type { Action } from "../ActionBar/ActionBar";
 import { Copy } from "../../../.storybook/story-icons";
@@ -487,6 +488,29 @@ export const ChampsEspaces: Story = {
     // Un Select laisse un <template> après lui : l'écart tient quand même, bouton compris.
     const stack = [...canvasElement.querySelectorAll<HTMLElement>("[data-section-id=variable] dl > :is(.socle-field, .socle-btn)")];
     await expect(stack).toHaveLength(5);
+    for (let i = 1; i < stack.length; i++)
+      await expect(Math.round(stack[i]!.getBoundingClientRect().top - stack[i - 1]!.getBoundingClientRect().bottom)).toBe(16);
+  },
+};
+
+/** D-563 : une rangée de champs côte à côte, ou un SegmentedControl, est à 16 px du champ qui suit. */
+export const RangeeDeChamps: Story = {
+  render: () => (
+    <Drawer>
+      <Drawer.Section id="portee" title="Variable">
+        <SegmentedControl label="Portée" options={[{ value: "p", label: "Produit" }, { value: "c", label: "Composant" }]} />
+        <TextInput label="Secret" isRequired defaultValue="DATABASE" />
+        <div className="flex gap-3">
+          <TextInput label="Hôte" isRequired defaultValue="db" />
+          <TextInput label="Port" isRequired defaultValue="5432" />
+        </div>
+        <TextInput label="Clé" isRequired defaultValue="password" />
+      </Drawer.Section>
+    </Drawer>
+  ),
+  play: async ({ canvasElement }) => {
+    const stack = [...canvasElement.querySelectorAll<HTMLElement>("[data-section-id=portee] dl > *:not(template)")];
+    await expect(stack).toHaveLength(4);
     for (let i = 1; i < stack.length; i++)
       await expect(Math.round(stack[i]!.getBoundingClientRect().top - stack[i - 1]!.getBoundingClientRect().bottom)).toBe(16);
   },

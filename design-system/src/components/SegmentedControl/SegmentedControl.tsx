@@ -63,7 +63,7 @@ export type SegmentedControlProps = SegmentedSingleProps | SegmentedMultipleProp
 
 /** Fond `--field`, 2 px de marge, rayon 8 px ; hauteur `--row-h` (densité). */
 const GROUP =
-  "socle-box isolate inline-flex h-(--row-h) max-w-full items-stretch gap-0.5 rounded-md bg-field p-0.5 font-sans text-md data-disabled:opacity-40";
+  "socle-box socle-field isolate inline-flex h-(--row-h) max-w-full items-stretch gap-0.5 rounded-md bg-field p-0.5 font-sans text-md data-disabled:opacity-40";
 
 /** Segment : rayon 4 px (contrôle dans un contrôle, D-040) ; le fond du choix est dans INDICATOR. */
 const SEGMENT = cx(

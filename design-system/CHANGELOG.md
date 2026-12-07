@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.67.0] — 2026-12-07
+
+### Ajouté
+- `NodeDiagram` : schéma de blocs et de flèches (C4, flux), zoom, déplacement, liaison, option `fill` pour la pleine hauteur (D-562).
+
+### Modifié
+- Champs : une rangée de champs, une case seule, un interrupteur et un `SegmentedControl` prennent aussi l'écart de 16 px avec le champ voisin (D-563).
+
 ## [1.66.0] — 2026-12-07
 
 ### Ajouté

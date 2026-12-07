@@ -4,7 +4,7 @@
 import { cx } from "../../lib/cx";
 
 /** Ligne d'un choix : indicateur à gauche, libellé à droite, cible minimale (AA). */
-export const choiceRow = "socle-box group/choice flex min-h-(--target-min) w-fit max-w-full cursor-default items-start gap-2 py-0.5 font-sans text-md text-fg outline-none select-none data-disabled:opacity-40";
+export const choiceRow = "socle-box socle-field group/choice flex min-h-(--target-min) w-fit max-w-full cursor-default items-start gap-2 py-0.5 font-sans text-md text-fg outline-none select-none data-disabled:opacity-40";
 
 /** Décalage qui centre un indicateur de `size` px sur la première ligne du libellé. */
 export const alignFirstLine = (size: 16 | 18) =>

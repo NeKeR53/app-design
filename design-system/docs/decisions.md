@@ -4146,3 +4146,19 @@
 - Raison : demande de l'utilisateur dans Alfred ; deux actions coûtaient un second bandeau sous la barre du haut, qui en avait la place.
 - Options écartées : changer seulement les règles d'Alfred (les pages existantes à réécrire) ; garder l'en-tête de `ListPage` quand il a une description (B).
 - Validation : par l'utilisateur, 2026-12-03 (approche « automatique », Q1 A) — docs/validation/components/BarreDuHaut-actions-v1.html. Stories `PageComposee`, `EchecDuneAction`, `PageQuittee`, `ListeSansEnTete`, `ListeVide`, `SansFournisseur`.
+
+## D-562 — NodeDiagram : schéma de blocs et de flèches
+- Date : 2026-12-07
+- Portée : nouveau composant `NodeDiagram`.
+- Décision : socle dessine les schémas de blocs reliés par des flèches (C4, flux) : cadre qui défile et zoome (Ctrl+molette), barre d'outils posée en haut à droite, cadre pointillé du système, blocs (type, titre, détail ; externe en pointillé, à compléter en rouge), flèches avec verbe. Les blocs et les flèches s'ouvrent au clic ou à Entrée, se déplacent (glisser, Alt+flèches, sur une grille) et se relient (glisser depuis une pastille). L'app place les blocs et trace les flèches. Option `fill` : le cadre remplit la hauteur de son parent et le dessin s'y ajuste entier.
+- Raison : OneApp dessinait son schéma C4 avec 320 lignes de CSS maison, et la pleine hauteur demandait des règles locales. Aucun CSS ne reste dans l'app (décision du 7 décembre 2026).
+- Options écartées : Mermaid (pas de déplacement à la souris, placement imposé) ; un canevas générique sans blocs (chaque app redessinerait blocs et flèches).
+- Validation : demande d'Alexandre, 7 décembre 2026. Stories `NodeDiagram/ParDefaut`, `PleineHauteur`, `Vide`.
+
+## D-563 — Champs : une rangée de champs compte comme un champ
+- Date : 2026-12-07
+- Portée : règle d'écart des champs (D-560) ; Checkbox, Toggle, SegmentedControl.
+- Décision : un bloc qui contient directement des champs (rangée de champs côte à côte, groupe de l'app) compte comme un champ pour l'écart de 16 px, avant comme après. La case seule, l'interrupteur et le `SegmentedControl` sont aussi des champs (`socle-field`). Dans une pile flex ou grid, l'écart du conteneur décide toujours.
+- Raison : retour d'Alexandre sur la modale Secrets d'un composant : le choix de portée (Produit, Composant) était collé au champ Secret.
+- Options écartées : demander à l'app une enveloppe d'empilement (oubliable) ; ne traiter que le `SegmentedControl` (la rangée de champs restait collée).
+- Validation : demande d'Alexandre, 7 décembre 2026. Story `Drawer/RangeeDeChamps` (mesure des écarts).

@@ -138,6 +138,13 @@ export interface SocleMessages {
   backTo: (label: string) => string;
   /** Barre de relecture d'une page, d'un bloc, d'une carte (D-426). */
   refreshing: string;
+  /** NodeDiagram (D-562). */
+  diagramEmpty: string;
+  diagramActions: string;
+  diagramFit: string;
+  diagramEditNode: string;
+  diagramEditEdge: string;
+  diagramConnectHint: string;
   /** Graphique (D-428) : nom du tableau de données lu par les lecteurs d'écran. */
   chartDataTable: (label: string) => string;
   /** Graphique (D-428) : aucune donnée. */
@@ -766,6 +773,12 @@ export const frenchMessages: SocleMessages = {
   progressOf: (v, max) => `${v} sur ${max}`,
   backTo: (l) => `Retour à ${l}`,
   refreshing: "Mise à jour…",
+  diagramEmpty: "Schéma vide",
+  diagramActions: "Actions du schéma",
+  diagramFit: "Ajuster",
+  diagramEditNode: "Modifier",
+  diagramEditEdge: "Modifier l’interaction",
+  diagramConnectHint: "Faites glisser vers un autre bloc pour les relier",
   chartDataTable: (l) => `Données du graphique : ${l}`,
   chartNoData: "Aucune donnée",
   pageLoadErrorTitle: "Impossible de charger la page",

@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.66.0";
+export const SOCLE_VERSION = "1.67.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -311,6 +311,8 @@ export type { CodeFieldProps } from "./components/CodeField/CodeField";
 /* Jauge d'usage et lignes de limite (D-378). */
 export { StatusTiles } from "./components/StatusTiles/StatusTiles";
 export type { StatusTilesProps, StatusTile, StatusTileTone, StatusSegment } from "./components/StatusTiles/StatusTiles";
+export { NodeDiagram } from "./components/NodeDiagram/NodeDiagram";
+export type { NodeDiagramProps, DiagramNode, DiagramEdge, DiagramBoundary, DiagramPoint } from "./components/NodeDiagram/NodeDiagram";
 export { UsageRing } from "./components/UsageRing/UsageRing";
 export type { UsageRingProps, UsageRingAction } from "./components/UsageRing/UsageRing";
 export { UsageMeter } from "./components/UsageRing/UsageMeter";
