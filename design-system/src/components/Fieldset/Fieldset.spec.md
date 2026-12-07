@@ -10,7 +10,7 @@ Ne pas l'utiliser pour :
 
 ## Anatomie
 1. **Légende** (obligatoire) : style d'un libellé de champ (D-130), avec « (facultatif) » si tous les champs le sont (option `isOptional`).
-2. **Champs** : l'un sous l'autre, 12 px d'écart ; plusieurs champs courts sur une ligne si l'app les met dans une ligne.
+2. **Champs** : l'un sous l'autre, 16 px d'écart, 8 px sous la légende (D-559) ; plusieurs champs courts sur une ligne si l'app les met dans une ligne.
 3. **Aide ou erreur** du groupe (facultative), en dessous (D-130).
 
 ## Variantes
@@ -45,7 +45,7 @@ Normal ; erreur (phrase `--danger` sous le groupe, sans bord) ; désactivé (opa
 Légende longue : retour à la ligne.
 
 ## Densité
-Écart de 12 px entre champs dans les deux densités.
+Écart de 16 px entre champs et de 8 px sous la légende, dans les deux densités (D-559).
 
 ## Clavier
 Pas d'arrêt propre ; Tab parcourt les champs.

@@ -32,11 +32,11 @@ export function Fieldset({ legend, description, error, isOptional, isDisabled, c
       aria-invalid={error ? true : undefined}
       className="socle-box m-0 flex min-w-0 flex-col gap-1 border-0 p-0 font-sans text-md text-fg"
     >
-      <legend className="mb-1 p-0 text-sm font-medium text-fg">
+      <legend className="mb-2 p-0 text-sm font-medium text-fg">
         {legend}
         {isOptional && <span className="font-normal text-fg-3"> {m.optional}</span>}
       </legend>
-      <div className={isDisabled ? "flex flex-col gap-3 opacity-40" : "flex flex-col gap-3"}>
+      <div className={isDisabled ? "flex flex-col gap-4 opacity-40" : "flex flex-col gap-4"}>
         <OptionalGroupContext.Provider value={Boolean(isOptional)}>{children}</OptionalGroupContext.Provider>
       </div>
       {help && (

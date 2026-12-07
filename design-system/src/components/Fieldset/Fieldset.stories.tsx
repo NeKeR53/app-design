@@ -26,7 +26,13 @@ const Adresse = ({ isDisabled = false, error }: { isDisabled?: boolean; error?: 
 export const ParDefaut: Story = {
   render: () => <Adresse />,
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("group", { name: "Adresse de livraison" })).toBeVisible();
+    const g = within(canvasElement).getByRole("group", { name: "Adresse de livraison" });
+    await expect(g).toBeVisible();
+    // D-559 : 8 px sous la légende, 16 px entre deux champs.
+    const legend = g.querySelector("legend")!.getBoundingClientRect();
+    const [first, second] = Array.from(g.querySelector("legend + div")!.children).map((el) => el.getBoundingClientRect());
+    await expect(Math.round(first!.top - legend.bottom)).toBe(8);
+    await expect(Math.round(second!.top - first!.bottom)).toBe(16);
   },
 };
 

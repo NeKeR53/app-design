@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.64.0] — 2026-12-07
+
+### Modifié
+- `Fieldset` : 16 px entre deux champs (au lieu de 12) et 8 px sous la légende ; `PageSection` empile ses blocs à 16 px (D-559).
+
 ## [1.63.0] — 2026-12-07
 
 ### Corrigé

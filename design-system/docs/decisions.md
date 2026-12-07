@@ -4121,3 +4121,11 @@
 - Raison : OneApp garde ses vues montées sous `<Activity>` ; l'aperçu PDF était la seule vue qui perdait son état en revenant (retour en haut, page 1, relecture).
 - Options écartées : libérer seulement au démontage (non détectable depuis un effet sous `<Activity>`) ; ne jamais libérer (fuite de mémoire du moteur PDF à chaque démontage).
 - Validation : besoin du fil Latence/État de OneApp, 7 décembre 2026. Story `DocumentViewer/SousActivity`.
+
+## D-559 — Formulaires : 16 px entre deux champs, 8 px sous une légende
+- Date : 2026-12-07
+- Portée : Fieldset, PageSection. Remplace l'écart de 12 px de Fieldset.
+- Décision : dans un `Fieldset`, les champs sont empilés à 16 px, et la légende est à 8 px du premier champ. Dans une `PageSection` prête, les blocs enfants (champs, groupes, tableaux) sont empilés à 16 px. C'est l'écart de `FormPage`, qui devient la règle partout, dans les deux densités.
+- Raison : retour d'Alexandre sur l'éditeur de profil d'Accès dans OneApp : légende collée au premier champ, cases et champs serrés, formulaire « illisible ».
+- Options écartées : laisser chaque app espacer ses champs (CSS maison, interdit) ; 12 px (trop serré en desktop, constaté).
+- Validation : demande d'Alexandre, 7 décembre 2026. Story `Fieldset/ParDefaut` (mesure des écarts).

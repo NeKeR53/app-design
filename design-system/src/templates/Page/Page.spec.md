@@ -114,7 +114,7 @@ Aucune.
 - `dropLabel` : une phrase courte, sans point final, qui dit ce qui se passe : « Déposez le relevé pour l'importer » (D-418).
 
 ## Densité
-Marges `--pad` ; `PageSection` encadrée : marge intérieure `--pad` (16 px en web, 12 px en desktop) ; écart de 24 px entre blocs dans les deux densités, et entre les colonnes de `PageGrid`.
+Marges `--pad` ; `PageSection` encadrée : marge intérieure `--pad` (16 px en web, 12 px en desktop) ; écart de 24 px entre blocs dans les deux densités, et entre les colonnes de `PageGrid`. Dans une `PageSection`, ses blocs (champs, groupes, tableaux) sont empilés à 16 px (D-559).
 
 ## Clavier
 Ordre de tabulation : barre d'outils (contenu libre, puis actions), contenu, pied. La barre qui défile garde chaque contrôle atteignable au clavier : le focus fait défiler la barre jusqu'au contrôle entier. Elle réserve `--focus-room` autour de ses contrôles : l'anneau de focus n'est jamais rogné (D-425). Dans `PageGrid`, l'ordre suit les blocs, ligne par ligne, de gauche à droite. Le dépôt est un geste de souris : au clavier, l'action « Ajouter… » ou « Importer… » de la barre d'outils (D-404, D-418).

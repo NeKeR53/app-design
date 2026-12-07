@@ -168,7 +168,14 @@ export function PageSection({
         </div>
         {actions && actions.length > 0 && state === "ready" && <ActionBar actions={actions} zone="section" subject={title} />}
       </div>
-      {framed || hasFooter ? <div className="min-w-0">{body}</div> : body}
+      {/* Contenu prêt : 16 px entre deux blocs, champs comme groupes (D-559). */}
+      {state === "ready" && !empty ? (
+        <div className="flex min-w-0 flex-col gap-4">{body}</div>
+      ) : framed || hasFooter ? (
+        <div className="min-w-0">{body}</div>
+      ) : (
+        body
+      )}
       {hasFooter && (
         <div data-section-footer="" className={cx("mt-auto min-w-0", children != null && children !== false && "pt-3")}>
           {footer}
