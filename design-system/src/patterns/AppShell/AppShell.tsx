@@ -642,36 +642,53 @@ function DetailColumn({ floating, fullscreen, width, form, wide, onWidth, onClos
 }
 
 /**
- * Recherche de la barre (D-531) : la place libre entre les onglets et les actions lui est réservée ; dans cette place,
- * elle se décale pour tomber au centre de la barre entière (donc de la fenêtre), sans jamais en sortir.
+ * Recherche de la barre (D-531). La place libre entre les onglets et les actions lui est réservée. Quand cette place
+ * contient le centre de la barre, la recherche y est posée en CSS pur (`left: 50%`, translation de -50 %) : centrée au
+ * pixel près sur la fenêtre, elle ne bouge pas pendant le repli du menu. Sinon, elle reste au centre de la place libre.
+ * La mesure ne fait que choisir entre ces deux positions ; elle ne déplace jamais la recherche pendant une animation.
  */
 function BarSearch({ children }: { children: ReactNode }) {
   const slot = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const [shift, setShift] = useState(0);
+  const [centred, setCentred] = useState(true);
   useLayoutEffect(() => {
     const area = slot.current;
     const field = box.current;
     const bar = area?.closest("header");
     if (!area || !field || !bar) return;
+    // Les actions sont calées à droite de leur zone : la place libre va jusqu'au début de leur contenu.
+    const actions = area.nextElementSibling;
+    const range = document.createRange();
     const place = () => {
       const a = area.getBoundingClientRect();
       const b = bar.getBoundingClientRect();
-      const width = field.offsetWidth;
-      const centred = b.left + b.width / 2 - width / 2;
-      const left = Math.min(Math.max(centred, a.left), a.right - width);
-      setShift(Math.round(left - (a.left + (a.width - width) / 2)));
+      let right = a.right;
+      if (actions) {
+        range.selectNodeContents(actions);
+        const content = range.getBoundingClientRect();
+        if (content.width > 0) right = content.left - 8;
+      }
+      const half = field.offsetWidth / 2;
+      const middle = b.left + b.width / 2;
+      setCentred(a.left <= middle - half && right >= middle + half);
     };
     place();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(place);
     observer.observe(bar);
     observer.observe(area);
+    if (actions) observer.observe(actions);
     return () => observer.disconnect();
   }, []);
   return (
     <div ref={slot} className="flex min-w-40 flex-1 basis-0 justify-center max-tablet:hidden">
-      <div ref={box} className="flex min-w-0 max-w-full [&_[role=search]]:max-w-full" style={shift ? { transform: `translateX(${shift}px)` } : undefined}>
+      <div
+        ref={box}
+        className={cx(
+          "flex min-w-0 max-w-full [&_[role=search]]:max-w-full",
+          centred && "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2",
+        )}
+      >
         {children}
       </div>
     </div>
