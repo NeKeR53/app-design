@@ -27,6 +27,7 @@ import { useConfirm } from "../../components/Modal/useConfirm";
 import { ProgressIndicator, type StepItem } from "../../components/ProgressIndicator/ProgressIndicator";
 import type { SelectOption, SelectSection } from "../../components/Select/Select";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
+import { offscreenSection } from "../../lib/offscreen";
 
 /** Une section titrée du formulaire. */
 export interface FormSection {
@@ -98,7 +99,7 @@ export type FormPageProps = FormPageBaseProps &
 const root = "socle-box @container flex min-h-full flex-col bg-surface font-sans text-md text-fg";
 const content = "w-full max-w-[880px] flex-1 px-(--pad) pt-6";
 /** Section : titre au-dessus, ou à gauche à partir de 800 px de conteneur (D-193). */
-const sectionClass = "grid grid-cols-[minmax(0,1fr)] gap-3 border-t border-line py-6 first-of-type:border-t-0 @min-[800px]:grid-cols-[240px_minmax(0,560px)] @min-[800px]:gap-8";
+const sectionClass = `grid grid-cols-[minmax(0,1fr)] gap-3 border-t border-line py-6 first-of-type:border-t-0 @min-[800px]:grid-cols-[240px_minmax(0,560px)] @min-[800px]:gap-8 ${offscreenSection}`;
 
 function Header({ id, title, description, status }: { id: string; title: string; description?: string | undefined; status?: React.ReactNode }) {
   return (

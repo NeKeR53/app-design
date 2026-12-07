@@ -24,6 +24,7 @@ import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { Tooltip } from "../../components/Tooltip/Tooltip";
 import { OverflowTooltip } from "../../components/Tooltip/OverflowTooltip";
 import { Toggle } from "../../components/Toggle/Toggle";
+import { offscreenSection } from "../../lib/offscreen";
 
 /** Une action à droite, parmi trois types (D-059). */
 export type PropertyAction =
@@ -518,7 +519,7 @@ function SectionFrame({ id, title, footer, summary, actions, defaultCollapsed = 
       aria-labelledby={headId}
       data-section-id={id}
       {...(sortable ? { "data-sortable-id": id, "data-sortable-scope": sortable.scope } : {})}
-      className={cx("group/section border-b border-line px-(--pad) pt-3 pb-2.5 last:border-b-0", sortable?.dragged && "opacity-40")}
+      className={cx("group/section border-b border-line px-(--pad) pt-3 pb-2.5 last:border-b-0", offscreenSection, sortable?.dragged && "opacity-40")}
     >
       <div className="mb-1 flex h-6 min-w-0 items-center gap-1.5">
         {/* En-tête d'accordéon (APG) : le bouton est dans un titre de niveau 3, sous le titre de l'objet (h2). */}

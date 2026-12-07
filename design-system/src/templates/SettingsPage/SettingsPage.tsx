@@ -24,6 +24,7 @@ import { CenterMessage, RetryButton, norm } from "../../lib/results";
 import { ActionBar, confirmRequest, type Action } from "../../patterns/ActionBar/ActionBar";
 import { formatShortcut, isUsableShortcut, shortcutFromEvent } from "../../lib/shortcut";
 import { useMessages, useNotify, useSocle, useStoredState } from "../../provider/SocleProvider";
+import { offscreenSection } from "../../lib/offscreen";
 
 /* ---------- Modèle (D-200) ---------- */
 
@@ -823,7 +824,7 @@ function Section({ section, narrow }: { section: SettingsSection; narrow: boolea
   const settings = section.settings ?? [];
   const hasHead = Boolean(section.title || section.description || section.actions?.length);
   return (
-    <section className="mt-7 first:mt-4" aria-label={section.title}>
+    <section className={cx("mt-7 first:mt-4", offscreenSection)} aria-label={section.title}>
       {hasHead && (
         <div className="flex items-start gap-3 border-b border-line pb-2">
           <div className="min-w-0 flex-1">

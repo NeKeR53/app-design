@@ -11,6 +11,7 @@ import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { DropOverlay, useFileDrop } from "../../lib/fileDrop";
 import { ReloadBar } from "../../lib/results";
+import { offscreenSection } from "../../lib/offscreen";
 
 /** Largeur de la colonne (D-214). */
 export type PageWidth = "full" | "text";
@@ -149,6 +150,7 @@ export function PageSection({
       {...(refreshing ? { "aria-busy": true } : {})}
       className={cx(
         "socle-page-section relative min-w-0",
+        offscreenSection,
         framed && "socle-box rounded-lg border border-line bg-surface p-(--pad)",
         (framed || hasFooter) && "flex flex-col",
       )}

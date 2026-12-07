@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.75.0] — 2026-12-07
+
+### Modifié
+- Sections de page (`Page.Section`, `DetailPage.Section`), sections du panneau de détail (`Drawer.Section`), sections de `SettingsPage` et de `FormPage`, groupes de `List` : `content-visibility: auto`, avec une hauteur estimée de 240 px qui retient ensuite la hauteur réelle. Le navigateur ne calcule plus le style, la mise en page et le dessin des sections hors écran. Les anneaux de focus gardent 8 px de débordement (D-573).
+
 ## [1.74.0] — 2026-12-07
 
 ### Modifié

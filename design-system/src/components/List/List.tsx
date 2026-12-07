@@ -21,6 +21,7 @@ import { Skeleton as Bar, SkeletonGroup } from "../Skeleton/Skeleton";
 import { OverflowTooltip } from "../Tooltip/OverflowTooltip";
 import type { TableRowAction } from "../Table/Table";
 import { Toggle } from "../Toggle/Toggle";
+import { offscreenSection } from "../../lib/offscreen";
 
 export interface ListItemData {
   id: string;
@@ -255,7 +256,7 @@ function ListView({
         >
           {groups
             ? groups.map((g) => (
-                <GridListSection key={g.id} id={g.id} aria-label={g.title}>
+                <GridListSection key={g.id} id={g.id} aria-label={g.title} className={offscreenSection}>
                   {/* En-tête de groupe collé en haut, sans chevron (D-070). */}
                   <GridListHeader className="sticky top-0 z-[1] bg-surface px-3 pt-3 pb-1 text-sm text-fg-3">{g.title}</GridListHeader>
                   {g.items.map(renderItem)}
