@@ -14,3 +14,6 @@ export interface HighlightProps {
 export function Highlight({ text, terms }: HighlightProps) {
   return <>{highlight(text, terms)}</>;
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Highlight.displayName = "Highlight";

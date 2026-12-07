@@ -542,3 +542,6 @@ function StatusIndent({ level }: { level: number }) {
     </>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+TreeView.displayName = "TreeView";

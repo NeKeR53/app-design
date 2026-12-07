@@ -155,3 +155,6 @@ export function FileList({ files, onRemove, onRetry, label }: FileListProps) {
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+FileList.displayName = "FileList";

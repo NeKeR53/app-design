@@ -180,3 +180,7 @@ export function AttachmentList({ label, children }: AttachmentListProps) {
     </ul>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+AttachmentChip.displayName = "AttachmentChip";
+AttachmentList.displayName = "AttachmentList";

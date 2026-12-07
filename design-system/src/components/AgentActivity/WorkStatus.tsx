@@ -59,3 +59,6 @@ export function WorkStatus({ phase = "working", toolName, label, startedAt }: Wo
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+WorkStatus.displayName = "WorkStatus";

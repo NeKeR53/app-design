@@ -268,3 +268,6 @@ export function CodeField({
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+CodeField.displayName = "CodeField";

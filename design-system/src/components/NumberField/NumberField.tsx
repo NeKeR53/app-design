@@ -281,3 +281,6 @@ export function NumberField({
     </I18nProvider>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+NumberField.displayName = "NumberField";

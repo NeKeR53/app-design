@@ -316,3 +316,7 @@ function Skeleton({ twoLines }: { twoLines: boolean }) {
     </SkeletonGroup>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+List.displayName = "List";
+ItemActions.displayName = "ItemActions";

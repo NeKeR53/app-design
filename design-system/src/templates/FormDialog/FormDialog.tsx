@@ -133,3 +133,6 @@ function FormDialogView({ options, isOpen, onDone }: { options: OpenFormOptions;
     </Modal>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+FormDialogProvider.displayName = "FormDialogProvider";

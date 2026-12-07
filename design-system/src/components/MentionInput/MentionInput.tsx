@@ -461,3 +461,7 @@ export function MentionText({ text, references = [] }: { text: string; reference
     </>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+MentionInput.displayName = "MentionInput";
+MentionText.displayName = "MentionText";

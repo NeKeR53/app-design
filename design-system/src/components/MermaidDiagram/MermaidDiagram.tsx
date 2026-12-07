@@ -225,3 +225,6 @@ export function MermaidDiagram({ source, "aria-label": ariaLabel, load = default
 export function mermaidRenderer(language: string, text: string): ReactNode | undefined {
   return language.toLowerCase() === "mermaid" ? <MermaidDiagram source={text} /> : undefined;
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+MermaidDiagram.displayName = "MermaidDiagram";

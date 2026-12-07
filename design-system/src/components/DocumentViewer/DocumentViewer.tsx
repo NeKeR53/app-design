@@ -541,3 +541,6 @@ function PdfPage({
     />
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+DocumentViewer.displayName = "DocumentViewer";

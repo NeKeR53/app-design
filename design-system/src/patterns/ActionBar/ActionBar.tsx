@@ -397,3 +397,6 @@ function useTopbarFit(
   }, [enabled, group, measure, iconCount, restCount, hasText]);
   return enabled ? fit : undefined;
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+ActionBar.displayName = "ActionBar";

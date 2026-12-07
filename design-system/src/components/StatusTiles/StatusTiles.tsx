@@ -122,3 +122,6 @@ export function StatusTiles({ tiles, segments }: StatusTilesProps) {
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+StatusTiles.displayName = "StatusTiles";

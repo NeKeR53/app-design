@@ -460,3 +460,6 @@ function Option({ id, active, onHover, onChoose, children }: { id: string; activ
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+SearchInput.displayName = "SearchInput";

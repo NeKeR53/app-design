@@ -139,3 +139,8 @@ export function ToastRegion({ notifications }: { notifications: Notifications })
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+ToneIcon.displayName = "ToneIcon";
+SrOnly.displayName = "SrOnly";
+ToastRegion.displayName = "ToastRegion";

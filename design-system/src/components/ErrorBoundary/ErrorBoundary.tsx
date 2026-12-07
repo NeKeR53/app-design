@@ -70,3 +70,6 @@ export function ErrorBoundary(props: ErrorBoundaryProps) {
   const m = useMessages();
   return <Boundary {...props} m={m} />;
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+ErrorBoundary.displayName = "ErrorBoundary";

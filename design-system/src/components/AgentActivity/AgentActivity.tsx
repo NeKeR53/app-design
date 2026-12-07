@@ -379,3 +379,7 @@ function ToolGroup({ items = [], defaultExpanded, groupAbove = GROUP_ABOVE }: Ac
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+AgentActivity.displayName = "AgentActivity";
+ActivityGroup.displayName = "ActivityGroup";

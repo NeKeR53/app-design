@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.71.1] — 2026-12-07
+
+### Corrigé
+- Chaque composant exporté porte un `displayName` (158 noms, sous-composants compris : « Sidebar.Item », « Drawer.Row »…). Le profileur de React les nomme aussi en build minifiée (D-568).
+- Story `Sidebar/PageHorsMenu` : une page sans entrée de menu ne laisse aucune ligne surlignée (D-568).
+
 ## [1.71.0] — 2026-12-07
 
 ### Ajouté

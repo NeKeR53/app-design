@@ -259,3 +259,7 @@ export function FormattedValue({ value, ...format }: FormattedValueProps): React
     }
   }
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+EmptyValue.displayName = "EmptyValue";
+FormattedValue.displayName = "FormattedValue";

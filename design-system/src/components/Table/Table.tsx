@@ -831,3 +831,6 @@ function Skeleton({ cols }: { cols: number }) {
     </SkeletonGroup>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Table.displayName = "Table";

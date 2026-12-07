@@ -175,3 +175,7 @@ function TileSkeleton(): ReactNode {
     </SkeletonGroup>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+TilePreview.displayName = "TilePreview";
+TileGrid.displayName = "TileGrid";

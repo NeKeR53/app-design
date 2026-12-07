@@ -71,3 +71,8 @@ export function BadgeDot({ label, tone = "neutral" }: BadgeDotProps) {
     </Tooltip>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Dot.displayName = "Dot";
+Badge.displayName = "Badge";
+BadgeDot.displayName = "BadgeDot";

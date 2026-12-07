@@ -194,3 +194,6 @@ export function CommandPalette({ isOpen, onOpenChange, groups, label, placeholde
     </ModalOverlay>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+CommandPalette.displayName = "CommandPalette";

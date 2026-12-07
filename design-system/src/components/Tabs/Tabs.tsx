@@ -445,3 +445,7 @@ function ViewList({ trigger, placement, items, selectedId, onSelect, onClose }: 
     </DialogTrigger>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+TabPanel.displayName = "TabPanel";
+Tabs.displayName = "Tabs";

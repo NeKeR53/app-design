@@ -64,3 +64,6 @@ export function Tooltip({ content, placement = "bottom", shortcut, description, 
     </TooltipTrigger>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Tooltip.displayName = "Tooltip";

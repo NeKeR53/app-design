@@ -142,3 +142,7 @@ export function Tag({ id, children, isDisabled }: TagProps) {
     </RACTag>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+TagGroup.displayName = "TagGroup";
+Tag.displayName = "Tag";

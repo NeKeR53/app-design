@@ -104,3 +104,6 @@ export function Pagination({ page, pageCount, onPageChange, label }: PaginationP
     </nav>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Pagination.displayName = "Pagination";

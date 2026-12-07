@@ -489,3 +489,7 @@ function MovableWindow({
     document.body,
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+FocusFirstField.displayName = "FocusFirstField";
+Modal.displayName = "Modal";

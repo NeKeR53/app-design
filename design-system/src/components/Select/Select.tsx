@@ -151,3 +151,7 @@ function EditableSelect({ label, hideLabel, description, error, isRequired, requ
     </RACSelect>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+OptionItem.displayName = "OptionItem";
+Select.displayName = "Select";

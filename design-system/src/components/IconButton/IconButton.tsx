@@ -94,3 +94,6 @@ export function IconButton({ icon, label, shortcut, onPress, isDisabled, disable
     </>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+IconButton.displayName = "IconButton";

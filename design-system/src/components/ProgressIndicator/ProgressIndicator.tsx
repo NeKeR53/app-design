@@ -148,3 +148,6 @@ export function ProgressIndicator({ label, steps, current, onSelect, orientation
     </ol>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+ProgressIndicator.displayName = "ProgressIndicator";

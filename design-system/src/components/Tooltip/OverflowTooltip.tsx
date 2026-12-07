@@ -110,3 +110,7 @@ export function HintTooltip({ label, frameClass, children }: { label: string; fr
     </>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+OverflowTooltip.displayName = "OverflowTooltip";
+HintTooltip.displayName = "HintTooltip";

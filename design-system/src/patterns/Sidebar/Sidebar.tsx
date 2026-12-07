@@ -797,3 +797,10 @@ Sidebar.Section = Section;
 Sidebar.Account = Account;
 Sidebar.Workspace = Workspace;
 
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Sidebar.displayName = "Sidebar";
+Item.displayName = "Sidebar.Item";
+TwoLine.displayName = "Sidebar.TreeItem";
+Section.displayName = "Sidebar.Section";
+Account.displayName = "Sidebar.Account";
+Workspace.displayName = "Sidebar.Workspace";

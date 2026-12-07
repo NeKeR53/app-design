@@ -207,3 +207,7 @@ export function AgentReportBatch({ children, label }: AgentReportBatchProps) {
     </ul>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+AgentReport.displayName = "AgentReport";
+AgentReportBatch.displayName = "AgentReportBatch";

@@ -129,3 +129,6 @@ export function Button({
     </>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Button.displayName = "Button";

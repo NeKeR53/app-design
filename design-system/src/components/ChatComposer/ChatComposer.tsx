@@ -302,3 +302,6 @@ export function ChatComposer({
 function Slot({ children }: { children: ReactNode }) {
   return <span className="flex h-7 shrink-0 items-center gap-1">{children}</span>;
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+ChatComposer.displayName = "ChatComposer";

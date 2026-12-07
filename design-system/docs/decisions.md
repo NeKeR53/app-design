@@ -4194,3 +4194,11 @@
 - Raison : OneApp choisissait l'icône et la couleur d'un produit, l'icône d'une commande et celle d'un environnement avec un `ChoiceButton` maison et ses règles CSS ; la règle « zéro CSS maison » les renvoie au socle. `ColorPicker` travaille en hexadécimal, pas sur les teintes d'identité ; `SegmentedControl` s'arrête à 7 options et montre un libellé.
 - Options écartées : étendre `ColorPicker` (valeurs hexadécimales, nuancier des graphiques) ; `SegmentedControl` en icônes seules (rail de champ, 7 options au plus).
 - Validation : demande d'Alexandre (purge du CSS maison de OneApp), 7 décembre 2026. Stories `IconPicker/ParDefaut`, `IconPicker/Teintes`, `IconPicker/Compact`.
+
+## D-568 — Noms des composants pour le profilage ; menu sans page courante
+- Date : 2026-12-07
+- Portée : tous les composants, patterns et gabarits exportés ; `Sidebar`.
+- Décision : chaque composant exporté porte un `displayName` égal à son nom d'export ; un sous-composant attaché prend le nom composé (« Sidebar.Item », « DropdownMenu.Submenu »). Une page sans entrée de menu passe un `selectedId` qui ne correspond à aucune ligne (`""` compris) : aucune ligne n'est alors sélectionnée ni `aria-current`.
+- Raison : demande du fil de mesure du lag Windows de OneApp : en build minifiée, le profileur de React montrait des noms d'une lettre ; et le surlignage du menu semblait rester sur la page précédente en ouvrant la page Performance.
+- Options écartées : garder les noms de fonction (perdus à la minification) ; désactiver la minification des noms dans l'app (bundle plus lourd, ne vaut que pour une app).
+- Validation : demande relayée par le coordinateur, 7 décembre 2026. Story `Sidebar/PageHorsMenu`.

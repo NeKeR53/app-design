@@ -146,3 +146,6 @@ export function TextArea({
     </RACTextField>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+TextArea.displayName = "TextArea";

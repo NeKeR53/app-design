@@ -48,3 +48,7 @@ export function SkeletonGroup({ children, label, delay = 200 }: SkeletonGroupPro
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Skeleton.displayName = "Skeleton";
+SkeletonGroup.displayName = "SkeletonGroup";

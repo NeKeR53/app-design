@@ -126,3 +126,6 @@ export function PageBar({ title, icon, hue, views, activeView, onViewChange, onV
     </>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+PageBar.displayName = "PageBar";

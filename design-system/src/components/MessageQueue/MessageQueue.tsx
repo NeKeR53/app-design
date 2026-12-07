@@ -356,3 +356,6 @@ function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeTex
     </section>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+MessageQueue.displayName = "MessageQueue";

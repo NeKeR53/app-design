@@ -209,3 +209,6 @@ export const Markdown = memo(function Markdown({ children, headingLevel = 2, onL
     </div>
   );
 });
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Markdown.displayName = "Markdown";

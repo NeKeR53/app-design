@@ -228,3 +228,6 @@ export function Terminal({ label, engine, connection, onResize, state, reason, r
     </section>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Terminal.displayName = "Terminal";

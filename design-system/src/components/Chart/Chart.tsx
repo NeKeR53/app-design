@@ -351,3 +351,7 @@ export function Sparkline({ values, label, formatValue, fromZero = false }: Spar
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Chart.displayName = "Chart";
+Sparkline.displayName = "Sparkline";

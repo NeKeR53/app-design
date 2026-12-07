@@ -74,3 +74,6 @@ export function Alert({ tone = "info", title, children, action, onDismiss, annou
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Alert.displayName = "Alert";

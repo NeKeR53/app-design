@@ -360,3 +360,7 @@ export function ImageGallery(props: ImageGalleryProps) {
     </>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+ImageThumbnail.displayName = "ImageThumbnail";
+ImageGallery.displayName = "ImageGallery";

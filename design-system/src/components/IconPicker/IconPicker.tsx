@@ -153,3 +153,7 @@ export function HuePicker({ hues = HUES, size = "md", onChange, ...rest }: HuePi
     </Picker>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+IconPicker.displayName = "IconPicker";
+HuePicker.displayName = "HuePicker";

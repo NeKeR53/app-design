@@ -648,3 +648,8 @@ export function PropertyRow({ id, label, value, icon, action, details }: Propert
 
 Drawer.Section = Section;
 Drawer.Row = PropertyRow;
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Drawer.displayName = "Drawer";
+PropertyRow.displayName = "PropertyRow";
+Section.displayName = "Drawer.Section";

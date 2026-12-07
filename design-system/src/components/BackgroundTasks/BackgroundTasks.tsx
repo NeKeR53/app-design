@@ -251,3 +251,6 @@ export function BackgroundTasks({ tasks, history, finished, failed, label }: Bac
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+BackgroundTasks.displayName = "BackgroundTasks";

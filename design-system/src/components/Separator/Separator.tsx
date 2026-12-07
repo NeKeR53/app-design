@@ -22,3 +22,6 @@ export function Separator({ orientation = "horizontal" }: SeparatorProps) {
     />
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Separator.displayName = "Separator";

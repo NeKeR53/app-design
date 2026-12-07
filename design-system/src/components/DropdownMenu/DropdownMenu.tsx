@@ -727,3 +727,12 @@ DropdownMenu.Item = Item;
 DropdownMenu.Section = Section;
 DropdownMenu.Separator = MenuSeparator;
 DropdownMenu.Submenu = Submenu;
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+DropdownMenu.displayName = "DropdownMenu";
+PinnedMenu.displayName = "PinnedMenu";
+MenuFooterItem.displayName = "MenuFooterItem";
+Item.displayName = "DropdownMenu.Item";
+Section.displayName = "DropdownMenu.Section";
+MenuSeparator.displayName = "DropdownMenu.Separator";
+Submenu.displayName = "DropdownMenu.Submenu";

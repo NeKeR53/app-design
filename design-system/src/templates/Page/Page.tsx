@@ -382,3 +382,13 @@ export function Page({
 
 Page.Section = PageSection;
 Page.Grid = PageGrid;
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+PageColumn.displayName = "PageColumn";
+PageSkeleton.displayName = "PageSkeleton";
+PageError.displayName = "PageError";
+PageEmptyState.displayName = "PageEmptyState";
+PageSection.displayName = "PageSection";
+PageGrid.displayName = "PageGrid";
+PageToolbar.displayName = "PageToolbar";
+Page.displayName = "Page";

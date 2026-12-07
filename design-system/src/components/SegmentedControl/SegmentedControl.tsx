@@ -196,3 +196,6 @@ export function SegmentedControl(props: SegmentedControlProps) {
     </RadioGroup>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+SegmentedControl.displayName = "SegmentedControl";

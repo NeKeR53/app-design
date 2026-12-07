@@ -193,3 +193,7 @@ function CalendarBody({ range, minValue, maxValue }: Bounds & { range: boolean }
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+SingleCalendar.displayName = "SingleCalendar";
+RangeCalendar.displayName = "RangeCalendar";

@@ -65,3 +65,7 @@ export function ChatOptionButton({ label, value, icon, onPress, isDisabled = fal
     </Button>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+ChatOptions.displayName = "ChatOptions";
+ChatOptionButton.displayName = "ChatOptionButton";

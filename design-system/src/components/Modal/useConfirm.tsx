@@ -171,3 +171,6 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     </ConfirmContext.Provider>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+ConfirmProvider.displayName = "ConfirmProvider";

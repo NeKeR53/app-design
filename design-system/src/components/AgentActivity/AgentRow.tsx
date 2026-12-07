@@ -97,3 +97,7 @@ export function AgentNote({ children, icon, id }: { children: ReactNode; icon?: 
     </p>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+AgentRow.displayName = "AgentRow";
+AgentNote.displayName = "AgentNote";

@@ -47,3 +47,6 @@ export function Fieldset({ legend, description, error, isOptional, isDisabled, c
     </fieldset>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Fieldset.displayName = "Fieldset";

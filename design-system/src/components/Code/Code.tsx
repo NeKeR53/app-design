@@ -46,3 +46,6 @@ export function Code({ children, block = false, label, wrap = false, bare = fals
     </pre>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Code.displayName = "Code";

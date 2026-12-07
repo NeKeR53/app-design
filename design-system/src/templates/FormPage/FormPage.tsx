@@ -434,3 +434,6 @@ function FormPageBody({ title, description, sections, steps, initialValues, subm
     </form>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+FormPage.displayName = "FormPage";

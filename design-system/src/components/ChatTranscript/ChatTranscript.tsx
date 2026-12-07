@@ -277,3 +277,6 @@ function ContextLine({ text, detail }: { text: string; detail?: string | undefin
     </p>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+ChatTranscript.displayName = "ChatTranscript";

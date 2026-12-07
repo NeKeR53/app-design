@@ -109,3 +109,7 @@ export function CheckboxGroup({ label, hideLabel, description, error, isRequired
     </RACCheckboxGroup>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Checkbox.displayName = "Checkbox";
+CheckboxGroup.displayName = "CheckboxGroup";

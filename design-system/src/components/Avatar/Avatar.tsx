@@ -66,3 +66,6 @@ export function Avatar({ name, src, size = "md", onPress, label }: AvatarProps) 
     </Tooltip>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Avatar.displayName = "Avatar";

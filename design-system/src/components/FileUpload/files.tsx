@@ -87,3 +87,6 @@ export function FileTypeIcon({ visual }: { visual: FileVisual }) {
 
 /** Icône de la zone de dépôt (flèche vers le haut), décorative. */
 export const UploadIcon = Upload;
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+FileTypeIcon.displayName = "FileTypeIcon";

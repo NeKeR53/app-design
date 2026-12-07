@@ -47,3 +47,6 @@ export function Link({ children, href, onPress, external }: LinkProps) {
     </RACLink>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Link.displayName = "Link";

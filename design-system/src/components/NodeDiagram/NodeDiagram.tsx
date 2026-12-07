@@ -453,3 +453,6 @@ export function NodeDiagram({
     </figure>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+NodeDiagram.displayName = "NodeDiagram";

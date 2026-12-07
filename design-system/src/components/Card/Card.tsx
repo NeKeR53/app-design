@@ -260,3 +260,6 @@ export function Card(props: CardProps) {
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Card.displayName = "Card";

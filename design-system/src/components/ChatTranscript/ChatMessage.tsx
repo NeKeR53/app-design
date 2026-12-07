@@ -250,3 +250,6 @@ function MessageEditor({ edit, onClose }: { edit: MessageEdit; onClose: () => vo
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+ChatMessage.displayName = "ChatMessage";

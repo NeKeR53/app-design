@@ -35,7 +35,7 @@ const Doc = () => (
   </svg>
 );
 
-function Demo({ initial = "home", deplie = false }: { initial?: string; deplie?: boolean }) {
+function Demo({ initial = "home", deplie = false, settingsId = "settings" }: { initial?: string; deplie?: boolean; settingsId?: string }) {
   const [sel, setSel] = useState(initial);
   return (
     <div className="flex h-[640px]">
@@ -47,7 +47,7 @@ function Demo({ initial = "home", deplie = false }: { initial?: string; deplie?:
             <Sidebar.Account
               name="Camille Martin"
               detail="Admin"
-              onSettings={() => setSel("settings")}
+              onSettings={() => setSel(settingsId)}
               menu={
                 <>
                   <DropdownMenu.Item label="Profil" />
@@ -106,6 +106,19 @@ export const Selection: Story = {
     await expect(c.getByRole("row", { name: /À valider/ })).toHaveAttribute("aria-selected", "true");
     await userEvent.keyboard("{ArrowUp}{Enter}");
     await expect(sel(canvasElement)).toBe("docs");
+  },
+};
+
+/** Page sans entrée de menu (réglages, performance) : aucune ligne ne reste surlignée (D-568). */
+export const PageHorsMenu: Story = {
+  render: () => <Demo initial="valid" settingsId="" />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("row", { name: /À valider/ })).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(c.getByRole("button", { name: /Réglages|Paramètres/ }));
+    await expect(sel(canvasElement)).toBe("");
+    await waitFor(() => expect(canvasElement.querySelectorAll('[role="row"][aria-selected="true"], [role="row"][data-selected]')).toHaveLength(0));
+    await expect(canvasElement.querySelector("[aria-current=page]")).toBeNull();
   },
 };
 

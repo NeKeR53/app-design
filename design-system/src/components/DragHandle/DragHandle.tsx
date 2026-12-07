@@ -98,3 +98,6 @@ export function DragHandle({ label, isLifted = false, isDisabled = false, onPoin
     </span>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+DragHandle.displayName = "DragHandle";

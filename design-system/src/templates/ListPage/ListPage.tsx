@@ -650,3 +650,6 @@ export function ListPage<Row extends { id: string }>({
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+ListPage.displayName = "ListPage";

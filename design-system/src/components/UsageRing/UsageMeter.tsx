@@ -60,3 +60,6 @@ export function UsageMeter({ label, value, resetsAt, warnAt = USAGE_WARN_AT, dan
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+UsageMeter.displayName = "UsageMeter";

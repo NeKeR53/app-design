@@ -42,3 +42,6 @@ export function Spinner({ size = "sm", label, decorative = false }: SpinnerProps
     </span>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+Spinner.displayName = "Spinner";

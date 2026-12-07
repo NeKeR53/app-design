@@ -270,3 +270,10 @@ export interface FieldBaseProps {
 export function defined<T extends object>(o: T): { [K in keyof T]: Exclude<T[K], undefined> } {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as { [K in keyof T]: Exclude<T[K], undefined> };
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+FieldLabel.displayName = "FieldLabel";
+InlineLock.displayName = "InlineLock";
+FieldHelp.displayName = "FieldHelp";
+ReadOnlyLock.displayName = "ReadOnlyLock";
+CharCount.displayName = "CharCount";

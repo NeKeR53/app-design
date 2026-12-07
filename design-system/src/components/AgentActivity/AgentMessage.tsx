@@ -154,3 +154,6 @@ function ReplyField({ from, isDisabled, onSend, onCancel }: { from: string; isDi
     </div>
   );
 }
+
+/* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+AgentMessage.displayName = "AgentMessage";
