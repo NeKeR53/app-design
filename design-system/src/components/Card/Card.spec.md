@@ -1,5 +1,5 @@
 # Card
-Statut : validé (2026-11-23) — Version : depuis 1.0.0 ; `isLoading`, `isRefreshing`, `trend` (metric) depuis 1.27.0
+Statut : validé (2026-11-23) — Version : depuis 1.0.0 ; `isLoading`, `isRefreshing`, `trend` (metric) depuis 1.27.0 ; `corner` depuis 1.54.0 ; `isSelected` depuis 1.55.0
 Validation : docs/validation/components/Nouveaux-P2-P3-v1.html (C1 et C2, options A) ; attente, relecture et petite courbe : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/Relecture-Graphique-Suivi-v1.html (Q1 A, Q6 A)
 
 ## Rôle
@@ -32,7 +32,8 @@ Ne pas l'utiliser pour :
 | `icon` / `hue` | `ReactNode` / `Hue` | aucun | `default` : icône de 16 px avant le titre, décorative, et sa teinte, visible avec `SocleProvider color="tinted"` (D-466). |
 | `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Niveau du titre, selon la hiérarchie de la page. |
 | `children` | `ReactNode` | aucun | Contenu (`default`). |
-| `corner` | `ReactNode` | aucun | `default` : coin haut droit, sur la ligne du titre, hors de la cible de la carte : info courte qui se change sur place (responsable, durée) (D-534). |
+| `corner` | `ReactNode` | aucun | `default` : coin haut droit, sur la ligne du titre, hors de la cible de la carte : info courte qui se change sur place (responsable, durée) (D-534), ou les actions d'icône visibles de la carte, trois au plus (`IconButton`, menu à icône) (D-538). |
+| `isSelected` | `boolean` | `false` | Carte choisie, dont le contenu est montré ailleurs (panneau de détail) : bord `--accent` de 2 px à l'intérieur, `aria-current` sur la cible (D-538). |
 | `label` | `string` | — (obligatoire en `metric`) | Ce qui est compté. |
 | `value` | `ReactNode` | — (obligatoire en `metric`) | La valeur, déjà formatée. |
 | `delta` | `{ text, tone?, trend? }` | aucune | Évolution : texte complet, ton `positive`, `negative` ou `neutral` (défaut), sens de la flèche `up`, `down` ou `flat` (défaut : selon le ton). |
@@ -45,7 +46,7 @@ Ne pas l'utiliser pour :
 | `actions` | `Action[]` | aucune | Carte simple : pied d'actions (zone `section`). Carte cliquable : toutes dans « … ». |
 
 ## Exclus
-- Pas d'ombre, d'image de fond, de couleur de fond ni de bordure colorée.
+- Pas d'ombre, d'image de fond, de couleur de fond ni de bordure colorée, hors du bord `--accent` de la carte choisie (`isSelected`, D-538).
 - Pas de lien ni de bouton dans une carte cliquable, hors du « … » : une seule cible.
 - Pas de `className` ni de `style`.
 
@@ -56,6 +57,7 @@ Ne pas l'utiliser pour :
 | Survol (cliquable) | Fond `--hover` en fondu `--dur-fast`, curseur main. |
 | Changement de thème | Le fond change d'un coup, en même temps que les textes : pas de fondu au repos (D-424). |
 | Pression (cliquable) | Fond `--selected`. |
+| Choisie (`isSelected`) | Bord `--accent` doublé vers l'intérieur (2 px en tout), jamais rogné par une zone qui défile ; `aria-current` sur la cible ; couleurs forcées : contour `Highlight` de 2 px à l'intérieur (D-538). |
 | Focus clavier (cliquable) | Anneau `--focus` de 2 px autour de toute la carte. |
 | Valeur en attente (`metric`, `isLoading`) | Libellé, puis une forme `--field` de 45 % de large à la hauteur du chiffre (la carte garde sa taille) ; `aria-busy`, nom « Chargement… » ; pas d'évolution ni de courbe (D-426). |
 | Relecture (`metric`, `isRefreshing`) | Valeur, évolution et courbe gardées ; barre de 2 px `--accent` qui défile sur le bord haut, dans le rayon, sans capter la souris ; `aria-busy` (D-426). |
@@ -103,6 +105,6 @@ Dans une `PageGrid` de la page composée (`Page`) : une rangée de chiffres clé
 `ActionBar` (zones `section` et `row`), `DropdownMenu`, `IconButton`, `Skeleton`, `Sparkline` (D-428), la barre de relecture commune (D-084, D-426), icônes Socle.
 
 ## Décisions
-D-001, D-040, D-111, D-115, D-116, D-361, D-403, D-423, D-424, D-426, D-428.
+D-001, D-040, D-111, D-115, D-116, D-361, D-403, D-423, D-424, D-426, D-428, D-534, D-538.
 
 ## Questions ouvertes

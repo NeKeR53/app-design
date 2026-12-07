@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.55.0] — 2026-12-07
+
+### Ajouté
+- `Card` : `isSelected`, carte choisie, bord `--accent` de 2 px à l'intérieur, `aria-current` sur la cible (D-538). Story `CarteChoisie`.
+- `Card` : `corner` porte aussi les actions d'icône visibles d'une carte (trois au plus) (D-538). Story `ActionsDansLEnTete`.
+
 ## [1.54.0] — 2026-12-06
 
 ### Ajouté

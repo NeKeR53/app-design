@@ -2,6 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Card } from "./Card";
 import { Button } from "../Button/Button";
+import { IconButton } from "../IconButton/IconButton";
+import { Folder, Lock } from "../../icons";
+import { useState } from "react";
 
 const meta: Meta<typeof Card> = {
   title: "Composants/Card",
@@ -282,5 +285,84 @@ export const CoinHautDroit: Story = {
     // Même ligne que le titre.
     await expect(corner.getBoundingClientRect().top).toBeLessThan(title.getBoundingClientRect().bottom);
     await userEvent.click(corner);
+  },
+};
+
+/**
+ * `isSelected` (D-538) : la carte dont le contenu est dans le panneau de détail. Bord `--accent` doublé vers
+ * l'intérieur (2 px), jamais rogné par la zone qui défile ; la cible porte `aria-current`. Un clic sur une autre carte
+ * déplace la sélection.
+ */
+export const CarteChoisie: Story = {
+  render: function Render() {
+    const [selected, setSelected] = useState("api");
+    return (
+      <div className="flex w-[680px] gap-3">
+        {[
+          { id: "api", name: "api-commandes" },
+          { id: "web", name: "web-boutique" },
+        ].map(({ id, name }) => (
+          <div key={id} className="flex-1">
+            <Card title={name} onPress={() => setSelected(id)} isSelected={selected === id}>
+              main · 2 à pousser
+            </Card>
+          </div>
+        ))}
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const api = c.getByRole("button", { name: "api-commandes" });
+    const web = c.getByRole("button", { name: "web-boutique" });
+    await expect(api).toHaveAttribute("aria-current", "true");
+    await expect(web).not.toHaveAttribute("aria-current");
+    const root = (el: HTMLElement) => el.closest<HTMLElement>("[data-clickable]")!;
+    const s = getComputedStyle(root(api));
+    await expect(s.borderTopWidth).toBe("1px");
+    await expect(s.boxShadow).toContain("inset");
+    await expect(s.boxShadow).toMatch(/ 0px 0px 0px 1px /);
+    await expect(s.borderTopColor).not.toBe(getComputedStyle(root(web)).borderTopColor);
+    await expect(getComputedStyle(root(web)).boxShadow).toBe("none");
+    await userEvent.click(web);
+    await waitFor(() => expect(web).toHaveAttribute("aria-current", "true"));
+    await expect(api).not.toHaveAttribute("aria-current");
+  },
+};
+
+/**
+ * Actions visibles dans l'en-tête (D-538) : `corner` porte les quelques actions d'icône d'une carte de tableau de bord
+ * (trois au plus, `IconButton` ou menu à icône) et une info courte. Hors de la cible : un clic sur une action ne choisit
+ * pas la carte.
+ */
+export const ActionsDansLEnTete: Story = {
+  render: () => {
+    const select = fn();
+    return (
+      <div className="w-[360px]">
+        <Card
+          title="api-commandes"
+          onPress={select}
+          isSelected
+          corner={
+            <>
+              <IconButton label="Secrets de api-commandes" icon={<Lock size={16} />} onPress={fn()} />
+              <IconButton label="Ouvrir le dossier de api-commandes" icon={<Folder size={16} />} onPress={fn()} />
+            </>
+          }
+        >
+          main
+        </Card>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const title = c.getByRole("button", { name: "api-commandes" });
+    const secrets = c.getByRole("button", { name: "Secrets de api-commandes" });
+    await expect(secrets.getBoundingClientRect().top).toBeLessThan(title.getBoundingClientRect().bottom);
+    // L'action est au-dessus de la cible étendue : c'est elle qui reçoit le clic.
+    const r = secrets.getBoundingClientRect();
+    await expect(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("button")).toBe(secrets);
   },
 };

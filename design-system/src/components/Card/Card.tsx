@@ -39,6 +39,11 @@ interface CardCommonProps {
    * toutes dans « … », placé hors du lien.
    */
   actions?: ReadonlyArray<Action>;
+  /**
+   * Carte choisie (D-538) : son contenu est montré ailleurs, le plus souvent dans le panneau de détail. Trait de 2 px
+   * `--accent` à l'intérieur du bord ; la cible porte `aria-current`. Défaut : `false`.
+   */
+  isSelected?: boolean;
 }
 
 export interface CardDefaultProps extends CardCommonProps {
@@ -106,6 +111,9 @@ const ROOT = cx(
   "has-[[data-card-target][data-hovered]]:transition-colors has-[[data-card-target][data-hovered]]:duration-[var(--dur-fast)] has-[[data-card-target][data-hovered]]:ease-standard",
   "has-[[data-card-target][data-hovered]]:bg-hover",
   "has-[[data-card-target][data-pressed]]:bg-selected",
+  // Choisie : bord `--accent` doublé vers l'intérieur (2 px en tout), jamais rogné par une zone qui défile (D-538).
+  "data-selected:border-accent data-selected:shadow-[inset_0_0_0_1px_var(--accent)]",
+  "forced-colors:data-selected:outline-2 forced-colors:data-selected:outline-solid forced-colors:data-selected:outline-[color:Highlight] forced-colors:data-selected:-outline-offset-2",
   "has-[[data-card-target][data-focus-visible]]:outline-2 has-[[data-card-target][data-focus-visible]]:outline-solid has-[[data-card-target][data-focus-visible]]:outline-focus has-[[data-card-target][data-focus-visible]]:outline-offset-1",
 );
 
@@ -139,7 +147,7 @@ function Delta({ delta }: { delta: CardDelta }) {
 
 export function Card(props: CardProps) {
   const m = useMessages();
-  const { headingLevel = 3, href, onPress, actions } = props;
+  const { headingLevel = 3, href, onPress, actions, isSelected = false } = props;
   const metric = props.variant === "metric";
   const icon = props.variant === "metric" ? undefined : props.icon;
   const corner = props.variant === "metric" ? undefined : props.corner;
@@ -151,11 +159,11 @@ export function Card(props: CardProps) {
   const target = !clickable ? (
     name
   ) : href ? (
-    <RACLink href={href} {...(onPress ? { onPress } : {})} data-card-target="" className={TARGET}>
+    <RACLink href={href} {...(onPress ? { onPress } : {})} {...(isSelected ? { "aria-current": true } : {})} data-card-target="" className={TARGET}>
       {name}
     </RACLink>
   ) : (
-    <RACButton {...(onPress ? { onPress } : {})} data-card-target="" className={TARGET}>
+    <RACButton {...(onPress ? { onPress } : {})} {...(isSelected ? { "aria-current": true } : {})} data-card-target="" className={TARGET}>
       {name}
     </RACButton>
   );
@@ -179,6 +187,7 @@ export function Card(props: CardProps) {
     <div
       className={ROOT}
       {...(clickable ? { "data-clickable": "" } : {})}
+      {...(isSelected ? { "data-selected": "" } : {})}
       {...(loading || refreshing ? { "aria-busy": true } : {})}>
       {refreshing && <ReloadBar placement="overlay" label={m.refreshing} />}
       {(heading || menu || corner) && (
