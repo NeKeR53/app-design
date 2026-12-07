@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.73.0] — 2026-12-07
+
+### Modifié
+- Actions de ligne (`Sidebar`, `Table`, `List`, `TreeView`) montées seulement quand la ligne est survolée, contient le focus ou a son menu ouvert (et, pour `Table`, `List` et `TreeView`, tant qu'elle est sélectionnée). Leur place reste réservée : rien ne bouge. Un seul jeu d'écouteurs sur le document pour toutes les lignes. Un clic droit, un appui long ou Maj+F10 montent les actions avant d'ouvrir le menu. Au toucher, elles restent montées (D-571).
+- Migration : un test qui cherchait un bouton d'action caché (`hidden: true`) doit d'abord survoler la ligne ou y placer le focus.
+
 ## [1.72.1] — 2026-12-07
 
 ### Corrigé

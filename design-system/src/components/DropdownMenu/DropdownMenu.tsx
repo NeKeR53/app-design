@@ -44,6 +44,7 @@ import { cx } from "../../lib/cx";
 import { ariaShortcut, formatShortcut } from "../../lib/shortcut";
 import { Check, ChevronRight } from "../../icons";
 import { topLayerOf, PopoverTopLayer, TopLayer } from "../../lib/topLayer";
+import { activateRow, setRowMenuOpen } from "../../lib/rowActivity";
 
 /* ---------- Contexte : un menu réserve la colonne d'icônes si un de ses éléments en a une (D-047) ---------- */
 const IconColumn = createContext(false);
@@ -164,7 +165,11 @@ function useRowMenuMark(isOpen: boolean, anchor: () => Element | null | undefine
     const row = read.current()?.closest("[role=\"row\"]");
     if (!row) return;
     row.setAttribute("data-menu-open", "");
-    return () => row.removeAttribute("data-menu-open");
+    setRowMenuOpen(row, true);
+    return () => {
+      row.removeAttribute("data-menu-open");
+      setRowMenuOpen(row, false);
+    };
   }, [isOpen]);
 }
 
@@ -513,6 +518,8 @@ export interface RowMenuProps extends LongPressProps {
 export function useRowMenu(selector = "[data-row-menu]"): { rowMenuProps: RowMenuProps; onKey: (e: KeyboardEvent<Element>) => boolean } {
   const open = (from: EventTarget | null) => {
     const row = from instanceof Element ? from.closest('[role="row"]') : null;
+    // Actions montées seulement ligne active (D-571) : on l'active avant de chercher le bouton.
+    if (row) activateRow(row);
     const trigger = row?.querySelector<HTMLElement>(selector);
     if (!trigger) return false;
     // Déjà ouvert (Android envoie aussi `contextmenu` après un appui long) : on ne le referme pas.

@@ -2,6 +2,7 @@
  * Arbre de nœuds dépliables, dans le contenu d'une page. Spec : TreeView.spec.md (D-260 à D-268).
  * Repose sur React Aria `Tree` (clavier, sélection, recherche par frappe) et `useDragAndDrop`.
  */
+import { RowActions } from "../../lib/rowActivity";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Tree, TreeItem, TreeItemContent, TreeLoadMoreItem, type Key, type Selection } from "react-aria-components/Tree";
 import { DropIndicator, useDragAndDrop } from "react-aria-components/useDragAndDrop";
@@ -402,7 +403,8 @@ export function TreeView({
                     </span>
                   )}
                   {nodeActions.length > 0 && (
-                    <span
+                    <RowActions
+                      whenSelected
                       data-tree-actions=""
                       className="invisible [grid-area:1/1] group-data-focus-visible/row:visible group-data-focus-within/row:visible group-data-hovered/row:visible group-data-selected/row:visible group-data-menu-open/row:visible pointer-coarse:visible"
                     >
@@ -413,7 +415,7 @@ export function TreeView({
                         {...(onActionError ? { onError: (a: Action, err: unknown) => onActionError(a, n, err) } : {})}
                         {...(onActionDone ? { onDone: (a: Action) => onActionDone(a, n) } : {})}
                       />
-                    </span>
+                    </RowActions>
                   )}
                 </span>
               )}

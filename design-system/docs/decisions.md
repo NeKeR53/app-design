@@ -4221,3 +4221,11 @@
 - Raison : mesure du fil « lag Windows » de OneApp : AppShell se rend 3 à 4 fois par navigation, et chaque rendu lisait deux largeurs, ce qui forçait une mise en page de toute la fenêtre : environ 20 ms sur 95 ms, processeur ralenti 4 fois.
 - Options écartées : mémoriser la lecture par rendu (la mise en page forcée reste) ; retirer `aria-valuemax` (le lecteur d'écran ne connaît plus la borne).
 - Validation : demande relayée par le coordinateur, 7 décembre 2026. Stories `AppShell/*` (poignée au clavier et à la souris).
+
+## D-571 — Ne monter que les actions de ligne visibles
+- Date : 2026-12-07
+- Portée : `Sidebar` (actions et actions rapides des éléments et sections), `Table`, `List`, `TreeView` ; nouveau module interne `lib/rowActivity`.
+- Décision : les actions d'une ligne ne sont montées que lorsque la ligne est survolée, contient le focus ou a son menu ouvert ; `Table`, `List` et `TreeView` les gardent aussi tant que la ligne est sélectionnée. L'enveloppe des actions reste dans le DOM avec ses classes : sa place reste réservée, la hauteur et la largeur ne bougent pas. Un seul jeu d'écouteurs capturés sur le document (`pointerover`, `pointerdown`, `pointerout`, `focusin`, `focusout`) sert toutes les lignes. Un clic droit, un appui long ou Maj+F10 activent la ligne de façon synchrone avant de chercher son bouton « … ». Une sortie du pointeur sans cible suivante attend 50 ms, annulée par le survol suivant. Au pointeur grossier (tactile), les actions restent montées.
+- Raison : demande « ne monter que le visible » du fil « lag Windows » de OneApp : une liste de 100 lignes gardait 100 barres d'actions cachées (boutons, info-bulles, menus, écouteurs), rendues à chaque navigation.
+- Options écartées : `content-visibility` (les éléments restent montés et écoutés) ; un écouteur de survol par ligne (autant d'écouteurs que de lignes).
+- Validation : demande validée par Alexandre, relayée par le coordinateur, 7 décembre 2026. Stories `Sidebar/ActionsAuSurvol`, `HauteurStable`, `ActionRapide`, `ActionDeSection`, `ActionsALaPlaceDeLEtat`, `Table/ActionsDeLigne`, `ActionsSansSelection`, `AppuiLong`, `List/AppuiLong`, `TreeView/Actions`, `ListPage/ActionsDeLigne`.

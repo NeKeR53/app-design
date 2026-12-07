@@ -198,7 +198,8 @@ export const ActionsAuSurvol: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const docs = c.getByRole("row", { name: /^Documents/ });
-    await expect(within(docs).getByRole("button", { name: "Nouveau document", hidden: true })).not.toBeVisible();
+    // Au repos, les actions ne sont pas montées (D-571).
+    await expect(within(docs).queryByRole("button", { name: "Nouveau document" })).toBeNull();
     await userEvent.hover(docs);
     await waitFor(() => expect(within(docs).getByRole("button", { name: "Nouveau document" })).toBeVisible());
     const lock = c.getByRole("img", { name: "Lecture seule" });
@@ -227,11 +228,11 @@ export const HauteurStable: Story = {
     const h = height(row);
     const hDocs = height(docs);
     await expect(height(warn)).toBe(h);
-    const more = within(row).getByRole("button", { name: "Actions sur Clôture mensuelle", hidden: true });
-    await expect(more).not.toBeVisible();
+    await expect(within(row).queryByRole("button", { name: "Actions sur Clôture mensuelle" })).toBeNull();
     // Survol : le « … » apparaît, la ligne garde sa hauteur.
     await userEvent.hover(row);
-    await waitFor(() => expect(more).toBeVisible());
+    const more = await waitFor(() => within(row).getByRole("button", { name: "Actions sur Clôture mensuelle" }));
+    await expect(more).toBeVisible();
     await expect(height(row)).toBe(h);
     // L'icône (14 px, centrée dans 22 px) finit au même bord que l'étiquette de la ligne 2.
     const glyphRight = more.getBoundingClientRect().right - 4;
@@ -320,10 +321,10 @@ export const ActionRapide: Story = {
     const c = within(canvasElement);
     const row = c.getByRole("row", { name: /^Arrivée de Camille/ });
     const h = row.getBoundingClientRect().height;
-    const archive = within(row).getByRole("button", { name: "Archiver Arrivée de Camille", hidden: true });
-    await expect(archive).not.toBeVisible();
+    await expect(within(row).queryByRole("button", { name: "Archiver Arrivée de Camille" })).toBeNull();
     await userEvent.hover(row);
-    await waitFor(() => expect(archive).toBeVisible());
+    const archive = await waitFor(() => within(row).getByRole("button", { name: "Archiver Arrivée de Camille" }));
+    await expect(archive).toBeVisible();
     await expect(row.getBoundingClientRect().height).toBe(h);
     await expect(within(row).queryByRole("button", { name: /^Actions sur/ })).toBeNull();
     await userEvent.click(archive);
@@ -392,10 +393,10 @@ export const ActionDeSection: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const header = c.getByRole("row", { name: /^Conversations/ });
-    const plus = within(header).getByRole("button", { name: "Nouvelle conversation", hidden: true });
-    await expect(plus).not.toBeVisible();
+    await expect(within(header).queryByRole("button", { name: "Nouvelle conversation" })).toBeNull();
     await userEvent.hover(header);
-    await waitFor(() => expect(plus).toBeVisible());
+    const plus = await waitFor(() => within(header).getByRole("button", { name: "Nouvelle conversation" }));
+    await expect(plus).toBeVisible();
     await userEvent.click(plus);
     await expect(created).toHaveBeenCalled();
     await expect(c.getByRole("row", { name: /^Analyse des logs/ })).toBeVisible();
@@ -416,11 +417,11 @@ export const ActionsALaPlaceDeLEtat: Story = {
   play: async ({ canvasElement }) => {
     const row = within(canvasElement).getByRole("row", { name: /^Analyse des logs/ });
     const dot = row.querySelector<HTMLElement>("[data-activity]")!;
-    const archive = within(row).getByRole("button", { name: "Archiver Analyse des logs", hidden: true });
     await expect(dot).toBeVisible();
-    await expect(archive).not.toBeVisible();
+    await expect(within(row).queryByRole("button", { name: "Archiver Analyse des logs" })).toBeNull();
     await userEvent.hover(row);
-    await waitFor(() => expect(archive).toBeVisible());
+    const archive = await waitFor(() => within(row).getByRole("button", { name: "Archiver Analyse des logs" }));
+    await expect(archive).toBeVisible();
     await expect(dot).not.toBeVisible();
     await userEvent.unhover(row);
     await waitFor(() => expect(dot).toBeVisible());

@@ -164,7 +164,7 @@ export const ActionsSansSelection: Story = {
     onRestore.mockClear();
     const row = c.getByRole("row", { name: /Budget 2027/ });
     const action = () => row.querySelector<HTMLElement>('[aria-label="Restaurer Budget 2027"]');
-    await expect(action()).not.toBeVisible();
+    await expect(action()).toBeNull();
     // Clavier : Tab va à la première ligne, les flèches atteignent le bouton, Entrée l'active.
     (document.activeElement as HTMLElement | null)?.blur();
     await userEvent.tab();

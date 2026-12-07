@@ -2,6 +2,7 @@
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
  * licence Apache 2.0. Spec : Table.spec.md. Décisions : D-062 à D-067, D-084 à D-087, D-270 à D-276, D-439, D-440, D-500, D-506.
  */
+import { RowActions as LazyRowActions } from "../../lib/rowActivity";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Key, Selection, SortDescriptor } from "react-aria-components";
 import { Cell, Column, ColumnResizer, ResizableTableContainer, Row, Table as RACTable, TableBody, TableHeader } from "react-aria-components/Table";
@@ -736,7 +737,8 @@ function RowActions({ actions, rowTitle }: { actions: TableRowAction[]; rowTitle
   const m = useMessages();
   const name = (label: string) => (!rowTitle ? label : label === m.moreActions ? m.moreActionsFor(rowTitle) : m.rowAction(label, rowTitle));
   return (
-    <span
+    <LazyRowActions
+      whenSelected
       className={cx(
         "pointer-events-none flex justify-end gap-0.5 opacity-0",
         // `:hover` et `:focus-within` plutôt que l'état de React Aria : une ligne sans sélection ni action ne les reçoit pas.
@@ -769,7 +771,7 @@ function RowActions({ actions, rowTitle }: { actions: TableRowAction[]; rowTitle
           <span key={a.label}>{button}</span>
         );
       })}
-    </span>
+    </LazyRowActions>
   );
 }
 

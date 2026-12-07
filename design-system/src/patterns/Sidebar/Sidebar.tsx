@@ -2,6 +2,7 @@
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
  * licence Apache 2.0. Spec : Sidebar.spec.md (v1 et v2 ; pied : D-230 à D-232).
  */
+import { RowActions } from "../../lib/rowActivity";
 import { Children, createContext, isValidElement, memo, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode, type SyntheticEvent } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { Button, Tree, TreeItem, TreeItemContent } from "react-aria-components/Tree";
@@ -351,7 +352,7 @@ function Actions({ actions }: { actions: SidebarAction[] }) {
   // Le dernier menu (en général « … ») s'ouvre aussi au clic droit, à l'appui long et à Maj+F10.
   const rowMenu = shown.map((a) => Boolean(a.menu)).lastIndexOf(true);
   return (
-    <span className="hidden items-center gap-0.5 group-data-focus-visible:flex group-data-hovered:flex group-data-menu-open:flex">
+    <RowActions className="hidden items-center gap-0.5 group-data-focus-visible:flex group-data-hovered:flex group-data-menu-open:flex">
       {shown.map((a, i) =>
         a.menu ? (
           <DropdownMenu key={a.label} label={a.label} placement="bottom end" trigger={<SmallAction action={a} rowMenu={i === rowMenu} />}>
@@ -361,7 +362,7 @@ function Actions({ actions }: { actions: SidebarAction[] }) {
           <SmallAction key={a.label} action={a} />
         ),
       )}
-    </span>
+    </RowActions>
   );
 }
 
@@ -587,7 +588,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
                 )}
                 {/* « … » à droite de la ligne du titre ; son icône s'aligne sur l'étiquette de la ligne 2 (D-368). */}
                 {hasButtons && (
-                  <span className="-mr-1 hidden gap-0.5 group-data-focus-visible:inline-flex group-data-hovered:inline-flex group-data-menu-open:inline-flex">
+                  <RowActions className="-mr-1 hidden gap-0.5 group-data-focus-visible:inline-flex group-data-hovered:inline-flex group-data-menu-open:inline-flex">
                     {/* Deux boutons au plus : une action rapide avec le « … », deux sans lui (D-053, D-381) ;
                         « Renommer » en tête, avec son raccourci F2 (D-489). */}
                     {rename && <SmallAction action={rename} shortcut="F2" />}
@@ -597,7 +598,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
                         {actions}
                       </DropdownMenu>
                     )}
-                  </span>
+                  </RowActions>
                 )}
               </span>
               )}

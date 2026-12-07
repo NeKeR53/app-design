@@ -2,6 +2,7 @@
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
  * licence Apache 2.0. Spec : List.spec.md. Décisions : D-068 à D-070, D-084 à D-087, D-517 (réordonner).
  */
+import { RowActions } from "../../lib/rowActivity";
 import type { ReactNode } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { GridList, GridListHeader, GridListItem, GridListSection } from "react-aria-components/GridList";
@@ -278,7 +279,7 @@ export function List({
 export function ItemActions({ actions }: { actions: TableRowAction[] }) {
   return (
     // Visibles aussi tant que leur menu est ouvert : il reste ancré à « … » (appui long, clic droit).
-    <span className="hidden shrink-0 gap-0.5 group-data-focus-visible/item:flex group-data-hovered/item:flex group-data-selected/item:flex group-data-menu-open/item:flex">
+    <RowActions whenSelected className="hidden shrink-0 gap-0.5 group-data-focus-visible/item:flex group-data-hovered/item:flex group-data-selected/item:flex group-data-menu-open/item:flex">
       {actions.map((a) => {
         const button = (
           <Tooltip content={a.label}>
@@ -300,7 +301,7 @@ export function ItemActions({ actions }: { actions: TableRowAction[] }) {
           <span key={a.label}>{button}</span>
         );
       })}
-    </span>
+    </RowActions>
   );
 }
 
