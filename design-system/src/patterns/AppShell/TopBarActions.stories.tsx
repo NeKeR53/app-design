@@ -6,14 +6,15 @@ import { TopBarActionsProvider } from "./TopBarActions";
 import { Sidebar } from "../Sidebar/Sidebar";
 import { ActionBar, type Action } from "../ActionBar/ActionBar";
 import { IconButton } from "../../components/IconButton/IconButton";
-import { Bell, Plus, RotateCcw } from "../../icons";
+import { Bell, Plus } from "../../icons";
 import { Page, PageGrid, PageSection } from "../../templates/Page/Page";
 import { ListPage } from "../../templates/ListPage/ListPage";
 import { Doc } from "../../../.storybook/story-icons";
 
 /**
- * Actions des gabarits dans la barre du haut (D-561) : l'app pose `TopBarActionsProvider` ; `Page` et `ListPage` lui
- * remettent leurs actions au lieu de les dessiner. La barre du haut les dessine en `ActionBar` zone `topbar`.
+ * Actions des gabarits sous `TopBarActionsProvider` (D-561, D-562) : `Page` et `ListPage` remettent Actualiser
+ * (`kind: "refresh"`) à la barre du haut, qui le dessine en `ActionBar` zone `topbar` ; leurs filtres et leurs actions
+ * du contenu restent dans un bandeau gris, filtres à gauche et actions à droite, comme `AppShell contentBar` (D-553).
  */
 const spies = { refresh: fn(), add: fn(), error: fn(), create: fn() };
 
@@ -66,7 +67,7 @@ function Maison({ onRefresh, onAdd, onError }: { onRefresh: () => unknown; onAdd
     <Page
       actionsLabel="Maison"
       actions={[
-        { id: "refresh", label: "Actualiser", icon: <RotateCcw />, onPress: () => { setCount((n) => n + 1); return onRefresh(); } },
+        { id: "refresh", label: "Actualiser", kind: "refresh", onPress: () => { setCount((n) => n + 1); return onRefresh(); } },
         { id: "add", label: "Ajouter un élément", primary: true, onPress: onAdd },
       ]}
       {...(onError ? { onActionError: onError } : {})}>
@@ -79,7 +80,7 @@ function Maison({ onRefresh, onAdd, onError }: { onRefresh: () => unknown; onAdd
   );
 }
 
-/** Page composée : ses actions montent dans la barre du haut ; plus de barre d'outils (D-561). */
+/** Page composée : Actualiser monte dans la barre du haut ; « Ajouter » reste à droite du bandeau gris (D-562). */
 export const PageComposee: Story = {
   render: () => (
     <Shell title="Maison">
@@ -89,17 +90,19 @@ export const PageComposee: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const banner = c.getByRole("banner");
-    await waitFor(() => expect(within(banner).getByRole("button", { name: "Ajouter un élément" })).toBeVisible());
-    await expect(within(banner).getByRole("button", { name: "Actualiser" })).toBeVisible();
-    // Pas de barre d'outils dans la page.
-    await expect(canvasElement.querySelector("[data-page-toolbar]")).toBeNull();
+    await waitFor(() => expect(within(banner).getByRole("button", { name: "Actualiser" })).toBeVisible());
+    await expect(within(banner).queryByRole("button", { name: "Ajouter un élément" })).toBeNull();
+    // Le bandeau de la page porte l'action du contenu.
+    const band = c.getByRole("toolbar", { name: "Maison" });
+    await expect(within(band).getByRole("button", { name: "Ajouter un élément" })).toBeVisible();
+    await expect(within(band).queryByRole("button", { name: "Actualiser" })).toBeNull();
     await userEvent.click(within(banner).getByRole("button", { name: "Actualiser" }));
     await expect(spies.refresh).toHaveBeenCalledTimes(1);
     // La page s'est redessinée : l'action garde sa place et appelle sa dernière version.
     await waitFor(() => expect(c.getByText("Température du salon (1)")).toBeVisible());
     await userEvent.click(within(banner).getByRole("button", { name: "Actualiser" }));
     await waitFor(() => expect(c.getByText("Température du salon (2)")).toBeVisible());
-    await userEvent.click(within(banner).getByRole("button", { name: "Ajouter un élément" }));
+    await userEvent.click(within(band).getByRole("button", { name: "Ajouter un élément" }));
     await expect(spies.add).toHaveBeenCalledTimes(1);
   },
 };
@@ -150,7 +153,7 @@ const rows = [
   { id: "2", titre: "Badge perdu", etat: "Fermée" },
 ];
 
-/** ListPage : ses actions montent, son en-tête disparaît, son titre est déjà dans la barre du haut (D-561, Q1 A). */
+/** ListPage : son en-tête disparaît, son titre est déjà dans la barre du haut ; recherche à gauche et « Nouvelle demande » à droite du bandeau gris (D-561, D-562). */
 export const ListeSansEnTete: Story = {
   render: () => (
     <Shell title="Demandes">
@@ -170,20 +173,22 @@ export const ListeSansEnTete: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const banner = c.getByRole("banner");
-    await waitFor(() => expect(within(banner).getByRole("button", { name: "Nouvelle demande" })).toBeVisible());
+    const band = await waitFor(() => c.getByRole("toolbar", { name: "Demandes" }));
+    await expect(within(band).getByRole("button", { name: "Nouvelle demande" })).toBeVisible();
+    await expect(within(band).getByRole("combobox", { name: /Rechercher/ })).toBeVisible();
+    await expect(within(banner).queryByRole("button", { name: "Nouvelle demande" })).toBeNull();
     // Un seul titre : celui de la barre du haut.
     const titles = c.getAllByRole("heading", { level: 1 });
     await expect(titles).toHaveLength(1);
     await expect(banner).toContainElement(titles[0]!);
     await expect(titles[0]).toHaveTextContent("Demandes");
     await expect(c.queryByText("Les demandes de l'équipe.")).toBeNull();
-    await expect(c.getByRole("combobox", { name: /Rechercher/ })).toBeVisible();
-    await userEvent.click(within(banner).getByRole("button", { name: "Nouvelle demande" }));
+    await userEvent.click(within(band).getByRole("button", { name: "Nouvelle demande" }));
     await expect(spies.create).toHaveBeenCalledTimes(1);
   },
 };
 
-/** Liste vide : l'action principale reste dans l'état vide et quitte la barre du haut (D-176). */
+/** Liste vide : l'action principale n'est que dans l'état vide (D-176). */
 export const ListeVide: Story = {
   render: () => (
     <Shell title="Demandes">

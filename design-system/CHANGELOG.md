@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.67.0] — 2026-12-07
+
+### Modifié
+- `TopBarActionsProvider` : `Page` et `ListPage` ne remettent plus à la barre du haut qu'Actualiser (`kind: "refresh"`). Leurs filtres et leurs actions du contenu (ajouter, exporter, tout replier) restent dans un bandeau gris, filtres à gauche, actions à droite, comme `AppShell contentBar` (D-562, D-553). Sous le fournisseur, la barre d'outils de `Page` prend l'aspect `band` par défaut ; `ListPage` met sa recherche, ses filtres et ses actions dans ce bandeau.
+- `Page` `toolbarAppearance="band"` : écarts de 4 px et hauteur de 36 px, ceux du bandeau d'`AppShell` (D-538, D-562).
+
 ## [1.66.0] — 2026-12-07
 
 ### Ajouté

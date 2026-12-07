@@ -4146,3 +4146,11 @@
 - Raison : demande de l'utilisateur dans Alfred ; deux actions coûtaient un second bandeau sous la barre du haut, qui en avait la place.
 - Options écartées : changer seulement les règles d'Alfred (les pages existantes à réécrire) ; garder l'en-tête de `ListPage` quand il a une description (B).
 - Validation : par l'utilisateur, 2026-12-03 (approche « automatique », Q1 A) — docs/validation/components/BarreDuHaut-actions-v1.html. Stories `PageComposee`, `EchecDuneAction`, `PageQuittee`, `ListeSansEnTete`, `ListeVide`, `SansFournisseur`.
+
+## D-562 — Actions des gabarits sous `TopBarActionsProvider` : Actualiser en haut, le reste dans le bandeau
+- Date : 2026-12-07
+- Portée : AppShell (`TopBarActionsProvider`), Page, ListPage, layout-rules. Précise D-561 avec D-553.
+- Décision : Sous `TopBarActionsProvider`, `Page` et `ListPage` remettent à la barre du haut seulement l'action de l'app pour la vue, Actualiser (`kind: "refresh"`). Les actions du contenu (ajouter, exporter, tout replier) restent à droite d'un bandeau gris ; la recherche, les filtres et les sélecteurs à gauche. Ce bandeau a l'aspect, les écarts (4 px) et la hauteur de `AppShell contentBar` (D-533, D-538). `Page` prend l'aspect `band` par défaut sous le fournisseur ; `ListPage` y met sa recherche, ses filtres et ses actions.
+- Raison : Retour d'Alexandre dans Alfred : « Nouvelle réunion » et Actualiser se suivaient dans la barre du haut, sans l'écart du socle, alors que les actions propres au contenu vont dans le bandeau gris (D-553), comme dans OneApp. Le bandeau est du socle : l'app l'importe, et un changement du socle y arrive seul.
+- Options écartées : toutes les actions dans la barre du haut (D-561 seul) ; Actualiser dans le bandeau (la barre du haut garde les actions de l'app pour la vue, D-533) ; un bandeau dessiné par l'app autour de la page.
+- Validation : demande d'Alexandre, 7 décembre 2026. Stories `PageComposee`, `ListeSansEnTete`.

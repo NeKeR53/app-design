@@ -353,7 +353,7 @@ export function ListPage<Row extends { id: string }>({
   const headerActions = isForbidden ? [] : isEmpty ? actions.map((a) => (a.primary ? { ...a, isHidden: true } : a)) : actions;
   // La barre du haut de l'app reçoit les actions quand elle le permet : la page n'a plus d'en-tête, son titre est
   // déjà dans la barre du haut (D-561).
-  const inTopBar = useTopBarActions(headerActions, { subject: title, onError: onActionError, onDone: onActionDone });
+  const { hosted: inTopBar, local: bandActions } = useTopBarActions(headerActions, { subject: title, onError: onActionError, onDone: onActionDone });
   const terms = [...query.split(/\s+/).filter(Boolean), ...filters.flatMap((f) => f.options.filter((o) => o.id === activeFilters[f.id]).map((o) => o.label))];
 
   const { run } = useActionRunner({ onError: onActionError, onDone: onActionDone });
@@ -527,8 +527,12 @@ export function ListPage<Row extends { id: string }>({
           />
         </span>
       </div>
-    ) : search || filters.length || columnsMenu ? (
-      <div className="flex flex-wrap items-center gap-2">
+    ) : search || filters.length || columnsMenu || (inTopBar && bandActions.some((a) => !a.isHidden)) ? (
+      // Sous un `TopBarActionsProvider` (D-562) : bandeau gris de `AppShell contentBar` (D-533), recherche et filtres à
+      // gauche, actions du contenu à droite (D-553). Sinon, la barre d'outils habituelle.
+      <div
+        {...(inTopBar ? { role: "toolbar", "aria-label": title } : {})}
+        className={inTopBar ? "flex min-h-9 flex-wrap items-center gap-1 rounded-lg bg-field px-1.5 py-1" : "flex flex-wrap items-center gap-2"}>
         {search && (
           <SearchInput
             key={searchVersion}
@@ -550,7 +554,14 @@ export function ListPage<Row extends { id: string }>({
             onChange={(v) => setFilter(f.id, v)}
           />
         ))}
-        {columnsMenu}
+        {inTopBar && bandActions.some((a) => !a.isHidden) ? (
+          <span className="ms-auto flex items-center gap-1">
+            {columnsMenu}
+            <ActionBar zone="toolbar" actions={bandActions} subject={title} {...(onActionError ? { onError: onActionError } : {})} {...(onActionDone ? { onDone: onActionDone } : {})} />
+          </span>
+        ) : (
+          columnsMenu
+        )}
       </div>
     ) : null;
 
@@ -641,7 +652,7 @@ export function ListPage<Row extends { id: string }>({
         />
       ) : (
         <>
-          {!firstLoad && toolbar && <div className="px-(--pad) py-2">{toolbar}</div>}
+          {!firstLoad && toolbar && <div className={inTopBar ? "px-(--pad) pt-3 pb-2" : "px-(--pad) py-2"}>{toolbar}</div>}
           <div ref={listRef} className="flex min-h-0 flex-1 flex-col px-[calc(var(--pad)-6px)]">{list}</div>
           {footer}
         </>

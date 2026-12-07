@@ -40,8 +40,8 @@ Aucune.
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `toolbar` | `ReactNode` | aucune | Contenu libre de la barre, à gauche. Une seule ligne ; elle défile à l'horizontale si la place manque. |
-| `toolbarAppearance` | `"bar" \| "band"` | `"bar"` | `band` : la barre devient un bandeau gris aux coins arrondis, dans la marge de la page, sans filet ; il sépare les contrôles du contenu (filtres d'un tableau, niveaux d'un schéma) (D-532). |
-| `actions` | `Action[]` | aucune | Actions de la barre, zone `toolbar`. La barre apparaît dès que `toolbar` ou `actions` est donné. Sous un `TopBarActionsProvider`, elles montent dans la barre du haut, et la barre d'outils n'apparaît que pour `toolbar` (D-561). |
+| `toolbarAppearance` | `"bar" \| "band"` | `"bar"` | `band` : la barre devient un bandeau gris aux coins arrondis, dans la marge de la page, sans filet ; il sépare les contrôles du contenu (filtres d'un tableau, niveaux d'un schéma) (D-532). Défaut `band` sous un `TopBarActionsProvider` (D-562) ; le bandeau a les écarts (4 px) et la hauteur de celui d'`AppShell` (D-538). |
+| `actions` | `Action[]` | aucune | Actions de la barre, zone `toolbar`. La barre apparaît dès que `toolbar` ou `actions` est donné. Sous un `TopBarActionsProvider`, Actualiser (`kind: "refresh"`) monte dans la barre du haut ; les autres restent à droite de la barre, en bandeau (D-561, D-562). |
 | `actionsLabel` | `string` | aucun | Sujet des actions, pour leur nom accessible. |
 | `footer` | `ReactNode` | aucun | Pied fixe. |
 | `width` | `"full" \| "text"` | `"full"` | Toute la largeur, ou colonne de 760 px centrée (D-214). |
@@ -94,7 +94,7 @@ Aucune.
 | Barre et pied fixes, seul le contenu défile (D-217) | verrouillé | `Zones` |
 | Barre d'une ligne, qui défile à l'horizontale (D-217) | verrouillé | `BarreEtroite` |
 | `fill` : le contenu remplit la hauteur sans défiler (D-218) | réglable par page | `Remplir` |
-| Sous un `TopBarActionsProvider`, les actions montent dans la barre du haut ; sans `toolbar`, pas de barre d'outils (D-561) | réglable par app | `PageComposee`, `SansFournisseur` |
+| Sous un `TopBarActionsProvider`, Actualiser monte dans la barre du haut ; la barre d'outils prend l'aspect `band` par défaut, filtres à gauche, actions du contenu à droite, écarts et hauteur du bandeau d'`AppShell` (D-561, D-562, D-553) | réglable par app | `PageComposee`, `SansFournisseur` |
 | États de page et de section (D-215, D-216) | réglable par page | `Chargement`, `Erreur`, `EtatsDeSection` |
 | `PageGrid` : blocs côte à côte, écart de 24 px, même hauteur sur une ligne (D-403) | réglable par page (`columns`) | `Grille`, `GrilleDeCartes` |
 | `PageSection` : pied collé en bas, pieds d'une ligne alignés, cadre et titre compacts avec `framed` (D-423) | réglable par bloc (`framed`, `footer`) | `GrilleDeBlocsEncadres` |
@@ -140,7 +140,7 @@ Zone `main` d'AppShell. `PageSection` : dans `Page` et `DetailPage`. `PageGrid` 
 Contient `ActionBar`, `Skeleton`, `EmptyState`, `Button`, et le cadre de dépôt partagé avec `ListPage` et `ChatPage`. Les zones reçoivent des composants du socle (`Select`, `ComboBox`, `Table`, `List`, `Tabs`…). Ne contient pas d'autre gabarit. `PageGrid` reçoit des `PageSection`, des `Card` et des composants du socle ; pas une autre `PageGrid`.
 
 ## Décisions
-D-085, D-111, D-113, D-117, D-154, D-159, D-165, D-166, D-213, D-214, D-215, D-216, D-217, D-218, D-382, D-403, D-404, D-416, D-418, D-423, D-426, D-427, D-561
+D-085, D-111, D-113, D-117, D-154, D-159, D-165, D-166, D-213, D-214, D-215, D-216, D-217, D-218, D-382, D-403, D-404, D-416, D-418, D-423, D-426, D-427, D-561, D-562
 
 ## Questions ouvertes
 Aucune.

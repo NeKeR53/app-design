@@ -30,7 +30,7 @@ Ne pas l'utiliser pour :
 |---|---|---|---|
 | `title` | `string` | — (obligatoire) | Titre de la page : « Demandes ». |
 | `description` | `string` | aucune | Une phrase sous le titre. |
-| `actions` | `Action[]` | aucune | Actions de la page (zone `header`). L'action `primary` revient dans l'état vide. Sous un `TopBarActionsProvider`, elles montent dans la barre du haut ; l'action `primary` la quitte quand la liste est vide (D-561). |
+| `actions` | `Action[]` | aucune | Actions de la page (zone `header`). L'action `primary` revient dans l'état vide. Sous un `TopBarActionsProvider`, Actualiser (`kind: "refresh"`) monte dans la barre du haut ; les autres vont à droite du bandeau gris de la liste ; l'action `primary` n'est que dans l'état vide quand la liste est vide (D-561, D-562). |
 | `rows` | `Row[] \| undefined` | — (obligatoire) | Les lignes, chacune avec un `id` texte. `undefined` : premier chargement. |
 | `columns` | `ListPageColumn<Row>[]` | — (obligatoire) | Colonnes : `{ id, label, value?, sortable?, required?, …ValueFormat }`. `id` est lu dans la ligne, sauf si `value(row)` est donné. La première est le nom de l'élément. `required` : le menu « Colonnes » ne la masque pas. |
 | `layout` | `"table" \| "list" \| "grid"` | `"table"` | Variante (D-414). |
@@ -97,7 +97,7 @@ Ne pas l'utiliser pour :
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
-| Sous un `TopBarActionsProvider` : pas d'en-tête, actions dans la barre du haut ; liste vide, l'action principale reste dans l'état vide seulement ; liste refusée, aucune action (D-561) | réglable par app | `ListeSansEnTete`, `ListeVide` |
+| Sous un `TopBarActionsProvider` : pas d'en-tête ; Actualiser dans la barre du haut ; recherche et filtres à gauche, actions du contenu à droite d'un bandeau gris (D-562, D-553) ; liste vide, l'action principale reste dans l'état vide seulement ; liste refusée, aucune action (D-561) | réglable par app | `ListeSansEnTete`, `ListeVide` |
 | La recherche filtre les lignes à chaque frappe (2 caractères, D-080), sans casse ni accents, chaque mot devant apparaître ; le texte trouvé passe en gras (D-087) | verrouillé | `Recherche` |
 | Un filtre garde les lignes dont la valeur est la clé choisie (ou la contient, pour une liste) ; les filtres se combinent en ET (D-174) | verrouillé | `Filtres` |
 | « Effacer la recherche » vide la recherche et les filtres (D-176) | verrouillé | `AucunResultat` |
@@ -155,7 +155,7 @@ Zone `main` d'`AppShell` (layout-rules, gabarit ListPage). Le panneau de détail
 Avec `SocleProvider color="tinted"` : tuile choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
 
 ## Décisions
-D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434, D-455, D-561
+D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434, D-455, D-561, D-562
 
 ## Questions ouvertes
 Aucune.

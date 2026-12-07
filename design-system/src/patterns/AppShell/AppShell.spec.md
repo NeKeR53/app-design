@@ -1,5 +1,5 @@
 # AppShell
-Statut : validé — Version : depuis 0.1.0 ; fenêtre détachée : 1.48.0 (D-490) ; `TopBarActionsProvider` depuis 1.66.0 (D-561)
+Statut : validé — Version : depuis 0.1.0 ; fenêtre détachée : 1.48.0 (D-490) ; `TopBarActionsProvider` depuis 1.66.0 (D-561), bandeau des gabarits depuis 1.67.0 (D-562)
 Validation : docs/validation/components/AppShell-v1.html ; actions de page : docs/validation/components/AppShell-actions-v1.html ; largeurs du détail : docs/validation/components/DetailPanel-width-v1.html (par délégation de l'utilisateur, 2026-11-23) ; fenêtre détachée : docs/validation/components/AppShell-fenetre-detachee-v1.html (D-490) ; actions des gabarits : docs/validation/components/BarreDuHaut-actions-v1.html (par l'utilisateur, 2026-12-03, Q1 A)
 
 ## Rôle
@@ -42,7 +42,7 @@ Aucune variante visuelle. La disposition dépend de la largeur (D-013) et de la 
 | `onDetailOpenChange` | `(isOpen) => void` | aucune | Appelée quand l'utilisateur ouvre ou ferme le panneau (bouton, Mod+., Échap, fermeture de l'overlay) (D-398). |
 | `tabbar` | `{ id, label, icon }[]` (4 au plus) | les 4 premières entrées de navigation | Entrées de la barre d'onglets mobile. Les entrées fixes du bas de la Sidebar peuvent y aller (`tabbar`, D-230). |
 | `history` | `boolean` | `true` | Affiche précédent/suivant. |
-| `TopBarActionsProvider` : `onChange` | `(actions: Action[] \| null, { subject? }) => void` | aucun | Composant à poser autour du gabarit : `Page` et `ListPage` remettent leurs actions à la barre du haut au lieu de les dessiner. L'app les rend dans `actions`, en `ActionBar` `zone="topbar"`. Les actions reçues sont stables : `onChange` n'est rappelé que si ce qui se voit change ; `null` quand le gabarit part. Sans lui, rien ne change (D-561). |
+| `TopBarActionsProvider` : `onChange` | `(actions: Action[] \| null, { subject? }) => void` | aucun | Composant à poser autour du gabarit (page dans un cadre, que `AppShell.PageBar` n'atteint pas). `Page` et `ListPage` remettent à la barre du haut Actualiser (`kind: "refresh"`), que l'app rend dans `actions` en `ActionBar` `zone="topbar"` ; leurs filtres et leurs actions du contenu restent dans un bandeau gris, filtres à gauche, actions à droite, même aspect que `contentBar` (D-561, D-562, D-553). |
 
 ### `AppShell.PageBar` (D-498)
 La page remplit elle-même la barre : elle rend `<AppShell.PageBar …/>` n'importe où dans son contenu. Ses valeurs remplacent `pageTitle`, `pageIcon`, `pageHue`, `views`, `activeView`, `onViewChange`, `onViewClose`, `detail`, `detailWidth`, `detailExpandable`, `isDetailOpen` et `onDetailOpenChange` donnés à AppShell ; ses `actions` passent avant celles d'AppShell (la cloche reste au bout). Démontée avec la page, la barre revient aux valeurs d'AppShell. Hors d'AppShell, elle ne rend rien.
@@ -73,7 +73,7 @@ La page remplit elle-même la barre : elle rend `<AppShell.PageBar …/>` n'impo
 | Sidebar dépliée à l'ouverture, état mémorisé (D-016) | verrouillé | `SidebarMemorisee` |
 | La page remplit la barre par `AppShell.PageBar` ; changer de page remplace titre, vues, actions et panneau (D-498) | verrouillé | `BarreDeLaPage` |
 | Fenêtre détachée (page entière avec sa navigation) : même AppShell, même bouton de repli, Mod+B et overlay ; état mémorisé sous le `storageKey` de la fenêtre (D-490) | réglable par app (`storageKey`, `history`) | `FenetreDetachee` |
-| Avec `TopBarActionsProvider`, les actions de `Page` et `ListPage` montent dans la barre du haut ; une action montée appelle sa dernière version, puis `onActionDone` ou `onActionError` du gabarit ; le gabarit parti, elles s'en vont (D-561) | réglable par app (`TopBarActionsProvider`) | `PageComposee`, `EchecDuneAction`, `PageQuittee` |
+| Avec `TopBarActionsProvider`, Actualiser de `Page` et `ListPage` monte dans la barre du haut, les autres actions vont à droite de leur bandeau gris ; une action montée appelle sa dernière version, puis `onActionDone` ou `onActionError` du gabarit ; le gabarit parti, elle s'en va (D-561, D-562) | réglable par app (`TopBarActionsProvider`) | `PageComposee`, `EchecDuneAction`, `PageQuittee` |
 | Une fois repliée, l'overlay s'ouvre au survol du bouton et se ferme 250 ms après la sortie ; un clic, Mod+B ou Entrée la redéplie (D-017) | verrouillé | `SidebarOverlay` |
 | Panneau de détail : colonne mémorisée sur bureau, overlay sur tablette, plein écran sur mobile (D-018) | verrouillé | `PanneauDetail` |
 | Panneau de détail : largeur réglable sur bureau de 240 px jusqu'à laisser 360 px au contenu, mémorisée ; le glisser capture le pointeur, même au-dessus d'une iframe (D-402) ; double-clic pour revenir au défaut ; flèches au clavier par pas de 16 px (D-025, D-402) | verrouillé | `DetailRedimensionnable`, `DetailGlisserSurIframe` |
@@ -126,7 +126,7 @@ Contient les icônes internes de Socle (D-028), `Sidebar`, `IconButton`, `Tabs` 
 
 ## Décisions
 Libellés internes : dictionnaire `messages` de SocleProvider (D-089).
-D-003, D-004, D-006, D-013, D-015, D-016, D-017, D-018, D-019, D-020, D-021, D-025, D-026, D-027, D-028, D-029, D-220, D-221, D-222, D-240, D-241, D-242, D-253, D-337, D-338, D-370, D-422, D-458, D-459, D-490, D-498, D-533, D-553, D-561
+D-003, D-004, D-006, D-013, D-015, D-016, D-017, D-018, D-019, D-020, D-021, D-025, D-026, D-027, D-028, D-029, D-220, D-221, D-222, D-240, D-241, D-242, D-253, D-337, D-338, D-370, D-422, D-458, D-459, D-490, D-498, D-533, D-553, D-561, D-562
 
 ## Questions ouvertes
 Aucune.
