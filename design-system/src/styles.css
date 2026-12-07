@@ -38,13 +38,14 @@
 
 /*
  * Écart entre deux champs (D-560) : 16 px, quel que soit leur conteneur (section de panneau,
- * corps de modale, div simple). Dans une pile flex ou grid, l'écart du conteneur décide (Fieldset,
+ * corps de modale, div simple). Frère général (~) : un Select laisse un <template> entre deux champs.
+ * Un bouton qui suit des champs prend le même écart. Dans une pile flex ou grid, l'écart du conteneur décide (Fieldset,
  * PageSection : 16 px, D-559) : la marge s'efface. Hors couche, pour passer devant le m-0 du fieldset.
  */
-.socle-field + .socle-field {
+.socle-field ~ :is(.socle-field, .socle-btn) {
   margin-top: 16px;
 }
-:is(.flex, .inline-flex, .grid, .inline-grid) > .socle-field {
+:is(.flex, .inline-flex, .grid, .inline-grid) > :is(.socle-field, .socle-btn) {
   margin-top: 0;
 }
 

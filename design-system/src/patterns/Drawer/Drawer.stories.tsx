@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "../../components/Button/Button";
 import { Drawer, PropertyRow, type DetailHeader, type DetailSection } from "./Drawer";
 import { TextInput } from "../../components/TextInput/TextInput";
+import { Select } from "../../components/Select/Select";
 import { DetailPanel } from "../../index";
 import type { Action } from "../ActionBar/ActionBar";
 import { Copy } from "../../../.storybook/story-icons";
@@ -471,6 +472,9 @@ export const ChampsEspaces: Story = {
       <Drawer.Section id="variable" title="Variable">
         <TextInput label="Secret" isRequired defaultValue="DATABASE" />
         <TextInput label="Clé" isRequired defaultValue="password" />
+        <Select label="Produit" isRequired defaultValue="f" options={[{ id: "f", label: "Facturation" }]} />
+        <Select label="Composant" isRequired defaultValue="a" options={[{ id: "a", label: "API" }]} />
+        <Button variant="subtle">Ajouter une clé</Button>
       </Drawer.Section>
     </Drawer>
   ),
@@ -480,5 +484,10 @@ export const ChampsEspaces: Story = {
       (input) => input.closest(".socle-field")!.getBoundingClientRect(),
     );
     await expect(Math.round(b!.top - a!.bottom)).toBe(16);
+    // Un Select laisse un <template> après lui : l'écart tient quand même, bouton compris.
+    const stack = [...canvasElement.querySelectorAll<HTMLElement>("[data-section-id=variable] dl > :is(.socle-field, .socle-btn)")];
+    await expect(stack).toHaveLength(5);
+    for (let i = 1; i < stack.length; i++)
+      await expect(Math.round(stack[i]!.getBoundingClientRect().top - stack[i - 1]!.getBoundingClientRect().bottom)).toBe(16);
   },
 };
