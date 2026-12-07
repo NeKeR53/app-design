@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.77.0] — 2026-12-07
+
+### Ajouté
+- `WindowFrame` : cadre d'une fenêtre secondaire sans barre native. Titre centré, boutons Windows dessinés, place réservée aux pastilles macOS, glisser pour déplacer, double-clic pour agrandir (D-583). Les boutons de fenêtre d'`AppShell` passent dans un module interne partagé, sans changement de rendu.
+
 ## [1.76.0] — 2026-12-07
 
 ### Modifié

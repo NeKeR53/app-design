@@ -4263,3 +4263,10 @@
 - Options écartées : toutes les actions dans la barre du haut (D-561 seul) ; Actualiser dans le bandeau (la barre du haut garde les actions de l'app pour la vue, D-533) ; un bandeau dessiné par l'app autour de la page.
 - Validation : demande d'Alexandre, 7 décembre 2026. Stories `PageComposee`, `ListeSansEnTete`.
 - Note : publiée d'abord sur `main` sous le numéro D-562 (socle-ui 1.67.0), pris en parallèle par `NodeDiagram` ; reprise en 1.76.0.
+## D-583 — `WindowFrame` : fenêtre secondaire avec la barre de titre de socle
+- Date : 2026-12-07
+- Portée : nouveau gabarit WindowFrame ; AppShell (boutons de fenêtre extraits dans un module interne partagé). Après D-020, D-370, D-422, D-458, D-459.
+- Décision : une fenêtre secondaire sans barre native (log, console, document détaché) prend `WindowFrame`. Sa barre est celle d'`AppShell` réduite au titre : 44 px, titre centré, boutons Windows dessinés à droite (146 px réservés de chaque côté), 78 px réservés de chaque côté sur macOS, rien en plein écran macOS, pas de barre sur le web. Glisser déplace, double-cliquer agrandit ou restaure ; les boutons ne déplacent jamais. Les actions viennent de `windowControls` du provider ; socle n'appelle aucune API de fenêtre.
+- Raison : demande d'Alexandre, 7 décembre 2026 : le log CI de OneApp doit s'ouvrir dans une vraie fenêtre détachée, avec les boutons et le double-clic de l'app, sur Mac et Windows. Les fenêtres secondaires s'affichaient sans boutons.
+- Options écartées : garder la barre native (aspect différent de l'app) ; `AppShell` sans menu (trop lourd pour une seule vue) ; une barre dessinée par l'app (aucun CSS dans les apps).
+- Validation : stories `Templates/WindowFrame`.
