@@ -22,7 +22,7 @@ Aucune.
 | `legend` | `string` | — (obligatoire) | Légende ; nom du groupe. |
 | `description` | `string` | aucune | Aide du groupe. |
 | `error` | `string` | aucune | Erreur du groupe (« La date de fin suit la date de début. »). |
-| `isOptional` | `boolean` | `false` | Ajoute « (facultatif) » à la légende. |
+| `isOptional` | `boolean` | `false` | Ajoute « (facultatif) » à la légende ; ses champs ne le répètent pas (D-548). |
 | `isDisabled` | `boolean` | `false` | Désactive tous les champs du groupe. |
 | `children` | champs Socle | — (obligatoire) | `TextInput`, `Select`, `ComboBox`, `TextArea`, `Checkbox`. |
 
@@ -38,6 +38,7 @@ Normal ; erreur (phrase `--danger` sous le groupe, sans bord) ; désactivé (opa
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
 | Désactivé : tous les champs du groupe sont désactivés | verrouillé | `Desactive` |
+| `isOptional` : « (facultatif) » une fois, sur la légende, jamais répété sur ses champs (D-548) | verrouillé | `GroupeFacultatif` |
 | L'erreur du groupe est reliée au groupe et annoncée | verrouillé | `ErreurGroupe` |
 
 ## Contenu

@@ -4022,6 +4022,22 @@
 ## D-546 — Table : ligne de groupe discrète
 - Date : 2026-12-07
 - Portée : Table (`groupBy`)
-- Décision : La ligne de groupe garde son fond `--field` et son repli au clic sur toute la ligne. Son libellé passe en `--fg-2`, sans gras ; le chevron fait 14 px ; « · n lignes » n'est plus affiché, il reste dans le nom accessible.
+- Décision : La ligne de groupe garde son fond `--field` et son repli au clic sur toute la ligne. Son libellé passe en `--fg-2`, petit texte (`text-sm`) de graisse moyenne, comme un en-tête de section ; le chevron fait 14 px ; « · n lignes » n'est plus affiché, il reste dans le nom accessible.
 - Raison : Retour d'Alexandre depuis OneApp : les groupes de Secrets, gris et discrets, sont plus soignés que ceux d'Usine, en gras avec un compte de lignes ; le clic sur toute la ligne d'Usine, lui, est le bon comportement.
 - Validation : demande d'Alexandre, 7 décembre 2026.
+
+## D-547 — TextInput : l'œil d'un mot de passe lit la valeur enregistrée
+- Date : 2026-12-07
+- Portée : TextInput (`type="password"`, `onReveal`)
+- Décision : Option `onReveal` : quand le champ est vide, l'œil demande la valeur enregistrée à l'app, la met dans le champ, puis l'affiche. Le bouton est désactivé pendant la lecture. Sans `onReveal`, rien ne change.
+- Raison : Retour d'Alexandre depuis OneApp (secrets) : le champ avait deux yeux, celui du champ et un bouton de l'app pour lire le secret enregistré, et celui du champ n'affichait rien.
+- Options écartées : Un bouton d'app à côté du champ (deux yeux pour la même action).
+- Validation : demande d'Alexandre, 7 décembre 2026. Story `TextInput/ValeurEnregistree`.
+
+## D-548 — Fieldset facultatif : « (facultatif) » une seule fois
+- Date : 2026-12-07
+- Portée : Fieldset (`isOptional`), libellé des champs
+- Décision : Dans un `Fieldset` `isOptional`, la légende porte « (facultatif) » ; les champs du groupe ne le répètent pas.
+- Raison : Retour d'Alexandre depuis OneApp (une valeur par environnement) : « (facultatif) » sur chaque ligne chargeait le panneau.
+- Validation : demande d'Alexandre, 7 décembre 2026. Story `Fieldset/GroupeFacultatif`.
+

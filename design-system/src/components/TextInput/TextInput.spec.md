@@ -33,6 +33,7 @@ Les options communes de `Field` (`label`, `hideLabel`, `description`, `isRequire
 | `onKeyDown` | `(event) => void` | aucune | Touche pressée dans le champ : raccourci du formulaire, comme Échap qui annule ou Ctrl+Entrée qui envoie (D-478). |
 | `onFocus` | `() => void` | aucune | Le champ prend le focus : sélectionner le texte, ouvrir une aide (D-478). |
 | `mentions` | `{ items: MentionItem[]; isLoading?: boolean }` | aucune | Mentions « @Nom » dans le texte : `@` propose ces éléments (D-488). Voir ci-dessous. |
+| `onReveal` | `() => Promise<string \| undefined> \| string \| undefined` | aucune | `password` : valeur enregistrée hors du champ (un secret). L'œil d'un champ vide la demande, la met dans le champ et l'affiche ; `undefined` laisse le champ vide et masqué (D-547). |
 
 **Mentions (D-488).** Avec `mentions`, la valeur reste un texte : une mention s'y écrit « @Nom ». Les éléments viennent de l'app, déjà chargés (`items` : `{ id, label, description?, icon? }`) ; `isLoading` : l'app les charge encore.
 - `@` en début de mot (début du texte, après une espace ou `(`, `[`, `{`) ouvre la liste sous le champ ; le texte tapé après lui, jusqu'au curseur, filtre sur le libellé et la description, sans casse ni accents ; 8 suggestions au plus. Une adresse e-mail (`ana@exemple.org`) n'ouvre rien.
@@ -64,6 +65,7 @@ Ceux de `Field` : par défaut, survol, focus, erreur, lecture seule, désactivé
 | `inputRef`, `id`, `onKeyDown`, `onFocus` portent sur l'élément saisi ; sans eux, rien ne change (D-478) | réglable par l'app | `FocusEtClavier` |
 | `mentions` : @ ouvre les suggestions sous le champ ; ↑↓, Entrée, Tab, clic insèrent « @Nom » ; Échap ferme la liste et la touche est annulée ; dans un `<dialog>` modal, la liste va dans le dialog (D-486) ; sans `mentions`, rien ne change (D-488) | réglable par l'app | `Mentions` |
 | `type="password"` : valeur masquée, bouton « Afficher la valeur » au bout (`aria-pressed`) ; ni correcteur ni autocomplétion sauf `autoComplete` donné (D-519) | réglable par l'app (`type`) | `MotDePasse` |
+| `onReveal` : l'œil d'un champ vide lit la valeur enregistrée, la met dans le champ et l'affiche ; bouton désactivé pendant la lecture (D-547) | réglable par l'app | `ValeurEnregistree` |
 
 ## Contenu
 Texte plus long que le cadre : il défile dans le cadre, sans ellipse. Les règles de libellé, d'aide et d'erreur sont celles de `Field`.

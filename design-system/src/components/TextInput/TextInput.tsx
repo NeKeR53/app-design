@@ -47,6 +47,11 @@ export interface TextInputProps extends FieldBaseProps {
    * dans la valeur, qui reste un texte. Le champ devient un combobox ; `onKeyDown` reçoit les touches que la liste laisse.
    */
   mentions?: TextMentions;
+  /**
+   * `password` : valeur enregistrée hors du champ (secret). L'œil d'un champ vide la demande à l'app, la met dans le
+   * champ, puis l'affiche ; `undefined` laisse le champ masqué et vide (D-547).
+   */
+  onReveal?: () => Promise<string | undefined> | string | undefined;
 }
 
 export function TextInput({
@@ -69,9 +74,11 @@ export function TextInput({
   mentions,
   onKeyDown,
   autoComplete,
+  onReveal,
   ...rest
 }: TextInputProps) {
   const [revealed, setRevealed] = useState(false);
+  const [revealing, setRevealing] = useState(false);
   const secret = type === "password";
   const m = useMessages();
   const countId = useId();
@@ -100,8 +107,9 @@ export function TextInput({
         isRequired,
         isReadOnly,
         // Avec des mentions, le champ insère du texte : sa valeur est toujours pilotée (D-488).
-        value: mentions ? text : value,
-        defaultValue: mentions ? undefined : defaultValue,
+        // Avec `onReveal`, la valeur lue s'écrit dans le champ : elle aussi est toujours pilotée (D-547).
+        value: mentions || (secret && onReveal) ? text : value,
+        defaultValue: mentions || (secret && onReveal) ? undefined : defaultValue,
         onKeyDown: mention.onKeyDown,
         validate: withMaxLength(validate, maxLength, m),
         isInvalid: error ? true : undefined,
@@ -127,7 +135,21 @@ export function TextInput({
               <Button
                 aria-label={m.showValue}
                 aria-pressed={revealed}
-                onPress={() => setRevealed((v) => !v)}
+                isDisabled={revealing || Boolean(rest.isDisabled)}
+                onPress={async () => {
+                  // Champ vide d'une valeur enregistrée : l'app la lit d'abord (D-547).
+                  if (!revealed && !text && onReveal) {
+                    setRevealing(true);
+                    try {
+                      const stored = await onReveal();
+                      if (stored === undefined) return;
+                      setText(stored);
+                    } finally {
+                      setRevealing(false);
+                    }
+                  }
+                  setRevealed((v) => !v);
+                }}
                 className={cx(buttonReset, "inline-grid size-6 place-items-center rounded-sm text-fg-2 data-hovered:bg-hover data-hovered:text-fg [&>svg]:size-3.5", focusRing)}
               >
                 {revealed ? <EyeOff /> : <Eye />}

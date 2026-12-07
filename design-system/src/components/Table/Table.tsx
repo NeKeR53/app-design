@@ -691,9 +691,9 @@ function GroupRow({ item, virtual, colCount, isCollapsed, onToggle, countLabel }
       className={cx("group/grow cursor-default outline-none data-hovered:[&>*]:bg-hover", virtual && "relative h-full", insetFocusRing)}
     >
       <Cell colSpan={colCount} className={cx("h-(--row-h) border-b border-line bg-field px-2 align-middle", virtual && "flex items-center")}>
-        {/* Ligne de groupe discrète (D-546) : chevron et libellé en gris, sans gras ; le nombre de lignes n'est plus
+        {/* Ligne de groupe discrète (D-546) : chevron et libellé en gris, petit texte medium (comme un en-tête de section) ; le nombre de lignes n'est plus
             affiché, il reste dans le nom accessible. Toute la ligne replie ou déplie le groupe. */}
-        <span className="flex min-w-0 items-center gap-1.5 text-fg-2">
+        <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-fg-2">
           <span aria-hidden className={cx("inline-grid shrink-0 text-fg-3", isCollapsed && "-rotate-90")}>
             <ChevronDown size={14} />
           </span>

@@ -3,7 +3,7 @@
  * Décisions : D-022, D-130 à D-134. Module interne, non exporté par index.ts :
  * TextInput, TextArea, Select (et ComboBox) l'importent.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { FieldError } from "react-aria-components/FieldError";
 import { Label } from "react-aria-components/Label";
 import { Text } from "react-aria-components/Text";
@@ -68,8 +68,12 @@ export const optionClass = cx(
 /** En-tête d'une section de liste. */
 export const sectionHeaderClass = "px-2.5 pt-1.5 pb-0.5 text-sm text-fg-3";
 
+/** Dans un `Fieldset` `isOptional`, la légende porte « (facultatif) » une fois pour tous ses champs (D-548). */
+export const OptionalGroupContext = createContext(false);
+
 /**
- * Libellé au-dessus du champ (D-022, D-130) ; « (facultatif) » si le champ n'est pas obligatoire.
+ * Libellé au-dessus du champ (D-022, D-130) ; « (facultatif) » si le champ n'est pas obligatoire, sauf dans un groupe
+ * déjà marqué facultatif (D-548).
  * `isReadOnly` : cadenas après le libellé, pour un groupe de choix en lecture seule (D-342).
  */
 export function FieldLabel({
@@ -84,10 +88,11 @@ export function FieldLabel({
   isReadOnly?: boolean | undefined;
 }) {
   const m = useMessages();
+  const inOptionalGroup = useContext(OptionalGroupContext);
   return (
     <Label className={cx("w-fit text-sm font-medium text-fg", hidden && "sr-only")}>
       {children}
-      {!isRequired && !hidden && <span className="font-normal text-fg-3"> {m.optional}</span>}
+      {!isRequired && !hidden && !inOptionalGroup && <span className="font-normal text-fg-3"> {m.optional}</span>}
       {isReadOnly && !hidden && <InlineLock />}
     </Label>
   );

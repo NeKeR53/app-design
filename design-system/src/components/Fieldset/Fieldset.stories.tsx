@@ -48,3 +48,16 @@ export const ErreurGroupe: Story = {
     await expect(c.getByRole("alert")).toBeVisible();
   },
 };
+
+export const GroupeFacultatif: Story = {
+  render: () => (
+    <Fieldset legend="Valeurs" isOptional>
+      <TextInput label="Recette" />
+      <TextInput label="Production" />
+    </Fieldset>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getAllByText("(facultatif)")).toHaveLength(1);
+  },
+};

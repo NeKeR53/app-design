@@ -320,3 +320,17 @@ export const MotDePasse: Story = {
     await expect(eye).toHaveAttribute("aria-pressed", "true");
   },
 };
+
+export const ValeurEnregistree: Story = {
+  render: () => (
+    <TextInput label="Mot de passe en Recette" type="password" placeholder="Inchangée" onReveal={async () => "s3cr3t"} />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const input = canvasElement.querySelector("input")!;
+    await expect(input).toHaveValue("");
+    await userEvent.click(c.getByRole("button", { name: "Afficher la valeur" }));
+    await waitFor(() => expect(input).toHaveValue("s3cr3t"));
+    await expect(input).toHaveAttribute("type", "text");
+  },
+};
