@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.82.1] — 2026-12-07
+
+### Corrigé
+- `Stack` `fill` en ligne (`direction="row"`) prend aussi toute la hauteur (`h-full`). Dans un parent qui n'est pas flex, comme la zone qui défile d'une page, la pile avait une hauteur nulle : la saisie de la page Agent d'Alfred montait en haut (D-576).
+
 ## [1.82.0] — 2026-12-07
 
 ### Ajouté

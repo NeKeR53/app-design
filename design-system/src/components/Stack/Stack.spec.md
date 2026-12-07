@@ -14,7 +14,7 @@ Ne pas l'utiliser pour : une page (gabarits `Page`, `ListPage`…), une grille d
 | `align` | `"start" \| "center" \| "end" \| "stretch" \| "baseline"` | `stretch` en colonne, `center` en ligne | Axe secondaire. |
 | `justify` | `"start" \| "center" \| "end" \| "between"` | aucun | Axe principal. |
 | `wrap` | `boolean` | `false` | Passe à la ligne. |
-| `fill` | `boolean` | `false` | Prend la place restante du parent et toute sa hauteur. |
+| `fill` | `boolean` | `false` | Prend la place restante du parent et toute sa hauteur, en colonne comme en ligne, y compris dans un parent qui n'est pas flex. |
 | `scroll` | `boolean` | `false` | Défile verticalement. |
 | `padding` | écart ou `{ x, y, top, bottom }` | aucun | Marge intérieure. |
 | `width` | `"full" \| "reading"` | `"full"` | `reading` : 760 px au plus, centrée. |
@@ -34,6 +34,7 @@ Pas de couleur, de fond, de bord ni d'ombre (une surface est un composant : `Car
 | Écarts de l'échelle seulement (D-576) | verrouillé | `Ecarts` |
 | Largeur minimale nulle : un texte long se coupe | verrouillé | `Ecarts` |
 | `fill` prend la hauteur restante | verrouillé | `Remplir` |
+| `fill` en ligne, dans une zone qui défile | verrouillé | `RemplirEnLigne` |
 | `divided` sépare les lignes | verrouillé | `Lignes` |
 
 ## Accessibilité

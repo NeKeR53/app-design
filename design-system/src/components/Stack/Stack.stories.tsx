@@ -45,6 +45,25 @@ export const Remplir: Story = {
   },
 };
 
+/** `fill` en ligne, dans une zone qui défile (bloc, pas flex) : la pile prend toute la hauteur de la zone. */
+export const RemplirEnLigne: Story = {
+  render: () => (
+    <div style={{ height: 200, overflow: "auto" }}>
+      <Stack fill direction="row" align="stretch" data-test="ligne">
+        <Stack fill data-test="colonne">
+          <Text>Conversation</Text>
+        </Stack>
+      </Stack>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const line = canvasElement.querySelector("[data-test=ligne]") as HTMLElement;
+    const column = canvasElement.querySelector("[data-test=colonne]") as HTMLElement;
+    await expect(line.getBoundingClientRect().height).toBe(200);
+    await expect(column.getBoundingClientRect().height).toBe(200);
+  },
+};
+
 /** `divided` : un trait entre deux lignes d'une liste. */
 export const Lignes: Story = {
   render: () => (

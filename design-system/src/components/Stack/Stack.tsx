@@ -102,8 +102,8 @@ function StackView({
         align ? alignClass[align] : row && "items-center",
         justify && justifyClass[justify],
         wrap && "flex-wrap",
-        fill && "min-h-0 flex-1 self-stretch",
-        fill && !row && "h-full",
+        // h-full aussi en ligne : dans un parent qui n'est pas flex (zone qui défile), flex-1 ne donne aucune hauteur.
+        fill && "h-full min-h-0 flex-1 self-stretch",
         scroll && "min-h-0 overflow-y-auto",
         height !== undefined && "min-h-0",
         width === "reading" && "mx-auto box-border w-full max-w-[760px]",
