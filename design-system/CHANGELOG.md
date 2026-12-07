@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.69.0] — 2026-12-07
+
+### Modifié
+- `TreeView` : au-delà de 100 nœuds, seules les lignes visibles existent dans la page (React Aria `Virtualizer`). Clavier, plage Maj et glisser-déposer inchangés (D-565).
+
 ## [1.68.0] — 2026-12-07
 
 ### Ajouté

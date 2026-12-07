@@ -2,9 +2,10 @@
  * Arbre de nœuds dépliables, dans le contenu d'une page. Spec : TreeView.spec.md (D-260 à D-268).
  * Repose sur React Aria `Tree` (clavier, sélection, recherche par frappe) et `useDragAndDrop`.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Tree, TreeItem, TreeItemContent, TreeLoadMoreItem, type Key, type Selection } from "react-aria-components/Tree";
 import { DropIndicator, useDragAndDrop } from "react-aria-components/useDragAndDrop";
+import { ListLayout, Virtualizer } from "react-aria-components/Virtualizer";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { EmptyState } from "../EmptyState/EmptyState";
 import { Spinner } from "../Spinner/Spinner";
@@ -122,6 +123,30 @@ export function TreeView({
     return map;
   }, [nodes, kidsOf]);
 
+  /** Lignes visibles, dans l'ordre affiché : la plage Maj ne lit pas la page, où l'arbre virtualisé n'a que ses lignes visibles (D-565). */
+  const visibleIds = useMemo(() => {
+    const out: string[] = [];
+    const walk = (list: ReadonlyArray<TreeNode>) => {
+      for (const n of list) {
+        out.push(n.id);
+        const kids = kidsOf(n);
+        if (kids && expanded.has(n.id)) walk(kids);
+      }
+    };
+    walk(nodes);
+    return out;
+  }, [nodes, kidsOf, expanded]);
+
+  // Au-delà de VIRTUAL_FROM nœuds connus, seules les lignes visibles existent dans la page (D-565), comme Table (D-474)
+  // et List (D-475). Le seuil compte les nœuds connus, pas les lignes dépliées : déplier ne fait pas basculer l'arbre.
+  const virtual = index.size > VIRTUAL_FROM;
+  const [rowPx, setRowPx] = useState(32);
+  useLayoutEffect(() => {
+    if (!virtual || !box.current) return;
+    const px = Number.parseFloat(getComputedStyle(box.current).getPropertyValue("--row-h"));
+    if (Number.isFinite(px) && px > 0) setRowPx(px);
+  }, [virtual]);
+
   const load = useCallback(
     (n: TreeNode) => {
       if (!loadChildren || n.children || loaded.has(n.id) || controllers.current.has(n.id)) return;
@@ -208,7 +233,7 @@ export function TreeView({
     if (selectionMode === "multiple" && shift.current && anchor.current) {
       // Plage (Maj) : React Aria saute les nœuds parents ; on prend toutes les lignes visibles
       // entre l'ancre et le nœud atteint, dans l'ordre affiché (D-263).
-      const rows = [...(box.current?.querySelectorAll<HTMLElement>('[role="row"][data-key]') ?? [])].map((r) => r.dataset.key ?? "");
+      const rows = visibleIds;
       const ends = [anchor.current, ...added].map((id) => rows.indexOf(id)).filter((i) => i >= 0);
       if (ends.length > 1) {
         const range = rows.slice(Math.min(...ends), Math.max(...ends) + 1).filter((id) => index.has(id) && !index.get(id)!.node.isDisabled);
@@ -275,7 +300,12 @@ export function TreeView({
     const target = e.target as HTMLElement;
     if (e.key === "ArrowRight" && target.getAttribute("role") === "row" && target.getAttribute("aria-expanded") === "true") {
       const level = Number(target.getAttribute("aria-level"));
-      const next = target.nextElementSibling;
+      // Premier enfant, cherché par sa clé : en mode virtualisé, l'ordre des lignes dans la page ne suit pas l'affichage (D-565).
+      const id = target.dataset.key ?? "";
+      const entry = index.get(id);
+      const kids = entry ? kidsOf(entry.node) : undefined;
+      const firstKey = kids?.length ? kids[0]!.id : `${id}${ERROR_SUFFIX}`;
+      const next = [...(box.current?.querySelectorAll<HTMLElement>('[role="row"][data-key]') ?? [])].find((r) => r.dataset.key === firstKey);
       if (next instanceof HTMLElement && next.getAttribute("role") === "row" && Number(next.getAttribute("aria-level")) > level) {
         e.preventDefault();
         e.stopPropagation();
@@ -455,6 +485,7 @@ export function TreeView({
         rowMenuProps.onPointerDownCapture(e);
       }}
     >
+      <MaybeVirtual virtual={virtual} rowHeight={rowPx}>
       <Tree
         aria-label={ariaLabel}
         selectionMode={selectionMode}
@@ -467,11 +498,26 @@ export function TreeView({
         disabledKeys={disabledKeys}
         {...(onMove ? { dragAndDropHooks } : {})}
         renderEmptyState={() => <EmptyState size="compact" title={emptyState?.title ?? m.noItems} {...(emptyState?.description ? { description: emptyState.description } : {})} />}
-        className="min-h-0 flex-1 overflow-auto p-1 outline-none"
+        // Virtualisé, la marge de 4 px vient de la mise en page de React Aria (`padding`), pas du CSS.
+        className={cx("min-h-0 flex-1 overflow-auto outline-none", !virtual && "p-1")}
       >
         {nodes.map(renderNode)}
       </Tree>
+      </MaybeVirtual>
     </div>
+  );
+}
+
+/** Seuil de virtualisation (D-565) : au-delà de 100 nœuds connus, seules les lignes visibles sont rendues. */
+const VIRTUAL_FROM = 100;
+
+/** Virtualisation React Aria (D-565) : hauteur fixe des lignes, lue sur le jeton de densité `--row-h`. */
+function MaybeVirtual({ virtual, rowHeight, children }: { virtual: boolean; rowHeight: number; children: ReactNode }) {
+  if (!virtual) return <>{children}</>;
+  return (
+    <Virtualizer layout={ListLayout} layoutOptions={{ rowHeight, loaderHeight: rowHeight, padding: PAD, dropIndicatorThickness: 2 }}>
+      {children}
+    </Virtualizer>
   );
 }
 

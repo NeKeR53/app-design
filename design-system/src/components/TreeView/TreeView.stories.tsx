@@ -358,3 +358,38 @@ export const Vide: Story = {
     await expect(body().getByText("Aucun document")).toBeInTheDocument();
   },
 };
+
+/** Volume (D-565) : 100 dossiers de 20 fichiers. Au-delà de 100 nœuds, seules les lignes visibles existent dans la page ; clavier et plage Maj restent entiers. */
+const BIG: TreeNode[] = Array.from({ length: 100 }, (_, d) =>
+  dir(`d${d}`, `Dossier ${String(d).padStart(3, "0")}`, Array.from({ length: 20 }, (_, f) => file(`d${d}-f${f}`, `Fichier ${d}-${f}.txt`, `${f + 1} Ko`))),
+);
+export const Volume: Story = {
+  render: () => (
+    <div className="flex h-[480px] w-[340px] flex-col border-r border-line p-2">
+      <TreeView aria-label="Documents" nodes={BIG} selectionMode="multiple" defaultExpandedIds={BIG.map((d) => d.id)} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const tree = within(canvasElement).getByRole("treegrid");
+    // 2 100 lignes dépliées, moins de 60 dans la page.
+    await waitFor(() => expect(tree.querySelectorAll('[role="row"]').length).toBeGreaterThan(5));
+    await expect(tree.querySelectorAll('[role="row"]').length).toBeLessThan(60);
+    // Fin : la dernière ligne est rendue et prend le focus.
+    await userEvent.click(rowOf("Dossier 000"));
+    await userEvent.keyboard("{End}");
+    await waitFor(() => expect(rowOf("Fichier 99-19.txt")).toHaveFocus());
+    // Flèche droite sur un dossier déplié : premier enfant.
+    await userEvent.keyboard("{Home}");
+    await waitFor(() => expect(rowOf("Dossier 000")).toHaveFocus());
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(rowOf("Fichier 0-0.txt")).toHaveFocus();
+    // Plage Maj, prise dans l'ordre affiché. Pendant un défilement, React Aria coupe le pointeur : on attend sa fin.
+    await new Promise((r) => setTimeout(r, 300));
+    await userEvent.click(rowOf("Fichier 0-1.txt"));
+    const user = userEvent.setup();
+    await user.keyboard("{Shift>}");
+    await user.click(rowOf("Fichier 0-3.txt"));
+    await user.keyboard("{/Shift}");
+    for (const n of ["Fichier 0-1.txt", "Fichier 0-2.txt", "Fichier 0-3.txt"]) await expect(rowOf(n)).toHaveAttribute("aria-selected", "true");
+  },
+};

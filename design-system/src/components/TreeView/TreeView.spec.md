@@ -92,6 +92,7 @@ Aucune.
 | Enfants chargés à la première ouverture, gardés ensuite ; erreur avec « Réessayer » (D-266) | verrouillé | `Chargement` |
 | Glisser-déposer, si `onMove` : avant, après, ou dans un nœud qui peut avoir des enfants ; jamais dans soi-même ni ses descendants (D-267) | réglable par app (`onMove`) | `Deplacer` |
 | Aucune animation au repli (D-026) | verrouillé | `Deplier` |
+| Au-delà de 100 nœuds connus, seules les lignes visibles existent dans la page (React Aria `Virtualizer`, lignes de `--row-h`) ; clavier, plage Maj et glisser-déposer restent entiers (D-565) | verrouillé | `Volume` |
 
 ## Contenu
 - Libellé : nom de l'élément, sans préfixe ; coupé avec « … », texte complet en info-bulle.
@@ -132,7 +133,7 @@ Contient `ActionBar` (donc `IconButton`, `DropdownMenu`, la confirmation `useCon
 Avec `SocleProvider color="tinted"` : ligne choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
 
 ## Décisions
-D-026, D-039, D-040, D-042, D-066, D-089, D-110, D-114, D-115, D-116, D-260, D-261, D-262, D-263, D-264, D-265, D-266, D-267, D-268
+D-026, D-039, D-040, D-042, D-066, D-089, D-110, D-114, D-115, D-116, D-260, D-261, D-262, D-263, D-264, D-265, D-266, D-267, D-268, D-565
 
 ## Questions ouvertes
 Aucune.
