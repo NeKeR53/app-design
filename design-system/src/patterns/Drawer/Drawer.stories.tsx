@@ -463,3 +463,22 @@ export const ToutReplierDansLEnTete: Story = {
     await expect(c.getByRole("button", { name: "Général" })).toHaveAttribute("aria-expanded", "false");
   },
 };
+
+/** D-560 : deux champs qui se suivent dans une section de panneau sont à 16 px, sans conteneur à ajouter. */
+export const ChampsEspaces: Story = {
+  render: () => (
+    <Drawer>
+      <Drawer.Section id="variable" title="Variable">
+        <TextInput label="Secret" isRequired defaultValue="DATABASE" />
+        <TextInput label="Clé" isRequired defaultValue="password" />
+      </Drawer.Section>
+    </Drawer>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const [a, b] = [c.getByRole("textbox", { name: /^Secret/ }), c.getByRole("textbox", { name: /^Clé/ })].map(
+      (input) => input.closest(".socle-field")!.getBoundingClientRect(),
+    );
+    await expect(Math.round(b!.top - a!.bottom)).toBe(16);
+  },
+};

@@ -199,7 +199,7 @@ export function CodeField({
   const describedBy = [description && !isInvalid ? helpId : null, isInvalid ? errId : null].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className="socle-box group/field flex w-fit max-w-full min-w-0 flex-col gap-1 font-sans text-md text-fg data-disabled:opacity-40" data-disabled={isDisabled || undefined} data-invalid={isInvalid || undefined}>
+    <div className="socle-box socle-field group/field flex w-fit max-w-full min-w-0 flex-col gap-1 font-sans text-md text-fg data-disabled:opacity-40" data-disabled={isDisabled || undefined} data-invalid={isInvalid || undefined}>
       <LabelContext.Provider value={{ htmlFor: inputId, id: labelId }}>
         <FieldLabel isRequired={isRequired} hidden={hideLabel} isReadOnly={isReadOnly}>
           {label}

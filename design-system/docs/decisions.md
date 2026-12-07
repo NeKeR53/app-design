@@ -4129,3 +4129,11 @@
 - Raison : retour d'Alexandre sur l'éditeur de profil d'Accès dans OneApp : légende collée au premier champ, cases et champs serrés, formulaire « illisible ».
 - Options écartées : laisser chaque app espacer ses champs (CSS maison, interdit) ; 12 px (trop serré en desktop, constaté).
 - Validation : demande d'Alexandre, 7 décembre 2026. Story `Fieldset/ParDefaut` (mesure des écarts).
+
+## D-560 — Champs : 16 px entre deux champs, quel que soit leur conteneur
+- Date : 2026-12-07
+- Portée : tous les champs (TextInput, TextArea, Select, ComboBox, NumberField, DatePicker, CheckboxGroup, RadioButtonGroup, CodeField, FileUpload, Fieldset…). Étend D-559.
+- Décision : chaque champ porte la classe `socle-field`. Deux champs qui se suivent sont à 16 px, dans n'importe quel conteneur : section de `Drawer`, corps de `Modal`, simple `div`. Dans une pile flex ou grid, l'écart du conteneur décide, et la marge s'efface (Fieldset, PageSection, rangée de champs courts). La règle est hors couche, dans `styles.css` : aucun utilitaire ne l'annule.
+- Raison : retour d'Alexandre sur le panneau d'une variable de Secrets dans OneApp : dans une section de panneau, le champ « Clé » était collé au champ « Secret », alors que le `Fieldset` des valeurs était espacé.
+- Options écartées : un conteneur de pile à ajouter par l'app (oubliable, la règle doit tenir seule) ; une pile flex dans chaque section de `Drawer` (casse les lignes de propriétés, qui se suivent sans écart).
+- Validation : demande d'Alexandre, 7 décembre 2026. Story `Drawer/ChampsEspaces` (mesure de l'écart).

@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.65.0] — 2026-12-07
+
+### Modifié
+- Champs : 16 px entre deux champs qui se suivent, quel que soit leur conteneur (section de `Drawer`, corps de `Modal`…) ; classe `socle-field` sur chaque champ (D-560).
+
 ## [1.64.0] — 2026-12-07
 
 ### Modifié

@@ -37,6 +37,18 @@
 }
 
 /*
+ * Écart entre deux champs (D-560) : 16 px, quel que soit leur conteneur (section de panneau,
+ * corps de modale, div simple). Dans une pile flex ou grid, l'écart du conteneur décide (Fieldset,
+ * PageSection : 16 px, D-559) : la marge s'efface. Hors couche, pour passer devant le m-0 du fieldset.
+ */
+.socle-field + .socle-field {
+  margin-top: 16px;
+}
+:is(.flex, .inline-flex, .grid, .inline-grid) > .socle-field {
+  margin-top: 0;
+}
+
+/*
  * Place de l'anneau de focus (D-425). Un conteneur qui défile (overflow autre que visible) rogne
  * tout ce qui dépasse de sa boîte, sur les deux axes : l'anneau d'un contrôle collé à son bord
  * perdait son haut et son bas (barre d'outils de Page). Deux classes :

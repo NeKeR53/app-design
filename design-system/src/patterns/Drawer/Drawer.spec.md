@@ -139,7 +139,7 @@ Aucune.
 - Dates et nombres au format de la langue de l'app.
 
 ## Densité
-Ligne de `--row-h` au moins ; marges `--pad`. Texte `--fs-md`.
+Ligne de `--row-h` au moins ; marges `--pad`. Texte `--fs-md`. Deux champs qui se suivent dans une section sont à 16 px, sans conteneur à ajouter (D-560).
 
 ## Clavier
 Ordre de tabulation : actions de l'en-tête, puis, par section, titre, actions de la section, actions des lignes et lignes qui s'ouvrent, de haut en bas. Une ligne qui s'ouvre a `aria-expanded`. Les lignes sans action ne prennent pas le focus.

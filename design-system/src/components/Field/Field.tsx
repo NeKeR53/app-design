@@ -27,7 +27,7 @@ const widths: Record<FieldWidth, string> = {
 /** Racine d'un champ : colonne de 4 px d'écart ; sur mobile, toute la largeur (D-133) ; désactivé à 40 %. */
 export function fieldRoot(width: FieldWidth | undefined = "full") {
   return cx(
-    "socle-box group/field flex max-w-full min-w-0 flex-col gap-1 font-sans text-md text-fg max-tablet:w-full",
+    "socle-box socle-field group/field flex max-w-full min-w-0 flex-col gap-1 font-sans text-md text-fg max-tablet:w-full",
     widths[width],
     "data-disabled:opacity-40",
   );

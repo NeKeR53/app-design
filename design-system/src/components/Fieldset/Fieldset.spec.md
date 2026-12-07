@@ -45,7 +45,7 @@ Normal ; erreur (phrase `--danger` sous le groupe, sans bord) ; désactivé (opa
 Légende longue : retour à la ligne.
 
 ## Densité
-Écart de 16 px entre champs et de 8 px sous la légende, dans les deux densités (D-559).
+Écart de 16 px entre champs et de 8 px sous la légende, dans les deux densités (D-559). Deux champs qui se suivent hors d'un Fieldset sont aussi à 16 px, quel que soit leur conteneur (D-560).
 
 ## Clavier
 Pas d'arrêt propre ; Tab parcourt les champs.

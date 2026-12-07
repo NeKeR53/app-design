@@ -30,7 +30,7 @@ export function Fieldset({ legend, description, error, isOptional, isDisabled, c
       disabled={isDisabled}
       aria-describedby={help ? `${id}-help` : undefined}
       aria-invalid={error ? true : undefined}
-      className="socle-box m-0 flex min-w-0 flex-col gap-1 border-0 p-0 font-sans text-md text-fg"
+      className="socle-box socle-field m-0 flex min-w-0 flex-col gap-1 border-0 p-0 font-sans text-md text-fg"
     >
       <legend className="mb-2 p-0 text-sm font-medium text-fg">
         {legend}

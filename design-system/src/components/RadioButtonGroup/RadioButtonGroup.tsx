@@ -69,7 +69,7 @@ export function RadioButtonGroup({ label, hideLabel, description, error, isRequi
         isInvalid: error ? true : undefined,
         validate: validate ? (v: string | null) => validate(v) : undefined,
       })}
-      className="socle-box group/field flex min-w-0 flex-col gap-1 font-sans text-md text-fg data-disabled:opacity-40"
+      className="socle-box socle-field group/field flex min-w-0 flex-col gap-1 font-sans text-md text-fg data-disabled:opacity-40"
     >
       <FieldLabel isRequired={isRequired} hidden={hideLabel} isReadOnly={rest.isReadOnly}>
         {label}
