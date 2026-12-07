@@ -2,7 +2,7 @@
  * Carte : conteneur neutre, variante chiffre clé, carte cliquable. Spec : Card.spec.md.
  * Validation : docs/validation/components/Nouveaux-P2-P3-v1.html (C1 et C2, options A).
  */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Link as RACLink } from "react-aria-components/Link";
 import { buttonReset, cx } from "../../lib/cx";
@@ -118,13 +118,13 @@ const TREND_ICON = { up: ArrowUp, down: ArrowDown, flat: Minus } as const;
  */
 const ROOT = cx(
   "socle-box relative flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface p-(--pad) font-sans text-md text-fg",
-  "has-[[data-card-target][data-hovered]]:transition-colors has-[[data-card-target][data-hovered]]:duration-[var(--dur-fast)] has-[[data-card-target][data-hovered]]:ease-standard",
-  "has-[[data-card-target][data-hovered]]:bg-hover",
-  "has-[[data-card-target][data-pressed]]:bg-selected",
+  // État de la cible relevé sur la carte (`data-hovered`, `data-pressed`), sans sélecteur `:has()` (D-569).
+  "data-hovered:transition-colors data-hovered:duration-[var(--dur-fast)] data-hovered:ease-standard",
+  "data-hovered:bg-hover",
+  "data-pressed:bg-selected",
   // Choisie : bord `--accent` doublé vers l'intérieur (2 px en tout), jamais rogné par une zone qui défile (D-539).
   "data-selected:border-accent data-selected:shadow-[inset_0_0_0_1px_var(--accent)]",
   "forced-colors:data-selected:outline-2 forced-colors:data-selected:outline-solid forced-colors:data-selected:outline-[color:Highlight] forced-colors:data-selected:-outline-offset-2",
-  "has-[[data-card-target][data-focus-visible]]:outline-1 has-[[data-card-target][data-focus-visible]]:outline-solid has-[[data-card-target][data-focus-visible]]:outline-focus has-[[data-card-target][data-focus-visible]]:-outline-offset-1",
 );
 
 /** La cible couvre toute la carte par un pseudo-élément ; le texte garde l'aspect d'un titre. */
@@ -132,6 +132,8 @@ const TARGET = cx(
   buttonReset,
   "cursor-pointer text-left text-inherit no-underline outline-none",
   "after:absolute after:inset-0 after:rounded-lg after:content-['']",
+  // Anneau de focus sur le pseudo-élément qui couvre la carte : il suit son bord, sans `:has()` (D-569).
+  "data-focus-visible:after:outline-1 data-focus-visible:after:outline-solid data-focus-visible:after:outline-focus data-focus-visible:after:-outline-offset-1",
 );
 
 /** Action sans icône ni rôle principal : en zone `row`, elle va dans « … ». */
@@ -167,15 +169,18 @@ export function Card(props: CardProps) {
   const name = metric ? props.label : props.title;
   const clickable = Boolean(href || onPress) && Boolean(name);
   const Heading = `h${headingLevel}` as const;
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  const relay = { onHoverChange: setHovered, onPressChange: setPressed };
 
   const target = !clickable ? (
     name
   ) : href ? (
-    <RACLink href={href} {...(onPress ? { onPress } : {})} {...(isSelected ? { "aria-current": true } : {})} data-card-target="" className={TARGET}>
+    <RACLink href={href} {...relay} {...(onPress ? { onPress } : {})} {...(isSelected ? { "aria-current": true } : {})} data-card-target="" className={TARGET}>
       {name}
     </RACLink>
   ) : (
-    <RACButton {...(onPress ? { onPress } : {})} {...(isSelected ? { "aria-current": true } : {})} data-card-target="" className={TARGET}>
+    <RACButton {...relay} {...(onPress ? { onPress } : {})} {...(isSelected ? { "aria-current": true } : {})} data-card-target="" className={TARGET}>
       {name}
     </RACButton>
   );
@@ -200,6 +205,8 @@ export function Card(props: CardProps) {
       className={ROOT}
       {...(clickable ? { "data-clickable": "" } : {})}
       {...(isSelected ? { "data-selected": "" } : {})}
+      {...(clickable && hovered ? { "data-hovered": "" } : {})}
+      {...(clickable && pressed ? { "data-pressed": "" } : {})}
       {...(loading || refreshing ? { "aria-busy": true } : {})}>
       {refreshing && <ReloadBar placement="overlay" label={m.refreshing} />}
       {(heading || menu || corner) && (

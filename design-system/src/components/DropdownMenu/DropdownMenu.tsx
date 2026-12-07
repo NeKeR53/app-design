@@ -27,6 +27,7 @@ import {
   MenuItem as RACMenuItem,
   MenuSection as RACMenuSection,
   MenuTrigger,
+  RootMenuTriggerStateContext,
   Separator,
   SubmenuTrigger,
 } from "react-aria-components/Menu";
@@ -35,7 +36,7 @@ import { Autocomplete } from "react-aria-components/Autocomplete";
 import { SearchField } from "react-aria-components/SearchField";
 import { Input } from "react-aria-components/Input";
 import { useFilter } from "react-aria-components/Autocomplete";
-import { Popover } from "react-aria-components/Popover";
+import { Popover, PopoverContext } from "react-aria-components/Popover";
 import { Dialog as AriaDialog, DialogTrigger } from "react-aria-components/Dialog";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
@@ -151,6 +152,30 @@ function MenuBody({ label, title, children, onClose, searchable }: { label: stri
   );
 }
 
+/**
+ * Menu ouvert depuis une ligne : `data-menu-open` sur la ligne (`[role="row"]`) tant qu'il est ouvert (D-569).
+ * Les actions de la ligne restent visibles en lisant cet attribut, sans sélecteur `:has()` recalculé à chaque focus.
+ */
+function useRowMenuMark(isOpen: boolean, anchor: () => Element | null | undefined) {
+  const read = useRef(anchor);
+  read.current = anchor;
+  useEffect(() => {
+    if (!isOpen) return;
+    const row = read.current()?.closest("[role=\"row\"]");
+    if (!row) return;
+    row.setAttribute("data-menu-open", "");
+    return () => row.removeAttribute("data-menu-open");
+  }, [isOpen]);
+}
+
+/** Dans un `MenuTrigger` : marque la ligne du déclencheur tant que le menu est ouvert. */
+function RowMenuMark() {
+  const state = useContext(RootMenuTriggerStateContext);
+  const popover = useContext(PopoverContext) as { triggerRef?: RefObject<Element | null> } | null;
+  useRowMenuMark(state?.isOpen ?? false, () => popover?.triggerRef?.current);
+  return null;
+}
+
 export function DropdownMenu({ trigger, label, title, placement = "bottom start", anchor, isOpen, onOpenChange, searchable, layout = "list", children }: DropdownMenuProps) {
   const iconItems = layout === "icons" ? iconLayoutItems(children) : null;
   if (iconItems) {
@@ -168,6 +193,7 @@ export function DropdownMenu({ trigger, label, title, placement = "bottom start"
   return (
     <MenuTrigger {...(isOpen !== undefined ? { isOpen } : {})} {...(onOpenChange ? { onOpenChange } : {})}>
       {trigger}
+      <RowMenuMark />
       <PopoverTopLayer>
         <Popover placement={placement} offset={4} containerPadding={8} className={popoverClass}>
           <MenuBody label={label} title={title} searchable={searchable}>
@@ -193,6 +219,7 @@ export function PinnedMenu({
   return (
     <MenuTrigger>
       {trigger}
+      <RowMenuMark />
       <PopoverTopLayer>
         <Popover placement={placement} shouldFlip={false} offset={4} containerPadding={8} className={popoverClass}>
           <MenuBody label={label}>{children}</MenuBody>
@@ -253,6 +280,7 @@ function AnchoredMenu({
   }, [isOpen, point]);
 
   const triggerRef = (point ? pointRef : anchor) as RefObject<Element | null>;
+  useRowMenuMark(isOpen && !point, () => (point ? null : (anchor as RefObject<Element | null>).current));
   // Dans un <dialog> modal, le menu va dans ce dialog (D-486) : celui de l'élément visé, ou celui qui est sous le point.
   const layerAnchor = () => (point ? document.elementFromPoint(point.x, point.y) : (anchor as RefObject<Element | null>).current);
   return (

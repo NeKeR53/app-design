@@ -351,7 +351,7 @@ function Actions({ actions }: { actions: SidebarAction[] }) {
   // Le dernier menu (en général « … ») s'ouvre aussi au clic droit, à l'appui long et à Maj+F10.
   const rowMenu = shown.map((a) => Boolean(a.menu)).lastIndexOf(true);
   return (
-    <span className="hidden items-center gap-0.5 group-data-focus-visible:flex group-data-hovered:flex group-has-[[aria-haspopup][aria-expanded=true]]:flex">
+    <span className="hidden items-center gap-0.5 group-data-focus-visible:flex group-data-hovered:flex group-data-menu-open:flex">
       {shown.map((a, i) =>
         a.menu ? (
           <DropdownMenu key={a.label} label={a.label} placement="bottom end" trigger={<SmallAction action={a} rowMenu={i === rowMenu} />}>
@@ -424,7 +424,7 @@ const ItemBody = memo(function ItemBody({ depth, last, hue, icon, label, hasKids
         </HintTooltip>
       )}
       {count !== undefined && !ind && (
-        <span className={cx("px-1 text-sm text-fg-3 tabular-nums group-data-selected:text-fg-2", Boolean(actions?.length) && "group-data-focus-visible:hidden group-data-hovered:hidden group-has-[[aria-haspopup][aria-expanded=true]]:hidden")}>
+        <span className={cx("px-1 text-sm text-fg-3 tabular-nums group-data-selected:text-fg-2", Boolean(actions?.length) && "group-data-focus-visible:hidden group-data-hovered:hidden group-data-menu-open:hidden")}>
           {count > 99 ? "99+" : count}
         </span>
       )}
@@ -566,7 +566,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
                     className={cx(
                       "flex shrink-0 items-center gap-1.5",
                       hasButtons &&
-                        "group-data-focus-visible:hidden group-data-hovered:hidden group-has-[[aria-haspopup][aria-expanded=true]]:hidden",
+                        "group-data-focus-visible:hidden group-data-hovered:hidden group-data-menu-open:hidden",
                     )}
                   >
                     {indicator && (
@@ -587,7 +587,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
                 )}
                 {/* « … » à droite de la ligne du titre ; son icône s'aligne sur l'étiquette de la ligne 2 (D-368). */}
                 {hasButtons && (
-                  <span className="-mr-1 hidden gap-0.5 group-data-focus-visible:inline-flex group-data-hovered:inline-flex group-has-[[aria-haspopup][aria-expanded=true]]:inline-flex">
+                  <span className="-mr-1 hidden gap-0.5 group-data-focus-visible:inline-flex group-data-hovered:inline-flex group-data-menu-open:inline-flex">
                     {/* Deux boutons au plus : une action rapide avec le « … », deux sans lui (D-053, D-381) ;
                         « Renommer » en tête, avec son raccourci F2 (D-489). */}
                     {rename && <SmallAction action={rename} shortcut="F2" />}

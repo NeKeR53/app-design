@@ -99,6 +99,8 @@ function SwatchTip({ anchor, text, isHovered, isFocusVisible }: { anchor: RefObj
     () => ({ isOpen: open, open: () => {}, close: () => setHoverOpen(false), shouldSkipAnimation: false }) as TooltipTriggerState,
     [open],
   );
+  // Bulle montée seulement ouverte (D-569).
+  if (!open) return null;
   return (
     <TooltipTriggerStateContext.Provider value={state}>
       <TopLayer anchor={anchor}>

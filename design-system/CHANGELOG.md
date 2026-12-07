@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.72.0] — 2026-12-07
+
+### Modifié
+- Info-bulles de texte coupé et indices d'état : un seul écouteur partagé par type sur le document, au lieu de six par texte ; la bulle n'est montée qu'ouverte (aussi pour `SegmentedControl`, `IconPicker`, `ColorPicker`, options de liste) (D-569).
+- Actions de ligne (Sidebar, Table, List, TreeView) : `data-menu-open` posé sur la ligne par le menu ouvert, et `:focus-within`, au lieu de sélecteurs `:has()` (D-569).
+- `Card` cliquable : survol et appui relevés sur la carte (`data-hovered`, `data-pressed`), anneau de focus sur le pseudo-élément qui la couvre ; plus de `:has()` (D-569).
+- Barre de chargement (`socle-reload`) animée sur `transform` : plus de mise en page à chaque image (D-569).
+
 ## [1.71.1] — 2026-12-07
 
 ### Corrigé

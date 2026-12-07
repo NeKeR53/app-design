@@ -135,7 +135,9 @@ export const Bouton: Story = {
     await userEvent.tab();
     await expect(button).toHaveFocus();
     const card = canvasElement.querySelector<HTMLElement>("[data-clickable]")!;
-    await expect(getComputedStyle(card).outlineStyle).toBe("solid");
+    // L'anneau est sur le pseudo-élément qui couvre la carte (D-569) : il en suit le bord.
+    await expect(getComputedStyle(button, "::after").outlineStyle).toBe("solid");
+    await expect(getComputedStyle(button, "::after").borderRadius).toBe(getComputedStyle(card).borderRadius);
     await userEvent.keyboard("{Enter}");
     await expect(args.onPress).toHaveBeenCalledTimes(1);
     // Un clic n'importe où sur la carte atteint le bouton (pseudo-élément qui la couvre).

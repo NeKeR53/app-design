@@ -195,7 +195,7 @@ export function List({
             {highlight(it.title, terms)}
           </OverflowTooltip>
           {it.meta && (
-            <span className={cx("shrink-0 text-sm text-fg-3 tabular-nums group-data-selected/item:text-fg-2", itemActions && "group-data-focus-visible/item:hidden group-data-hovered/item:hidden group-data-selected/item:hidden group-has-[[aria-haspopup][aria-expanded=true]]/item:hidden")}>
+            <span className={cx("shrink-0 text-sm text-fg-3 tabular-nums group-data-selected/item:text-fg-2", itemActions && "group-data-focus-visible/item:hidden group-data-hovered/item:hidden group-data-selected/item:hidden group-data-menu-open/item:hidden")}>
               {it.meta}
             </span>
           )}
@@ -278,7 +278,7 @@ export function List({
 export function ItemActions({ actions }: { actions: TableRowAction[] }) {
   return (
     // Visibles aussi tant que leur menu est ouvert : il reste ancré à « … » (appui long, clic droit).
-    <span className="hidden shrink-0 gap-0.5 group-data-focus-visible/item:flex group-data-hovered/item:flex group-data-selected/item:flex group-has-[[aria-haspopup][aria-expanded=true]]/item:flex">
+    <span className="hidden shrink-0 gap-0.5 group-data-focus-visible/item:flex group-data-hovered/item:flex group-data-selected/item:flex group-data-menu-open/item:flex">
       {actions.map((a) => {
         const button = (
           <Tooltip content={a.label}>

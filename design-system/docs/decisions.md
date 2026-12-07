@@ -4202,3 +4202,14 @@
 - Raison : demande du fil de mesure du lag Windows de OneApp : en build minifiée, le profileur de React montrait des noms d'une lettre ; et le surlignage du menu semblait rester sur la page précédente en ouvrant la page Performance.
 - Options écartées : garder les noms de fonction (perdus à la minification) ; désactiver la minification des noms dans l'app (bundle plus lourd, ne vaut que pour une app).
 - Validation : demande relayée par le coordinateur, 7 décembre 2026. Story `Sidebar/PageHorsMenu`.
+
+## D-569 — Coût des interactions : écouteurs partagés, pas de `:has()` d'état, animations sur le compositeur
+- Date : 2026-12-07
+- Portée : OverflowTooltip, HintTooltip, TruncatedText, SegmentedControl, IconPicker, ColorPicker ; actions de ligne de Sidebar, Table, List, TreeView ; Card ; barre `socle-reload`.
+- Décision :
+  - une info-bulle de survol ne pose aucun écouteur par élément : un seul écouteur par type (`pointerover`, `pointerout`, `pointerdown`, `focusin`, `focusout`, `keydown`) sur le document, partagé par toutes ; la bulle n'est montée que quand elle s'ouvre ;
+  - un style qui dépend de l'état d'un descendant (focus, survol, menu ouvert) ne passe pas par `:has()` : le composant pose un attribut sur l'ancêtre (`data-menu-open` sur la ligne d'un menu ouvert, `data-hovered` et `data-pressed` sur une carte), ou utilise `:focus-within` ;
+  - une animation sans fin n'anime que `transform` ou `opacity`.
+- Raison : mesure du fil « lag Windows » de OneApp : 1 066 écouteurs sur la page d'un produit, dont 162 posés par les info-bulles de texte coupé (six par texte, plus une bulle fermée montée pour chacun) ; 70 règles `:has()`, dont une vingtaine recalculées à chaque focus ou survol ; une barre de chargement animée sur `left`, qui refaisait la mise en page à chaque image.
+- Options écartées : garder les écouteurs et retirer les info-bulles (perte du texte complet) ; `:has()` limité par `@supports` (même coût là où il est supporté).
+- Validation : demande d'Alexandre relayée par le coordinateur, 7 décembre 2026. Stories `Card/Bouton` (anneau sur le pseudo-élément), `Table/*` et `Sidebar/*` (actions de ligne).

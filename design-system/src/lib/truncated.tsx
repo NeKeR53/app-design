@@ -52,6 +52,8 @@ export function TruncatedText({ text, textClass = "min-w-0 truncate", highlighte
       >
         {text}
       </span>
+      {/* Bulle montée seulement ouverte (D-569). */}
+      {open ? (
       <TooltipTriggerStateContext.Provider value={state}>
         <TopLayer anchor={ref}>
           <RACTooltip triggerRef={ref} placement="bottom" offset={6} containerPadding={8} className={TOOLTIP_CLASS}>
@@ -59,6 +61,7 @@ export function TruncatedText({ text, textClass = "min-w-0 truncate", highlighte
           </RACTooltip>
         </TopLayer>
       </TooltipTriggerStateContext.Provider>
+      ) : null}
     </>
   );
 }

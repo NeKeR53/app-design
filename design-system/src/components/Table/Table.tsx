@@ -739,13 +739,13 @@ function RowActions({ actions, rowTitle }: { actions: TableRowAction[]; rowTitle
     <span
       className={cx(
         "pointer-events-none flex justify-end gap-0.5 opacity-0",
-        // `:hover` et `:focus-visible` plutôt que l'état de React Aria : une ligne sans sélection ni action ne les reçoit pas.
+        // `:hover` et `:focus-within` plutôt que l'état de React Aria : une ligne sans sélection ni action ne les reçoit pas.
         "group-hover/row:pointer-events-auto group-hover/row:opacity-100",
         "group-data-hovered/row:pointer-events-auto group-data-hovered/row:opacity-100",
-        "group-has-[:focus-visible]/row:pointer-events-auto group-has-[:focus-visible]/row:opacity-100",
+        "group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100",
         "group-data-focus-visible/row:pointer-events-auto group-data-focus-visible/row:opacity-100",
         "group-data-selected/row:pointer-events-auto group-data-selected/row:opacity-100",
-        "group-has-[[aria-haspopup][aria-expanded=true]]/row:pointer-events-auto group-has-[[aria-haspopup][aria-expanded=true]]/row:opacity-100",
+        "group-data-menu-open/row:pointer-events-auto group-data-menu-open/row:opacity-100",
       )}
     >
       {actions.map((a) => {

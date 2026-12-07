@@ -395,7 +395,7 @@ export function TreeView({
                     <span
                       className={cx(
                         "[grid-area:1/1] px-1 text-sm text-fg-3 tabular-nums group-data-selected/row:text-fg-2",
-                        nodeActions.length > 0 && "group-data-focus-visible/row:invisible group-data-hovered/row:invisible group-data-selected/row:invisible group-has-[[aria-haspopup][aria-expanded=true]]/row:invisible",
+                        nodeActions.length > 0 && "group-data-focus-visible/row:invisible group-data-hovered/row:invisible group-data-selected/row:invisible group-data-menu-open/row:invisible",
                       )}
                     >
                       {n.meta}
@@ -404,7 +404,7 @@ export function TreeView({
                   {nodeActions.length > 0 && (
                     <span
                       data-tree-actions=""
-                      className="invisible [grid-area:1/1] group-data-focus-visible/row:visible group-data-focus-within/row:visible group-data-hovered/row:visible group-data-selected/row:visible group-has-[[aria-haspopup][aria-expanded=true]]/row:visible pointer-coarse:visible"
+                      className="invisible [grid-area:1/1] group-data-focus-visible/row:visible group-data-focus-within/row:visible group-data-hovered/row:visible group-data-selected/row:visible group-data-menu-open/row:visible pointer-coarse:visible"
                     >
                       <ActionBar
                         zone="row"

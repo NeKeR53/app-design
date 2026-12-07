@@ -13,43 +13,85 @@ import { TopLayer } from "../../lib/topLayer";
 
 const HOST = '[role="tab"],[role="row"],[role="columnheader"],[role="gridcell"],[role="menuitem"],[role="menuitemradio"],button,a';
 
+/*
+ * Écouteurs partagés (D-569) : un seul écouteur par type sur le document, pour toutes les info-bulles de l'app,
+ * au lieu de six par texte coupé. Chaque hôte (onglet, ligne, cellule, bouton) s'inscrit dans `hosts`.
+ */
+interface HostEntry {
+  show: (now: boolean) => void;
+  hide: () => void;
+}
+const hosts = new Map<Element, Set<HostEntry>>();
+const shown = new Set<HostEntry>();
+
+function hostOf(target: EventTarget | null): Element | null {
+  for (let el = target instanceof Element ? target : null; el; el = el.parentElement) if (hosts.has(el)) return el;
+  return null;
+}
+const each = (host: Element | null, run: (entry: HostEntry) => void) => {
+  if (host) for (const entry of hosts.get(host) ?? []) run(entry);
+};
+let installed = false;
+function install() {
+  if (installed || typeof document === "undefined") return;
+  installed = true;
+  const opts = { capture: true, passive: true } as const;
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const host = hostOf(e.target);
+    if (host && !(e.relatedTarget instanceof Node && host.contains(e.relatedTarget))) each(host, (entry) => entry.show(false));
+  }, opts);
+  document.addEventListener("pointerout", (e) => {
+    const host = hostOf(e.target);
+    if (host && !(e.relatedTarget instanceof Node && host.contains(e.relatedTarget))) each(host, (entry) => entry.hide());
+  }, opts);
+  document.addEventListener("pointerdown", (e) => each(hostOf(e.target), (entry) => entry.hide()), opts);
+  document.addEventListener("focusin", (e) => {
+    const host = e.target instanceof Element && hosts.has(e.target) ? e.target : null;
+    if (host?.matches(":focus-visible")) each(host, (entry) => entry.show(true));
+  }, opts);
+  document.addEventListener("focusout", (e) => each(e.target instanceof Element && hosts.has(e.target) ? e.target : null, (entry) => entry.hide()), opts);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") for (const entry of [...shown]) entry.hide();
+  }, opts);
+}
+
 function useHoverTooltip(ref: RefObject<HTMLElement | null>, onlyIfCut: boolean, rowRef?: { current: HTMLElement | null }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    install();
     const host = onlyIfCut ? (el.closest<HTMLElement>(HOST) ?? el) : el;
     // Bulle à côté : ancrée à la ligne entière (et non à sa cellule), pour s'ouvrir hors de la liste.
     if (rowRef) rowRef.current = host.closest<HTMLElement>('[role="row"]') ?? host;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const allowed = () => !onlyIfCut || el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
-    const show = (now: boolean) => {
-      clearTimeout(timer);
-      if (!allowed()) return;
-      if (now) setOpen(true);
-      else timer = setTimeout(() => setOpen(true), TOOLTIP_DELAY);
+    const entry: HostEntry = {
+      show: (now) => {
+        clearTimeout(timer);
+        if (!allowed()) return;
+        const openNow = () => {
+          shown.add(entry);
+          setOpen(true);
+        };
+        if (now) openNow();
+        else timer = setTimeout(openNow, TOOLTIP_DELAY);
+      },
+      hide: () => {
+        clearTimeout(timer);
+        if (!shown.delete(entry)) return;
+        setOpen(false);
+      },
     };
-    const hide = () => {
-      clearTimeout(timer);
-      setOpen(false);
-    };
-    const enter = (e: PointerEvent) => e.pointerType === "mouse" && show(false);
-    const focus = () => host.matches(":focus-visible") && show(true);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && hide();
-    host.addEventListener("pointerenter", enter);
-    host.addEventListener("pointerleave", hide);
-    host.addEventListener("pointerdown", hide);
-    host.addEventListener("focus", focus);
-    host.addEventListener("blur", hide);
-    window.addEventListener("keydown", esc);
+    const set = hosts.get(host) ?? new Set<HostEntry>();
+    set.add(entry);
+    hosts.set(host, set);
     return () => {
       clearTimeout(timer);
-      host.removeEventListener("pointerenter", enter);
-      host.removeEventListener("pointerleave", hide);
-      host.removeEventListener("pointerdown", hide);
-      host.removeEventListener("focus", focus);
-      host.removeEventListener("blur", hide);
-      window.removeEventListener("keydown", esc);
+      shown.delete(entry);
+      set.delete(entry);
+      if (!set.size) hosts.delete(host);
     };
   }, [ref, onlyIfCut, rowRef]);
   return [open, setOpen] as const;
@@ -93,7 +135,8 @@ export function OverflowTooltip({ text, textClass, children, beside = false }: {
       <span ref={ref} className={textClass ?? "min-w-0 truncate"}>
         {children ?? text}
       </span>
-      <Bubble anchor={beside ? rowRef : ref} open={open} setOpen={setOpen} text={text} placement={beside ? "end" : "bottom"} />
+      {/* Bulle montée seulement ouverte : une liste de 1 000 lignes ne garde pas 1 000 bulles fermées (D-569). */}
+      {open ? <Bubble anchor={beside ? rowRef : ref} open={open} setOpen={setOpen} text={text} placement={beside ? "end" : "bottom"} /> : null}
     </>
   );
 }
@@ -106,7 +149,7 @@ export function HintTooltip({ label, frameClass, children }: { label: string; fr
       <span ref={ref} role="img" aria-label={label} className={frameClass}>
         {children}
       </span>
-      <Bubble anchor={ref} open={open} setOpen={setOpen} text={label} />
+      {open ? <Bubble anchor={ref} open={open} setOpen={setOpen} text={label} /> : null}
     </>
   );
 }
