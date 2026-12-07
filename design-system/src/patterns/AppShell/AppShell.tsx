@@ -727,4 +727,4 @@ function BarSearch({ children }: { children: ReactNode }) {
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 AppShell.displayName = "AppShell";
-PageBar.displayName = "AppShell.PageBar";
+Object.assign(PageBar, { displayName: "AppShell.PageBar" });

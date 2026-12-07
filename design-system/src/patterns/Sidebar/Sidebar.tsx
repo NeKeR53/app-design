@@ -799,8 +799,8 @@ Sidebar.Workspace = Workspace;
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 Sidebar.displayName = "Sidebar";
-Item.displayName = "Sidebar.Item";
-TwoLine.displayName = "Sidebar.TreeItem";
-Section.displayName = "Sidebar.Section";
-Account.displayName = "Sidebar.Account";
-Workspace.displayName = "Sidebar.Workspace";
+Object.assign(Item, { displayName: "Sidebar.Item" });
+Object.assign(TwoLine, { displayName: "Sidebar.TreeItem" });
+Object.assign(Section, { displayName: "Sidebar.Section" });
+Object.assign(Account, { displayName: "Sidebar.Account" });
+Object.assign(Workspace, { displayName: "Sidebar.Workspace" });

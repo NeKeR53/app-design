@@ -84,4 +84,4 @@ RadioButtonGroup.Option = Option;
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 RadioButtonGroup.displayName = "RadioButtonGroup";
-Option.displayName = "RadioButtonGroup.Option";
+Object.assign(Option, { displayName: "RadioButtonGroup.Option" });

@@ -652,4 +652,4 @@ Drawer.Row = PropertyRow;
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 Drawer.displayName = "Drawer";
 PropertyRow.displayName = "PropertyRow";
-Section.displayName = "Drawer.Section";
+Object.assign(Section, { displayName: "Drawer.Section" });
