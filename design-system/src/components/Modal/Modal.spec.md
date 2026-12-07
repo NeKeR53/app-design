@@ -42,7 +42,7 @@ Ne pas l'utiliser pour :
 | `sm` | 400 px | Une question, un champ ; la confirmation. |
 | `md` (défaut) | 560 px | Un formulaire court. |
 | `lg` | 800 px | Un tableau, un aperçu. |
-| `xl` | 1080 × 720 px, corps sans marge | Un gabarit dans la modale : SettingsPage (D-015). |
+| `xl` | 75 % de la fenêtre en largeur et en hauteur, au moins 1080 × 720 px si la fenêtre le permet ; suit le redimensionnement ; corps sans marge (D-555) | Les modales riches : un gabarit (SettingsPage, D-015), un tableau à panneau de détail, une fiche complète. Pas pour un choix simple (une personne, une confirmation). |
 
 Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 
@@ -60,7 +60,7 @@ Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 | `isBusy` | `boolean` | `false` | Action en cours : rien ne ferme la modale, le × est désactivé, `aria-busy`. L'app met son bouton en chargement (`Button isPending`). |
 | `returnFocusTo` | `HTMLElement \| () => HTMLElement \| null` | aucun | Élément qui reçoit le focus à la fermeture, à la place du déclencheur. Sans lui : le déclencheur, ou le focus de repli s'il a disparu (voir Comportement). |
 | `isMovable` | `boolean` | `false` | Fenêtre non modale, sans fond, déplaçable (en-tête, Alt+Maj+flèches), position mémorisée (D-516). |
-| `isMaximizable` | `boolean` | `false` | « Agrandir » / « Restaurer » et double-clic sur l'en-tête (D-516). |
+| `isMaximizable` | `boolean` | `false` | « Agrandir » / « Restaurer » et double-clic sur l'en-tête (D-516). Inutile avec `xl`, qui prend déjà 75 % de la fenêtre (D-555). |
 | `storageId` | `string` | le titre | Mémoire de la position d'une fenêtre déplaçable. |
 | `toolbar` | `ReactNode` | aucune | Barre d'outils sous le titre, pour `xl` (D-521). |
 | `detail` | `ReactNode` | aucun | Panneau de détail de 360 px à droite du corps, pour `xl` (D-521). |
@@ -156,7 +156,7 @@ Les largeurs sont les mêmes dans les deux densités.
 ## Taille d'écran
 - Mobile (≤ 640 px, D-013) : `sm` et `md` centrées, sur toute la largeur moins 16 px de marge ; `lg` et `xl` en plein écran, sans rayon ni bord (D-121).
 - Sur mobile, les boutons du pied se partagent la largeur.
-- Tablette et bureau : tailles de D-120, réduites si la fenêtre est plus petite.
+- Tablette et bureau : tailles de D-120 (`xl` : 75 % de la fenêtre, D-555), réduites si la fenêtre est plus petite.
 
 ## Erreurs
 - Modal : l'app montre l'erreur dans le corps (message sous le champ, D-022) et garde la modale ouverte.
@@ -177,7 +177,7 @@ Tout est verrouillé, sauf ce que l'app passe par props : taille, description, p
 - `Action.confirm` (modèle Action, P2) appelle `useConfirm`.
 
 ## Décisions
-D-007, D-008, D-013, D-014, D-015, D-022, D-040, D-089, D-105, D-120, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-490, D-516, D-521
+D-007, D-008, D-013, D-014, D-015, D-022, D-040, D-089, D-105, D-120, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-490, D-516, D-521, D-555
 
 ## Questions ouvertes
 Aucune.

@@ -4089,3 +4089,11 @@
 - Raison : Retour d'Alexandre depuis OneApp : Usine doit pouvoir tout replier ou tout déplier, comme Secrets.
 - Options écartées : Un bouton « Tout replier » dans le tableau (une seconde barre au-dessus du tableau).
 - Validation : demande d'Alexandre, 7 décembre 2026. Story `Table/GroupesControles`.
+
+## D-555 — Modal `xl` : 75 % de la fenêtre
+- Date : 2026-12-07
+- Portée : Modal (`size="xl"`), remplace la taille fixe `xl` de D-120
+- Décision : Une modale `xl` occupe 75 % de la fenêtre en largeur et en hauteur et suit son redimensionnement ; elle garde au moins 1080 × 720 px quand la fenêtre le permet, et reste dans la fenêtre sinon. Elle sert aux modales riches (réglages, tableau avec panneau de détail, fiche complète). Les choix simples gardent `sm`, `md` ou `lg`. Avec cette taille, « Agrandir / Restaurer » (`isMaximizable`) n'est plus utile.
+- Raison : Retour d'Alexandre depuis OneApp : sur un grand écran, la modale de 1080 × 720 px est trop petite ; il veut environ 75 % de la fenêtre, sans bouton pour agrandir ou réduire.
+- Options écartées : Une cinquième taille (deux tailles proches pour le même usage) ; plein écran (on perd le repère de la page derrière).
+- Validation : demande d'Alexandre, 7 décembre 2026. Story `Modal/Tailles`.

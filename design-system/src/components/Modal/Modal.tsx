@@ -30,7 +30,7 @@ export interface ModalProps {
   children?: ReactNode;
   /** Pied : des `Button`, « Annuler » puis l'action (D-124). */
   footer?: ReactNode;
-  /** Taille (D-120) : `sm` 400 px, `md` 560 px, `lg` 800 px, `xl` 1080 × 720 px sans marge. */
+  /** Taille (D-120) : `sm` 400 px, `md` 560 px, `lg` 800 px, `xl` 75 % de la fenêtre (1080 × 720 px au moins), sans marge (D-555). */
   size?: ModalSize;
   /** Action en cours : rien ne ferme la modale, le × est désactivé (D-122). */
   isBusy?: boolean;
@@ -75,7 +75,8 @@ const widths: Record<ModalSize, string> = {
   sm: "w-[400px]",
   md: "w-[560px]",
   lg: "w-[800px]",
-  xl: "w-[1080px] h-[720px]",
+  // 75 % de la fenêtre, qui suit son redimensionnement ; jamais moins de 1080 × 720 px si la fenêtre le permet (D-555).
+  xl: "w-[max(75vw,min(1080px,100%))] h-[max(75vh,min(720px,100%))]",
 };
 
 /** Fenêtre : surface flottante, rayon 12 px (D-040) ; plein écran sur mobile pour `lg` et `xl` (D-121). */

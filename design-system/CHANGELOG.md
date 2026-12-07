@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.61.0] — 2026-12-07
+
+### Modifié
+- `Modal` `size="xl"` : 75 % de la fenêtre en largeur et en hauteur, au moins 1080 × 720 px si la place le permet, suit le redimensionnement (D-555).
+
 ## [1.60.0] — 2026-12-07
 
 ### Ajouté
