@@ -3960,10 +3960,11 @@
 - Options écartées : Ne jamais focaliser le premier champ (le clavier y perd).
 - Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026.
 
-## D-538 — Barre du haut et bandeau : même écart, compteur dans son bouton
+## D-538 — Barre du haut aérée autour du compteur de la cloche
 - Date : 2026-12-07
 - Portée : AppShell (actions de la barre du haut, `contentBar`), NotificationCenter
-- Décision : Les éléments de la barre du haut et ceux du bandeau de la page sont espacés de 4 px (`gap-1`), le même écart des deux côtés. Le compteur de la cloche reste dans le carré de son bouton (coin haut droit) : il ne mord plus sur l'icône voisine.
+- Décision : Les actions de la barre du haut sont espacées de 12 px (`gap-3`) ; le bandeau de la page, de 4 px (`gap-1`). Le compteur de la cloche reste une pastille qui déborde sur le coin haut droit du bouton : l'écart de 12 px l'empêche de toucher l'icône voisine.
+- Options écartées : Le compteur rentré dans le carré du bouton (essayé le 7 décembre) : la cloche n'était plus reconnaissable.
 - Raison : Retour d'Alexandre depuis OneApp : le compteur débordait sur l'icône de droite, et le bandeau était plus aéré (8 px) que la barre du haut (2 px).
 - Validation : demande d'Alexandre, 7 décembre 2026.
 

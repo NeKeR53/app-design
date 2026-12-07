@@ -71,7 +71,7 @@ export function NotificationCenter() {
             <span
               aria-hidden="true"
               data-testid="notification-count"
-              className="absolute -top-1 right-0 h-[15px] min-w-[15px] rounded-full bg-accent px-1 text-center text-[10px] leading-[15px] font-semibold text-accent-fg shadow-[0_0_0_2px_var(--surface)]"
+              className="absolute -top-1.5 -right-2 h-[15px] min-w-[15px] rounded-full bg-accent px-1 text-center text-[10px] leading-[15px] font-semibold text-accent-fg shadow-[0_0_0_2px_var(--surface)]"
             >
               {unreadBadge(unread)}
             </span>

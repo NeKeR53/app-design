@@ -359,7 +359,7 @@ export function AppShell(props: AppShellProps) {
           {/* Actions de la page (D-222) : le slot prend la place libre, sans dépendre de son contenu ;
               ActionBar y replie ses actions quand la place manque (D-221), avant les onglets de vues.
               Sa largeur minimale (--socle-fit-min) est posée par ActionBar : ce qui reste tout replié. */}
-          <div data-socle-fit="" className="flex min-w-[var(--socle-fit-min,min-content)] flex-1 basis-0 items-center justify-end gap-1">
+          <div data-socle-fit="" className="flex min-w-[var(--socle-fit-min,min-content)] flex-1 basis-0 items-center justify-end gap-3">
             <span ref={bar.slotRefs.actions} className="contents" />
             {actions}
             {detail && detailExpandable && !floating && showDetail && (
