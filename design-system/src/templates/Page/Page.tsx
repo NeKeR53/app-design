@@ -249,7 +249,7 @@ export function PageToolbar({
         // Le contrôle atteint au clavier défile jusqu'à la vue, anneau compris (D-425) : le navigateur
         // ne fait pas défiler un contrôle à moitié visible.
         onFocus={(e) => (e.target as HTMLElement).scrollIntoView?.({ block: "nearest", inline: "nearest" })}
-        className="socle-focus-room flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0">
+        className={cx("socle-focus-room flex min-w-0 flex-1 items-center overflow-x-auto whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0", appearance === "band" ? "gap-1" : "gap-2")}>
         {toolbar}
       </div>
       {actions && actions.length > 0 && (
@@ -272,7 +272,7 @@ export function PageToolbar({
       ) : (
         // `band` : un bandeau gris aux coins arrondis, dans la marge de la page, qui sépare les contrôles du contenu (D-532).
         <PageColumn width={width}>
-          <div className="flex items-center gap-2 rounded-lg bg-field px-1.5 py-1">{row}</div>
+          <div className="flex min-h-9 items-center gap-1 rounded-lg bg-field px-1.5 py-1">{row}</div>
         </PageColumn>
       )}
     </div>
@@ -286,7 +286,8 @@ export interface PageProps {
   actions?: ReadonlyArray<Action>;
   /**
    * Aspect de la barre d'outils (D-532). `bar` (défaut) : une ligne sur toute la largeur, filet dessous. `band` : un
-   * bandeau gris arrondi dans la marge de la page, qui sépare nettement les contrôles du contenu.
+   * bandeau gris arrondi dans la marge de la page, qui sépare nettement les contrôles du contenu ; écarts et hauteur de
+   * `AppShell contentBar`. Défaut `band` sous un `TopBarActionsProvider` (D-575).
    */
   toolbarAppearance?: "bar" | "band";
   /** Sujet des actions, pour leur nom accessible. */
@@ -323,7 +324,7 @@ export interface PageProps {
 /** Page composée : barre d'outils, contenu, pied (D-217) ; dépôt de fichiers sur toute la page (D-418). */
 export function Page({
   toolbar,
-  toolbarAppearance = "bar",
+  toolbarAppearance,
   actions,
   actionsLabel,
   onActionError,
@@ -343,8 +344,11 @@ export function Page({
   const refreshing = isRefreshing && state === "ready";
   const m = useMessages();
   // La barre du haut de l'app reçoit les actions quand elle le permet (D-561) : la barre d'outils ne les dessine pas.
-  const inTopBar = useTopBarActions(actions, { subject: actionsLabel, onError: onActionError, onDone: onActionDone });
-  const barActions = inTopBar ? undefined : actions;
+  // Sous un `TopBarActionsProvider` (D-575) : Actualiser monte dans la barre du haut ; les autres actions et la
+  // `toolbar` vont dans le bandeau gris, comme `AppShell contentBar` (D-553).
+  const { hosted, local } = useTopBarActions(actions, { subject: actionsLabel, onError: onActionError, onDone: onActionDone });
+  const barActions = hosted ? local : actions;
+  const appearance = toolbarAppearance ?? (hosted ? "band" : "bar");
   const hasBar = toolbar !== undefined || (barActions && barActions.length > 0);
   const { dropProps, showDrop } = useFileDrop({ onDropFiles, isDraggingFiles });
   const content = state === "loading" ? <PageSkeleton label={loadingLabel} /> : state === "error" ? <PageError onRetry={onRetry} /> : children;
@@ -353,7 +357,7 @@ export function Page({
       {hasBar && (
         <PageToolbar
           width={width}
-          appearance={toolbarAppearance}
+          appearance={appearance}
           toolbar={toolbar}
           actions={barActions}
           actionsLabel={actionsLabel}

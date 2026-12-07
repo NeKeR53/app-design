@@ -1,7 +1,8 @@
 /*
  * Actions des gabarits dans la barre du haut (D-561). Spec : AppShell.spec.md, Page.spec.md, ListPage.spec.md.
- * L'app dit, par `TopBarActionsProvider`, qu'une barre du haut reçoit les actions de la page : `Page` et `ListPage`
- * les lui remettent au lieu de les dessiner dans leur barre d'outils ou leur en-tête.
+ * L'app dit, par `TopBarActionsProvider`, qu'une barre du haut reçoit les actions de la page. `Page` et `ListPage` lui
+ * remettent seulement l'action de l'app pour la vue, Actualiser (`kind: "refresh"`) ; les actions du contenu (ajouter,
+ * exporter, tout replier) restent à droite de leur bandeau, la recherche et les filtres à gauche (D-575, D-553).
  */
 import { createContext, useContext, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import type { Action } from "../ActionBar/ActionBar";
@@ -27,7 +28,10 @@ export interface TopBarActionsProviderProps {
   children: ReactNode;
 }
 
-/** Dit aux gabarits que la barre du haut reçoit leurs actions (D-561). Sans lui, rien ne change. */
+/**
+ * Dit aux gabarits que la barre du haut reçoit leur Actualiser, et qu'ils posent leurs filtres et leurs actions du
+ * contenu dans un bandeau gris, comme `AppShell contentBar` (D-561, D-575). Sans lui, rien ne change.
+ */
 export function TopBarActionsProvider({ onChange, children }: TopBarActionsProviderProps) {
   const latest = useRef(onChange);
   latest.current = onChange;
@@ -59,12 +63,18 @@ function visible(action: Action) {
     action.isDisabled ?? false,
     action.disabledReason ?? null,
     action.isHidden ?? false,
+    action.kind ?? null,
+    action.isRefreshing ?? false,
   ];
 }
 
+/** Action de l'app pour la vue, qui monte dans la barre du haut : Actualiser (D-575). */
+const isTopBarAction = (action: Action) => action.kind === "refresh";
+
 /**
- * Usage interne (Page, ListPage). Remet `actions` à la barre du haut quand l'app en fournit une, et renvoie vrai :
- * le gabarit ne les dessine pas. Sans `TopBarActionsProvider`, ne fait rien et renvoie faux.
+ * Usage interne (Page, ListPage). Sous `TopBarActionsProvider`, remet Actualiser à la barre du haut et renvoie
+ * `hosted: true` avec les autres actions, à dessiner dans le bandeau du gabarit (`local`). Sans fournisseur, ne fait
+ * rien : `hosted: false` et toutes les actions.
  */
 export function useTopBarActions(
   actions: ReadonlyArray<Action> | undefined,
@@ -77,11 +87,12 @@ export function useTopBarActions(
     onError?: ((action: Action, error: unknown) => void) | undefined;
     onDone?: ((action: Action) => void) | undefined;
   } = {},
-): boolean {
+): { hosted: boolean; local: Action[] } {
   const target = useContext(TopBarActionsContext);
-  const latest = useRef({ actions, onError, onDone });
-  latest.current = { actions, onError, onDone };
-  const signature = target ? JSON.stringify([subject ?? null, (actions ?? []).map(visible)]) : "";
+  const up = target ? (actions ?? []).filter(isTopBarAction) : [];
+  const latest = useRef({ actions: up, onError, onDone });
+  latest.current = { actions: up, onError, onDone };
+  const signature = target ? JSON.stringify([subject ?? null, up.map(visible)]) : "";
 
   // Le gabarit part : la barre du haut ne garde pas ses actions.
   useLayoutEffect(() => {
@@ -115,7 +126,8 @@ export function useTopBarActions(
     // `signature` dit ce qui se voit ; les fonctions passent par `latest`.
   }, [target, signature]);
 
-  return target !== null;
+  const all = actions ? [...actions] : [];
+  return target ? { hosted: true, local: all.filter((action) => !isTopBarAction(action)) } : { hosted: false, local: all };
 }
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
