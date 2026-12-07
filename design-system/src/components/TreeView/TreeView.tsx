@@ -5,7 +5,7 @@
 import { RowActions } from "../../lib/rowActivity";
 import { memo, type MemoExoticComponent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Tree, TreeItem, TreeItemContent, TreeLoadMoreItem, type Key, type Selection } from "react-aria-components/Tree";
-import { DropIndicator, useDragAndDrop } from "react-aria-components/useDragAndDrop";
+import { DropIndicator, useDragAndDrop, type DroppableCollectionReorderEvent, type DroppableCollectionOnItemDropEvent, type TextDropItem } from "react-aria-components/useDragAndDrop";
 import { ListLayout, Virtualizer } from "react-aria-components/Virtualizer";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { EmptyState } from "../EmptyState/EmptyState";
@@ -64,6 +64,12 @@ export interface TreeViewProps {
   loadChildren?: (node: TreeNode, signal: AbortSignal) => Promise<ReadonlyArray<TreeNode>>;
   /** Active le glisser-déposer ; l'app applique le déplacement (D-267). */
   onMove?: (ids: string[], target: TreeMoveTarget) => void;
+  /**
+   * Dépôt venu d'une autre zone (D-590) : des éléments d'un type accepté (`List` `dragType`) se déposent sur un nœud,
+   * dossier ou non ; l'app reçoit leurs `id` et le nœud cible. Jamais entre deux nœuds.
+   */
+  dropType?: string;
+  onDropItems?: (ids: string[], targetId: string) => void;
   /** Texte de l'arbre vide (D-268). Défaut : « Aucun élément ». */
   emptyState?: { title: string; description?: string };
 }
@@ -91,6 +97,8 @@ function TreeViewView({
   onActionDone,
   loadChildren,
   onMove,
+  dropType,
+  onDropItems,
   emptyState,
 }: TreeViewProps) {
   const m = useMessages();
@@ -259,29 +267,51 @@ function TreeViewView({
   };
 
   /* ---------- Glisser-déposer (D-267) ---------- */
+  const acceptsDrop = Boolean(dropType && onDropItems);
   const { dragAndDropHooks } = useDragAndDrop({
-    isDisabled: !onMove,
-    getItems: (keys) => [...keys].map((k) => ({ "text/plain": index.get(String(k))?.node.label ?? String(k) })),
+    isDisabled: !onMove && !acceptsDrop,
+    ...(onMove
+      ? { getItems: (keys: Set<Key>) => [...keys].map((k) => ({ "text/plain": index.get(String(k))?.node.label ?? String(k) })) }
+      : {}),
     onDragStart: (e) => {
       dragged.current = new Set([...e.keys].map(String));
     },
     onDragEnd: () => {
       dragged.current = new Set();
     },
-    getDropOperation: (target) => {
+    getDropOperation: (target, types) => {
       if (target.type !== "item") return "cancel";
       const id = String(target.key);
       const entry = index.get(id);
       if (!entry || entry.node.isDisabled) return "cancel";
+      // Dépôt venu d'ailleurs (D-590) : sur un nœud, dossier ou non, et seulement du type accepté.
+      if (!dragged.current.size)
+        return acceptsDrop && dropType && types.has(dropType) && target.dropPosition === "on" ? "move" : "cancel";
       // Jamais dans le nœud glissé ni dans ses descendants.
       if (dragged.current.has(id) || entry.ancestors.some((a) => dragged.current.has(a))) return "cancel";
       if (target.dropPosition === "on" && !isParent(entry.node)) return "cancel";
       return "move";
     },
-    onMove: (e) => {
-      const position = e.target.dropPosition === "on" ? "inside" : e.target.dropPosition;
-      onMove?.([...e.keys].map(String), { id: String(e.target.key), position });
-    },
+    ...(onMove
+      ? {
+          onMove: (e: DroppableCollectionReorderEvent) => {
+            const position = e.target.dropPosition === "on" ? "inside" : e.target.dropPosition;
+            onMove([...e.keys].map(String), { id: String(e.target.key), position });
+          },
+        }
+      : {}),
+    ...(acceptsDrop && dropType
+      ? {
+          acceptedDragTypes: [dropType],
+          onItemDrop: async (e: DroppableCollectionOnItemDropEvent) => {
+            if (e.isInternal) return;
+            const ids = await Promise.all(
+              e.items.filter((i): i is TextDropItem => i.kind === "text" && i.types.has(dropType)).map((i) => i.getText(dropType)),
+            );
+            if (ids.length) onDropItems?.(ids, String(e.target.key));
+          },
+        }
+      : {}),
     renderDropIndicator: (target) => {
       const level = target.type === "item" ? (index.get(String(target.key))?.level ?? 1) : 1;
       return (
@@ -444,7 +474,7 @@ function TreeViewView({
         onExpandedChange={(keys) => commitExpanded(new Set([...keys].map(String)))}
         onAction={onTreeAction}
         disabledKeys={disabledKeys}
-        {...(onMove ? { dragAndDropHooks } : {})}
+        {...(onMove || acceptsDrop ? { dragAndDropHooks } : {})}
         renderEmptyState={() => <EmptyState size="compact" title={emptyState?.title ?? m.noItems} {...(emptyState?.description ? { description: emptyState.description } : {})} />}
         // Virtualisé, la marge de 4 px vient de la mise en page de React Aria (`padding`), pas du CSS.
         className={cx("min-h-0 flex-1 overflow-auto outline-none", !virtual && "p-1")}

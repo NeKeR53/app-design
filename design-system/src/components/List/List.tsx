@@ -80,6 +80,11 @@ export interface ListProps extends ResultsStateProps {
    * (Entrée saisit, flèches, Entrée dépose, Échap annule). L'app range ses éléments et les rend dans le nouvel ordre.
    */
   onMove?: (ids: string[], target: { id: string; position: "before" | "after" }) => void;
+  /**
+   * Glisser vers une autre zone (D-589) : les éléments se glissent, par la même poignée, vers un composant qui accepte
+   * ce type (`TreeView` `dropType`). Un élément sélectionné emmène toute la sélection ; la zone reçoit les `id`.
+   */
+  dragType?: string;
   /** Pied : « n sur N » et « Afficher plus » (layout-rules, ListPage). */
   totalCount?: number;
   onLoadMore?: () => void;
@@ -118,6 +123,7 @@ function ListView({
   totalCount,
   onLoadMore,
   onMove,
+  dragType,
   isLoading,
   hasError,
   onRetry,
@@ -139,14 +145,24 @@ function ListView({
   const { rowMenuProps } = useRowMenu();
   // Réordonner (D-517) : glisser-déposer de React Aria, entre les éléments seulement.
   const byId = new Map(all.map((i) => [i.id, i]));
+  // Glisser vers une autre zone (D-589) : chaque élément porte aussi son `id` sous `dragType`.
+  const draggable = Boolean(onMove || dragType);
   const { dragAndDropHooks } = useDragAndDrop({
-    getItems: (keys) => [...keys].map((k) => ({ "text/plain": byId.get(String(k))?.title ?? String(k) })),
-    onReorder: (e) => {
-      if (e.target.dropPosition === "on") return;
-      onMove?.([...e.keys].map(String), { id: String(e.target.key), position: e.target.dropPosition });
-    },
-    renderDropIndicator: (target) => <DropIndicator target={target} className="relative h-0 outline-none data-drop-target:before:absolute data-drop-target:before:inset-x-0 data-drop-target:before:-top-px data-drop-target:before:h-0.5 data-drop-target:before:bg-accent" />,
-    isDisabled: !onMove,
+    getItems: (keys) =>
+      [...keys].map((k) => ({
+        "text/plain": byId.get(String(k))?.title ?? String(k),
+        ...(dragType ? { [dragType]: String(k) } : {}),
+      })),
+    ...(onMove
+      ? {
+          onReorder: (e) => {
+            if (e.target.dropPosition === "on") return;
+            onMove([...e.keys].map(String), { id: String(e.target.key), position: e.target.dropPosition });
+          },
+          renderDropIndicator: (target) => <DropIndicator target={target} className="relative h-0 outline-none data-drop-target:before:absolute data-drop-target:before:inset-x-0 data-drop-target:before:-top-px data-drop-target:before:h-0.5 data-drop-target:before:bg-accent" />,
+        }
+      : {}),
+    isDisabled: !draggable,
   });
 
   const renderItem = (it: ListItemData) => {
@@ -169,7 +185,7 @@ function ListView({
         insetFocusRing,
       )}
     >
-      {onMove && (
+      {draggable && (
         // Poignée au début de l'élément, visible au survol et au focus (D-517), comme DragHandle (D-492).
         <Button
           slot="drag"
@@ -251,7 +267,7 @@ function ListView({
           {...(selectedKeys ? { selectedKeys } : {})}
           {...(onSelectionChange ? { onSelectionChange: (k: Selection) => onSelectionChange(k === "all" ? new Set(all.map((i) => i.id)) : k) } : {})}
           {...(onAction ? { onAction: (k: Key) => onAction(String(k)) } : {})}
-          {...(onMove ? { dragAndDropHooks } : {})}
+          {...(draggable ? { dragAndDropHooks } : {})}
           className={cx("min-h-0 flex-1 overflow-auto outline-none data-drop-target:outline-none", !dividers && "-mx-2", virtual && "max-h-dvh")}
         >
           {groups

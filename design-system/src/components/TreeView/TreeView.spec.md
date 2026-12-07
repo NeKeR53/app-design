@@ -56,6 +56,7 @@ Aucune.
 | `onActionError` / `onActionDone` | `(action, node, error?) => void` | aucun | Rendus de l'`ActionBar` de la ligne (D-116). |
 | `loadChildren` | `(node, signal) => Promise<TreeNode[]>` | aucun | Charge les enfants d'un nœud `hasChildren` (D-266). |
 | `onMove` | `(ids, target) => void` | aucun | Active le glisser-déposer ; `target` vaut `{ id, position: "before" \| "after" \| "inside" }` (D-267). |
+| `dropType` / `onDropItems` | `string` / `(ids, targetId) => void` | aucun | Dépôt venu d'une autre zone (`List` `dragType`) : sur un nœud, dossier ou non, jamais entre deux nœuds ; le nœud survolé prend le repère de dépôt de D-267 ; l'app reçoit les `id` déposés et le nœud cible (D-590). |
 | `emptyState` | `{ title, description? }` | « Aucun élément » | Texte de l'arbre vide (D-268). |
 
 ## Exclus
@@ -91,6 +92,7 @@ Aucune.
 | Action `danger` : dans « … », confirmée ; « Annuler » n'appelle pas `onPress` (D-115) | verrouillé | `Actions` |
 | Enfants chargés à la première ouverture, gardés ensuite ; erreur avec « Réessayer » (D-266) | verrouillé | `Chargement` |
 | Glisser-déposer, si `onMove` : avant, après, ou dans un nœud qui peut avoir des enfants ; jamais dans soi-même ni ses descendants (D-267) | réglable par app (`onMove`) | `Deplacer` |
+| Dépôt venu d'une liste, si `dropType` et `onDropItems` : seulement le type accepté, sur un nœud (D-590) | réglable par app (`dropType`, `onDropItems`) | `DepotDepuisUneListe` |
 | Aucune animation au repli (D-026) | verrouillé | `Deplier` |
 | Au-delà de 100 nœuds connus, seules les lignes visibles existent dans la page (React Aria `Virtualizer`, lignes de `--row-h`) ; clavier, plage Maj et glisser-déposer restent entiers (D-565) | verrouillé | `Volume` |
 

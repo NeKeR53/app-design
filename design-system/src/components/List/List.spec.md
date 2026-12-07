@@ -35,6 +35,7 @@ Aucune. Les éléments sont séparés par un trait horizontal `--line`, sans ray
 | `dividers` | `boolean` | `true` | Trait entre les éléments. `false` pour une courte liste dans une section de `Drawer`, où les lignes se lisent sans trait ; le texte s'aligne alors sur le bord du contenu de la section ; le fond du survol et de la sélection déborde de 8 px de chaque côté, aux coins arrondis, pour que le texte ne touche pas son bord (D-400, D-542). |
 | `groups` | `{ id, title, items }[]` | aucun | Groupes avec en-tête collé ; ils ne se replient pas (D-070). |
 | `onMove` | `(ids, { id, position }) => void` | aucun | Réordonner : poignée au début de l'élément ; souris, doigt, clavier (D-517). |
+| `dragType` | `string` | aucun | Glisser vers une autre zone : la même poignée emmène l'élément, ou toute la sélection s'il est sélectionné, vers un composant qui accepte ce type (`TreeView` `dropType`), qui reçoit les `id` (D-589). |
 
 ## Exclus
 - Pas plus de deux lignes de texte par élément : un contenu plus long va dans le panneau de détail.

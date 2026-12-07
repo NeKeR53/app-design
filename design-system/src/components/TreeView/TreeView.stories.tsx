@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
+import { List } from "../List/List";
 import { TreeView, type TreeMoveTarget, type TreeNode, type TreeViewProps } from "./TreeView";
 import { Plus } from "../../icons";
 import { Doc, Folder, FolderOpen } from "../../../.storybook/story-icons";
@@ -410,5 +411,50 @@ export const SelectionSansRenduInutile: Story = {
     await waitFor(() => expect(rowOf("Lisez-moi.txt")).toHaveAttribute("aria-selected", "true"));
     // Au plus les deux lignes concernées (l'ancienne et la nouvelle) ; pas les dix lignes de l'arbre.
     await expect(contentRenders.n - before).toBeLessThanOrEqual(2);
+  },
+};
+
+/** Dépôt venu d'une liste (D-589, D-590) : des personnes glissées depuis une `List` rejoignent un groupe de l'arbre. */
+const GROUPS: TreeNode[] = [
+  dir("equipe", "Équipe", [dir("dev", "Développement", []), dir("ops", "Exploitation", [])]),
+  dir("invites", "Invités", undefined),
+];
+export const DepotDepuisUneListe: Story = {
+  render: () => {
+    const [moves, setMoves] = useState<string[]>([]);
+    return (
+      <div className="grid h-[420px] grid-cols-2 gap-4 p-4">
+        <TreeView
+          aria-label="Groupes"
+          nodes={GROUPS}
+          defaultExpandedIds={["equipe"]}
+          dropType="application/x-person"
+          onDropItems={(ids, target) => setMoves((all) => [...all, `${ids.join(", ")} → ${target}`])}
+        />
+        <div className="flex flex-col">
+          <List
+            label="Personnes"
+            selectionMode="multiple"
+            dragType="application/x-person"
+            items={[
+              { id: "alice", title: "Alice", subtitle: "alice@exemple.fr" },
+              { id: "bruno", title: "Bruno", subtitle: "bruno@exemple.fr" },
+            ]}
+          />
+          <output aria-label="Dépôts">{moves.join(" ; ")}</output>
+        </div>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    c.getByRole("button", { name: "Déplacer Alice" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(canvasElement.querySelector("[data-dragging]")).not.toBeNull());
+    // Tab mène à la zone de dépôt suivante, l'arbre ; les flèches choisissent le nœud.
+    await userEvent.keyboard("{Tab}");
+    await waitFor(() => expect(canvasElement.querySelector("[data-drop-target]")).not.toBeNull());
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(c.getByLabelText("Dépôts")).toHaveTextContent(/^alice → /));
   },
 };

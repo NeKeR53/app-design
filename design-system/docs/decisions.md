@@ -4349,3 +4349,17 @@
 - Raison : OneApp imprime la fiche d'un produit logiciel (Ctrl+P) ; il le faisait avec `print.css`, qui visait ses anciennes classes.
 - Options écartées : laisser chaque app écrire sa feuille d'impression (règle « zéro CSS » des apps) ; un en-tête de page au nom de l'app (le contenu d'une marge de page ne lit pas de variable CSS : il faudrait un texte figé dans Socle).
 
+## D-589 — List : glisser des éléments vers une autre zone
+- Date : 2026-12-07
+- Portée : `List` (`dragType`).
+- Décision : avec `dragType`, chaque élément montre la poignée de D-517 et se glisse vers un autre composant de Socle qui accepte ce type. Un élément sélectionné emmène toute la sélection. Chaque élément glissé porte son `id` sous ce type, et son titre en texte. `dragType` peut s'ajouter à `onMove` : la liste se range et se vide vers ailleurs.
+- Raison : OneApp déplace des personnes d'un groupe Keycloak à un autre en les glissant de la liste des membres vers l'arbre des groupes. Il le faisait avec son propre glisser et sa propre liste fenêtrée.
+- Options écartées : une liste à contenu libre pour l'app (la liste de Socle a déjà sélection, actions au survol et volume) ; un glisser propre à l'app (clavier et lecteurs d'écran perdus).
+
+## D-590 — TreeView : dépôt venu d'une autre zone
+- Date : 2026-12-07
+- Portée : `TreeView` (`dropType`, `onDropItems`).
+- Décision : avec `dropType` et `onDropItems`, l'arbre accepte des éléments de ce type glissés depuis un autre composant (`List` `dragType`). Le dépôt se fait sur un nœud, dossier ou non, jamais entre deux nœuds ; le nœud survolé prend le repère de dépôt de D-267. L'app reçoit les `id` déposés et le nœud cible, et applique le changement. Un autre type est refusé.
+- Raison : D-589 ; l'arbre des groupes Keycloak reçoit les personnes glissées.
+- Options écartées : laisser l'app lire l'élément sous le pointeur (l'arbre virtualisé n'a pas toutes ses lignes, et le clavier est perdu).
+
