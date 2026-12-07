@@ -124,7 +124,7 @@ const ROOT = cx(
   // Choisie : bord `--accent` doublé vers l'intérieur (2 px en tout), jamais rogné par une zone qui défile (D-539).
   "data-selected:border-accent data-selected:shadow-[inset_0_0_0_1px_var(--accent)]",
   "forced-colors:data-selected:outline-2 forced-colors:data-selected:outline-solid forced-colors:data-selected:outline-[color:Highlight] forced-colors:data-selected:-outline-offset-2",
-  "has-[[data-card-target][data-focus-visible]]:outline-2 has-[[data-card-target][data-focus-visible]]:outline-solid has-[[data-card-target][data-focus-visible]]:outline-focus has-[[data-card-target][data-focus-visible]]:outline-offset-1",
+  "has-[[data-card-target][data-focus-visible]]:outline-1 has-[[data-card-target][data-focus-visible]]:outline-solid has-[[data-card-target][data-focus-visible]]:outline-focus has-[[data-card-target][data-focus-visible]]:-outline-offset-1",
 );
 
 /** La cible couvre toute la carte par un pseudo-élément ; le texte garde l'aspect d'un titre. */

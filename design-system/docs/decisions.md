@@ -4049,3 +4049,11 @@
 - Raison : L'anneau de 2 px décalé de 1 px dessinait un second cadre autour du bord du champ, jugé lourd ; le champ de saisie de la page Agent, qui colore seulement son bord, est le modèle retenu.
 - Options écartées : Anneau collé au bord (épaissit le cadre) ; anneau seulement au clavier (focus invisible à la souris).
 - Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026. Story `TextInput/FocusBordure`.
+
+## D-550 — Focus : un trait de 1 px sur le bord, partout
+- Date : 2026-12-07
+- Portée : tous les contrôles focalisables (boutons, cases, interrupteurs, menus, onglets, lignes, cellules, cartes, segments) ; remplace l'anneau de 2 px décalé de 1 px de D-425
+- Décision : Le focus est un trait de 1 px à la couleur `--focus`, posé sur le bord du contrôle (`--focus-w: 1px`, `--focus-offset: -1px`) : sur un contrôle bordé, il recolore le bord ; sans bord, il dessine un cadre fin à sa limite. Les cadres de champ colorent leur bord (D-549). Un conteneur qui défile n'a plus de place à réserver (`--focus-room: 0`).
+- Raison : L'anneau décalé formait un second cadre autour des contrôles, jugé lourd partout ; Alexandre veut le style du champ de la page Agent sur tous les composants.
+- Options écartées : Garder l'anneau de 2 px pour les contrôles sans bord (deux styles de focus dans l'app).
+- Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026. Stories `Fondations/Anneau de focus`.

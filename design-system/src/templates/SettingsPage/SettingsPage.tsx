@@ -911,7 +911,7 @@ function CategoryBody({ category, narrow }: { category: SettingsCategory; narrow
 const navItem = cx(
   "socle-btn flex h-(--row-h) w-full min-w-0 shrink-0 cursor-default items-center gap-2 rounded-md px-2 text-left text-md text-fg-2 outline-none select-none",
   "hover:bg-hover hover:text-fg aria-[current=page]:bg-selected aria-[current=page]:text-fg",
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 outline-focus focus-visible:outline-solid",
+  "focus-visible:outline-1 focus-visible:-outline-offset-1 outline-focus focus-visible:outline-solid",
 );
 
 /** Largeur du gabarit : la requête de conteneur de D-208. */

@@ -265,7 +265,7 @@ function ContextLine({ text, detail }: { text: string; detail?: string | undefin
           <Focusable>
             <span
               tabIndex={0}
-              className="cursor-default rounded-sm px-1 outline-none focus-visible:outline-2 focus-visible:outline-solid outline-focus focus-visible:outline-offset-1"
+              className="cursor-default rounded-sm px-1 outline-none focus-visible:outline-1 focus-visible:outline-solid outline-focus focus-visible:-outline-offset-1"
             >
               {text}
             </span>

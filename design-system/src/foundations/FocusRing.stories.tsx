@@ -40,14 +40,30 @@ function hidden(el: Element) {
   return r.width <= 2 || r.height <= 2;
 }
 
+// Lu une fois : ajouter une sonde au document dans un `waitFor` relancerait le `waitFor` (il observe le DOM).
+let focusCache: string | undefined;
+const focusColor = () => {
+  if (focusCache) return focusCache;
+  const probe = document.createElement("i");
+  probe.style.color = "var(--focus)";
+  document.body.append(probe);
+  const c = getComputedStyle(probe).color;
+  probe.remove();
+  focusCache = c;
+  return c;
+};
+
 /** Anneaux visibles dans la story, et les côtés qu'un conteneur qui défile rogne. */
 function rings(root: HTMLElement): Ring[] {
   const out: Ring[] = [];
+  const focus = focusCache ?? "";
   for (const el of root.querySelectorAll("*")) {
     const cs = getComputedStyle(el);
-    if (cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0 || hidden(el)) continue;
+    // Cadre de champ (D-549) : le focus colore son bord, sans contour ; compté comme son anneau.
+    const fieldFrame = cs.outlineStyle === "none" && parseFloat(cs.borderTopWidth) > 0 && cs.borderTopColor === focus && el.matches(":focus, :focus-within");
+    if (!fieldFrame && (cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0 || hidden(el))) continue;
     const r = el.getBoundingClientRect();
-    const g = parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset);
+    const g = fieldFrame ? 0 : parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset);
     const ring = { l: r.left - g, t: r.top - g, r: r.right + g, b: r.bottom + g };
     const clipped = new Set<string>();
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
@@ -67,17 +83,10 @@ function rings(root: HTMLElement): Ring[] {
   return out;
 }
 
-const focusColor = () => {
-  const probe = document.createElement("i");
-  probe.style.color = "var(--focus)";
-  document.body.append(probe);
-  const c = getComputedStyle(probe).color;
-  probe.remove();
-  return c;
-};
 
-/** Le contrôle qui a le focus a un seul anneau, entier, de 2 px, à la couleur --focus. */
+/** Le contrôle qui a le focus a un seul anneau, entier, de 1 px sur son bord, à la couleur --focus (D-549). */
 async function expectOneRing(root: HTMLElement) {
+  focusColor();
   const label = (el: Element) => `${el.tagName.toLowerCase()} « ${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)} »`;
   // Laisse à React Aria le temps de poser ses attributs ; le message nomme les anneaux trouvés.
   await waitFor(() => expect(rings(root).map((r) => label(r.el)).length === 1 ? "un anneau" : rings(root).map((r) => label(r.el)).join(" + ") || "aucun anneau").toBe("un anneau"));
@@ -85,7 +94,9 @@ async function expectOneRing(root: HTMLElement) {
   const name = label(ring.el);
   const cs = getComputedStyle(ring.el);
   await expect({ name, clipped: ring.clipped }).toEqual({ name, clipped: [] });
-  await expect({ name, width: cs.outlineWidth, color: cs.outlineColor }).toEqual({ name, width: "2px", color: focusColor() });
+  // Un trait de 1 px à la couleur --focus, posé sur le bord (D-549) : contour, ou bord d'un cadre de champ.
+  const border = cs.outlineStyle === "none";
+  await expect({ name, width: border ? cs.borderTopWidth : cs.outlineWidth, color: border ? cs.borderTopColor : cs.outlineColor }).toEqual({ name, width: "1px", color: focusColor() });
 }
 
 /** Tabule `stops` fois et vérifie l'anneau à chaque arrêt. */

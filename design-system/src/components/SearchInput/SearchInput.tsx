@@ -334,7 +334,7 @@ export function SearchInput({
               key={t.id}
               className={cx(
                 "inline-flex h-[calc(var(--row-h)-10px)] max-w-40 shrink-0 items-center gap-0.5 rounded-sm bg-selected pl-1.5 text-sm text-fg",
-                armed && i === shown.length - 1 && "outline-2 outline-focus outline-solid",
+                armed && i === shown.length - 1 && "outline-1 outline-focus outline-solid",
               )}
             >
               {/* Coupée à 160 px : info-bulle au survol, ou tout de suite si mise en avant au clavier. */}

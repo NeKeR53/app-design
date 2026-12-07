@@ -399,7 +399,7 @@ function IconRow({ label, items, onDone }: { label: string; items: DropdownMenuI
             {...(item.isDisabled || item.disabledReason ? { "aria-disabled": true } : {})}
             onClick={() => choose(item)}
             className={cx(
-              "inline-grid size-(--icon-btn) cursor-default place-items-center rounded-md border-0 bg-transparent outline-none hover:bg-hover focus-visible:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-disabled:opacity-40",
+              "inline-grid size-(--icon-btn) cursor-default place-items-center rounded-md border-0 bg-transparent outline-none hover:bg-hover focus-visible:bg-hover focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-focus aria-disabled:opacity-40",
               item.danger ? "text-danger" : "text-fg-2 hover:text-fg",
             )}
           >

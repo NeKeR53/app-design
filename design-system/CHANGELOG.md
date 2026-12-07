@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.57.0] — 2026-12-07
+
+### Modifié
+- Focus de tous les contrôles : un trait de 1 px à la couleur `--focus`, sur le bord, sans anneau autour (D-550). `--focus-w: 1px`, `--focus-offset: -1px`, `--focus-room: 0px`.
+
 ## [1.56.0] — 2026-12-07
 
 ### Modifié

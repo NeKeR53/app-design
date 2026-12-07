@@ -173,7 +173,7 @@ export const SortieClavier: Story = {
     input.focus();
     // Anneau commun sur le cadre (D-425) : 2 px, à 1 px du bord.
     const frame = getComputedStyle(canvas.getByRole("region", { name: "Console" }));
-    await expect([frame.outlineStyle, frame.outlineWidth, frame.outlineOffset]).toEqual(["solid", "2px", "1px"]);
+    await expect([frame.outlineStyle, frame.outlineWidth, frame.outlineOffset]).toEqual(["solid", "1px", "-1px"]);
     await userEvent.keyboard("{F6}");
     await expect(canvas.getByRole("button", { name: "Après" })).toHaveFocus();
     input.focus();
