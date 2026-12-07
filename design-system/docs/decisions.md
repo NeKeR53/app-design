@@ -4186,3 +4186,11 @@
 - Raison : l'historique d'un produit de OneApp était une frise maison (classes `history-*`, positions en `style`) ; la règle « zéro CSS maison » la renvoie au socle. `Chart` compare des quantités et ne place pas des événements isolés.
 - Options écartées : `Chart type="line"` (une valeur par catégorie, pas d'événement daté) ; une liste (on ne voit plus ce qui arrive ensemble).
 - Validation : demande d'Alexandre (purge du CSS maison de OneApp), 7 décembre 2026. Stories `EventTimeline/ParDefaut`, `EventTimeline/Clavier`, `EventTimeline/Chargement`.
+
+## D-567 — IconPicker et HuePicker : choix d'une icône ou d'une teinte
+- Date : 2026-12-07
+- Portée : `IconPicker`, `HuePicker` (nouveaux).
+- Décision : une grille de vignettes carrées (32 px, `sm` 28 px, écart 4 px), rayon `--radius-md`. Au repos : bord transparent, icône `--fg-2` ; survol : fond `--hover` ; choisie : bord `--accent`, fond `--selected`, icône `--accent`. Moteur `RadioGroup` de React Aria : un seul arrêt de Tab, les flèches déplacent et choisissent. Chaque vignette est nommée (icône : libellé de l'app ; teinte : nom lu dans les messages) et montre ce nom en info-bulle (500 ms au survol, tout de suite au focus clavier). `HuePicker` propose les teintes d'identité `--hue-*` (D-466), une pastille de 18 px par teinte. Libellé visible au-dessus, sans mention « facultatif » ; `hideLabel` le cache quand le contexte le donne.
+- Raison : OneApp choisissait l'icône et la couleur d'un produit, l'icône d'une commande et celle d'un environnement avec un `ChoiceButton` maison et ses règles CSS ; la règle « zéro CSS maison » les renvoie au socle. `ColorPicker` travaille en hexadécimal, pas sur les teintes d'identité ; `SegmentedControl` s'arrête à 7 options et montre un libellé.
+- Options écartées : étendre `ColorPicker` (valeurs hexadécimales, nuancier des graphiques) ; `SegmentedControl` en icônes seules (rail de champ, 7 options au plus).
+- Validation : demande d'Alexandre (purge du CSS maison de OneApp), 7 décembre 2026. Stories `IconPicker/ParDefaut`, `IconPicker/Teintes`, `IconPicker/Compact`.

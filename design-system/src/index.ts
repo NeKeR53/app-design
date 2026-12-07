@@ -311,6 +311,8 @@ export type { CodeFieldProps } from "./components/CodeField/CodeField";
 /* Jauge d'usage et lignes de limite (D-378). */
 export { EventTimeline } from "./components/EventTimeline/EventTimeline";
 export type { EventTimelineProps, EventTimelineLane, EventTimelineEvent, EventTimelineTone } from "./components/EventTimeline/EventTimeline";
+export { IconPicker, HuePicker } from "./components/IconPicker/IconPicker";
+export type { IconPickerProps, IconPickerOption, HuePickerProps } from "./components/IconPicker/IconPicker";
 export { StatusTiles } from "./components/StatusTiles/StatusTiles";
 export type { StatusTilesProps, StatusTile, StatusTileTone, StatusSegment } from "./components/StatusTiles/StatusTiles";
 export { NodeDiagram } from "./components/NodeDiagram/NodeDiagram";

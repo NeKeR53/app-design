@@ -262,6 +262,8 @@ export interface SocleMessages {
   /* EventTimeline (D-566) */
   eventTimelineLoading: (lane: string) => string;
   eventTimelineError: (lane: string) => string;
+  /** Nom d'une teinte d'identité (HuePicker, D-567). */
+  hueName: (hue: "steel" | "blue" | "violet" | "pink" | "red" | "orange" | "green" | "teal") => string;
   terminalDescription: string;
   terminalReadOnlyDescription: string;
   terminalOpening: string;
@@ -881,6 +883,7 @@ export const frenchMessages: SocleMessages = {
   moveItem: (l) => `Déplacer ${l}`,
   eventTimelineLoading: (l) => `${l} en cours de chargement`,
   eventTimelineError: (l) => `${l} indisponible`,
+  hueName: (h) => ({ steel: "Acier", blue: "Bleu", violet: "Violet", pink: "Rose", red: "Rouge", orange: "Orange", green: "Vert", teal: "Sarcelle" })[h],
   terminalDescription: "Terminal interactif : la saisie est envoyée au programme. Ctrl+Maj+C copie, Ctrl+V colle, F6 pour en sortir.",
   terminalReadOnlyDescription: "Terminal en lecture seule. F6 pour en sortir.",
   terminalOpening: "Ouverture du terminal…",
