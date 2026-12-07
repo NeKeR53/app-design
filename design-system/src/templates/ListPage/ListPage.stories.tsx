@@ -535,13 +535,22 @@ export const ToutSelectionner: Story = {
     await expect(c.getByRole("button", { name: "Effacer la sélection" })).toBeVisible();
     // « Afficher plus » : les nouvelles lignes sont cochées aussi.
     await userEvent.click(c.getByRole("button", { name: "Afficher plus" }));
-    await waitFor(() => expect(c.getByRole("row", { name: /n° 60/ })).toHaveAttribute("aria-selected", "true"));
+    // 100 lignes : le tableau est virtualisé (D-565), on fait défiler jusqu'aux nouvelles lignes.
+    await waitFor(() => expect(c.getByRole("grid").getAttribute("aria-rowcount")).toBe("101"));
+    let box: HTMLElement | null = c.getByRole("grid");
+    while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement;
+    box!.scrollTop = 99999;
+    await waitFor(() => expect(c.getByRole("row", { name: /n° 99/ })).toHaveAttribute("aria-selected", "true"));
+    // Pendant le défilement, React Aria coupe le pointeur : on attend sa fin.
+    await new Promise((r) => setTimeout(r, 300));
     await userEvent.click(c.getByRole("button", { name: "Clore" }));
     await waitFor(() => expect(c.getByTestId("got").textContent).toBe("all:120"));
     // Décocher une ligne quitte « tout ».
     await userEvent.click(c.getByRole("checkbox", { name: "Tout sélectionner" }));
     await userEvent.click(c.getByRole("button", { name: "Sélectionner les 120 éléments" }));
-    const row = c.getByRole("row", { name: /n° 2\b/ });
+    box!.scrollTop = 0;
+    const row = await waitFor(() => c.getByRole("row", { name: /n° 2\b/ }));
+    await new Promise((r) => setTimeout(r, 300));
     await userEvent.click(within(row).getByRole("checkbox"));
     await waitFor(() => expect(c.getByRole("toolbar", { name: "99 sélectionnés" })).toBeVisible());
     await userEvent.click(c.getByRole("button", { name: "Tout désélectionner" }));
