@@ -575,6 +575,24 @@ function DetailColumn({ floating, fullscreen, width, form, wide, onWidth, onClos
     return Math.max(DETAIL_MIN, current() + (main ? main.getBoundingClientRect().width - MAIN_MIN : 0));
   };
   const clamp = (w: number, max = maxWidth()) => Math.round(Math.min(max, Math.max(DETAIL_MIN, w)));
+  // Valeurs de la poignée lues par un ResizeObserver, jamais pendant le rendu : AppShell se rend plusieurs fois
+  // par navigation, et chaque lecture de taille y forçait une mise en page de toute la fenêtre (D-570).
+  const [sizes, setSizes] = useState<{ now: number; max: number } | null>(null);
+  const resizable = !floating && !wide;
+  useEffect(() => {
+    const el = ref.current;
+    if (!resizable || !el || typeof ResizeObserver === "undefined") return;
+    const read = () => {
+      const now = Math.round(current());
+      const max = Math.round(maxWidth());
+      setSizes((prev) => (prev && prev.now === now && prev.max === max ? prev : { now, max }));
+    };
+    const observer = new ResizeObserver(read);
+    observer.observe(el);
+    if (el.previousElementSibling) observer.observe(el.previousElementSibling);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resizable]);
   const [dragging, setDragging] = useState(false);
   const endDrag = useRef<(() => void) | null>(null);
   useEffect(() => () => endDrag.current?.(), []);
@@ -641,8 +659,8 @@ function DetailColumn({ floating, fullscreen, width, form, wide, onWidth, onClos
           aria-orientation="vertical"
           aria-label={m.detailWidth}
           aria-valuemin={DETAIL_MIN}
-          aria-valuemax={Math.round(maxWidth())}
-          aria-valuenow={Math.round(width ?? current())}
+          aria-valuemax={sizes?.max ?? DETAIL_MIN}
+          aria-valuenow={Math.round(width ?? sizes?.now ?? DETAIL_MIN)}
           tabIndex={0}
           onPointerDown={startDrag}
           onDoubleClick={() => onWidth(null)}

@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.72.1] — 2026-12-07
+
+### Corrigé
+- `AppShell` : la poignée du panneau de détail lit sa largeur et sa largeur maximale dans un `ResizeObserver`, plus pendant le rendu ; une navigation ne force plus de mise en page de toute la fenêtre à chaque rendu d'AppShell (D-570).
+
 ## [1.72.0] — 2026-12-07
 
 ### Modifié

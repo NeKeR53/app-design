@@ -4213,3 +4213,11 @@
 - Raison : mesure du fil « lag Windows » de OneApp : 1 066 écouteurs sur la page d'un produit, dont 162 posés par les info-bulles de texte coupé (six par texte, plus une bulle fermée montée pour chacun) ; 70 règles `:has()`, dont une vingtaine recalculées à chaque focus ou survol ; une barre de chargement animée sur `left`, qui refaisait la mise en page à chaque image.
 - Options écartées : garder les écouteurs et retirer les info-bulles (perte du texte complet) ; `:has()` limité par `@supports` (même coût là où il est supporté).
 - Validation : demande d'Alexandre relayée par le coordinateur, 7 décembre 2026. Stories `Card/Bouton` (anneau sur le pseudo-élément), `Table/*` et `Sidebar/*` (actions de ligne).
+
+## D-570 — Aucune mesure de mise en page pendant le rendu
+- Date : 2026-12-07
+- Portée : `AppShell` (poignée du panneau de détail) ; règle pour tout composant.
+- Décision : un composant ne lit jamais une taille ou une position (`getBoundingClientRect`, `offsetWidth`…) pendant son rendu. Il la lit dans un `ResizeObserver`, un effet ou au début d'un geste (`pointerdown`, touche), et garde le résultat dans un état. La poignée du panneau de détail suit cette règle : `aria-valuenow` et `aria-valuemax` viennent d'un `ResizeObserver` sur le panneau et la zone principale.
+- Raison : mesure du fil « lag Windows » de OneApp : AppShell se rend 3 à 4 fois par navigation, et chaque rendu lisait deux largeurs, ce qui forçait une mise en page de toute la fenêtre : environ 20 ms sur 95 ms, processeur ralenti 4 fois.
+- Options écartées : mémoriser la lecture par rendu (la mise en page forcée reste) ; retirer `aria-valuemax` (le lecteur d'écran ne connaît plus la borne).
+- Validation : demande relayée par le coordinateur, 7 décembre 2026. Stories `AppShell/*` (poignée au clavier et à la souris).
