@@ -49,6 +49,12 @@ export interface AppShellProps {
    * navigation, la recherche et les actions de l'app.
    */
   contentBar?: ReactNode;
+  /**
+   * Actions du bandeau de la page, calées à droite (D-553) : ajouter, tout replier ou déplier, exporter. `contentBar`
+   * garde à gauche la recherche, les filtres et les sélecteurs (portée, environnement, période). La même règle que la
+   * barre d'outils de `Page` (D-217). Seul, il suffit à afficher le bandeau.
+   */
+  contentBarActions?: ReactNode;
   /** La sidebar de l'app (`Sidebar`). */
   sidebar: ReactElement<SidebarProps>;
   /** Contenu du panneau de détail ; sans lui, ni colonne ni bouton (D-018). */
@@ -132,7 +138,7 @@ export function AppShell(props: AppShellProps) {
   const bar = usePageBarHost();
   const pb = bar.state;
 
-  const { actions, search, contentBar, sidebar, tabbar, history = true, children } = props;
+  const { actions, search, contentBar, contentBarActions, sidebar, tabbar, history = true, children } = props;
   const pageTitle = pb ? pb.title : (props.pageTitle ?? "");
   const pageIcon = pb ? (pb.hasIcon ? <span ref={bar.slotRefs.icon} className="contents" /> : undefined) : props.pageIcon;
   const pageHue = pb ? pb.hue : props.pageHue;
@@ -392,10 +398,16 @@ export function AppShell(props: AppShellProps) {
         <main {...panelProps} id={mainDomId} data-socle-zone="main" className={cx("flex min-w-0 flex-1 flex-col overflow-hidden outline-none", Boolean(detail) && showDetail && !floating && "min-w-[360px]")}>
           {/* Bandeau de la page (D-533) : même aspect que la barre d'outils `band` de Page (D-532). La zone qui défile
               existe toujours, bandeau ou non : le contenu de la page n'est jamais remonté quand le bandeau apparaît. */}
-          {contentBar ? (
+          {contentBar || contentBarActions ? (
             <div data-socle-zone="content-bar" className="shrink-0 px-(--pad) pt-3">
+              {/* Recherche, filtres et sélecteurs à gauche ; actions à droite (D-553). */}
               <div role="toolbar" aria-label={m.pageTools} className="flex min-h-9 items-center gap-1 overflow-x-auto rounded-lg bg-field px-1.5 py-1 whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0">
                 {contentBar}
+                {contentBarActions ? (
+                  <div data-socle-zone="content-bar-actions" className="ms-auto flex items-center gap-1 [&>*]:shrink-0">
+                    {contentBarActions}
+                  </div>
+                ) : null}
               </div>
             </div>
           ) : null}

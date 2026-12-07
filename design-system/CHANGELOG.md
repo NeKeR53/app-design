@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.60.0] — 2026-12-07
+
+### Ajouté
+- `AppShell` : `contentBarActions`, actions du bandeau de la page calées à droite ; `contentBar` garde à gauche la recherche, les filtres et les sélecteurs (D-553). Story `BandeauDeLaPage`.
+- `Table` : `collapsedGroups` et `onCollapsedGroupsChange`, groupes repliés contrôlés par l'app, pour « Tout replier / Tout déplier » dans le bandeau (D-554). Story `GroupesControles`.
+
 ## [1.59.0] — 2026-12-07
 
 ### Ajouté

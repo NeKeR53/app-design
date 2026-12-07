@@ -32,7 +32,8 @@ Aucune variante visuelle. La disposition dépend de la largeur (D-013) et de la 
 | `activeView` / `onViewChange` / `onViewClose` | — | — | Vue active et ses événements. |
 | `actions` | slot `ReactNode` : `ActionBar` `zone="topbar"` et boutons-icônes `IconButton` | aucune | Actions de la page (D-222). Le slot prend la place libre ; `ActionBar` y replie ses actions selon la place (D-221). |
 | `search` | slot `SearchInput` | aucune | Recherche de la liste affichée, au centre de la place libre de la barre, entre les onglets et les actions ; masquée sous 768 px. Pour une page dont le contenu est une seule liste ou un seul tableau ; sinon, la recherche reste dans la barre d'outils de `Page` (D-531). |
-| `contentBar` | slot `ReactNode` (filtres `Select`, `SegmentedControl`, onglets de contenu, `IconButton`, `ActionBar zone="toolbar"`) | aucun | Bandeau de la page sous la barre du haut : un bandeau gris arrondi dans la marge du contenu, le même sur toutes les pages, pour les filtres et les actions propres au contenu affiché. La barre du haut garde la navigation, la recherche et les actions de l'app. Le contenu défile sous le bandeau (D-533). |
+| `contentBar` | slot `ReactNode` (recherche `SearchInput`, filtres `Select`, `SegmentedControl`, onglets de contenu) | aucun | Bandeau de la page sous la barre du haut : un bandeau gris arrondi dans la marge du contenu, le même sur toutes les pages. Ce slot en tient la **partie gauche** : recherche, filtres et sélecteurs (portée, environnement, période). La barre du haut garde la navigation et les actions de l'app. Le contenu défile sous le bandeau (D-533). |
+| `contentBarActions` | slot `ReactNode` (`IconButton`, `ActionBar zone="toolbar"`, `DropdownMenu`) | aucun | **Partie droite** du bandeau : les actions sur le contenu affiché (ajouter, tout replier ou déplier, exporter, corriger). Seul, il affiche aussi le bandeau (D-553). |
 | `sidebar` | slot `Sidebar` | — (obligatoire) | Contenu de la sidebar. |
 | `detail` | slot `ReactNode` | aucun | Contenu du panneau de détail ; s'il est absent, ni la colonne ni le bouton ne s'affichent. |
 | `detailWidth` | `"default" \| "form"` | `"default"` | Largeur de départ du panneau : sections (`--detail-w`) ou formulaire (`--detail-w-form`) (D-240). |
@@ -123,7 +124,7 @@ Contient les icônes internes de Socle (D-028), `Sidebar`, `IconButton`, `Tabs` 
 
 ## Décisions
 Libellés internes : dictionnaire `messages` de SocleProvider (D-089).
-D-003, D-004, D-006, D-013, D-015, D-016, D-017, D-018, D-019, D-020, D-021, D-025, D-026, D-027, D-028, D-029, D-220, D-221, D-222, D-240, D-241, D-242, D-253, D-337, D-338, D-370, D-422, D-458, D-459, D-490, D-498
+D-003, D-004, D-006, D-013, D-015, D-016, D-017, D-018, D-019, D-020, D-021, D-025, D-026, D-027, D-028, D-029, D-220, D-221, D-222, D-240, D-241, D-242, D-253, D-337, D-338, D-370, D-422, D-458, D-459, D-490, D-498, D-533, D-553
 
 ## Questions ouvertes
 Aucune.

@@ -4073,3 +4073,19 @@
 - Raison : Dans OneApp, l'avatar du responsable d'une carte Kanban était un IconButton : son fond carré arrondi, au survol et au clic, débordait du cercle et faisait sale.
 - Options écartées : Fond rond au survol (Alexandre préfère aucun effet) ; variante ronde d'IconButton (l'avatar n'est pas une icône).
 - Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026.
+
+## D-553 — Bandeau de la page : filtres à gauche, actions à droite
+- Date : 2026-12-07
+- Portée : AppShell (`contentBar`, nouvelle option `contentBarActions`), règles de placement
+- Décision : Le bandeau de la page a deux parties. À gauche (`contentBar`) : la recherche, les filtres et les sélecteurs (portée, environnement, période, regroupement). À droite (`contentBarActions`, calé par `ms-auto`) : les actions sur le contenu (ajouter, tout replier ou déplier, exporter, corriger). La même règle que la barre d'outils de `Page` (D-217).
+- Raison : Retour d'Alexandre depuis OneApp (Secrets, Usine, Accès) : les boutons « Tout replier » et « Ajouter un secret » suivaient les filtres à gauche ; chaque page plaçait ses actions à sa façon.
+- Options écartées : Une marge automatique posée par chaque app (une règle CSS d'app sur un composant de socle-ui).
+- Validation : demande d'Alexandre, 7 décembre 2026. Story `AppShell/BandeauDeLaPage`.
+
+## D-554 — Table : groupes repliés contrôlés par l'app
+- Date : 2026-12-07
+- Portée : Table (`collapsedGroups`, `onCollapsedGroupsChange`)
+- Décision : L'app peut tenir l'état des groupes repliés (`collapsedGroups`) et en être avertie (`onCollapsedGroupsChange`). Elle place alors « Tout replier / Tout déplier » dans la partie droite du bandeau de la page (D-553). Sans ces options, le tableau mémorise l'état comme avant (D-272).
+- Raison : Retour d'Alexandre depuis OneApp : Usine doit pouvoir tout replier ou tout déplier, comme Secrets.
+- Options écartées : Un bouton « Tout replier » dans le tableau (une seconde barre au-dessus du tableau).
+- Validation : demande d'Alexandre, 7 décembre 2026. Story `Table/GroupesControles`.

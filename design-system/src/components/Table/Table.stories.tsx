@@ -327,6 +327,45 @@ export const Groupes: Story = {
   },
 };
 
+/** Groupes repliés contrôlés : « Tout replier / Tout déplier » de l'app replie tous les groupes ; un clic sur une ligne de groupe le signale (D-554). */
+function GroupesControlesDemo() {
+  const groups = [...new Set(VARS.map((v) => v.service))];
+  const [collapsed, setCollapsed] = useState<string[]>([]);
+  const anyOpen = groups.some((g) => !collapsed.includes(g));
+  return (
+    <div className="flex h-[420px] flex-col gap-2 p-4">
+      <button type="button" className="self-start text-sm" onClick={() => setCollapsed(anyOpen ? groups : [])}>
+        {anyOpen ? "Tout replier" : "Tout déplier"}
+      </button>
+      <Table
+        label="Variables"
+        columns={VAR_COLS}
+        rows={VARS}
+        renderCell={(r, c) => String(r[c as keyof Variable])}
+        density="compact"
+        groupBy={(r) => r.service}
+        collapsedGroups={collapsed}
+        onCollapsedGroupsChange={setCollapsed}
+        storageId="storybook:table:groupes-controles"
+      />
+    </div>
+  );
+}
+
+export const GroupesControles: Story = {
+  render: () => <GroupesControlesDemo />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Tout replier" }));
+    await waitFor(() => expect(c.queryByRole("row", { name: /API_KEY/ })).toBeNull());
+    await expect(c.getByRole("button", { name: "Tout déplier" })).toBeVisible();
+    const paiements = c.getAllByRole("row").find((r) => r.dataset.group === "Paiements")!;
+    await userEvent.click(paiements);
+    await waitFor(() => expect(c.getByRole("row", { name: /API_KEY/ })).toBeInTheDocument());
+    await expect(c.getByRole("button", { name: "Tout replier" })).toBeVisible();
+  },
+};
+
 /** Lignes doubles : précision sous le nom, hauteur `--row-h` + 12 px (D-273). */
 export const LignesDoubles: Story = {
   render: () => <Dense double />,

@@ -108,6 +108,13 @@ export interface TableBaseProps<T extends { id: string }> extends ResultsStatePr
   groupBy?: (row: T) => string;
   /** Groupes repliés au premier affichage ; ensuite, l'état replié est mémorisé (D-272). */
   defaultCollapsedGroups?: string[];
+  /**
+   * Groupes repliés, contrôlés par l'app (D-554) : pour « Tout replier / Tout déplier » dans le bandeau de la page.
+   * Avec `onCollapsedGroupsChange`, l'app garde l'état ; sans, le tableau le mémorise (D-272).
+   */
+  collapsedGroups?: string[];
+  /** Appelé quand l'utilisateur replie ou déplie un groupe (D-554). */
+  onCollapsedGroupsChange?: (groups: string[]) => void;
   /** Précision sous le nom, dans la colonne principale : toutes les lignes deviennent doubles (D-273). */
   rowDescription?: (row: T) => string | undefined;
   /**
@@ -194,6 +201,8 @@ export function Table<T extends { id: string }>({
   density = "default",
   groupBy,
   defaultCollapsedGroups,
+  collapsedGroups,
+  onCollapsedGroupsChange,
   rowDescription,
   rowDescriptionPlacement = "below",
   expandedIds,
@@ -221,8 +230,14 @@ export function Table<T extends { id: string }>({
   const withActions = Boolean(rowActions);
   const compact = density === "compact";
   // Groupes repliés, mémorisés par tableau (D-272, D-007).
-  const [collapsed, setCollapsed] = useStoredState<string[]>(`table:${key}:collapsed`, defaultCollapsedGroups ?? []);
-  const toggleGroup = (g: string) => setCollapsed(collapsed.includes(g) ? collapsed.filter((x) => x !== g) : [...collapsed, g]);
+  const [storedCollapsed, setStoredCollapsed] = useStoredState<string[]>(`table:${key}:collapsed`, defaultCollapsedGroups ?? []);
+  // Contrôlés par l'app si elle les fournit (D-554).
+  const collapsed = collapsedGroups ?? storedCollapsed;
+  const toggleGroup = (g: string) => {
+    const next = collapsed.includes(g) ? collapsed.filter((x) => x !== g) : [...collapsed, g];
+    if (collapsedGroups === undefined) setStoredCollapsed(next);
+    onCollapsedGroupsChange?.(next);
+  };
   const colCount = (multiple ? 1 : 0) + columns.length + (withActions ? 1 : 0);
   // Hauteurs (D-271, D-273) : ligne simple ou double, en-tête ; marge de case resserrée en compact.
   const doubleRows = Boolean(rowDescription) && rowDescriptionPlacement === "below";

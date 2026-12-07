@@ -785,12 +785,8 @@ export const BandeauDeLaPage: Story = {
       <AppShell
         pageTitle="Conteneurs"
         search={<SearchInput label="les conteneurs" onChange={() => {}} />}
-        contentBar={
-          <>
-            <Button size="sm">Tous les conteneurs</Button>
-            <IconButton icon={<Plus />} label="Ajouter" />
-          </>
-        }
+        contentBar={<Button size="sm">Tous les conteneurs</Button>}
+        contentBarActions={<IconButton icon={<Plus />} label="Ajouter" />}
         sidebar={
           <Sidebar selectedId="c" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
             <Sidebar.Item id="c" icon={<Doc />} label="Conteneurs" />
@@ -803,7 +799,12 @@ export const BandeauDeLaPage: Story = {
   ),
   play: async () => {
     const band = body().getByRole("toolbar", { name: "Outils de la page" });
-    await expect(within(band).getByRole("button", { name: "Ajouter" })).toBeVisible();
+    const add = within(band).getByRole("button", { name: "Ajouter" });
+    await expect(add).toBeVisible();
+    // Les actions se calent à droite du bandeau, les filtres restent à gauche (D-553).
+    const filter = within(band).getByRole("button", { name: "Tous les conteneurs" });
+    await expect(add.getBoundingClientRect().right).toBeGreaterThan(band.getBoundingClientRect().right - 16);
+    await expect(filter.getBoundingClientRect().left).toBeLessThan(band.getBoundingClientRect().left + 16);
     // Sous la barre du haut, hors d'elle.
     await expect(within(body().getAllByRole("banner")[0]!).queryByRole("button", { name: "Ajouter" })).toBeNull();
   },

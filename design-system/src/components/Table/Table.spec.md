@@ -44,6 +44,7 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 | `density` | `"default" \| "compact"` | `"default"` | `compact` : lignes de 25 px, en-tête de 28 px, marge de case de 8 px (D-271). |
 | `groupBy` | `(row) => string` | aucun | Range les lignes sous des lignes de groupe repliables, dans l'ordre de première apparition (D-272). |
 | `defaultCollapsedGroups` | `string[]` | `[]` | Groupes repliés au premier affichage ; ensuite l'état est mémorisé (D-272). |
+| `collapsedGroups` / `onCollapsedGroupsChange` | `string[]` / `(groups) => void` | aucun | Groupes repliés contrôlés par l'app, pour « Tout replier / Tout déplier » dans le bandeau de la page (`AppShell` `contentBarActions`, D-553). Sans eux, le tableau mémorise l'état (D-554). |
 | `rowDescription` | `(row) => string \| undefined` | aucune | Précision sous le nom : toutes les lignes deviennent doubles (D-273). |
 | `expandedIds`, `defaultExpandedIds`, `onExpandedChange` | `Iterable<string>`, `(ids: Set<string>) => void` | aucune ligne dépliée | Lignes enfants dépliées (D-506). |
 | `loadChildren` | `(row) => Promise<T[]>` | aucun | Enfants d'une ligne `hasChildren`, chargés au premier dépliage ; en échec, la ligne se replie (D-506). |
@@ -141,7 +142,7 @@ Contient `Checkbox` (à spécifier), `IconButton`, `DropdownMenu`, `Tooltip` `Sk
 Avec `SocleProvider color="tinted"` : ligne choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
 
 ## Décisions
-D-004, D-007, D-021, D-025, D-026, D-039, D-040, D-053, D-054, D-062, D-063, D-064, D-065, D-066, D-067, D-084, D-085, D-086, D-087, D-270, D-271, D-272, D-273, D-274, D-275, D-276, D-277 (remplacée), D-337, D-434, D-439, D-440, D-500, D-502, D-506
+D-004, D-007, D-021, D-025, D-026, D-039, D-040, D-053, D-054, D-062, D-063, D-064, D-065, D-066, D-067, D-084, D-085, D-086, D-087, D-270, D-271, D-272, D-273, D-274, D-275, D-276, D-277 (remplacée), D-337, D-434, D-439, D-440, D-500, D-502, D-506, D-554
 
 ## Questions ouvertes
 Aucune.
