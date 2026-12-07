@@ -4162,3 +4162,11 @@
 - Raison : retour d'Alexandre sur la modale Secrets d'un composant : le choix de portée (Produit, Composant) était collé au champ Secret.
 - Options écartées : demander à l'app une enveloppe d'empilement (oubliable) ; ne traiter que le `SegmentedControl` (la rangée de champs restait collée).
 - Validation : demande d'Alexandre, 7 décembre 2026. Story `Drawer/RangeeDeChamps` (mesure des écarts).
+
+## D-564 — LogViewer : erreurs ouvertes au départ, barre d'état de l'app, suivi signalé
+- Date : 2026-12-07
+- Portée : `LogViewer`.
+- Décision : trois options facultatives. `defaultErrorsOpen` ouvre la liste des erreurs au départ. `status` ajoute le texte de l'app dans la barre d'état, après les compteurs (heure de mise à jour, « Nouveau job » avec « Suivre »). `onFollowChange` dit à l'app quand le suivi de la fin est suspendu ou repris, pour passer à la source suivante (job CI suivant) quand l'utilisateur suit la fin.
+- Raison : OneApp gardait son propre lecteur de journal (266 lignes de CSS maison) pour ces trois besoins des logs CI et conteneur. Aucun CSS ne reste dans l'app (décision du 7 décembre 2026).
+- Options écartées : une barre d'état entière fournie par l'app (les compteurs se dupliqueraient) ; un changement de source géré par socle (la notion de job appartient à l'app).
+- Validation : demande d'Alexandre (zéro CSS maison), 7 décembre 2026. Story `LogViewer/SourceSuivante`.

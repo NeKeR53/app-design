@@ -31,6 +31,9 @@ Simple (défaut) ; à niveaux (`levels`) ; en direct (`live`).
 | `tools` | `ReactNode` | aucun | Réglages de la source, en tête de barre (`Select` de taille réduite). |
 | `actions` | `(view) => Action[]` | aucune | Actions de la page ; `view.text()` rend les lignes affichées. |
 | `fill` | `boolean` | `false` | Occupe la hauteur restante. Sinon : entre 280 et 560 px. |
+| `defaultErrorsOpen` | `boolean` | `false` | Liste des erreurs ouverte au départ : journal d'un échec (D-564). |
+| `status` | `ReactNode` | aucun | Texte de l'app dans la barre d'état, après les compteurs : heure de mise à jour, source suivante (D-564). |
+| `onFollowChange` | `(follow: boolean) => void` | aucune | Suivi de la fin suspendu ou repris : l'app peut passer à la source suivante (D-564). |
 | `ref` | `Ref<LogViewerHandle>` | — | Poignée : `append(lignes ou morceau de texte)`, `clear()`, `text()`. |
 
 ## Exclus
@@ -58,6 +61,7 @@ Simple (défaut) ; à niveaux (`levels`) ; en direct (`live`).
 | Liste virtualisée, numéro et heure en colonnes (D-285) | verrouillé | `Statique` |
 | Couleurs ANSI en tokens, jamais de HTML (D-281, D-289) | verrouillé | `CouleursAnsi` |
 | Suivre la fin, pause en remontant, « Revenir à la fin » (D-288) | réglable (`live`) | `EnDirect` |
+| Liste des erreurs ouverte au départ, texte de l'app dans la barre d'état, suivi signalé à l'app (D-564) | réglable | `SourceSuivante` |
 | Filtre de niveau par DropdownMenu à choix avec compteurs, liste des erreurs (D-286, D-287) | réglable (`levels`) | `Niveaux` |
 | Recherche : « n sur N », Entrée et F3, Maj pour revenir (D-289) | verrouillé | `Recherche` |
 | Copie : sélection, sinon lignes affichées sans ANSI (D-289) | verrouillé | `Copie` |
@@ -90,7 +94,7 @@ Onglet « Journal » d'une page de détail, page plein écran (`fill`).
 Contient `Button`, `DropdownMenu`, `SearchInput`, `IconButton`, `List`, `EmptyState`, `Badge`, `ActionBar`.
 
 ## Décisions
-D-281, D-285, D-286, D-287, D-288, D-289
+D-281, D-285, D-286, D-287, D-288, D-289, D-564
 
 ## Questions ouvertes
 Aucune.

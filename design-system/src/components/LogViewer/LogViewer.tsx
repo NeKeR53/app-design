@@ -81,6 +81,12 @@ export interface LogViewerProps {
   actions?: (view: LogViewerView) => Action[];
   /** Occupe la hauteur restante du conteneur (colonne flexible). */
   fill?: boolean;
+  /** Liste des erreurs ouverte au départ (`levels`) : journal d'un échec (D-564). */
+  defaultErrorsOpen?: boolean;
+  /** Complète la barre d'état, après les compteurs : heure de mise à jour, source suivante (D-564). */
+  status?: ReactNode;
+  /** Le suivi de la fin est suspendu ou repris : l'app peut passer à la source suivante (D-564). */
+  onFollowChange?: (follow: boolean) => void;
   ref?: Ref<LogViewerHandle>;
 }
 
@@ -232,6 +238,9 @@ export function LogViewer({
   tools,
   actions,
   fill = false,
+  defaultErrorsOpen = false,
+  status,
+  onFollowChange,
   ref,
 }: LogViewerProps) {
   const m = useMessages();
@@ -271,7 +280,7 @@ export function LogViewer({
 
   // --- Niveaux (D-286) : niveau donné par l'app, sinon lu dans le texte. Calculé à chaque version du journal.
   const [level, setLevel] = useState<LogLevelFilter>("all");
-  const [errorsOpen, setErrorsOpen] = useState(false);
+  const [errorsOpen, setErrorsOpen] = useState(defaultErrorsOpen);
   const levelInfo = useMemo(() => {
     void version;
     if (!levels) return null;
@@ -371,12 +380,15 @@ export function LogViewer({
   const [follow, setFollowState] = useState(true);
   const [pausedAt, setPausedAt] = useState(0);
   const followRef = useRef(true);
+  const followChange = useRef(onFollowChange);
+  followChange.current = onFollowChange;
   const setFollow = useCallback(
     (next: boolean) => {
       if (followRef.current === next) return;
       followRef.current = next;
       setFollowState(next);
       setPausedAt(store.dropped + store.lines.length);
+      followChange.current?.(next);
     },
     [store],
   );
@@ -712,6 +724,7 @@ export function LogViewer({
         {levelInfo?.errors.length ? <span className="text-danger">{m.errorCount(levelInfo.errors.length)}</span> : null}
         {levelInfo?.warnings ? <span className="text-warning">{m.warningCount(levelInfo.warnings)}</span> : null}
         {live ? <Badge tone="success">{m.logLive}</Badge> : null}
+        {status}
         {live && !follow ? (
           <span className="ml-auto flex items-center gap-2">
             <span aria-live="polite">{m.followPaused(newLines)}</span>

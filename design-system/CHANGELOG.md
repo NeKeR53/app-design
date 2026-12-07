@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.68.0] — 2026-12-07
+
+### Ajouté
+- `LogViewer` : `defaultErrorsOpen`, `status` (texte de l'app dans la barre d'état) et `onFollowChange` (suivi de la fin suspendu ou repris) (D-564).
+
 ## [1.67.1] — 2026-12-07
 
 ### Corrigé

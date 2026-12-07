@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useRef } from "react";
-import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
+import { useEffect, useRef, useState } from "react";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import { EmptyState } from "../EmptyState/EmptyState";
 import { Button } from "../Button/Button";
 import { LogViewer, type LogLine, type LogViewerHandle } from "./LogViewer";
@@ -268,5 +268,44 @@ export const FluxBrut: Story = {
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(status(canvasElement)).toHaveTextContent("3 lignes"));
     await expect(viewport(canvasElement)).toHaveTextContent("deuxième moitié");
+  },
+};
+
+const followChanges = fn();
+
+function NextSource() {
+  const [job, setJob] = useState("build");
+  return (
+    <div className="flex h-[360px] flex-col">
+      <LogViewer
+        label={`Journal du job ${job}`}
+        lines={levelled}
+        levels
+        live
+        fill
+        defaultErrorsOpen
+        onFollowChange={followChanges}
+        status={job === "build" ? <Button size="sm" variant="subtle" onPress={() => setJob("deploy")}>Suivre le job deploy</Button> : <span>Job deploy</span>}
+      />
+    </div>
+  );
+}
+
+/** Journal d'un échec : liste des erreurs ouverte au départ, texte de l'app dans la barre d'état, suivi signalé à l'app (D-564). */
+export const SourceSuivante: Story = {
+  beforeEach: () => followChanges.mockClear(),
+  render: () => <NextSource />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("grid", { name: "Erreurs du journal" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Liste des erreurs" })).toHaveAttribute("aria-pressed", "true");
+    const log = viewport(canvasElement);
+    await waitFor(() => expect(log.scrollTop).toBeGreaterThan(0));
+    fireEvent.wheel(log, { deltaY: -200 });
+    await waitFor(() => expect(followChanges).toHaveBeenCalledWith(false));
+    await userEvent.click(canvas.getByRole("button", { name: "Revenir à la fin" }));
+    await waitFor(() => expect(followChanges).toHaveBeenLastCalledWith(true));
+    await userEvent.click(canvas.getByRole("button", { name: "Suivre le job deploy" }));
+    await expect(status(canvasElement)).toHaveTextContent("Job deploy");
   },
 };
