@@ -359,7 +359,7 @@ export function AppShell(props: AppShellProps) {
           {/* Actions de la page (D-222) : le slot prend la place libre, sans dépendre de son contenu ;
               ActionBar y replie ses actions quand la place manque (D-221), avant les onglets de vues.
               Sa largeur minimale (--socle-fit-min) est posée par ActionBar : ce qui reste tout replié. */}
-          <div data-socle-fit="" className="flex min-w-[var(--socle-fit-min,min-content)] flex-1 basis-0 items-center justify-end gap-0.5">
+          <div data-socle-fit="" className="flex min-w-[var(--socle-fit-min,min-content)] flex-1 basis-0 items-center justify-end gap-1">
             <span ref={bar.slotRefs.actions} className="contents" />
             {actions}
             {detail && detailExpandable && !floating && showDetail && (
@@ -394,7 +394,7 @@ export function AppShell(props: AppShellProps) {
               existe toujours, bandeau ou non : le contenu de la page n'est jamais remonté quand le bandeau apparaît. */}
           {contentBar ? (
             <div data-socle-zone="content-bar" className="shrink-0 px-(--pad) pt-3">
-              <div role="toolbar" aria-label={m.pageTools} className="flex min-h-9 items-center gap-2 overflow-x-auto rounded-lg bg-field px-1.5 py-1 whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0">
+              <div role="toolbar" aria-label={m.pageTools} className="flex min-h-9 items-center gap-1 overflow-x-auto rounded-lg bg-field px-1.5 py-1 whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0">
                 {contentBar}
               </div>
             </div>

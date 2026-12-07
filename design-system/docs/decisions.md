@@ -3960,6 +3960,13 @@
 - Options écartées : Ne jamais focaliser le premier champ (le clavier y perd).
 - Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026.
 
+## D-538 — Barre du haut et bandeau : même écart, compteur dans son bouton
+- Date : 2026-12-07
+- Portée : AppShell (actions de la barre du haut, `contentBar`), NotificationCenter
+- Décision : Les éléments de la barre du haut et ceux du bandeau de la page sont espacés de 4 px (`gap-1`), le même écart des deux côtés. Le compteur de la cloche reste dans le carré de son bouton (coin haut droit) : il ne mord plus sur l'icône voisine.
+- Raison : Retour d'Alexandre depuis OneApp : le compteur débordait sur l'icône de droite, et le bandeau était plus aéré (8 px) que la barre du haut (2 px).
+- Validation : demande d'Alexandre, 7 décembre 2026.
+
 ## D-539 — Card : carte choisie et actions dans l'en-tête
 - Date : 2026-12-07
 - Portée : Card (complète D-534)

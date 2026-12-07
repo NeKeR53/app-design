@@ -23,6 +23,7 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 - `Table` : `width="content"`, tableau à la largeur de ses colonnes, première colonne réglable (D-530). Story `LargeurDuContenu`.
 
 ### Modifié
+- `AppShell` : actions de la barre du haut et bandeau `contentBar` espacés de 4 px, le même écart ; `NotificationCenter` : compteur dans le carré de la cloche (D-538).
 - `Modal`, `Popover` : ouverts à la souris, ils prennent le focus sur eux-mêmes, aucun champ n'est sélectionné d'avance ; au clavier, le premier champ comme avant (D-537).
 - `Table` : en-tête des colonnes et lignes de groupe sur fond gris (`bg-field`), libellé de groupe centré (D-535).
 - `AppShell` : la zone qui défile existe toujours, bandeau ou non : le contenu de la page n'est plus remonté quand le bandeau apparaît.
