@@ -61,3 +61,20 @@ export const Indeterminee: Story = {
     await expect(bar.querySelector(".socle-reload")).not.toBeNull();
   },
 };
+
+/** Barre seule dans une ligne qui nomme déjà la tâche : pas de libellé visible, avancement lu en clair (D-586). */
+export const SansLibelle: Story = {
+  render: () => (
+    <div className="flex w-80 items-center gap-3 text-sm">
+      <span className="shrink-0">Sauvegarde</span>
+      <ProgressBar label="Sauvegarde de la base" value={60} hideLabel valueText="3 tables sur 5" tone="running" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const bar = c.getByRole("progressbar", { name: "Sauvegarde de la base" });
+    await expect(bar).toHaveAttribute("aria-valuetext", "3 tables sur 5");
+    await expect(c.queryByText("Sauvegarde de la base")).toBeNull();
+    await expect(c.queryByText("3 tables sur 5")).toBeNull();
+  },
+};

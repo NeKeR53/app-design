@@ -30,6 +30,8 @@ Ne pas l'utiliser pour :
 | `max` | `number` | `100` | Valeur maximale ; à 100, la valeur s'affiche en pourcentage. |
 | `showValue` | `boolean` | `true` | Affiche la valeur. |
 | `tone` | `"accent" \| "warning" \| "danger" \| "running"` | `"accent"` | Ton du remplissage. `running` : un travail en cours, de la couleur du statut « au travail » (D-496). |
+| `hideLabel` | `boolean` | `false` | Barre seule, sans ligne de libellé ni valeur : dans une ligne ou une cellule qui nomme déjà la tâche. Le libellé reste le nom accessible (D-586). |
+| `valueText` | `string` | — | Avancement dit en clair (« 3 tables sur 5 ») ; remplace la valeur affichée et lue (D-586). |
 
 ## Exclus
 - Pas de barre circulaire, pas de segments, pas de texte dans la barre.
@@ -72,7 +74,7 @@ Panneau de détail, ligne de réglage, carte de tâche, notification. Jamais dan
 Ne contient rien d'autre. Peut suivre un `Badge`.
 
 ## Décisions
-D-014, D-084, D-089, D-164
+D-014, D-084, D-089, D-164, D-496, D-586
 
 ## Questions ouvertes
 Aucune.

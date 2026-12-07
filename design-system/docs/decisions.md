@@ -4327,3 +4327,17 @@
 - Décision : une `ul` nommée dont chaque ligne reçoit de l'app son contenu et une poignée `DragHandle` à poser au début. Au glisser (après 4 px), un aperçu suit le pointeur et l'ordre change en direct ; la ligne d'origine passe à 40 %. Au clavier, Espace saisit, les flèches déplacent, Entrée dépose ; la position est annoncée. `onReorder(ids, movedId)` ; une promesse rejetée remet l'ordre d'avant. `nested` met un retrait de 24 px (onglets d'une page). Pas d'indicateur de dépôt.
 - Raison : la fiche d'un module dans Alfred range ses pages et leurs onglets, avec des choix de compte et un menu sur chaque ligne : `List` (titre, sous-titre, deux actions) ne les porte pas. Alfred le faisait avec `modules.css`.
 - Options écartées : ouvrir `List` à un contenu libre (sa ligne reste normée) ; une ligne d'indicateur de dépôt (l'ordre en direct suffit, comme `MessageQueue` et `Drawer`).
+
+## D-586 — ProgressBar : barre seule et avancement en clair
+- Date : 2026-12-07
+- Portée : `ProgressBar`, options `hideLabel` et `valueText`.
+- Décision : `hideLabel` retire la ligne de libellé et de valeur ; le libellé reste le nom accessible. `valueText` dit l'avancement en clair (« 3 tables sur 5 ») et remplace la valeur affichée et lue.
+- Raison : OneApp montre une barre dans une ligne de panneau ou de réglage qui nomme déjà la tâche, avec un avancement lu en clair ; il le faisait avec `progress-bar.css`.
+- Options écartées : un composant de barre seule à part (même rôle, même rail) ; un libellé vide (plus de nom accessible).
+
+## D-587 — InlineEdit : saisie et affichage fournis par l'app
+- Date : 2026-12-07
+- Portée : `InlineEdit`, générique `<T = string>`, options `children` et `renderEditor`.
+- Décision : `children` remplace l'affichage au repos. `renderEditor({ value, setValue, commit, pending, label })` remplace le champ de texte par un contrôle socle-ui ; InlineEdit garde Entrée (Mod+Entrée en `multiline`), Échap, l'enregistrement au départ du focus (pas vers une surcouche du contrôle), la comparaison avant l'enregistrement et l'échec qui garde la saisie ouverte avec `actionFailed`. Le contrôle perd le focus avant d'être retiré : un champ qui relit sa saisie au blur (`NumberField`) le fait dans l'événement.
+- Raison : les champs d'un ticket dans OneApp (résumé avec mentions, description, champs de liste, durée, rang) se modifient sur place avec ces contrôles ; OneApp le faisait avec son propre InlineEdit et `inline-edit.css`.
+- Options écartées : un composant par type de valeur (même comportement répété) ; laisser l'app gérer Entrée, Échap et le départ du focus (comportement divergent entre écrans).

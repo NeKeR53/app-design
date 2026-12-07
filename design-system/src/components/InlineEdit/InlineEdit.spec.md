@@ -23,7 +23,7 @@ Ne pas l'utiliser pour :
 ## Options
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `value` | `string` | — (obligatoire) | Valeur affichée. |
+| `value` | `string` (ou `T` avec `renderEditor`) | — (obligatoire) | Valeur affichée et valeur de départ de la saisie. |
 | `label` | `string` | — (obligatoire) | Nom du champ (accessible, et « Modifier « libellé » »). |
 | `onSave` | `(value) => void \| Promise` | — (obligatoire) | Enregistre ; une promesse rejetée garde la saisie ouverte (D-323). |
 | `mode` | `"line" \| "multiline"` | `"line"` | Une ou plusieurs lignes. |
@@ -34,6 +34,8 @@ Ne pas l'utiliser pour :
 | `isDisabled` | `boolean` | `false` | Texte simple, sans saisie. |
 | `isEditing`, `onEditingChange` | `boolean`, `(v) => void` | aucun | Ouverture pilotée par l'app (« Renommer » dans un menu). |
 | `maxLength` | `number` | aucune | Longueur maximale, dépassable : au-delà, « n caractères en trop » sous le champ et enregistrement refusé (D-343). |
+| `children` | `ReactNode` | — | Affichage au repos à la place du texte de `value` : texte mis en forme, lien, pastille (D-587). |
+| `renderEditor` | `(editor) => ReactNode` | — | Saisie fournie par l'app (liste, date, nombre, texte avec mentions) à la place du champ de texte. `editor` : `value`, `setValue`, `commit(value?)`, `pending`, `label` (D-587). |
 
 ## Exclus
 - Pas d'éditeur fourni par l'app (`renderEditor` d'Alfred) : du texte seulement (D-324).
@@ -74,6 +76,9 @@ Ne pas l'utiliser pour :
 ## Densité
 La valeur et le champ suivent la police du conteneur. Marges de 2 px sur 6 px, compensées par une marge négative : la valeur reste alignée sur les autres textes.
 
+## Saisie fournie (D-587)
+Avec `renderEditor`, l'app pose son contrôle socle-ui (`Select`, `DatePicker`, `NumberField`, `TextInput` avec suggestions) ; InlineEdit garde le comportement : Entrée (Mod+Entrée en `multiline`) ou un clic ailleurs enregistre, Échap annule, une promesse rejetée garde la saisie ouverte avec `actionFailed`. Une surcouche ouverte depuis le contrôle (calendrier, liste) n'enregistre pas en prenant le focus. Un contrôle qui garde ses touches (`NumberField` avec `onKeyDown`, D-480) appelle `commit()` à Entrée et laisse remonter les autres (`continuePropagation`). `isRequired`, `validate` et `maxLength` ne s'appliquent pas : le contrôle fourni les porte. La valeur est comparée avant l'enregistrement : inchangée, rien n'est appelé.
+
 ## Clavier
 Tab atteint le bouton caché. Entrée, Espace ou F2 ouvrent. En saisie : Entrée (ou Mod+Entrée), Échap, Tab.
 
@@ -95,7 +100,7 @@ Titre d'un élément (en-tête de `DetailPage`, haut du panneau de détail) ; va
 Reprend les pièces internes de `Field` (cadre D-130, libellé, erreur) et le `TextField` de React Aria.
 
 ## Décisions
-D-040, D-130, D-132, D-322, D-323, D-324 ; D-343, D-344
+D-040, D-130, D-132, D-322, D-323, D-324 ; D-343, D-344 ; D-587
 
 ## Questions ouvertes
 Aucune.

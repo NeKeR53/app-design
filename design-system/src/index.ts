@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.78.0";
+export const SOCLE_VERSION = "1.79.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -175,7 +175,7 @@ export type { HtmlContentProps } from "./components/HtmlContent/HtmlContent";
 export { Accordion } from "./components/Accordion/Accordion";
 export type { AccordionProps } from "./components/Accordion/Accordion";
 export { InlineEdit } from "./components/InlineEdit/InlineEdit";
-export type { InlineEditProps } from "./components/InlineEdit/InlineEdit";
+export type { InlineEditEditor, InlineEditProps } from "./components/InlineEdit/InlineEdit";
 export { ProgressIndicator } from "./components/ProgressIndicator/ProgressIndicator";
 export type { ProgressIndicatorProps, StepItem, StepStatus } from "./components/ProgressIndicator/ProgressIndicator";
 export { Popover } from "./components/Popover/Popover";

@@ -1,26 +1,39 @@
 /*
  * Texte modifiable sur place. Spec : InlineEdit.spec.md.
  * Décisions : D-322 (apparence), D-323 (clavier et enregistrement), D-324 (texte seulement) ;
- * D-343 (limite dépassable) et D-344 (message d'obligation).
+ * D-343 (limite dépassable) et D-344 (message d'obligation) ; D-587 (saisie et affichage fournis par l'app).
  * Le champ reprend les pièces internes de Field (D-130) ; il garde la police du texte affiché.
  */
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { FieldError } from "react-aria-components/FieldError";
 import { Input, TextArea, TextField as RACTextField } from "react-aria-components/TextField";
 import { useMessages } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
 import { CharCount, FieldLabel, fieldBox, requiredText } from "../Field/Field";
 
-export interface InlineEditProps {
-  /** Valeur affichée et valeur de départ de la saisie. */
-  value: string;
+/** Ce que reçoit la saisie fournie par l'app (`renderEditor`, D-587). */
+export interface InlineEditEditor<T> {
+  /** Valeur en cours de saisie. */
+  value: T;
+  setValue: (value: T) => void;
+  /** Enregistre la valeur donnée, ou la saisie en cours, comme Entrée. */
+  commit: (value?: T) => void;
+  /** Enregistrement en cours. */
+  pending: boolean;
+  /** Nom du champ, à passer comme nom accessible du contrôle. */
+  label: string;
+}
+
+export interface InlineEditProps<T = string> {
+  /** Valeur affichée et valeur de départ de la saisie. Une valeur autre qu'un texte demande `children` et `renderEditor`. */
+  value: T;
   /** Nom du champ : nom accessible de la saisie et du bouton « Modifier « libellé » ». */
   label: string;
   /**
    * Enregistre la nouvelle valeur. Une promesse : le champ attend ; rejetée, la saisie reste
    * ouverte avec sa valeur et un message (D-323). Pas appelée si la valeur n'a pas changé.
    */
-  onSave: (value: string) => void | Promise<unknown>;
+  onSave: (value: T) => void | Promise<unknown>;
   /** `line` : Entrée enregistre. `multiline` : Entrée passe à la ligne, Mod+Entrée enregistre. */
   mode?: "line" | "multiline";
   /** Texte d'invite d'une valeur vide, en gris (D-322). */
@@ -38,12 +51,21 @@ export interface InlineEditProps {
   onEditingChange?: (isEditing: boolean) => void;
   /** Longueur maximale, dépassable : au-delà, compteur en erreur et enregistrement refusé (D-343). */
   maxLength?: number;
+  /** Affichage au repos, à la place du texte de `value` : texte mis en forme, lien, pastille (D-587). */
+  children?: ReactNode;
+  /**
+   * Saisie fournie par l'app, à la place du champ de texte : liste, date, nombre, texte avec mentions (D-587). Le
+   * comportement reste celui d'InlineEdit : Entrée (Mod+Entrée en `multiline`) ou un clic ailleurs enregistre, Échap
+   * annule, une promesse rejetée garde la saisie ouverte. `isRequired`, `validate` et `maxLength` ne s'appliquent pas :
+   * le contrôle fourni les porte.
+   */
+  renderEditor?: (editor: InlineEditEditor<T>) => ReactNode;
 }
 
 /** Même boîte au repos et en saisie : le texte ne bouge pas à l'ouverture (D-322). */
 const box = "-mx-[7px] -my-[3px] rounded-md border px-1.5 py-0.5";
 
-export function InlineEdit({
+export function InlineEdit<T = string>({
   value,
   label,
   onSave,
@@ -56,7 +78,9 @@ export function InlineEdit({
   isEditing,
   onEditingChange,
   maxLength,
-}: InlineEditProps) {
+  children,
+  renderEditor,
+}: InlineEditProps<T>) {
   const m = useMessages();
   const [ownEditing, setOwnEditing] = useState(false);
   const editing = !isDisabled && (isEditing ?? ownEditing);
@@ -75,30 +99,35 @@ export function InlineEdit({
     trigger.current?.focus();
   }, [editing]);
 
-  const empty = value.trim() === "";
+  const shown = typeof value === "string" ? value : "";
+  const empty = children === undefined && shown.trim() === "";
   const text = (
     <span className={cx("block min-w-0 break-words", mode === "multiline" && "whitespace-pre-wrap", empty && "text-fg-3")}>
-      {empty ? (placeholder ?? "—") : value}
+      {children ?? (empty ? (placeholder ?? "—") : shown)}
     </span>
   );
+  const close = (focus: boolean) => {
+    returnFocus.current = focus;
+    setEditing(false);
+  };
 
   if (isDisabled) return <span className="block min-w-0">{text}</span>;
+
+  if (editing && renderEditor)
+    return <CustomEditor value={value} label={label} mode={mode} onSave={onSave} renderEditor={renderEditor} onClose={close} />;
 
   if (editing)
     return (
       <Editor
-        value={value}
+        value={shown}
         label={label}
         mode={mode}
-        onSave={onSave}
+        onSave={onSave as (value: string) => void | Promise<unknown>}
         isRequired={isRequired}
         requiredMessage={requiredMessage}
         validate={validate}
         maxLength={maxLength}
-        onClose={(focus) => {
-          returnFocus.current = focus;
-          setEditing(false);
-        }}
+        onClose={close}
       />
     );
 
@@ -139,6 +168,147 @@ export function InlineEdit({
   );
 }
 
+const same = (a: unknown, b: unknown) => Object.is(a, b) || (typeof a === "object" && typeof b === "object" && a !== null && b !== null && JSON.stringify(a) === JSON.stringify(b));
+
+/**
+ * Saisie fournie par l'app (D-587). Le conteneur porte le clavier (Entrée, Échap) et l'enregistrement au départ du focus.
+ * Une surcouche ouverte depuis la saisie (calendrier, liste) est rendue dans un portail : son focus remonte ici par
+ * l'arbre React, et le départ vers elle n'enregistre pas.
+ */
+/** Mémoire de la saisie fournie : dernière valeur, saisie fermée ou en cours d'enregistrement, départ du focus différé. */
+class EditorMemory<T> {
+  #draft: T;
+  #closed = false;
+  #leaving: ReturnType<typeof setTimeout> | undefined;
+  constructor(value: T) {
+    this.#draft = value;
+  }
+  draft() {
+    return this.#draft;
+  }
+  setDraft(value: T) {
+    this.#draft = value;
+  }
+  /** Prend la main pour fermer ou enregistrer ; `false` si c'est déjà fait. */
+  claim() {
+    if (this.#closed) return false;
+    this.#closed = true;
+    return true;
+  }
+  release() {
+    this.#closed = false;
+  }
+  leave(run: () => void) {
+    this.#leaving = setTimeout(() => {
+      this.#leaving = undefined;
+      run();
+    }, 0);
+  }
+  cancelLeave() {
+    clearTimeout(this.#leaving);
+    this.#leaving = undefined;
+  }
+}
+
+function CustomEditor<T>({
+  value,
+  label,
+  mode,
+  onSave,
+  renderEditor,
+  onClose,
+}: {
+  value: T;
+  label: string;
+  mode: "line" | "multiline";
+  onSave: (value: T) => void | Promise<unknown>;
+  renderEditor: (editor: InlineEditEditor<T>) => ReactNode;
+  onClose: (returnFocus: boolean) => void;
+}) {
+  const m = useMessages();
+  const [draft, setDraft] = useState(value);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Lu et écrit seulement dans les événements, jamais au rendu : `commit` passe par `renderEditor` sans ref (D-574).
+  const [own] = useState(() => new EditorMemory(value));
+  useEffect(() => () => own.cancelLeave(), [own]);
+  // Le contrôle quitte le focus avant d'être retiré : un champ qui relit sa saisie au blur (NumberField, flushSync)
+  // le fait ici, dans l'événement, et non pendant le retrait par React.
+  const close = (focus: boolean) => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active.closest("[data-inline-editor]")) active.blur();
+    onClose(focus);
+  };
+
+  const setValue = (next: T) => {
+    own.setDraft(next);
+    setDraft(next);
+    setError(null);
+  };
+  const commit = async (given: T | undefined, focus: boolean) => {
+    if (!own.claim()) return;
+    const next = given === undefined ? own.draft() : given;
+    setValue(next);
+    if (same(next, value)) return close(focus);
+    try {
+      const result = onSave(next);
+      if (result && typeof (result as Promise<unknown>).then === "function") {
+        setPending(true);
+        await result;
+      }
+      close(focus);
+    } catch {
+      // La saisie reste ouverte avec sa valeur (D-323).
+      own.release();
+      setPending(false);
+      setError(m.actionFailed);
+    }
+  };
+
+  // `commit()` sans valeur enregistre la saisie en cours, comme Entrée.
+  function commitFromEditor(next?: T) {
+    void commit(next, true);
+  }
+
+  return (
+    // Le contrôle fourni porte le rôle et le focus ; ce conteneur n'écoute que ses touches et son départ.
+    <div
+      data-inline-editor=""
+      className={cx("flex min-w-0 flex-col gap-1", pending && "cursor-progress")}
+      aria-busy={pending || undefined}
+      onKeyDown={(e: KeyboardEvent) => {
+        // Une liste de suggestions ouverte garde Entrée et Échap pour elle.
+        if (e.nativeEvent.isComposing || e.defaultPrevented) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          if (own.claim()) close(true);
+          return;
+        }
+        if (e.key !== "Enter" || e.shiftKey) return;
+        if (mode === "multiline" && !(e.metaKey || e.ctrlKey)) return;
+        e.preventDefault();
+        void commit(undefined, true);
+      }}
+      onFocus={() => own.cancelLeave()}
+      onBlur={(e: FocusEvent<HTMLDivElement>) => {
+        const next = e.relatedTarget;
+        if (next instanceof Node && e.currentTarget.contains(next)) return;
+        own.cancelLeave();
+        if (!next) {
+          void commit(undefined, false);
+          return;
+        }
+        // Le focus parti vers une surcouche de la saisie revient par onFocus avant ce délai.
+        own.leave(() => void commit(undefined, false));
+      }}
+    >
+      {renderEditor({ value: draft, setValue, commit: commitFromEditor, pending, label })}
+      {error && <span className="text-sm text-danger" role="alert">{error}</span>}
+    </div>
+  );
+}
+
 function Editor({
   value,
   label,
@@ -149,10 +319,10 @@ function Editor({
   validate,
   maxLength,
   onClose,
-}: Required<Pick<InlineEditProps, "value" | "label" | "mode" | "onSave">> & {
+}: Required<Pick<InlineEditProps<string>, "value" | "label" | "mode" | "onSave">> & {
   isRequired: boolean | undefined;
   requiredMessage: string | undefined;
-  validate: InlineEditProps["validate"] | undefined;
+  validate: InlineEditProps<string>["validate"] | undefined;
   maxLength: number | undefined;
 } & { onClose: (returnFocus: boolean) => void }) {
   const m = useMessages();

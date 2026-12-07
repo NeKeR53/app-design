@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { InlineEdit, type InlineEditProps } from "./InlineEdit";
 import { Drawer, PropertyRow } from "../../patterns/Drawer/Drawer";
+import { NumberField } from "../NumberField/NumberField";
 
 /** Valeur tenue par l'histoire : `onSave` met la valeur à jour, puis appelle l'espion. */
 function Live({ save, ...props }: Omit<InlineEditProps, "onSave"> & { save?: InlineEditProps["onSave"] }) {
@@ -19,14 +20,46 @@ function Live({ save, ...props }: Omit<InlineEditProps, "onSave"> & { save?: Inl
   );
 }
 
-const meta: Meta<typeof InlineEdit> = {
+/** Estimation tenue par l'histoire, saisie avec un NumberField (D-587). */
+function Estimation({ save }: { save?: (value: number) => Promise<unknown> }) {
+  const [value, setValue] = useState(3);
+  return (
+    <div className="w-72">
+      <InlineEdit<number>
+        value={value}
+        label="Estimation"
+        onSave={async (v) => {
+          await save?.(v);
+          setValue(v);
+        }}
+        renderEditor={({ value: draft, setValue: set, commit, label }) => (
+          <NumberField
+            label={label}
+            value={draft}
+            onChange={(v) => set(v ?? 0)}
+            autoFocus
+            // NumberField garde ses touches (D-480) : Entrée enregistre par `commit`, les autres remontent (Échap).
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commit();
+              else e.continuePropagation();
+            }}
+          />
+        )}
+      >
+        {`${value} jours`}
+      </InlineEdit>
+    </div>
+  );
+}
+
+const meta: Meta<typeof InlineEdit<string>> = {
   title: "Composants/InlineEdit",
   component: InlineEdit,
   parameters: { layout: "padded" },
   args: { value: "Courses de la semaine", label: "Nom de la liste", onSave: fn() },
 };
 export default meta;
-type Story = StoryObj<typeof InlineEdit>;
+type Story = StoryObj<typeof InlineEdit<string>>;
 
 /** Clic : saisie au même endroit ; Entrée enregistre ; le focus revient à la valeur (D-322, D-323). */
 export const ParDefaut: Story = {
@@ -179,5 +212,38 @@ export const MessageObligatoire: Story = {
     await userEvent.clear(c.getByRole("textbox"));
     await userEvent.keyboard("{Enter}");
     await expect(c.getByText("Donnez un titre à la liste.")).toBeVisible();
+  },
+};
+
+/** Saisie fournie par l'app : un nombre ; Entrée enregistre la valeur typée, Échap annule (D-587). */
+export const SaisieFournie: Story = {
+  render: () => <Estimation />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByText("3 jours"));
+    const field = c.getByRole("textbox", { name: /Estimation/ });
+    await expect(field).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect(c.getByText("3 jours")).toBeVisible();
+    await userEvent.click(c.getByText("3 jours"));
+    const again = c.getByRole("textbox", { name: /Estimation/ });
+    await userEvent.clear(again);
+    await userEvent.type(again, "5{Enter}");
+    await waitFor(() => expect(c.getByText("5 jours")).toBeVisible());
+  },
+};
+
+/** Saisie fournie refusée : elle reste ouverte avec un message (D-587, D-323). */
+export const SaisieFournieEchec: Story = {
+  render: () => <Estimation save={async () => { throw new Error("refus"); }} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    c.getByRole("button", { name: "Modifier « Estimation »" }).focus();
+    await userEvent.keyboard("{F2}");
+    const field = await c.findByRole("textbox", { name: /Estimation/ });
+    await expect(field).toHaveFocus();
+    await userEvent.keyboard("{Control>}a{/Control}4{Enter}");
+    await waitFor(() => expect(c.getByRole("alert")).toBeVisible());
+    await expect(c.getByRole("textbox", { name: /Estimation/ })).toHaveValue("4");
   },
 };

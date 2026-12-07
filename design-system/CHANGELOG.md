@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.79.0] — 2026-12-07
+
+### Ajouté
+- `ProgressBar` `hideLabel` (barre seule, le libellé reste le nom accessible) et `valueText` (avancement dit en clair) (D-586).
+- `InlineEdit` générique `<T>`, `children` (affichage au repos fourni) et `renderEditor` (contrôle socle-ui fourni : liste, date, nombre, texte avec mentions), avec le même clavier, le même enregistrement et le même échec (D-587).
+
 ## [1.78.0] — 2026-12-07
 
 ### Ajouté

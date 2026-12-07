@@ -1,5 +1,5 @@
 /*
- * Barre de progression. Spec : ProgressBar.spec.md. Décisions : D-164, D-496.
+ * Barre de progression. Spec : ProgressBar.spec.md. Décisions : D-164, D-496, D-586.
  */
 import { ProgressBar as RACProgressBar } from "react-aria-components/ProgressBar";
 import { cx } from "../../lib/cx";
@@ -16,12 +16,19 @@ export interface ProgressBarProps {
   showValue?: boolean;
   /** Ton du remplissage : un seuil franchi (`warning`, `danger`), ou un travail en cours (`running`, D-496). */
   tone?: "accent" | "warning" | "danger" | "running";
+  /**
+   * Barre seule, sans ligne de libellé ni valeur (D-586) : dans une ligne ou une cellule qui nomme déjà ce qui avance.
+   * Le libellé reste le nom accessible.
+   */
+  hideLabel?: boolean;
+  /** Avancement dit en clair (« 3 tâches sur 5 », « 2 min restantes ») : remplace la valeur affichée et lue (D-586). */
+  valueText?: string;
 }
 
 const FILL = { accent: "bg-accent", warning: "bg-warning", danger: "bg-danger", running: "bg-running" } as const;
 
 /** Rail de 4 px, libellé au-dessus, valeur à droite (D-164). */
-export function ProgressBar({ label, value, max = 100, showValue = true, tone = "accent" }: ProgressBarProps) {
+export function ProgressBar({ label, value, max = 100, showValue = true, tone = "accent", hideLabel = false, valueText: spoken }: ProgressBarProps) {
   const m = useMessages();
   const indeterminate = value === undefined;
   const bounded = indeterminate ? 0 : Math.min(Math.max(0, value), max);
@@ -31,15 +38,17 @@ export function ProgressBar({ label, value, max = 100, showValue = true, tone = 
       aria-label={label}
       isIndeterminate={indeterminate}
       {...(indeterminate ? {} : { value: bounded, maxValue: max })}
-      {...(fraction ? { valueLabel: m.progressOf(String(bounded), String(max)) } : {})}
-      className="flex w-full flex-col gap-1 font-sans"
+      {...(spoken !== undefined ? { valueLabel: spoken } : fraction ? { valueLabel: m.progressOf(String(bounded), String(max)) } : {})}
+      className={cx("flex w-full flex-col font-sans", !hideLabel && "gap-1")}
     >
       {({ percentage, valueText }) => (
         <>
-          <span className="flex min-w-0 justify-between gap-2 text-sm text-fg-2">
-            <span className="min-w-0 truncate">{label}</span>
-            {showValue && !indeterminate && <span className="shrink-0 text-fg-3 tabular-nums">{fraction ?? valueText}</span>}
-          </span>
+          {!hideLabel && (
+            <span className="flex min-w-0 justify-between gap-2 text-sm text-fg-2">
+              <span className="min-w-0 truncate">{label}</span>
+              {showValue && !indeterminate && <span className="shrink-0 text-fg-3 tabular-nums">{fraction ?? valueText}</span>}
+            </span>
+          )}
           <span className="relative block h-1 overflow-hidden rounded-full bg-field">
             {indeterminate ? (
               <span className={cx("socle-reload absolute inset-y-0 w-[30%] rounded-full", FILL[tone])} />
