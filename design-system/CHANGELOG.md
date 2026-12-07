@@ -2,7 +2,7 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
-## [Non publié]
+## [1.63.0] — 2026-12-07
 
 ### Corrigé
 - `DocumentViewer` sous `<Activity>` de React : une vue cachée puis remontrée garde le document ouvert, sans relecture ni retour au chargement ; la page et le défilement restent (D-558).
