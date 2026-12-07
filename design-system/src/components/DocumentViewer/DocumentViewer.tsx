@@ -47,6 +47,12 @@ type Shown =
   | { state: "failed"; kind: DocumentError["kind"] }
   | { state: "ready"; loaded: LoadedDocument; pdf?: { document: PdfDocumentHandle; sizes: PdfPageSize[] } };
 
+/**
+ * Délai avant de libérer un document dont la vue a disparu (D-558) : une vue cachée par `<Activity>` qui revient
+ * avant le garde intact ; au-delà, ou au démontage, il est libéré.
+ */
+const RELEASE_DELAY = 5 * 60_000;
+
 /** Paliers de zoom (D-313). */
 export const ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4] as const;
 const MIN = ZOOM_STEPS[0];
@@ -68,10 +74,39 @@ export function DocumentViewer(props: DocumentViewerProps) {
   const loadPdfRef = useRef(loadPdf);
   loadPdfRef.current = loadPdf;
 
+  // Document ouvert, gardé d'un passage à l'autre de l'effet : sous `<Activity>` de React, une vue cachée puis
+  // remontrée rejoue ses effets sans démonter le composant. Pour la même source, on garde le document (pas de
+  // `loading`, ni nouvelle lecture, la page et le défilement restent) ; sa libération attend un vrai changement de
+  // source, ou un délai sans réapparition (démontage) (D-558).
+  const opened = useRef<{ identity: readonly unknown[]; release: () => void; timer?: ReturnType<typeof setTimeout> | undefined }>(undefined);
   useEffect(() => {
+    const identity = [sourceKey, name, type, attempt] as const;
+    const kept = opened.current;
+    if (kept && kept.identity.every((value, index) => Object.is(value, identity[index]))) {
+      clearTimeout(kept.timer);
+      kept.timer = undefined;
+      return () => {
+        kept.timer = setTimeout(() => {
+          if (opened.current === kept) opened.current = undefined;
+          kept.release();
+        }, RELEASE_DELAY);
+      };
+    }
+    if (kept) {
+      clearTimeout(kept.timer);
+      kept.release();
+      opened.current = undefined;
+    }
     let active = true;
+    let done = false;
     const urls: string[] = [];
     let destroy: (() => void) | undefined;
+    const release = () => {
+      destroy?.();
+      for (const url of urls) URL.revokeObjectURL(url);
+    };
+    const entry: NonNullable<typeof opened.current> = { identity, release };
+    opened.current = entry;
     setShown({ state: "loading" });
     const source = props.data !== undefined ? { data: props.data } : { src: props.src };
     void (async (): Promise<Shown> => {
@@ -87,17 +122,28 @@ export function DocumentViewer(props: DocumentViewerProps) {
       return { state: "ready", loaded, pdf: { document: pdf.document, sizes: pdf.sizes } };
     })().then(
       (next) => {
+        done = true;
         if (active) setShown(next);
-        else destroy?.();
+        else if (opened.current !== entry) destroy?.();
       },
       (cause: unknown) => {
+        done = true;
         if (active) setShown({ state: "failed", kind: cause instanceof DocumentError ? cause.kind : "read" });
       },
     );
     return () => {
+      // Lecture en cours : elle n'est pas gardée. Document prêt : gardé jusqu'à la réapparition ou au délai.
+      const pending = !done;
       active = false;
-      destroy?.();
-      for (const url of urls) URL.revokeObjectURL(url);
+      if (pending || opened.current !== entry) {
+        if (opened.current === entry) opened.current = undefined;
+        release();
+        return;
+      }
+      entry.timer = setTimeout(() => {
+        if (opened.current === entry) opened.current = undefined;
+        release();
+      }, RELEASE_DELAY);
     };
     // `props.src`/`props.data` sont l'identité de la source ; `attempt` relance la lecture.
   }, [sourceKey, name, type, attempt]);

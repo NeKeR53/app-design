@@ -4113,3 +4113,11 @@
 - Raison : demande d'Alexandre depuis OneApp (« Lancer un agent ») : le harnais est un choix à part entière, qu'il veut voir et changer d'un coup d'œil, sans chercher dans un menu de modèles rangés par harnais.
 - Options écartées : garder une seule pastille de modèle rangée par harnais (le harnais n'est pas visible) ; un `Select` de harnais au-dessus de la saisie (hors de la rangée d'options, casse D-371).
 - Validation : demande d'Alexandre, 7 décembre 2026, déjà en place dans OneApp (5e0b9e37). Story `Simulations › Choix du modèle (D-450) › NouvelAgentHarnais`.
+
+## D-558 — DocumentViewer : document gardé sous `<Activity>`
+- Date : 2026-12-07
+- Portée : DocumentViewer (chargement de la source)
+- Décision : pour une même source (`src` ou `data`, `name`, `type`, essai), le document ouvert est gardé d'un passage à l'autre de l'effet de chargement. Une vue cachée par `<Activity>` de React puis remontrée retrouve son document tel quel : pas d'état de chargement, pas de nouvelle lecture du PDF, même page, même défilement. Le document est libéré au changement de source, ou 5 minutes après la disparition de la vue (cas du démontage, que l'effet ne distingue pas d'une vue cachée). Une lecture encore en cours à la disparition n'est pas gardée.
+- Raison : OneApp garde ses vues montées sous `<Activity>` ; l'aperçu PDF était la seule vue qui perdait son état en revenant (retour en haut, page 1, relecture).
+- Options écartées : libérer seulement au démontage (non détectable depuis un effet sous `<Activity>`) ; ne jamais libérer (fuite de mémoire du moteur PDF à chaque démontage).
+- Validation : besoin du fil Latence/État de OneApp, 7 décembre 2026. Story `DocumentViewer/SousActivity`.

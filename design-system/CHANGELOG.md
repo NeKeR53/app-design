@@ -4,6 +4,9 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+### Corrigé
+- `DocumentViewer` sous `<Activity>` de React : une vue cachée puis remontrée garde le document ouvert, sans relecture ni retour au chargement ; la page et le défilement restent (D-558).
+
 ### Ajouté
 - `ChatOptions`, assemblage du choix du modèle : pastille « Harnais » séparée, avant le modèle, pour un nouvel agent ; le menu du modèle ne montre alors que ce harnais (D-557, remplace sur ce point D-450). Story `NouvelAgentHarnais`.
 

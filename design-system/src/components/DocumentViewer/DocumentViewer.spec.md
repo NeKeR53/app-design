@@ -70,6 +70,7 @@ Aucune. Le format choisit le contenu de la zone.
 | PDF invalide : erreur, « Réessayer » relance la lecture (D-316) | verrouillé | `Erreur` |
 | « Télécharger » appelle `onDownload`, présent aussi en erreur (D-312, D-316) | verrouillé | `Erreur` |
 | Une adresse `blob:` créée par le composant est libérée au démontage | verrouillé | — |
+| Sous `<Activity>` de React, une vue cachée puis remontrée garde le document ouvert : ni relecture, ni état de chargement, même page et même défilement ; libéré au changement de source, ou 5 min après sa disparition (démontage) (D-558) | verrouillé | `SousActivity` |
 
 ## Contenu
 Nom long : coupé par « … ». PDF d'une page : précédente et suivante désactivées. Grande image : défile dans la zone.
@@ -96,7 +97,7 @@ Corps d'une page de détail, panneau de détail large, modale `xl`. Pas dans une
 Contient `IconButton`, `Separator`, `ActionBar`, `SkeletonGroup`, `EmptyState`, `Button`.
 
 ## Décisions
-D-011, D-035, D-089, D-111, D-165, D-166, D-310 à D-316, D-383, D-412
+D-011, D-035, D-089, D-111, D-165, D-166, D-310 à D-316, D-383, D-412, D-558
 
 ## Questions ouvertes
 Aucune.

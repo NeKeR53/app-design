@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { Activity, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ExternalArrow } from "../../icons";
 import { DocumentViewer } from "./DocumentViewer";
@@ -229,5 +229,45 @@ export const PageEntiere: Story = {
     await expect(pressed(c.getByRole("button", { name: "Page entière" }))).toBe("false");
     await userEvent.click(c.getByRole("button", { name: "Page entière" }));
     await expect(pressed(c.getByRole("button", { name: "Page entière" }))).toBe("true");
+  },
+};
+
+/**
+ * Sous `<Activity>` de React (D-558) : une vue cachée puis remontrée garde le document ouvert, sans relecture ni
+ * retour au chargement ; la page en cours reste.
+ */
+let activityLoads = 0;
+const countedLoadPdf: typeof loadPdf = async () => {
+  activityLoads += 1;
+  return loadPdf();
+};
+function ActivityDemo() {
+  const [visible, setVisible] = useState(true);
+  const [data] = useState(pdfBlob);
+  return (
+    <div className="flex flex-col gap-3">
+      <Button size="sm" onPress={() => setVisible((v) => !v)}>{visible ? "Cacher" : "Montrer"}</Button>
+      <Activity mode={visible ? "visible" : "hidden"}>
+        <DocumentViewer label="Facture F-2026-114" data={data} name="Facture.pdf" loadPdf={countedLoadPdf} />
+      </Activity>
+    </div>
+  );
+}
+
+export const SousActivity: Story = {
+  render: () => <ActivityDemo />,
+  play: async ({ canvasElement }) => {
+    activityLoads = 0;
+    const c = within(canvasElement);
+    await waitFor(() => expect(c.getByText("Page 1 / 3")).toBeVisible(), { timeout: 8000 });
+    await userEvent.click(c.getByRole("button", { name: "Page suivante" }));
+    await waitFor(() => expect(c.getByText("Page 2 / 3")).toBeVisible());
+    const loads = activityLoads;
+    await userEvent.click(c.getByRole("button", { name: "Cacher" }));
+    await userEvent.click(c.getByRole("button", { name: "Montrer" }));
+    // Aussitôt remontré : le document est là, à la même page, sans squelette de lecture.
+    await expect(c.queryByRole("status", { name: "Lecture du document…" })).toBeNull();
+    await waitFor(() => expect(c.getByText("Page 2 / 3")).toBeVisible());
+    await expect(activityLoads).toBe(loads);
   },
 };
