@@ -347,10 +347,9 @@ export function AppShell(props: AppShellProps) {
               <Tabs id={viewsId} pageTitle={pageTitle} items={views} selectedId={activeView} onSelectionChange={onViewChange} {...(onViewClose ? { onClose: onViewClose } : {})} />
             </>
           )}
-          {/* Recherche de la liste (D-531) : au centre de la place libre, jamais plus large que la recherche elle-même. */}
-          {/* Quand la place manque, la recherche rétrécit (320 px au plus, 160 px au moins) au lieu de passer sous les
-              actions. */}
-          {search && <div className="flex min-w-40 flex-1 basis-0 justify-center max-tablet:hidden [&_[role=search]]:max-w-full">{search}</div>}
+          {/* Recherche de la liste (D-531) : au centre de la fenêtre, menu replié ou non, tant que la place libre le
+              permet ; sinon au plus près du centre. Quand la place manque, elle rétrécit (320 px au plus, 160 px au moins). */}
+          {search && <BarSearch>{search}</BarSearch>}
           {/* Actions de la page (D-222) : le slot prend la place libre, sans dépendre de son contenu ;
               ActionBar y replie ses actions quand la place manque (D-221), avant les onglets de vues.
               Sa largeur minimale (--socle-fit-min) est posée par ActionBar : ce qui reste tout replié. */}
@@ -639,5 +638,42 @@ function DetailColumn({ floating, fullscreen, width, form, wide, onWidth, onClos
       )}
       <div className="socle-focus-scroll min-h-0 flex-1 overflow-auto">{children}</div>
     </aside>
+  );
+}
+
+/**
+ * Recherche de la barre (D-531) : la place libre entre les onglets et les actions lui est réservée ; dans cette place,
+ * elle se décale pour tomber au centre de la barre entière (donc de la fenêtre), sans jamais en sortir.
+ */
+function BarSearch({ children }: { children: ReactNode }) {
+  const slot = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    const area = slot.current;
+    const field = box.current;
+    const bar = area?.closest("header");
+    if (!area || !field || !bar) return;
+    const place = () => {
+      const a = area.getBoundingClientRect();
+      const b = bar.getBoundingClientRect();
+      const width = field.offsetWidth;
+      const centred = b.left + b.width / 2 - width / 2;
+      const left = Math.min(Math.max(centred, a.left), a.right - width);
+      setShift(Math.round(left - (a.left + (a.width - width) / 2)));
+    };
+    place();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(place);
+    observer.observe(bar);
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={slot} className="flex min-w-40 flex-1 basis-0 justify-center max-tablet:hidden">
+      <div ref={box} className="flex min-w-0 max-w-full [&_[role=search]]:max-w-full" style={shift ? { transform: `translateX(${shift}px)` } : undefined}>
+        {children}
+      </div>
+    </div>
   );
 }

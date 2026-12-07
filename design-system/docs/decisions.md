@@ -3900,6 +3900,7 @@
 - Décision : Option `width="content"` : chaque colonne garde sa largeur, la première comprise, qui devient réglable comme les autres ; le tableau prend la largeur de ses colonnes, la place libre est à droite. Défaut inchangé : `fill`.
 - Raison : Pour un tableau à colonnes étroites et répétées (un environnement par colonne), les valeurs restent près du nom au lieu d'être rejetées à droite ou étirées.
 - Options écartées : Une colonne de remplissage vide (en-tête sans nom).
+- Complément (2026-12-07) : avec `fill` et des colonnes `grow`, la première colonne garde sa largeur et devient réglable aussi : un tableau pleine largeur, colonnes réparties, nom réglable.
 - Validation : demande d'Alexandre depuis OneApp (retours du 5 décembre 2026, « Go » du 6 décembre 2026). docs/validation/components/Retours-OneApp-v1 (page React servie en local), Q5.
 
 ## D-531 — AppShell : recherche au centre de la barre
@@ -3908,4 +3909,5 @@
 - Décision : Option `search` : la recherche de la liste affichée (`SearchInput`) au centre de la place libre de la barre du haut, entre les onglets et les actions. Pour une page dont le contenu est une seule liste ou un seul tableau ; une page à plusieurs zones garde la recherche dans la barre d'outils de `Page`. Masquée sous 768 px.
 - Raison : Une ligne entière pour une seule recherche coûte de la hauteur ; au centre, elle se trouve sans chercher.
 - Options écartées : Recherche à droite, dans les actions (se confond avec elles).
+- Complément (2026-12-07) : centrée sur la barre entière (donc la fenêtre), menu replié ou non, dans la limite de la place libre entre onglets et actions.
 - Validation : demande d'Alexandre depuis OneApp (retours du 5 décembre 2026, « Go » du 6 décembre 2026). docs/validation/components/Retours-OneApp-v1 (page React servie en local), Q1.

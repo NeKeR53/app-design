@@ -404,7 +404,8 @@ export function Table<T extends { id: string }>({
           className={cx("socle-focus-scroll relative min-h-0 flex-1 overflow-auto", virtual && "max-h-dvh")}
           onResizeEnd={(map) => {
             const next = { ...widths };
-            const resizable = new Set((content ? columns : columns.slice(1)).map((c) => c.id));
+            // La première colonne se règle dès qu'elle a une largeur propre : `content`, ou colonnes `grow` (D-530).
+            const resizable = new Set((content || anyGrow ? columns : columns.slice(1)).map((c) => c.id));
             map.forEach((v, k) => {
               if (typeof v === "number" && resizable.has(String(k))) next[String(k)] = Math.round(v);
             });
@@ -470,7 +471,7 @@ export function Table<T extends { id: string }>({
                       {/* Libellé coupé : libellé complet en info-bulle (D-275). */}
                       <OverflowTooltip text={col.label} />
                       {allowsSorting && <span className="inline-grid w-3 place-items-center">{sortDirection === "ascending" ? <ArrowUp size={12} /> : sortDirection === "descending" ? <ArrowDown size={12} /> : null}</span>}
-                      {(i > 0 || content) && (
+                      {(i > 0 || content || anyGrow) && (
                         <span
                           className="absolute top-1.5 right-0 bottom-1.5"
                           onDoubleClick={() => {

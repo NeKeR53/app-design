@@ -31,7 +31,7 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 |---|---|---|---|
 | `columns` | `{ id, label, align?, width?, grow?, sortable?, required? }[]` | — (obligatoire) | Colonnes. `align: "end"` pour les nombres. Une `width` sous 80 px est aussi la largeur minimale, 32 px au moins (D-274). `required` : jamais masquée par `hiddenColumns` (D-346). `grow` : la colonne partage la place restante avec les autres colonnes `grow`, sa `width` devient sa largeur minimale ; la première colonne prend alors sa `width` (240 px par défaut) (D-477). |
 | `rows` | `{ id, … }[]` | — (obligatoire) | Lignes. |
-| `width` | `"fill" \| "content"` | `"fill"` | `content` : chaque colonne garde sa `width`, la première comprise (240 px par défaut), réglable comme les autres ; le tableau prend la largeur de ses colonnes et la place libre reste à droite. Pour des colonnes étroites et répétées (un environnement, un mois par colonne). `grow` est alors ignoré (D-530). |
+| `width` | `"fill" \| "content"` | `"fill"` | `content` : chaque colonne garde sa `width`, la première comprise (240 px par défaut), réglable comme les autres ; le tableau prend la largeur de ses colonnes et la place libre reste à droite. Pour des colonnes étroites et répétées (un environnement, un mois par colonne). `grow` est alors ignoré. Avec `fill` et des colonnes `grow`, la première colonne garde sa `width` et se règle aussi (D-530). |
 | `selectionMode` | `"none" \| "single" \| "multiple"` | `"single"` | Sélection. |
 | `sortDescriptor` / `onSortChange` | — | aucun | Tri courant. Avec `allowsUnsort`, `onSortChange` reçoit `null` pour l'ordre d'origine. |
 | `allowsUnsort` | `boolean` | `false` | Tri à trois états : croissant, décroissant, puis ordre d'origine (D-347). |
