@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.58.0] — 2026-12-07
+
+### Modifié
+- `Table` : barre de défilement fine qui commence sous l'en-tête fixe, collée au tableau (D-551).
+
 ## [1.57.0] — 2026-12-07
 
 ### Modifié

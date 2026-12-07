@@ -4057,3 +4057,11 @@
 - Raison : L'anneau décalé formait un second cadre autour des contrôles, jugé lourd partout ; Alexandre veut le style du champ de la page Agent sur tous les composants.
 - Options écartées : Garder l'anneau de 2 px pour les contrôles sans bord (deux styles de focus dans l'app).
 - Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026. Stories `Fondations/Anneau de focus`.
+
+## D-551 — Table : la barre de défilement commence sous l'en-tête
+- Date : 2026-12-07
+- Portée : Table (et les grilles de l'app qui l'imitent)
+- Décision : Le tableau défile seul, dans sa zone ; l'en-tête reste en haut et la piste de la barre de défilement commence sous lui (hauteur de l'en-tête). Barre fine (10 px), pouce arrondi `--line-strong`, collée au bord droit du tableau. Une page dont le contenu est un tableau prend `Page fill`.
+- Raison : La barre qui longeait l'en-tête, ou celle de la page loin du tableau, et l'en-tête qui sautait au début du défilement étaient jugés laids (Usine, Secrets, Accès de OneApp).
+- Options écartées : Deux zones (en-tête et corps) qui défilent séparément (colonnes désalignées au redimensionnement).
+- Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026.

@@ -401,7 +401,14 @@ export function Table<T extends { id: string }>({
           key={version}
           // Virtualisé dans une page qui défile elle-même : le tableau garde au plus la hauteur de la fenêtre et défile
           // seul, sinon toutes ses lignes seraient « visibles » et rendues (D-474).
-          className={cx("socle-focus-scroll relative min-h-0 flex-1 overflow-auto", virtual && "max-h-dvh")}
+          className={cx(
+            "socle-focus-scroll relative min-h-0 flex-1 overflow-auto",
+            // Barre de défilement sous l'en-tête fixe, jamais à côté (D-551) : la piste commence à sa hauteur.
+            "[&::-webkit-scrollbar]:size-2.5 [&::-webkit-scrollbar-corner]:bg-transparent",
+            "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-line-strong [&::-webkit-scrollbar-thumb]:bg-clip-padding",
+            compact ? "[&::-webkit-scrollbar-track]:mt-7" : "[&::-webkit-scrollbar-track]:mt-(--row-h)",
+            virtual && "max-h-dvh",
+          )}
           onResizeEnd={(map) => {
             const next = { ...widths };
             // La première colonne se règle dès qu'elle a une largeur propre : `content`, ou colonnes `grow` (D-530).
