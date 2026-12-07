@@ -1,8 +1,10 @@
 /*
- * Avatar : image ou initiales, sur fond neutre, ou teinté (`color="tinted"`). Spec : Avatar.spec.md. Décisions : D-163, D-468.
+ * Avatar : image ou initiales, sur fond neutre, ou teinté (`color="tinted"`). Spec : Avatar.spec.md. Décisions : D-163, D-468, D-552.
  */
 import { useState } from "react";
-import { cx } from "../../lib/cx";
+import { Button } from "react-aria-components/Button";
+import { buttonReset, cx, focusRing } from "../../lib/cx";
+import { Tooltip } from "../Tooltip/Tooltip";
 import { hueOf, hueStyle } from "../../lib/hue";
 
 export interface AvatarProps {
@@ -12,6 +14,13 @@ export interface AvatarProps {
   src?: string;
   /** 24, 32 ou 40 px. */
   size?: "sm" | "md" | "lg";
+  /**
+   * Action au clic (D-552) : l'avatar devient un bouton rond, sans fond au survol ni à la pression,
+   * avec un focus clavier rond. À donner avec `label`.
+   */
+  onPress?: () => void;
+  /** Nom de l'action, avec `onPress` : nom accessible du bouton et info-bulle (« Responsable : Camille Martin, changer »). */
+  label?: string;
 }
 
 const SIZE = {
@@ -31,10 +40,10 @@ export function initials(name: string): string {
 }
 
 /** Cercle de 24, 32 ou 40 px : l'image, ou les initiales sur fond neutre (D-163). */
-export function Avatar({ name, src, size = "md" }: AvatarProps) {
+export function Avatar({ name, src, size = "md", onPress, label }: AvatarProps) {
   const [failed, setFailed] = useState<string | null>(null);
   const showImage = src && failed !== src;
-  return (
+  const avatar = (
     <span
       role="img"
       aria-label={name}
@@ -46,5 +55,14 @@ export function Avatar({ name, src, size = "md" }: AvatarProps) {
     >
       {showImage ? <img src={src} alt="" className="block size-full object-cover" onError={() => setFailed(src)} /> : <span aria-hidden>{initials(name)}</span>}
     </span>
+  );
+  if (!onPress) return avatar;
+  // Bouton rond, sans fond au survol ni à la pression : le cercle reste seul (D-552).
+  return (
+    <Tooltip content={label ?? name} placement="bottom">
+      <Button aria-label={label ?? name} aria-describedby="" onPress={onPress} className={cx(buttonReset, "socle-avatar-button inline-grid shrink-0 cursor-default place-items-center rounded-full", focusRing)}>
+        {avatar}
+      </Button>
+    </Tooltip>
   );
 }

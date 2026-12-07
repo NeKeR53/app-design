@@ -4065,3 +4065,11 @@
 - Raison : La barre qui longeait l'en-tête, ou celle de la page loin du tableau, et l'en-tête qui sautait au début du défilement étaient jugés laids (Usine, Secrets, Accès de OneApp).
 - Options écartées : Deux zones (en-tête et corps) qui défilent séparément (colonnes désalignées au redimensionnement).
 - Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026.
+
+## D-552 — Avatar : action au clic, sans fond
+- Date : 2026-12-07
+- Portée : Avatar
+- Décision : `onPress` (avec `label`) fait de l'avatar un bouton rond : aucun fond au survol ni à la pression, le cercle reste seul ; focus clavier en trait de 1 px sur le cercle (D-550) ; info-bulle = `label`. Un avatar ne se place plus dans un IconButton.
+- Raison : Dans OneApp, l'avatar du responsable d'une carte Kanban était un IconButton : son fond carré arrondi, au survol et au clic, débordait du cercle et faisait sale.
+- Options écartées : Fond rond au survol (Alexandre préfère aucun effet) ; variante ronde d'IconButton (l'avatar n'est pas une icône).
+- Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026.

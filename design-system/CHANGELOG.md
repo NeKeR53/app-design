@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.59.0] — 2026-12-07
+
+### Ajouté
+- `Avatar` : `onPress` et `label`, l'avatar devient un bouton rond sans fond au survol ni à la pression (D-552).
+
 ## [1.58.0] — 2026-12-07
 
 ### Modifié

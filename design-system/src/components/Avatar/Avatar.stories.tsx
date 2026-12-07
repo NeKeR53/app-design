@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Avatar, initials } from "./Avatar";
 
 const meta: Meta<typeof Avatar> = {
@@ -69,5 +69,22 @@ export const Image: Story = {
     const c = within(canvasElement);
     await expect(c.getByRole("img", { name: "Hugo Petit" }).querySelector("img")).not.toBeNull();
     await waitFor(() => expect(c.getByRole("img", { name: "Léa Garnier" })).toHaveTextContent("LG"));
+  },
+};
+
+/** Au clic (D-552) : bouton rond, sans fond au survol ni à la pression ; Entrée lance l'action. */
+export const AuClic: Story = {
+  args: { name: "Camille Martin", size: "sm", label: "Responsable : Camille Martin, changer", onPress: fn() },
+  play: async ({ args, canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", { name: "Responsable : Camille Martin, changer" });
+    await userEvent.hover(button);
+    await expect(getComputedStyle(button).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    await expect(getComputedStyle(button).borderRadius).not.toBe("0px");
+    await userEvent.click(button);
+    await expect(args.onPress).toHaveBeenCalledTimes(1);
+    button.blur();
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onPress).toHaveBeenCalledTimes(2);
   },
 };
