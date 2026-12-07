@@ -663,7 +663,8 @@ function BarSearch({ children }: { children: ReactNode }) {
       const a = area.getBoundingClientRect();
       const b = bar.getBoundingClientRect();
       let right = a.right;
-      if (actions) {
+      // `Range.getBoundingClientRect` manque dans certains environnements (jsdom) : la place libre s'arrête alors à la zone.
+      if (actions && typeof range.getBoundingClientRect === "function") {
         range.selectNodeContents(actions);
         const content = range.getBoundingClientRect();
         if (content.width > 0) right = content.left - 8;

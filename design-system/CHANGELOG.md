@@ -7,6 +7,7 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 ### Ajouté
 - `AppShell` : `search`, la recherche de la liste au centre de la barre du haut (D-531). Story `RechercheAuCentre`.
 - `DocumentViewer` : zoom « Page entière » et `initialZoom="page"` (D-527). Story `PageEntiere`.
+- `Page` : `toolbarAppearance="band"`, barre d'outils en bandeau gris arrondi (D-532). Story `BarreEnBandeau`.
 - `Table` : `width="content"`, tableau à la largeur de ses colonnes, première colonne réglable (D-530). Story `LargeurDuContenu`.
 
 ### Modifié

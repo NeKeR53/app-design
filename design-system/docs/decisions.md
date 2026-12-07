@@ -3911,3 +3911,11 @@
 - Options écartées : Recherche à droite, dans les actions (se confond avec elles).
 - Complément (2026-12-07) : centrée sur la barre entière (donc la fenêtre), menu replié ou non, dans la limite de la place libre entre onglets et actions.
 - Validation : demande d'Alexandre depuis OneApp (retours du 5 décembre 2026, « Go » du 6 décembre 2026). docs/validation/components/Retours-OneApp-v1 (page React servie en local), Q1.
+
+## D-532 — Page : barre d'outils en bandeau
+- Date : 2026-12-07
+- Portée : Page
+- Décision : Option `toolbarAppearance="band"` : la barre d'outils devient un bandeau gris (`bg-field`) aux coins arrondis, dans la marge de la page, sans filet dessous. Défaut inchangé : `bar`.
+- Raison : Des contrôles posés dans le contenu (filtres d'un tableau, niveaux d'un schéma) doivent se détacher du contenu et de la barre du haut ; le bandeau le fait sans ligne pleine largeur.
+- Options écartées : Changer l'aspect de toutes les barres d'outils (changerait les pages existantes).
+- Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026 (modèle : la rangée Contexte / Conteneurs du schéma d'architecture). Story `BarreEnBandeau`.

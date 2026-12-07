@@ -213,6 +213,7 @@ export function PageGrid({ columns = 2, children }: PageGridProps) {
 /** Barre d'outils d'une ligne : contenu libre à gauche, actions en zone `toolbar` à droite (D-217). Usage interne (Page, ChatPage). */
 export function PageToolbar({
   width,
+  appearance = "bar",
   toolbar,
   actions,
   actionsLabel,
@@ -220,33 +221,46 @@ export function PageToolbar({
   onActionDone,
 }: {
   width: PageWidth;
+  appearance?: "bar" | "band";
   toolbar?: ReactNode;
   actions?: ReadonlyArray<Action> | undefined;
   actionsLabel?: string | undefined;
   onActionError?: ((action: Action, error: unknown) => void) | undefined;
   onActionDone?: ((action: Action) => void) | undefined;
 }) {
+  const row = (
+    <>
+      <div
+        data-page-toolbar
+        // Le contrôle atteint au clavier défile jusqu'à la vue, anneau compris (D-425) : le navigateur
+        // ne fait pas défiler un contrôle à moitié visible.
+        onFocus={(e) => (e.target as HTMLElement).scrollIntoView?.({ block: "nearest", inline: "nearest" })}
+        className="socle-focus-room flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0">
+        {toolbar}
+      </div>
+      {actions && actions.length > 0 && (
+        <ActionBar
+          actions={actions}
+          zone="toolbar"
+          {...(actionsLabel ? { subject: actionsLabel } : {})}
+          {...(onActionError ? { onError: onActionError } : {})}
+          {...(onActionDone ? { onDone: onActionDone } : {})}
+        />
+      )}
+    </>
+  );
   return (
-    <div role="toolbar" {...(actionsLabel ? { "aria-label": actionsLabel } : {})} className="shrink-0 border-b border-line">
-      <PageColumn width={width} layout="flex items-center gap-2 py-2.5">
-        <div
-          data-page-toolbar
-          // Le contrôle atteint au clavier défile jusqu'à la vue, anneau compris (D-425) : le navigateur
-          // ne fait pas défiler un contrôle à moitié visible.
-          onFocus={(e) => (e.target as HTMLElement).scrollIntoView?.({ block: "nearest", inline: "nearest" })}
-          className="socle-focus-room flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0">
-          {toolbar}
-        </div>
-        {actions && actions.length > 0 && (
-          <ActionBar
-            actions={actions}
-            zone="toolbar"
-            {...(actionsLabel ? { subject: actionsLabel } : {})}
-            {...(onActionError ? { onError: onActionError } : {})}
-            {...(onActionDone ? { onDone: onActionDone } : {})}
-          />
-        )}
-      </PageColumn>
+    <div role="toolbar" {...(actionsLabel ? { "aria-label": actionsLabel } : {})} className={cx("shrink-0", appearance === "bar" ? "border-b border-line" : "pt-3")}>
+      {appearance === "bar" ? (
+        <PageColumn width={width} layout="flex items-center gap-2 py-2.5">
+          {row}
+        </PageColumn>
+      ) : (
+        // `band` : un bandeau gris aux coins arrondis, dans la marge de la page, qui sépare les contrôles du contenu (D-532).
+        <PageColumn width={width}>
+          <div className="flex items-center gap-2 rounded-lg bg-field px-1.5 py-1">{row}</div>
+        </PageColumn>
+      )}
     </div>
   );
 }
@@ -256,6 +270,11 @@ export interface PageProps {
   toolbar?: ReactNode;
   /** Actions de la barre, zone `toolbar`, à droite. */
   actions?: ReadonlyArray<Action>;
+  /**
+   * Aspect de la barre d'outils (D-532). `bar` (défaut) : une ligne sur toute la largeur, filet dessous. `band` : un
+   * bandeau gris arrondi dans la marge de la page, qui sépare nettement les contrôles du contenu.
+   */
+  toolbarAppearance?: "bar" | "band";
   /** Sujet des actions, pour leur nom accessible. */
   actionsLabel?: string;
   onActionError?: (action: Action, error: unknown) => void;
@@ -290,6 +309,7 @@ export interface PageProps {
 /** Page composée : barre d'outils, contenu, pied (D-217) ; dépôt de fichiers sur toute la page (D-418). */
 export function Page({
   toolbar,
+  toolbarAppearance = "bar",
   actions,
   actionsLabel,
   onActionError,
@@ -316,6 +336,7 @@ export function Page({
       {hasBar && (
         <PageToolbar
           width={width}
+          appearance={toolbarAppearance}
           toolbar={toolbar}
           actions={actions}
           actionsLabel={actionsLabel}

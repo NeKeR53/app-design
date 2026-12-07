@@ -39,6 +39,7 @@ Aucune.
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `toolbar` | `ReactNode` | aucune | Contenu libre de la barre, à gauche. Une seule ligne ; elle défile à l'horizontale si la place manque. |
+| `toolbarAppearance` | `"bar" \| "band"` | `"bar"` | `band` : la barre devient un bandeau gris aux coins arrondis, dans la marge de la page, sans filet ; il sépare les contrôles du contenu (filtres d'un tableau, niveaux d'un schéma) (D-532). |
 | `actions` | `Action[]` | aucune | Actions de la barre, zone `toolbar`. La barre apparaît dès que `toolbar` ou `actions` est donné. |
 | `actionsLabel` | `string` | aucun | Sujet des actions, pour leur nom accessible. |
 | `footer` | `ReactNode` | aucun | Pied fixe. |

@@ -543,3 +543,18 @@ export const Relecture: Story = {
     await expect(Math.round(pageBar.getBoundingClientRect().top)).toBe(Math.round(content.getBoundingClientRect().top));
   },
 };
+
+/** Barre d'outils en bandeau : gris, arrondi, dans la marge de la page, sans filet (D-532). */
+export const BarreEnBandeau: Story = {
+  render: () => (
+    <div className="h-[420px]">
+      <Page toolbarAppearance="band" toolbar={<Filters />} actions={actions()} actionsLabel="Rapport">
+        <PageSection title="Contenu">Le tableau commence sous le bandeau.</PageSection>
+      </Page>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole("toolbar", { name: "Rapport" });
+    await expect(getComputedStyle(bar).borderBottomStyle).toBe("none");
+  },
+};
