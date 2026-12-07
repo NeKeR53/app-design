@@ -1,0 +1,61 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
+import { Button } from "../Button/Button";
+import { Text } from "../Text/Text";
+import { Stack } from "./Stack";
+
+const meta: Meta<typeof Stack> = { title: "Composants/Stack", component: Stack, parameters: { layout: "padded" } };
+export default meta;
+type Story = StoryObj<typeof Stack>;
+
+/** Écarts de l'échelle : 8 px entre deux boutons d'une rangée, 12 px entre deux blocs (D-576). */
+export const Ecarts: Story = {
+  render: () => (
+    <Stack gap={12} data-test="pile">
+      <Text>Un texte très long qui se coupe au lieu d'élargir la page : /un/chemin/de/fichier/sans/espace/aucun</Text>
+      <Stack direction="row" gap={8} justify="end">
+        <Button>Annuler</Button>
+        <Button variant="primary">Enregistrer</Button>
+      </Stack>
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector("[data-test=pile]") as HTMLElement;
+    await expect(getComputedStyle(root).rowGap).toBe("12px");
+    await expect(getComputedStyle(root).minWidth).toBe("0px");
+  },
+};
+
+/** `fill` prend la hauteur restante ; `scroll` défile. */
+export const Remplir: Story = {
+  render: () => (
+    <div style={{ height: 200, display: "flex", flexDirection: "column" }}>
+      <Text>En-tête</Text>
+      <Stack fill scroll data-test="zone">
+        {Array.from({ length: 20 }, (_, i) => (
+          <Text key={i}>Ligne {i + 1}</Text>
+        ))}
+      </Stack>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const zone = canvasElement.querySelector("[data-test=zone]") as HTMLElement;
+    await expect(getComputedStyle(zone).overflowY).toBe("auto");
+    await expect(zone.clientHeight).toBeLessThan(200);
+  },
+};
+
+/** `divided` : un trait entre deux lignes d'une liste. */
+export const Lignes: Story = {
+  render: () => (
+    <Stack as="ul" divided aria-label="Tests">
+      <Stack as="li">Lecture des tickets</Stack>
+      <Stack as="li">Écriture d'un commentaire</Stack>
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const list = canvasElement.querySelector("ul") as HTMLElement;
+    await expect(getComputedStyle(list).listStyleType).toBe("none");
+    await expect(list.children).toHaveLength(2);
+  },
+};

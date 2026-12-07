@@ -1,0 +1,9 @@
+/*
+ * socle-ui/base.css — base du document, facultative (D-584) : la remise à zéro de Tailwind (preflight), pour une app
+ * qui n'a plus de feuille à elle. Importée avant styles.css. Sans elle, Socle ne touche pas aux styles globaux (D-010).
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "./theme.css";
+@source not "./";

@@ -3,9 +3,10 @@
  * Barre d'outils de Page, relevé en enfant, pied aligné sur la colonne de 760 px de ChatTranscript,
  * zone de dépôt de fichiers sur toute la page (DOM, ou survol signalé par l'app).
  */
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
+import { cx } from "../../lib/cx";
 import { DropOverlay, useFileDrop } from "../../lib/fileDrop";
-import type { Action } from "../../patterns/ActionBar/ActionBar";
+import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useMessages } from "../../provider/SocleProvider";
 import { PageToolbar } from "../Page/Page";
 
@@ -34,6 +35,22 @@ export interface ChatPageProps {
   isDraggingFiles?: boolean;
   /** Texte du cadre de dépôt. Défaut : « Déposez les fichiers pour les joindre » (i18n). */
   dropLabel?: string;
+  /**
+   * Titre de la conversation (souvent un `InlineEdit`), en tête de la barre, borné à 420 px pour laisser la place
+   * au reste de la barre (D-582).
+   */
+  title?: ReactNode;
+  /**
+   * `page` (défaut) : la page de chat. `container` : dans une colonne, un panneau ou un cadre étroit ; barre compacte
+   * (6 px × 12 px, trait dessous), pied sur toute la largeur avec 12 px de marge, borné à 70 % de la hauteur (D-582).
+   */
+  layout?: "page" | "container";
+  /** Colonne à droite, de la largeur du panneau de détail (`--detail-w`), avec un trait à gauche ; elle défile seule (D-582). */
+  aside?: ReactNode;
+  /** Nom accessible de `aside`. */
+  asideLabel?: string;
+  /** La page, pour l'app : zone de dépôt, mesure. Jamais pour changer son rendu. */
+  rootRef?: Ref<HTMLDivElement>;
 }
 
 /** Page de chat : barre d'outils, relevé, pied aligné sur la colonne du relevé (D-382). */
@@ -51,23 +68,47 @@ export function ChatPage({
   onDropFiles,
   isDraggingFiles = false,
   dropLabel,
+  title,
+  layout = "page",
+  aside,
+  asideLabel,
+  rootRef,
 }: ChatPageProps) {
   const m = useMessages();
-  const hasBar = toolbar !== undefined || (actions && actions.length > 0);
+  const container = layout === "container";
+  const hasBar = title !== undefined || toolbar !== undefined || (actions && actions.length > 0);
+  const barContent =
+    title !== undefined ? (
+      <>
+        <div className="min-w-0 max-w-[420px]">{title}</div>
+        {toolbar}
+      </>
+    ) : (
+      toolbar
+    );
   const { dropProps, showDrop } = useFileDrop({ onDropFiles, isDraggingFiles });
 
   return (
-    <div className="socle-chat-page flex h-full min-h-0 flex-col bg-surface font-sans text-md text-fg">
-      {hasBar && (
-        <PageToolbar
-          width="full"
-          toolbar={toolbar}
-          actions={actions}
-          actionsLabel={actionsLabel}
-          onActionError={onActionError}
-          onActionDone={onActionDone}
-        />
-      )}
+    <div ref={rootRef} className={cx("socle-chat-page flex h-full min-h-0 min-w-0 flex-1 bg-surface font-sans text-md text-fg", aside ? "flex-row" : "flex-col")}>
+     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      {hasBar &&
+        (container ? (
+          <div data-chat-page-bar="" className="flex shrink-0 items-center justify-between gap-2 border-line border-b px-3 py-1.5">
+            <div className="flex min-w-0 items-center gap-2">{barContent}</div>
+            {actions && actions.length > 0 && (
+              <ActionBar actions={actions} zone="toolbar" {...(actionsLabel ? { subject: actionsLabel } : {})} {...(onActionError ? { onError: onActionError } : {})} {...(onActionDone ? { onDone: onActionDone } : {})} />
+            )}
+          </div>
+        ) : (
+          <PageToolbar
+            width="full"
+            toolbar={barContent}
+            actions={actions}
+            actionsLabel={actionsLabel}
+            onActionError={onActionError}
+            onActionDone={onActionDone}
+          />
+        ))}
       <div
         data-chat-page-main=""
         data-dragging={showDrop || undefined}
@@ -76,7 +117,13 @@ export function ChatPage({
       >
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         {(alerts || question || composer || options) && (
-          <div data-chat-page-footer="" className="mx-auto box-border flex w-full max-w-[calc(760px+32px)] shrink-0 flex-col gap-2 px-4 pb-4">
+          <div
+            data-chat-page-footer=""
+            className={cx(
+              "box-border flex w-full shrink-0 flex-col gap-2",
+              container ? "max-h-[70%] overflow-y-auto px-3 pb-3" : "mx-auto max-w-[calc(760px+32px)] px-4 pb-4",
+            )}
+          >
             {alerts && <div className="flex flex-col gap-2 empty:hidden">{alerts}</div>}
             {question && (
               <div data-chat-page-question="" className="socle-focus-scroll max-h-[min(40cqh,360px)] overflow-auto overscroll-contain empty:hidden">
@@ -93,6 +140,12 @@ export function ChatPage({
         )}
         {showDrop && <DropOverlay marker="data-chat-page-drop" label={dropLabel ?? m.chatPageDropHere} />}
       </div>
+     </div>
+      {aside ? (
+        <aside aria-label={asideLabel} className="min-h-0 w-(--detail-w) flex-none overflow-y-auto border-line border-l bg-surface">
+          {aside}
+        </aside>
+      ) : null}
     </div>
   );
 }

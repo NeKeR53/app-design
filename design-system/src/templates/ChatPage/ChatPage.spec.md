@@ -36,6 +36,11 @@ Aucune.
 | `onDropFiles` | `(files: File[]) => void` | aucun | Fichiers déposés n'importe où sur la page. Sans lui, pas de dépôt DOM. |
 | `isDraggingFiles` | `boolean` | `false` | Survol de fichiers vu par l'app (glisser-déposer du système, Tauri) : affiche le cadre de dépôt. |
 | `dropLabel` | `string` | « Déposez les fichiers pour les joindre » (i18n) | Texte du cadre de dépôt. |
+| `title` | `ReactNode` | aucun | Titre de la conversation (`InlineEdit`), en tête de la barre, 420 px au plus (D-582). |
+| `layout` | `"page" \| "container"` | `"page"` | `container` : dans une colonne ou un cadre ; barre compacte (6 × 12 px, trait dessous), pied pleine largeur, 12 px de marge, 70 % de la hauteur au plus (D-582). |
+| `aside` | `ReactNode` | aucun | Colonne de droite de `--detail-w`, trait à gauche, défilement propre (D-582). |
+| `asideLabel` | `string` | aucun | Nom accessible de `aside`. |
+| `rootRef` | `Ref<HTMLDivElement>` | aucun | La page, pour l'app (zone de dépôt, mesure). |
 
 ## Exclus
 - Pas d'états de page (`loading`, `error`) : chargement et échec vont dans l'emplacement vide du relevé (`ChatTranscript`, option `empty`).
@@ -89,7 +94,7 @@ Zone `main` d'AppShell, ou fenêtre à part (avec le suivi des conversations à 
 Contient la barre d'outils de `Page` (`ActionBar`). Reçoit `ChatTranscript`, `Alert`, `ChoicePrompt`, `ChatComposer`, `ChatOptions`. Ne contient pas d'autre gabarit.
 
 ## Décisions
-D-111, D-217, D-371, D-375, D-377, D-382
+D-111, D-217, D-371, D-375, D-377, D-382, D-582
 
 ## Questions ouvertes
 Aucune.

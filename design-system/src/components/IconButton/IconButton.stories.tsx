@@ -190,3 +190,19 @@ export const ReferenceDuBouton: Story = {
     await expect(c.queryByRole("region", { name: "Secrets de api-commandes" })).toBeNull();
   },
 };
+
+/** Lecture en cours (l'icône bat) et micro ouvert (l'anneau suit le niveau), D-578. */
+export const Activite: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 16 }}>
+      <IconButton icon={<Search />} label="Arrêter la lecture" activity="playing" onPress={fn()} />
+      <IconButton icon={<X />} label="Terminer la dictée" activity="recording" level={0.6} onPress={fn()} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Arrêter la lecture" }).querySelector(".socle-pulse")).not.toBeNull();
+    const ring = canvas.getByRole("button", { name: "Terminer la dictée" }).parentElement as HTMLElement;
+    await expect(ring.style.getPropertyValue("--socle-level")).toBe("0.60");
+  },
+};

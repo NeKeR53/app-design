@@ -233,3 +233,28 @@ export const SansSaisie: Story = {
     await expect(within(canvasElement).queryByRole("textbox")).toBeNull();
   },
 };
+
+/** Dans une colonne étroite, avec le suivi à côté et le titre borné (D-582). */
+export const DansUnConteneur: Story = {
+  render: () => (
+    <div style={{ height: 480, display: "flex" }}>
+      <ChatPage
+        layout="container"
+        title={<span>Une conversation au nom très long qui ne doit pas pousser les actions hors de la barre</span>}
+        aside={<p style={{ margin: 12 }}>Suivi</p>}
+        asideLabel="Suivi des conversations"
+        composer={<ChatComposer placeholder="Répondre…" onSubmit={fn()} />}
+      >
+        <ChatTranscript>
+          <ChatMessage role="user">Bonjour</ChatMessage>
+        </ChatTranscript>
+      </ChatPage>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("complementary", { name: "Suivi des conversations" })).toBeInTheDocument();
+    const footer = canvasElement.querySelector("[data-chat-page-footer]") as HTMLElement;
+    await expect(getComputedStyle(footer).overflowY).toBe("auto");
+  },
+};

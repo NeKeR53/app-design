@@ -528,3 +528,49 @@
     border-width: 2px;
   }
 }
+
+/* IconButton en activité (D-578) : l'icône bat pendant une lecture ; l'anneau d'un micro ouvert suit le niveau. */
+@layer base {
+  .socle-pulse {
+    animation: socle-pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes socle-pulse {
+    50% { opacity: 0.45; }
+  }
+  .socle-level-ring {
+    box-shadow: 0 0 0 calc(1px + var(--socle-level, 0) * 4px) color-mix(in oklch, var(--danger) 35%, transparent);
+    transition: box-shadow 80ms linear;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .socle-pulse { animation: none; }
+    .socle-level-ring { transition: none; }
+  }
+}
+
+/*
+ * Document d'un cadre (D-580) : une page rendue dans une iframe par FrameDocument. Le document occupe toute
+ * la hauteur ; #root défile et la page y pose son gabarit, qui prend toute la place.
+ */
+@layer base {
+  html[data-socle-frame],
+  html[data-socle-frame] > body,
+  html[data-socle-frame] > body > #root {
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+  }
+  html[data-socle-frame] > body {
+    overflow: hidden;
+    background: var(--surface);
+    color: var(--fg);
+  }
+  html[data-socle-frame] > body > #root {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  html[data-socle-frame] > body > #root > * {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}

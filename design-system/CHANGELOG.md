@@ -2,6 +2,19 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.78.0] — 2026-12-07
+
+### Ajouté
+- Mise en page sans classe ni CSS de l'app (D-576) : `Stack` (pile en colonne ou en ligne, écarts de l'échelle 0 à 24 px, `fill`, `scroll`, `padding`, `width="reading"`, `divided`, `collapseEmpty`, `height`, `as`, `rootRef`), `Text` (tailles `meta` à `title`, tons, graisses, `breakAnywhere`, `truncate`), `VisuallyHidden` (texte pour les lecteurs d'écran, `live`).
+- `BulletList` et `DescriptionList` : liste à puces et paires libellé et valeur en texte courant (D-577).
+- `IconButton` `activity` et `level` : l'icône bat pendant une lecture (`playing`) ; un anneau `--danger` suit le niveau du micro (`recording`) (D-578).
+- `RegionPicker` : calque plein écran pour tracer une zone sur une capture ; Échap annule, Entrée ou « Toute l'image » prend tout (D-579).
+- `FrameView` (iframe qui remplit sa zone, calques `FrameView.Layer`), `FrameDocument` (le document servi prend toute la hauteur de l'iframe) et `OffscreenStage` (vues rendues hors écran pour une capture) (D-580).
+- Gabarit `OnboardingPage` : écran d'accueil, panneau de 600 px centré sur `--surface-side`, pied « secondaires à gauche, principal à droite » (D-581).
+- `ChatPage` `title`, `layout="container"`, `aside`, `asideLabel`, `rootRef` (D-582).
+- `SortableList` : lignes au contenu libre qu'on range à la poignée (souris, doigt, clavier), ordre en direct, retour en arrière si l'app refuse (D-585).
+- `socle-ui/base.css`, facultative : la base du document (remise à zéro de Tailwind, `[hidden]` toujours caché), pour une app sans feuille à elle. À importer avant `styles.css` (D-584).
+
 ## [1.77.0] — 2026-12-07
 
 ### Ajouté

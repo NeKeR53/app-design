@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.77.0";
+export const SOCLE_VERSION = "1.78.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -381,3 +381,33 @@ export type { ChoicePromptProps, ChoiceOption, ChoicePromptAnswer, ChoicePromptD
 /* Sources citées (D-411) */
 export { SourceList } from "./components/SourceList/SourceList";
 export type { SourceListProps, SourceItem } from "./components/SourceList/SourceList";
+
+/* Mise en page sans classe ni CSS de l'app (D-576, D-577) */
+export { Stack } from "./components/Stack/Stack";
+export type { StackProps, StackSpace } from "./components/Stack/Stack";
+export { Text } from "./components/Text/Text";
+export type { TextProps, TextTone } from "./components/Text/Text";
+export { VisuallyHidden } from "./components/VisuallyHidden/VisuallyHidden";
+export type { VisuallyHiddenProps } from "./components/VisuallyHidden/VisuallyHidden";
+export { BulletList } from "./components/BulletList/BulletList";
+export type { BulletListProps } from "./components/BulletList/BulletList";
+export { DescriptionList } from "./components/DescriptionList/DescriptionList";
+export type { DescriptionListProps } from "./components/DescriptionList/DescriptionList";
+
+/* Zone tracée sur une capture (D-579) */
+export { RegionPicker } from "./components/RegionPicker/RegionPicker";
+export type { RegionPickerProps, RegionRect } from "./components/RegionPicker/RegionPicker";
+
+/* Page servie dans une iframe, rendu hors de la vue (D-580) */
+export { FrameView, FrameDocument } from "./components/FrameView/FrameView";
+export type { FrameViewProps, FrameLayerProps, FrameDocumentProps } from "./components/FrameView/FrameView";
+export { OffscreenStage } from "./components/OffscreenStage/OffscreenStage";
+export type { OffscreenStageProps, OffscreenViewportProps } from "./components/OffscreenStage/OffscreenStage";
+
+/* Écran d'accueil (D-581) */
+export { OnboardingPage } from "./templates/OnboardingPage/OnboardingPage";
+export type { OnboardingPageProps } from "./templates/OnboardingPage/OnboardingPage";
+
+/* Lignes libres qu'on réordonne (D-585) */
+export { SortableList } from "./components/SortableList/SortableList";
+export type { SortableListProps } from "./components/SortableList/SortableList";

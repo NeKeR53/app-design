@@ -2,7 +2,7 @@
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
  * licence Apache 2.0. Spec : IconButton.spec.md. D-485 : élément bouton donné à l'app (`buttonRef`).
  */
-import { useId, type ReactNode, type Ref } from "react";
+import { useId, type CSSProperties, type ReactNode, type Ref } from "react";
 import { Button } from "react-aria-components/Button";
 import { ToggleButton } from "react-aria-components/ToggleButton";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
@@ -35,6 +35,14 @@ export interface IconButtonProps {
    * ou s'en servir d'ancre. Lu dans `onPress` ou plus tard ; jamais pour changer son rendu.
    */
   buttonRef?: Ref<HTMLButtonElement>;
+  /**
+   * Activité en cours (D-578). `playing` : l'icône bat doucement (lecture à voix haute) ;
+   * `recording` : un anneau `--danger` entoure le bouton, son épaisseur suit `level` (micro ouvert).
+   * Sans effet si l'utilisateur réduit les animations, sauf l'anneau, qui reste fixe.
+   */
+  activity?: "playing" | "recording";
+  /** Niveau du signal, de 0 à 1, pour `activity="recording"` : anneau de 1 à 5 px. */
+  level?: number;
 }
 
 /** Taille `--icon-btn` (D-035), rayon 8 px (D-036, D-040), une seule variante transparente (D-037) ; au survol, fond `--hover` et icône en `--accent-text` (D-476). */
@@ -53,7 +61,7 @@ const pending = "data-pending:opacity-100 data-pending:bg-transparent";
 /** Sélectionné : fond clair, qui fonce au survol (D-034). */
 const selected = "data-selected:bg-hover data-selected:text-fg data-selected:data-hovered:bg-selected data-selected:data-hovered:text-accent-text";
 
-export function IconButton({ icon, label, shortcut, onPress, isDisabled, disabledReason, isPending = false, isSelected, onChange, tooltipPlacement = "bottom", buttonRef }: IconButtonProps) {
+export function IconButton({ icon, label, shortcut, onPress, isDisabled, disabledReason, isPending = false, isSelected, onChange, tooltipPlacement = "bottom", buttonRef, activity, level = 0 }: IconButtonProps) {
   const reasonId = useId();
   const off = Boolean(disabledReason);
   // Sans raccourci, l'info-bulle répète le nom accessible : on ne la relie pas par `aria-describedby`,
@@ -66,7 +74,7 @@ export function IconButton({ icon, label, shortcut, onPress, isDisabled, disable
   const button =
     isSelected === undefined ? (
       <Button {...ref} aria-label={label} {...describedBy} className={cx(base, pending, off && inactive)} isPending={isPending} {...(onPress && !off ? { onPress } : {})} {...disabled}>
-        {isPending ? <PendingSpinner /> : icon}
+        {isPending ? <PendingSpinner /> : activity === "playing" ? <span className="socle-pulse inline-grid place-items-center">{icon}</span> : icon}
       </Button>
     ) : (
       <ToggleButton
@@ -81,7 +89,9 @@ export function IconButton({ icon, label, shortcut, onPress, isDisabled, disable
         {icon}
       </ToggleButton>
     );
-  return (
+  const ring = activity === "recording";
+  const levelStyle = ring ? ({ "--socle-level": Math.min(1, Math.max(0, level)).toFixed(2) } as CSSProperties) : undefined;
+  const content = (
     <>
       <Tooltip content={label} placement={tooltipPlacement} {...(shortcut ? { shortcut } : {})} {...(disabledReason ? { description: disabledReason } : {})}>
         {button}
@@ -92,6 +102,14 @@ export function IconButton({ icon, label, shortcut, onPress, isDisabled, disable
         </span>
       )}
     </>
+  );
+  // L'anneau est porté par une enveloppe : le déclencheur de l'info-bulle reste le bouton lui-même.
+  return ring ? (
+    <span className="socle-level-ring inline-flex rounded-full text-danger" style={levelStyle}>
+      {content}
+    </span>
+  ) : (
+    content
   );
 }
 

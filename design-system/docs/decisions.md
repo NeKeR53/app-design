@@ -4270,3 +4270,60 @@
 - Raison : demande d'Alexandre, 7 décembre 2026 : le log CI de OneApp doit s'ouvrir dans une vraie fenêtre détachée, avec les boutons et le double-clic de l'app, sur Mac et Windows. Les fenêtres secondaires s'affichaient sans boutons.
 - Options écartées : garder la barre native (aspect différent de l'app) ; `AppShell` sans menu (trop lourd pour une seule vue) ; une barre dessinée par l'app (aucun CSS dans les apps).
 - Validation : stories `Templates/WindowFrame`.
+
+## D-576 — Mise en page des apps par Stack, Text et VisuallyHidden
+- Date : 2026-12-07
+- Portée : nouveaux composants `Stack`, `Text`, `VisuallyHidden`. Complète D-009 et D-010.
+- Décision : une app pose ses blocs, ses textes courants et ses annonces avec ces composants, sans classe Tailwind ni CSS à elle. `Stack` : flex sans largeur minimale ; écarts 0, 4, 8, 12, 16 ou 24 px ; `fill` (place restante, toute la hauteur), `scroll`, `padding`, `width="reading"` (760 px centrés), `divided` (trait `--line`, 8 px de part et d'autre), `collapseEmpty`, `height` (mesurée par l'app), `as`, `rootRef`. `Text` : tailles 12, 13, 15 et 20 px, tons `default`, `muted`, `subtle`, `danger`, `warning`, `success`, graisses ; un titre `h1`–`h3` prend `--fw-heading`. `VisuallyHidden` : texte lu seulement, `live` pour une annonce polie. Aucune couleur, aucun fond, aucun bord : une surface reste un composant (`Card`, `Alert`, `Drawer`).
+- Raison : Alexandre veut zéro ligne de CSS custom dans Alfred (7 décembre 2026). Alfred avait son propre `Stack`, `Row` et `Text` en Tailwind (`@alfred/kit`) et une quarantaine de classes de mise en page.
+- Options écartées : garder Tailwind pour assembler les écrans (D-009) — il laisse chaque app réécrire ses piles ; une grille générique (`PageGrid` suffit).
+
+## D-577 — Listes en texte courant : BulletList et DescriptionList
+- Date : 2026-12-07
+- Portée : nouveaux composants `BulletList`, `DescriptionList`.
+- Décision : `BulletList` pose une puce par élément, 4 px entre deux lignes, mots longs coupés. `DescriptionList` pose des paires libellé (`--fg-2`, colonne de 120 px au moins) et valeur, 16 px entre colonnes, 8 px entre lignes, hors du panneau de détail (`PropertyRow` y reste).
+- Raison : les fiches de modules et les modales d'Alfred les dessinaient en HTML et Tailwind.
+
+## D-578 — IconButton en activité : lecture et micro ouvert
+- Date : 2026-12-07
+- Portée : `IconButton` (`activity`, `level`).
+- Décision : `activity="playing"` fait battre l'icône (opacité 45 % à mi-cycle, 1,2 s) ; `activity="recording"` entoure le bouton d'un anneau `--danger` à 35 %, de 1 à 5 px selon `level` (0 à 1), mis à jour toutes les 80 ms. L'anneau est porté par une enveloppe : l'info-bulle garde le bouton pour déclencheur. Mouvement coupé si l'utilisateur réduit les animations ; l'anneau reste.
+- Raison : la voix d'Alfred le faisait dans `voice.css`.
+
+## D-579 — RegionPicker : désigner une zone d'une capture
+- Date : 2026-12-07
+- Portée : nouveau composant `RegionPicker`.
+- Décision : calque plein écran (`z-index` 70, dans `document.body`) qui montre la capture sur `--surface`. Avant le tracé, tout est voilé de `--scrim` ; pendant, seule la zone reste claire, cerclée de 2 px `--danger`. La zone est rendue en pixels de l'image. Un geste de moins de 6 px ne désigne rien. Barre en bas, centrée : consigne, « Annuler », bouton principal « Toute l'image » (libellé réglable). Échap annule ; Entrée prend toute l'image. `onLayer` laisse l'app exclure le calque d'une analyse de la page.
+- Raison : « Corriger un élément » d'Alfred le faisait dans `ui-fix.css`. La barre est en bas : le haut de la fenêtre est souvent ce qu'on veut encadrer.
+
+## D-580 — Pages servies en iframe : FrameView, FrameDocument, OffscreenStage
+- Date : 2026-12-07
+- Portée : nouveaux composants `FrameView` (et `FrameView.Layer`), `FrameDocument`, `OffscreenStage` (et `OffscreenStage.Viewport`) ; règles `[data-socle-frame]` de `styles.css`.
+- Décision : `FrameView` pose une iframe sans bord, sur `--surface`, qui remplit sa zone ; ses calques (`FrameView.Layer`) couvrent une zone en pixels de l'hôte, rognée par un `clip-path` de l'app, cachés ou inertes sans être démontés. `FrameDocument` marque `<html data-socle-frame>` : le document prend toute la hauteur de l'iframe, `body` ne défile pas, `#root` défile et son enfant prend toute la place. `OffscreenStage` rend des vues de taille fixe hors de l'écran, inertes et cachées aux lecteurs d'écran, pour une capture.
+- Raison : les pages de modules d'Alfred sont servies dans des iframes ; leur cadre (`frame.css`), l'hôte et les captures étaient en CSS et en Tailwind d'Alfred.
+
+## D-581 — Gabarit OnboardingPage
+- Date : 2026-12-07
+- Portée : nouveau gabarit `OnboardingPage`.
+- Décision : écran d'accueil hors de l'app, comme `LoginPage` : panneau de 600 px au plus, centré sur `--surface-side`, bord `--line`, ombre `--shadow-md`, 24 px de marge intérieure, 16 px entre les blocs. De haut en bas : fermer (facultatif), avancement (`ProgressIndicator`), titre `h1` en 20 px, introduction en `--fg-2`, contenu, pied (boutons secondaires à gauche, principal à droite).
+- Raison : l'accueil d'Alfred le dessinait en Tailwind.
+
+## D-582 — ChatPage : titre, cadre étroit, colonne de suivi
+- Date : 2026-12-07
+- Portée : `ChatPage` (`title`, `layout`, `aside`, `asideLabel`, `rootRef`).
+- Décision : `title` pose le titre de la conversation en tête de la barre, 420 px au plus. `layout="container"` : barre compacte (6 × 12 px, trait dessous, actions à droite), pied sur toute la largeur avec 12 px de marge, borné à 70 % de la hauteur, qui défile. `aside` : colonne de droite de `--detail-w`, trait à gauche, défilement propre (fenêtre de l'agent détachée, sans AppShell). `rootRef` donne la page à l'app (zone de dépôt).
+- Raison : la page Agent d'Alfred le faisait dans `agent.css`.
+
+## D-584 — Base du document facultative : socle-ui/base.css
+- Date : 2026-12-07
+- Portée : nouvelle entrée `socle-ui/base.css` (export de `package.json`, contrôle de `scripts/check.js`). Complète D-010.
+- Décision : `base.css` porte la remise à zéro de Tailwind (preflight : `box-sizing: border-box`, marges à zéro, images en bloc, `[hidden]` caché même sur un élément flex) et les polices par défaut des tokens. Elle est facultative : une app l'importe avant `styles.css` quand elle n'a plus de feuille à elle. Sans elle, Socle ne touche toujours pas aux styles globaux.
+- Raison : Alfred retire Tailwind et sa propre feuille (« zéro ligne de CSS custom », Alexandre, 7 décembre 2026). Sa coquille et le cadre de ses pages reposaient sur la remise à zéro de Tailwind.
+- Options écartées : mettre la remise à zéro dans `styles.css` (elle changerait les apps qui gardent leurs propres styles globaux) ; la laisser à chaque app (une feuille de plus à écrire).
+
+## D-585 — SortableList : ranger des lignes au contenu libre
+- Date : 2026-12-07
+- Portée : nouveau composant `SortableList`, sur `lib/reorder` et `DragHandle`.
+- Décision : une `ul` nommée dont chaque ligne reçoit de l'app son contenu et une poignée `DragHandle` à poser au début. Au glisser (après 4 px), un aperçu suit le pointeur et l'ordre change en direct ; la ligne d'origine passe à 40 %. Au clavier, Espace saisit, les flèches déplacent, Entrée dépose ; la position est annoncée. `onReorder(ids, movedId)` ; une promesse rejetée remet l'ordre d'avant. `nested` met un retrait de 24 px (onglets d'une page). Pas d'indicateur de dépôt.
+- Raison : la fiche d'un module dans Alfred range ses pages et leurs onglets, avec des choix de compte et un menu sur chaque ligne : `List` (titre, sous-titre, deux actions) ne les porte pas. Alfred le faisait avec `modules.css`.
+- Options écartées : ouvrir `List` à un contenu libre (sa ligne reste normée) ; une ligne d'indicateur de dépôt (l'ordre en direct suffit, comme `MessageQueue` et `Drawer`).
