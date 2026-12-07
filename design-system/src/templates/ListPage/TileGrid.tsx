@@ -3,7 +3,7 @@
  * Chaque élément est une vignette : aperçu 4:3 (image recadrée, ou icône du type de fichier), titre, sous-titre,
  * méta et statut. Mêmes états que List ; les flèches suivent la grille à l'écran (GridList `layout="grid"`).
  */
-import type { ReactNode } from "react";
+import { memo, type MemoExoticComponent, type ReactNode } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { GridList, GridListItem } from "react-aria-components/GridList";
 import { Checkbox } from "react-aria-components/Checkbox";
@@ -72,7 +72,7 @@ export function TilePreview({ thumbnail, size = "tile" }: { thumbnail: ListPageT
   );
 }
 
-export function TileGrid({ label, items, selectionMode = "single", selectedKeys, onSelectionChange, onAction, itemActions, isLoading, hasError, onRetry, updatedAt, searchTerms, onClearSearch }: TileGridProps) {
+function TileGridView({ label, items, selectionMode = "single", selectedKeys, onSelectionChange, onAction, itemActions, isLoading, hasError, onRetry, updatedAt, searchTerms, onClearSearch }: TileGridProps) {
   const terms = searchTerms?.filter(Boolean) ?? [];
   const firstLoad = isLoading && items.length === 0;
   const empty = !isLoading && !hasError && items.length === 0 && terms.length > 0;
@@ -178,4 +178,6 @@ function TileSkeleton(): ReactNode {
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 TilePreview.displayName = "TilePreview";
+/** Sous React.memo : un parent qui se redessine avec les mêmes props ne redessine pas ce composant (D-572). */
+export const TileGrid: MemoExoticComponent<(props: TileGridProps) => ReactNode> = memo(TileGridView);
 TileGrid.displayName = "TileGrid";

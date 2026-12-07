@@ -720,3 +720,46 @@ export const LargeurDuContenu: Story = {
     await expect(c.getByRole("slider", { name: /Largeur de la colonne Conteneur/ })).toBeTruthy();
   },
 };
+
+/** Mêmes props, aucun rendu : le parent se redessine trois fois, le tableau ne se redessine pas (D-572). */
+const cellRenders = { n: 0 };
+const STABLE_CELL = (row: Docu, col: string) => {
+  cellRenders.n += 1;
+  return String(row[col as keyof Docu]);
+};
+// Chaque rendu du tableau range ses lignes par groupe : on compte ces appels.
+const tableRenders = { n: 0 };
+const COUNTED_GROUP = (row: Docu) => {
+  tableRenders.n += 1;
+  return row.owner || "Sans responsable";
+};
+function ParentQuiSeRedessine() {
+  const [tick, setTick] = useState(0);
+  return (
+    <div className="p-4">
+      <button type="button" onClick={() => setTick((t) => t + 1)}>Redessiner le parent ({tick})</button>
+      <Table<Docu> label="Documents stables" columns={COLS} rows={ROWS} renderCell={STABLE_CELL} groupBy={COUNTED_GROUP} />
+    </div>
+  );
+}
+export const SansRenduInutile: Story = {
+  render: () => <ParentQuiSeRedessine />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("grid", { name: "Documents stables" })).toBeVisible();
+    await new Promise((done) => setTimeout(done, 200));
+    const before = tableRenders.n;
+    for (let i = 1; i <= 3; i += 1) {
+      await userEvent.click(c.getByRole("button", { name: /^Redessiner le parent/ }));
+      await waitFor(() => expect(c.getByRole("button", { name: `Redessiner le parent (${i})` })).toBeVisible());
+    }
+    await expect(tableRenders.n).toBe(before);
+    // Changer de ligne sélectionnée ne recalcule aucune cellule : les lignes déjà rendues sont réutilisées.
+    const cells = cellRenders.n;
+    await userEvent.click(c.getByRole("rowheader", { name: /Budget 2027/ }));
+    await waitFor(() => expect(c.getByRole("row", { name: /Budget 2027/ })).toHaveAttribute("aria-selected", "true"));
+    await userEvent.click(c.getByRole("rowheader", { name: /Contrat cadre/ }));
+    await waitFor(() => expect(c.getByRole("row", { name: /Contrat cadre/ })).toHaveAttribute("aria-selected", "true"));
+    await expect(cellRenders.n).toBe(cells);
+  },
+};

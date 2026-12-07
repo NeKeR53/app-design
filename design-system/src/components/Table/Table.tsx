@@ -3,7 +3,7 @@
  * licence Apache 2.0. Spec : Table.spec.md. Décisions : D-062 à D-067, D-084 à D-087, D-270 à D-276, D-439, D-440, D-500, D-506.
  */
 import { RowActions as LazyRowActions } from "../../lib/rowActivity";
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { memo, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Key, Selection, SortDescriptor } from "react-aria-components";
 import { Cell, Column, ColumnResizer, ResizableTableContainer, Row, Table as RACTable, TableBody, TableHeader } from "react-aria-components/Table";
 import { TableLayout, Virtualizer } from "react-aria-components/Virtualizer";
@@ -175,7 +175,7 @@ function Box({ isSelected, isIndeterminate }: { isSelected: boolean; isIndetermi
   return isIndeterminate ? <Minus size={12} /> : isSelected ? <Check size={12} /> : null;
 }
 
-export function Table<T extends { id: string }>({
+function TableView<T extends { id: string }>({
   label,
   columns: allColumns,
   rows,
@@ -835,4 +835,6 @@ function Skeleton({ cols }: { cols: number }) {
 }
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+/** Sous React.memo : un parent qui se redessine avec les mêmes props ne redessine pas le tableau (D-572). */
+export const Table = memo(TableView) as unknown as (<T extends { id: string }>(props: TableProps<T>) => ReactNode) & { displayName?: string };
 Table.displayName = "Table";

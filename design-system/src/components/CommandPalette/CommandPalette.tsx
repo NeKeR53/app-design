@@ -3,7 +3,7 @@
  * Moteur : ModalOverlay, Modal et Dialog de React Aria (piège du focus, retour du focus), Autocomplete et ListBox
  * (focus virtuel dans la liste, flèches, Entrée). L'app pose le raccourci (Mod+K) et fournit les commandes.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, type MemoExoticComponent, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Autocomplete } from "react-aria-components/Autocomplete";
 import { Dialog as AriaDialog } from "react-aria-components/Dialog";
 import { Header, ListBox, ListBoxItem, ListBoxSection } from "react-aria-components/ListBox";
@@ -71,7 +71,7 @@ const matches = (item: CommandItem, q: string) => {
     .every((w) => hay.includes(w));
 };
 
-export function CommandPalette({ isOpen, onOpenChange, groups, label, placeholder, historyKey }: CommandPaletteProps) {
+function CommandPaletteView({ isOpen, onOpenChange, groups, label, placeholder, historyKey }: CommandPaletteProps) {
   const m = useMessages();
   const { isMac } = useSocle();
   const [query, setQuery] = useState("");
@@ -196,4 +196,6 @@ export function CommandPalette({ isOpen, onOpenChange, groups, label, placeholde
 }
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+/** Sous React.memo : un parent qui se redessine avec les mêmes props ne redessine pas ce composant (D-572). */
+export const CommandPalette: MemoExoticComponent<(props: CommandPaletteProps) => ReactNode> = memo(CommandPaletteView);
 CommandPalette.displayName = "CommandPalette";

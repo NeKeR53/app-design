@@ -4,7 +4,7 @@
  * React Aria TagGroup : rôle `grid`, un seul arrêt de Tab, flèches entre étiquettes, Suppr et
  * Retour arrière retirent, `aria-selected` sur l'étiquette choisie.
  */
-import { useId, type ReactNode } from "react";
+import { memo, type MemoExoticComponent, useId, type ReactNode } from "react";
 import { Button } from "react-aria-components/Button";
 import { Label } from "react-aria-components/Label";
 import { Tag as RACTag, TagGroup as RACTagGroup, TagList, type Selection } from "react-aria-components/TagGroup";
@@ -59,7 +59,7 @@ const TAG = cx(
 const toIds = (s: Selection): string[] => (s === "all" ? [] : Array.from(s, String));
 
 /** Groupe d'étiquettes (D-362). Jamais à la place d'un bouton : une étiquette ne lance pas d'action. */
-export function TagGroup({
+function TagGroupView({
   label,
   hideLabel = false,
   description,
@@ -144,5 +144,7 @@ export function Tag({ id, children, isDisabled }: TagProps) {
 }
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+/** Sous React.memo : un parent qui se redessine avec les mêmes props ne redessine pas ce composant (D-572). */
+export const TagGroup: MemoExoticComponent<(props: TagGroupProps) => ReactNode> = memo(TagGroupView);
 TagGroup.displayName = "TagGroup";
 Tag.displayName = "Tag";

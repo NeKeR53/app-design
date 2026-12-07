@@ -3,7 +3,7 @@
  * licence Apache 2.0. Spec : List.spec.md. Décisions : D-068 à D-070, D-084 à D-087, D-517 (réordonner).
  */
 import { RowActions } from "../../lib/rowActivity";
-import type { ReactNode } from "react";
+import { memo, type MemoExoticComponent, type ReactNode } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { GridList, GridListHeader, GridListItem, GridListSection } from "react-aria-components/GridList";
 import { DropIndicator, useDragAndDrop } from "react-aria-components/useDragAndDrop";
@@ -102,7 +102,7 @@ function MaybeVirtual({ virtual, estimatedRowHeight, children }: { virtual: bool
   );
 }
 
-export function List({
+function ListView({
   label,
   items,
   groups,
@@ -319,5 +319,7 @@ function Skeleton({ twoLines }: { twoLines: boolean }) {
 }
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+/** Sous React.memo : un parent qui se redessine avec les mêmes props ne redessine pas ce composant (D-572). */
+export const List: MemoExoticComponent<(props: ListProps) => ReactNode> = memo(ListView);
 List.displayName = "List";
 ItemActions.displayName = "ItemActions";

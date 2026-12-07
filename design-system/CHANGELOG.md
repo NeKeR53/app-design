@@ -2,6 +2,13 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.74.0] — 2026-12-07
+
+### Modifié
+- `Table`, `TreeView`, `List`, `TagGroup`, `Select`, `CommandPalette` et `TileGrid` sont exportés sous `React.memo` : un parent qui se redessine avec les mêmes props ne les redessine plus (D-572).
+- `TreeView` et `Sidebar.TreeItem` : le contenu d'une ligne est un composant mémoïsé ; changer de sélection ne redessine que les lignes concernées (33 rendus de contenu ramenés à 2 dans la story). `Sidebar.Item` et `Sidebar.TreeItem` sont aussi sous `React.memo` (D-572).
+- Pour en profiter, l'app passe des props stables : fonctions (`renderCell`, `rowActions`, `actions`…) et tableaux mémorisés (`useCallback`, `useMemo`, ou définis hors du composant).
+
 ## [1.73.0] — 2026-12-07
 
 ### Modifié

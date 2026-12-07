@@ -393,3 +393,22 @@ export const Volume: Story = {
     for (const n of ["Fichier 0-1.txt", "Fichier 0-2.txt", "Fichier 0-3.txt"]) await expect(rowOf(n)).toHaveAttribute("aria-selected", "true");
   },
 };
+
+/** Changer de ligne sélectionnée ne redessine pas le contenu des autres lignes (D-572). */
+const contentRenders = { n: 0 };
+const COUNTED_ACTIONS: TreeViewProps["actions"] = () => {
+  contentRenders.n += 1;
+  return [];
+};
+export const SelectionSansRenduInutile: Story = {
+  render: () => <Frame actions={COUNTED_ACTIONS} />,
+  play: async () => {
+    await userEvent.click(rowOf("Planning.xlsx"));
+    await waitFor(() => expect(rowOf("Planning.xlsx")).toHaveAttribute("aria-selected", "true"));
+    const before = contentRenders.n;
+    await userEvent.click(rowOf("Lisez-moi.txt"));
+    await waitFor(() => expect(rowOf("Lisez-moi.txt")).toHaveAttribute("aria-selected", "true"));
+    // Au plus les deux lignes concernées (l'ancienne et la nouvelle) ; pas les dix lignes de l'arbre.
+    await expect(contentRenders.n - before).toBeLessThanOrEqual(2);
+  },
+};

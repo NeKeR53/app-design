@@ -3,7 +3,7 @@
  * licence Apache 2.0. Spec : Sidebar.spec.md (v1 et v2 ; pied : D-230 à D-232).
  */
 import { RowActions } from "../../lib/rowActivity";
-import { Children, createContext, isValidElement, memo, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode, type SyntheticEvent } from "react";
+import { Children, createContext, isValidElement, memo, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { Button, Tree, TreeItem, TreeItemContent } from "react-aria-components/Tree";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
@@ -460,6 +460,146 @@ const NAV_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Ho
 /** Lignes qui écoutent déjà F2 : l'écoute est posée une fois par élément du DOM. */
 const withF2 = new WeakSet<HTMLElement>();
 
+/**
+ * Contenu d'une ligne sur deux lignes, sous React.memo (D-572) : changer la sélection ou le survol redessine la ligne
+ * de React Aria, pas son contenu, tant que ses props et celles de l'app ne changent pas.
+ */
+const TwoLineBody = memo(function TwoLineBody({
+  depth,
+  last,
+  isExpanded,
+  hasKids,
+  title,
+  subtitle,
+  meta,
+  status,
+  unread,
+  indicator,
+  actions,
+  quickActions,
+  onRename,
+  renameMaxLength,
+  renaming,
+  setRenaming,
+  editorRef,
+  focusBack,
+}: { [K in "title" | "subtitle" | "meta" | "status" | "unread" | "indicator" | "actions" | "quickActions" | "onRename" | "renameMaxLength"]: SidebarTreeItemProps[K] } & {
+  depth: number;
+  last: boolean;
+  isExpanded: boolean;
+  hasKids: boolean;
+  renaming: boolean;
+  setRenaming: (renaming: boolean) => void;
+  editorRef: RefObject<HTMLSpanElement | null>;
+  focusBack: RefObject<HTMLElement | null>;
+}) {
+  const m = useMessages();
+  const rename = onRename ? { icon: <Pencil />, label: m.renameItem(title), onPress: () => setRenaming(true) } : null;
+  // Deux boutons au plus : « Renommer » compte parmi eux, avant les actions rapides (D-053, D-381, D-489).
+  const quick = quickActions?.slice(0, (actions ? 1 : 2) - (rename ? 1 : 0)) ?? [];
+  const hasButtons = Boolean(actions || rename || quick.length);
+  return (
+      <>
+        <Connector depth={depth} last={last} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          {/* Ligne du titre : hauteur fixe d'une ligne de texte (h-lh). Ni le « … » de 22 px,
+              ni l'icône d'état ne la font grandir, au survol, au focus ou à la sélection (D-368). */}
+          {renaming && onRename ? (
+            // Champ à la place du titre, texte sélectionné à l'ouverture ; le texte ne bouge pas (D-322, D-489).
+            // Il garde ses touches et ses clics.
+            <span
+              ref={editorRef}
+              className="block min-w-0"
+              onKeyDown={keepInside}
+              onKeyUp={keepInside}
+              onPointerDown={keepInside}
+              onPointerUp={keepInside}
+              onMouseDown={keepInside}
+              onClick={keepInside}
+              onFocus={(e) => {
+                if (e.target instanceof HTMLInputElement && !e.target.dataset.renamed) {
+                  e.target.dataset.renamed = "";
+                  e.target.select();
+                }
+              }}
+            >
+              <InlineEdit
+                value={title}
+                label={m.renameField(title)}
+                isRequired
+                isEditing
+                {...(renameMaxLength !== undefined ? { maxLength: renameMaxLength } : {})}
+                onSave={onRename}
+                onEditingChange={(editing) => {
+                  if (editing) return;
+                  const active = document.activeElement;
+                  focusBack.current = !active || active === document.body ? editorRef.current?.closest<HTMLElement>("[role=row]") ?? null : null;
+                  setRenaming(false);
+                }}
+              />
+            </span>
+          ) : (
+          <span className="flex h-lh min-w-0 items-center gap-1.5">
+            <OverflowTooltip text={title} textClass="min-w-0 truncate text-fg" beside />
+            {hasKids && (
+              <Button slot="chevron" aria-label={isExpanded ? m.collapseItem(title) : m.expandItem(title)} className={cx(buttonReset, "inline-grid size-4 shrink-0 place-items-center rounded-sm text-fg-3 data-hovered:bg-selected")}>
+                <ChevronRight size={12} className={cx(isExpanded && "rotate-90")} />
+              </Button>
+            )}
+            <span className="flex-1" />
+            {/* Signes d'état : quand les actions apparaissent (survol, focus clavier, menu ouvert), elles prennent
+                leur place, comme pour le compteur d'un élément ; ensuite, les signes reviennent (D-393). */}
+            {(indicator || unread || status) && (
+              <span
+                className={cx(
+                  "flex shrink-0 items-center gap-1.5",
+                  hasButtons &&
+                    "group-data-focus-visible:hidden group-data-hovered:hidden group-data-menu-open:hidden",
+                )}
+              >
+                {indicator && (
+                  <HintTooltip label={m[INDICATORS[indicator].label]} frameClass="inline-grid place-items-center">
+                    {INDICATORS[indicator].icon}
+                  </HintTooltip>
+                )}
+                {/* Point de non-lu de 8 px, la taille du point « En cours » : les deux tombent dans la même colonne (D-421). */}
+                {unread && status !== "success" && <span role="img" aria-label={m.unread} className="size-2 shrink-0 rounded-full bg-highlight" />}
+                {/* Terminé avec succès : point vert, de la taille du non-lu, à sa place (D-545). */}
+                {status === "success" && <span role="img" aria-label={m.succeeded} className="size-2 shrink-0 rounded-full bg-success" />}
+                {status === "warning" && (
+                  <span role="img" aria-label={m.toDo} className="text-warning">
+                    <AlertTriangle size={14} />
+                  </span>
+                )}
+              </span>
+            )}
+            {/* « … » à droite de la ligne du titre ; son icône s'aligne sur l'étiquette de la ligne 2 (D-368). */}
+            {hasButtons && (
+              <RowActions className="-mr-1 hidden gap-0.5 group-data-focus-visible:inline-flex group-data-hovered:inline-flex group-data-menu-open:inline-flex">
+                {/* Deux boutons au plus : une action rapide avec le « … », deux sans lui (D-053, D-381) ;
+                    « Renommer » en tête, avec son raccourci F2 (D-489). */}
+                {rename && <SmallAction action={rename} shortcut="F2" />}
+                {quick.map((a) => <SmallAction key={a.label} action={a} />)}
+                {actions && (
+                  <DropdownMenu label={m.actionsOn(title)} placement="bottom end" trigger={<SmallAction action={{ icon: <MoreHorizontal />, label: m.actionsOn(title) }} rowMenu />}>
+                    {actions}
+                  </DropdownMenu>
+                )}
+              </RowActions>
+            )}
+          </span>
+          )}
+          {(subtitle || meta) && (
+            <span className="flex min-w-0 items-center gap-1.5 text-sm">
+              <span className="min-w-0 flex-1 truncate text-fg-2">{subtitle}</span>
+              {meta && <span className="shrink-0 text-xs text-fg-3 group-data-selected:text-fg-2">{meta}</span>}
+            </span>
+          )}
+        </span>
+      </>
+  );
+});
+
 function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions, quickActions, onRename, renameMaxLength, children }: SidebarTreeItemProps) {
   const m = useMessages();
   const { depth, last } = useContext(Depth);
@@ -504,112 +644,30 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
     focusBack.current = null;
     row.focus();
   }, [renaming]);
-  const rename = canRename ? { icon: <Pencil />, label: m.renameItem(title), onPress: () => setRenaming(true) } : null;
-  // Deux boutons au plus : « Renommer » compte parmi eux, avant les actions rapides (D-053, D-381, D-489).
-  const quick = quickActions?.slice(0, (actions ? 1 : 2) - (rename ? 1 : 0)) ?? [];
-  const hasButtons = Boolean(actions || rename || quick.length);
   const row = (
     <TreeItem ref={rowRef} id={id} textValue={title} className={cx(rowBase, "box-border min-h-(--row2-h) py-1", depth > 0 ? "pl-8" : "pl-2", "pr-2")}>
       <TreeItemContent>
         {({ isExpanded }) => (
-          <>
-            <Connector depth={depth} last={last} />
-            <span className="flex min-w-0 flex-1 flex-col">
-              {/* Ligne du titre : hauteur fixe d'une ligne de texte (h-lh). Ni le « … » de 22 px,
-                  ni l'icône d'état ne la font grandir, au survol, au focus ou à la sélection (D-368). */}
-              {renaming && onRename ? (
-                // Champ à la place du titre, texte sélectionné à l'ouverture ; le texte ne bouge pas (D-322, D-489).
-                // Il garde ses touches et ses clics.
-                <span
-                  ref={editorRef}
-                  className="block min-w-0"
-                  onKeyDown={keepInside}
-                  onKeyUp={keepInside}
-                  onPointerDown={keepInside}
-                  onPointerUp={keepInside}
-                  onMouseDown={keepInside}
-                  onClick={keepInside}
-                  onFocus={(e) => {
-                    if (e.target instanceof HTMLInputElement && !e.target.dataset.renamed) {
-                      e.target.dataset.renamed = "";
-                      e.target.select();
-                    }
-                  }}
-                >
-                  <InlineEdit
-                    value={title}
-                    label={m.renameField(title)}
-                    isRequired
-                    isEditing
-                    {...(renameMaxLength !== undefined ? { maxLength: renameMaxLength } : {})}
-                    onSave={onRename}
-                    onEditingChange={(editing) => {
-                      if (editing) return;
-                      const active = document.activeElement;
-                      focusBack.current = !active || active === document.body ? editorRef.current?.closest<HTMLElement>("[role=row]") ?? null : null;
-                      setRenaming(false);
-                    }}
-                  />
-                </span>
-              ) : (
-              <span className="flex h-lh min-w-0 items-center gap-1.5">
-                <OverflowTooltip text={title} textClass="min-w-0 truncate text-fg" beside />
-                {kids.length > 0 && (
-                  <Button slot="chevron" aria-label={isExpanded ? m.collapseItem(title) : m.expandItem(title)} className={cx(buttonReset, "inline-grid size-4 shrink-0 place-items-center rounded-sm text-fg-3 data-hovered:bg-selected")}>
-                    <ChevronRight size={12} className={cx(isExpanded && "rotate-90")} />
-                  </Button>
-                )}
-                <span className="flex-1" />
-                {/* Signes d'état : quand les actions apparaissent (survol, focus clavier, menu ouvert), elles prennent
-                    leur place, comme pour le compteur d'un élément ; ensuite, les signes reviennent (D-393). */}
-                {(indicator || unread || status) && (
-                  <span
-                    className={cx(
-                      "flex shrink-0 items-center gap-1.5",
-                      hasButtons &&
-                        "group-data-focus-visible:hidden group-data-hovered:hidden group-data-menu-open:hidden",
-                    )}
-                  >
-                    {indicator && (
-                      <HintTooltip label={m[INDICATORS[indicator].label]} frameClass="inline-grid place-items-center">
-                        {INDICATORS[indicator].icon}
-                      </HintTooltip>
-                    )}
-                    {/* Point de non-lu de 8 px, la taille du point « En cours » : les deux tombent dans la même colonne (D-421). */}
-                    {unread && status !== "success" && <span role="img" aria-label={m.unread} className="size-2 shrink-0 rounded-full bg-highlight" />}
-                    {/* Terminé avec succès : point vert, de la taille du non-lu, à sa place (D-545). */}
-                    {status === "success" && <span role="img" aria-label={m.succeeded} className="size-2 shrink-0 rounded-full bg-success" />}
-                    {status === "warning" && (
-                      <span role="img" aria-label={m.toDo} className="text-warning">
-                        <AlertTriangle size={14} />
-                      </span>
-                    )}
-                  </span>
-                )}
-                {/* « … » à droite de la ligne du titre ; son icône s'aligne sur l'étiquette de la ligne 2 (D-368). */}
-                {hasButtons && (
-                  <RowActions className="-mr-1 hidden gap-0.5 group-data-focus-visible:inline-flex group-data-hovered:inline-flex group-data-menu-open:inline-flex">
-                    {/* Deux boutons au plus : une action rapide avec le « … », deux sans lui (D-053, D-381) ;
-                        « Renommer » en tête, avec son raccourci F2 (D-489). */}
-                    {rename && <SmallAction action={rename} shortcut="F2" />}
-                    {quick.map((a) => <SmallAction key={a.label} action={a} />)}
-                    {actions && (
-                      <DropdownMenu label={m.actionsOn(title)} placement="bottom end" trigger={<SmallAction action={{ icon: <MoreHorizontal />, label: m.actionsOn(title) }} rowMenu />}>
-                        {actions}
-                      </DropdownMenu>
-                    )}
-                  </RowActions>
-                )}
-              </span>
-              )}
-              {(subtitle || meta) && (
-                <span className="flex min-w-0 items-center gap-1.5 text-sm">
-                  <span className="min-w-0 flex-1 truncate text-fg-2">{subtitle}</span>
-                  {meta && <span className="shrink-0 text-xs text-fg-3 group-data-selected:text-fg-2">{meta}</span>}
-                </span>
-              )}
-            </span>
-          </>
+          <TwoLineBody
+            depth={depth}
+            last={last}
+            isExpanded={isExpanded}
+            hasKids={kids.length > 0}
+            title={title}
+            subtitle={subtitle}
+            meta={meta}
+            status={status}
+            unread={unread}
+            indicator={indicator}
+            actions={actions}
+            quickActions={quickActions}
+            onRename={onRename}
+            renameMaxLength={renameMaxLength}
+            renaming={renaming}
+            setRenaming={setRenaming}
+            editorRef={editorRef}
+            focusBack={focusBack}
+          />
         )}
       </TreeItemContent>
       {kids.length > 0 && withDepth(children, depth + 1)}
@@ -792,16 +850,17 @@ function Workspace({ workspaces, currentId, onChange, actions, isDisabled, icon 
   );
 }
 
-Sidebar.Item = Item;
-Sidebar.TreeItem = TwoLine;
+// Sous React.memo : une ligne dont les props ne changent pas ne se redessine pas quand la sélection change (D-572).
+Sidebar.Item = memo(Item);
+Sidebar.TreeItem = memo(TwoLine);
 Sidebar.Section = Section;
 Sidebar.Account = Account;
 Sidebar.Workspace = Workspace;
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 Sidebar.displayName = "Sidebar";
-Object.assign(Item, { displayName: "Sidebar.Item" });
-Object.assign(TwoLine, { displayName: "Sidebar.TreeItem" });
+Object.assign(Sidebar.Item, { displayName: "Sidebar.Item" });
+Object.assign(Sidebar.TreeItem, { displayName: "Sidebar.TreeItem" });
 Object.assign(Section, { displayName: "Sidebar.Section" });
 Object.assign(Account, { displayName: "Sidebar.Account" });
 Object.assign(Workspace, { displayName: "Sidebar.Workspace" });

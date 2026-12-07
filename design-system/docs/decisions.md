@@ -4229,3 +4229,12 @@
 - Raison : demande « ne monter que le visible » du fil « lag Windows » de OneApp : une liste de 100 lignes gardait 100 barres d'actions cachées (boutons, info-bulles, menus, écouteurs), rendues à chaque navigation.
 - Options écartées : `content-visibility` (les éléments restent montés et écoutés) ; un écouteur de survol par ligne (autant d'écouteurs que de lignes).
 - Validation : demande validée par Alexandre, relayée par le coordinateur, 7 décembre 2026. Stories `Sidebar/ActionsAuSurvol`, `HauteurStable`, `ActionRapide`, `ActionDeSection`, `ActionsALaPlaceDeLEtat`, `Table/ActionsDeLigne`, `ActionsSansSelection`, `AppuiLong`, `List/AppuiLong`, `TreeView/Actions`, `ListPage/ActionsDeLigne`.
+
+## D-572 — Mêmes props, aucun rendu
+- Date : 2026-12-07
+- Portée : `Table`, `TreeView`, `List`, `TagGroup`, `Select`, `CommandPalette`, `TileGrid`, `Sidebar.Item`, `Sidebar.TreeItem`.
+- Décision : ces composants sont exportés sous `React.memo` (comparaison superficielle des props). Le contenu d'une ligne de `TreeView` et de `Sidebar.TreeItem` est un composant mémoïsé, rendu par la fonction de `TreeItemContent` de React Aria : quand la sélection, le survol ou le focus change, React Aria redessine ses lignes, mais leur contenu (libellé, info-bulle, actions) ne se recalcule que pour les lignes dont les props changent. `Table` gardait déjà ses lignes en cache (`items` et `dependencies` de React Aria) ; `List` et `TileGrid` aussi.
+- Raison : mesure du fil « lag Windows » de OneApp en build de production : `Table` se redessinait 798 fois sur 1 300 rendus dans l'Usine et 870 sur 1 180 dans Accès avec des props identiques ; un arbre faisait environ 130 rendus par changement de sélection.
+- Options écartées : mémoïser les `Row` et `Cell` de React Aria (leurs composants lisent l'état de sélection par contexte et se redessinent de toute façon ; seul leur contenu peut être épargné) ; une comparaison profonde des props (plus coûteuse que le rendu qu'elle évite).
+- Contrat pour l'app : des props stables (fonctions par `useCallback` ou hors du composant, tableaux par `useMemo`). Sinon `React.memo` ne sert à rien, sans rien casser.
+- Validation : demande d'Alexandre relayée par le coordinateur, 7 décembre 2026. Stories `Table/SansRenduInutile` (3 rendus du parent, 0 rendu du tableau ; 0 cellule recalculée en changeant de ligne) et `TreeView/SelectionSansRenduInutile` (au plus 2 contenus redessinés au lieu de 33).

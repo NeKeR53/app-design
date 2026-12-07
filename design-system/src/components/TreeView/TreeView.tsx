@@ -3,7 +3,7 @@
  * Repose sur React Aria `Tree` (clavier, sélection, recherche par frappe) et `useDragAndDrop`.
  */
 import { RowActions } from "../../lib/rowActivity";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { memo, type MemoExoticComponent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Tree, TreeItem, TreeItemContent, TreeLoadMoreItem, type Key, type Selection } from "react-aria-components/Tree";
 import { DropIndicator, useDragAndDrop } from "react-aria-components/useDragAndDrop";
 import { ListLayout, Virtualizer } from "react-aria-components/Virtualizer";
@@ -75,7 +75,7 @@ const PAD = 4;
 type LoadStatus = "loading" | "error";
 
 /** Arbre de nœuds dépliables : sélection, clavier, actions de nœud, chargement à la demande, glisser-déposer. */
-export function TreeView({
+function TreeViewView({
   "aria-label": ariaLabel,
   nodes,
   selectionMode = "single",
@@ -337,7 +337,6 @@ export function TreeView({
     const parent = isParent(n);
     const open = expanded.has(n.id);
     const st = status.get(n.id);
-    const nodeActions = actions?.(n) ?? [];
     return (
       <TreeItem
         key={n.id}
@@ -357,69 +356,16 @@ export function TreeView({
       >
         <TreeItemContent>
           {({ isExpanded, level }) => (
-            <>
-              <Guides level={level} />
-              {onMove && !n.isDisabled && (
-                <Button
-                  slot="drag"
-                  data-tree-drag=""
-                  excludeFromTabOrder
-                  aria-label={m.moveItem(n.label)}
-                  className={cx(buttonReset, "sr-only focus-visible:not-sr-only")}
-                >
-                  ⠿
-                </Button>
-              )}
-              {parent ? (
-                <Button
-                  slot="chevron"
-                  excludeFromTabOrder
-                  aria-label={isExpanded ? m.collapse : m.expand}
-                  className={cx(buttonReset, "inline-grid size-4 shrink-0 place-items-center rounded-sm text-fg-3 data-hovered:bg-selected data-hovered:text-fg")}
-                >
-                  {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                </Button>
-              ) : (
-                <span aria-hidden className="size-4 shrink-0" />
-              )}
-              {(n.icon || n.openIcon) && (
-                <span aria-hidden className="inline-grid size-(--icon) shrink-0 place-items-center text-fg-2 [&>svg]:size-(--icon)">
-                  {isExpanded && n.openIcon ? n.openIcon : n.icon}
-                </span>
-              )}
-              <span className="ml-1 flex min-w-0 flex-1">
-                <OverflowTooltip text={n.label} />
-              </span>
-              {(n.meta || nodeActions.length > 0) && (
-                <span className="grid shrink-0 items-center justify-items-end">
-                  {n.meta && (
-                    <span
-                      className={cx(
-                        "[grid-area:1/1] px-1 text-sm text-fg-3 tabular-nums group-data-selected/row:text-fg-2",
-                        nodeActions.length > 0 && "group-data-focus-visible/row:invisible group-data-hovered/row:invisible group-data-selected/row:invisible group-data-menu-open/row:invisible",
-                      )}
-                    >
-                      {n.meta}
-                    </span>
-                  )}
-                  {nodeActions.length > 0 && (
-                    <RowActions
-                      whenSelected
-                      data-tree-actions=""
-                      className="invisible [grid-area:1/1] group-data-focus-visible/row:visible group-data-focus-within/row:visible group-data-hovered/row:visible group-data-selected/row:visible group-data-menu-open/row:visible pointer-coarse:visible"
-                    >
-                      <ActionBar
-                        zone="row"
-                        actions={nodeActions}
-                        subject={n.label}
-                        {...(onActionError ? { onError: (a: Action, err: unknown) => onActionError(a, n, err) } : {})}
-                        {...(onActionDone ? { onDone: (a: Action) => onActionDone(a, n) } : {})}
-                      />
-                    </RowActions>
-                  )}
-                </span>
-              )}
-            </>
+            <NodeContent
+              node={n}
+              isExpanded={isExpanded}
+              level={level}
+              isParent={parent}
+              movable={Boolean(onMove)}
+              actions={actions}
+              onActionError={onActionError}
+              onActionDone={onActionDone}
+            />
           )}
         </TreeItemContent>
         {kids?.map(renderNode)}
@@ -510,6 +456,98 @@ export function TreeView({
   );
 }
 
+/**
+ * Contenu d'une ligne, sous React.memo (D-572) : changer la sélection ou le survol redessine la ligne de React Aria,
+ * pas son contenu (libellé, info-bulle, actions), tant que le nœud et les fonctions de l'app ne changent pas.
+ */
+const NodeContent = memo(function NodeContent({
+  node: n,
+  isExpanded,
+  level,
+  isParent: parent,
+  movable,
+  actions,
+  onActionError,
+  onActionDone,
+}: {
+  node: TreeNode;
+  isExpanded: boolean;
+  level: number;
+  isParent: boolean;
+  movable: boolean;
+  actions: TreeViewProps["actions"];
+  onActionError: TreeViewProps["onActionError"];
+  onActionDone: TreeViewProps["onActionDone"];
+}) {
+  const m = useMessages();
+  const nodeActions = actions?.(n) ?? [];
+  return (
+    <>
+    <Guides level={level} />
+    {movable && !n.isDisabled && (
+      <Button
+        slot="drag"
+        data-tree-drag=""
+        excludeFromTabOrder
+        aria-label={m.moveItem(n.label)}
+        className={cx(buttonReset, "sr-only focus-visible:not-sr-only")}
+      >
+        ⠿
+      </Button>
+    )}
+    {parent ? (
+      <Button
+        slot="chevron"
+        excludeFromTabOrder
+        aria-label={isExpanded ? m.collapse : m.expand}
+        className={cx(buttonReset, "inline-grid size-4 shrink-0 place-items-center rounded-sm text-fg-3 data-hovered:bg-selected data-hovered:text-fg")}
+      >
+        {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+      </Button>
+    ) : (
+      <span aria-hidden className="size-4 shrink-0" />
+    )}
+    {(n.icon || n.openIcon) && (
+      <span aria-hidden className="inline-grid size-(--icon) shrink-0 place-items-center text-fg-2 [&>svg]:size-(--icon)">
+        {isExpanded && n.openIcon ? n.openIcon : n.icon}
+      </span>
+    )}
+    <span className="ml-1 flex min-w-0 flex-1">
+      <OverflowTooltip text={n.label} />
+    </span>
+    {(n.meta || nodeActions.length > 0) && (
+      <span className="grid shrink-0 items-center justify-items-end">
+        {n.meta && (
+          <span
+            className={cx(
+              "[grid-area:1/1] px-1 text-sm text-fg-3 tabular-nums group-data-selected/row:text-fg-2",
+              nodeActions.length > 0 && "group-data-focus-visible/row:invisible group-data-hovered/row:invisible group-data-selected/row:invisible group-data-menu-open/row:invisible",
+            )}
+          >
+            {n.meta}
+          </span>
+        )}
+        {nodeActions.length > 0 && (
+          <RowActions
+            whenSelected
+            data-tree-actions=""
+            className="invisible [grid-area:1/1] group-data-focus-visible/row:visible group-data-focus-within/row:visible group-data-hovered/row:visible group-data-selected/row:visible group-data-menu-open/row:visible pointer-coarse:visible"
+          >
+            <ActionBar
+              zone="row"
+              actions={nodeActions}
+              subject={n.label}
+              {...(onActionError ? { onError: (a: Action, err: unknown) => onActionError(a, n, err) } : {})}
+              {...(onActionDone ? { onDone: (a: Action) => onActionDone(a, n) } : {})}
+            />
+          </RowActions>
+        )}
+      </span>
+    )}
+    </>
+  );
+});
+
 /** Seuil de virtualisation (D-565) : au-delà de 100 nœuds connus, seules les lignes visibles sont rendues. */
 const VIRTUAL_FROM = 100;
 
@@ -546,4 +584,6 @@ function StatusIndent({ level }: { level: number }) {
 }
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+/** Sous React.memo : un parent qui se redessine avec les mêmes props ne redessine pas ce composant (D-572). */
+export const TreeView: MemoExoticComponent<(props: TreeViewProps) => ReactNode> = memo(TreeViewView);
 TreeView.displayName = "TreeView";

@@ -2,7 +2,7 @@
  * Choix d'une valeur dans une liste fermée et courte. Spec : Select.spec.md.
  * Décisions : D-022, D-050, D-130, D-132 à D-134 ; D-342 (lecture seule) et D-344 (message d'obligation). Adapté du starter Tailwind de React Aria (Apache 2.0).
  */
-import { useContext } from "react";
+import { memo, type MemoExoticComponent, type ReactNode, useContext } from "react";
 import type { Key } from "react-aria-components";
 import { Header, ListBox, ListBoxItem, ListBoxSection } from "react-aria-components/ListBox";
 import { Popover } from "react-aria-components/Popover";
@@ -99,7 +99,7 @@ function ReadOnlySelect({ label, hideLabel, description, error, isRequired, widt
   );
 }
 
-export function Select({ isReadOnly, ...props }: SelectProps) {
+function SelectView({ isReadOnly, ...props }: SelectProps) {
   if (isReadOnly) return <ReadOnlySelect {...props} />;
   return <EditableSelect {...props} />;
 }
@@ -154,4 +154,6 @@ function EditableSelect({ label, hideLabel, description, error, isRequired, requ
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 OptionItem.displayName = "OptionItem";
+/** Sous React.memo : un parent qui se redessine avec les mêmes props ne redessine pas ce composant (D-572). */
+export const Select: MemoExoticComponent<(props: SelectProps) => ReactNode> = memo(SelectView);
 Select.displayName = "Select";
