@@ -5,6 +5,9 @@ import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
 import { Folder, Lock } from "../../icons";
 import { useState } from "react";
+import { Badge } from "../Badge/Badge";
+import { Code } from "../Code/Code";
+import { StatusTiles } from "../StatusTiles/StatusTiles";
 
 const meta: Meta<typeof Card> = {
   title: "Composants/Card",
@@ -289,7 +292,7 @@ export const CoinHautDroit: Story = {
 };
 
 /**
- * `isSelected` (D-538) : la carte dont le contenu est dans le panneau de détail. Bord `--accent` doublé vers
+ * `isSelected` (D-539) : la carte dont le contenu est dans le panneau de détail. Bord `--accent` doublé vers
  * l'intérieur (2 px), jamais rogné par la zone qui défile ; la cible porte `aria-current`. Un clic sur une autre carte
  * déplace la sélection.
  */
@@ -331,7 +334,7 @@ export const CarteChoisie: Story = {
 };
 
 /**
- * Actions visibles dans l'en-tête (D-538) : `corner` porte les quelques actions d'icône d'une carte de tableau de bord
+ * Actions visibles dans l'en-tête (D-539) : `corner` porte les quelques actions d'icône d'une carte de tableau de bord
  * (trois au plus, `IconButton` ou menu à icône) et une info courte. Hors de la cible : un clic sur une action ne choisit
  * pas la carte.
  */
@@ -364,5 +367,42 @@ export const ActionsDansLEnTete: Story = {
     // L'action est au-dessus de la cible étendue : c'est elle qui reçoit le clic.
     const r = secrets.getBoundingClientRect();
     await expect(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("button")).toBe(secrets);
+  },
+};
+
+/**
+ * Carte d'état d'un tableau de cartes (D-540) : `meta` sous le titre (branche, écarts), puis `StatusTiles` en contenu.
+ */
+export const LigneDInformations: Story = {
+  render: () => (
+    <div className="w-[380px]">
+      <Card
+        title="api-commandes"
+        onPress={fn()}
+        meta={
+          <>
+            <Code>feature/sso</Code>
+            <Badge tone="warning">3 modifiés</Badge>
+            <Badge tone="warning">2 à pousser</Badge>
+          </>
+        }>
+        <StatusTiles
+          tiles={[
+            { id: "ci", label: "CI", tone: "success", size: "sm" },
+            { id: "tag", label: "v1.8.2", tone: "success", mono: true },
+            { id: "q", label: "Qualité", tone: "danger" },
+          ]}
+          segments={{ label: "Déploiement", items: [{ id: "int", name: "Intégration", tone: "success", label: "à jour" }] }}
+        />
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const title = c.getByRole("button", { name: "api-commandes" });
+    const branch = c.getByText("feature/sso");
+    // Sous le titre, sur une seule ligne avec les écarts.
+    await expect(branch.getBoundingClientRect().top).toBeGreaterThanOrEqual(title.getBoundingClientRect().bottom);
+    await expect(c.getByText("2 à pousser").getBoundingClientRect().top).toBeCloseTo(c.getByText("3 modifiés").getBoundingClientRect().top, 0);
   },
 };

@@ -5,8 +5,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 ## [1.55.0] — 2026-12-07
 
 ### Ajouté
-- `Card` : `isSelected`, carte choisie, bord `--accent` de 2 px à l'intérieur, `aria-current` sur la cible (D-538). Story `CarteChoisie`.
-- `Card` : `corner` porte aussi les actions d'icône visibles d'une carte (trois au plus) (D-538). Story `ActionsDansLEnTete`.
+- `Card` : `isSelected`, carte choisie, bord `--accent` de 2 px à l'intérieur, `aria-current` sur la cible (D-539). Story `CarteChoisie`.
+- `Card` : `corner` porte aussi les actions d'icône visibles d'une carte (trois au plus) (D-539). Story `ActionsDansLEnTete`.
+- `Card` : `meta`, ligne d'informations sous le titre (D-540). Story `LigneDInformations`.
+- `StatusTiles` : pastilles d'état à largeur fixe et segments d'environnement (D-540). Stories `ParDefaut`, `SansEnvironnement`.
+- `PageGrid` : `columns="fill"`, tableau de cartes, colonnes de 340 px au moins, 12 px d'écart (D-540). Story `TableauDeCartes`.
 
 ## [1.54.0] — 2026-12-06
 

@@ -307,6 +307,8 @@ export type { TagProps, TagGroupProps } from "./components/Tag/Tag";
 export { CodeField } from "./components/CodeField/CodeField";
 export type { CodeFieldProps } from "./components/CodeField/CodeField";
 /* Jauge d'usage et lignes de limite (D-378). */
+export { StatusTiles } from "./components/StatusTiles/StatusTiles";
+export type { StatusTilesProps, StatusTile, StatusTileTone, StatusSegment } from "./components/StatusTiles/StatusTiles";
 export { UsageRing } from "./components/UsageRing/UsageRing";
 export type { UsageRingProps, UsageRingAction } from "./components/UsageRing/UsageRing";
 export { UsageMeter } from "./components/UsageRing/UsageMeter";

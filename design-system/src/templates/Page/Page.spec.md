@@ -1,5 +1,5 @@
 # Page
-Statut : validé (2026-11-26) — Version : depuis 0.3.0 ; `PageGrid` depuis 1.20.0 ; dépôt de fichiers depuis 1.22.0 ; `PageSection` encadrée et pied depuis 1.25.0 ; place de l’anneau de focus dans la barre depuis 1.26.0 ; `isRefreshing` depuis 1.27.0
+Statut : validé (2026-11-26) — Version : depuis 0.3.0 ; `PageGrid` depuis 1.20.0 ; dépôt de fichiers depuis 1.22.0 ; `PageSection` encadrée et pied depuis 1.25.0 ; place de l’anneau de focus dans la barre depuis 1.26.0 ; `isRefreshing` depuis 1.27.0 ; `PageGrid columns="fill"` depuis 1.55.0
 Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/DetailPage-v1.html ; `PageGrid` et vue d'ensemble : par délégation de l'utilisateur, 2026-11-26 — docs/validation/components/PageGrid-v1.html ; dépôt de fichiers : par délégation de l'utilisateur, 2026-11-26 — docs/validation/components/PageDepot-v1.html (Q1 A, Q2 A) ; `PageSection` encadrée et pied : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/PageSection-v1.html (Q1 A, Q2 A) ; `isRefreshing` et « UI d'abord » : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/Relecture-Graphique-Suivi-v1.html (Q1 A, Q2 A, Q3 A)
 
 ## Rôle
@@ -30,7 +30,8 @@ Ne pas l'utiliser pour :
 `PageGrid` (D-403) :
 1. colonnes égales, de 2 à 4 (`columns`), écart de 24 px entre colonnes et entre lignes, comme entre les blocs de `Page` (D-213) ;
 2. les blocs dans l'ordre de lecture, ligne par ligne ; ceux d'une même ligne prennent la même hauteur ;
-3. le nombre de colonnes suit la largeur de la grille, pas celle de la fenêtre : une colonne garde 240 px au moins. 2 colonnes à partir de 504 px ; 3 colonnes à partir de 768 px, 2 au-dessous ; 4 colonnes à partir de 1032 px, 2 au-dessous ; une seule sous 504 px.
+3. le nombre de colonnes suit la largeur de la grille, pas celle de la fenêtre : une colonne garde 240 px au moins. 2 colonnes à partir de 504 px ; 3 colonnes à partir de 768 px, 2 au-dessous ; 4 colonnes à partir de 1032 px, 2 au-dessous ; une seule sous 504 px ;
+4. `columns="fill"` (D-540) : tableau de cartes du même type (cartes d'état) : autant de colonnes de 340 px au moins qu'il en tient, 12 px d'écart, lignes calées en haut.
 
 ## Variantes
 Aucune.

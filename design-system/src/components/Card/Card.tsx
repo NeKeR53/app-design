@@ -40,7 +40,7 @@ interface CardCommonProps {
    */
   actions?: ReadonlyArray<Action>;
   /**
-   * Carte choisie (D-538) : son contenu est montré ailleurs, le plus souvent dans le panneau de détail. Trait de 2 px
+   * Carte choisie (D-539) : son contenu est montré ailleurs, le plus souvent dans le panneau de détail. Trait de 2 px
    * `--accent` à l'intérieur du bord ; la cible porte `aria-current`. Défaut : `false`.
    */
   isSelected?: boolean;
@@ -62,6 +62,11 @@ export interface CardDefaultProps extends CardCommonProps {
    * sélectionne pas la carte.
    */
   corner?: ReactNode;
+  /**
+   * Ligne d'informations sous le titre (D-540) : une ligne courte de faits sur l'objet (branche en `Code`, écarts en
+   * `Badge`). Texte `--fs-sm`, `--fg-2`, éléments espacés de 8 px, sans retour à la ligne.
+   */
+  meta?: ReactNode;
 }
 
 export interface CardMetricProps extends CardCommonProps {
@@ -111,7 +116,7 @@ const ROOT = cx(
   "has-[[data-card-target][data-hovered]]:transition-colors has-[[data-card-target][data-hovered]]:duration-[var(--dur-fast)] has-[[data-card-target][data-hovered]]:ease-standard",
   "has-[[data-card-target][data-hovered]]:bg-hover",
   "has-[[data-card-target][data-pressed]]:bg-selected",
-  // Choisie : bord `--accent` doublé vers l'intérieur (2 px en tout), jamais rogné par une zone qui défile (D-538).
+  // Choisie : bord `--accent` doublé vers l'intérieur (2 px en tout), jamais rogné par une zone qui défile (D-539).
   "data-selected:border-accent data-selected:shadow-[inset_0_0_0_1px_var(--accent)]",
   "forced-colors:data-selected:outline-2 forced-colors:data-selected:outline-solid forced-colors:data-selected:outline-[color:Highlight] forced-colors:data-selected:-outline-offset-2",
   "has-[[data-card-target][data-focus-visible]]:outline-2 has-[[data-card-target][data-focus-visible]]:outline-solid has-[[data-card-target][data-focus-visible]]:outline-focus has-[[data-card-target][data-focus-visible]]:outline-offset-1",
@@ -152,6 +157,7 @@ export function Card(props: CardProps) {
   const icon = props.variant === "metric" ? undefined : props.icon;
   const corner = props.variant === "metric" ? undefined : props.corner;
   const hue = props.variant === "metric" ? undefined : props.hue;
+  const meta = props.variant === "metric" ? undefined : props.meta;
   const name = metric ? props.label : props.title;
   const clickable = Boolean(href || onPress) && Boolean(name);
   const Heading = `h${headingLevel}` as const;
@@ -208,6 +214,11 @@ export function Card(props: CardProps) {
               {menu}
             </div>
           ) : null}
+        </div>
+      )}
+      {meta !== undefined && meta !== null && (
+        <div data-card-meta="" className="flex min-h-[22px] min-w-0 items-center gap-2 overflow-hidden text-sm whitespace-nowrap text-fg-2 [&>svg]:shrink-0 [&>svg]:text-fg-3">
+          {meta}
         </div>
       )}
       {metric ? (

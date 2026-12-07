@@ -558,3 +558,22 @@ export const BarreEnBandeau: Story = {
     await expect(getComputedStyle(bar).borderBottomStyle).toBe("none");
   },
 };
+
+/** `columns="fill"` : tableau de cartes du même type, autant de colonnes de 340 px qu'il en tient, 12 px d'écart (D-540). */
+export const TableauDeCartes: Story = {
+  render: () => (
+    <div className="w-[1100px]">
+      <PageGrid columns="fill">
+        {["api-commandes", "web-boutique", "relances", "paie"].map((name) => (
+          <Card key={name} title={name}>main</Card>
+        ))}
+      </PageGrid>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const grid = canvasElement.querySelector<HTMLElement>('[data-page-grid="fill"]')!;
+    const s = getComputedStyle(grid);
+    await expect(s.columnGap).toBe("12px");
+    await expect(s.gridTemplateColumns.split(" ")).toHaveLength(3);
+  },
+};

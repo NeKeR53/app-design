@@ -3960,10 +3960,18 @@
 - Options écartées : Ne jamais focaliser le premier champ (le clavier y perd).
 - Validation : demande d'Alexandre depuis OneApp, 7 décembre 2026.
 
-## D-538 — Card : carte choisie et actions dans l'en-tête
+## D-539 — Card : carte choisie et actions dans l'en-tête
 - Date : 2026-12-07
 - Portée : Card (complète D-534)
 - Décision : Option `isSelected` : la carte dont le contenu est montré ailleurs (panneau de détail) prend un bord `--accent` doublé vers l'intérieur, 2 px en tout, et sa cible porte `aria-current`. En couleurs forcées, un contour `Highlight` de 2 px à l'intérieur. `corner` peut porter les quelques actions d'icône d'une carte de tableau de bord (trois au plus, `IconButton` ou menu à icône), visibles sans passer par « … ».
 - Raison : Dans une grille de cartes reliée à un panneau de détail (composants logiciels de OneApp), il faut voir quelle carte est ouverte ; un anneau extérieur est rogné par la zone qui défile. Les actions fréquentes d'une carte d'état (secrets, dossier, adresses) se lancent sans ouvrir de menu.
 - Options écartées : Un anneau extérieur (rogné en haut) ; un fond `--selected` (se confond avec la pression) ; une option `headerActions` séparée de `corner` (deux zones pour le même coin).
 - Validation : demande d'Alexandre depuis OneApp (carte Composants), 7 décembre 2026. Stories `CarteChoisie`, `ActionsDansLEnTete`.
+
+## D-540 — Tableau de cartes d'état : StatusTiles, ligne d'informations de Card, PageGrid « fill »
+- Date : 2026-12-07
+- Portée : StatusTiles (nouveau), Card, PageGrid
+- Décision : `StatusTiles` montre l'état d'un élément sur une rangée : pastilles de 32 px à largeur fixe (72 ou 84 px), fond teinté du ton, icône du verdict, point « en cours » ; puis un segment par environnement, à parts égales, qui remplit la rangée. `Card` reçoit `meta`, une ligne de faits sous le titre (branche en `Code`, écarts en `Badge`). `PageGrid columns="fill"` range un tableau de cartes du même type : autant de colonnes de 340 px au moins qu'il en tient, 12 px d'écart.
+- Raison : La carte Composants de OneApp lisait CI, version, qualité et déploiement d'un coup d'œil avec 316 lignes de CSS maison ; ces besoins reviennent sur d'autres tableaux de cartes. Le `Badge` reste sans fond dans le texte et les listes (D-160) : la pastille d'état est un autre rôle, un tableau de bord.
+- Options écartées : Des `Badge` à la place des pastilles (perd la lecture d'un coup d'œil et l'alignement d'une carte à l'autre) ; `PageGrid` à 4 colonnes fixes (cartes trop larges ou trop serrées selon le panneau).
+- Validation : demande d'Alexandre depuis OneApp (carte Composants), 7 décembre 2026. Stories `StatusTiles/ParDefaut`, `StatusTiles/SansEnvironnement`, `Card/LigneDInformations`, `Page/TableauDeCartes`.

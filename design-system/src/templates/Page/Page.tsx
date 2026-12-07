@@ -179,10 +179,13 @@ export function PageSection({
 }
 
 /** Colonnes d'une grille de blocs, quand la place le permet (D-403). */
-export type PageGridColumns = 2 | 3 | 4;
+export type PageGridColumns = 2 | 3 | 4 | "fill";
 
 export interface PageGridProps {
-  /** Colonnes égales : 2 (défaut), 3 ou 4. Une colonne garde 240 px au moins ; sinon la grille en prend moins (D-403). */
+  /**
+   * Colonnes égales : 2 (défaut), 3 ou 4. Une colonne garde 240 px au moins ; sinon la grille en prend moins (D-403).
+   * `fill` : tableau de cartes du même type, autant de colonnes de 340 px au moins qu'il en tient, à 12 px d'écart (D-540).
+   */
   columns?: PageGridColumns;
   /** Les blocs : des `PageSection`, des `Card`, un composant du socle. Ils se lisent ligne par ligne. */
   children: ReactNode;
@@ -197,13 +200,14 @@ const GRID_COLUMNS: Record<PageGridColumns, string> = {
   2: "@min-[504px]:grid-cols-2",
   3: "@min-[504px]:grid-cols-2 @min-[768px]:grid-cols-3",
   4: "@min-[504px]:grid-cols-2 @min-[1032px]:grid-cols-4",
+  fill: "grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))]",
 };
 
 /** Blocs côte à côte dans une page composée, à l'écart des blocs de `Page` (24 px, D-213, D-403). */
 export function PageGrid({ columns = 2, children }: PageGridProps) {
   return (
     <div className="socle-page-grid @container min-w-0">
-      <div data-page-grid={columns} className={cx("grid grid-cols-1 gap-6 [&>*]:min-w-0", GRID_COLUMNS[columns])}>
+      <div data-page-grid={columns} className={cx("grid [&>*]:min-w-0", columns === "fill" ? "content-start gap-3" : "grid-cols-1 gap-6", GRID_COLUMNS[columns])}>
         {children}
       </div>
     </div>
