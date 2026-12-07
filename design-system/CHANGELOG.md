@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.67.1] — 2026-12-07
+
+### Corrigé
+- `NodeDiagram` vide : la barre d'outils reste, pour ajouter le premier bloc (D-562).
+
 ## [1.67.0] — 2026-12-07
 
 ### Ajouté

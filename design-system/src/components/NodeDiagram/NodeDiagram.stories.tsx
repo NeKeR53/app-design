@@ -109,9 +109,11 @@ export const Vide: Story = {
       width={800}
       height={400}
       empty={{ title: "Aucun élément", description: "Ajoutez des éléments, puis reliez-les par des verbes d’action." }}
+      toolbar={<IconButton label="Ajouter au schéma" icon={<CopyPlus />} />}
     />
   ),
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("heading", { name: "Aucun élément" })).toBeVisible();
+    await expect(within(canvasElement).getByRole("button", { name: "Ajouter au schéma" })).toBeVisible();
   },
 };

@@ -249,9 +249,20 @@ export function NodeDiagram({
     canvas.scrollTop = (canvas.scrollTop + anchor.y) * anchor.ratio - anchor.y;
   }, [zoom]);
 
+  const bar = toolbar && (
+    <div
+      role="toolbar"
+      aria-label={toolbarLabel ?? m.diagramActions}
+      className="absolute top-1.5 right-1.5 z-10 flex gap-0.5 rounded-md border border-line bg-surface p-0.5 forced-colors:border-[CanvasText]"
+    >
+      {toolbar}
+    </div>
+  );
+  // Vide : la barre d'outils reste, pour ajouter le premier bloc.
   if (!drawable)
     return (
-      <div className={cx("socle-box rounded-lg border border-dashed border-line forced-colors:border-[CanvasText]", fill && "flex min-h-0 flex-1 flex-col justify-center")}>
+      <div className={cx("socle-box relative rounded-lg border border-dashed border-line forced-colors:border-[CanvasText]", fill && "flex min-h-0 flex-1 flex-col justify-center")}>
+        {bar}
         <EmptyState size="compact" title={empty?.title ?? m.diagramEmpty} description={empty?.description} />
       </div>
     );
@@ -262,15 +273,7 @@ export function NodeDiagram({
   const interactive = "cursor-pointer outline-none";
   return (
     <figure className={cx("socle-box relative m-0 min-w-0 font-sans", fill && "flex min-h-0 flex-1 flex-col")}>
-      {toolbar && (
-        <div
-          role="toolbar"
-          aria-label={toolbarLabel ?? m.diagramActions}
-          className="absolute top-1.5 right-1.5 z-10 flex gap-0.5 rounded-md border border-line bg-surface p-0.5 forced-colors:border-[CanvasText]"
-        >
-          {toolbar}
-        </div>
-      )}
+      {bar}
       <div
         ref={canvasRef}
         data-zoomed={zoomed || undefined}

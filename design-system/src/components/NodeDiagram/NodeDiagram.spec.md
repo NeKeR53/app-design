@@ -67,4 +67,4 @@ Tab passe d'un bloc et d'une flèche cliquables aux suivants ; Entrée ou Espace
 |---|---|---|
 | Blocs, flèches, cadre et barre d'outils ; clic, Entrée, Alt+flèche (D-562) | verrouillé | `ParDefaut` |
 | `fill` : le cadre remplit la hauteur du parent, le dessin s'y ajuste (D-562) | verrouillé | `PleineHauteur` |
-| Vide : état vide dans un cadre pointillé | verrouillé | `Vide` |
+| Vide : état vide dans un cadre pointillé ; la barre d'outils reste | verrouillé | `Vide` |
