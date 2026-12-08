@@ -72,6 +72,7 @@ Une app décrit ses actions par des données (`Action`) et les passe à `ActionB
 - Seulement quand aucun gabarit ne convient : tableau de bord, éditeur, graphique.
 - `toolbar` : une ligne fixe ; contenu libre à gauche, actions (zone `toolbar`) à droite.
 - `content` : blocs (`PageSection` ou composants du socle) espacés de 24 px, empilés ou côte à côte dans `PageGrid` (2 à 4 colonnes égales, 240 px au moins chacune) ; seule zone qui défile.
+- Objet principal et colonne latérale (D-595) : `PageGrid columns="main-side"`. L'objet que l'utilisateur regarde le plus (un aperçu, un document, un schéma) prend la colonne fluide ; son assistant ou ses outils, une colonne latérale de 360 à 420 px, à droite. Dans une `Page fill`, les deux remplissent la hauteur, séparées par un trait. Sous 840 px, la colonne latérale passe dessous.
 - `footer` : pied fixe, contenu libre (total, sélection).
 - Pas d'en-tête : le nom de la page est dans la barre du haut. Aucun HTML stylé côté app.
 - Toute la largeur : `width="text"` (760 px) reste pour un texte à lire, jamais pour un tableau de bord.
@@ -84,7 +85,7 @@ Une page se comprend d'un coup d'œil. Avant de poser des blocs, on répartit ce
 - l'élément sélectionné : le panneau de détail (D-018), jamais une seconde zone de la page ;
 - un élément à lire ou traiter en entier : une vue fermable (D-021).
 
-Ce qui reste va dans le gabarit. Une collection est une `ListPage` qui prend toute la page. Une page composée tient ses informations clés sur un écran : des blocs courts côte à côte (`PageGrid`) plutôt qu'une longue pile. Une colonne étroite centrée ne sert qu'à lire (DetailPage, texte) ou à converser (ChatPage). Des exemples (questions types, premiers pas) vont dans l'état vide de la zone, et disparaissent avec lui.
+Ce qui reste va dans le gabarit. Une collection est une `ListPage` qui prend toute la page. Une page composée tient ses informations clés sur un écran : des blocs courts côte à côte (`PageGrid`) plutôt qu'une longue pile. Une colonne étroite centrée ne sert qu'à lire (DetailPage, texte) ou à converser (ChatPage). Une colonne étroite **à côté** de l'objet principal est permise pour son assistant secondaire (une conversation, des outils de l'objet) : `PageGrid columns="main-side"`, recette « Atelier » (D-595, D-597). Un objet et l'assistant qui le crée sont un seul usage : une seule page, l'objet domine. Des exemples (questions types, premiers pas) vont dans l'état vide de la zone, et disparaissent avec lui.
 
 ### ChatPage (D-382)
 - Page de chat avec un agent : barre d'outils de `Page` (titre de la conversation, actions), puis le relevé (`ChatTranscript`), seule zone qui défile.

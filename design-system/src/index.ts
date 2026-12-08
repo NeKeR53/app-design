@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.84.0";
+export const SOCLE_VERSION = "1.85.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -401,6 +401,8 @@ export type { RegionPickerProps, RegionRect } from "./components/RegionPicker/Re
 /* Page servie dans une iframe, rendu hors de la vue (D-580) */
 export { FrameView, FrameDocument } from "./components/FrameView/FrameView";
 export type { FrameViewProps, FrameLayerProps, FrameDocumentProps } from "./components/FrameView/FrameView";
+export { ArtifactPreview } from "./components/ArtifactPreview/ArtifactPreview";
+export type { ArtifactPreviewProps, ArtifactAspect, ArtifactPaging } from "./components/ArtifactPreview/ArtifactPreview";
 export { OffscreenStage } from "./components/OffscreenStage/OffscreenStage";
 export type { OffscreenStageProps, OffscreenViewportProps } from "./components/OffscreenStage/OffscreenStage";
 

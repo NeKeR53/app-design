@@ -1,7 +1,8 @@
 /*
- * Page composée, bloc titré et grille de blocs. Spec : Page.spec.md. Décisions : D-213 à D-218, D-403, D-418, D-426.
+ * Page composée, bloc titré et grille de blocs. Spec : Page.spec.md. Décisions : D-213 à D-218, D-403, D-418, D-426,
+ * D-595 (colonne principale et colonne latérale).
  */
-import { useId, type ReactNode } from "react";
+import { Children, createContext, useContext, useId, type ReactNode } from "react";
 import { cx } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
@@ -189,13 +190,15 @@ export function PageSection({
   );
 }
 
-/** Colonnes d'une grille de blocs, quand la place le permet (D-403). */
-export type PageGridColumns = 2 | 3 | 4 | "fill";
+/** Colonnes d'une grille de blocs, quand la place le permet (D-403, D-595). */
+export type PageGridColumns = 2 | 3 | 4 | "fill" | "main-side";
 
 export interface PageGridProps {
   /**
    * Colonnes égales : 2 (défaut), 3 ou 4. Une colonne garde 240 px au moins ; sinon la grille en prend moins (D-403).
    * `fill` : tableau de cartes du même type, autant de colonnes de 340 px au moins qu'il en tient, à 12 px d'écart (D-540).
+   * `main-side` : deux enfants, l'objet principal dans une colonne fluide, puis son assistant ou ses outils dans une
+   * colonne latérale de 360 à 420 px. Sous 840 px de grille, la colonne latérale passe sous l'objet (D-595).
    */
   columns?: PageGridColumns;
   /** Les blocs : des `PageSection`, des `Card`, un composant du socle. Ils se lisent ligne par ligne. */
@@ -206,18 +209,54 @@ export interface PageGridProps {
  * Seuils mesurés sur la largeur de la grille (container query), pas sur la fenêtre : le panneau de détail réduit la
  * zone principale. n colonnes de 240 px et leurs écarts de 24 px : 504 px pour 2, 768 px pour 3, 1032 px pour 4.
  * 4 colonnes passent à 2, jamais à 3 : quatre cartes font deux lignes de deux, pas trois et une (D-403).
+ * `main-side` : 840 px, soit une colonne principale de 420 px au moins à côté d'une colonne latérale de 360 à 420 px
+ * (32 % de la grille, bornée) (D-595).
  */
 const GRID_COLUMNS: Record<PageGridColumns, string> = {
   2: "@min-[504px]:grid-cols-2",
   3: "@min-[504px]:grid-cols-2 @min-[768px]:grid-cols-3",
   4: "@min-[504px]:grid-cols-2 @min-[1032px]:grid-cols-4",
   fill: "grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))]",
+  "main-side": "@min-[840px]:grid-cols-[minmax(0,1fr)_clamp(360px,32%,420px)]",
 };
+
+/** Vrai dans le contenu d'une `Page fill` prête : une grille `main-side` y remplit la hauteur (D-595). Usage interne. */
+const PageFillContext = createContext(false);
+
+/**
+ * Objet principal et colonne latérale qui remplissent la page (`Page fill`) : pas d'écart, un trait sépare les deux
+ * colonnes, comme `ChatPage aside` (D-582). Chaque cellule remplit sa hauteur ; son contenu défile seul (D-595).
+ */
+function MainSideFill({ children }: { children: ReactNode }) {
+  const [main, ...side] = Children.toArray(children);
+  return (
+    <div className="socle-page-grid @container flex min-h-0 min-w-0 flex-1 flex-col">
+      <div
+        data-page-grid="main-side"
+        data-fill=""
+        className="grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-[minmax(0,3fr)_minmax(0,2fr)] @min-[840px]:grid-cols-[minmax(0,1fr)_clamp(360px,32%,420px)] @min-[840px]:grid-rows-[minmax(0,1fr)]">
+        <div data-grid-cell="main" className="flex min-h-0 min-w-0 flex-col overflow-hidden [&>*]:min-h-0 [&>*]:flex-1">
+          {main}
+        </div>
+        {side.length > 0 && (
+          <div
+            data-grid-cell="side"
+            className="flex min-h-0 min-w-0 flex-col overflow-hidden border-t border-line @min-[840px]:border-t-0 @min-[840px]:border-l [&>*]:min-h-0 [&>*]:flex-1">
+            {side}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+MainSideFill.displayName = "PageGrid.MainSideFill";
 
 /** Blocs côte à côte dans une page composée, à l'écart des blocs de `Page` (24 px, D-213, D-403). */
 export function PageGrid({ columns = 2, children }: PageGridProps) {
   // Sous le bandeau gris, l'écart unique de la zone (D-592).
   const zone = useInContentZone();
+  const filling = useContext(PageFillContext);
+  if (columns === "main-side" && filling) return <MainSideFill>{children}</MainSideFill>;
   return (
     <div className="socle-page-grid @container min-w-0">
       <div data-page-grid={columns} className={cx("grid [&>*]:min-w-0", columns === "fill" ? "content-start gap-3" : cx("grid-cols-1", zone ? ZONE_GAP : "gap-6"), GRID_COLUMNS[columns])}>
@@ -356,7 +395,15 @@ export function Page({
   // La zone sous le bandeau gris : géométrie fixée par le shell (D-592).
   const zone = appearance === "band";
   const { dropProps, showDrop } = useFileDrop({ onDropFiles, isDraggingFiles });
-  const content = state === "loading" ? <PageSkeleton label={loadingLabel} /> : state === "error" ? <PageError onRetry={onRetry} /> : children;
+  const content =
+    state === "loading" ? (
+      <PageSkeleton label={loadingLabel} />
+    ) : state === "error" ? (
+      <PageError onRetry={onRetry} />
+    ) : (
+      // Une grille `main-side` remplit la hauteur d'une page `fill` (D-595).
+      <PageFillContext.Provider value={fill}>{children}</PageFillContext.Provider>
+    );
   return (
     <div className="socle-page relative flex h-full min-h-0 flex-col bg-surface font-sans text-md text-fg" data-dragging={showDrop || undefined} {...dropProps}>
       {hasBar && (

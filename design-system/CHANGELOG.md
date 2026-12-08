@@ -2,6 +2,13 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.85.0] — 2026-12-08
+
+### Ajouté
+- `PageGrid columns="main-side"` (D-595) : l'objet principal dans une colonne fluide, son assistant ou ses outils dans une colonne latérale de 360 à 420 px ; sous 840 px, la colonne latérale passe dessous ; dans une `Page fill`, les deux remplissent la hauteur, séparées par un trait. layout-rules : une colonne étroite est permise pour un assistant à côté de l'objet principal.
+- `ArtifactPreview` (D-596) : un document HTML produit par l'app dans une iframe isolée (`srcdoc`, sans scripts ni réseau par défaut), découpé en pages par `<section>` ou par marqueur, avec navigation, plein écran, formats `16:9` et `4:3`, actions de l'app, état de mise à jour et état vide.
+- Recette « Atelier » (D-597) : un objet créé avec un assistant ; l'objet en grand, l'assistant dans la colonne latérale, Publier en haut. Fiche, stories et captures.
+
 ## [1.84.0] — 2026-12-08
 
 ### Modifié

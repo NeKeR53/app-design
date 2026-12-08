@@ -542,6 +542,15 @@ export interface SocleMessages {
   imageUnavailable: string;
   imageRetry: (alt: string) => string;
   imagePrevious: string;
+  /* ArtifactPreview (D-596) */
+  artifactPrevious: string;
+  artifactNext: string;
+  artifactPosition: (n: number, total: number) => string;
+  artifactFirst: string;
+  artifactLast: string;
+  artifactFullscreen: string;
+  artifactExitFullscreen: string;
+  artifactUpdating: string;
   imageNext: string;
   imagePosition: (n: number, total: number) => string;
   imageMore: (n: number) => string;
@@ -1133,6 +1142,14 @@ export const frenchMessages: SocleMessages = {
   imageUnavailable: "Image indisponible",
   imageRetry: (a) => `Réessayer ${a}`,
   imagePrevious: "Image précédente",
+  artifactPrevious: "Page précédente",
+  artifactNext: "Page suivante",
+  artifactPosition: (n, total) => `${n} / ${total}`,
+  artifactFirst: "Première page",
+  artifactLast: "Dernière page",
+  artifactFullscreen: "Plein écran",
+  artifactExitFullscreen: "Quitter le plein écran",
+  artifactUpdating: "Mise à jour du document…",
   imageNext: "Image suivante",
   imagePosition: (n, t) => `${n} / ${t}`,
   imageMore: (n) => `+ ${n}`,

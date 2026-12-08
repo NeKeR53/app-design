@@ -6,9 +6,9 @@ import type { ReactNode } from "react";
 import { AppShell } from "../src/patterns/AppShell/AppShell";
 import { Sidebar } from "../src/patterns/Sidebar/Sidebar";
 import type { TabItem } from "../src/components/Tabs/Tabs";
-import { Activity, Book, Home, Inbox, Package, Users } from "./story-icons";
+import { Activity, Book, Doc, Home, Inbox, Package, Users } from "./story-icons";
 
-export type RecipePage = "ventes" | "demandes" | "contacts" | "catalogue" | "suivi" | "documentation";
+export type RecipePage = "ventes" | "demandes" | "contacts" | "catalogue" | "suivi" | "documentation" | "presentations";
 
 export interface RecipeShellProps {
   page: RecipePage;
@@ -48,6 +48,8 @@ export function RecipeShell({ page, queueCount = 9, children, ...shell }: Recipe
             <Sidebar.Item id="catalogue" icon={<Package />} label="Catalogue" tabbar />
             <Sidebar.Item id="suivi" icon={<Activity />} label="Suivi" tabbar />
             <Sidebar.Item id="documentation" icon={<Book />} label="Documentation" />
+            {/* Seulement pour la recette Atelier : les captures des autres recettes restent telles quelles. */}
+            {page === "presentations" && <Sidebar.Item id="presentations" icon={<Doc />} label="Présentations" />}
           </Sidebar>
         }
       >

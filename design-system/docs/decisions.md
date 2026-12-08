@@ -4392,3 +4392,26 @@
 - Décision : la case de sélection est un bloc (`grid`), centré par la cellule, et non plus un élément en ligne posé sur la ligne de base.
 - Raison : retour d'Alexandre dans Alfred (8 décembre 2026) : la case « Tout sélectionner » montait de 3 px au-dessus du libellé des colonnes et touchait presque le coin arrondi du cadre (D-592).
 - Validation : story `Composants/Table/SelectionMultiple`, qui mesure le centrage de chaque case.
+
+## D-595 — PageGrid : objet principal et colonne latérale
+- Date : 2026-12-08
+- Portée : `PageGrid` (`columns="main-side"`), `Page` (`fill`), layout-rules (« Page composée », « Vue d'ensemble d'abord »). Précise D-403 et D-404.
+- Décision : `columns="main-side"` range deux enfants : l'objet principal dans une colonne fluide, puis son assistant ou ses outils dans une colonne latérale de 32 % de la grille, bornée de 360 à 420 px, à droite. Sous 840 px de grille, la colonne latérale passe sous l'objet. Dans une `Page fill`, les deux colonnes remplissent la hauteur, sans écart, séparées par un trait `--line` (comme `ChatPage aside`, D-582), et chacune défile seule. Une colonne étroite est permise pour un assistant secondaire **à côté** de l'objet principal ; la règle « colonne étroite centrée seulement pour lire ou converser » reste pour une colonne seule. `ChatPage layout="container"` peut occuper cette colonne latérale.
+- Raison : retour d'Alexandre (8 décembre 2026). Un agent d'Alfred à qui l'on demande une page « chat + slides HTML + publier » faisait un 50/50 liseuse et chat : `PageGrid` n'avait que des colonnes égales, et une colonne étroite était hors design. L'objet créé perdait la moitié de sa place.
+- Options écartées : une largeur de colonne réglable (chaque page inventerait la sienne) ; la conversation dans le panneau de détail (il sert à l'élément sélectionné, D-018) ; colonne latérale à gauche (l'objet se lit d'abord).
+- Validation : demande d'Alexandre, 2026-12-08, choix délégués. Stories `Gabarits/Page` : `PrincipalEtLaterale`, `PrincipalEtLateraleEtroite`, `PrincipalEtLateraleRemplissent`.
+
+## D-596 — ArtifactPreview : aperçu d'un document produit par l'app
+- Date : 2026-12-08
+- Portée : nouveau composant `ArtifactPreview`.
+- Décision : un document HTML produit par l'app (slides générées, rapport, page à publier) s'affiche dans une iframe `srcdoc`, sous bac à sable sans scripts et sans `allow-same-origin`, avec une politique de sécurité sans réseau posée en tête de chaque page. L'app permet les scripts (`allowScripts`) ou les ressources `https:` (`allowNetwork`) au besoin. Le document se découpe en pages par `<section>` ou par un marqueur (`<!-- slide -->`) ; la tête du document suit chaque page. Une barre porte la navigation (boutons, ← →, Début, Fin ; un bouton au bout garde le focus), les actions de l'app (zone `toolbar`) et le plein écran. Formats `fill`, `16:9`, `4:3` : une slide garde sa taille de dessin, réduite pour tenir, mesurée par un `ResizeObserver` (D-570). `isUpdating` garde la page affichée pendant qu'un agent réécrit le document ; `empty` remplace un document vide.
+- Raison : D-595. Aucun composant n'affichait un HTML produit par l'app : `HtmlContent` nettoie un HTML venu d'ailleurs pour le lire dans la page, `DocumentViewer` montre un PDF ou une image, `FrameView` une adresse. Les agents d'Alfred posaient une iframe à la main, ou du `HtmlContent` qui retire les styles des slides.
+- Options écartées : l'origine de l'app pour le document (il lirait les données de l'app) ; un découpage par script dans l'iframe (impossible sans scripts) ; des vignettes des pages (la colonne latérale de l'app les porte si besoin).
+- Validation : demande d'Alexandre, 2026-12-08, choix délégués. Stories `Composants/ArtifactPreview`.
+
+## D-597 — Recette « Atelier » : un objet créé avec un assistant
+- Date : 2026-12-08
+- Portée : nouvelle recette `Atelier` ; layout-rules (« Vue d'ensemble d'abord »).
+- Décision : l'objet créé (`ArtifactPreview`) dans la colonne principale d'une `PageGrid columns="main-side"` sous `Page fill` ; l'assistant (`ChatPage layout="container"`, ou la conversation de la coquille de l'app) dans la colonne latérale ; Publier (principale), Exporter et Nouvelle dans la barre du haut ; l'état vide de l'aperçu propose des sujets qui partent à l'assistant. L'objet et l'assistant qui le crée sont un seul usage, donc une seule page.
+- Raison : D-595. Les six recettes étaient toutes tournées vers des données (tableau de bord, liste, file, catalogue, suivi, base de connaissances) ; aucune ne montrait un objet produit avec un assistant à côté.
+- Validation : demande d'Alexandre, 2026-12-08, choix délégués. Stories `Recettes/Atelier`, captures clair et sombre.

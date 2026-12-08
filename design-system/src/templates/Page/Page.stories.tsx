@@ -577,3 +577,81 @@ export const TableauDeCartes: Story = {
     await expect(s.gridTemplateColumns.split(" ")).toHaveLength(3);
   },
 };
+
+/** Objet principal et colonne latérale de 360 à 420 px : l'objet prend le reste ; écart de 24 px (D-595). */
+export const PrincipalEtLaterale: Story = {
+  render: () => (
+    <Frame width={1200} height={420}>
+      <Page>
+        <PageGrid columns="main-side">
+          <PageSection framed title="Aperçu">
+            <p className="m-0">L'objet que l'utilisateur regarde le plus.</p>
+          </PageSection>
+          <PageSection framed title="Assistant">
+            <p className="m-0">Ce qui l'aide à le faire.</p>
+          </PageSection>
+        </PageGrid>
+      </Page>
+    </Frame>
+  ),
+  play: async ({ canvasElement }) => {
+    const region = (name: string) => within(canvasElement).getByRole("region", { name }).getBoundingClientRect();
+    const [main, side] = [region("Aperçu"), region("Assistant")];
+    await expect(Math.round(main.top)).toBe(Math.round(side.top));
+    await expect(side.width).toBeGreaterThanOrEqual(360);
+    await expect(side.width).toBeLessThanOrEqual(420);
+    await expect(main.width).toBeGreaterThan(side.width);
+    await expect(Math.round(side.left - main.right)).toBe(24);
+  },
+};
+
+/** Sous 840 px de grille, la colonne latérale passe sous l'objet, sur toute la largeur (D-595). */
+export const PrincipalEtLateraleEtroite: Story = {
+  render: () => (
+    <Frame width={720} height={520}>
+      <Page>
+        <PageGrid columns="main-side">
+          <PageSection framed title="Aperçu">
+            <p className="m-0">Objet</p>
+          </PageSection>
+          <PageSection framed title="Assistant">
+            <p className="m-0">Assistant</p>
+          </PageSection>
+        </PageGrid>
+      </Page>
+    </Frame>
+  ),
+  play: async ({ canvasElement }) => {
+    const region = (name: string) => within(canvasElement).getByRole("region", { name }).getBoundingClientRect();
+    const [main, side] = [region("Aperçu"), region("Assistant")];
+    await expect(side.top).toBeGreaterThan(main.bottom);
+    await expect(Math.abs(side.width - main.width)).toBeLessThan(1);
+  },
+};
+
+/** Dans une `Page fill` : les deux colonnes remplissent la hauteur, sans écart, séparées par un trait (D-595). */
+export const PrincipalEtLateraleRemplissent: Story = {
+  render: () => (
+    <Frame width={1200} height={480}>
+      <Page fill toolbar={<Filters />}>
+        <PageGrid columns="main-side">
+          <div data-testid="objet" className="bg-field" />
+          <div data-testid="assistant" className="bg-surface" />
+        </PageGrid>
+      </Page>
+    </Frame>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const main = c.getByTestId("objet").getBoundingClientRect();
+    const side = c.getByTestId("assistant").getBoundingClientRect();
+    const scroller = canvasElement.querySelector<HTMLElement>("[data-page-content]")!;
+    await expect(Math.round(main.height)).toBe(Math.round(side.height));
+    await expect(main.height).toBeGreaterThan(300);
+    await expect(side.width).toBeGreaterThanOrEqual(360);
+    await expect(side.width).toBeLessThanOrEqual(420);
+    await expect(scroller.scrollHeight).toBe(scroller.clientHeight);
+    const cell = canvasElement.querySelector<HTMLElement>("[data-grid-cell=side]")!;
+    await expect(getComputedStyle(cell).borderLeftWidth).toBe("1px");
+  },
+};
