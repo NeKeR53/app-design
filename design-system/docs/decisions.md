@@ -4378,3 +4378,17 @@
 - Options écartées : laisser chaque page encadrer son contenu (les apps divergent) ; 24 px partout (le bandeau s'éloigne de ce qu'il filtre).
 - Validation : stories `Patterns/AppShell/Actions des gabarits` (`PageComposee`, `ListeSansEnTete`) et `AppShell/BandeauDeLaPage`, qui mesurent largeur, écart et coins.
 
+## D-593 — Bandeau gris : bouton à texte en taille `sm`, même marge autour
+- Date : 2026-12-08
+- Portée : ActionBar (zone `toolbar` dans un bandeau), AppShell (`contentBar`), Page (`toolbarAppearance="band"`), ListPage (sous `TopBarActionsProvider`) ; module interne `patterns/AppShell/contentZone.ts` (`BandContext`, `ZONE_BAND`). Précise D-101, D-111, D-553, D-575 et D-592.
+- Décision : dans le bandeau gris, le bouton à texte d'une `ActionBar` prend la taille `sm` (`--btn-h-sm`). Il reste `primary` : l'action attendue de la zone (D-111). Le bouton est centré en hauteur, à 6 px du bord droit. La hauteur du bandeau ne dépend pas de son contenu : celle d'un champ (`--row-h`) plus 4 px en haut et en bas (36 px en desktop, où un bouton seul a 6 px de marge sur trois côtés). Dans une `ListPage` sous un `TopBarActionsProvider`, la barre de sélection (nombre coché, actions groupées) remplace la recherche à la place du bandeau, avec la même hauteur, la même largeur et les mêmes coins.
+- Raison : retour d'Alexandre dans Alfred (8 décembre 2026) : « Ajouter un élément » en `md` remplissait presque le bandeau (4 px en haut) et collait au bord droit (6 px). Puis : cocher toutes les lignes remplaçait le bandeau par une barre de sélection plus basse, et le tableau remontait de quelques pixels. Aucune règle ne fixait la taille d'un bouton dans le bandeau ; le bandeau est une zone dense (D-101).
+- Options écartées : bouton secondaire dans le bandeau (l'action principale perd sa place, D-111) ; bandeau plus haut autour d'un bouton `md` (le bandeau prend de la place au contenu).
+- Validation : stories `Patterns/AppShell/Actions des gabarits` : `PageComposee` (taille du bouton, marge droite, centrage) et `SelectionDansLeBandeau` (même hauteur, largeur et coins avant et après « Tout sélectionner » ; le tableau ne bouge pas).
+
+## D-594 — Table : case de sélection centrée en hauteur
+- Date : 2026-12-08
+- Portée : Table (case de l'en-tête et des lignes)
+- Décision : la case de sélection est un bloc (`grid`), centré par la cellule, et non plus un élément en ligne posé sur la ligne de base.
+- Raison : retour d'Alexandre dans Alfred (8 décembre 2026) : la case « Tout sélectionner » montait de 3 px au-dessus du libellé des colonnes et touchait presque le coin arrondi du cadre (D-592).
+- Validation : story `Composants/Table/SelectionMultiple`, qui mesure le centrage de chaque case.

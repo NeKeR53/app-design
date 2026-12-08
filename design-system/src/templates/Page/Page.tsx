@@ -6,7 +6,7 @@ import { cx } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useTopBarActions } from "../../patterns/AppShell/TopBarActions";
-import { ContentZoneContext, useInContentZone, ZONE_BAND, ZONE_FRAME, ZONE_GAP } from "../../patterns/AppShell/contentZone";
+import { BandContext, ContentZoneContext, useInContentZone, ZONE_BAND, ZONE_FRAME, ZONE_GAP } from "../../patterns/AppShell/contentZone";
 import { Button } from "../../components/Button/Button";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
@@ -275,7 +275,7 @@ export function PageToolbar({
       ) : (
         // `band` : un bandeau gris aux coins arrondis, dans la marge de la page, qui sépare les contrôles du contenu (D-532).
         <PageColumn width={width}>
-          <div data-zone-band="" className={ZONE_BAND}>{row}</div>
+          <div data-zone-band="" className={ZONE_BAND}><BandContext.Provider value={true}>{row}</BandContext.Provider></div>
         </PageColumn>
       )}
     </div>

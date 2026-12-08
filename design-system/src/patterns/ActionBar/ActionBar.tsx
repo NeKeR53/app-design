@@ -10,6 +10,7 @@ import { Check, CodeIcon, Copy, Folder, MoreHorizontal, RefreshCw } from "../../
 import { useConfirmFn, type ConfirmRequest } from "../../lib/confirm";
 import { useMedia } from "../../lib/media";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
+import { useInBand } from "../AppShell/contentZone";
 
 /** Une action, décrite par ce qu'elle fait (D-110). */
 export interface Action {
@@ -253,6 +254,8 @@ export function ActionBar({ actions: given, zone, subject, onError, onDone }: Ac
   const full = arrangeActions(actions, zone, { narrow });
   const fit = useTopbarFit(zone === "topbar", group, measure, full);
   const { primary, icons, menu, danger } = fit ? arrangeActions(actions, zone, { narrow, fit }) : full;
+  // Dans le bandeau gris, le bouton à texte est en `sm` (D-593) : il laisse autour de lui la marge du bandeau.
+  const inBand = useInBand();
 
   if (zone === "empty") {
     return primary ? (
@@ -315,7 +318,7 @@ export function ActionBar({ actions: given, zone, subject, onError, onDone }: Ac
         <span className={zone === "topbar" ? "ml-1.5 inline-flex" : "ml-2 inline-flex"}>
           <Button
             variant={zone === "section" ? "secondary" : "primary"}
-            size={zone === "section" ? "sm" : "md"}
+            size={zone === "section" || inBand ? "sm" : "md"}
             isDisabled={Boolean(primary.isDisabled)}
             {...reasonOf(primary)}
             isPending={pending.has(primary.id)}

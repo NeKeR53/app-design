@@ -1,5 +1,5 @@
 # AppShell
-Statut : validé — Version : depuis 0.1.0 ; fenêtre détachée : 1.48.0 (D-490) ; `TopBarActionsProvider` depuis 1.66.0 (D-561), bandeau des gabarits depuis 1.76.0 (D-575), zone sous le bandeau depuis 1.83.0 (D-592)
+Statut : validé — Version : depuis 0.1.0 ; fenêtre détachée : 1.48.0 (D-490) ; `TopBarActionsProvider` depuis 1.66.0 (D-561), bandeau des gabarits depuis 1.76.0 (D-575), zone sous le bandeau depuis 1.83.0 (D-592), bouton `sm` dans le bandeau depuis 1.84.0 (D-593)
 Validation : docs/validation/components/AppShell-v1.html ; actions de page : docs/validation/components/AppShell-actions-v1.html ; largeurs du détail : docs/validation/components/DetailPanel-width-v1.html (par délégation de l'utilisateur, 2026-11-23) ; fenêtre détachée : docs/validation/components/AppShell-fenetre-detachee-v1.html (D-490) ; actions des gabarits : docs/validation/components/BarreDuHaut-actions-v1.html (par l'utilisateur, 2026-12-03, Q1 A)
 
 ## Rôle

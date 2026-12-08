@@ -42,7 +42,7 @@ Ordre : icônes, « … », action principale (D-111). Écart de 2 px entre bout
 |---|---|---|---|---|---|
 | `topbar` | Option `actions` d'AppShell | Avec icône : première icône (D-112) ; sans icône : `Button` `primary`, à droite (D-220) | 3 au plus, puis selon la place (D-221) | « … » | « … », en dernier |
 | `header` | En-tête de gabarit (ListPage `actions`, DetailPage) | `Button` `primary` | 3 au plus | « … » | « … », en dernier |
-| `toolbar` | Barre d'outils (actions groupées sur la sélection) | `Button` `primary` | 3 au plus | « … » | « … », en dernier |
+| `toolbar` | Barre d'outils (actions groupées sur la sélection) ; bandeau gris | `Button` `primary` (`sm` dans le bandeau gris, D-593) | 3 au plus | « … » | « … », en dernier |
 | `section` | Titre de section (Drawer, DetailPage) | `Button` `secondary`, taille `sm` (D-113) | 2 au plus | « … » | « … », en dernier |
 | `row` | Ligne de Table ou de List | Sans effet | 1, puis « … » ; 2 si la ligne n'a que deux actions à icône (D-114) | « … » | « … », en dernier |
 | `empty` | État vide | `Button` `primary`, seul | Rien d'autre ne s'affiche | — | — |

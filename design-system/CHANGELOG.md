@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.84.0] — 2026-12-08
+
+### Modifié
+- Bandeau gris (`AppShell contentBar`, `Page` en bandeau, `ListPage` sous un `TopBarActionsProvider`) : le bouton à texte d'une `ActionBar` y prend la taille `sm` (D-593), centré, à 6 px du bord droit (6 px aussi en haut et en bas en densité desktop). Avant, un bouton `md` remplissait presque le bandeau et collait au bord. La hauteur du bandeau ne dépend plus de son contenu : celle d'un champ plus 8 px. Dans une `ListPage` sous un `TopBarActionsProvider`, la barre de sélection prend la place du bandeau, à la même taille et aux mêmes coins : cocher des lignes ne décale plus le tableau. Nouveau contexte interne `BandContext`.
+
+### Corrigé
+- `Table` : la case de sélection (en-tête « Tout sélectionner » et lignes) est centrée en hauteur dans sa cellule (D-594). Elle s'alignait sur la ligne de base du texte et montait de 3 px, contre le coin arrondi du cadre.
+
 ## [1.83.0] — 2026-12-07
 
 ### Modifié

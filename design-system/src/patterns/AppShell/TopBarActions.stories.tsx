@@ -39,6 +39,18 @@ async function expectZone(band: HTMLElement, block: HTMLElement, framed: HTMLEle
   await expect(getComputedStyle(framed).borderTopWidth).toBe("1px");
 }
 
+/** Bouton à texte du bandeau (D-593) : taille `sm`, 6 px du bord droit, centré en hauteur. */
+async function expectBandButton(band: HTMLElement, button: HTMLElement) {
+  const a = band.getBoundingClientRect();
+  const b = button.getBoundingClientRect();
+  const sm = parseFloat(getComputedStyle(button).getPropertyValue("--btn-h-sm"));
+  await expect(Math.round(b.height)).toBe(sm);
+  await expect(Math.round(a.right - b.right)).toBe(6);
+  // Centré en hauteur. Un bandeau sans champ a la hauteur d'un bouton `sm` plus 12 px : 6 px en haut et en bas.
+  await expect(Math.round(b.top - a.top)).toBe(Math.round(a.bottom - b.bottom));
+  await expect(Math.round(a.height)).toBeGreaterThanOrEqual(sm + 12);
+}
+
 /** AppShell dont la barre du haut reçoit les actions du gabarit. */
 function Shell({ title, children }: { title: string; children: ReactNode }) {
   const [actions, setActions] = useState<Action[]>([]);
@@ -111,6 +123,7 @@ export const PageComposee: Story = {
     const sections = canvasElement.querySelectorAll<HTMLElement>("[data-framed]");
     await expectZone(band.querySelector("[data-zone-band]") as HTMLElement, sections[0]!.closest("[data-page-grid]") as HTMLElement, sections[0]!);
     await expect(Math.round(sections[1]!.getBoundingClientRect().left - sections[0]!.getBoundingClientRect().right)).toBe(12);
+    await expectBandButton(band.querySelector("[data-zone-band]") as HTMLElement, within(band).getByRole("button", { name: "Ajouter un élément" }));
     await userEvent.click(within(banner).getByRole("button", { name: "Actualiser" }));
     await expect(spies.refresh).toHaveBeenCalledTimes(1);
     // La page s'est redessinée : l'action garde sa place et appelle sa dernière version.
@@ -232,5 +245,45 @@ export const SansFournisseur: Story = {
   play: async ({ canvasElement }) => {
     const bar = within(canvasElement).getByRole("toolbar", { name: "Maison" });
     await expect(within(bar).getByRole("button", { name: "Ajouter un élément" })).toBeVisible();
+  },
+};
+
+/** Cocher des lignes remplace la recherche par la barre de sélection, à la place du bandeau et à sa hauteur (D-593). */
+export const SelectionDansLeBandeau: Story = {
+  render: () => (
+    <Shell title="Demandes">
+      <ListPage
+        title="Demandes"
+        rows={rows}
+        columns={[
+          { id: "titre", label: "Titre" },
+          { id: "etat", label: "État" },
+        ]}
+        selectionMode="multiple"
+        selectionActions={() => [{ id: "archiver", label: "Archiver", primary: true, onPress: () => {} }]}
+        empty={{ title: "Aucune demande" }}
+        actions={[{ id: "new", label: "Nouvelle demande", icon: <Plus />, primary: true, onPress: spies.create }]}
+      />
+    </Shell>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const band = await waitFor(() => c.getByRole("toolbar", { name: "Demandes" }));
+    const before = band.getBoundingClientRect();
+    const frameTop = canvasElement.querySelector("[data-zone-frame]")!.getBoundingClientRect().top;
+    await userEvent.click(c.getByRole("checkbox", { name: "Tout sélectionner" }));
+    const bar = await waitFor(() => {
+      const el = canvasElement.querySelector<HTMLElement>("[data-zone-band][role=toolbar]:not([aria-label=Demandes])");
+      if (!el) throw new Error("barre de sélection absente");
+      return el;
+    });
+    const after = bar.getBoundingClientRect();
+    await expect(after.height).toBe(before.height);
+    await expect(after.left).toBe(before.left);
+    await expect(after.right).toBe(before.right);
+    await expect(getComputedStyle(bar).borderTopLeftRadius).toBe(getComputedStyle(band).borderTopLeftRadius);
+    // Le tableau ne bouge pas.
+    await expect(canvasElement.querySelector("[data-zone-frame]")!.getBoundingClientRect().top).toBe(frameTop);
+    await expectBandButton(bar, within(bar).getByRole("button", { name: "Archiver" }));
   },
 };

@@ -15,7 +15,7 @@ import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs
 import { HiddenNavIds, Sidebar, type SidebarItemProps, type SidebarProps } from "../Sidebar/Sidebar";
 import { PageBar, PageBarContext, usePageBarHost } from "./PageBar";
 import { WindowButtons } from "./WindowButtons";
-import { ContentZoneContext, ZONE_BAND, ZONE_FRAME } from "./contentZone";
+import { BandContext, ContentZoneContext, ZONE_BAND, ZONE_FRAME } from "./contentZone";
 
 export interface TabbarEntry {
   id: string;
@@ -405,12 +405,14 @@ export function AppShell(props: AppShellProps) {
             <div data-socle-zone="content-bar" className="shrink-0 px-(--pad) pt-3">
               {/* Recherche, filtres et sélecteurs à gauche ; actions à droite (D-553). */}
               <div role="toolbar" aria-label={m.pageTools} data-zone-band="" className={cx(ZONE_BAND, "overflow-x-auto whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0")}>
-                {contentBar}
-                {contentBarActions ? (
-                  <div data-socle-zone="content-bar-actions" className="ms-auto flex items-center gap-1 [&>*]:shrink-0">
-                    {contentBarActions}
-                  </div>
-                ) : null}
+                <BandContext.Provider value={true}>
+                  {contentBar}
+                  {contentBarActions ? (
+                    <div data-socle-zone="content-bar-actions" className="ms-auto flex items-center gap-1 [&>*]:shrink-0">
+                      {contentBarActions}
+                    </div>
+                  ) : null}
+                </BandContext.Provider>
               </div>
             </div>
           ) : null}

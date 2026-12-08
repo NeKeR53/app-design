@@ -21,7 +21,7 @@ import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
 import { DropOverlay, useFileDrop } from "../../lib/fileDrop";
 import { useTopBarActions } from "../../patterns/AppShell/TopBarActions";
-import { ZONE_BAND, ZONE_FRAME, ZONE_GAP } from "../../patterns/AppShell/contentZone";
+import { BandContext, ZONE_BAND, ZONE_FRAME, ZONE_GAP } from "../../patterns/AppShell/contentZone";
 import { TileGrid, TilePreview, type ListPageThumbnail, type TileData } from "./TileGrid";
 
 export type { ListPageThumbnail } from "./TileGrid";
@@ -504,8 +504,14 @@ export function ListPage<Row extends { id: string }>({
 
   const toolbar =
     multiple && checkedRows.length > 0 ? (
-      <div role="toolbar" aria-label={countText} className="flex min-h-(--row-h) flex-wrap items-center gap-2 rounded-md bg-field pr-0.5 pl-(--pad)">
-        <span className="text-sm font-medium text-fg" aria-live="polite">
+      // Sous un `TopBarActionsProvider`, la sélection prend la place du bandeau gris, à la même hauteur (D-593) : rien
+      // ne bouge quand on coche.
+      <div
+        role="toolbar"
+        aria-label={countText}
+        {...(inTopBar ? { "data-zone-band": "" } : {})}
+        className={inTopBar ? cx(ZONE_BAND, "flex-wrap gap-2") : "flex min-h-(--row-h) flex-wrap items-center gap-2 rounded-md bg-field pr-0.5 pl-(--pad)"}>
+        <span className={cx("text-sm font-medium text-fg", inTopBar && "ps-1.5")} aria-live="polite">
           {countText}
         </span>
         {canSelectAll && (
@@ -517,15 +523,17 @@ export function ListPage<Row extends { id: string }>({
           {allSelected ? m.clearAllSelection : m.clearSelection}
         </Button>
         <span className="ml-auto">
-          <ActionBar
-            zone="toolbar"
-            actions={selectionActions ? selectionActions(checkedRows, allSelected ? "all" : "rows") : []}
-            {...(onActionError ? { onError: onActionError } : {})}
-            onDone={(a) => {
-              clearChecked();
-              onActionDone?.(a);
-            }}
-          />
+          <BandContext.Provider value={inTopBar}>
+            <ActionBar
+              zone="toolbar"
+              actions={selectionActions ? selectionActions(checkedRows, allSelected ? "all" : "rows") : []}
+              {...(onActionError ? { onError: onActionError } : {})}
+              onDone={(a) => {
+                clearChecked();
+                onActionDone?.(a);
+              }}
+            />
+          </BandContext.Provider>
         </span>
       </div>
     ) : search || filters.length || columnsMenu || (inTopBar && bandActions.some((a) => !a.isHidden)) ? (
@@ -559,7 +567,9 @@ export function ListPage<Row extends { id: string }>({
         {inTopBar && bandActions.some((a) => !a.isHidden) ? (
           <span className="ms-auto flex items-center gap-1">
             {columnsMenu}
-            <ActionBar zone="toolbar" actions={bandActions} subject={title} {...(onActionError ? { onError: onActionError } : {})} {...(onActionDone ? { onDone: onActionDone } : {})} />
+            <BandContext.Provider value={true}>
+              <ActionBar zone="toolbar" actions={bandActions} subject={title} {...(onActionError ? { onError: onActionError } : {})} {...(onActionDone ? { onDone: onActionDone } : {})} />
+            </BandContext.Provider>
           </span>
         ) : (
           columnsMenu

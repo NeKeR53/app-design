@@ -113,6 +113,12 @@ export const SelectionMultiple: Story = {
   render: () => <Demo />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
+    // La case de l'en-tête et celles des lignes sont centrées en hauteur dans leur cellule (D-594).
+    for (const input of c.getAllByRole("checkbox")) {
+      const box = input.closest("label")!.getBoundingClientRect();
+      const cell = input.closest("th, td, [role=columnheader], [role=gridcell]")!.getBoundingClientRect();
+      await expect(Math.abs(box.top - cell.top - (cell.bottom - box.bottom))).toBeLessThanOrEqual(1);
+    }
     await userEvent.click(c.getByRole("checkbox", { name: "Tout sélectionner" }));
     await waitFor(() => expect(within(canvasElement).getByTestId("sel").textContent?.split(",")).toHaveLength(ROWS.length));
   },

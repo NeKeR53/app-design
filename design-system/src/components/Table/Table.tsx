@@ -166,7 +166,7 @@ const MAX_W = 480;
 const NARROW_W = 32;
 
 const checkboxClass = cx(
-  "group/cb inline-grid size-4 cursor-default place-items-center rounded-sm border-[1.5px] border-fg-3 bg-surface text-accent-fg",
+  "group/cb grid size-4 cursor-default place-items-center rounded-sm border-[1.5px] border-fg-3 bg-surface text-accent-fg",
   "data-selected:border-accent data-selected:bg-accent data-indeterminate:border-accent data-indeterminate:bg-accent",
   focusRing,
 );
