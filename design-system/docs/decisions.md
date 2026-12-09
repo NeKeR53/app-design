@@ -4423,3 +4423,19 @@
 - Raison : demande d'Alexandre (8 décembre 2026) : le panneau de détail est trop figé ; une app d'Alfred, ou son IA, doit pouvoir placer librement ses contenus (conversation au centre, visionneuse HTML à droite, terminaux en bas), avec des onglets dans chaque zone, comme les apps de bureau à panneaux.
 - Options écartées : zones en cartes arrondies sur fond gris, en-têtes en bandeau gris, centre plat et zones annexes en cartes (page de validation « Zones du socle » : à trois zones, les cadres et les gris s'empilent) ; zone à gauche (la sidebar y est) ; zones déplacées par l'utilisateur.
 - Validation : choix d'Alexandre, 2026-12-09 (« Plat à filets »), sur la page de validation « Zones du socle ». Stories `Patterns/Workspace` : `Reference`, `MasquerEtAfficher`, `OuvrirDepuisUnAutrePanneau`, `Redimensionner`, `ZonesFixes`, `SansEnTete`, `Onglets`, `Etroit`.
+
+## D-599 — Contenu sans cadre sous le bandeau
+- Date : 2026-12-09
+- Portée : AppShell (`contentFrame`), `AppShell.PageBar` (`contentFrame`). Précise D-592.
+- Décision : sous le bandeau gris, AppShell encadre le contenu par défaut (`contentFrame="frame"`, D-592). Une page qui pose déjà ses propres blocs (cartes libres, schéma déjà encadré, colonnes d'un tableau Kanban) prend `contentFrame="none"` : le contenu n'a pas de cadre. Le bandeau, les marges `--pad` et l'écart de 12 px restent. La page le publie par `AppShell.PageBar`, comme son titre.
+- Raison : retour d'Alexandre (9 décembre 2026) : quand les composants à l'intérieur n'ont pas besoin de cadre, on n'en met pas ; un cadre autour de blocs déjà encadrés se supprime.
+- Options écartées : détecter les blocs encadrés dans le contenu (fragile, invisible) ; retirer le cadre partout (les tableaux et listes seules le gardent, D-592).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Patterns/AppShell` : `BandeauSansCadre`.
+
+## D-600 — Page fill sous le bandeau d'AppShell : ni marge ni cadre propre
+- Date : 2026-12-09
+- Portée : `Page` (`fill`). Précise D-218 et D-592.
+- Décision : dans le contenu d'AppShell sous `contentBar` (déjà en marge `--pad` et encadré, D-592), une `Page fill` sans bandeau propre n'ajoute ni marge ni cadre. Son contenu (tableau, schéma) touche le cadre en haut et sur toute la largeur.
+- Raison : retour d'Alexandre (9 décembre 2026) sur Usine, Secrets et Accès : le tableau était en retrait de 12 px dans le cadre, une marge en double.
+- Options écartées : demander à chaque page d'enlever sa marge (règle à répéter partout, oubliée).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Patterns/AppShell` : `PageRemplieSousLeBandeau`.

@@ -12,6 +12,7 @@ import { DemoDetail } from "../Drawer/Drawer.stories";
 import { Doc } from "../../../.storybook/story-icons";
 import { SocleProvider } from "../../provider/SocleProvider";
 import { SearchInput } from "../../components/SearchInput/SearchInput";
+import { Page } from "../../templates/Page/Page";
 
 const meta: Meta<typeof AppShell> = {
   title: "Patterns/AppShell",
@@ -815,5 +816,83 @@ export const BandeauDeLaPage: Story = {
     await expect(Math.round(f.right)).toBe(Math.round(a.right));
     await expect(Math.round(f.top - a.bottom)).toBe(12);
     await expect(getComputedStyle(frame).borderTopLeftRadius).toBe(getComputedStyle(band).borderTopLeftRadius);
+  },
+};
+
+/** Contenu sans cadre sous le bandeau (D-599) : la page pose déjà ses blocs (cartes, schéma encadré, colonnes Kanban). */
+export const BandeauSansCadre: Story = {
+  render: () => {
+    function Cartes() {
+      return (
+        <>
+          <AppShell.PageBar title="Composants" contentFrame="none" />
+          <div className="grid grid-cols-3 gap-3">
+            {["Facturation", "Catalogue", "Paiement"].map((name) => (
+              <div key={name} className="socle-box rounded-lg border border-line bg-surface p-3">
+                {name}
+              </div>
+            ))}
+          </div>
+        </>
+      );
+    }
+    return (
+      <div className="fixed inset-0">
+        <AppShell
+          pageTitle="Composants"
+          contentBar={<Button size="sm">Tous les composants</Button>}
+          sidebar={
+            <Sidebar selectedId="c" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+              <Sidebar.Item id="c" icon={<Doc />} label="Composants" />
+            </Sidebar>
+          }
+        >
+          <Cartes />
+        </AppShell>
+      </div>
+    );
+  },
+  play: async () => {
+    const band = body().getByRole("toolbar", { name: "Outils de la page" });
+    await expect(band).toBeVisible();
+    // Pas de cadre autour des cartes ; le bandeau et l'écart de 12 px restent.
+    await expect(document.querySelector("[data-zone-frame]")).toBeNull();
+    const card = body().getByText("Facturation");
+    await expect(Math.round(card.getBoundingClientRect().top - band.getBoundingClientRect().bottom)).toBe(12);
+    await expect(Math.round(card.getBoundingClientRect().left)).toBe(Math.round(band.getBoundingClientRect().left));
+  },
+};
+
+/** `Page fill` dans le contenu encadré sous le bandeau (D-600) : ni marge ni cadre propre, le tableau touche le cadre. */
+export const PageRemplieSousLeBandeau: Story = {
+  render: () => (
+    <div className="fixed inset-0">
+      <AppShell
+        pageTitle="Usine"
+        contentBar={<Button size="sm">Tous les environnements</Button>}
+        sidebar={
+          <Sidebar selectedId="u" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+            <Sidebar.Item id="u" icon={<Doc />} label="Usine" />
+          </Sidebar>
+        }
+      >
+        <Page fill>
+          <div data-testid="tableau" className="bg-field" />
+        </Page>
+      </AppShell>
+    </div>
+  ),
+  play: async () => {
+    const frame = document.querySelector<HTMLElement>("[data-zone-frame]")!;
+    const table = body().getByTestId("tableau");
+    const f = frame.getBoundingClientRect();
+    const t = table.getBoundingClientRect();
+    // Le contenu touche le cadre en haut et sur toute la largeur (bord de 1 px compris).
+    await expect(Math.round(t.top - f.top)).toBe(1);
+    await expect(Math.round(t.left - f.left)).toBe(1);
+    await expect(Math.round(f.right - t.right)).toBe(1);
+    await expect(t.height).toBeGreaterThan(100);
+    // Un seul cadre.
+    await expect(document.querySelectorAll("[data-zone-frame]").length).toBe(1);
   },
 };

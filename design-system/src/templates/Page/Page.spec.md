@@ -46,7 +46,7 @@ Aucune.
 | `actionsLabel` | `string` | aucun | Sujet des actions, pour leur nom accessible. |
 | `footer` | `ReactNode` | aucun | Pied fixe. |
 | `width` | `"full" \| "text"` | `"full"` | Toute la largeur, ou colonne de 760 px centrée (D-214). |
-| `fill` | `boolean` | `false` | Le contenu prend la hauteur sans défiler (D-218). |
+| `fill` | `boolean` | `false` | Le contenu prend la hauteur sans défiler (D-218). Dans le contenu d'`AppShell` sous son bandeau (déjà en marge et encadré, D-592), une page `fill` sans bandeau propre n'a ni marge ni cadre : son contenu touche le cadre en haut et sur toute la largeur (D-600). |
 | `state` | `"ready" \| "loading" \| "error"` | `"ready"` | État de la page (D-215). `loading` remplace tout le contenu : seulement quand aucun bloc ne peut se dessiner avant la lecture. Sinon, chaque bloc montre sa propre attente (D-427). |
 | `onRetry` | `() => void` | aucun | « Réessayer » de l'état `error`. |
 | `loadingLabel` | `string` | « Chargement… » | Nom annoncé pendant le chargement. |

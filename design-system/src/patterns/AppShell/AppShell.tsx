@@ -57,6 +57,12 @@ export interface AppShellProps {
    * barre d'outils de `Page` (D-217). Seul, il suffit à afficher le bandeau.
    */
   contentBarActions?: ReactNode;
+  /**
+   * Cadre du contenu sous le bandeau (D-599) : `frame` (défaut) encadre le contenu (D-592) ; `none` le laisse sans
+   * cadre, pour une page qui pose déjà ses propres blocs (cartes, schéma encadré, colonnes d'un tableau Kanban). Le
+   * bandeau, les marges et l'écart de 12 px restent. Une page peut le publier par `AppShell.PageBar`.
+   */
+  contentFrame?: "frame" | "none";
   /** La sidebar de l'app (`Sidebar`). */
   sidebar: ReactElement<SidebarProps>;
   /** Contenu du panneau de détail ; sans lui, ni colonne ni bouton (D-018). */
@@ -144,6 +150,7 @@ export function AppShell(props: AppShellProps) {
 
   const { actions, search, contentBar, contentBarActions, sidebar, tabbar, history = true, children } = props;
   const banded = Boolean(contentBar || contentBarActions);
+  const framed = banded && ((pb?.contentFrame ?? props.contentFrame) ?? "frame") === "frame";
   const pageTitle = pb ? pb.title : (props.pageTitle ?? "");
   const pageIcon = pb ? (pb.hasIcon ? <span ref={bar.slotRefs.icon} className="contents" /> : undefined) : props.pageIcon;
   const pageHue = pb ? pb.hue : props.pageHue;
@@ -424,7 +431,7 @@ export function AppShell(props: AppShellProps) {
           {/* Sous le bandeau (D-592) : le contenu est encadré, à la largeur du bandeau et à 12 px de lui. Même arbre
               avec ou sans bandeau : le contenu n'est jamais remonté quand le bandeau apparaît. */}
           <div className={cx("flex min-h-0 flex-1 flex-col", banded && "px-(--pad) pt-3 pb-(--pad)")}>
-            <div {...(banded ? { "data-zone-frame": "" } : {})} className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", banded && ZONE_FRAME)}>
+            <div {...(framed ? { "data-zone-frame": "" } : {})} className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", framed && ZONE_FRAME)}>
               <ContentZoneContext.Provider value={banded}>{children}</ContentZoneContext.Provider>
             </div>
           </div>

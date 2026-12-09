@@ -394,6 +394,9 @@ export function Page({
   const hasBar = toolbar !== undefined || (barActions && barActions.length > 0);
   // La zone sous le bandeau gris : géométrie fixée par le shell (D-592).
   const zone = appearance === "band";
+  // Dans le contenu d'AppShell sous son bandeau (D-592), déjà mis en marge et encadré : une page `fill` sans bandeau
+  // propre n'ajoute ni marge ni cadre, son contenu touche le cadre en haut et sur toute la largeur (D-600).
+  const flush = useInContentZone() && !zone && fill && state === "ready";
   const { dropProps, showDrop } = useFileDrop({ onDropFiles, isDraggingFiles });
   const content =
     state === "loading" ? (
@@ -438,6 +441,10 @@ export function Page({
               )}
             </PageColumn>
           </ContentZoneContext.Provider>
+        ) : flush ? (
+          <div data-page-flush="" className="flex min-h-0 flex-1 flex-col [&>*]:min-h-0 [&>*]:flex-1">
+            {content}
+          </div>
         ) : (
           <PageColumn width={width} layout={cx(fill && state === "ready" ? "flex min-h-0 flex-1 flex-col pt-(--pad) [&>*]:min-h-0 [&>*]:flex-1" : "flex flex-col gap-6 py-(--pad)")}>
             {content}

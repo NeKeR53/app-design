@@ -29,6 +29,8 @@ export interface PageBarProps {
   detailExpandable?: boolean;
   isDetailOpen?: boolean;
   onDetailOpenChange?: (isOpen: boolean) => void;
+  /** Cadre du contenu sous le bandeau d'AppShell (D-599) : `none` pour une page qui pose déjà ses blocs. */
+  contentFrame?: "frame" | "none";
 }
 
 /** Ce que la page publie : des valeurs simples, comparées avant de redessiner la barre. */
@@ -43,6 +45,7 @@ export interface PageBarState {
   detailWidth: "default" | "form" | undefined;
   detailExpandable: boolean | undefined;
   isDetailOpen: boolean | undefined;
+  contentFrame: "frame" | "none" | undefined;
 }
 
 export interface PageBarCallbacks {
@@ -87,7 +90,7 @@ export function usePageBarHost(zones: HTMLElement | null = null) {
 }
 
 /** La page remplit la barre du haut d'AppShell (D-498). Hors d'AppShell, ne rend rien. */
-export function PageBar({ title, icon, hue, views, activeView, onViewChange, onViewClose, actions, detail, detailWidth, detailExpandable, isDetailOpen, onDetailOpenChange }: PageBarProps) {
+export function PageBar({ title, icon, hue, views, activeView, onViewChange, onViewClose, actions, detail, detailWidth, detailExpandable, isDetailOpen, onDetailOpenChange, contentFrame }: PageBarProps) {
   const host = useContext(PageBarContext);
   // Les rappels changent à chaque rendu : ils passent par une référence, sans redessiner la barre.
   useLayoutEffect(() => {
@@ -104,6 +107,7 @@ export function PageBar({ title, icon, hue, views, activeView, onViewChange, onV
     detailWidth,
     detailExpandable,
     isDetailOpen,
+    contentFrame,
   };
   const key = JSON.stringify(state);
   useLayoutEffect(() => {

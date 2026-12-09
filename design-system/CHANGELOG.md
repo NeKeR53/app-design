@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.87.0] — 2026-12-09
+
+### Ajouté
+- `AppShell contentFrame` et `AppShell.PageBar contentFrame` (D-599) : `"frame"` (défaut) encadre le contenu sous le bandeau gris (D-592) ; `"none"` le laisse sans cadre, pour une page qui pose déjà ses propres blocs (cartes, schéma encadré, colonnes Kanban). Le bandeau, les marges et l'écart de 12 px restent.
+
+### Corrigé
+- `Page fill` dans le contenu d'AppShell sous `contentBar` (D-600) : plus de marge ni de cadre propre ; le contenu touche le cadre en haut et sur toute la largeur. Avant, il était en retrait de 12 px dans le cadre.
+
 ## [1.86.0] — 2026-12-09
 
 ### Ajouté
