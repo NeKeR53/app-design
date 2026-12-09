@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.1.3] — 2026-12-09
+
+### Corrigé
+- `Workspace` et bandeau gris (D-613) : l'en-tête d'une zone et le bandeau gris d'une page au centre ont la même hauteur, donnée par le nouveau jeton `--zone-bar-h` (`--row-h` + 9 px : 37 px en desktop, 43 px en web). Les deux comptent leur filet et leurs marges dedans, avec ou sans `base.css`. Avant, l'en-tête faisait 36 px et le bandeau 37 px en desktop : leurs filets étaient décalés d'1 px.
+
 ## [2.1.2] — 2026-12-09
 
 ### Corrigé

@@ -271,7 +271,7 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { 
       )}
     >
       {header && (
-        <div data-zone-header="" className="flex h-9 shrink-0 items-end gap-1 border-b border-line pr-1.5 pl-3">
+        <div data-zone-header="" className="box-border flex h-(--zone-bar-h) shrink-0 items-end gap-1 border-b border-line pr-1.5 pl-3">
           {hasTabs ? (
             <div className="-mb-px flex min-w-0 flex-1 items-end">
               <Tabs

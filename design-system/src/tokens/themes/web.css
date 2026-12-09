@@ -12,6 +12,7 @@
   --row-h: 34px;          /* ligne d'une ligne : navigation, champ, bouton */
   --row2-h: 52px;         /* élément sur deux lignes */
   --bar-h: 44px;          /* barre supérieure */
+  --zone-bar-h: calc(var(--row-h) + 9px); /* bandeau gris et en-tête de zone : un champ, 4 px autour, le filet (D-613) */
   --pad: 16px;            /* marge intérieure d'une zone */
   --side-w: 264px;        /* sidebar */
   --detail-w: 300px;      /* panneau de détail */

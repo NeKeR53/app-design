@@ -4536,3 +4536,11 @@
 - Raison : signalé par Alexandre dans Alfred. Avec beaucoup d'onglets dans le panneau de droite, la rangée déborde ; le clic du milieu lançait le défilement automatique du navigateur et l'onglet restait ouvert.
 - Options écartées : couper le débordement de la rangée (les onglets en trop restent atteignables par la liste des vues) ; fermer dès l'appui (une fermeture se fait au relâcher, comme dans un navigateur).
 - Validation : signalement d'Alexandre, 2026-12-09. Story `Composants/Tabs` : `ClicDuMilieu`.
+
+## D-613 — Bandeau gris et en-tête de zone : une seule hauteur
+- Date : 2026-12-09
+- Portée : `Workspace` (en-tête de zone), bandeau gris (`AppShell contentBar`, `Page` en bandeau, `ListPage` sous un `TopBarActionsProvider`), jetons de densité.
+- Décision : un jeton `--zone-bar-h` = `--row-h` + 9 px (un champ, 4 px au-dessus et au-dessous, le filet du bas) : 37 px en desktop, 43 px en web. Le bandeau gris le prend comme hauteur minimale, l'en-tête d'une zone de `Workspace` comme hauteur ; les deux comptent leur filet et leurs marges dedans (`box-sizing: border-box`), que l'app charge `base.css` (preflight) ou non. Côte à côte, le bandeau du centre et l'en-tête de la zone droite ont le même filet du bas.
+- Raison : signalé par Alexandre dans Alfred. Avec `base.css`, comme dans Alfred, l'en-tête de zone faisait 36 px et le bandeau du centre 37 px en desktop : leurs filets étaient décalés d'1 px. Sans `base.css`, la hauteur dépendait de la boîte du navigateur (37 et 46 px).
+- Options écartées : réduire le bandeau à 36 px (le champ n'aurait plus que 3,5 px de marge) ; garder deux valeurs écrites à la main (elles divergent à la prochaine retouche).
+- Validation : signalement d'Alexandre, 2026-12-09. Story `Motifs/Workspace` : `AligneSurLeBandeau`.

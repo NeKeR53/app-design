@@ -18,7 +18,7 @@ Style « plat à filets » (D-598) : une seule surface `--surface`, aucune zone 
 2. **Zone droite** (facultative) : pleine hauteur, à droite du centre et de la zone bas. 420 px au départ, 280 px au moins.
 3. **Zone bas** (facultative) : sous le centre seulement. 240 px au départ, 120 px au moins.
 4. **Filet** entre deux zones : 1 px `--line`. Redimensionnable, il est la poignée : prise de 7 px, `--accent` au survol et pendant le glisser.
-5. **En-tête de zone** (facultatif, 36 px, filet dessous) : à gauche les onglets (`Tabs placement="content"`, onglet actif souligné) et le bouton + ; ou le titre de la zone en gras. À droite, les actions de la zone. Les en-têtes ont tous la même hauteur : leurs filets s'alignent.
+5. **En-tête de zone** (facultatif, `--zone-bar-h` : 37 px en desktop, 43 px en web, filet compris) : à gauche les onglets (`Tabs placement="content"`, onglet actif souligné) et le bouton + ; ou le titre de la zone en gras. À droite, les actions de la zone. Les en-têtes ont tous la même hauteur, celle du bandeau gris d'une page posée au centre (D-613) : leurs filets s'alignent.
 6. **Contenu** : libre, il défile dans la zone.
 7. **Boutons d'affichage** : dans la barre du haut d'AppShell, tout à droite, après les actions de l'app ; zone bas, puis zone droite. Un carré coupé en deux, à la verticale pour la droite, à l'horizontale pour le bas ; la moitié de la zone est pleine quand elle est affichée, pâle sinon.
 

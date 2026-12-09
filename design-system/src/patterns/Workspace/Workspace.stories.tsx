@@ -15,6 +15,8 @@ import { Markdown } from "../../components/Markdown/Markdown";
 import type { TabItem } from "../../components/Tabs/Tabs";
 import { ExternalArrow, MoreHorizontal } from "../../icons";
 import { ChatPage } from "../../templates/ChatPage/ChatPage";
+import { Page } from "../../templates/Page/Page";
+import { SearchInput } from "../../components/SearchInput/SearchInput";
 import { Drawer } from "../Drawer/Drawer";
 import { RecipeShell, resetStoredState } from "../../../.storybook/recipe-shell";
 import { Workspace, useWorkspace, type WorkspaceZoneProps } from "./Workspace";
@@ -320,5 +322,52 @@ export const TailleParPage: Story = {
     await waitFor(() => expect(width()).toBe(400));
     await userEvent.click(c.getByRole("button", { name: "Suivi" }));
     await waitFor(() => expect(width()).toBe(432));
+  },
+};
+
+/**
+ * Le bandeau gris d'une page au centre (recherche, boutons) et l'en-tête de la zone droite (onglets, actions) ont la
+ * même hauteur, `--zone-bar-h` : leurs filets s'alignent, en desktop comme en web (D-613). Le cas d'Alfred.
+ */
+export const AligneSurLeBandeau: Story = {
+  render: () => (
+    <RecipeShell page="presentations" pageTitle="Revue du deck Q4">
+      <Workspace id="story-bandeau">
+        <Workspace.Zone placement="center" label="Contenu" header={false}>
+          <Page
+            toolbarAppearance="band"
+            toolbar={<SearchInput label="Rechercher" onChange={() => undefined} />}
+            actions={[{ id: "nouveau", label: "Nouveau", primary: true, onPress: () => undefined }]}
+          >
+            <p className="m-0">Contenu de la page.</p>
+          </Page>
+        </Workspace.Zone>
+        <Workspace.Zone
+          placement="right"
+          label="Aperçu"
+          tabs={[{ id: "apercu", label: "Aperçu" }]}
+          selectedTab="apercu"
+          onTabChange={() => undefined}
+          actions={<IconButton icon={<ExternalArrow />} label="Ouvrir à part" onPress={() => undefined} />}
+        >
+          <p className="m-0 p-3">Aperçu.</p>
+        </Workspace.Zone>
+      </Workspace>
+    </RecipeShell>
+  ),
+  play: async ({ canvasElement }) => {
+    const ws = canvasElement.querySelector<HTMLElement>("[data-workspace]")!;
+    const band = zone(canvasElement, "center")!.querySelector<HTMLElement>("[data-zone-band]")!;
+    const head = zone(canvasElement, "right")!.querySelector<HTMLElement>("[data-zone-header]")!;
+    for (const density of ["desktop", "web"]) {
+      ws.setAttribute("data-density", density);
+      const b = band.getBoundingClientRect();
+      const h = head.getBoundingClientRect();
+      // Un champ (--row-h : 28 ou 34 px), 4 px au-dessus et au-dessous, le filet : 37 ou 43 px, avec ou sans preflight.
+      await expect(h.height).toBe(density === "desktop" ? 37 : 43);
+      await expect(b.height).toBe(h.height);
+      await expect(h.bottom).toBe(b.bottom);
+    }
+    ws.removeAttribute("data-density");
   },
 };
