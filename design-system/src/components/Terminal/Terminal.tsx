@@ -5,7 +5,7 @@
 import { type ReactNode, type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { copyText } from "../../lib/clipboard";
-import { cx, focusWithinRing } from "../../lib/cx";
+import { cx } from "../../lib/cx";
 import { SQUARE_CONTROLS } from "../../lib/square";
 import { Badge, type StatusTone } from "../Badge/Badge";
 import { openTerminal, type OpenedTerminal, type TerminalEngine, type TerminalEngineSource } from "./terminalEngine";
@@ -214,7 +214,7 @@ export function Terminal({ label, engine, connection, onResize, state, reason, r
         ref={container}
         aria-label={label}
         data-appearance="flat"
-        className={cx("socle-terminal flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface font-sans", focusWithinRing)}
+        className="socle-terminal flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface font-sans"
       >
         {/* Bandeau d'options (D-605) : l'état à gauche, les options de l'app à droite, sur toute la largeur. */}
         <div data-terminal-band="" className={cx("flex min-h-8 flex-none items-center gap-2 border-b border-solid border-line bg-surface-side px-2 text-sm text-fg-2", SQUARE_CONTROLS)}>
@@ -236,8 +236,9 @@ export function Terminal({ label, engine, connection, onResize, state, reason, r
       ref={container}
       aria-label={label}
       className={cx(
+        // Pas d'anneau de focus autour du terminal (D-611) : le curseur d'xterm, plein quand le terminal a le focus, le
+        // montre déjà ; un contour coupé par la zone qui le contient gênait.
         "socle-box socle-terminal flex min-w-0 flex-col overflow-hidden rounded-md border border-solid border-line bg-surface font-sans",
-        focusWithinRing,
         fill ? "min-h-0 flex-1" : "h-[min(560px,max(280px,calc(100dvh-240px)))]",
       )}
     >

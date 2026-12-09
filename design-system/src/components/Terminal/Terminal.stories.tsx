@@ -171,9 +171,9 @@ export const SortieClavier: Story = {
     await waitFor(() => expect(canvasElement.querySelector(".xterm-helper-textarea")).not.toBeNull(), { timeout: 4000 });
     const input = canvasElement.querySelector<HTMLTextAreaElement>(".xterm-helper-textarea")!;
     input.focus();
-    // Anneau commun sur le cadre (D-425) : 2 px, à 1 px du bord.
+    // Pas d'anneau autour du terminal (D-611) : le curseur montre le focus.
     const frame = getComputedStyle(canvas.getByRole("region", { name: "Console" }));
-    await expect([frame.outlineStyle, frame.outlineWidth, frame.outlineOffset]).toEqual(["solid", "1px", "-1px"]);
+    await expect(frame.outlineStyle).toBe("none");
     await userEvent.keyboard("{F6}");
     await expect(canvas.getByRole("button", { name: "Après" })).toHaveFocus();
     input.focus();
@@ -252,6 +252,9 @@ export const APlat: Story = {
     await waitFor(() => expect(statusOf(canvasElement)).toHaveTextContent("Connecté"), { timeout: 4000 });
     const section = canvasElement.querySelector<HTMLElement>("section")!;
     await expect(getComputedStyle(section).borderTopWidth).toBe("0px");
+    // Focus dans le terminal : aucun contour autour (D-611).
+    canvasElement.querySelector<HTMLTextAreaElement>(".xterm-helper-textarea")?.focus();
+    await expect(getComputedStyle(section).outlineStyle).toBe("none");
     const band = canvasElement.querySelector<HTMLElement>("[data-terminal-band]")!;
     await expect(band).toContainElement(statusOf(canvasElement));
     await expect(within(band).getByRole("button", { name: "Effacer" })).toBeVisible();

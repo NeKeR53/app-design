@@ -8,7 +8,7 @@ Ne pas l'utiliser pour : un journal à lire, chercher ou filtrer (prendre `LogVi
 
 ## Anatomie
 1. **Écran** (obligatoire) : xterm.js sur `--surface`, police `--font-mono` 13 px, interligne 1,2, 5 000 lignes d'historique (D-282).
-2. **Cadre** : 1 px `--line`, rayon 8 px ; anneau commun de focus tant que le terminal a le focus (D-282, D-425).
+2. **Cadre** : 1 px `--line`, rayon 8 px ; pas d'anneau de focus autour : le curseur d'xterm, plein quand le terminal a le focus, le montre (D-611).
 3. **Barre d'état** (obligatoire), 28 px, sur `--surface-side`, `--fs-sm`, `--fg-2` : état (`Badge`), aide à droite, taille « colonnes × lignes ».
 
 ## Variantes
@@ -57,7 +57,7 @@ const loadXterm = async () => {
 | Session terminée | Point neutre, « Session terminée : <raison> ». |
 | Connexion interrompue | Point et texte `--danger`, « Connexion interrompue : <raison> ». |
 | Moteur introuvable | Point et texte `--danger`, « Terminal indisponible : <raison> ». |
-| Focus | Anneau commun sur le cadre (`--focus`, 2 px, à 1 px du bord) ; le cadre garde son trait `--line` (D-425). |
+| Focus | Aucun anneau autour du terminal, à plat ou encadré (D-611) : le curseur d'xterm est plein quand le terminal a le focus, en contour sinon. En contraste élevé, le contour `Highlight` reste. |
 | Lecture seule | Aide « Lecture seule » ; saisie ignorée. |
 | Copie | Aide « Sélection copiée » ou « Copie impossible », 1,6 s. |
 

@@ -4520,3 +4520,11 @@
 - Raison : demande d'Alexandre (9 décembre 2026) : « on met un peu tout en carré et là le header avec tous les boutons du log c'est des bordures arrondies. Donc ça ne va pas dans le contexte ».
 - Options écartées : une prop par composant (chaque app devrait y penser) ; tout le socle sans coins (hors demande).
 - Validation : stories `LogViewer` `APlat`, `Terminal` `APlat`, `Patterns/TopBarActions` (boutons du bandeau).
+
+## D-611 — Pas d'anneau de focus autour du terminal
+- Date : 2026-12-09
+- Portée : `Terminal`, `appearance` `flat` et `framed`. Remplace, pour le terminal, l'anneau commun de D-425.
+- Décision : le terminal n'a plus d'anneau de focus autour de lui. Le curseur d'xterm montre le focus : plein quand le terminal a le focus, en contour sinon. En contraste élevé (`forced-colors`), le contour `Highlight` reste.
+- Raison : demande d'Alexandre (9 décembre 2026) : à l'ouverture de la console, « un gros carré rouge qui fait même pas tout le tour […] j'en veux pas ». Dans une zone qui le coupe, l'anneau n'apparaissait qu'en partie.
+- Options écartées : garder l'anneau en `framed` seulement (une console de page plein écran a le même défaut) ; le poser à l'intérieur (il double le curseur).
+- Validation : stories `Terminal` `SortieClavier` et `APlat`.

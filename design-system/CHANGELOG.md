@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.1.1] — 2026-12-09
+
+### Corrigé
+- `Terminal` : plus d'anneau de focus autour du terminal, à plat ou encadré (D-611). Le curseur montre le focus ; le contraste élevé garde son contour.
+
 ## [2.1.0] — 2026-12-09
 
 ### Modifié
