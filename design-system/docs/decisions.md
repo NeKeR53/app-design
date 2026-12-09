@@ -4487,3 +4487,11 @@
 - Raison : demande d'Alexandre (9 décembre 2026) : le panneau du bas (console, journaux) doit toucher le menu de gauche et prendre tout l'espace ; il commençait 12 px après lui.
 - Options écartées : marges négatives (rognées par la zone qui défile) ; zone du bas encadrée sur quatre côtés (un blanc entre elle et la sidebar).
 - Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Patterns/AppShell` : `SansCadreAvecZones`.
+
+## D-607 — DocumentViewer à plat ; fond du terminal sous la dernière ligne
+- Date : 2026-12-09
+- Portée : `DocumentViewer` (`appearance`), `Terminal` (feuille de styles). Suit D-605.
+- Décision : `DocumentViewer appearance="flat"` pose le document dans une zone déjà encadrée : ni cadre ni coins, toute la largeur et la hauteur du conteneur, pendant la lecture comme une fois prêt ; la barre d'outils devient un bandeau fin en haut, comme `Terminal` et `LogViewer` à plat. Le fond de la vue d'xterm est transparent même quand la feuille d'xterm de l'app est hors couche : sous la dernière ligne, c'est le fond du terminal.
+- Raison : retour d'Alexandre (9 décembre 2026) : en Aperçu, Exigences et Tests montraient un double cadre (le squelette puis le cadre du lecteur dans le cadre de la zone), Architecture un seul ; il veut la même chose partout. Dans la zone du bas, une bande noire d'environ 8 px restait sous la console.
+- Options écartées : retirer le cadre du lecteur par défaut (un lecteur posé seul dans une page garde son cadre) ; ajuster la hauteur de la console à un multiple de ligne (un vide resterait).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Stories `Composants/DocumentViewer` : `APlat` ; `Composants/Terminal` : `APlat`.

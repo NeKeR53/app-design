@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.91.0] — 2026-12-09
+
+### Ajouté
+- `DocumentViewer appearance="flat"` (D-607) : dans une zone déjà encadrée, ni cadre ni coins, toute la largeur et la hauteur, pendant la lecture comme une fois prêt ; bandeau d'outils fin en haut.
+
+### Corrigé
+- `Terminal` : plus de bande noire sous la dernière ligne (D-607). La feuille d'xterm importée hors couche gagnait sur le fond transparent de la vue.
+
 ## [1.90.0] — 2026-12-09
 
 ### Ajouté

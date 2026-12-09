@@ -259,5 +259,7 @@ export const APlat: Story = {
     await expect(Math.round(band.getBoundingClientRect().top)).toBe(Math.round(section.getBoundingClientRect().top));
     await expect(Math.round(band.getBoundingClientRect().width)).toBe(Math.round(section.getBoundingClientRect().width));
     await expect(canvasElement).not.toHaveTextContent(/\d+ × \d+/);
+    // Sous la dernière ligne, le fond du terminal, pas le noir de la feuille d'xterm (D-607).
+    await expect(getComputedStyle(canvasElement.querySelector(".xterm-viewport")!).backgroundColor).toBe("rgba(0, 0, 0, 0)");
   },
 };

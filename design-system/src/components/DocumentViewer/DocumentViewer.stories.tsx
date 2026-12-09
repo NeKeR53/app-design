@@ -271,3 +271,22 @@ export const SousActivity: Story = {
     await expect(activityLoads).toBe(loads);
   },
 };
+
+/** À plat dans une zone déjà encadrée (D-607) : ni cadre ni coins, bandeau fin en haut ; un seul cadre, celui de la zone. */
+export const APlat: Story = {
+  render: () => (
+    <div className="flex h-[480px] flex-col rounded-lg border border-line">
+      <DocumentViewer label="Facture F-2026-114" data={pdfBlob()} name="Facture F-2026-114.pdf" loadPdf={loadPdf} appearance="flat" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const viewer = c.getByRole("region", { name: "Facture F-2026-114" });
+    // Pendant la lecture comme une fois prêt : pas de cadre propre, toute la hauteur du conteneur.
+    await expect(getComputedStyle(viewer).borderTopWidth).toBe("0px");
+    await waitFor(() => expect(c.getByRole("toolbar")).toHaveTextContent(/1 \/ 3/), { timeout: 4000 });
+    const ready = c.getByRole("region", { name: "Facture F-2026-114" });
+    await expect(getComputedStyle(ready).borderTopWidth).toBe("0px");
+    await expect(Math.round(ready.getBoundingClientRect().height)).toBe(Math.round(canvasElement.querySelector<HTMLElement>(".h-\\[480px\\]")!.clientHeight));
+  },
+};

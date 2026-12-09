@@ -160,8 +160,10 @@
   .socle-terminal .xterm {
     height: 100%;
   }
+  /* La feuille d'xterm, importée par l'app hors couche, pose un fond noir sur la vue : sans `!important`, une règle
+     en couche ne la bat pas, et une bande noire reste sous la dernière ligne (D-607). */
   .socle-terminal .xterm .xterm-viewport {
-    background-color: transparent;
+    background-color: transparent !important;
   }
   .socle-terminal .xterm-helper-textarea:focus {
     outline: none;
