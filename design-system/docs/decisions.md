@@ -4471,3 +4471,11 @@
 - Raison : dans la description d'un ticket, les nœuds texte « \n » que le Markdown pose entre ses blocs devenaient des lignes vides d'environ 21 px.
 - Options écartées : demander à l'app de nettoyer son rendu (le défaut vient d'InlineEdit).
 - Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Composants/InlineEdit` : `PlusieursLignesRendu`.
+
+## D-605 — PlanTracker : le plan de l'agent au-dessus de la saisie
+- Date : 2026-12-09
+- Portée : `PlanTracker` (nouveau), `ChatPage` (zone `plan`), icônes internes `Circle` et `CircleDot`.
+- Décision : une ligne de 32 px au-dessus de la saisie, avec l'étape en cours et son rang (« 2/5 · Clarifier la demande »), mise à jour à chaque avancement. La souris sur la ligne déplie tout le plan vers le haut, par-dessus le relevé : la ligne, la question et la saisie ne bougent pas ; la souris partie, il se replie. Clavier : Entrée ou Espace déplie, Échap replie ; écran tactile : un appui déplie, un second replie. Le changement d'étape s'annonce (`aria-live="polite"`). Sans étape en cours, la première à faire en tient lieu. Plan terminé ou vide : rien n'est rendu. Dans `ChatPage`, zone `plan` entre les alertes et la question : la question reste au plus près de la saisie, car elle attend une réponse. En `layout="container"`, seule la partie sous le plan défile, pour que le plan déplié ne soit pas coupé.
+- Raison : demande d'Alexandre dans Alfred : suivre le plan de l'agent dans la conversation, comme la question posée au-dessus de la saisie, sans qu'il prenne de place.
+- Options écartées : le plan déplié dans le flux, qui pousse le pied et fait sauter le relevé à chaque survol ; un `Popover` (un clic de plus, et une couche à part pour une simple lecture) ; un état « Plan terminé » qui reste affiché (bruit au-dessus de la saisie, le plan complet est ailleurs) ; le plan sous la question (la question attend une réponse, elle reste contre la saisie) ; une animation d'ouverture (D-026).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués — docs/validation/components/PlanTracker-v1.html. Stories `Composants/PlanTracker` : `Replie`, `Survol`, `Clavier`, `Tactile`, `Avancement`, `SansEtapeEnCours`, `Termine`, `EtapeLongue` ; `Gabarits/ChatPage` : `AvecPlan`, `AvecPlanDansUnConteneur`.

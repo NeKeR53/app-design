@@ -668,6 +668,13 @@ export interface SocleMessages {
   choiceAnswer: string;
   choiceSend: string;
   choiceCancel: string;
+  /* PlanTracker (D-605) */
+  /** Ligne repliée, pour les lecteurs d'écran : « Étape 2 sur 5 : Clarifier la demande ». */
+  planStep: (rank: number, total: number, label: string) => string;
+  planSteps: string;
+  planPending: string;
+  planRunning: string;
+  planDone: string;
 }
 
 const s = (n: number) => (n > 1 ? "s" : "");
@@ -1245,4 +1252,9 @@ export const frenchMessages: SocleMessages = {
   choiceAnswer: "Votre réponse",
   choiceSend: "Envoyer",
   choiceCancel: "Annuler",
+  planStep: (rank, total, label) => `Étape ${num(rank)} sur ${num(total)} : ${label}`,
+  planSteps: "Étapes du plan",
+  planPending: "À faire",
+  planRunning: "En cours",
+  planDone: "Faite",
 };

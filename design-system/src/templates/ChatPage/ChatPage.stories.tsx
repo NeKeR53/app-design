@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChatPage, type ChatPageProps } from "./ChatPage";
 import type { Action } from "../../patterns/ActionBar/ActionBar";
 import { Alert } from "../../components/Alert/Alert";
@@ -8,6 +8,7 @@ import { ChatOptionButton, ChatOptions } from "../../components/ChatComposer/Cha
 import { ChatMessage } from "../../components/ChatTranscript/ChatMessage";
 import { ChatTranscript } from "../../components/ChatTranscript/ChatTranscript";
 import { ChoicePrompt } from "../../components/ChoicePrompt/ChoicePrompt";
+import { PlanTracker, type PlanTrackerStep } from "../../components/PlanTracker/PlanTracker";
 import { Markdown } from "../../components/Markdown/Markdown";
 import { WorkSummary } from "../../components/AgentActivity/WorkSummary";
 import { ActivityGroup } from "../../components/AgentActivity/AgentActivity";
@@ -256,5 +257,55 @@ export const DansUnConteneur: Story = {
     await expect(canvas.getByRole("complementary", { name: "Suivi des conversations" })).toBeInTheDocument();
     const footer = canvasElement.querySelector("[data-chat-page-footer]") as HTMLElement;
     await expect(getComputedStyle(footer).overflowY).toBe("auto");
+  },
+};
+
+const PLAN: PlanTrackerStep[] = [
+  { label: "Lire le code des dates", status: "done" },
+  { label: "Corriger formatDate", status: "in_progress" },
+  { label: "Lancer le lint", status: "pending" },
+];
+
+/**
+ * Plan de l'agent entre les alertes et la question (D-605) : une ligne ; au survol, le plan passe par-dessus le
+ * relevé, sans déplacer la question ni la saisie.
+ */
+export const AvecPlan: Story = {
+  render: () => <Demo plan={<PlanTracker steps={PLAN} />} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const line = c.getByRole("button", { name: "Étape 2 sur 3 : Corriger formatDate" });
+    const question = canvasElement.querySelector("[data-chat-page-question]") as HTMLElement;
+    await expect(line.compareDocumentPosition(question) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const box = c.getByRole("textbox").getBoundingClientRect().top;
+    await userEvent.hover(line);
+    const list = await c.findByRole("list", { name: "Étapes du plan" });
+    await expect(c.getByRole("textbox").getBoundingClientRect().top).toBe(box);
+    const transcript = c.getByRole("region", { name: "Conversation" }).getBoundingClientRect();
+    await expect(list.getBoundingClientRect().top).toBeLessThan(line.getBoundingClientRect().top);
+    await expect(list.getBoundingClientRect().top).toBeGreaterThan(transcript.top);
+  },
+};
+
+/** Dans un cadre : le plan déplié n'est pas coupé par le pied qui défile (D-605). */
+export const AvecPlanDansUnConteneur: Story = {
+  render: () => (
+    <div style={{ height: 480, display: "flex" }}>
+      <ChatPage layout="container" plan={<PlanTracker steps={PLAN} />} question={QUESTION} composer={<ChatComposer placeholder="Répondre…" onSubmit={fn()} />}>
+        <ChatTranscript>
+          <ChatMessage role="user">Bonjour</ChatMessage>
+        </ChatTranscript>
+      </ChatPage>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const footer = canvasElement.querySelector("[data-chat-page-footer]") as HTMLElement;
+    await expect(getComputedStyle(footer).overflowY).toBe("visible");
+    await userEvent.hover(c.getByRole("button", { name: /Étape 2 sur 3/ }));
+    const list = await c.findByRole("list", { name: "Étapes du plan" });
+    // Tout le plan se voit : rien ne le coupe au-dessus du pied.
+    const hit = document.elementFromPoint(list.getBoundingClientRect().left + 20, list.getBoundingClientRect().top + 12);
+    await expect(list.contains(hit)).toBe(true);
   },
 };

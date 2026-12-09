@@ -2,6 +2,13 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.90.0] — 2026-12-09
+
+### Ajouté
+- `PlanTracker` (D-605) : le plan de l'agent au-dessus de la saisie. Une ligne avec l'étape en cours et son rang (« 2/5 · Clarifier la demande ») ; au survol, ou par Entrée, Espace ou un appui, tout le plan grandit vers le haut, par-dessus le relevé. Plan terminé ou vide : rien n'est rendu. `currentPlanStep(steps)` donne l'étape en cours.
+- `ChatPage plan` (D-605), facultatif : zone entre les alertes et la question. En `layout="container"`, seule la partie sous le plan défile. Sans `plan`, rien ne change.
+- Icônes internes `Circle` et `CircleDot` ; libellés `planStep`, `planSteps`, `planPending`, `planRunning`, `planDone`.
+
 ## [1.89.0] — 2026-12-09
 
 ### Corrigé
