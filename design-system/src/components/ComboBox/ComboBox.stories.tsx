@@ -496,3 +496,30 @@ export const DansUnDialogNatif: Story = {
     dialog.close();
   },
 };
+
+/** Largeur fixe dans une colonne étroite (D-613) : `lg` ne déborde pas d'une piste de grille `auto`, et garde 360 px ailleurs. */
+export const ColonneEtroite: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <dl data-testid="panneau" className="m-0 grid w-[300px] grid-cols-[96px_minmax(0,1fr)] items-center gap-2">
+        <dt>Assigné à</dt>
+        <dd data-testid="valeur" className="m-0 grid min-w-0">
+          <ComboBox label="Assigné à" hideLabel width="lg" items={PEOPLE} />
+        </dd>
+      </dl>
+      <div className="flex items-center gap-2" data-testid="ligne">
+        <ComboBox label="Personne" width="lg" items={PEOPLE} />
+        <span className="flex-1" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const cell = c.getByTestId("valeur").getBoundingClientRect();
+    const field = c.getByTestId("valeur").querySelector<HTMLElement>(".socle-field")!.getBoundingClientRect();
+    await expect(Math.round(field.right)).toBeLessThanOrEqual(Math.round(cell.right));
+    await expect(Math.round(field.width)).toBe(Math.round(cell.width));
+    const wide = c.getByTestId("ligne").querySelector<HTMLElement>(".socle-field")!.getBoundingClientRect();
+    await expect(Math.round(wide.width)).toBe(360);
+  },
+};

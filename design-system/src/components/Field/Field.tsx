@@ -16,18 +16,20 @@ import { Lock } from "../../icons";
 /** Largeurs d'un champ (D-133) : 96, 160, 240, 360 px ou toute la place ; jamais plus large que le conteneur. */
 export type FieldWidth = "xs" | "sm" | "md" | "lg" | "full";
 
+// Toute la place, plafonnée à la largeur annoncée (D-613) : une largeur fixe ne déborde jamais de sa colonne, même
+// dans une piste de grille `auto` qui se règle sur son contenu (colonne valeur d'un panneau de détail).
 const widths: Record<FieldWidth, string> = {
-  xs: "w-24",
-  sm: "w-40",
-  md: "w-60",
-  lg: "w-90",
-  full: "w-full",
+  xs: "w-full max-w-24",
+  sm: "w-full max-w-40",
+  md: "w-full max-w-60",
+  lg: "w-full max-w-90",
+  full: "w-full max-w-full",
 };
 
 /** Racine d'un champ : colonne de 4 px d'écart ; sur mobile, toute la largeur (D-133) ; désactivé à 40 %. */
 export function fieldRoot(width: FieldWidth | undefined = "full") {
   return cx(
-    "socle-box socle-field group/field flex max-w-full min-w-0 flex-col gap-1 font-sans text-md text-fg max-tablet:w-full",
+    "socle-box socle-field group/field flex min-w-0 flex-col gap-1 font-sans text-md text-fg max-tablet:w-full",
     widths[width],
     "data-disabled:opacity-40",
   );

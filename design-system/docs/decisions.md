@@ -4536,3 +4536,11 @@
 - Raison : demandes d'Alexandre (9 décembre 2026) : « tu mets les jobs, tu mets la liste des jobs, puis après la liste des erreurs » ; l'état « en direct et actualisé, c'est pas bien centré verticalement » ; « j'ai des flèches […] je sais pas à quoi servent ».
 - Options écartées : une colonne de jobs à gauche du journal (une deuxième colonne, D-287 garde un seul panneau) ; garder les flèches désactivées hors recherche (elles ne disent rien).
 - Validation : story `PanneauDesJobs`.
+
+## D-613 — Largeur d'un champ : plafond, jamais débordement
+- Date : 2026-12-09
+- Portée : tous les champs bâtis sur `fieldRoot` (TextField, TextArea, Select, ComboBox, DatePicker, Slider, MarkdownEditor…). Précise D-133.
+- Décision : les largeurs `xs`, `sm`, `md` et `lg` sont des plafonds : le champ prend la place de sa colonne jusqu'à 96, 160, 240 ou 360 px. Avec la place, rien ne change ; dans une colonne plus étroite (colonne valeur d'un panneau de détail, piste de grille `auto`), le champ se réduit au lieu de déborder.
+- Raison : retour d'Alexandre (9 décembre 2026) : dans le panneau d'un ticket, « Type » et « Assigné à » (`width="lg"`) débordaient et ne se modifiaient plus. `max-w-full` ne suffisait pas : dans une piste `auto`, la piste prend la largeur fixe du champ.
+- Options écartées : demander à chaque conteneur une piste `minmax(0,1fr)` (règle à rappeler partout).
+- Validation : story `ComboBox` `ColonneEtroite` (échoue sans le correctif).

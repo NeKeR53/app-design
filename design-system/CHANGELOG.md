@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.2.1] — 2026-12-09
+
+### Corrigé
+- Champs (`width` `xs` à `lg`) : la largeur est un plafond, le champ ne déborde plus d'une colonne étroite, même dans une piste de grille `auto` (D-613).
+
 ## [2.2.0] — 2026-12-09
 
 ### Ajouté

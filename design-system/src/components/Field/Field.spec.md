@@ -31,7 +31,7 @@ Aucune.
 | `error` | `string` | aucune | Erreur imposée par l'app (réponse du serveur) ; affichée tout de suite (D-132). |
 | `isDisabled` | `boolean` | `false` | Désactivé. |
 | `isReadOnly` | `boolean` | `false` | Lecture seule (D-131). `Select` en lecture seule : même cadre, la valeur en texte (D-342). |
-| `width` | `"xs" \| "sm" \| "md" \| "lg" \| "full"` | `"full"` | 96, 160, 240, 360 px ou toute la largeur ; jamais plus large que le conteneur (D-133). |
+| `width` | `"xs" \| "sm" \| "md" \| "lg" \| "full"` | `"full"` | Plafond de 96, 160, 240 ou 360 px, ou toute la largeur. Jamais plus large que le conteneur : dans une colonne plus étroite (piste de grille `auto` comprise), le champ se réduit (D-133, D-613). |
 | `name` | `string` | aucun | Nom dans le formulaire envoyé. |
 
 ## Exclus
