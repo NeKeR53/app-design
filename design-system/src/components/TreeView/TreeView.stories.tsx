@@ -451,8 +451,9 @@ export const DepotDepuisUneListe: Story = {
     c.getByRole("button", { name: "Déplacer Alice" }).focus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(canvasElement.querySelector("[data-dragging]")).not.toBeNull());
-    // Tab mène à la zone de dépôt suivante, l'arbre ; les flèches choisissent le nœud.
-    await userEvent.keyboard("{Tab}");
+    // Tab mène à la zone de dépôt suivante, l'arbre ; les flèches choisissent le nœud. React Aria peut d'abord
+    // proposer la liste elle-même : Tab encore, jusqu'à l'arbre.
+    for (let i = 0; i < 4 && !document.activeElement?.closest('[role="treegrid"]'); i++) await userEvent.keyboard("{Tab}");
     await waitFor(() => expect(canvasElement.querySelector("[data-drop-target]")).not.toBeNull());
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(c.getByLabelText("Dépôts")).toHaveTextContent(/^alice → /));
