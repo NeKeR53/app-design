@@ -25,7 +25,7 @@ Interactif (défaut) ; lecture seule (`readOnly`).
 | `reason` | `string` | aucune | Raison après « Session terminée » ou « Connexion interrompue ». |
 | `readOnly` | `boolean` | `false` | La saisie n'est pas envoyée. Fixé à l'ouverture. |
 | `fill` | `boolean` | `false` | Occupe la hauteur restante d'une colonne flexible. Sinon : entre 280 et 560 px. |
-| `appearance` | `"framed" \| "flat"` | `"framed"` | `flat` (D-605) : dans une zone déjà encadrée (zone du bas d'un `Workspace`). Ni cadre ni coins, toute la largeur et la hauteur. Pas de barre d'état en bas : l'état est dans un bandeau d'options fin, en haut ; « F6 pour sortir » reste lu par les lecteurs d'écran ; pas de colonnes × lignes. |
+| `appearance` | `"framed" \| "flat"` | `"framed"` | `flat` (D-605) : dans une zone déjà encadrée (zone du bas d'un `Workspace`). Ni cadre ni coins, toute la largeur et la hauteur. Pas de barre d'état en bas : l'état est dans un bandeau d'options fin, en haut ; « F6 pour sortir » reste lu par les lecteurs d'écran ; pas de colonnes × lignes. Les contrôles du bandeau à plat (champ, boutons, sélecteurs) sont carrés, comme le bandeau accolé (D-610). |
 | `tools` | `ReactNode` | aucun | Options de la console dans le bandeau `flat`, à droite (`IconButton`, `ActionBar zone="toolbar"`). |
 | `ref` | `Ref<TerminalHandle>` | — | Poignée : `write`, `clear`, `text(lignes?)`, `selection`, `paste`, `bracketedPaste`, `focus` (D-284). |
 

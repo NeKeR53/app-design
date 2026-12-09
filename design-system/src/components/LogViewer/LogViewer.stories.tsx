@@ -323,6 +323,10 @@ export const APlat: Story = {
     const toolbar = within(canvasElement).getByRole("toolbar", { name: "Outils du journal" });
     await expect(toolbar).toHaveTextContent("En direct");
     await expect(toolbar).toHaveTextContent("Mis à jour à 09:14");
+    // Contrôles carrés, comme le bandeau accolé (D-610).
+    for (const el of toolbar.querySelectorAll<HTMLElement>("button, [data-rac][class*=rounded], input"))
+      if (!el.className.includes("rounded-full")) await expect(getComputedStyle(el).borderTopLeftRadius).toBe("0px");
+    await expect(toolbar.querySelectorAll("button").length).toBeGreaterThan(0);
     // Pas de barre d'état en bas : le journal va jusqu'au bord.
     const log = viewport(canvasElement).getBoundingClientRect();
     await expect(Math.round(section.getBoundingClientRect().bottom - log.bottom)).toBeLessThanOrEqual(1);

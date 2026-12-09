@@ -4512,3 +4512,11 @@
 - Options écartées : garder `inset` par défaut avec une option (deux rendus à tenir) ; `joined` par défaut, `inset` en option (même raison).
 - Migration : retirer `contentLayout` des appels à `AppShell`. Un test qui visait `[data-zone-frame]` vise `[data-zone-content]` (contenu d'AppShell, tableau d'une `ListPage`).
 - Validation : décision d'Alexandre, 2026-12-09. Stories `Patterns/AppShell` : `BandeauDeLaPage`, `Accolee`, `AccoleeSansCadre`, `PageRemplieSousLeBandeau` ; `Patterns/TopBarActions` : `PageComposee`, `ListeSansEnTete`, `SelectionDansLeBandeau`.
+
+## D-610 — Contrôles carrés dans les bandeaux accolés
+- Date : 2026-12-09
+- Portée : bandeau gris (`ZONE_BAND` : `AppShell contentBar`, `Page` en bandeau, `ListPage` sous un `TopBarActionsProvider`) et bandeau à plat de `LogViewer`, `Terminal` et `DocumentViewer` (`appearance="flat"`). Prolonge D-609.
+- Décision : dans ces bandeaux, les champs, boutons et sélecteurs n'ont plus de coins : les rayons `--radius-sm`, `--radius-md` et `--radius-lg` valent 0 dans le bandeau (`SQUARE_CONTROLS`). Une pastille (`rounded-full`) garde sa forme ; un menu ou une liste qui s'ouvre (hors du bandeau) garde ses coins.
+- Raison : demande d'Alexandre (9 décembre 2026) : « on met un peu tout en carré et là le header avec tous les boutons du log c'est des bordures arrondies. Donc ça ne va pas dans le contexte ».
+- Options écartées : une prop par composant (chaque app devrait y penser) ; tout le socle sans coins (hors demande).
+- Validation : stories `LogViewer` `APlat`, `Terminal` `APlat`, `Patterns/TopBarActions` (boutons du bandeau).

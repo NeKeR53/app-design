@@ -19,6 +19,7 @@ import {
 import { type AnsiSegment, type AnsiStyle, parseAnsi } from "../../lib/ansi";
 import { copyText } from "../../lib/clipboard";
 import { cx, nativeInsetFocusRing } from "../../lib/cx";
+import { SQUARE_CONTROLS } from "../../lib/square";
 import { Toolbar } from "react-aria-components/Toolbar";
 import { ArrowDownToLine, Check, ChevronDown, ChevronUp, Clock, Copy, ListX, WrapText } from "../../icons";
 import { useMessages } from "../../provider/SocleProvider";
@@ -617,7 +618,7 @@ export function LogViewer({
           (recherche, outils fournis), gauche et droite restent au curseur : l'enveloppe arrête
           l'événement avant la Toolbar, sans bloquer le déplacement natif du curseur. */}
       <div className="contents" onKeyDownCapture={keepArrowsInTextField}>
-      <Toolbar aria-label={m.logTools} className={cx("flex flex-none flex-wrap items-center gap-1.5 border-b border-solid border-line px-2", flat ? "min-h-8 bg-surface-side py-0.5" : "py-1.5")}>
+      <Toolbar aria-label={m.logTools} className={cx("flex flex-none flex-wrap items-center gap-1.5 border-b border-solid border-line px-2", flat ? cx("min-h-8 bg-surface-side py-0.5", SQUARE_CONTROLS) : "py-1.5")}>
         {tools}
         {levelInfo ? (
           <DropdownMenu label={m.logLevel(levelName)} trigger={<Button size="sm">{m.logLevel(levelName)}</Button>}>

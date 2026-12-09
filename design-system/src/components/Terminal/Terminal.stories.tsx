@@ -255,6 +255,8 @@ export const APlat: Story = {
     const band = canvasElement.querySelector<HTMLElement>("[data-terminal-band]")!;
     await expect(band).toContainElement(statusOf(canvasElement));
     await expect(within(band).getByRole("button", { name: "Effacer" })).toBeVisible();
+    // Contrôles carrés, comme le bandeau accolé (D-610).
+    await expect(getComputedStyle(within(band).getByRole("button", { name: "Effacer" })).borderTopLeftRadius).toBe("0px");
     // Le bandeau est en haut, sur toute la largeur ; ni « F6 », ni colonnes × lignes à l'écran.
     await expect(Math.round(band.getBoundingClientRect().top)).toBe(Math.round(section.getBoundingClientRect().top));
     await expect(Math.round(band.getBoundingClientRect().width)).toBe(Math.round(section.getBoundingClientRect().width));

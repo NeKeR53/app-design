@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.1.0] — 2026-12-09
+
+### Modifié
+- Contrôles carrés dans les bandeaux accolés (D-610) : bandeau gris (`contentBar`, `Page` et `ListPage` en bandeau) et bandeau à plat de `LogViewer`, `Terminal` et `DocumentViewer`. Champs, boutons et sélecteurs n'ont plus de coins ; pastilles et menus ouverts gardent les leurs.
+
 ## [2.0.0] — 2026-12-09
 
 ### Modifié (cassant)

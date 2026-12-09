@@ -6,6 +6,7 @@ import { type ReactNode, type Ref, useCallback, useEffect, useImperativeHandle, 
 import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { copyText } from "../../lib/clipboard";
 import { cx, focusWithinRing } from "../../lib/cx";
+import { SQUARE_CONTROLS } from "../../lib/square";
 import { Badge, type StatusTone } from "../Badge/Badge";
 import { openTerminal, type OpenedTerminal, type TerminalEngine, type TerminalEngineSource } from "./terminalEngine";
 
@@ -216,7 +217,7 @@ export function Terminal({ label, engine, connection, onResize, state, reason, r
         className={cx("socle-terminal flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface font-sans", focusWithinRing)}
       >
         {/* Bandeau d'options (D-605) : l'état à gauche, les options de l'app à droite, sur toute la largeur. */}
-        <div data-terminal-band="" className="flex min-h-8 flex-none items-center gap-2 border-b border-solid border-line bg-surface-side px-2 text-sm text-fg-2">
+        <div data-terminal-band="" className={cx("flex min-h-8 flex-none items-center gap-2 border-b border-solid border-line bg-surface-side px-2 text-sm text-fg-2", SQUARE_CONTROLS)}>
           <span role="status" className={cx("min-w-0 truncate", status.tone === "danger" && "[&_span]:text-danger")}>
             <Badge tone={status.tone}>{status.text}</Badge>
           </span>
