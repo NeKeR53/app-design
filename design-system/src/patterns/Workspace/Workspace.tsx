@@ -26,7 +26,7 @@ import { Plus, X, ZoneBottom, ZoneRight } from "../../icons";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs";
 import { PageBarContext } from "../AppShell/PageBar";
-import { JoinedPadContext, UnframedZoneContext, ZONE_FRAME } from "../AppShell/contentZone";
+import { JoinedPadContext } from "../AppShell/contentZone";
 
 export type WorkspacePlacement = "center" | "right" | "bottom";
 
@@ -143,11 +143,9 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
   const bottom = useSide(id, "bottom", zones.bottom);
   const m = useMessages();
   const host = useContext(PageBarContext);
-  // Contenu non encadré sous le bandeau d'AppShell (D-599) : les zones droite et bas sont des blocs encadrés, à 12 px du
-  // centre ; l'écart sert de poignée (D-601, D-603).
-  const unframed = useContext(UnframedZoneContext);
-  // Accolé, contenu sans cadre (D-608) : la marge autour des blocs du centre ; les zones restent à filets.
-  const joinedPad = useContext(JoinedPadContext);
+  // Contenu sans cadre sous AppShell (`contentFrame="none"`, D-608) : la marge `--pad` autour des blocs du centre ; les
+  // zones restent accolées, à filets.
+  const pad = useContext(JoinedPadContext);
 
   // Taille du Workspace lue par un ResizeObserver, jamais pendant le rendu (D-570) : bornes des zones et zone flottante.
   const rootRef = useRef<HTMLDivElement>(null);
@@ -169,8 +167,6 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
   const bottomMax = box ? Math.max(zones.bottom?.minSize ?? DEFAULTS.bottom.min, box.h - CENTER_MIN_H) : Number.POSITIVE_INFINITY;
   const rightSize = floating && box ? Math.min(right.size, box.w - 48) : Math.min(right.size, rightMax);
   const bottomSize = Math.min(bottom.size, bottomMax);
-  const rightShown = Boolean(right.zone && right.open);
-  const bottomShown = Boolean(bottom.zone && bottom.open);
 
   const sides = { right, bottom };
   const controls: WorkspaceControls = {
@@ -198,10 +194,7 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
       {host?.slots.zones && toggles.length > 0 && createPortal(toggles, host.slots.zones)}
       <div ref={rootRef} data-workspace="" className="relative flex h-full min-h-0 min-w-0 bg-surface">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <ZoneFrame
-            zone={zones.center ?? { placement: "center", label: "", header: false }}
-            inset={joinedPad ? "p-(--pad)" : unframed ? cx("pl-(--pad)", !(rightShown && !floating) && "pr-(--pad)", !bottomShown && "pb-(--pad)") : undefined}
-          />
+          <ZoneFrame zone={zones.center ?? { placement: "center", label: "", header: false }} inset={pad ? "p-(--pad)" : undefined} />
           {bottom.zone && bottom.open && (
             <>
               <Splitter
@@ -212,9 +205,8 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
                 min={bottom.zone.minSize ?? DEFAULTS.bottom.min}
                 max={bottomMax}
                 onSize={bottom.setSize}
-                gap={unframed}
               />
-              <ZoneFrame zone={bottom.zone} height={bottomSize} edge={unframed ? cx("border-t border-line", rightShown && !floating && "rounded-tr-lg border-r") : undefined} />
+              <ZoneFrame zone={bottom.zone} height={bottomSize} />
             </>
           )}
         </div>
@@ -229,15 +221,12 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
                 min={right.zone.minSize ?? DEFAULTS.right.min}
                 max={rightMax}
                 onSize={right.setSize}
-                gap={unframed}
               />
             )}
             <ZoneFrame
               zone={right.zone}
               width={rightSize}
               floating={floating}
-              boxed={unframed && !floating}
-              inset={unframed && !floating ? "mr-(--pad) mb-(--pad)" : undefined}
               {...(floating && right.zone.display !== "fixed" ? { onClose: () => right.setOpen(false) } : {})}
             />
           </>
@@ -248,7 +237,7 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
 }
 
 /** Une zone : en-tête facultatif, puis le contenu libre qui défile. */
-function ZoneFrame({ zone, width, height, floating = false, boxed = false, inset, edge, onClose }: { zone: WorkspaceZoneProps; width?: number; height?: number; floating?: boolean; boxed?: boolean; inset?: string | undefined; edge?: string | undefined; onClose?: () => void }) {
+function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { zone: WorkspaceZoneProps; width?: number; height?: number; floating?: boolean; inset?: string | undefined; onClose?: () => void }) {
   const style: CSSProperties | undefined = width !== undefined ? { width } : height !== undefined ? { height } : undefined;
   const m = useMessages();
   const tabsId = useId();
@@ -275,12 +264,7 @@ function ZoneFrame({ zone, width, height, floating = false, boxed = false, inset
       className={cx(
         "flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface",
         center && "flex-1",
-        // Sous le bandeau sans cadre : un bloc encadré sur ses quatre côtés (D-603).
-        boxed && ZONE_FRAME,
-        // Sous le bandeau sans cadre (D-606) : marges posées par le Workspace ; la zone du bas touche la sidebar et le
-        // bas de la fenêtre, un filet en haut (et à droite près de la zone droite).
         inset,
-        edge,
         zone.placement === "bottom" && "shrink-0",
         zone.placement === "right" && !floating && "shrink-0",
         floating && "absolute top-0 right-0 bottom-0 z-30 max-w-[calc(100%-48px)] border-l border-line shadow-lg",
@@ -327,7 +311,7 @@ function ZoneFrame({ zone, width, height, floating = false, boxed = false, inset
  * Filet entre deux zones (D-598). Redimensionnable : poignée `separator` atteignable au clavier (flèches, Début, Fin),
  * zone de prise de 7 px, filet `--accent` au survol et pendant le glisser. Sinon, simple filet.
  */
-function Splitter({ orientation, label, resizable, size, min, max, onSize, gap = false }: {
+function Splitter({ orientation, label, resizable, size, min, max, onSize }: {
   orientation: "vertical" | "horizontal";
   label: string;
   resizable: boolean;
@@ -335,13 +319,10 @@ function Splitter({ orientation, label, resizable, size, min, max, onSize, gap =
   min: number;
   max: number;
   onSize: (size: number) => void;
-  /** Écart de 12 px entre deux blocs encadrés, au lieu d'un filet (D-603). La poignée garde sa zone de prise. */
-  gap?: boolean;
 }) {
   const vertical = orientation === "vertical";
   const [dragging, setDragging] = useState(false);
-  const thickness = gap ? (vertical ? "w-3" : "h-3") : vertical ? "w-px" : "h-px";
-  if (!resizable) return <div aria-hidden className={cx("shrink-0", !gap && "bg-line", thickness)} />;
+  if (!resizable) return <div aria-hidden className={cx("shrink-0 bg-line", vertical ? "w-px" : "h-px")} />;
   const clamp = (v: number) => Math.round(Math.min(max, Math.max(min, v)));
   // Le glisser capture le pointeur : un relâché au-dessus d'une iframe ou hors de la fenêtre n'est pas perdu (D-402).
   const start = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -390,25 +371,17 @@ function Splitter({ orientation, label, resizable, size, min, max, onSize, gap =
       onPointerDown={start}
       onKeyDown={onKeyDown}
       className={cx(
-        "group relative z-10 shrink-0 touch-none outline-none",
-        !gap && "bg-line focus-visible:bg-focus",
-        thickness,
-        vertical ? "cursor-col-resize" : "cursor-row-resize",
+        "group relative z-10 shrink-0 touch-none bg-line outline-none",
+        vertical ? "w-px cursor-col-resize" : "h-px cursor-row-resize",
+        "focus-visible:bg-focus",
       )}
     >
       <span
         aria-hidden
         className={cx(
           "absolute transition-colors duration-[var(--dur-fast)]",
-          gap
-            ? vertical
-              ? "inset-y-0 left-[5px] w-0.5 rounded-full"
-              : "inset-x-0 top-[5px] h-0.5 rounded-full"
-            : vertical
-              ? "inset-y-0 -left-[3px] w-[7px]"
-              : "inset-x-0 -top-[3px] h-[7px]",
+          vertical ? "inset-y-0 -left-[3px] w-[7px]" : "inset-x-0 -top-[3px] h-[7px]",
           "group-hover:bg-accent/40 group-data-dragging:bg-accent/60",
-          gap && "group-focus-visible:bg-focus",
         )}
       />
     </div>

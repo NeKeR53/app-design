@@ -29,14 +29,15 @@ export default meta;
 type Story = StoryObj;
 
 /** Zone sous le bandeau (D-592) : bandeau et bloc à la même largeur, mêmes coins, 12 px entre eux. */
-async function expectZone(band: HTMLElement, block: HTMLElement, framed: HTMLElement = block) {
+async function expectZone(band: HTMLElement, block: HTMLElement) {
+  // Tout est accolé (D-608) : le bloc touche le bandeau, à sa largeur, sans cadre ni coins.
   const a = band.getBoundingClientRect();
   const b = block.getBoundingClientRect();
   await expect(Math.round(b.left)).toBe(Math.round(a.left));
   await expect(Math.round(b.right)).toBe(Math.round(a.right));
-  await expect(Math.round(b.top - a.bottom)).toBe(12);
-  await expect(getComputedStyle(framed).borderTopLeftRadius).toBe(getComputedStyle(band).borderTopLeftRadius);
-  await expect(getComputedStyle(framed).borderTopWidth).toBe("1px");
+  await expect(Math.round(b.top)).toBe(Math.round(a.bottom));
+  await expect(getComputedStyle(band).borderTopLeftRadius).toBe("0px");
+  await expect(getComputedStyle(block).borderTopWidth).toBe("0px");
 }
 
 /** Bouton à texte du bandeau (D-593) : taille `sm`, 6 px du bord droit, centré en hauteur. */
@@ -46,8 +47,9 @@ async function expectBandButton(band: HTMLElement, button: HTMLElement) {
   const sm = parseFloat(getComputedStyle(button).getPropertyValue("--btn-h-sm"));
   await expect(Math.round(b.height)).toBe(sm);
   await expect(Math.round(a.right - b.right)).toBe(6);
-  // Centré en hauteur. Un bandeau sans champ a la hauteur d'un bouton `sm` plus 12 px : 6 px en haut et en bas.
-  await expect(Math.round(b.top - a.top)).toBe(Math.round(a.bottom - b.bottom));
+  // Centré en hauteur, filet du bas exclu (D-608). Un bandeau sans champ a la hauteur d'un bouton `sm` plus 12 px.
+  const line = parseFloat(getComputedStyle(band).borderBottomWidth) || 0;
+  await expect(Math.round(b.top - a.top)).toBe(Math.round(a.bottom - line - b.bottom));
   await expect(Math.round(a.height)).toBeGreaterThanOrEqual(sm + 12);
 }
 
@@ -119,9 +121,12 @@ export const PageComposee: Story = {
     const band = c.getByRole("toolbar", { name: "Maison" });
     await expect(within(band).getByRole("button", { name: "Ajouter un élément" })).toBeVisible();
     await expect(within(band).queryByRole("button", { name: "Actualiser" })).toBeNull();
-    // Le premier bloc est à la largeur du bandeau, à 12 px dessous ; 12 px aussi entre deux blocs (D-592).
+    // Bandeau carré ; les blocs gardent la marge de la page, à 12 px du bandeau et entre eux (D-608).
     const sections = canvasElement.querySelectorAll<HTMLElement>("[data-framed]");
-    await expectZone(band.querySelector("[data-zone-band]") as HTMLElement, sections[0]!.closest("[data-page-grid]") as HTMLElement, sections[0]!);
+    const bandBox = (band.querySelector("[data-zone-band]") as HTMLElement).getBoundingClientRect();
+    const grid = (sections[0]!.closest("[data-page-grid]") as HTMLElement).getBoundingClientRect();
+    await expect(getComputedStyle(band.querySelector("[data-zone-band]") as HTMLElement).borderTopLeftRadius).toBe("0px");
+    await expect(Math.round(grid.top - bandBox.bottom)).toBe(12);
     await expect(Math.round(sections[1]!.getBoundingClientRect().left - sections[0]!.getBoundingClientRect().right)).toBe(12);
     await expectBandButton(band.querySelector("[data-zone-band]") as HTMLElement, within(band).getByRole("button", { name: "Ajouter un élément" }));
     await userEvent.click(within(banner).getByRole("button", { name: "Actualiser" }));
@@ -204,8 +209,8 @@ export const ListeSansEnTete: Story = {
     const band = await waitFor(() => c.getByRole("toolbar", { name: "Demandes" }));
     await expect(within(band).getByRole("button", { name: "Nouvelle demande" })).toBeVisible();
     await expect(within(band).getByRole("combobox", { name: /Rechercher/ })).toBeVisible();
-    // Le tableau est encadré, à la largeur du bandeau et à 12 px dessous (D-592).
-    await expectZone(band, canvasElement.querySelector("[data-zone-frame]") as HTMLElement);
+    // Le tableau touche le bandeau, à sa largeur, sans cadre (D-608).
+    await expectZone(band, canvasElement.querySelector("[data-zone-content] [data-zone-content]") as HTMLElement);
     await expect(within(banner).queryByRole("button", { name: "Nouvelle demande" })).toBeNull();
     // Un seul titre : celui de la barre du haut.
     const titles = c.getAllByRole("heading", { level: 1 });
@@ -270,7 +275,7 @@ export const SelectionDansLeBandeau: Story = {
     const c = within(canvasElement);
     const band = await waitFor(() => c.getByRole("toolbar", { name: "Demandes" }));
     const before = band.getBoundingClientRect();
-    const frameTop = canvasElement.querySelector("[data-zone-frame]")!.getBoundingClientRect().top;
+    const frameTop = canvasElement.querySelector("[data-zone-content] [data-zone-content]")!.getBoundingClientRect().top;
     await userEvent.click(c.getByRole("checkbox", { name: "Tout sélectionner" }));
     const bar = await waitFor(() => {
       const el = canvasElement.querySelector<HTMLElement>("[data-zone-band][role=toolbar]:not([aria-label=Demandes])");
@@ -283,7 +288,7 @@ export const SelectionDansLeBandeau: Story = {
     await expect(after.right).toBe(before.right);
     await expect(getComputedStyle(bar).borderTopLeftRadius).toBe(getComputedStyle(band).borderTopLeftRadius);
     // Le tableau ne bouge pas.
-    await expect(canvasElement.querySelector("[data-zone-frame]")!.getBoundingClientRect().top).toBe(frameTop);
+    await expect(canvasElement.querySelector("[data-zone-content] [data-zone-content]")!.getBoundingClientRect().top).toBe(frameTop);
     await expectBandButton(bar, within(bar).getByRole("button", { name: "Archiver" }));
   },
 };

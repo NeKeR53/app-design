@@ -2,6 +2,15 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.0.0] — 2026-12-09
+
+### Modifié (cassant)
+- Une seule mise en page du contenu, accolée (D-609). L'option `AppShell contentLayout` est retirée : à enlever des appels. Le bandeau gris (`contentBar`, `Page` en bandeau, `ListPage` sous un `TopBarActionsProvider`) est carré, sur toute la largeur, un filet dessous. Le contenu le touche, contre le menu et les bords, sans cadre ni écart ; un contenu `fill` de `Page` aussi, des blocs gardent la marge de la page. Le tableau d'une `ListPage` en bandeau n'est plus encadré.
+- `[data-zone-frame]` disparaît ; `[data-zone-content]` marque le contenu d'AppShell et le tableau d'une `ListPage` en bandeau.
+
+### Retiré
+- Mode en encarts (D-592), écarts et zones encadrées sous le bandeau sans cadre (D-601, D-603, D-606).
+
 ## [1.92.0] — 2026-12-09
 
 ### Ajouté

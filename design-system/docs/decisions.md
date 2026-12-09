@@ -4503,3 +4503,12 @@
 - Raison : retour d'Alexandre (9 décembre 2026) : « je préfère largement quand tout est accolé » ; plus de coins arrondis ni d'écarts entre le bandeau, le centre et les panneaux.
 - Options écartées : changer le défaut (les autres apps du socle gardent la mise en page validée en D-592) ; bandeau limité à la largeur du centre (le bandeau d'AppShell est au-dessus du `Workspace` entier).
 - Validation : demande d'Alexandre, 2026-12-09, choix délégués. Stories `Patterns/AppShell` : `Accolee`, `AccoleeSansCadre`.
+
+## D-609 — La mise en page accolée devient la seule
+- Date : 2026-12-09
+- Portée : AppShell (option `contentLayout` retirée), `Workspace`, `Page` et `ListPage` en bandeau, bandeau gris (`ZONE_BAND`). Remplace D-592 (géométrie en encarts), D-601, D-603 et D-606 ; précise D-608. Version majeure.
+- Décision : une seule mise en page du contenu, accolée. Le bandeau gris est carré, sur toute la largeur, un filet dessous (son filet compté dans sa hauteur). Sous lui, le contenu touche le bandeau, le menu de gauche et les bords, sans cadre, coins ni écart : `AppShell`, `Page` en bandeau (un contenu `fill` touche le bandeau ; des blocs gardent la marge de la page) et `ListPage` sous un `TopBarActionsProvider` (tableau et pied contre le bandeau). Les zones d'un `Workspace` sont séparées par des filets. `contentFrame="none"` garde une marge `--pad` autour des blocs d'une page. Le mode en encarts (bandeau arrondi, contenu encadré à 12 px) et l'option `contentLayout` sont retirés.
+- Raison : décision d'Alexandre (9 décembre 2026) : « je veux que ça soit le seul et unique content layout […] comme ça, on est tout pareil ».
+- Options écartées : garder `inset` par défaut avec une option (deux rendus à tenir) ; `joined` par défaut, `inset` en option (même raison).
+- Migration : retirer `contentLayout` des appels à `AppShell`. Un test qui visait `[data-zone-frame]` vise `[data-zone-content]` (contenu d'AppShell, tableau d'une `ListPage`).
+- Validation : décision d'Alexandre, 2026-12-09. Stories `Patterns/AppShell` : `BandeauDeLaPage`, `Accolee`, `AccoleeSansCadre`, `PageRemplieSousLeBandeau` ; `Patterns/TopBarActions` : `PageComposee`, `ListeSansEnTete`, `SelectionDansLeBandeau`.

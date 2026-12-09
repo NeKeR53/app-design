@@ -30,7 +30,7 @@ Ne pas l'utiliser pour :
 |---|---|---|---|
 | `title` | `string` | — (obligatoire) | Titre de la page : « Demandes ». |
 | `description` | `string` | aucune | Une phrase sous le titre. |
-| `actions` | `Action[]` | aucune | Actions de la page (zone `header`). L'action `primary` revient dans l'état vide. Sous un `TopBarActionsProvider`, Actualiser (`kind: "refresh"`) monte dans la barre du haut ; les autres vont à droite du bandeau gris de la liste ; l'action `primary` n'est que dans l'état vide quand la liste est vide (D-561, D-575). Le tableau et son pied sont alors encadrés, à la largeur et aux coins du bandeau, à 12 px dessous (D-592). |
+| `actions` | `Action[]` | aucune | Actions de la page (zone `header`). L'action `primary` revient dans l'état vide. Sous un `TopBarActionsProvider`, Actualiser (`kind: "refresh"`) monte dans la barre du haut ; les autres vont à droite du bandeau gris de la liste ; l'action `primary` n'est que dans l'état vide quand la liste est vide (D-561, D-575). Le tableau et son pied touchent alors le bandeau carré et les bords, sans cadre ni vide (D-608). |
 | `rows` | `Row[] \| undefined` | — (obligatoire) | Les lignes, chacune avec un `id` texte. `undefined` : premier chargement. |
 | `columns` | `ListPageColumn<Row>[]` | — (obligatoire) | Colonnes : `{ id, label, value?, sortable?, required?, …ValueFormat }`. `id` est lu dans la ligne, sauf si `value(row)` est donné. La première est le nom de l'élément. `required` : le menu « Colonnes » ne la masque pas. |
 | `layout` | `"table" \| "list" \| "grid"` | `"table"` | Variante (D-414). |
