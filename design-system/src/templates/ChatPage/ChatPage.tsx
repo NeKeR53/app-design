@@ -2,6 +2,7 @@
  * Gabarit d'une page de chat avec un agent. Spec : ChatPage.spec.md. Décision : D-382.
  * Barre d'outils de Page, relevé en enfant, pied aligné sur la colonne de 760 px de ChatTranscript,
  * zone de dépôt de fichiers sur toute la page (DOM, ou survol signalé par l'app).
+ * D-610 : zone `plan` (`PlanTracker`), entre les alertes et la question ; son plan déplié passe par-dessus le relevé.
  */
 import type { ReactNode, Ref } from "react";
 import { cx } from "../../lib/cx";
@@ -23,6 +24,11 @@ export interface ChatPageProps {
   onActionDone?: (action: Action) => void;
   /** `Alert` liés à la saisie (sauvegarde en échec), au-dessus de la question. */
   alerts?: ReactNode;
+  /**
+   * Suivi du plan de l'agent (`PlanTracker`), entre les alertes et la question. Il ne défile pas avec le pied : son
+   * plan déplié grandit vers le haut, par-dessus le relevé (D-610).
+   */
+  plan?: ReactNode;
   /** Question ou autorisation de l'agent (`ChoicePrompt`). Bornée à 40 % de la hauteur de la page de chat, 360 px au plus ; elle défile. */
   question?: ReactNode;
   /** La saisie (`ChatComposer`). Absente : conversation en lecture seule. */
@@ -62,6 +68,7 @@ export function ChatPage({
   onActionError,
   onActionDone,
   alerts,
+  plan,
   question,
   composer,
   options,
@@ -87,6 +94,22 @@ export function ChatPage({
       toolbar
     );
   const { dropProps, showDrop } = useFileDrop({ onDropFiles, isDraggingFiles });
+  // Question, saisie et options : sous le plan.
+  const below = (
+    <>
+      {question && (
+        <div data-chat-page-question="" className="socle-focus-scroll max-h-[min(40cqh,360px)] overflow-auto overscroll-contain empty:hidden">
+          {question}
+        </div>
+      )}
+      {(composer || options) && (
+        <div>
+          {composer}
+          {options}
+        </div>
+      )}
+    </>
+  );
 
   return (
     <div ref={rootRef} className={cx("socle-chat-page flex h-full min-h-0 min-w-0 flex-1 bg-surface font-sans text-md text-fg", aside ? "flex-row" : "flex-col")}>
@@ -116,26 +139,20 @@ export function ChatPage({
         {...dropProps}
       >
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-        {(alerts || question || composer || options) && (
+        {(alerts || plan || question || composer || options) && (
           <div
             data-chat-page-footer=""
             className={cx(
               "box-border flex w-full shrink-0 flex-col gap-2",
-              container ? "max-h-[70%] overflow-y-auto px-3 pb-3" : "mx-auto max-w-[calc(760px+32px)] px-4 pb-4",
+              container ? "max-h-[70%] px-3 pb-3" : "mx-auto max-w-[calc(760px+32px)] px-4 pb-4",
+              // Dans un cadre, le pied défile au-delà de 70 % ; avec un plan, seule la partie sous le plan défile,
+              // pour que le plan déplié passe au-dessus du pied sans être coupé (D-610).
+              container && !plan && "overflow-y-auto",
             )}
           >
             {alerts && <div className="flex flex-col gap-2 empty:hidden">{alerts}</div>}
-            {question && (
-              <div data-chat-page-question="" className="socle-focus-scroll max-h-[min(40cqh,360px)] overflow-auto overscroll-contain empty:hidden">
-                {question}
-              </div>
-            )}
-            {(composer || options) && (
-              <div>
-                {composer}
-                {options}
-              </div>
-            )}
+            {plan && <div data-chat-page-plan="" className="shrink-0 empty:hidden">{plan}</div>}
+            {container && plan ? <div className="flex min-h-0 flex-col gap-2 overflow-y-auto">{below}</div> : below}
           </div>
         )}
         {showDrop && <DropOverlay marker="data-chat-page-drop" label={dropLabel ?? m.chatPageDropHere} />}

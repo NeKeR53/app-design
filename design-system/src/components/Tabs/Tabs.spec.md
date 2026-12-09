@@ -53,7 +53,7 @@ Variante signature d'un thème d'organisation (`theme.signature.tabs`, D-337) ; 
 | Un clic active la vue ; chaque page retient sa dernière vue (D-021) | verrouillé | `Selection` |
 | Mod+1 à 9 activent la vue de même rang (D-021) | verrouillé | `Raccourcis` |
 | Fermer la vue active active la vue de gauche ; une vue fixe n'a jamais de × (D-021) | verrouillé | `Fermeture` |
-| Clic du milieu sur une vue fermable : la ferme | verrouillé | `Fermeture` |
+| Clic du milieu sur une vue fermable : la ferme, sans lancer le défilement automatique du navigateur (D-612) | verrouillé | `ClicDuMilieu` |
 | Vue modifiée : point à la place du ×, × au survol et au focus ; nom « <libellé> (modifié) » ; la fermeture passe par `onClose`, qui peut rendre `false` pour confirmer (D-349) | réglable par l'app (`isDirty`) | `VueModifiee` |
 | Trop de vues : la rangée défile, un chevron liste toutes les vues, l'onglet actif reste visible ; sur mobile, le titre de la vue ouvre la liste (D-027) | verrouillé | `Debordement` |
 | Changement de vue immédiat, sans animation (D-026) | verrouillé | `Selection` |

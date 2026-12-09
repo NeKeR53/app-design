@@ -281,7 +281,15 @@ export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle,
   const onAuxClick = (e: MouseEvent) => {
     if (e.button !== 1) return;
     const id = tabIdFromEvent(e);
-    if (id) close(id);
+    if (id) {
+      e.preventDefault();
+      close(id);
+    }
+  };
+  // Clic du milieu sur un onglet : sans ce preventDefault, une rangée qui déborde lance le défilement automatique du
+  // navigateur (Windows, Linux) au lieu de fermer l'onglet (D-612).
+  const onMouseDown = (e: MouseEvent) => {
+    if (e.button === 1 && tabIdFromEvent(e)) e.preventDefault();
   };
 
   const current = items.find((t) => t.id === selectedId);
@@ -299,7 +307,7 @@ export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle,
         className={cx("flex min-w-0", !inContent && "max-tablet:hidden")}
       >
         {/* Suppr ou Retour arrière, et clic du milieu, ferment une vue fermable (Tabs.spec.md). */}
-        <div className="flex min-w-0" onKeyDownCapture={onKeyDown} onAuxClick={onAuxClick} onContextMenu={onContextMenu}>
+        <div className="flex min-w-0" onKeyDownCapture={onKeyDown} onMouseDown={onMouseDown} onAuxClick={onAuxClick} onContextMenu={onContextMenu}>
         <TabList
           ref={listRef}
           aria-label={inContent ? pageTitle : m.viewsOf(pageTitle)}

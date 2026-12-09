@@ -4513,6 +4513,54 @@
 - Migration : retirer `contentLayout` des appels à `AppShell`. Un test qui visait `[data-zone-frame]` vise `[data-zone-content]` (contenu d'AppShell, tableau d'une `ListPage`).
 - Validation : décision d'Alexandre, 2026-12-09. Stories `Patterns/AppShell` : `BandeauDeLaPage`, `Accolee`, `AccoleeSansCadre`, `PageRemplieSousLeBandeau` ; `Patterns/TopBarActions` : `PageComposee`, `ListeSansEnTete`, `SelectionDansLeBandeau`.
 
+## D-610 — PlanTracker : le plan de l'agent au-dessus de la saisie
+- Date : 2026-12-09
+- Portée : `PlanTracker` (nouveau), `ChatPage` (zone `plan`), icônes internes `Circle` et `CircleDot`.
+- Décision : une ligne de 32 px au-dessus de la saisie, avec l'étape en cours et son rang (« 2/5 · Clarifier la demande »), mise à jour à chaque avancement. La souris sur la ligne déplie tout le plan vers le haut, par-dessus le relevé : la ligne, la question et la saisie ne bougent pas ; la souris partie, il se replie. Clavier : Entrée ou Espace déplie, Échap replie ; écran tactile : un appui déplie, un second replie. Le changement d'étape s'annonce (`aria-live="polite"`). Sans étape en cours, la première à faire en tient lieu. Plan terminé ou vide : rien n'est rendu. Dans `ChatPage`, zone `plan` entre les alertes et la question : la question reste au plus près de la saisie, car elle attend une réponse. En `layout="container"`, seule la partie sous le plan défile, pour que le plan déplié ne soit pas coupé.
+- Raison : demande d'Alexandre dans Alfred : suivre le plan de l'agent dans la conversation, comme la question posée au-dessus de la saisie, sans qu'il prenne de place.
+- Options écartées : le plan déplié dans le flux, qui pousse le pied et fait sauter le relevé à chaque survol ; un `Popover` (un clic de plus, et une couche à part pour une simple lecture) ; un état « Plan terminé » qui reste affiché (bruit au-dessus de la saisie, le plan complet est ailleurs) ; le plan sous la question (la question attend une réponse, elle reste contre la saisie) ; une animation d'ouverture (D-026).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués — docs/validation/components/PlanTracker-v1.html. Stories `Composants/PlanTracker` : `Replie`, `Survol`, `Clavier`, `Tactile`, `Avancement`, `SansEtapeEnCours`, `Termine`, `EtapeLongue` ; `Gabarits/ChatPage` : `AvecPlan`, `AvecPlanDansUnConteneur`.
+
+## D-611 — Workspace : la mémoire suit l'id
+- Date : 2026-12-09
+- Portée : `Workspace` (taille et ouverture des zones), `useStoredState`.
+- Décision : quand l'`id` d'un `Workspace` change sans qu'il soit remonté, la taille et l'ouverture de chaque zone sont relues sous le nouvel `id`, au même rendu, et les réglages suivants y sont rangés. `useStoredState` relit la valeur dès que son nom change.
+- Raison : Alfred garde un seul Workspace monté (ses pages gardées ne sont jamais remontées) et lui donne un `id` par page. Avant, la valeur lue au montage restait, et la largeur réglée sur une page s'appliquait à toutes : signalé par Alexandre.
+- Options écartées : une `key` React sur le Workspace côté app (remonte le centre et les pages gardées) ; une option `persistKey` par zone (l'`id` est déjà la clé de mémoire de la page, D-598).
+- Validation : signalement d'Alexandre, 2026-12-09. Story `Motifs/Workspace` : `TailleParPage`.
+
+## D-612 — Tabs : le clic du milieu ferme, sans défilement automatique
+- Date : 2026-12-09
+- Portée : `Tabs` (et donc les onglets des zones d'un `Workspace`).
+- Décision : l'appui du bouton du milieu sur un onglet est annulé (`preventDefault` sur `mousedown`) ; le relâcher (`auxclick`) ferme la vue si elle est fermable.
+- Raison : signalé par Alexandre dans Alfred. Avec beaucoup d'onglets dans le panneau de droite, la rangée déborde ; le clic du milieu lançait le défilement automatique du navigateur et l'onglet restait ouvert.
+- Options écartées : couper le débordement de la rangée (les onglets en trop restent atteignables par la liste des vues) ; fermer dès l'appui (une fermeture se fait au relâcher, comme dans un navigateur).
+- Validation : signalement d'Alexandre, 2026-12-09. Story `Composants/Tabs` : `ClicDuMilieu`.
+
+## D-613 — Bandeau gris et en-tête de zone : une seule hauteur
+- Date : 2026-12-09
+- Portée : `Workspace` (en-tête de zone), bandeau gris (`AppShell contentBar`, `Page` en bandeau, `ListPage` sous un `TopBarActionsProvider`), jetons de densité.
+- Décision : un jeton `--zone-bar-h` = `--row-h` + 9 px (un champ, 4 px au-dessus et au-dessous, le filet du bas) : 37 px en desktop, 43 px en web. Le bandeau gris le prend comme hauteur minimale, l'en-tête d'une zone de `Workspace` comme hauteur ; les deux comptent leur filet et leurs marges dedans (`box-sizing: border-box`), que l'app charge `base.css` (preflight) ou non. Côte à côte, le bandeau du centre et l'en-tête de la zone droite ont le même filet du bas.
+- Raison : signalé par Alexandre dans Alfred. Avec `base.css`, comme dans Alfred, l'en-tête de zone faisait 36 px et le bandeau du centre 37 px en desktop : leurs filets étaient décalés d'1 px. Sans `base.css`, la hauteur dépendait de la boîte du navigateur (37 et 46 px).
+- Options écartées : réduire le bandeau à 36 px (le champ n'aurait plus que 3,5 px de marge) ; garder deux valeurs écrites à la main (elles divergent à la prochaine retouche).
+- Validation : signalement d'Alexandre, 2026-12-09. Story `Motifs/Workspace` : `AligneSurLeBandeau`.
+
+## D-614 — Vue agrandie d'une image : l'image seule, et ← → sur toute la conversation
+- Date : 2026-12-09
+- Portée : `ImageThumbnail`, `ImageGallery` (vue agrandie), `ImageViewerScope` (nouveau), jeton `--scrim-media`. Remplace, dans D-383, la `Modal` `xl` avec `DocumentViewer` et le pied précédente · « n / N » · suivante.
+- Décision : un clic sur une vignette ouvre un calque plein écran, fond `--scrim-media` (noir à 85 %, dans les deux thèmes), avec l'image seule, entière et centrée, jamais plus grande que la fenêtre. Aucun en-tête, aucun bouton, aucun zoom. Échap ou un clic hors de l'image ferme ; ← → passent à l'image précédente ou suivante, sans boucler. « n / N » n'est annoncé qu'aux lecteurs d'écran. Chargement et erreur (« Image indisponible », « Réessayer ») restent. `onDownload` n'a plus d'effet ; la prop reste jusqu'à la prochaine version majeure. Nouveau `ImageViewerScope` : les vignettes et galeries qu'il contient forment une seule suite, dans l'ordre du document, images derrière « + N » comprises, avec une seule vue. Sans lui, rien ne change : ← → restent dans le groupe, une vignette seule est seule.
+- Raison : demande d'Alexandre dans Alfred : la vue était trop lourde (modale avec en-tête, pied, et `DocumentViewer` avec sa propre barre). « Je veux juste afficher les images », et passer au clavier d'une image à l'autre dans toute la conversation, alors que ses images sont réparties dans plusieurs galeries.
+- Options écartées : garder la `Modal` sans `DocumentViewer` (l'en-tête et le pied restent) ; des flèches sur l'image (D-383 les exclut ; le clavier suffit) ; le parcours en boucle ; une liste d'images passée par l'app au périmètre (l'app devrait recomposer l'ordre du fil, que le document donne déjà) ; le fond `--scrim` (25 % en clair : l'image se détache mal de l'app derrière).
+- Validation : demande d'Alexandre, 2026-12-09 — docs/validation/components/ImageThumbnail-v2.html. Stories `Composants/ImageThumbnail` : `Agrandir`, `ClicHors`, `ParcoursAuxFleches`, `SansPerimetre`, `Conversation`, `ErreurDansLaVue`.
+
+## D-615 — Message fait seulement de pièces jointes : pas de bulle, la pièce passe des pointillés au plein
+- Date : 2026-12-09
+- Portée : `ChatMessage` (message de l'utilisateur), `AttachmentChip`, `ImageThumbnail` et `ImageGallery` dans un message. Complète D-443.
+- Décision : sans texte (`children` vide), un message de l'utilisateur n'a pas de bulle ; ses pièces jointes forment le message, alignées à droite, avec la rangée d'actions dessous. Tant que le message n'est pas remis (`delivery="sending"` ou `"queued"`), chaque pièce jointe ou vignette qu'il porte prend un contour en pointillés `--line-strong`, et l'étiquette perd son fond, comme la bulle ; avec du texte, la bulle et les pièces passent ensemble. Une fois remis, tout redevient plein.
+- Raison : signalé par Alexandre dans Alfred. Un long texte collé, envoyé sans autre texte, montrait une bulle vide en pointillés (ou la pièce dans une bulle en pointillés), puis une bulle pleine : seule la pièce « Texte collé » devait changer d'état.
+- Options écartées : garder la pièce dans une bulle (une bulle autour d'une étiquette double le cadre) ; un état propre à `AttachmentChip` passé par l'app (l'app devrait répéter l'état d'envoi sur chaque pièce, que le message porte déjà).
+- Validation : signalement d'Alexandre, 2026-12-09. Story `Composants/ChatTranscript/ChatMessage` : `PiecesSeules`.
+
 ## D-616 — Contrôles carrés dans les bandeaux accolés (annulée par D-621)
 - Date : 2026-12-09
 - Portée : bandeau gris (`ZONE_BAND` : `AppShell contentBar`, `Page` en bandeau, `ListPage` sous un `TopBarActionsProvider`) et bandeau à plat de `LogViewer`, `Terminal` et `DocumentViewer` (`appearance="flat"`). Prolonge D-609.

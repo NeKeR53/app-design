@@ -17,6 +17,43 @@ Fusion de la branche socle-1.87-cadre (ses versions 2.1.0 à 2.3.1, utilisées p
 - Champs (`width` `xs` à `lg`) : la largeur est un plafond, le champ ne déborde plus d'une colonne étroite, même dans une piste de grille `auto` (D-619).
 - `Terminal` : plus d'anneau de focus autour du terminal, à plat ou encadré (D-617). Le curseur montre le focus ; le contraste élevé garde son contour.
 - Contrôles des bandeaux : rayon standard du socle ; seuls le bandeau et les zones sont carrés (D-621, annule D-616 : contrôles carrés, publiée seulement sur socle-1.87-cadre).
+## [2.2.1] — 2026-12-09
+
+### Corrigé
+- `ChatMessage` (D-615) : un message de l'utilisateur sans texte, fait seulement de pièces jointes (un texte collé envoyé seul), n'affiche plus de bulle. Avant, une bulle vide en pointillés apparaissait pendant l'envoi ; ou bien l'app glissait les pièces dans la bulle, qui passait des pointillés au plein. `children` devient facultatif : vide (`null`, `""`), les pièces forment le message.
+- `AttachmentChip`, `ImageThumbnail`, `ImageGallery` dans un `ChatMessage` `delivery="sending"` ou `"queued"` (D-615) : contour en pointillés `--line-strong`, et étiquette sans fond, comme la bulle (D-443). Une fois remis, la pièce redevient pleine. Hors d'un message, rien ne change.
+
+## [2.2.0] — 2026-12-09
+
+### Ajouté
+- `ImageViewerScope` (D-614) : les `ImageThumbnail` et `ImageGallery` qu'il contient forment une seule suite. ← → passent d'une galerie ou d'une vignette à l'autre, dans l'ordre du document, images derrière « + N » comprises. À poser autour du fil d'une conversation. Sans lui, rien ne change.
+- Jeton `--scrim-media` (`bg-scrim-media`) : fond de la vue d'une image, noir à 85 % dans les deux thèmes.
+
+### Modifié
+- Vue agrandie d'`ImageThumbnail` et d'`ImageGallery` (D-614) : l'image seule, entière et centrée, sur fond sombre. Plus de `Modal` `xl`, d'en-tête, de pied précédente · « n / N » · suivante, ni de `DocumentViewer` (zoom, « Télécharger »). Échap ou un clic hors de l'image ferme ; ← → changent d'image, sans boucler ; « n / N » est annoncé aux lecteurs d'écran seulement. `onDownload` n'a plus d'effet (prop gardée, à retirer à la prochaine version majeure). Un test qui cherchait les boutons « Image précédente » / « Image suivante » ou « Télécharger » dans la vue passe aux touches ← →.
+- `ImageThumbnail` et `ImageGallery` sont mémoïsés (`React.memo`, D-572).
+
+## [2.1.3] — 2026-12-09
+
+### Corrigé
+- `Workspace` et bandeau gris (D-613) : l'en-tête d'une zone et le bandeau gris d'une page au centre ont la même hauteur, donnée par le nouveau jeton `--zone-bar-h` (`--row-h` + 9 px : 37 px en desktop, 43 px en web). Les deux comptent leur filet et leurs marges dedans, avec ou sans `base.css`. Avant, l'en-tête faisait 36 px et le bandeau 37 px en desktop : leurs filets étaient décalés d'1 px.
+
+## [2.1.2] — 2026-12-09
+
+### Corrigé
+- `Tabs` (D-612) : un clic du milieu sur un onglet ne lance plus le défilement automatique du navigateur quand la rangée déborde (Windows, Linux) ; il ferme la vue fermable, comme prévu. Vaut pour les onglets des zones d'un `Workspace`.
+
+## [2.1.1] — 2026-12-09
+
+### Corrigé
+- `Workspace` (D-611) : la taille et l'ouverture des zones suivent l'`id` quand il change sans que le Workspace soit remonté. Une app qui garde un seul Workspace et passe d'une page à l'autre (`id` par page) retrouve la largeur de chaque page, au lieu d'une largeur partagée. Plus largement, `useStoredState` relit la valeur quand son nom change.
+
+## [2.1.0] — 2026-12-09
+
+### Ajouté
+- `PlanTracker` (D-610) : le plan de l'agent au-dessus de la saisie. Une ligne avec l'étape en cours et son rang (« 2/5 · Clarifier la demande ») ; au survol, ou par Entrée, Espace ou un appui, tout le plan grandit vers le haut, par-dessus le relevé. Plan terminé ou vide : rien n'est rendu. `currentPlanStep(steps)` donne l'étape en cours.
+- `ChatPage plan` (D-610), facultatif : zone entre les alertes et la question. En `layout="container"`, seule la partie sous le plan défile. Sans `plan`, rien ne change.
+- Icônes internes `Circle` et `CircleDot` ; libellés `planStep`, `planSteps`, `planPending`, `planRunning`, `planDone`.
 
 ## [2.0.0] — 2026-12-09
 

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { ImageGallery, ImageThumbnail, type ImageGalleryItem } from "./ImageThumbnail";
+import { ImageGallery, ImageThumbnail, ImageViewerScope, type ImageGalleryItem } from "./ImageThumbnail";
 
 /** Image factice en ligne (SVG), générique. */
 const picture = (w: number, h: number, bg: string, fg: string, text: string) =>
@@ -21,7 +21,6 @@ const CAPTURES: ImageGalleryItem[] = PAGES.map((page, i) => ({
   caption: page,
 }));
 
-const onDownload = fn();
 const onRetry = fn();
 const onView = fn();
 
@@ -62,23 +61,44 @@ export const Formes: Story = {
   },
 };
 
-/** Un clic ouvre la vue agrandie ; « Télécharger » ; Échap ferme et rend le focus à la vignette. */
+/** La vue agrandie est l'image seule (D-614) : ni en-tête, ni bouton, ni DocumentViewer. Échap ferme et rend le focus à la vignette. */
 export const Agrandir: Story = {
-  render: () => <ImageThumbnail src={MOCKUP} alt="maquette.png" shape="square" onDownload={onDownload} />,
+  render: () => <ImageThumbnail src={MOCKUP} alt="maquette.png" shape="square" />,
   play: async ({ canvasElement }) => {
-    onDownload.mockClear();
     const thumb = await within(canvasElement).findByRole("button", { name: "Agrandir maquette.png" });
     await userEvent.click(thumb);
     const dialog = await body().findByRole("dialog", { name: "maquette.png" });
-    await expect(within(dialog).queryByRole("button", { name: "Image suivante" })).toBeNull();
-    await userEvent.click(await within(dialog).findByRole("button", { name: "Télécharger" }));
-    await expect(onDownload).toHaveBeenCalledTimes(1);
+    const img = await within(dialog).findByRole("img", { name: "maquette.png" });
+    await expect(within(dialog).queryByRole("heading")).toBeNull();
+    await expect(within(dialog).queryByRole("button")).toBeNull();
+    await expect(within(dialog).queryByRole("toolbar")).toBeNull();
+    await expect(within(dialog).queryByRole("document")).toBeNull();
+    await expect(dialog.querySelector("[aria-live]")).toBeNull();
+    // Image entière, centrée, jamais plus grande que la fenêtre.
+    await expect(getComputedStyle(img).objectFit).toBe("contain");
+    const box = img.getBoundingClientRect();
+    await expect(box.right).toBeLessThanOrEqual(window.innerWidth);
+    await expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
+    await expect(Math.abs(box.left + box.width / 2 - window.innerWidth / 2)).toBeLessThan(2);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(thumb).toHaveFocus());
     await userEvent.keyboard("{Enter}");
     await body().findByRole("dialog", { name: "maquette.png" });
     await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+  },
+};
+
+/** Un clic hors de l'image ferme la vue ; un clic sur l'image la laisse ouverte. */
+export const ClicHors: Story = {
+  render: () => <ImageThumbnail src={RENDER} alt="rendu.png" />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await within(canvasElement).findByRole("button", { name: "Agrandir rendu.png" }));
+    const dialog = await body().findByRole("dialog", { name: "rendu.png" });
+    await userEvent.click(await within(dialog).findByRole("img", { name: "rendu.png" }));
+    await expect(body().getByRole("dialog", { name: "rendu.png" })).toBeInTheDocument();
+    await userEvent.click(dialog.parentElement!.parentElement!);
     await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
   },
 };
@@ -159,7 +179,6 @@ export const Galerie: Story = {
           { id: "exemple.com", label: "exemple.com", images: CAPTURES },
           { id: "docs.exemple.org", label: "docs.exemple.org", images: [{ id: "d0", src: MOCKUP, alt: "Guide — docs.exemple.org", caption: "Guide" }] },
         ]}
-        onDownload={onDownload}
       />
     </div>
   ),
@@ -182,26 +201,140 @@ export const Galerie: Story = {
   },
 };
 
-/** Vue agrandie d'un groupe : ← → et boutons, arrêt aux bornes. */
+/** Vue agrandie d'un groupe : ← → changent d'image, sans boucler ; « n / N » pour les lecteurs d'écran seulement. */
 export const ParcoursAuxFleches: Story = {
   render: () => <ImageGallery label="Captures" shape="page" images={CAPTURES} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await userEvent.click(await c.findByRole("button", { name: "Agrandir Aide — exemple.com" }));
     let dialog = await body().findByRole("dialog", { name: "Aide — exemple.com" });
-    await expect(within(dialog).getByText("4 / 5")).toBeInTheDocument();
+    const position = within(dialog).getByText("4 / 5");
+    await expect(position).toHaveAttribute("aria-live", "polite");
+    await expect(position.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+    await expect(within(dialog).queryByRole("button")).toBeNull();
     await userEvent.keyboard("{ArrowRight}");
     dialog = await body().findByRole("dialog", { name: "Blog — exemple.com" });
     await expect(within(dialog).getByText("5 / 5")).toBeInTheDocument();
-    await expect(within(dialog).getByRole("button", { name: "Image suivante" })).toBeDisabled();
     await userEvent.keyboard("{ArrowRight}");
-    await expect(within(dialog).getByText("5 / 5")).toBeInTheDocument();
-    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
-    dialog = await body().findByRole("dialog", { name: "Contact — exemple.com" });
-    await userEvent.click(within(dialog).getByRole("button", { name: "Image précédente" }));
-    await userEvent.click(within(dialog).getByRole("button", { name: "Image précédente" }));
+    await expect(body().getByRole("dialog", { name: "Blog — exemple.com" })).toBeInTheDocument();
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}");
     dialog = await body().findByRole("dialog", { name: "Accueil — exemple.com" });
-    await expect(within(dialog).getByRole("button", { name: "Image précédente" })).toBeDisabled();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(within(dialog).getByText("1 / 5")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+  },
+};
+
+/** Sans `ImageViewerScope`, ← → restent dans le groupe de l'image ouverte. */
+export const SansPerimetre: Story = {
+  render: () => (
+    <div className="flex flex-col gap-3">
+      <ImageGallery
+        label="Captures"
+        shape="page"
+        groups={[
+          { id: "a", label: "exemple.com", images: CAPTURES.slice(0, 2) },
+          { id: "b", label: "docs.exemple.org", images: [{ id: "d0", src: MOCKUP, alt: "Guide — docs.exemple.org" }] },
+        ]}
+      />
+      <ImageThumbnail src={RENDER} alt="rendu.png" shape="square" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await within(canvasElement).findByRole("button", { name: "Agrandir Tarifs — exemple.com" }));
+    const dialog = await body().findByRole("dialog", { name: "Tarifs — exemple.com" });
+    await expect(within(dialog).getByText("2 / 2")).toBeInTheDocument();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(body().getByRole("dialog", { name: "Tarifs — exemple.com" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Agrandir rendu.png" }));
+    const single = await body().findByRole("dialog", { name: "rendu.png" });
+    await expect(single.querySelector("[aria-live]")).toBeNull();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(body().getByRole("dialog", { name: "rendu.png" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+  },
+};
+
+/** Fil d'une conversation dans un `ImageViewerScope` (D-614) : ← → passent d'un message à l'autre, dans l'ordre du fil, images derrière « + N » comprises. */
+export const Conversation: Story = {
+  render: () => (
+    <ImageViewerScope>
+      <div className="flex max-w-[760px] flex-col gap-5 font-sans text-md text-fg">
+        <p className="m-0">Voici les maquettes envoyées :</p>
+        <ImageGallery
+          label="Pièces jointes"
+          images={[
+            { id: "m1", src: MOCKUP, alt: "maquette.png" },
+            { id: "m2", src: RENDER, alt: "rendu.png" },
+          ]}
+        />
+        <p className="m-0">L'agent a ouvert le site et l'a capturé :</p>
+        <ImageGallery label="Captures de l'agent" shape="page" visible={2} groups={[{ id: "exemple.com", label: "exemple.com", images: CAPTURES.slice(0, 4) }]} />
+        <p className="m-0">Et le résultat :</p>
+        <ImageThumbnail src={CAPTURES[4]!.src} alt="Blog — exemple.com" />
+      </div>
+    </ImageViewerScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(await c.findByRole("button", { name: "Agrandir rendu.png" }));
+    let dialog = await body().findByRole("dialog", { name: "rendu.png" });
+    await expect(within(dialog).getByText("2 / 7")).toBeInTheDocument();
+    // De la première galerie à la seconde, en passant par les deux images cachées derrière « + 2 ».
+    await userEvent.keyboard("{ArrowRight}");
+    dialog = await body().findByRole("dialog", { name: "Accueil — exemple.com" });
+    await expect(within(dialog).getByText("3 / 7")).toBeInTheDocument();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
+    await body().findByRole("dialog", { name: "Aide — exemple.com" });
+    // Puis la vignette seule, et l'arrêt à la dernière image.
+    await userEvent.keyboard("{ArrowRight}");
+    dialog = await body().findByRole("dialog", { name: "Blog — exemple.com" });
+    await expect(within(dialog).getByText("7 / 7")).toBeInTheDocument();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(body().getByRole("dialog", { name: "Blog — exemple.com" })).toBeInTheDocument();
+    // Et en arrière jusqu'à la première, sans boucler.
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}");
+    dialog = await body().findByRole("dialog", { name: "maquette.png" });
+    await expect(within(dialog).getByText("1 / 7")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+    // Une seule vue pour tout le fil.
+    await userEvent.click(c.getByRole("button", { name: "Agrandir Blog — exemple.com" }));
+    await body().findByRole("dialog", { name: "Blog — exemple.com" });
+    await expect(body().getAllByRole("dialog")).toHaveLength(1);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+  },
+};
+
+/** Dans la vue, une image en erreur : « Image indisponible », et « Réessayer » si l'app donne `onRetry`. */
+export const ErreurDansLaVue: Story = {
+  render: () => (
+    <ImageGallery
+      label="Captures"
+      shape="page"
+      images={[
+        { id: "ok", src: MOCKUP, alt: "maquette.png" },
+        { id: "ko", alt: "scan.png", status: "error", onRetry },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    onRetry.mockClear();
+    await userEvent.click(await within(canvasElement).findByRole("button", { name: "Agrandir maquette.png" }));
+    await body().findByRole("dialog", { name: "maquette.png" });
+    await userEvent.keyboard("{ArrowRight}");
+    const dialog = await body().findByRole("dialog", { name: "scan.png" });
+    await expect(within(dialog).getByText("Image indisponible")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Réessayer scan.png" }));
+    await expect(onRetry).toHaveBeenCalledTimes(1);
+    // Retour à une image prête : le focus reste dans la vue, Échap ferme encore.
+    await userEvent.keyboard("{ArrowLeft}");
+    await body().findByRole("dialog", { name: "maquette.png" });
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
   },

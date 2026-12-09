@@ -7,6 +7,7 @@ import { Children, useState, type ReactNode } from "react";
 import { Button } from "react-aria-components/Button";
 import { useLocale } from "react-aria-components/I18nProvider";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
+import { undeliveredBorder, undeliveredFill } from "../../lib/delivery";
 import { useMessages } from "../../provider/SocleProvider";
 import { CircleAlert, FileImage, FileText, Paperclip, X } from "../../icons";
 import { Modal } from "../Modal/Modal";
@@ -87,7 +88,10 @@ export function AttachmentChip({ kind, name, src, text = "", status = "ready", e
     return (
       <div className="socle-box group/chip relative" data-attachment="image" data-status={status}>
         <div
-          className={cx("relative grid size-14 place-items-center overflow-hidden rounded-md border bg-surface-side text-fg-3", failed ? "border-danger" : "border-line")}
+          className={cx(
+            "relative grid size-14 place-items-center overflow-hidden rounded-md border bg-surface-side text-fg-3",
+            failed ? "border-danger" : cx("border-line", undeliveredBorder),
+          )}
         >
           {src ? <img src={src} alt={name} className="block size-full object-cover" /> : <FileImage aria-label={name} role="img" />}
           {pending && (
@@ -130,7 +134,8 @@ export function AttachmentChip({ kind, name, src, text = "", status = "ready", e
       data-status={status}
       className={cx(
         "socle-box inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-md border bg-surface-side pl-2 font-sans text-sm text-fg",
-        failed ? "border-danger" : "border-line",
+        undeliveredFill,
+        failed ? "border-danger" : cx("border-line", undeliveredBorder),
         onRemove ? "pr-0.5" : "pr-2",
       )}
     >

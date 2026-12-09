@@ -330,21 +330,32 @@ export function useNotify(): (options: NotifyOptions) => string {
   );
 }
 
-/** État mémorisé, préfixé par `storageKey` (D-007, règle 3). */
+function readJson<T>(key: string, initial: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? initial : (JSON.parse(raw) as T);
+  } catch {
+    return initial;
+  }
+}
+
+/**
+ * État mémorisé, préfixé par `storageKey` (D-007, règle 3). Quand le nom change (un `Workspace` qui passe d'une page à
+ * l'autre sans être remonté, D-611), la valeur est relue sous le nouveau nom au même rendu, et chaque écriture va au nom
+ * courant.
+ */
 export function useStoredState<T>(name: string, initial: T): [T, (v: T) => void] {
   const { storageKey } = useSocle();
   const key = `${storageKey}:${name}`;
-  const [value, setValue] = useState<T>(() => {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw === null ? initial : (JSON.parse(raw) as T);
-    } catch {
-      return initial;
-    }
-  });
+  const [state, setState] = useState<{ key: string; value: T }>(() => ({ key, value: readJson(key, initial) }));
+  let current = state;
+  if (state.key !== key) {
+    current = { key, value: readJson(key, initial) };
+    setState(current);
+  }
   const set = useCallback(
     (v: T) => {
-      setValue(v);
+      setState({ key, value: v });
       try {
         localStorage.setItem(key, JSON.stringify(v));
       } catch {
@@ -353,5 +364,5 @@ export function useStoredState<T>(name: string, initial: T): [T, (v: T) => void]
     },
     [key],
   );
-  return [value, set];
+  return [current.value, set];
 }

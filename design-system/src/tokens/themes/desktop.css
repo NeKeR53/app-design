@@ -11,6 +11,7 @@
   --row-h: 28px;
   --row2-h: 44px;
   --bar-h: 38px;
+  --zone-bar-h: calc(var(--row-h) + 9px); /* bandeau gris et en-tête de zone : un champ, 4 px autour, le filet (D-613) */
   --pad: 12px;
   --side-w: 240px;
   --detail-w: 272px;

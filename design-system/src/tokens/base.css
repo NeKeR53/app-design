@@ -21,6 +21,7 @@
   --fg-2: #5c5c5c;             /* texte secondaire */
   --fg-3: #6b6b6b;             /* texte tertiaire : méta, sections */
   --scrim: rgb(0 0 0 / 0.25);
+  --scrim-media: rgb(0 0 0 / 0.85); /* fond de la vue d'une image, sombre dans les deux thèmes (D-614) */
 
   --accent: #1d4ed8;
   --accent-fg: #ffffff;        /* texte sur fond accent */

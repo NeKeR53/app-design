@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "2.3.1";
+export const SOCLE_VERSION = "2.4.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -341,8 +341,8 @@ export { DragHandle } from "./components/DragHandle/DragHandle";
 export type { DragHandleProps, DragDirection } from "./components/DragHandle/DragHandle";
 export { AttachmentChip, AttachmentList } from "./components/AttachmentChip/AttachmentChip";
 export type { AttachmentChipProps, AttachmentListProps, AttachmentKind, AttachmentStatus } from "./components/AttachmentChip/AttachmentChip";
-export { ImageThumbnail, ImageGallery } from "./components/ImageThumbnail/ImageThumbnail";
-export type { ImageThumbnailProps, ImageGalleryProps, ImageGalleryItem, ImageGalleryGroup, ImageSource, ImageShape } from "./components/ImageThumbnail/ImageThumbnail";
+export { ImageThumbnail, ImageGallery, ImageViewerScope } from "./components/ImageThumbnail/ImageThumbnail";
+export type { ImageThumbnailProps, ImageGalleryProps, ImageViewerScopeProps, ImageGalleryItem, ImageGalleryGroup, ImageSource, ImageShape } from "./components/ImageThumbnail/ImageThumbnail";
 /* Relevé de conversation, travail de l'agent, question de l'agent (D-375 à D-377). */
 export { ChatTranscript } from "./components/ChatTranscript/ChatTranscript";
 export type { ChatTranscriptProps } from "./components/ChatTranscript/ChatTranscript";
@@ -379,6 +379,8 @@ export { BackgroundTasks } from "./components/BackgroundTasks/BackgroundTasks";
 export type { BackgroundTask, BackgroundTaskKind, BackgroundTasksProps, FinishedBackgroundTask } from "./components/BackgroundTasks/BackgroundTasks";
 export { ChoicePrompt } from "./components/ChoicePrompt/ChoicePrompt";
 export type { ChoicePromptProps, ChoiceOption, ChoicePromptAnswer, ChoicePromptDetails } from "./components/ChoicePrompt/ChoicePrompt";
+export { PlanTracker, currentPlanStep } from "./components/PlanTracker/PlanTracker";
+export type { PlanTrackerProps, PlanTrackerStep, PlanTrackerStatus } from "./components/PlanTracker/PlanTracker";
 
 /* Sources citées (D-411) */
 export { SourceList } from "./components/SourceList/SourceList";
