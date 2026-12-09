@@ -1,5 +1,5 @@
 # Workspace
-Statut : validé (2026-12-09) — Version : depuis 1.86.0
+Statut : validé (2026-12-09) — Version : depuis 1.86.0 ; écart du centre sans cadre depuis 1.88.0 (D-601)
 Validation : docs/validation/components/Workspace-v1.html, page « Zones du socle » (quatre styles, choix d'Alexandre : « Plat à filets », 2026-12-09), D-598
 
 ## Rôle
@@ -63,6 +63,8 @@ Aucune. Les autres styles (cartes, en-tête gris, encart) ont été écartés (D
 - La taille affichée est bornée par la place : la mémoire garde la taille voulue, qui revient quand la fenêtre s'élargit.
 - Hors d'AppShell, pas de bouton d'affichage : l'app pilote `isOpen`, ou la zone est `fixed`.
 - Les zones ne sont pas montées quand elles sont masquées (AGENTS.md, règle 3).
+
+- Dans le contenu d'`AppShell` sous son bandeau, sans cadre (`contentFrame="none"`, D-599) : le contenu du centre garde 12 px d'écart avant le filet de la zone droite affichée (hors zone flottante) et avant celui de la zone du bas affichée (D-601). Les cartes ne touchent jamais un filet. Story `Patterns/AppShell` : `SansCadreAvecZones`.
 
 ## Accessibilité
 - Chaque zone est une `section` nommée par `label` ; F6 et Maj+F6 passent d'une zone à l'autre (D-350).

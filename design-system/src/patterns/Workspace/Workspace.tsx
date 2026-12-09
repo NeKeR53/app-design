@@ -26,6 +26,7 @@ import { Plus, X, ZoneBottom, ZoneRight } from "../../icons";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs";
 import { PageBarContext } from "../AppShell/PageBar";
+import { UnframedZoneContext } from "../AppShell/contentZone";
 
 export type WorkspacePlacement = "center" | "right" | "bottom";
 
@@ -142,6 +143,8 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
   const bottom = useSide(id, "bottom", zones.bottom);
   const m = useMessages();
   const host = useContext(PageBarContext);
+  // Contenu non encadré sous le bandeau d'AppShell (D-599) : 12 px entre le centre et les filets des zones (D-601).
+  const unframed = useContext(UnframedZoneContext);
 
   // Taille du Workspace lue par un ResizeObserver, jamais pendant le rendu (D-570) : bornes des zones et zone flottante.
   const rootRef = useRef<HTMLDivElement>(null);
@@ -190,7 +193,10 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
       {host?.slots.zones && toggles.length > 0 && createPortal(toggles, host.slots.zones)}
       <div ref={rootRef} data-workspace="" className="relative flex h-full min-h-0 min-w-0 bg-surface">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <ZoneFrame zone={zones.center ?? { placement: "center", label: "", header: false }} />
+          <ZoneFrame
+            zone={zones.center ?? { placement: "center", label: "", header: false }}
+            inset={unframed ? cx(right.zone && right.open && !floating && "pr-3", bottom.zone && bottom.open && "pb-3") : undefined}
+          />
           {bottom.zone && bottom.open && (
             <>
               <Splitter
@@ -233,7 +239,7 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
 }
 
 /** Une zone : en-tête facultatif, puis le contenu libre qui défile. */
-function ZoneFrame({ zone, width, height, floating = false, onClose }: { zone: WorkspaceZoneProps; width?: number; height?: number; floating?: boolean; onClose?: () => void }) {
+function ZoneFrame({ zone, width, height, floating = false, onClose, inset }: { zone: WorkspaceZoneProps; width?: number; height?: number; floating?: boolean; onClose?: () => void; inset?: string | undefined }) {
   const style: CSSProperties | undefined = width !== undefined ? { width } : height !== undefined ? { height } : undefined;
   const m = useMessages();
   const tabsId = useId();
@@ -260,6 +266,7 @@ function ZoneFrame({ zone, width, height, floating = false, onClose }: { zone: W
       className={cx(
         "flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface",
         center && "flex-1",
+        inset,
         zone.placement === "bottom" && "shrink-0",
         zone.placement === "right" && !floating && "shrink-0",
         floating && "absolute top-0 right-0 bottom-0 z-30 max-w-[calc(100%-48px)] border-l border-line shadow-lg",

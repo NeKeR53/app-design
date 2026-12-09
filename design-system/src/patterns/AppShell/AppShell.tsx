@@ -15,7 +15,7 @@ import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs
 import { HiddenNavIds, Sidebar, type SidebarItemProps, type SidebarProps } from "../Sidebar/Sidebar";
 import { PageBar, PageBarContext, usePageBarHost } from "./PageBar";
 import { WindowButtons } from "./WindowButtons";
-import { BandContext, ContentZoneContext, ZONE_BAND, ZONE_FRAME } from "./contentZone";
+import { BandContext, ContentZoneContext, UnframedZoneContext, ZONE_BAND, ZONE_FRAME } from "./contentZone";
 
 export interface TabbarEntry {
   id: string;
@@ -432,7 +432,9 @@ export function AppShell(props: AppShellProps) {
               avec ou sans bandeau : le contenu n'est jamais remonté quand le bandeau apparaît. */}
           <div className={cx("flex min-h-0 flex-1 flex-col", banded && "px-(--pad) pt-3 pb-(--pad)")}>
             <div {...(framed ? { "data-zone-frame": "" } : {})} className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", framed && ZONE_FRAME)}>
-              <ContentZoneContext.Provider value={banded}>{children}</ContentZoneContext.Provider>
+              <ContentZoneContext.Provider value={banded}>
+                <UnframedZoneContext.Provider value={banded && !framed}>{children}</UnframedZoneContext.Provider>
+              </ContentZoneContext.Provider>
             </div>
           </div>
         </main>

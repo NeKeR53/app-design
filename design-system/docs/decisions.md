@@ -4439,3 +4439,11 @@
 - Raison : retour d'Alexandre (9 décembre 2026) sur Usine, Secrets et Accès : le tableau était en retrait de 12 px dans le cadre, une marge en double.
 - Options écartées : demander à chaque page d'enlever sa marge (règle à répéter partout, oubliée).
 - Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Patterns/AppShell` : `PageRemplieSousLeBandeau`.
+
+## D-601 — Centre d'un Workspace sans cadre : 12 px avant les filets
+- Date : 2026-12-09
+- Portée : `Workspace` (zone centre), `AppShell` (contexte interne `UnframedZoneContext`). Précise D-598 et D-599.
+- Décision : dans le contenu d'AppShell sous son bandeau, quand il n'est pas encadré (`contentFrame="none"`), le centre d'un `Workspace` garde 12 px d'écart (l'écart de la zone, D-592) avant le filet de la zone droite affichée et avant celui de la zone du bas affichée. Encadré, rien ne change : le cadre sert de marge.
+- Raison : retour d'Alexandre (9 décembre 2026) sur la page Composants : sans cadre global, la dernière carte à droite touchait le panneau de droite.
+- Options écartées : demander à la page d'ajouter sa marge (la page ne sait pas quelles zones sont ouvertes) ; un écart aussi dans le contenu encadré (le cadre le donne déjà).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Patterns/AppShell` : `SansCadreAvecZones`.

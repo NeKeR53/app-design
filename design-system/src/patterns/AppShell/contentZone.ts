@@ -27,3 +27,9 @@ export const useInBand = () => useContext(BandContext);
 /** Vrai dans la zone sous le bandeau : `PageGrid` prend l'écart de la zone. */
 export const ContentZoneContext = createContext(false);
 export const useInContentZone = () => useContext(ContentZoneContext);
+
+/**
+ * Vrai dans la zone sous le bandeau quand le contenu n'est pas encadré (`AppShell contentFrame="none"`, D-599) : le
+ * centre d'un `Workspace` garde 12 px d'écart avant le filet de la zone droite et celui de la zone du bas (D-601).
+ */
+export const UnframedZoneContext = createContext(false);

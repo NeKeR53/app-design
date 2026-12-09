@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.88.0] — 2026-12-09
+
+### Corrigé
+- `Workspace` sous le bandeau d'AppShell sans cadre (`contentFrame="none"`) : le contenu du centre garde 12 px d'écart avant le filet de la zone droite et celui de la zone du bas (D-601). Avant, la dernière carte touchait le panneau de droite. Nouveau contexte interne `UnframedZoneContext`.
+
 ## [1.87.0] — 2026-12-09
 
 ### Ajouté

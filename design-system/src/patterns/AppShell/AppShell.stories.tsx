@@ -13,6 +13,7 @@ import { Doc } from "../../../.storybook/story-icons";
 import { SocleProvider } from "../../provider/SocleProvider";
 import { SearchInput } from "../../components/SearchInput/SearchInput";
 import { Page } from "../../templates/Page/Page";
+import { Workspace } from "../Workspace/Workspace";
 
 const meta: Meta<typeof AppShell> = {
   title: "Patterns/AppShell",
@@ -894,5 +895,43 @@ export const PageRemplieSousLeBandeau: Story = {
     await expect(t.height).toBeGreaterThan(100);
     // Un seul cadre.
     await expect(document.querySelectorAll("[data-zone-frame]").length).toBe(1);
+  },
+};
+
+/** Contenu sans cadre dans un `Workspace` (D-601) : 12 px entre les cartes et les filets des zones droite et bas. */
+export const SansCadreAvecZones: Story = {
+  render: () => (
+    <div className="fixed inset-0">
+      <AppShell
+        pageTitle="Composants"
+        contentFrame="none"
+        contentBar={<Button size="sm">Tous les composants</Button>}
+        sidebar={
+          <Sidebar selectedId="c" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+            <Sidebar.Item id="c" icon={<Doc />} label="Composants" />
+          </Sidebar>
+        }
+      >
+        <Workspace id="story-sans-cadre">
+          <Workspace.Zone placement="center" label="Composants" header={false}>
+            <div data-testid="cartes" className="h-full bg-field" />
+          </Workspace.Zone>
+          <Workspace.Zone placement="right" label="Détail" display="fixed" resizable={false}>
+            <div className="p-3">Facturation</div>
+          </Workspace.Zone>
+          <Workspace.Zone placement="bottom" label="Outils" display="fixed" resizable={false}>
+            <div className="p-3">Journal</div>
+          </Workspace.Zone>
+        </Workspace>
+      </AppShell>
+    </div>
+  ),
+  play: async () => {
+    const cards = body().getByTestId("cartes").getBoundingClientRect();
+    const right = document.querySelector<HTMLElement>('[data-workspace-zone="right"]')!.getBoundingClientRect();
+    const bottom = document.querySelector<HTMLElement>('[data-workspace-zone="bottom"]')!.getBoundingClientRect();
+    // 12 px, puis le filet de 1 px.
+    await expect(Math.round(right.left - cards.right)).toBe(13);
+    await expect(Math.round(bottom.top - cards.bottom)).toBe(13);
   },
 };
