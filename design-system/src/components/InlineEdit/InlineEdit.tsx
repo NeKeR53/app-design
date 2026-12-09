@@ -102,7 +102,7 @@ export function InlineEdit<T = string>({
   const shown = typeof value === "string" ? value : "";
   const empty = children === undefined && shown.trim() === "";
   const text = (
-    <span className={cx("block min-w-0 break-words", mode === "multiline" && "whitespace-pre-wrap", empty && "text-fg-3")}>
+    <span className={cx("block min-w-0 break-words", mode === "multiline" && children === undefined && "whitespace-pre-wrap", empty && "text-fg-3")}>
       {children ?? (empty ? (placeholder ?? "—") : shown)}
     </span>
   );

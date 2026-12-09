@@ -930,8 +930,12 @@ export const SansCadreAvecZones: Story = {
     const cards = body().getByTestId("cartes").getBoundingClientRect();
     const right = document.querySelector<HTMLElement>('[data-workspace-zone="right"]')!.getBoundingClientRect();
     const bottom = document.querySelector<HTMLElement>('[data-workspace-zone="bottom"]')!.getBoundingClientRect();
-    // 12 px, puis le filet de 1 px.
-    await expect(Math.round(right.left - cards.right)).toBe(13);
-    await expect(Math.round(bottom.top - cards.bottom)).toBe(13);
+    // 12 px entre le centre et chaque zone (D-601) ; chaque zone est encadrée sur ses quatre côtés (D-603).
+    await expect(Math.round(right.left - cards.right)).toBe(12);
+    await expect(Math.round(bottom.top - cards.bottom)).toBe(12);
+    for (const zone of document.querySelectorAll<HTMLElement>('[data-workspace-zone="right"], [data-workspace-zone="bottom"]')) {
+      const st = getComputedStyle(zone);
+      for (const side of ["Top", "Right", "Bottom", "Left"] as const) await expect(st[`border${side}Width`]).toBe("1px");
+    }
   },
 };

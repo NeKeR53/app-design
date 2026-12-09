@@ -2,6 +2,13 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.89.0] — 2026-12-09
+
+### Corrigé
+- `ReloadBar` en `sticky` (défaut, dans `Table`, `List`, `TileGrid`, `Drawer`) : la barre ne prend plus de hauteur (D-602). Avant, le contenu descendait de 2 px pendant un rechargement, puis remontait.
+- `Workspace` sous le bandeau d'AppShell sans cadre : les zones droite et bas sont encadrées sur leurs quatre côtés. L'écart de 12 px avec le centre remplace le filet et sert de poignée (D-603). Avant, la zone droite n'avait pas de bord en haut.
+- `InlineEdit` `mode="multiline"` avec `children` : plus de `whitespace-pre-wrap` sur l'affichage fourni (D-604). Avant, les retours à la ligne du Markdown faisaient des lignes vides.
+
 ## [1.88.0] — 2026-12-09
 
 ### Corrigé

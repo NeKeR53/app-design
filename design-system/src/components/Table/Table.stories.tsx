@@ -78,7 +78,15 @@ function Demo(props: { isLoading?: boolean; hasError?: boolean; terms?: string[]
 
 export const ParDefaut: Story = { render: () => <Demo /> };
 export const PremierChargement: Story = { render: () => <Demo isLoading rows={[]} /> };
-export const Rechargement: Story = { render: () => <Demo isLoading terms={["remb"]} /> };
+/** Rechargement : la barre de 2 px se pose en haut sans prendre de place ; le tableau ne bouge pas (D-602). */
+export const Rechargement: Story = {
+  render: () => <Demo isLoading terms={["remb"]} />,
+  play: async ({ canvasElement }) => {
+    const bar = canvasElement.querySelector<HTMLElement>("[data-reload-bar]")!;
+    await expect(bar.getBoundingClientRect().height).toBe(2);
+    await expect(bar.parentElement!.getBoundingClientRect().height).toBe(0);
+  },
+};
 export const ErreurRechargement: Story = { render: () => <Demo hasError /> };
 export const AucunResultat: Story = { render: () => <Demo rows={[]} terms={["zzz", "hugo"]} /> };
 

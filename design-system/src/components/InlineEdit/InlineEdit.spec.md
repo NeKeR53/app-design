@@ -18,7 +18,7 @@ Ne pas l'utiliser pour :
 | Mode | Rendu |
 |---|---|
 | `line` (défaut) | Une ligne ; Entrée enregistre. |
-| `multiline` | De 2 à 10 lignes, retours à la ligne gardés ; Mod+Entrée enregistre. |
+| `multiline` | De 2 à 10 lignes, retours à la ligne gardés ; Mod+Entrée enregistre. Les retours à la ligne de la valeur texte sont affichés ; un affichage fourni (`children`, texte riche) garde sa mise en page, sans lignes vides entre ses blocs (D-604). |
 
 ## Options
 | Option | Type | Défaut | Description |

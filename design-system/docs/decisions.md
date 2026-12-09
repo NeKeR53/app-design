@@ -4447,3 +4447,27 @@
 - Raison : retour d'Alexandre (9 décembre 2026) sur la page Composants : sans cadre global, la dernière carte à droite touchait le panneau de droite.
 - Options écartées : demander à la page d'ajouter sa marge (la page ne sait pas quelles zones sont ouvertes) ; un écart aussi dans le contenu encadré (le cadre le donne déjà).
 - Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Patterns/AppShell` : `SansCadreAvecZones`.
+
+## D-602 — Barre de rechargement sans hauteur, partout
+- Date : 2026-12-09
+- Portée : `ReloadBar` (placement `sticky`, défaut) : `Table`, `List`, `TileGrid`, `Drawer`. Précise D-084 et D-426.
+- Décision : la barre de 2 px collée en haut d'une zone qui défile ne prend plus de place : un conteneur collant de hauteur nulle, la barre posée dessus, comme `flush`. Le contenu ne bouge pas pendant un rechargement.
+- Raison : retour d'Alexandre (9 décembre 2026) : pendant un rechargement, le tableau descendait de 2 px puis remontait.
+- Options écartées : garder les 2 px dans le flux (le saut se voit à chaque rechargement).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Composants/Table` : `Rechargement`.
+
+## D-603 — Zones encadrées sous le bandeau sans cadre
+- Date : 2026-12-09
+- Portée : `Workspace` (zones droite et bas, poignée). Précise D-598, D-599 et D-601.
+- Décision : sous le bandeau d'AppShell sans cadre (`contentFrame="none"`), la zone droite et la zone du bas sont des blocs encadrés sur leurs quatre côtés (bord `--line`, coins du bandeau). Entre le centre et elles, un écart de 12 px remplace le filet et sert de poignée (trait `--accent` au survol, au glisser et au focus). La zone droite flottante garde son bord et son ombre. Avec un cadre, rien ne change.
+- Raison : retour d'Alexandre (9 décembre 2026) sur Composants : sans cadre, le panneau de droite perdait sa bordure du haut ; il veut une bordure tout autour de chaque panneau.
+- Options écartées : un filet de 1 px en plus de l'écart (deux traits côte à côte) ; un bord seulement en haut (le panneau flotte sans contour).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Patterns/AppShell` : `SansCadreAvecZones`.
+
+## D-604 — InlineEdit multiline : pas de pre-wrap sur un affichage fourni
+- Date : 2026-12-09
+- Portée : `InlineEdit` (`mode="multiline"` avec `children`). Précise D-587.
+- Décision : les retours à la ligne ne sont gardés (`white-space: pre-wrap`) que sur la valeur texte brute. Un affichage fourni (`children`, par exemple un `Markdown`) garde sa propre mise en page.
+- Raison : dans la description d'un ticket, les nœuds texte « \n » que le Markdown pose entre ses blocs devenaient des lignes vides d'environ 21 px.
+- Options écartées : demander à l'app de nettoyer son rendu (le défaut vient d'InlineEdit).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Composants/InlineEdit` : `PlusieursLignesRendu`.

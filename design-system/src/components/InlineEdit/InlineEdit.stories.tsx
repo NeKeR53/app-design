@@ -273,3 +273,25 @@ export const AffichageAvecLien: Story = {
     await expect(await c.findByRole("textbox", { name: "Description" })).toHaveFocus();
   },
 };
+
+/** Rendu riche en plusieurs lignes : les retours à la ligne entre les blocs ne font pas de lignes vides (D-604). */
+export const PlusieursLignesRendu: Story = {
+  render: () => (
+    <div className="w-72">
+      <InlineEdit mode="multiline" value={"Premier paragraphe\n\nSecond paragraphe"} label="Description" onSave={fn()}>
+        <p data-testid="p1">Premier paragraphe</p>
+        {"\n"}
+        <p data-testid="p2">Second paragraphe</p>
+      </InlineEdit>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const p1 = c.getByTestId("p1").getBoundingClientRect();
+    const p2 = c.getByTestId("p2").getBoundingClientRect();
+    // Seule la marge du paragraphe sépare les blocs : le nœud texte « \n » ne prend pas de hauteur.
+    const margin = Number.parseFloat(getComputedStyle(c.getByTestId("p1")).marginBottom);
+    await expect(Math.round(p2.top - p1.bottom)).toBeLessThanOrEqual(Math.round(margin) + 1);
+    await expect(getComputedStyle(c.getByTestId("p1").parentElement!).whiteSpace).not.toBe("pre-wrap");
+  },
+};

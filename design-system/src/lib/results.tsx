@@ -64,7 +64,7 @@ export function highlight(text: string, terms: string[] | undefined): ReactNode 
  * Barre de 2 px qui défile en haut de la zone pendant un rechargement (D-084).
  * `sticky` (défaut) : en tête d'une zone qui défile, collée en haut. `overlay` : posée en haut d'un bloc positionné,
  * rognée par son rayon (Card, PageSection encadrée). `flush` : collée en haut d'une zone qui défile, sans prendre de
- * hauteur (Page, DetailPage, D-426). Aucune ne déplace le contenu, sauf `sticky` (2 px, comme avant).
+ * hauteur (Page, DetailPage, D-426). `sticky` ne prend plus de hauteur non plus (D-602) : aucune ne déplace le contenu.
  */
 export function ReloadBar({ label, placement = "sticky" }: { label?: string | undefined; placement?: "sticky" | "overlay" | "flush" }) {
   const m = useMessages();
@@ -78,17 +78,12 @@ export function ReloadBar({ label, placement = "sticky" }: { label?: string | un
         </div>
       </div>
     );
-  if (placement === "flush")
-    return (
-      <div className="pointer-events-none sticky top-0 z-[3] h-0">
-        <div {...common} data-reload-bar="" className="absolute inset-x-0 top-0 h-0.5 overflow-hidden">
-          {bar}
-        </div>
-      </div>
-    );
+  // `sticky` et `flush` : un conteneur collant de hauteur nulle, la barre posée dessus ; le contenu ne bouge pas (D-602).
   return (
-    <div {...common} data-reload-bar="" className="pointer-events-none sticky top-0 z-[3] h-0.5 overflow-hidden">
-      {bar}
+    <div className="pointer-events-none sticky top-0 z-[3] h-0">
+      <div {...common} data-reload-bar="" className="absolute inset-x-0 top-0 h-0.5 overflow-hidden">
+        {bar}
+      </div>
     </div>
   );
 }

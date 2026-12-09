@@ -13,7 +13,7 @@ Ne pas l'utiliser pour :
 Le panneau de détail d'AppShell (`detail`) et `PageGrid columns="main-side"` restent pris en charge ; une nouvelle page prend `Workspace` : le détail devient un `Drawer` posé dans la zone droite, l'assistant d'un Atelier une zone (D-598).
 
 ## Anatomie
-Style « plat à filets » (D-598) : une seule surface `--surface`, aucune zone n'est encadrée ni arrondie.
+Style « plat à filets » (D-598) : une seule surface `--surface`, aucune zone n'est encadrée ni arrondie. Exception : sous le bandeau d'AppShell sans cadre (`contentFrame="none"`), les zones droite et bas sont des blocs encadrés sur leurs quatre côtés (bord `--line`, coins du bandeau), à 12 px du centre ; l'écart de 12 px sert de poignée (D-603).
 1. **Centre** (toujours là) : prend la place restante ; garde au moins 360 px à côté de la zone droite et 160 px au-dessus de la zone bas.
 2. **Zone droite** (facultative) : pleine hauteur, à droite du centre et de la zone bas. 420 px au départ, 280 px au moins.
 3. **Zone bas** (facultative) : sous le centre seulement. 240 px au départ, 120 px au moins.
@@ -64,7 +64,7 @@ Aucune. Les autres styles (cartes, en-tête gris, encart) ont été écartés (D
 - Hors d'AppShell, pas de bouton d'affichage : l'app pilote `isOpen`, ou la zone est `fixed`.
 - Les zones ne sont pas montées quand elles sont masquées (AGENTS.md, règle 3).
 
-- Dans le contenu d'`AppShell` sous son bandeau, sans cadre (`contentFrame="none"`, D-599) : le contenu du centre garde 12 px d'écart avant le filet de la zone droite affichée (hors zone flottante) et avant celui de la zone du bas affichée (D-601). Les cartes ne touchent jamais un filet. Story `Patterns/AppShell` : `SansCadreAvecZones`.
+- Dans le contenu d'`AppShell` sous son bandeau, sans cadre (`contentFrame="none"`, D-599) : 12 px séparent le contenu du centre de la zone droite affichée (hors zone flottante) et de la zone du bas affichée (D-601) ; ces zones sont encadrées sur leurs quatre côtés (D-603). Les cartes ne touchent jamais une zone. Story `Patterns/AppShell` : `SansCadreAvecZones`.
 
 ## Accessibilité
 - Chaque zone est une `section` nommée par `label` ; F6 et Maj+F6 passent d'une zone à l'autre (D-350).
