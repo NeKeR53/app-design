@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.2.0] — 2026-12-09
+
+### Ajouté
+- `LogViewer` `sources` (type `LogViewerSource`) : listes à choisir (jobs, pipelines appelés) en haut du panneau de droite, au-dessus des erreurs ; panneau ouvert au départ, bouton « Panneau latéral » (D-612).
+
+### Modifié
+- `LogViewer` : en `flat`, « En direct » et l'état sur une seule ligne de texte, centrée ; flèches précédent et suivant seulement pendant une recherche (D-612).
+
 ## [2.1.1] — 2026-12-09
 
 ### Corrigé

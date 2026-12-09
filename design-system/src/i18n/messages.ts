@@ -300,6 +300,7 @@ export interface SocleMessages {
   wrapLines: string;
   showTimestamps: string;
   errorList: string;
+  sidePanel: string;
   copyLog: string;
   copySelection: string;
   copied: string;
@@ -933,6 +934,7 @@ export const frenchMessages: SocleMessages = {
   wrapLines: "Retour à la ligne",
   showTimestamps: "Horodatage",
   errorList: "Liste des erreurs",
+  sidePanel: "Panneau latéral",
   copyLog: "Copier le journal",
   copySelection: "Copier la sélection",
   copied: "Copié",

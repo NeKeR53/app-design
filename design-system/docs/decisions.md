@@ -4528,3 +4528,11 @@
 - Raison : demande d'Alexandre (9 décembre 2026) : à l'ouverture de la console, « un gros carré rouge qui fait même pas tout le tour […] j'en veux pas ». Dans une zone qui le coupe, l'anneau n'apparaissait qu'en partie.
 - Options écartées : garder l'anneau en `framed` seulement (une console de page plein écran a le même défaut) ; le poser à l'intérieur (il double le curseur).
 - Validation : stories `Terminal` `SortieClavier` et `APlat`.
+
+## D-612 — LogViewer : jobs dans le panneau de droite, état centré, flèches de recherche à la demande
+- Date : 2026-12-09
+- Portée : `LogViewer` (option `sources`, type `LogViewerSource`), barre d'outils. Prolonge D-287 et D-605.
+- Décision : (1) `sources` pose une ou plusieurs listes à choisir en haut du panneau de droite (260 px), au-dessus de la liste des erreurs : jobs d'un pipeline, pipelines appelés, avec leur état et une durée en `meta`. Le panneau est ouvert au départ dès qu'il y a une liste, même sans erreur ; son bouton devient « Panneau latéral ». Sous 641 px, tout passe sous les lignes. (2) En `flat`, « En direct » (point `--success`) et `status` forment une seule ligne de texte du même corps, centrée comme les contrôles. (3) Les flèches « Résultat précédent » et « Résultat suivant » n'apparaissent que pendant une recherche.
+- Raison : demandes d'Alexandre (9 décembre 2026) : « tu mets les jobs, tu mets la liste des jobs, puis après la liste des erreurs » ; l'état « en direct et actualisé, c'est pas bien centré verticalement » ; « j'ai des flèches […] je sais pas à quoi servent ».
+- Options écartées : une colonne de jobs à gauche du journal (une deuxième colonne, D-287 garde un seul panneau) ; garder les flèches désactivées hors recherche (elles ne disent rien).
+- Validation : story `PanneauDesJobs`.

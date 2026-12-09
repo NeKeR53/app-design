@@ -8,7 +8,7 @@ Ne pas l'utiliser pour : une console où l'on tape (prendre `Terminal`) ; une li
 
 ## Anatomie
 1. **Cadre** : 1 px `--line`, rayon 8 px (D-285).
-2. **Barre d'outils** (`role="toolbar"`) : réglages de l'app (`tools`), filtre « Niveau » (si `levels`), `SearchInput`, « n sur N », résultat précédent et suivant ; à droite : Suivre (si `live`), Retour à la ligne, Horodatage (si des lignes ont une heure), Liste des erreurs (si `levels`), Copier, actions de l'app (`ActionBar` zone `toolbar`).
+2. **Barre d'outils** (`role="toolbar"`) : réglages de l'app (`tools`), filtre « Niveau » (si `levels`), `SearchInput`, « n sur N », résultat précédent et suivant (seulement pendant une recherche, D-612) ; en `flat`, « En direct » et `status` sur une même ligne de texte (D-612) ; à droite : Suivre (si `live`), Retour à la ligne, Horodatage (si des lignes ont une heure), Liste des erreurs (si `levels`) ou Panneau latéral (si `sources`), Copier, actions de l'app (`ActionBar` zone `toolbar`).
 3. **Lignes**, liste virtualisée, `--font-mono` 12,5 px, hauteur 18 px : numéro (`--fg-3`, gouttière à marque de niveau de 3 px), heure HH:MM:SS.mmm (`--fg-3`), texte aux couleurs ANSI (`--ansi-n`, D-281).
 4. **Liste des erreurs** (si ouverte) : panneau de 260 px à droite, `List` « Erreurs · n » (D-287).
 5. **Barre d'état**, 28 px, sur `--surface-side` : « n lignes » (et les plus anciennes oubliées), « n erreurs » en `--danger`, « n alertes » en `--warning`, « En direct », « Suivi en pause » avec « Revenir à la fin ».
@@ -32,6 +32,7 @@ Simple (défaut) ; à niveaux (`levels`) ; en direct (`live`).
 | `actions` | `(view) => Action[]` | aucune | Actions de la page ; `view.text()` rend les lignes affichées. |
 | `fill` | `boolean` | `false` | Occupe la hauteur restante. Sinon : entre 280 et 560 px. |
 | `appearance` | `"framed" \| "flat"` | `"framed"` | `flat` (D-605) : dans une zone déjà encadrée (zone du bas d'un `Workspace`). Ni cadre ni coins, toute la largeur et la hauteur. La barre d'outils devient un bandeau d'options fin ; pas de barre d'état en bas : « En direct » et `status` passent dans le bandeau. Les contrôles du bandeau à plat (champ, boutons, sélecteurs) sont carrés, comme le bandeau accolé (D-610). |
+| `sources` | `LogViewerSource[]` | aucune | Listes à choisir dans le panneau de droite, au-dessus de la liste des erreurs (D-612) : jobs d'un pipeline, pipelines appelés. Chaque liste : `label` (titre), `items` (`id`, `label`, `meta` comme une durée, `status` `{ label, tone }`), `selectedId`, `onSelect(id)`. Le panneau (260 px ; sous 641 px, sous les lignes) est ouvert au départ dès qu'il y a une liste, même sans erreur ; son bouton s'appelle « Panneau latéral ». |
 | `defaultErrorsOpen` | `boolean` | `false` | Liste des erreurs ouverte au départ : journal d'un échec (D-564). |
 | `status` | `ReactNode` | aucun | Texte de l'app dans la barre d'état, après les compteurs : heure de mise à jour, source suivante (D-564). |
 | `onFollowChange` | `(follow: boolean) => void` | aucune | Suivi de la fin suspendu ou repris : l'app peut passer à la source suivante (D-564). |
@@ -64,7 +65,8 @@ Simple (défaut) ; à niveaux (`levels`) ; en direct (`live`).
 | Suivre la fin, pause en remontant, « Revenir à la fin » (D-288) | réglable (`live`) | `EnDirect` |
 | Liste des erreurs ouverte au départ, texte de l'app dans la barre d'état, suivi signalé à l'app (D-564) | réglable | `SourceSuivante` |
 | Filtre de niveau par DropdownMenu à choix avec compteurs, liste des erreurs (D-286, D-287) | réglable (`levels`) | `Niveaux` |
-| Recherche : « n sur N », Entrée et F3, Maj pour revenir (D-289) | verrouillé | `Recherche` |
+| Recherche : « n sur N », Entrée et F3, Maj pour revenir (D-289) ; flèches précédent et suivant seulement pendant une recherche (D-612) | verrouillé | `Recherche`, `PanneauDesJobs` |
+| Listes de l'app (jobs, pipelines appelés) au-dessus des erreurs dans le panneau de droite, ouvert au départ ; « En direct » et l'état centrés comme les contrôles (D-612) | réglable (`sources`) | `PanneauDesJobs` |
 | Copie : sélection, sinon lignes affichées sans ANSI (D-289) | verrouillé | `Copie` |
 | Retour à la ligne et horodatage (D-289) | réglable (`wrap`, `timestamps`) | `Affichage` |
 | États vides | réglable (`loading`, `empty`) | `Vide` |

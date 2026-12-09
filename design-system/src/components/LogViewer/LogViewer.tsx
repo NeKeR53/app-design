@@ -30,7 +30,7 @@ import { IconButton } from "../IconButton/IconButton";
 import { List } from "../List/List";
 import { DropdownMenu } from "../DropdownMenu/DropdownMenu";
 import { SearchInput } from "../SearchInput/SearchInput";
-import { Badge } from "../Badge/Badge";
+import { Badge, Dot, type StatusTone } from "../Badge/Badge";
 import { detectLevel, findLines, LineStore, type LogLine } from "./logLines";
 
 export type { LogLine, LogLevel } from "./logLines";
@@ -88,6 +88,12 @@ export interface LogViewerProps {
    * `status` passent dans le bandeau.
    */
   appearance?: "framed" | "flat";
+  /**
+   * Listes à choisir dans le panneau de droite, au-dessus de la liste des erreurs (D-612) : jobs d'un pipeline,
+   * pipelines appelés. Chaque liste a un titre, ses éléments (état, durée en `meta`) et l'élément affiché. Le panneau
+   * est ouvert au départ dès qu'il y a une liste, même sans erreur ; son bouton devient « Panneau latéral ».
+   */
+  sources?: LogViewerSource[];
   /** Liste des erreurs ouverte au départ (`levels`) : journal d'un échec (D-564). */
   defaultErrorsOpen?: boolean;
   /** Complète la barre d'état, après les compteurs : heure de mise à jour, source suivante (D-564). */
@@ -95,6 +101,16 @@ export interface LogViewerProps {
   /** Le suivi de la fin est suspendu ou repris : l'app peut passer à la source suivante (D-564). */
   onFollowChange?: (follow: boolean) => void;
   ref?: Ref<LogViewerHandle>;
+}
+
+/** Une liste du panneau de droite de `LogViewer` (D-612). */
+export interface LogViewerSource {
+  /** Titre de la liste, au-dessus d'elle : « Jobs », « Pipelines appelés ». */
+  label: string;
+  items: { id: string; label: string; meta?: string; status?: { label: string; tone: StatusTone } }[];
+  /** L'élément dont le journal est affiché. */
+  selectedId?: string;
+  onSelect: (id: string) => void;
 }
 
 const ERROR_LIST_LIMIT = 200;
@@ -247,6 +263,7 @@ export function LogViewer({
   fill = false,
   appearance = "framed",
   defaultErrorsOpen = false,
+  sources,
   status,
   onFollowChange,
   ref,
@@ -288,7 +305,8 @@ export function LogViewer({
 
   // --- Niveaux (D-286) : niveau donné par l'app, sinon lu dans le texte. Calculé à chaque version du journal.
   const [level, setLevel] = useState<LogLevelFilter>("all");
-  const [errorsOpen, setErrorsOpen] = useState(defaultErrorsOpen);
+  const hasSources = Boolean(sources?.length);
+  const [errorsOpen, setErrorsOpen] = useState(defaultErrorsOpen || hasSources);
   const levelInfo = useMemo(() => {
     void version;
     if (!levels) return null;
@@ -639,10 +657,25 @@ export function LogViewer({
         <span id={searchId} aria-live="polite" className="min-w-16 text-sm whitespace-nowrap text-fg-3 tabular-nums">
           {needle ? (matches.length ? m.matchOf(Math.max(matchPos, 0) + 1, matches.length) : m.noMatchingLine) : ""}
         </span>
-        <IconButton icon={<ChevronUp />} label={m.previousMatch} shortcut="Shift+F3" isDisabled={!matches.length} onPress={() => move(-1)} />
-        <IconButton icon={<ChevronDown />} label={m.nextMatch} shortcut="F3" isDisabled={!matches.length} onPress={() => move(1)} />
-        {flat && live ? <Badge tone="success">{m.logLive}</Badge> : null}
-        {flat && status ? <span className="text-sm whitespace-nowrap text-fg-2">{status}</span> : null}
+        {/* Précédente et suivante : seulement pendant une recherche, où elles ont un sens (D-612). */}
+        {needle ? (
+          <>
+            <IconButton icon={<ChevronUp />} label={m.previousMatch} shortcut="Shift+F3" isDisabled={!matches.length} onPress={() => move(-1)} />
+            <IconButton icon={<ChevronDown />} label={m.nextMatch} shortcut="F3" isDisabled={!matches.length} onPress={() => move(1)} />
+          </>
+        ) : null}
+        {/* « En direct » et l'état sur une même ligne de texte, même corps : centrés ensemble (D-612). */}
+        {flat && (live || status) ? (
+          <span data-log-state="" className="flex items-center gap-2 text-sm leading-5 whitespace-nowrap text-fg-2">
+            {live ? (
+              <span className="flex items-center gap-1.5">
+                <Dot tone="success" />
+                {m.logLive}
+              </span>
+            ) : null}
+            {status}
+          </span>
+        ) : null}
         {flat && live && !follow ? (
           <span className="sr-only" aria-live="polite">
             {m.followPaused(newLines)}
@@ -662,7 +695,7 @@ export function LogViewer({
         ) : null}
         <IconButton icon={<WrapText />} label={m.wrapLines} isSelected={wrap} onChange={setWrap} />
         {hasTimes ? <IconButton icon={<Clock />} label={m.showTimestamps} isSelected={showTimes} onChange={setShowTimes} /> : null}
-        {levelInfo ? <IconButton icon={<ListX />} label={m.errorList} isSelected={errorsOpen} onChange={setErrorsOpen} /> : null}
+        {levelInfo || hasSources ? <IconButton icon={<ListX />} label={hasSources ? m.sidePanel : m.errorList} isSelected={errorsOpen} onChange={setErrorsOpen} /> : null}
         <IconButton icon={copied === "copied" ? <Check /> : <Copy />} label={copyLabel} isDisabled={viewEmpty} onPress={() => void copy()} />
         <span className="sr-only" aria-live="polite">
           {copied === "idle" ? "" : copyLabel}
@@ -713,8 +746,31 @@ export function LogViewer({
             </div>
           </div>
         </div>
-        {levelInfo && errorsOpen ? (
-          <aside aria-label={m.logErrors} className="flex max-h-[40%] min-h-0 flex-none flex-col border-t border-solid border-line tablet:max-h-none tablet:w-[260px] tablet:border-t-0 tablet:border-l">
+        {(levelInfo || hasSources) && errorsOpen ? (
+          <aside aria-label={hasSources ? m.sidePanel : m.logErrors} className="flex max-h-[40%] min-h-0 flex-none flex-col overflow-auto border-t border-solid border-line tablet:max-h-none tablet:w-[260px] tablet:border-t-0 tablet:border-l">
+            {/* Les listes de l'app d'abord (jobs, pipelines appelés), puis les erreurs (D-612). */}
+            {sources?.map((source) => (
+              <section key={source.label} aria-label={source.label} data-log-source="" className="flex-none border-b border-solid border-line pb-1">
+                <h2 className="m-0 px-3 pt-2 pb-1 text-sm font-medium text-fg-3">{source.label}</h2>
+                <List
+                  label={source.label}
+                  selectionMode="single"
+                  selectedKeys={source.selectedId ? [source.selectedId] : []}
+                  onSelectionChange={(keys) => {
+                    const next = [...keys][0];
+                    if (next !== undefined) source.onSelect(String(next));
+                  }}
+                  items={source.items.map((item) => ({
+                    id: item.id,
+                    title: item.label,
+                    ...(item.meta ? { meta: item.meta } : {}),
+                    ...(item.status ? { status: item.status } : {}),
+                  }))}
+                />
+              </section>
+            ))}
+            {levelInfo ? (
+            <>
             <h2 className="m-0 px-3 pt-2 pb-1 text-sm font-medium text-fg-3">{m.errorsTitle(levelInfo.errors.length)}</h2>
             {levelInfo.errors.length ? (
               <List
@@ -731,6 +787,8 @@ export function LogViewer({
               <EmptyState size="compact" title={m.noErrors} />
             )}
             {levelInfo.errors.length > ERROR_LIST_LIMIT ? <p className="m-0 px-3 py-2 text-sm text-fg-3">{m.errorListLimit(ERROR_LIST_LIMIT)}</p> : null}
+            </>
+            ) : null}
           </aside>
         ) : null}
       </div>
