@@ -249,7 +249,7 @@ export const CircleAlert = icon(
   "CircleAlert",
 );
 
-/* PlanTracker (D-605) : étape à faire, étape en cours. */
+/* PlanTracker (D-610) : étape à faire, étape en cours. */
 export const Circle = icon(<circle cx="12" cy="12" r="10" />, "Circle");
 export const CircleDot = icon(
   <>

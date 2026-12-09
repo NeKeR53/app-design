@@ -2,12 +2,42 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.1.0] — 2026-12-09
+
+### Ajouté
+- `PlanTracker` (D-610) : le plan de l'agent au-dessus de la saisie. Une ligne avec l'étape en cours et son rang (« 2/5 · Clarifier la demande ») ; au survol, ou par Entrée, Espace ou un appui, tout le plan grandit vers le haut, par-dessus le relevé. Plan terminé ou vide : rien n'est rendu. `currentPlanStep(steps)` donne l'étape en cours.
+- `ChatPage plan` (D-610), facultatif : zone entre les alertes et la question. En `layout="container"`, seule la partie sous le plan défile. Sans `plan`, rien ne change.
+- Icônes internes `Circle` et `CircleDot` ; libellés `planStep`, `planSteps`, `planPending`, `planRunning`, `planDone`.
+
+## [2.0.0] — 2026-12-09
+
+### Modifié (cassant)
+- Une seule mise en page du contenu, accolée (D-609). L'option `AppShell contentLayout` est retirée : à enlever des appels. Le bandeau gris (`contentBar`, `Page` en bandeau, `ListPage` sous un `TopBarActionsProvider`) est carré, sur toute la largeur, un filet dessous. Le contenu le touche, contre le menu et les bords, sans cadre ni écart ; un contenu `fill` de `Page` aussi, des blocs gardent la marge de la page. Le tableau d'une `ListPage` en bandeau n'est plus encadré.
+- `[data-zone-frame]` disparaît ; `[data-zone-content]` marque le contenu d'AppShell et le tableau d'une `ListPage` en bandeau.
+
+### Retiré
+- Mode en encarts (D-592), écarts et zones encadrées sous le bandeau sans cadre (D-601, D-603, D-606).
+
+## [1.92.0] — 2026-12-09
+
+### Ajouté
+- `AppShell contentLayout="joined"` (D-608) : tout est accolé. Bandeau gris carré sur toute la largeur, contenu contre le menu de gauche sans cadre ni vide, zones d'un `Workspace` séparées par des filets et contre les bords. Avec `contentFrame="none"`, une marge `--pad` reste autour des blocs. Défaut inchangé (`inset`).
+
+## [1.91.0] — 2026-12-09
+
+### Ajouté
+- `DocumentViewer appearance="flat"` (D-607) : dans une zone déjà encadrée, ni cadre ni coins, toute la largeur et la hauteur, pendant la lecture comme une fois prêt ; bandeau d'outils fin en haut.
+
+### Corrigé
+- `Terminal` : plus de bande noire sous la dernière ligne (D-607). La feuille d'xterm importée hors couche gagnait sur le fond transparent de la vue.
+
 ## [1.90.0] — 2026-12-09
 
 ### Ajouté
-- `PlanTracker` (D-605) : le plan de l'agent au-dessus de la saisie. Une ligne avec l'étape en cours et son rang (« 2/5 · Clarifier la demande ») ; au survol, ou par Entrée, Espace ou un appui, tout le plan grandit vers le haut, par-dessus le relevé. Plan terminé ou vide : rien n'est rendu. `currentPlanStep(steps)` donne l'étape en cours.
-- `ChatPage plan` (D-605), facultatif : zone entre les alertes et la question. En `layout="container"`, seule la partie sous le plan défile. Sans `plan`, rien ne change.
-- Icônes internes `Circle` et `CircleDot` ; libellés `planStep`, `planSteps`, `planPending`, `planRunning`, `planDone`.
+- `Terminal appearance="flat"` et `tools`, `LogViewer appearance="flat"` (D-605) : à plat dans une zone déjà encadrée, toute la largeur et la hauteur ; un bandeau d'options fin, en haut, remplace la barre d'état du bas.
+
+### Modifié
+- Sous le bandeau d'AppShell sans cadre, un `Workspace` pose ses marges : la zone du bas touche la sidebar et le bas de la fenêtre, avec un filet en haut (D-606). Avant, elle commençait 12 px après la sidebar.
 
 ## [1.89.0] — 2026-12-09
 

@@ -15,7 +15,7 @@ import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs
 import { HiddenNavIds, Sidebar, type SidebarItemProps, type SidebarProps } from "../Sidebar/Sidebar";
 import { PageBar, PageBarContext, usePageBarHost } from "./PageBar";
 import { WindowButtons } from "./WindowButtons";
-import { BandContext, ContentZoneContext, UnframedZoneContext, ZONE_BAND, ZONE_FRAME } from "./contentZone";
+import { BandContext, ContentZoneContext, JoinedPadContext, ZONE_BAND } from "./contentZone";
 
 export interface TabbarEntry {
   id: string;
@@ -58,9 +58,9 @@ export interface AppShellProps {
    */
   contentBarActions?: ReactNode;
   /**
-   * Cadre du contenu sous le bandeau (D-599) : `frame` (défaut) encadre le contenu (D-592) ; `none` le laisse sans
-   * cadre, pour une page qui pose déjà ses propres blocs (cartes, schéma encadré, colonnes d'un tableau Kanban). Le
-   * bandeau, les marges et l'écart de 12 px restent. Une page peut le publier par `AppShell.PageBar`.
+   * Contenu de la page (D-599, D-608). Tout est accolé : le contenu part du menu de gauche et touche les bords, sans
+   * cadre ni vide (un tableau, un schéma). `none` : la page pose ses propres blocs (cartes, colonnes d'un tableau
+   * Kanban) ; une marge `--pad` les entoure. Une page peut le publier par `AppShell.PageBar`.
    */
   contentFrame?: "frame" | "none";
   /** La sidebar de l'app (`Sidebar`). */
@@ -150,7 +150,7 @@ export function AppShell(props: AppShellProps) {
 
   const { actions, search, contentBar, contentBarActions, sidebar, tabbar, history = true, children } = props;
   const banded = Boolean(contentBar || contentBarActions);
-  const framed = banded && ((pb?.contentFrame ?? props.contentFrame) ?? "frame") === "frame";
+  const unframedPage = ((pb?.contentFrame ?? props.contentFrame) ?? "frame") === "none";
   const pageTitle = pb ? pb.title : (props.pageTitle ?? "");
   const pageIcon = pb ? (pb.hasIcon ? <span ref={bar.slotRefs.icon} className="contents" /> : undefined) : props.pageIcon;
   const pageHue = pb ? pb.hue : props.pageHue;
@@ -414,7 +414,7 @@ export function AppShell(props: AppShellProps) {
           {/* Bandeau de la page (D-533) : même aspect que la barre d'outils `band` de Page (D-532). La zone qui défile
               existe toujours, bandeau ou non : le contenu de la page n'est jamais remonté quand le bandeau apparaît. */}
           {banded ? (
-            <div data-socle-zone="content-bar" className="shrink-0 px-(--pad) pt-3">
+            <div data-socle-zone="content-bar" className="shrink-0">
               {/* Recherche, filtres et sélecteurs à gauche ; actions à droite (D-553). */}
               <div role="toolbar" aria-label={m.pageTools} data-zone-band="" className={cx(ZONE_BAND, "overflow-x-auto whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0")}>
                 <BandContext.Provider value={true}>
@@ -428,12 +428,13 @@ export function AppShell(props: AppShellProps) {
               </div>
             </div>
           ) : null}
-          {/* Sous le bandeau (D-592) : le contenu est encadré, à la largeur du bandeau et à 12 px de lui. Même arbre
-              avec ou sans bandeau : le contenu n'est jamais remonté quand le bandeau apparaît. */}
-          <div className={cx("flex min-h-0 flex-1 flex-col", banded && "px-(--pad) pt-3 pb-(--pad)")}>
-            <div {...(framed ? { "data-zone-frame": "" } : {})} className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", framed && ZONE_FRAME)}>
+          {/* Sous le bandeau, tout est accolé (D-608) : le contenu touche le bandeau et les bords, sans cadre ni vide.
+              Même arbre avec ou sans bandeau : le contenu n'est jamais remonté quand le bandeau apparaît. */}
+          <div className="flex min-h-0 flex-1 flex-col">
+            {/* Une page sans cadre (`none`) garde sa marge ; un `Workspace` la pose dans son centre. */}
+            <div data-zone-content="" className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", unframedPage && "p-(--pad) has-[>[data-workspace]]:p-0")}>
               <ContentZoneContext.Provider value={banded}>
-                <UnframedZoneContext.Provider value={banded && !framed}>{children}</UnframedZoneContext.Provider>
+                <JoinedPadContext.Provider value={unframedPage}>{children}</JoinedPadContext.Provider>
               </ContentZoneContext.Provider>
             </div>
           </div>

@@ -1,5 +1,5 @@
 /*
- * Suivi du plan de l'agent, au-dessus de la saisie. Spec : PlanTracker.spec.md. Décision : D-605.
+ * Suivi du plan de l'agent, au-dessus de la saisie. Spec : PlanTracker.spec.md. Décision : D-610.
  * Replié : une ligne, l'étape en cours et son rang (« 2/5 »). Au survol de la souris, ou par Entrée, Espace ou un appui
  * sur écran tactile, le cadre grandit vers le haut et montre tout le plan, par-dessus le relevé : rien ne bouge dessous.
  * Le plan déplié n'est monté qu'ouvert (D-569).
@@ -126,7 +126,7 @@ function PlanTrackerView({ steps, label }: PlanTrackerProps): ReactNode {
   );
 }
 
-/** Suivi du plan de l'agent : une ligne, l'étape en cours ; tout le plan au survol (D-605). */
+/** Suivi du plan de l'agent : une ligne, l'étape en cours ; tout le plan au survol (D-610). */
 export const PlanTracker: MemoExoticComponent<(props: PlanTrackerProps) => ReactNode> = memo(PlanTrackerView);
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 PlanTracker.displayName = "PlanTracker";

@@ -809,14 +809,15 @@ export const BandeauDeLaPage: Story = {
     await expect(filter.getBoundingClientRect().left).toBeLessThan(band.getBoundingClientRect().left + 16);
     // Sous la barre du haut, hors d'elle.
     await expect(within(body().getAllByRole("banner")[0]!).queryByRole("button", { name: "Ajouter" })).toBeNull();
-    // Le contenu est encadré, à la largeur du bandeau, à 12 px dessous, aux mêmes coins (D-592).
-    const frame = document.querySelector<HTMLElement>("[data-zone-frame]")!;
+    // Tout est accolé (D-608) : bandeau carré, le contenu le touche, à sa largeur, sans cadre.
+    const content = document.querySelector<HTMLElement>("[data-zone-content]")!;
     const a = band.getBoundingClientRect();
-    const f = frame.getBoundingClientRect();
+    const f = content.getBoundingClientRect();
     await expect(Math.round(f.left)).toBe(Math.round(a.left));
     await expect(Math.round(f.right)).toBe(Math.round(a.right));
-    await expect(Math.round(f.top - a.bottom)).toBe(12);
-    await expect(getComputedStyle(frame).borderTopLeftRadius).toBe(getComputedStyle(band).borderTopLeftRadius);
+    await expect(Math.round(f.top)).toBe(Math.round(a.bottom));
+    await expect(getComputedStyle(band).borderTopLeftRadius).toBe("0px");
+    await expect(getComputedStyle(content).borderTopWidth).toBe("0px");
   },
 };
 
@@ -856,15 +857,15 @@ export const BandeauSansCadre: Story = {
   play: async () => {
     const band = body().getByRole("toolbar", { name: "Outils de la page" });
     await expect(band).toBeVisible();
-    // Pas de cadre autour des cartes ; le bandeau et l'écart de 12 px restent.
-    await expect(document.querySelector("[data-zone-frame]")).toBeNull();
-    const card = body().getByText("Facturation");
-    await expect(Math.round(card.getBoundingClientRect().top - band.getBoundingClientRect().bottom)).toBe(12);
-    await expect(Math.round(card.getBoundingClientRect().left)).toBe(Math.round(band.getBoundingClientRect().left));
+    // Les cartes gardent la marge de la page sous le bandeau accolé (D-599, D-608).
+    const card = body().getByText("Facturation").closest<HTMLElement>(".socle-box")!;
+    const pad = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pad"));
+    await expect(Math.round(card.getBoundingClientRect().top - band.getBoundingClientRect().bottom)).toBe(pad);
+    await expect(Math.round(card.getBoundingClientRect().left - band.getBoundingClientRect().left)).toBe(pad);
   },
 };
 
-/** `Page fill` dans le contenu encadré sous le bandeau (D-600) : ni marge ni cadre propre, le tableau touche le cadre. */
+/** `Page fill` sous le bandeau (D-600, D-608) : ni marge ni cadre, le tableau touche le bandeau et les bords. */
 export const PageRemplieSousLeBandeau: Story = {
   render: () => (
     <div className="fixed inset-0">
@@ -884,22 +885,70 @@ export const PageRemplieSousLeBandeau: Story = {
     </div>
   ),
   play: async () => {
-    const frame = document.querySelector<HTMLElement>("[data-zone-frame]")!;
-    const table = body().getByTestId("tableau");
-    const f = frame.getBoundingClientRect();
-    const t = table.getBoundingClientRect();
-    // Le contenu touche le cadre en haut et sur toute la largeur (bord de 1 px compris).
-    await expect(Math.round(t.top - f.top)).toBe(1);
-    await expect(Math.round(t.left - f.left)).toBe(1);
-    await expect(Math.round(f.right - t.right)).toBe(1);
+    const band = body().getByRole("toolbar", { name: "Outils de la page" }).getBoundingClientRect();
+    const t = body().getByTestId("tableau").getBoundingClientRect();
+    // Le contenu touche le bandeau et les bords, sur toute la largeur (D-600, D-608).
+    await expect(Math.round(t.top)).toBe(Math.round(band.bottom));
+    await expect(Math.round(t.left)).toBe(Math.round(band.left));
+    await expect(Math.round(t.right)).toBe(Math.round(band.right));
     await expect(t.height).toBeGreaterThan(100);
-    // Un seul cadre.
-    await expect(document.querySelectorAll("[data-zone-frame]").length).toBe(1);
   },
 };
 
-/** Contenu sans cadre dans un `Workspace` (D-601) : 12 px entre les cartes et les filets des zones droite et bas. */
-export const SansCadreAvecZones: Story = {
+/** Mise en page accolée, la seule (D-608) : bandeau carré sur toute la largeur, contenu contre le menu, zones séparées par des filets. */
+export const Accolee: Story = {
+  render: () => (
+    <div className="fixed inset-0">
+      <AppShell
+        pageTitle="Tickets"
+        contentBar={<Button size="sm">Tous les tickets</Button>}
+        sidebar={
+          <Sidebar selectedId="t" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+            <Sidebar.Item id="t" icon={<Doc />} label="Tickets" />
+          </Sidebar>
+        }
+      >
+        <Workspace id="story-accolee">
+          <Workspace.Zone placement="center" label="Tickets" header={false}>
+            <div data-testid="tableau" className="h-full bg-field" />
+          </Workspace.Zone>
+          <Workspace.Zone placement="right" label="Détail" display="fixed" resizable={false}>
+            <div className="p-3">FAC-12</div>
+          </Workspace.Zone>
+          <Workspace.Zone placement="bottom" label="Outils" display="fixed" resizable={false}>
+            <div className="p-3">Journal</div>
+          </Workspace.Zone>
+        </Workspace>
+      </AppShell>
+    </div>
+  ),
+  play: async () => {
+    const main = document.querySelector<HTMLElement>('[data-socle-zone="main"]')!.getBoundingClientRect();
+    const toolbar = body().getByRole("toolbar", { name: "Outils de la page" });
+    const band = toolbar.getBoundingClientRect();
+    const table = body().getByTestId("tableau").getBoundingClientRect();
+    const right = document.querySelector<HTMLElement>('[data-workspace-zone="right"]')!.getBoundingClientRect();
+    const bottom = document.querySelector<HTMLElement>('[data-workspace-zone="bottom"]')!.getBoundingClientRect();
+    // Bandeau carré, sur toute la largeur.
+    await expect(getComputedStyle(toolbar).borderTopLeftRadius).toBe("0px");
+    await expect(Math.round(band.left)).toBe(Math.round(main.left));
+    await expect(Math.round(band.right)).toBe(Math.round(main.right));
+    // Le tableau part du menu de gauche, sans cadre ni vide.
+    await expect(Math.round(table.left)).toBe(Math.round(main.left));
+    await expect(document.querySelector("[data-zone-frame]")).toBeNull();
+    // Zones accolées : un filet de 1 px entre elles, contre les bords droit et bas.
+    await expect(Math.round(right.left - table.right)).toBe(1);
+    await expect(Math.round(bottom.top - table.bottom)).toBe(1);
+    await expect(Math.round(right.left - bottom.right)).toBe(1);
+    await expect(Math.round(right.right)).toBe(Math.round(main.right));
+    await expect(Math.round(bottom.bottom)).toBe(Math.round(main.bottom));
+    await expect(Math.round(bottom.left)).toBe(Math.round(main.left));
+    await expect(getComputedStyle(document.querySelector<HTMLElement>('[data-workspace-zone="right"]')!).borderTopLeftRadius).toBe("0px");
+  },
+};
+
+/** Page sans cadre (D-599, D-608) : la marge `--pad` reste autour des cartes ; les zones restent accolées. */
+export const AccoleeSansCadre: Story = {
   render: () => (
     <div className="fixed inset-0">
       <AppShell
@@ -912,30 +961,24 @@ export const SansCadreAvecZones: Story = {
           </Sidebar>
         }
       >
-        <Workspace id="story-sans-cadre">
+        <Workspace id="story-accolee-sans-cadre">
           <Workspace.Zone placement="center" label="Composants" header={false}>
             <div data-testid="cartes" className="h-full bg-field" />
           </Workspace.Zone>
           <Workspace.Zone placement="right" label="Détail" display="fixed" resizable={false}>
             <div className="p-3">Facturation</div>
           </Workspace.Zone>
-          <Workspace.Zone placement="bottom" label="Outils" display="fixed" resizable={false}>
-            <div className="p-3">Journal</div>
-          </Workspace.Zone>
         </Workspace>
       </AppShell>
     </div>
   ),
   play: async () => {
+    const main = document.querySelector<HTMLElement>('[data-socle-zone="main"]')!.getBoundingClientRect();
     const cards = body().getByTestId("cartes").getBoundingClientRect();
-    const right = document.querySelector<HTMLElement>('[data-workspace-zone="right"]')!.getBoundingClientRect();
-    const bottom = document.querySelector<HTMLElement>('[data-workspace-zone="bottom"]')!.getBoundingClientRect();
-    // 12 px entre le centre et chaque zone (D-601) ; chaque zone est encadrée sur ses quatre côtés (D-603).
-    await expect(Math.round(right.left - cards.right)).toBe(12);
-    await expect(Math.round(bottom.top - cards.bottom)).toBe(12);
-    for (const zone of document.querySelectorAll<HTMLElement>('[data-workspace-zone="right"], [data-workspace-zone="bottom"]')) {
-      const st = getComputedStyle(zone);
-      for (const side of ["Top", "Right", "Bottom", "Left"] as const) await expect(st[`border${side}Width`]).toBe("1px");
-    }
+    const right = document.querySelector<HTMLElement>('[data-workspace-zone="right"]')!;
+    const pad = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pad"));
+    await expect(Math.round(cards.left - main.left)).toBe(pad);
+    await expect(Math.round(right.getBoundingClientRect().right)).toBe(Math.round(main.right));
+    await expect(getComputedStyle(right).borderTopWidth).toBe("0px");
   },
 };

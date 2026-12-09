@@ -41,12 +41,12 @@ Aucune.
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `toolbar` | `ReactNode` | aucune | Contenu libre de la barre, à gauche. Une seule ligne ; elle défile à l'horizontale si la place manque. |
-| `toolbarAppearance` | `"bar" \| "band"` | `"bar"` | `band` : la barre devient un bandeau gris aux coins arrondis, dans la marge de la page, sans filet ; il sépare les contrôles du contenu (filtres d'un tableau, niveaux d'un schéma) (D-532). Défaut `band` sous un `TopBarActionsProvider` (D-575) ; le bandeau a les écarts (4 px) et la hauteur de celui d'`AppShell` (D-538). En bandeau, le shell fixe la zone dessous : blocs à la largeur et aux coins du bandeau, 12 px entre le bandeau et chaque bloc et entre deux blocs, contenu `fill` encadré (D-592). |
+| `toolbarAppearance` | `"bar" \| "band"` | `"bar"` | `band` : la barre devient un bandeau gris carré, sur toute la largeur, un filet dessous ; il sépare les contrôles du contenu (filtres d'un tableau, niveaux d'un schéma) (D-532, D-608). Défaut `band` sous un `TopBarActionsProvider` (D-575) ; le bandeau a les écarts (4 px) et la hauteur de celui d'`AppShell` (D-538). En bandeau, tout est accolé : un contenu `fill` touche le bandeau et les bords, sans cadre ni marge ; des blocs gardent la marge de la page, à 12 px du bandeau et entre eux (D-608). |
 | `actions` | `Action[]` | aucune | Actions de la barre, zone `toolbar`. La barre apparaît dès que `toolbar` ou `actions` est donné. Sous un `TopBarActionsProvider`, Actualiser (`kind: "refresh"`) monte dans la barre du haut ; les autres restent à droite de la barre, en bandeau (D-561, D-575). |
 | `actionsLabel` | `string` | aucun | Sujet des actions, pour leur nom accessible. |
 | `footer` | `ReactNode` | aucun | Pied fixe. |
 | `width` | `"full" \| "text"` | `"full"` | Toute la largeur, ou colonne de 760 px centrée (D-214). |
-| `fill` | `boolean` | `false` | Le contenu prend la hauteur sans défiler (D-218). Dans le contenu d'`AppShell` sous son bandeau (déjà en marge et encadré, D-592), une page `fill` sans bandeau propre n'a ni marge ni cadre : son contenu touche le cadre en haut et sur toute la largeur (D-600). |
+| `fill` | `boolean` | `false` | Le contenu prend la hauteur sans défiler (D-218). Dans le contenu d'`AppShell` sous son bandeau, une page `fill` sans bandeau propre n'a ni marge ni cadre : son contenu touche le bandeau et les bords, sur toute la largeur (D-600, D-608). |
 | `state` | `"ready" \| "loading" \| "error"` | `"ready"` | État de la page (D-215). `loading` remplace tout le contenu : seulement quand aucun bloc ne peut se dessiner avant la lecture. Sinon, chaque bloc montre sa propre attente (D-427). |
 | `onRetry` | `() => void` | aucun | « Réessayer » de l'état `error`. |
 | `loadingLabel` | `string` | « Chargement… » | Nom annoncé pendant le chargement. |

@@ -244,3 +244,22 @@ export const MoteurIndisponible: Story = {
     await waitFor(() => expect(statusOf(canvasElement)).toHaveTextContent("Terminal indisponible : xterm absent"));
   },
 };
+
+/** À plat dans une zone déjà encadrée (D-605) : ni cadre ni barre d'état ; l'état et les options dans un bandeau fin, en haut. */
+export const APlat: Story = {
+  render: () => <Interactive appearance="flat" tools={<Button size="sm">Effacer</Button>} />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(statusOf(canvasElement)).toHaveTextContent("Connecté"), { timeout: 4000 });
+    const section = canvasElement.querySelector<HTMLElement>("section")!;
+    await expect(getComputedStyle(section).borderTopWidth).toBe("0px");
+    const band = canvasElement.querySelector<HTMLElement>("[data-terminal-band]")!;
+    await expect(band).toContainElement(statusOf(canvasElement));
+    await expect(within(band).getByRole("button", { name: "Effacer" })).toBeVisible();
+    // Le bandeau est en haut, sur toute la largeur ; ni « F6 », ni colonnes × lignes à l'écran.
+    await expect(Math.round(band.getBoundingClientRect().top)).toBe(Math.round(section.getBoundingClientRect().top));
+    await expect(Math.round(band.getBoundingClientRect().width)).toBe(Math.round(section.getBoundingClientRect().width));
+    await expect(canvasElement).not.toHaveTextContent(/\d+ × \d+/);
+    // Sous la dernière ligne, le fond du terminal, pas le noir de la feuille d'xterm (D-607).
+    await expect(getComputedStyle(canvasElement.querySelector(".xterm-viewport")!).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  },
+};

@@ -31,6 +31,7 @@ Simple (défaut) ; à niveaux (`levels`) ; en direct (`live`).
 | `tools` | `ReactNode` | aucun | Réglages de la source, en tête de barre (`Select` de taille réduite). |
 | `actions` | `(view) => Action[]` | aucune | Actions de la page ; `view.text()` rend les lignes affichées. |
 | `fill` | `boolean` | `false` | Occupe la hauteur restante. Sinon : entre 280 et 560 px. |
+| `appearance` | `"framed" \| "flat"` | `"framed"` | `flat` (D-605) : dans une zone déjà encadrée (zone du bas d'un `Workspace`). Ni cadre ni coins, toute la largeur et la hauteur. La barre d'outils devient un bandeau d'options fin ; pas de barre d'état en bas : « En direct » et `status` passent dans le bandeau. |
 | `defaultErrorsOpen` | `boolean` | `false` | Liste des erreurs ouverte au départ : journal d'un échec (D-564). |
 | `status` | `ReactNode` | aucun | Texte de l'app dans la barre d'état, après les compteurs : heure de mise à jour, source suivante (D-564). |
 | `onFollowChange` | `(follow: boolean) => void` | aucune | Suivi de la fin suspendu ou repris : l'app peut passer à la source suivante (D-564). |

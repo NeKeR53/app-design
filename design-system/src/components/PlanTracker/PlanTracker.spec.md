@@ -1,9 +1,9 @@
 # PlanTracker
-Statut : validé (2026-12-09, par délégation de l'utilisateur) — Version : depuis 1.90.0
-Validation : demande d'Alexandre, 2026-12-09, choix délégués — docs/validation/components/PlanTracker-v1.html (D-605)
+Statut : validé (2026-12-09, par délégation de l'utilisateur) — Version : depuis 2.1.0
+Validation : demande d'Alexandre, 2026-12-09, choix délégués — docs/validation/components/PlanTracker-v1.html (D-610)
 
 ## Rôle
-Suivi du plan de l'agent pendant qu'il travaille, juste au-dessus de la saisie : une ligne avec l'étape en cours et son rang (« 2/5 · Clarifier la demande »), qui change à chaque avancement. Au survol, tout le plan (D-605).
+Suivi du plan de l'agent pendant qu'il travaille, juste au-dessus de la saisie : une ligne avec l'étape en cours et son rang (« 2/5 · Clarifier la demande »), qui change à chaque avancement. Au survol, tout le plan (D-610).
 Ne pas l'utiliser pour :
 - un parcours guidé de l'utilisateur (installation, assistant) : prendre `ProgressIndicator` ;
 - les tâches qui durent en arrière-plan : prendre `BackgroundTasks` ;
@@ -85,7 +85,7 @@ Zone `plan` de `ChatPage`, entre les alertes et la question de l'agent. Dans un 
 Contient un `Button` de React Aria et une liste. Ne contient pas d'autre composant de Socle.
 
 ## Décisions
-D-026, D-569, D-605
+D-026, D-569, D-610
 
 ## Questions ouvertes
 Aucune.

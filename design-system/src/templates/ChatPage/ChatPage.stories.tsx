@@ -267,7 +267,7 @@ const PLAN: PlanTrackerStep[] = [
 ];
 
 /**
- * Plan de l'agent entre les alertes et la question (D-605) : une ligne ; au survol, le plan passe par-dessus le
+ * Plan de l'agent entre les alertes et la question (D-610) : une ligne ; au survol, le plan passe par-dessus le
  * relevé, sans déplacer la question ni la saisie.
  */
 export const AvecPlan: Story = {
@@ -287,7 +287,7 @@ export const AvecPlan: Story = {
   },
 };
 
-/** Dans un cadre : le plan déplié n'est pas coupé par le pied qui défile (D-605). */
+/** Dans un cadre : le plan déplié n'est pas coupé par le pied qui défile (D-610). */
 export const AvecPlanDansUnConteneur: Story = {
   render: () => (
     <div style={{ height: 480, display: "flex" }}>

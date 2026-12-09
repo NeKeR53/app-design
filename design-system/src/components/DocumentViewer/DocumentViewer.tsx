@@ -33,6 +33,11 @@ export type DocumentViewerProps = Source & {
   actions?: ReadonlyArray<Action>;
   /** `fixed` : hauteur bornée entre 360 et 720 px ; `fill` : remplit son conteneur flex. */
   height?: "fixed" | "fill";
+  /**
+   * `flat` (D-607) : dans une zone déjà encadrée (contenu d'AppShell sous le bandeau, zone d'un `Workspace`). Ni cadre
+   * ni coins, toute la largeur et la hauteur du conteneur ; la barre d'outils devient un bandeau fin, en haut.
+   */
+  appearance?: "framed" | "flat";
   /** Page à montrer (PDF, à partir de 1) : à l'ouverture, puis à chaque nouvelle valeur, la zone y défile. Bornée au nombre de pages (D-412). */
   page?: number;
   /**
@@ -59,14 +64,16 @@ const MIN = ZOOM_STEPS[0];
 const MAX = ZOOM_STEPS[ZOOM_STEPS.length - 1]!;
 const clamp = (v: number) => Math.min(MAX, Math.max(MIN, v));
 
-const frame = (height: "fixed" | "fill") =>
+const frame = (height: "fixed" | "fill", flat: boolean) =>
   cx(
-    "socle-box flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface font-sans text-fg",
-    height === "fill" ? "min-h-0 flex-1" : "h-[min(720px,max(360px,calc(100dvh-200px)))]",
+    "flex min-w-0 flex-col overflow-hidden bg-surface font-sans text-fg",
+    !flat && "socle-box rounded-lg border border-line",
+    flat || height === "fill" ? "min-h-0 flex-1" : "h-[min(720px,max(360px,calc(100dvh-200px)))]",
   );
 
 export function DocumentViewer(props: DocumentViewerProps) {
-  const { label, name, type, loadPdf, onDownload, actions = [], height = "fixed", page, initialZoom } = props;
+  const { label, name, type, loadPdf, onDownload, actions = [], height = "fixed", page, initialZoom, appearance = "framed" } = props;
+  const flat = appearance === "flat";
   const m = useMessages();
   const sourceKey = props.src ?? props.data;
   const [attempt, setAttempt] = useState(0);
@@ -180,8 +187,8 @@ export function DocumentViewer(props: DocumentViewerProps) {
         </div>
       );
     return (
-      <section className={frame(height)} aria-label={label}>
-        <Bar position={fileName} onDownload={onDownload} actions={actions} subject={label} />
+      <section className={frame(height, flat)} aria-label={label} {...(flat ? { "data-appearance": "flat" } : {})}>
+        <Bar flat={flat} position={fileName} onDownload={onDownload} actions={actions} subject={label} />
         {message}
       </section>
     );
@@ -189,7 +196,8 @@ export function DocumentViewer(props: DocumentViewerProps) {
   return (
     <Viewer
       key={String(attempt)}
-      frameClass={frame(height)}
+      frameClass={frame(height, flat)}
+      flat={flat}
       label={label}
       name={fileName}
       loaded={shown.loaded}
@@ -227,6 +235,7 @@ interface PageControls {
 
 /** Barre d'outils (D-312). */
 function Bar({
+  flat = false,
   position,
   onDownload,
   actions,
@@ -234,6 +243,7 @@ function Bar({
   zoom,
   pages,
 }: {
+  flat?: boolean;
   position: string;
   onDownload: (() => void) | undefined;
   actions: ReadonlyArray<Action>;
@@ -250,7 +260,7 @@ function Bar({
   const end = onDownload !== undefined || actions.some((a) => !a.isHidden);
   return (
     // Toolbar React Aria : les flèches passent d'un contrôle à l'autre.
-    <Toolbar aria-label={m.documentToolbar} className="flex h-(--bar-h) shrink-0 items-center gap-0.5 border-b border-line pr-1.5 pl-3 text-sm">
+    <Toolbar aria-label={m.documentToolbar} className={cx("flex shrink-0 items-center gap-0.5 border-b border-line pr-1.5 pl-3 text-sm", flat ? "min-h-8 bg-surface-side" : "h-(--bar-h)")}>
       <span aria-live="polite" className="mr-auto min-w-0 truncate text-fg-2 tabular-nums">
         {position}
       </span>
@@ -279,6 +289,7 @@ function Bar({
 
 function Viewer({
   frameClass,
+  flat,
   label,
   name,
   loaded,
@@ -289,6 +300,7 @@ function Viewer({
   initialZoom,
 }: {
   frameClass: string;
+  flat: boolean;
   label: string;
   name: string;
   loaded: Exclude<LoadedDocument, { format: null }>;
@@ -430,8 +442,9 @@ function Viewer({
   };
 
   return (
-    <section className={frameClass} aria-label={label} onKeyDown={onKeyDown}>
+    <section className={frameClass} aria-label={label} onKeyDown={onKeyDown} {...(flat ? { "data-appearance": "flat" } : {})}>
       <Bar
+        flat={flat}
         position={pdf ? m.pageOf(current, pdf.sizes.length) : name}
         onDownload={onDownload}
         actions={actions}

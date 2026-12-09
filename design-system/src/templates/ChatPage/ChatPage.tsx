@@ -2,7 +2,7 @@
  * Gabarit d'une page de chat avec un agent. Spec : ChatPage.spec.md. Décision : D-382.
  * Barre d'outils de Page, relevé en enfant, pied aligné sur la colonne de 760 px de ChatTranscript,
  * zone de dépôt de fichiers sur toute la page (DOM, ou survol signalé par l'app).
- * D-605 : zone `plan` (`PlanTracker`), entre les alertes et la question ; son plan déplié passe par-dessus le relevé.
+ * D-610 : zone `plan` (`PlanTracker`), entre les alertes et la question ; son plan déplié passe par-dessus le relevé.
  */
 import type { ReactNode, Ref } from "react";
 import { cx } from "../../lib/cx";
@@ -26,7 +26,7 @@ export interface ChatPageProps {
   alerts?: ReactNode;
   /**
    * Suivi du plan de l'agent (`PlanTracker`), entre les alertes et la question. Il ne défile pas avec le pied : son
-   * plan déplié grandit vers le haut, par-dessus le relevé (D-605).
+   * plan déplié grandit vers le haut, par-dessus le relevé (D-610).
    */
   plan?: ReactNode;
   /** Question ou autorisation de l'agent (`ChoicePrompt`). Bornée à 40 % de la hauteur de la page de chat, 360 px au plus ; elle défile. */
@@ -146,7 +146,7 @@ export function ChatPage({
               "box-border flex w-full shrink-0 flex-col gap-2",
               container ? "max-h-[70%] px-3 pb-3" : "mx-auto max-w-[calc(760px+32px)] px-4 pb-4",
               // Dans un cadre, le pied défile au-delà de 70 % ; avec un plan, seule la partie sous le plan défile,
-              // pour que le plan déplié passe au-dessus du pied sans être coupé (D-605).
+              // pour que le plan déplié passe au-dessus du pied sans être coupé (D-610).
               container && !plan && "overflow-y-auto",
             )}
           >

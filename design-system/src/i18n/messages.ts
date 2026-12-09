@@ -668,7 +668,7 @@ export interface SocleMessages {
   choiceAnswer: string;
   choiceSend: string;
   choiceCancel: string;
-  /* PlanTracker (D-605) */
+  /* PlanTracker (D-610) */
   /** Ligne repliée, pour les lecteurs d'écran : « Étape 2 sur 5 : Clarifier la demande ». */
   planStep: (rank: number, total: number, label: string) => string;
   planSteps: string;

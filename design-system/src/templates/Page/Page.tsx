@@ -7,7 +7,7 @@ import { cx } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useTopBarActions } from "../../patterns/AppShell/TopBarActions";
-import { BandContext, ContentZoneContext, useInContentZone, ZONE_BAND, ZONE_FRAME, ZONE_GAP } from "../../patterns/AppShell/contentZone";
+import { BandContext, ContentZoneContext, useInContentZone, ZONE_BAND, ZONE_GAP } from "../../patterns/AppShell/contentZone";
 import { Button } from "../../components/Button/Button";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
@@ -306,16 +306,15 @@ export function PageToolbar({
     </>
   );
   return (
-    <div role="toolbar" {...(actionsLabel ? { "aria-label": actionsLabel } : {})} className={cx("shrink-0", appearance === "bar" ? "border-b border-line" : "pt-3")}>
+    <div role="toolbar" {...(actionsLabel ? { "aria-label": actionsLabel } : {})} className={cx("shrink-0", appearance === "bar" && "border-b border-line")}>
       {appearance === "bar" ? (
         <PageColumn width={width} layout="flex items-center gap-2 py-2.5">
           {row}
         </PageColumn>
       ) : (
-        // `band` : un bandeau gris aux coins arrondis, dans la marge de la page, qui sépare les contrôles du contenu (D-532).
-        <PageColumn width={width}>
-          <div data-zone-band="" className={ZONE_BAND}><BandContext.Provider value={true}>{row}</BandContext.Provider></div>
-        </PageColumn>
+        // `band` : un bandeau gris carré, sur toute la largeur, un filet dessous, qui sépare les contrôles du contenu
+        // (D-532, D-608).
+        <div data-zone-band="" className={ZONE_BAND}><BandContext.Provider value={true}>{row}</BandContext.Provider></div>
       )}
     </div>
   );
@@ -426,20 +425,18 @@ export function Page({
         className={cx("min-h-0 flex-1", fill && state === "ready" ? "flex flex-col overflow-hidden" : "socle-focus-scroll overflow-auto")}>
         {refreshing && <ReloadBar placement="flush" label={m.refreshing} />}
         {zone ? (
-          // Zone sous le bandeau (D-592) : même largeur que le bandeau, 12 px entre le bandeau et chaque bloc. Un
-          // contenu qui remplit la page (tableau, schéma) est encadré, aux coins du bandeau.
+          // Zone sous le bandeau (D-608) : un contenu qui remplit la page (tableau, schéma) touche le bandeau et les
+          // bords, sans cadre ni vide ; des blocs gardent la marge de la page et 12 px entre eux.
           <ContentZoneContext.Provider value={true}>
-            <PageColumn
-              width={width}
-              layout={cx("flex flex-col pt-3 pb-(--pad)", ZONE_GAP, fill && state === "ready" && "min-h-0 flex-1")}>
-              {fill && state === "ready" ? (
-                <div data-zone-frame="" className={cx(ZONE_FRAME, "flex min-h-0 flex-1 flex-col overflow-hidden [&>*]:min-h-0 [&>*]:flex-1")}>
-                  {content}
-                </div>
-              ) : (
-                content
-              )}
-            </PageColumn>
+            {fill && state === "ready" ? (
+              <div data-page-flush="" className="flex min-h-0 flex-1 flex-col [&>*]:min-h-0 [&>*]:flex-1">
+                {content}
+              </div>
+            ) : (
+              <PageColumn width={width} layout={cx("flex flex-col pt-3 pb-(--pad)", ZONE_GAP)}>
+                {content}
+              </PageColumn>
+            )}
           </ContentZoneContext.Provider>
         ) : flush ? (
           <div data-page-flush="" className="flex min-h-0 flex-1 flex-col [&>*]:min-h-0 [&>*]:flex-1">

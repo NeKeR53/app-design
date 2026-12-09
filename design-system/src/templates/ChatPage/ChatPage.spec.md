@@ -13,7 +13,7 @@ Ne pas l'utiliser pour :
 2. **Relevé** (obligatoire) : l'enfant, un `ChatTranscript`. Il prend la hauteur restante et défile seul.
 3. **Pied** (fixe) : colonne de 760 px au plus, centrée, marges de 16 px sur les côtés et en bas, aligné sur la colonne du relevé. Zones empilées à 8 px :
    1. `alerts` (facultatif) : `Alert` liés à la saisie (sauvegarde en échec, limite atteinte) ;
-   2. `plan` (facultatif) : `PlanTracker`, une ligne ; son plan déplié grandit vers le haut, par-dessus le relevé, sans rien déplacer ; il ne défile pas avec le pied (D-605) ;
+   2. `plan` (facultatif) : `PlanTracker`, une ligne ; son plan déplié grandit vers le haut, par-dessus le relevé, sans rien déplacer ; il ne défile pas avec le pied (D-610) ;
    3. `question` (facultatif) : `ChoicePrompt` ; hauteur bornée à 40 % de la hauteur de la page de chat (360 px au plus), défile au-delà ; rien n'est rendu si la zone est vide ;
    4. `composer` (facultatif) : `ChatComposer` ;
    5. `options` (facultatif) : `ChatOptions`, juste sous la saisie, sans écart (spec de `ChatOptions`).
@@ -31,7 +31,7 @@ Aucune.
 | `actionsLabel` | `string` | aucun | Sujet des actions, pour leur nom accessible. |
 | `onActionError`, `onActionDone` | `(action, error?) => void` | aucun | Comme `Page`. |
 | `alerts` | `ReactNode` | aucun | `Alert` liés à la saisie, au-dessus de la question. |
-| `plan` | `ReactNode` | aucun | Suivi du plan de l'agent (`PlanTracker`), entre les alertes et la question. En `container`, seule la partie sous le plan défile, pour que le plan déplié ne soit pas coupé (D-605). |
+| `plan` | `ReactNode` | aucun | Suivi du plan de l'agent (`PlanTracker`), entre les alertes et la question. En `container`, seule la partie sous le plan défile, pour que le plan déplié ne soit pas coupé (D-610). |
 | `question` | `ReactNode` | aucun | Question ou autorisation de l'agent (`ChoicePrompt`). Bornée en hauteur. |
 | `composer` | `ReactNode` | aucun | La saisie (`ChatComposer`). Absente : conversation en lecture seule. |
 | `options` | `ReactNode` | aucun | La rangée d'options (`ChatOptions`). |
@@ -63,7 +63,7 @@ Aucune.
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
 | Le pied est aligné sur la colonne de 760 px du relevé, dans les deux densités | verrouillé | `Alignement` |
-| Le plan se pose entre les alertes et la question ; déplié, il passe par-dessus le relevé sans déplacer la question ni la saisie, aussi dans un cadre (D-605) | verrouillé | `AvecPlan`, `AvecPlanDansUnConteneur` |
+| Le plan se pose entre les alertes et la question ; déplié, il passe par-dessus le relevé sans déplacer la question ni la saisie, aussi dans un cadre (D-610) | verrouillé | `AvecPlan`, `AvecPlanDansUnConteneur` |
 | La question est bornée à 40 % de la hauteur de la page de chat (360 px au plus) et défile ; vide, elle ne prend pas de place | verrouillé | `QuestionLongue` |
 | Des fichiers DOM qui survolent la page montrent le cadre ; il disparaît en sortant de la page | réglable par l'app (`onDropFiles`) | `DeposerDesFichiers` |
 | Un dépôt sur la page appelle `onDropFiles` ; un dépôt déjà pris par `ChatComposer` n'est pas compté deux fois | réglable par l'app (`onDropFiles`) | `DeposerDesFichiers` |
@@ -97,7 +97,7 @@ Zone `main` d'AppShell, ou fenêtre à part (avec le suivi des conversations à 
 Contient la barre d'outils de `Page` (`ActionBar`). Reçoit `ChatTranscript`, `Alert`, `PlanTracker`, `ChoicePrompt`, `ChatComposer`, `ChatOptions`. Ne contient pas d'autre gabarit.
 
 ## Décisions
-D-111, D-217, D-371, D-375, D-377, D-382, D-582, D-605
+D-111, D-217, D-371, D-375, D-377, D-382, D-582, D-610
 
 ## Questions ouvertes
 Aucune.

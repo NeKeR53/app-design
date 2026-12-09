@@ -21,7 +21,7 @@ import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
 import { DropOverlay, useFileDrop } from "../../lib/fileDrop";
 import { useTopBarActions } from "../../patterns/AppShell/TopBarActions";
-import { BandContext, ZONE_BAND, ZONE_FRAME, ZONE_GAP } from "../../patterns/AppShell/contentZone";
+import { BandContext, ZONE_BAND } from "../../patterns/AppShell/contentZone";
 import { TileGrid, TilePreview, type ListPageThumbnail, type TileData } from "./TileGrid";
 
 export type { ListPageThumbnail } from "./TileGrid";
@@ -664,11 +664,11 @@ export function ListPage<Row extends { id: string }>({
         />
       ) : (
         inTopBar ? (
-          // Zone sous le bandeau gris (D-592) : le bandeau et le tableau ont la même largeur, 12 px d'écart ; le
-          // tableau et son pied sont encadrés, aux coins du bandeau.
-          <div className={cx("flex min-h-0 flex-1 flex-col px-(--pad) pt-3 pb-(--pad)", ZONE_GAP)}>
+          // Sous le bandeau gris, tout est accolé (D-608) : bandeau carré sur toute la largeur, tableau et pied contre
+          // lui et contre les bords, sans cadre ni vide.
+          <div className="flex min-h-0 flex-1 flex-col">
             {!firstLoad && toolbar && <div className="shrink-0">{toolbar}</div>}
-            <div data-zone-frame="" className={cx(ZONE_FRAME, "flex min-h-0 flex-1 flex-col overflow-hidden")}>
+            <div data-zone-content="" className="flex min-h-0 flex-1 flex-col overflow-hidden">
               <div ref={listRef} className="flex min-h-0 flex-1 flex-col">{list}</div>
               {footer}
             </div>

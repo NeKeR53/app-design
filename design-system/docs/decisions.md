@@ -4472,7 +4472,48 @@
 - Options écartées : demander à l'app de nettoyer son rendu (le défaut vient d'InlineEdit).
 - Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Composants/InlineEdit` : `PlusieursLignesRendu`.
 
-## D-605 — PlanTracker : le plan de l'agent au-dessus de la saisie
+## D-605 — Terminal et LogViewer à plat dans une zone
+- Date : 2026-12-09
+- Portée : `Terminal` (`appearance`, `tools`), `LogViewer` (`appearance`).
+- Décision : `appearance="flat"` pose la console ou le journal dans une zone déjà encadrée (zone du bas d'un `Workspace`) : ni cadre ni coins, toute la largeur et la hauteur. Un bandeau d'options fin, en haut, sur toute la largeur, remplace la barre d'état du bas : l'état de la console (ou « En direct » et `status` du journal) à gauche, les options à droite. « F6 pour sortir » reste pour les lecteurs d'écran ; les colonnes × lignes ne s'affichent plus.
+- Raison : demande d'Alexandre (9 décembre 2026) : dans la zone du bas, l'onglet nomme déjà le contenu ; la console et le journal doivent prendre toute la place, avec un petit bandeau pour les options, sans l'état de connexion ni « F6 pour sortir » en bas.
+- Options écartées : garder la barre d'état en bas (une ligne de plus, en double avec l'onglet) ; mettre l'état dans l'onglet (l'onglet appartient à l'app).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Stories `Composants/Terminal` et `Composants/LogViewer` : `APlat`.
+
+## D-606 — Zone du bas pleine largeur sous le bandeau sans cadre
+- Date : 2026-12-09
+- Portée : `AppShell` (marges du contenu sans cadre), `Workspace` (marges des zones). Précise D-599, D-601 et D-603.
+- Décision : sous le bandeau d'AppShell sans cadre, un `Workspace` pose lui-même ses marges. Le centre garde `--pad` à gauche, à droite (sans zone droite) et en bas (sans zone du bas) ; la zone droite, encadrée, garde `--pad` à droite et en bas. La zone du bas touche la sidebar et le bas de la fenêtre, sur toute la largeur du centre, avec un filet en haut (et à droite, coin arrondi, près de la zone droite). Une autre page sans cadre garde les marges `--pad` de la zone qui défile.
+- Raison : demande d'Alexandre (9 décembre 2026) : le panneau du bas (console, journaux) doit toucher le menu de gauche et prendre tout l'espace ; il commençait 12 px après lui.
+- Options écartées : marges négatives (rognées par la zone qui défile) ; zone du bas encadrée sur quatre côtés (un blanc entre elle et la sidebar).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Patterns/AppShell` : `SansCadreAvecZones`.
+
+## D-607 — DocumentViewer à plat ; fond du terminal sous la dernière ligne
+- Date : 2026-12-09
+- Portée : `DocumentViewer` (`appearance`), `Terminal` (feuille de styles). Suit D-605.
+- Décision : `DocumentViewer appearance="flat"` pose le document dans une zone déjà encadrée : ni cadre ni coins, toute la largeur et la hauteur du conteneur, pendant la lecture comme une fois prêt ; la barre d'outils devient un bandeau fin en haut, comme `Terminal` et `LogViewer` à plat. Le fond de la vue d'xterm est transparent même quand la feuille d'xterm de l'app est hors couche : sous la dernière ligne, c'est le fond du terminal.
+- Raison : retour d'Alexandre (9 décembre 2026) : en Aperçu, Exigences et Tests montraient un double cadre (le squelette puis le cadre du lecteur dans le cadre de la zone), Architecture un seul ; il veut la même chose partout. Dans la zone du bas, une bande noire d'environ 8 px restait sous la console.
+- Options écartées : retirer le cadre du lecteur par défaut (un lecteur posé seul dans une page garde son cadre) ; ajuster la hauteur de la console à un multiple de ligne (un vide resterait).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Stories `Composants/DocumentViewer` : `APlat` ; `Composants/Terminal` : `APlat`.
+
+## D-608 — Mise en page accolée
+- Date : 2026-12-09
+- Portée : AppShell (`contentLayout`), `Workspace` (marge du centre). Option à côté de D-592, D-601, D-603 et D-606, qui restent le défaut (`inset`).
+- Décision : `AppShell contentLayout="joined"` accole tout. Le bandeau gris est carré, sur toute la largeur du contenu, avec un filet dessous. Le contenu part du menu de gauche, sans cadre ni vide autour (un tableau touche les bords ; ses cellules gardent leur marge). Les zones d'un `Workspace` sont séparées par des filets de 1 px, sans écart ni coins ; la zone droite et la zone du bas touchent les bords droit et bas, et se touchent entre elles. Avec `contentFrame="none"`, une marge `--pad` reste autour des blocs de la page (cartes).
+- Raison : retour d'Alexandre (9 décembre 2026) : « je préfère largement quand tout est accolé » ; plus de coins arrondis ni d'écarts entre le bandeau, le centre et les panneaux.
+- Options écartées : changer le défaut (les autres apps du socle gardent la mise en page validée en D-592) ; bandeau limité à la largeur du centre (le bandeau d'AppShell est au-dessus du `Workspace` entier).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Stories `Patterns/AppShell` : `Accolee`, `AccoleeSansCadre`.
+
+## D-609 — La mise en page accolée devient la seule
+- Date : 2026-12-09
+- Portée : AppShell (option `contentLayout` retirée), `Workspace`, `Page` et `ListPage` en bandeau, bandeau gris (`ZONE_BAND`). Remplace D-592 (géométrie en encarts), D-601, D-603 et D-606 ; précise D-608. Version majeure.
+- Décision : une seule mise en page du contenu, accolée. Le bandeau gris est carré, sur toute la largeur, un filet dessous (son filet compté dans sa hauteur). Sous lui, le contenu touche le bandeau, le menu de gauche et les bords, sans cadre, coins ni écart : `AppShell`, `Page` en bandeau (un contenu `fill` touche le bandeau ; des blocs gardent la marge de la page) et `ListPage` sous un `TopBarActionsProvider` (tableau et pied contre le bandeau). Les zones d'un `Workspace` sont séparées par des filets. `contentFrame="none"` garde une marge `--pad` autour des blocs d'une page. Le mode en encarts (bandeau arrondi, contenu encadré à 12 px) et l'option `contentLayout` sont retirés.
+- Raison : décision d'Alexandre (9 décembre 2026) : « je veux que ça soit le seul et unique content layout […] comme ça, on est tout pareil ».
+- Options écartées : garder `inset` par défaut avec une option (deux rendus à tenir) ; `joined` par défaut, `inset` en option (même raison).
+- Migration : retirer `contentLayout` des appels à `AppShell`. Un test qui visait `[data-zone-frame]` vise `[data-zone-content]` (contenu d'AppShell, tableau d'une `ListPage`).
+- Validation : décision d'Alexandre, 2026-12-09. Stories `Patterns/AppShell` : `BandeauDeLaPage`, `Accolee`, `AccoleeSansCadre`, `PageRemplieSousLeBandeau` ; `Patterns/TopBarActions` : `PageComposee`, `ListeSansEnTete`, `SelectionDansLeBandeau`.
+
+## D-610 — PlanTracker : le plan de l'agent au-dessus de la saisie
 - Date : 2026-12-09
 - Portée : `PlanTracker` (nouveau), `ChatPage` (zone `plan`), icônes internes `Circle` et `CircleDot`.
 - Décision : une ligne de 32 px au-dessus de la saisie, avec l'étape en cours et son rang (« 2/5 · Clarifier la demande »), mise à jour à chaque avancement. La souris sur la ligne déplie tout le plan vers le haut, par-dessus le relevé : la ligne, la question et la saisie ne bougent pas ; la souris partie, il se replie. Clavier : Entrée ou Espace déplie, Échap replie ; écran tactile : un appui déplie, un second replie. Le changement d'étape s'annonce (`aria-live="polite"`). Sans étape en cours, la première à faire en tient lieu. Plan terminé ou vide : rien n'est rendu. Dans `ChatPage`, zone `plan` entre les alertes et la question : la question reste au plus près de la saisie, car elle attend une réponse. En `layout="container"`, seule la partie sous le plan défile, pour que le plan déplié ne soit pas coupé.
