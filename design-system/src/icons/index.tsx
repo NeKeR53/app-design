@@ -35,6 +35,8 @@ export const ICON_NAMES = [
   "CircleCheck",
   "CircleInfo",
   "CircleAlert",
+  "Circle",
+  "CircleDot",
   "ChevronUp",
   "Copy",
   "WrapText",
@@ -245,6 +247,16 @@ export const CircleAlert = icon(
     <path d="M12 8v4M12 16h.01" />
   </>,
   "CircleAlert",
+);
+
+/* PlanTracker (D-601) : étape à faire, étape en cours. */
+export const Circle = icon(<circle cx="12" cy="12" r="10" />, "Circle");
+export const CircleDot = icon(
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <circle cx="12" cy="12" r="3" fill="currentColor" />
+  </>,
+  "CircleDot",
 );
 
 /* Terminal et LogViewer (D-285) */
