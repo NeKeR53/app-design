@@ -171,7 +171,7 @@ export const SortieClavier: Story = {
     await waitFor(() => expect(canvasElement.querySelector(".xterm-helper-textarea")).not.toBeNull(), { timeout: 4000 });
     const input = canvasElement.querySelector<HTMLTextAreaElement>(".xterm-helper-textarea")!;
     input.focus();
-    // Pas d'anneau autour du terminal (D-611) : le curseur montre le focus.
+    // Pas d'anneau autour du terminal (D-617) : le curseur montre le focus.
     const frame = getComputedStyle(canvas.getByRole("region", { name: "Console" }));
     await expect(frame.outlineStyle).toBe("none");
     await userEvent.keyboard("{F6}");
@@ -252,13 +252,13 @@ export const APlat: Story = {
     await waitFor(() => expect(statusOf(canvasElement)).toHaveTextContent("Connecté"), { timeout: 4000 });
     const section = canvasElement.querySelector<HTMLElement>("section")!;
     await expect(getComputedStyle(section).borderTopWidth).toBe("0px");
-    // Focus dans le terminal : aucun contour autour (D-611).
+    // Focus dans le terminal : aucun contour autour (D-617).
     canvasElement.querySelector<HTMLTextAreaElement>(".xterm-helper-textarea")?.focus();
     await expect(getComputedStyle(section).outlineStyle).toBe("none");
     const band = canvasElement.querySelector<HTMLElement>("[data-terminal-band]")!;
     await expect(band).toContainElement(statusOf(canvasElement));
     await expect(within(band).getByRole("button", { name: "Effacer" })).toBeVisible();
-    // Contrôles au rayon standard du socle (D-615).
+    // Contrôles au rayon standard du socle (D-621).
     await expect(getComputedStyle(within(band).getByRole("button", { name: "Effacer" })).borderTopLeftRadius).not.toBe("0px");
     // Le bandeau est en haut, sur toute la largeur ; ni « F6 », ni colonnes × lignes à l'écran.
     await expect(Math.round(band.getBoundingClientRect().top)).toBe(Math.round(section.getBoundingClientRect().top));

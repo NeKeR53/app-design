@@ -1,5 +1,5 @@
 /*
- * Zone de contenu accolée, commune à AppShell et WindowFrame (D-608, D-609, D-614) : le bandeau gris des actions de la
+ * Zone de contenu accolée, commune à AppShell et WindowFrame (D-608, D-609, D-620) : le bandeau gris des actions de la
  * page, puis le contenu qui touche le bandeau et les bords. Usage interne.
  */
 import type { ReactNode, Ref } from "react";

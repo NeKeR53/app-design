@@ -235,7 +235,7 @@ export function Terminal({ label, engine, connection, onResize, state, reason, r
       ref={container}
       aria-label={label}
       className={cx(
-        // Pas d'anneau de focus autour du terminal (D-611) : le curseur d'xterm, plein quand le terminal a le focus, le
+        // Pas d'anneau de focus autour du terminal (D-617) : le curseur d'xterm, plein quand le terminal a le focus, le
         // montre déjà ; un contour coupé par la zone qui le contient gênait.
         "socle-box socle-terminal flex min-w-0 flex-col overflow-hidden rounded-md border border-solid border-line bg-surface font-sans",
         fill ? "min-h-0 flex-1" : "h-[min(560px,max(280px,calc(100dvh-240px)))]",

@@ -137,7 +137,7 @@ export const TitreLong: Story = {
 
 
 /**
- * Le shell de la fenêtre principale dans une fenêtre secondaire (D-614) : barre de titre, bandeau des actions, contenu
+ * Le shell de la fenêtre principale dans une fenêtre secondaire (D-620) : barre de titre, bandeau des actions, contenu
  * au centre, zone droite et zone du bas affichables (boutons au bout du bandeau) ou fixes, tout accolé.
  */
 export const ShellComplet: Story = {

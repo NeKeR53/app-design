@@ -497,7 +497,7 @@ export const DansUnDialogNatif: Story = {
   },
 };
 
-/** Largeur fixe dans une colonne étroite (D-613) : `lg` ne déborde pas d'une piste de grille `auto`, et garde 360 px ailleurs. */
+/** Largeur fixe dans une colonne étroite (D-619) : `lg` ne déborde pas d'une piste de grille `auto`, et garde 360 px ailleurs. */
 export const ColonneEtroite: Story = {
   render: () => (
     <div className="flex flex-col gap-4">

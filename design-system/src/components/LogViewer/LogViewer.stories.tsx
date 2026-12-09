@@ -324,7 +324,7 @@ export const APlat: Story = {
     const toolbar = within(canvasElement).getByRole("toolbar", { name: "Outils du journal" });
     await expect(toolbar).toHaveTextContent("En direct");
     await expect(toolbar).toHaveTextContent("Mis à jour à 09:14");
-    // Contrôles au rayon standard du socle, pas carrés (D-615).
+    // Contrôles au rayon standard du socle, pas carrés (D-621).
     for (const el of toolbar.querySelectorAll<HTMLElement>("button.socle-btn"))
       await expect(getComputedStyle(el).borderTopLeftRadius).not.toBe("0px");
     // Pas de barre d'état en bas : le journal va jusqu'au bord.
@@ -373,7 +373,7 @@ function JobsLog() {
   );
 }
 
-/** Log CI (D-612) : jobs et pipelines appelés à droite, au-dessus des erreurs ; état centré ; flèches de recherche seulement pendant une recherche. */
+/** Log CI (D-618) : jobs et pipelines appelés à droite, au-dessus des erreurs ; état centré ; flèches de recherche seulement pendant une recherche. */
 export const PanneauDesJobs: Story = {
   globals: { density: "desktop" },
   render: () => <JobsLog />,
@@ -408,7 +408,7 @@ export const PanneauDesJobs: Story = {
     const liveText = textBox("En direct");
     const updated = textBox("Actualisé");
     await expect([liveText.top, liveText.bottom]).toEqual([updated.top, updated.bottom]);
-    // Pas de vide réservé après la recherche hors recherche (D-615) ; la recherche est centrée comme les boutons.
+    // Pas de vide réservé après la recherche hors recherche (D-621) ; la recherche est centrée comme les boutons.
     const field = c.getByRole("combobox", { name: "Rechercher dans le journal" }).closest<HTMLElement>(".socle-box")!;
     await expect(Math.round(state.left - field.getBoundingClientRect().right)).toBeLessThanOrEqual(8);
     const button = c.getByRole("button", { name: /Niveau/ }).getBoundingClientRect();

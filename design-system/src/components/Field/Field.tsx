@@ -16,7 +16,7 @@ import { Lock } from "../../icons";
 /** Largeurs d'un champ (D-133) : 96, 160, 240, 360 px ou toute la place ; jamais plus large que le conteneur. */
 export type FieldWidth = "xs" | "sm" | "md" | "lg" | "full";
 
-// Toute la place, plafonnée à la largeur annoncée (D-613) : une largeur fixe ne déborde jamais de sa colonne, même
+// Toute la place, plafonnée à la largeur annoncée (D-619) : une largeur fixe ne déborde jamais de sa colonne, même
 // dans une piste de grille `auto` qui se règle sur son contenu (colonne valeur d'un panneau de détail).
 const widths: Record<FieldWidth, string> = {
   xs: "w-full max-w-24",

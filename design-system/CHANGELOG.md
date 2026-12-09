@@ -2,39 +2,21 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
-## [2.3.1] — 2026-12-09
+## [2.4.0] — 2026-12-09
 
-### Corrigé
-- Contrôles des bandeaux (bandeau gris, bandeau à plat de `LogViewer`, `Terminal`, `DocumentViewer`) : retour au rayon standard du socle ; seuls le bandeau et les zones restent carrés (D-615, annule D-610).
-- `LogViewer` à plat : « En direct » et l'état sur une seule ligne de texte, même ligne de base ; plus de vide après le champ de recherche hors recherche (D-615).
-
-## [2.3.0] — 2026-12-09
+Fusion de la branche socle-1.87-cadre (ses versions 2.1.0 à 2.3.1, utilisées par OneApp) dans main (2.2.1). Ses décisions D-610 à D-615 deviennent D-616 à D-621 : main avait déjà pris ces numéros.
 
 ### Ajouté
-- `WindowFrame` : le shell de la fenêtre principale sans menu (D-614). `contentBar` et `contentBarActions` posent le bandeau gris d'`AppShell` sous la barre de titre ; le contenu est accolé ; un `Workspace` y pose une zone droite et une zone du bas, affichables ou fixes, avec leurs boutons au bout du bandeau. `contentFrame="none"` pour des blocs avec marge.
-
-## [2.2.1] — 2026-12-09
-
-### Corrigé
-- Champs (`width` `xs` à `lg`) : la largeur est un plafond, le champ ne déborde plus d'une colonne étroite, même dans une piste de grille `auto` (D-613).
-
-## [2.2.0] — 2026-12-09
-
-### Ajouté
-- `LogViewer` `sources` (type `LogViewerSource`) : listes à choisir (jobs, pipelines appelés) en haut du panneau de droite, au-dessus des erreurs ; panneau ouvert au départ, bouton « Panneau latéral » (D-612).
+- `WindowFrame` : le shell de la fenêtre principale sans menu (D-620). `contentBar` et `contentBarActions` posent le bandeau gris d'`AppShell` sous la barre de titre ; le contenu est accolé ; un `Workspace` y pose une zone droite et une zone du bas, affichables ou fixes, avec leurs boutons au bout du bandeau. `contentFrame="none"` pour des blocs avec marge.
+- `LogViewer` `sources` (type `LogViewerSource`) : listes à choisir (jobs, pipelines appelés) en haut du panneau de droite, au-dessus des erreurs ; panneau ouvert au départ, bouton « Panneau latéral » (D-618).
 
 ### Modifié
-- `LogViewer` : en `flat`, « En direct » et l'état sur une seule ligne de texte, centrée ; flèches précédent et suivant seulement pendant une recherche (D-612).
-
-## [2.1.1] — 2026-12-09
+- `LogViewer` à plat : « En direct » et l'état sur une seule ligne de texte, même ligne de base ; flèches précédent et suivant et « n sur N » seulement pendant une recherche (D-618, D-621).
 
 ### Corrigé
-- `Terminal` : plus d'anneau de focus autour du terminal, à plat ou encadré (D-611). Le curseur montre le focus ; le contraste élevé garde son contour.
-
-## [2.1.0] — 2026-12-09
-
-### Modifié
-- Contrôles carrés dans les bandeaux accolés (D-610) : bandeau gris (`contentBar`, `Page` et `ListPage` en bandeau) et bandeau à plat de `LogViewer`, `Terminal` et `DocumentViewer`. Champs, boutons et sélecteurs n'ont plus de coins ; pastilles et menus ouverts gardent les leurs.
+- Champs (`width` `xs` à `lg`) : la largeur est un plafond, le champ ne déborde plus d'une colonne étroite, même dans une piste de grille `auto` (D-619).
+- `Terminal` : plus d'anneau de focus autour du terminal, à plat ou encadré (D-617). Le curseur montre le focus ; le contraste élevé garde son contour.
+- Contrôles des bandeaux : rayon standard du socle ; seuls le bandeau et les zones sont carrés (D-621, annule D-616 : contrôles carrés, publiée seulement sur socle-1.87-cadre).
 
 ## [2.0.0] — 2026-12-09
 

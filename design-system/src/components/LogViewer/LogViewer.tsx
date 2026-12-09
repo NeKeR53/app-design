@@ -88,7 +88,7 @@ export interface LogViewerProps {
    */
   appearance?: "framed" | "flat";
   /**
-   * Listes à choisir dans le panneau de droite, au-dessus de la liste des erreurs (D-612) : jobs d'un pipeline,
+   * Listes à choisir dans le panneau de droite, au-dessus de la liste des erreurs (D-618) : jobs d'un pipeline,
    * pipelines appelés. Chaque liste a un titre, ses éléments (état, durée en `meta`) et l'élément affiché. Le panneau
    * est ouvert au départ dès qu'il y a une liste, même sans erreur ; son bouton devient « Panneau latéral ».
    */
@@ -102,7 +102,7 @@ export interface LogViewerProps {
   ref?: Ref<LogViewerHandle>;
 }
 
-/** Une liste du panneau de droite de `LogViewer` (D-612). */
+/** Une liste du panneau de droite de `LogViewer` (D-618). */
 export interface LogViewerSource {
   /** Titre de la liste, au-dessus d'elle : « Jobs », « Pipelines appelés ». */
   label: string;
@@ -653,18 +653,18 @@ export function LogViewer({
           </DropdownMenu>
         ) : null}
         <SearchInput label={m.logSearch} onChange={(criteria) => setQuery(criteria.text)} />
-        {/* « n sur N » : sa place n'existe que pendant une recherche, pas de vide après le champ (D-615). */}
+        {/* « n sur N » : sa place n'existe que pendant une recherche, pas de vide après le champ (D-621). */}
         <span id={searchId} aria-live="polite" className={cx("text-sm whitespace-nowrap text-fg-3 tabular-nums", needle ? "min-w-16" : "sr-only")}>
           {needle ? (matches.length ? m.matchOf(Math.max(matchPos, 0) + 1, matches.length) : m.noMatchingLine) : ""}
         </span>
-        {/* Précédente et suivante : seulement pendant une recherche, où elles ont un sens (D-612). */}
+        {/* Précédente et suivante : seulement pendant une recherche, où elles ont un sens (D-618). */}
         {needle ? (
           <>
             <IconButton icon={<ChevronUp />} label={m.previousMatch} shortcut="Shift+F3" isDisabled={!matches.length} onPress={() => move(-1)} />
             <IconButton icon={<ChevronDown />} label={m.nextMatch} shortcut="F3" isDisabled={!matches.length} onPress={() => move(1)} />
           </>
         ) : null}
-        {/* « En direct » et l'état dans une seule ligne de texte (D-612, D-615) : une même ligne de base, quels que soient
+        {/* « En direct » et l'état dans une seule ligne de texte (D-618, D-621) : une même ligne de base, quels que soient
             la police et le zoom de l'écran ; le point est posé au milieu de cette ligne. */}
         {flat && (live || status) ? (
           <span data-log-state="" className="block text-sm leading-5 whitespace-nowrap text-fg-2">
@@ -751,7 +751,7 @@ export function LogViewer({
         </div>
         {(levelInfo || hasSources) && errorsOpen ? (
           <aside aria-label={hasSources ? m.sidePanel : m.logErrors} className="flex max-h-[40%] min-h-0 flex-none flex-col overflow-auto border-t border-solid border-line tablet:max-h-none tablet:w-[260px] tablet:border-t-0 tablet:border-l">
-            {/* Les listes de l'app d'abord (jobs, pipelines appelés), puis les erreurs (D-612). */}
+            {/* Les listes de l'app d'abord (jobs, pipelines appelés), puis les erreurs (D-618). */}
             {sources?.map((source) => (
               <section key={source.label} aria-label={source.label} data-log-source="" className="flex-none border-b border-solid border-line pb-1">
                 <h2 className="m-0 px-3 pt-2 pb-1 text-sm font-medium text-fg-3">{source.label}</h2>

@@ -4513,7 +4513,7 @@
 - Migration : retirer `contentLayout` des appels à `AppShell`. Un test qui visait `[data-zone-frame]` vise `[data-zone-content]` (contenu d'AppShell, tableau d'une `ListPage`).
 - Validation : décision d'Alexandre, 2026-12-09. Stories `Patterns/AppShell` : `BandeauDeLaPage`, `Accolee`, `AccoleeSansCadre`, `PageRemplieSousLeBandeau` ; `Patterns/TopBarActions` : `PageComposee`, `ListeSansEnTete`, `SelectionDansLeBandeau`.
 
-## D-610 — Contrôles carrés dans les bandeaux accolés (annulée par D-615)
+## D-616 — Contrôles carrés dans les bandeaux accolés (annulée par D-621)
 - Date : 2026-12-09
 - Portée : bandeau gris (`ZONE_BAND` : `AppShell contentBar`, `Page` en bandeau, `ListPage` sous un `TopBarActionsProvider`) et bandeau à plat de `LogViewer`, `Terminal` et `DocumentViewer` (`appearance="flat"`). Prolonge D-609.
 - Décision : dans ces bandeaux, les champs, boutons et sélecteurs n'ont plus de coins : les rayons `--radius-sm`, `--radius-md` et `--radius-lg` valent 0 dans le bandeau (`SQUARE_CONTROLS`). Une pastille (`rounded-full`) garde sa forme ; un menu ou une liste qui s'ouvre (hors du bandeau) garde ses coins.
@@ -4521,7 +4521,7 @@
 - Options écartées : une prop par composant (chaque app devrait y penser) ; tout le socle sans coins (hors demande).
 - Validation : stories `LogViewer` `APlat`, `Terminal` `APlat`, `Patterns/TopBarActions` (boutons du bandeau).
 
-## D-611 — Pas d'anneau de focus autour du terminal
+## D-617 — Pas d'anneau de focus autour du terminal
 - Date : 2026-12-09
 - Portée : `Terminal`, `appearance` `flat` et `framed`. Remplace, pour le terminal, l'anneau commun de D-425.
 - Décision : le terminal n'a plus d'anneau de focus autour de lui. Le curseur d'xterm montre le focus : plein quand le terminal a le focus, en contour sinon. En contraste élevé (`forced-colors`), le contour `Highlight` reste.
@@ -4529,7 +4529,7 @@
 - Options écartées : garder l'anneau en `framed` seulement (une console de page plein écran a le même défaut) ; le poser à l'intérieur (il double le curseur).
 - Validation : stories `Terminal` `SortieClavier` et `APlat`.
 
-## D-612 — LogViewer : jobs dans le panneau de droite, état centré, flèches de recherche à la demande
+## D-618 — LogViewer : jobs dans le panneau de droite, état centré, flèches de recherche à la demande
 - Date : 2026-12-09
 - Portée : `LogViewer` (option `sources`, type `LogViewerSource`), barre d'outils. Prolonge D-287 et D-605.
 - Décision : (1) `sources` pose une ou plusieurs listes à choisir en haut du panneau de droite (260 px), au-dessus de la liste des erreurs : jobs d'un pipeline, pipelines appelés, avec leur état et une durée en `meta`. Le panneau est ouvert au départ dès qu'il y a une liste, même sans erreur ; son bouton devient « Panneau latéral ». Sous 641 px, tout passe sous les lignes. (2) En `flat`, « En direct » (point `--success`) et `status` forment une seule ligne de texte du même corps, centrée comme les contrôles. (3) Les flèches « Résultat précédent » et « Résultat suivant » n'apparaissent que pendant une recherche.
@@ -4537,7 +4537,7 @@
 - Options écartées : une colonne de jobs à gauche du journal (une deuxième colonne, D-287 garde un seul panneau) ; garder les flèches désactivées hors recherche (elles ne disent rien).
 - Validation : story `PanneauDesJobs`.
 
-## D-613 — Largeur d'un champ : plafond, jamais débordement
+## D-619 — Largeur d'un champ : plafond, jamais débordement
 - Date : 2026-12-09
 - Portée : tous les champs bâtis sur `fieldRoot` (TextField, TextArea, Select, ComboBox, DatePicker, Slider, MarkdownEditor…). Précise D-133.
 - Décision : les largeurs `xs`, `sm`, `md` et `lg` sont des plafonds : le champ prend la place de sa colonne jusqu'à 96, 160, 240 ou 360 px. Avec la place, rien ne change ; dans une colonne plus étroite (colonne valeur d'un panneau de détail, piste de grille `auto`), le champ se réduit au lieu de déborder.
@@ -4545,7 +4545,7 @@
 - Options écartées : demander à chaque conteneur une piste `minmax(0,1fr)` (règle à rappeler partout).
 - Validation : story `ComboBox` `ColonneEtroite` (échoue sans le correctif).
 
-## D-614 — WindowFrame : le shell de la fenêtre principale, sans menu
+## D-620 — WindowFrame : le shell de la fenêtre principale, sans menu
 - Date : 2026-12-09
 - Portée : `WindowFrame` (options `contentBar`, `contentBarActions`, `contentFrame`) ; bandeau et contenu partagés avec `AppShell` (`ContentArea`, interne). Précise D-583.
 - Décision : une fenêtre secondaire reprend le shell de la fenêtre principale, sans menu de gauche ni barre de navigation : sous la barre de titre, le même bandeau gris carré (contrôles à gauche, actions à droite), puis le contenu accolé. Avec un `Workspace`, le centre, une zone droite et une zone du bas, affichables ou fixes, redimensionnables, séparés par des filets ; leurs boutons d'affichage viennent au bout du bandeau. Le titre reste dans la barre de titre ; aucune action n'y va.
@@ -4553,10 +4553,10 @@
 - Options écartées : `AppShell` sans sidebar (sa barre du haut porte la navigation, l'historique et les onglets) ; des actions dans la barre de titre (elle déplace la fenêtre, D-458) ; un nouveau gabarit (deux cadres de fenêtre à tenir).
 - Validation : story `Templates/WindowFrame` `ShellComplet`.
 
-## D-615 — Contrôles au rayon standard dans les bandeaux ; état du journal sur une seule ligne de texte
+## D-621 — Contrôles au rayon standard dans les bandeaux ; état du journal sur une seule ligne de texte
 - Date : 2026-12-09
-- Portée : bandeau gris (`ZONE_BAND`), bandeau à plat de `LogViewer`, `Terminal` et `DocumentViewer`. Annule D-610 ; précise D-612.
+- Portée : bandeau gris (`ZONE_BAND`), bandeau à plat de `LogViewer`, `Terminal` et `DocumentViewer`. Annule D-616 ; précise D-618.
 - Décision : (1) les champs, boutons et sélecteurs d'un bandeau gardent le rayon standard du socle ; seuls le bandeau et les zones sont carrés (D-609). (2) Dans le bandeau à plat de `LogViewer`, « En direct » (point `--success`) et l'état de l'app (`status`) sont dans une seule ligne de texte : ils partagent la même ligne de base, quels que soient la police et le zoom de l'écran (Windows à 125 et 150 %). (3) « n sur N » n'occupe de place que pendant une recherche : plus de vide de 64 px après le champ de recherche.
 - Raison : retour d'Alexandre (9 décembre 2026) : les contrôles carrés « détonnent », ça fait « composant maison » ; « en direct » et « actualisé » ne sont « pas à la même hauteur », « un pixel ou deux d'écart » ; « un décalage entre la barre de recherche et tout ».
-- Options écartées : garder D-610 dans les seuls bandeaux à plat (même écart avec le reste du design) ; aligner les deux textes par centrage de boîtes (dépend des arrondis au zoom).
+- Options écartées : garder D-616 dans les seuls bandeaux à plat (même écart avec le reste du design) ; aligner les deux textes par centrage de boîtes (dépend des arrondis au zoom).
 - Validation : story `LogViewer` `PanneauDesJobs` (densité desktop : mêmes bornes de texte au pixel, pas de vide après la recherche), `APlat` ; `Terminal` `APlat`.

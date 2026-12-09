@@ -16,16 +16,16 @@ export interface WindowFrameProps {
   title: string;
   /**
    * Contenu de la fenêtre : il remplit la place sous la barre (et sous le bandeau) et gère son propre défilement. Pour
-   * une zone droite ou une zone du bas, affichables ou fixes, un `Workspace` (D-614).
+   * une zone droite ou une zone du bas, affichables ou fixes, un `Workspace` (D-620).
    */
   children: ReactNode;
   /**
-   * Bandeau gris sous la barre, partie gauche (D-614) : recherche, filtres, sélecteurs. Le même que celui d'`AppShell`
+   * Bandeau gris sous la barre, partie gauche (D-620) : recherche, filtres, sélecteurs. Le même que celui d'`AppShell`
    * (`contentBar`), carré, sur toute la largeur.
    */
   contentBar?: ReactNode;
   /**
-   * Bandeau, partie droite (D-614) : les actions sur le contenu. Les boutons d'affichage des zones d'un `Workspace`
+   * Bandeau, partie droite (D-620) : les actions sur le contenu. Les boutons d'affichage des zones d'un `Workspace`
    * suivent, tout à droite. Seul, il suffit à afficher le bandeau.
    */
   contentBarActions?: ReactNode;
@@ -35,7 +35,7 @@ export interface WindowFrameProps {
 
 function WindowFrameView({ title, children, contentBar, contentBarActions, contentFrame = "frame" }: WindowFrameProps) {
   const { platform, isFullscreen, windowControls } = useSocle();
-  // Le même shell que la fenêtre principale, sans menu ni barre de navigation (D-614) : bandeau des actions, puis le
+  // Le même shell que la fenêtre principale, sans menu ni barre de navigation (D-620) : bandeau des actions, puis le
   // contenu accolé ; les boutons d'affichage des zones d'un `Workspace` arrivent au bout du bandeau.
   const [zonesSlot, setZonesSlot] = useState<HTMLElement | null>(null);
   const bar = usePageBarHost(zonesSlot);
