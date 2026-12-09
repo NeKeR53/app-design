@@ -98,6 +98,20 @@ export const Fermeture: Story = {
   },
 };
 
+/** Clic du milieu : ferme la vue, sans lancer le défilement automatique du navigateur (D-612). */
+export const ClicDuMilieu: Story = {
+  render: () => <Demo />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const tab = c.getByRole("tab", { name: /Rapport trimestriel/ });
+    const down = new MouseEvent("mousedown", { button: 1, buttons: 4, bubbles: true, cancelable: true });
+    tab.dispatchEvent(down);
+    await expect(down.defaultPrevented).toBe(true);
+    tab.dispatchEvent(new MouseEvent("auxclick", { button: 1, bubbles: true, cancelable: true }));
+    await waitFor(() => expect(c.queryByRole("tab", { name: /Rapport trimestriel/ })).toBeNull());
+  },
+};
+
 /** Suppr ferme la vue fermable qui a le focus. */
 export const FermetureClavier: Story = {
   render: () => <Demo />,

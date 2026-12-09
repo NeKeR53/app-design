@@ -4528,3 +4528,11 @@
 - Raison : Alfred garde un seul Workspace monté (ses pages gardées ne sont jamais remontées) et lui donne un `id` par page. Avant, la valeur lue au montage restait, et la largeur réglée sur une page s'appliquait à toutes : signalé par Alexandre.
 - Options écartées : une `key` React sur le Workspace côté app (remonte le centre et les pages gardées) ; une option `persistKey` par zone (l'`id` est déjà la clé de mémoire de la page, D-598).
 - Validation : signalement d'Alexandre, 2026-12-09. Story `Motifs/Workspace` : `TailleParPage`.
+
+## D-612 — Tabs : le clic du milieu ferme, sans défilement automatique
+- Date : 2026-12-09
+- Portée : `Tabs` (et donc les onglets des zones d'un `Workspace`).
+- Décision : l'appui du bouton du milieu sur un onglet est annulé (`preventDefault` sur `mousedown`) ; le relâcher (`auxclick`) ferme la vue si elle est fermable.
+- Raison : signalé par Alexandre dans Alfred. Avec beaucoup d'onglets dans le panneau de droite, la rangée déborde ; le clic du milieu lançait le défilement automatique du navigateur et l'onglet restait ouvert.
+- Options écartées : couper le débordement de la rangée (les onglets en trop restent atteignables par la liste des vues) ; fermer dès l'appui (une fermeture se fait au relâcher, comme dans un navigateur).
+- Validation : signalement d'Alexandre, 2026-12-09. Story `Composants/Tabs` : `ClicDuMilieu`.

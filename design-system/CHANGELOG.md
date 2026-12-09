@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.1.2] — 2026-12-09
+
+### Corrigé
+- `Tabs` (D-612) : un clic du milieu sur un onglet ne lance plus le défilement automatique du navigateur quand la rangée déborde (Windows, Linux) ; il ferme la vue fermable, comme prévu. Vaut pour les onglets des zones d'un `Workspace`.
+
 ## [2.1.1] — 2026-12-09
 
 ### Corrigé
