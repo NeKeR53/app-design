@@ -81,6 +81,12 @@ export interface LogViewerProps {
   actions?: (view: LogViewerView) => Action[];
   /** Occupe la hauteur restante du conteneur (colonne flexible). */
   fill?: boolean;
+  /**
+   * `flat` (D-605) : dans une zone déjà encadrée (zone du bas d'un `Workspace`). Ni cadre ni coins, toute la largeur
+   * et la hauteur ; la barre d'outils devient un bandeau d'options fin ; pas de barre d'état en bas : « En direct » et
+   * `status` passent dans le bandeau.
+   */
+  appearance?: "framed" | "flat";
   /** Liste des erreurs ouverte au départ (`levels`) : journal d'un échec (D-564). */
   defaultErrorsOpen?: boolean;
   /** Complète la barre d'état, après les compteurs : heure de mise à jour, source suivante (D-564). */
@@ -238,6 +244,7 @@ export function LogViewer({
   tools,
   actions,
   fill = false,
+  appearance = "framed",
   defaultErrorsOpen = false,
   status,
   onFollowChange,
@@ -592,22 +599,25 @@ export function LogViewer({
   const viewEmpty = shownCount === 0;
   const pageView: LogViewerView = { text: displayedText, level, empty: viewEmpty };
   const pageActions = actions?.(pageView) ?? [];
+  const flat = appearance === "flat";
   const levelName = { all: m.levelAll, warning: m.levelWarning, error: m.levelError }[level];
 
   return (
     <section
       aria-label={label}
       onKeyDown={onKeyDown}
+      {...(flat ? { "data-appearance": "flat" } : {})}
       className={cx(
-        "socle-box flex min-w-0 flex-col overflow-hidden rounded-md border border-solid border-line bg-surface font-sans text-md text-fg",
-        fill ? "min-h-0 flex-1" : "h-[min(560px,max(280px,calc(100dvh-240px)))]",
+        "flex min-w-0 flex-col overflow-hidden bg-surface font-sans text-md text-fg",
+        !flat && "socle-box rounded-md border border-solid border-line",
+        flat || fill ? "min-h-0 flex-1" : "h-[min(560px,max(280px,calc(100dvh-240px)))]",
       )}
     >
       {/* Toolbar React Aria : les flèches passent d'un contrôle à l'autre. Dans un champ texte
           (recherche, outils fournis), gauche et droite restent au curseur : l'enveloppe arrête
           l'événement avant la Toolbar, sans bloquer le déplacement natif du curseur. */}
       <div className="contents" onKeyDownCapture={keepArrowsInTextField}>
-      <Toolbar aria-label={m.logTools} className="flex flex-none flex-wrap items-center gap-1.5 border-b border-solid border-line px-2 py-1.5">
+      <Toolbar aria-label={m.logTools} className={cx("flex flex-none flex-wrap items-center gap-1.5 border-b border-solid border-line px-2", flat ? "min-h-8 bg-surface-side py-0.5" : "py-1.5")}>
         {tools}
         {levelInfo ? (
           <DropdownMenu label={m.logLevel(levelName)} trigger={<Button size="sm">{m.logLevel(levelName)}</Button>}>
@@ -630,6 +640,13 @@ export function LogViewer({
         </span>
         <IconButton icon={<ChevronUp />} label={m.previousMatch} shortcut="Shift+F3" isDisabled={!matches.length} onPress={() => move(-1)} />
         <IconButton icon={<ChevronDown />} label={m.nextMatch} shortcut="F3" isDisabled={!matches.length} onPress={() => move(1)} />
+        {flat && live ? <Badge tone="success">{m.logLive}</Badge> : null}
+        {flat && status ? <span className="text-sm whitespace-nowrap text-fg-2">{status}</span> : null}
+        {flat && live && !follow ? (
+          <span className="sr-only" aria-live="polite">
+            {m.followPaused(newLines)}
+          </span>
+        ) : null}
         <span className="flex-1" />
         {live ? (
           <IconButton
@@ -716,6 +733,7 @@ export function LogViewer({
           </aside>
         ) : null}
       </div>
+      {flat ? null : (
       <div className="flex min-h-7 flex-none flex-wrap items-center gap-x-3 border-t border-solid border-line bg-surface-side px-3 py-0.5 text-sm text-fg-2 tabular-nums">
         <span>
           {m.lineCount(total)}
@@ -742,6 +760,7 @@ export function LogViewer({
           </span>
         ) : null}
       </div>
+      )}
     </section>
   );
 }

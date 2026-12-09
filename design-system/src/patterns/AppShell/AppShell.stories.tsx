@@ -930,12 +930,17 @@ export const SansCadreAvecZones: Story = {
     const cards = body().getByTestId("cartes").getBoundingClientRect();
     const right = document.querySelector<HTMLElement>('[data-workspace-zone="right"]')!.getBoundingClientRect();
     const bottom = document.querySelector<HTMLElement>('[data-workspace-zone="bottom"]')!.getBoundingClientRect();
-    // 12 px entre le centre et chaque zone (D-601) ; chaque zone est encadrée sur ses quatre côtés (D-603).
+    // 12 px entre le centre et chaque zone (D-601) ; la zone droite est encadrée sur ses quatre côtés (D-603).
     await expect(Math.round(right.left - cards.right)).toBe(12);
     await expect(Math.round(bottom.top - cards.bottom)).toBe(12);
-    for (const zone of document.querySelectorAll<HTMLElement>('[data-workspace-zone="right"], [data-workspace-zone="bottom"]')) {
-      const st = getComputedStyle(zone);
-      for (const side of ["Top", "Right", "Bottom", "Left"] as const) await expect(st[`border${side}Width`]).toBe("1px");
-    }
+    const st = getComputedStyle(document.querySelector<HTMLElement>('[data-workspace-zone="right"]')!);
+    for (const side of ["Top", "Right", "Bottom", "Left"] as const) await expect(st[`border${side}Width`]).toBe("1px");
+    // Les cartes sont alignées sur le bandeau ; la zone du bas touche la sidebar et le bas de la fenêtre (D-606).
+    const band = body().getByRole("toolbar", { name: "Outils de la page" }).getBoundingClientRect();
+    const main = document.querySelector<HTMLElement>('[data-socle-zone="main"]')!.getBoundingClientRect();
+    await expect(Math.round(cards.left)).toBe(Math.round(band.left));
+    await expect(Math.round(bottom.left)).toBe(Math.round(main.left));
+    await expect(Math.round(bottom.bottom)).toBe(Math.round(main.bottom));
+    await expect(getComputedStyle(document.querySelector<HTMLElement>('[data-workspace-zone="bottom"]')!).borderTopWidth).toBe("1px");
   },
 };

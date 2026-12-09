@@ -4471,3 +4471,19 @@
 - Raison : dans la description d'un ticket, les nœuds texte « \n » que le Markdown pose entre ses blocs devenaient des lignes vides d'environ 21 px.
 - Options écartées : demander à l'app de nettoyer son rendu (le défaut vient d'InlineEdit).
 - Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Composants/InlineEdit` : `PlusieursLignesRendu`.
+
+## D-605 — Terminal et LogViewer à plat dans une zone
+- Date : 2026-12-09
+- Portée : `Terminal` (`appearance`, `tools`), `LogViewer` (`appearance`).
+- Décision : `appearance="flat"` pose la console ou le journal dans une zone déjà encadrée (zone du bas d'un `Workspace`) : ni cadre ni coins, toute la largeur et la hauteur. Un bandeau d'options fin, en haut, sur toute la largeur, remplace la barre d'état du bas : l'état de la console (ou « En direct » et `status` du journal) à gauche, les options à droite. « F6 pour sortir » reste pour les lecteurs d'écran ; les colonnes × lignes ne s'affichent plus.
+- Raison : demande d'Alexandre (9 décembre 2026) : dans la zone du bas, l'onglet nomme déjà le contenu ; la console et le journal doivent prendre toute la place, avec un petit bandeau pour les options, sans l'état de connexion ni « F6 pour sortir » en bas.
+- Options écartées : garder la barre d'état en bas (une ligne de plus, en double avec l'onglet) ; mettre l'état dans l'onglet (l'onglet appartient à l'app).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Stories `Composants/Terminal` et `Composants/LogViewer` : `APlat`.
+
+## D-606 — Zone du bas pleine largeur sous le bandeau sans cadre
+- Date : 2026-12-09
+- Portée : `AppShell` (marges du contenu sans cadre), `Workspace` (marges des zones). Précise D-599, D-601 et D-603.
+- Décision : sous le bandeau d'AppShell sans cadre, un `Workspace` pose lui-même ses marges. Le centre garde `--pad` à gauche, à droite (sans zone droite) et en bas (sans zone du bas) ; la zone droite, encadrée, garde `--pad` à droite et en bas. La zone du bas touche la sidebar et le bas de la fenêtre, sur toute la largeur du centre, avec un filet en haut (et à droite, coin arrondi, près de la zone droite). Une autre page sans cadre garde les marges `--pad` de la zone qui défile.
+- Raison : demande d'Alexandre (9 décembre 2026) : le panneau du bas (console, journaux) doit toucher le menu de gauche et prendre tout l'espace ; il commençait 12 px après lui.
+- Options écartées : marges négatives (rognées par la zone qui défile) ; zone du bas encadrée sur quatre côtés (un blanc entre elle et la sidebar).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Story `Patterns/AppShell` : `SansCadreAvecZones`.

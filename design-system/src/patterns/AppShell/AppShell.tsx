@@ -430,8 +430,12 @@ export function AppShell(props: AppShellProps) {
           ) : null}
           {/* Sous le bandeau (D-592) : le contenu est encadré, à la largeur du bandeau et à 12 px de lui. Même arbre
               avec ou sans bandeau : le contenu n'est jamais remonté quand le bandeau apparaît. */}
-          <div className={cx("flex min-h-0 flex-1 flex-col", banded && "px-(--pad) pt-3 pb-(--pad)")}>
-            <div {...(framed ? { "data-zone-frame": "" } : {})} className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", framed && ZONE_FRAME)}>
+          <div className={cx("flex min-h-0 flex-1 flex-col", framed && "px-(--pad) pt-3 pb-(--pad)", banded && !framed && "pt-3")}>
+            {/* Sans cadre (D-599), les marges passent sur la zone qui défile ; un `Workspace` les pose lui-même, pour que
+                sa zone du bas touche la sidebar et le bas de la fenêtre (D-606). */}
+            <div
+              {...(framed ? { "data-zone-frame": "" } : {})}
+              className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", framed && ZONE_FRAME, banded && !framed && "px-(--pad) pb-(--pad) has-[>[data-workspace]]:p-0")}>
               <ContentZoneContext.Provider value={banded}>
                 <UnframedZoneContext.Provider value={banded && !framed}>{children}</UnframedZoneContext.Provider>
               </ContentZoneContext.Provider>

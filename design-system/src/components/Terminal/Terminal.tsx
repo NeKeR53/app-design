@@ -2,7 +2,7 @@
  * Terminal interactif sur xterm.js, fourni par l'app. Spec : Terminal.spec.md. Décisions : D-280 à D-284.
  * Repris d'Alfred (src/ui/components/Terminal.tsx), sans le canal propre à son SDK.
  */
-import { type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { type ReactNode, type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { copyText } from "../../lib/clipboard";
 import { cx, focusWithinRing } from "../../lib/cx";
@@ -37,6 +37,13 @@ export interface TerminalProps {
   readOnly?: boolean;
   /** Occupe la hauteur restante du conteneur (colonne flexible). */
   fill?: boolean;
+  /**
+   * `flat` (D-605) : dans une zone déjà encadrée (zone du bas d'un `Workspace`). Ni cadre ni coins, toute la largeur
+   * et la hauteur ; pas de barre d'état en bas : l'état va dans un bandeau d'options fin, en haut, avec `tools`.
+   */
+  appearance?: "framed" | "flat";
+  /** Options de la console dans le bandeau `flat`, à droite (`IconButton`, `ActionBar zone="toolbar"`). */
+  tools?: ReactNode;
   /** Poignée pour les actions de la page : effacer, copier, coller une commande (D-284). */
   ref?: Ref<TerminalHandle>;
 }
@@ -77,7 +84,7 @@ async function loadEngine(source: TerminalEngineSource): Promise<TerminalEngine>
 }
 
 /** Écran xterm sur `--surface`, cadre `--line`, barre d'état dessous (D-282). */
-export function Terminal({ label, engine, connection, onResize, state, reason, readOnly = false, fill = false, ref }: TerminalProps) {
+export function Terminal({ label, engine, connection, onResize, state, reason, readOnly = false, fill = false, appearance = "framed", tools, ref }: TerminalProps) {
   const m = useMessages();
   const { isMac } = useSocle();
   const container = useRef<HTMLElement>(null);
@@ -199,6 +206,29 @@ export function Terminal({ label, engine, connection, onResize, state, reason, r
             ? { tone: "pending", text: m.terminalConnecting }
             : { tone: "success", text: m.terminalOpen };
   const hint = copied === "copied" ? m.selectionCopied : copied === "failed" ? m.copyFailed : readOnly ? m.terminalReadOnly : m.terminalLeave;
+
+  if (appearance === "flat")
+    return (
+      <section
+        ref={container}
+        aria-label={label}
+        data-appearance="flat"
+        className={cx("socle-terminal flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface font-sans", focusWithinRing)}
+      >
+        {/* Bandeau d'options (D-605) : l'état à gauche, les options de l'app à droite, sur toute la largeur. */}
+        <div data-terminal-band="" className="flex min-h-8 flex-none items-center gap-2 border-b border-solid border-line bg-surface-side px-2 text-sm text-fg-2">
+          <span role="status" className={cx("min-w-0 truncate", status.tone === "danger" && "[&_span]:text-danger")}>
+            <Badge tone={status.tone}>{status.text}</Badge>
+          </span>
+          <span className="sr-only">{readOnly ? m.terminalReadOnly : m.terminalLeave}</span>
+          <span aria-live="polite" className="whitespace-nowrap">
+            {copied === "copied" ? m.selectionCopied : copied === "failed" ? m.copyFailed : ""}
+          </span>
+          {tools ? <div className="ml-auto flex items-center gap-1">{tools}</div> : null}
+        </div>
+        <div ref={host} className="min-h-0 min-w-0 flex-1 overflow-hidden pt-1 pr-0 pb-1 pl-2" />
+      </section>
+    );
 
   return (
     <section

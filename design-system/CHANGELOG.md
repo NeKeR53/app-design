@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.90.0] — 2026-12-09
+
+### Ajouté
+- `Terminal appearance="flat"` et `tools`, `LogViewer appearance="flat"` (D-605) : à plat dans une zone déjà encadrée, toute la largeur et la hauteur ; un bandeau d'options fin, en haut, remplace la barre d'état du bas.
+
+### Modifié
+- Sous le bandeau d'AppShell sans cadre, un `Workspace` pose ses marges : la zone du bas touche la sidebar et le bas de la fenêtre, avec un filet en haut (D-606). Avant, elle commençait 12 px après la sidebar.
+
 ## [1.89.0] — 2026-12-09
 
 ### Corrigé

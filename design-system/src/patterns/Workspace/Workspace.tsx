@@ -167,6 +167,8 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
   const bottomMax = box ? Math.max(zones.bottom?.minSize ?? DEFAULTS.bottom.min, box.h - CENTER_MIN_H) : Number.POSITIVE_INFINITY;
   const rightSize = floating && box ? Math.min(right.size, box.w - 48) : Math.min(right.size, rightMax);
   const bottomSize = Math.min(bottom.size, bottomMax);
+  const rightShown = Boolean(right.zone && right.open);
+  const bottomShown = Boolean(bottom.zone && bottom.open);
 
   const sides = { right, bottom };
   const controls: WorkspaceControls = {
@@ -194,7 +196,10 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
       {host?.slots.zones && toggles.length > 0 && createPortal(toggles, host.slots.zones)}
       <div ref={rootRef} data-workspace="" className="relative flex h-full min-h-0 min-w-0 bg-surface">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <ZoneFrame zone={zones.center ?? { placement: "center", label: "", header: false }} />
+          <ZoneFrame
+            zone={zones.center ?? { placement: "center", label: "", header: false }}
+            inset={unframed ? cx("pl-(--pad)", !(rightShown && !floating) && "pr-(--pad)", !bottomShown && "pb-(--pad)") : undefined}
+          />
           {bottom.zone && bottom.open && (
             <>
               <Splitter
@@ -207,7 +212,7 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
                 onSize={bottom.setSize}
                 gap={unframed}
               />
-              <ZoneFrame zone={bottom.zone} height={bottomSize} boxed={unframed} />
+              <ZoneFrame zone={bottom.zone} height={bottomSize} edge={unframed ? cx("border-t border-line", rightShown && !floating && "rounded-tr-lg border-r") : undefined} />
             </>
           )}
         </div>
@@ -230,6 +235,7 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
               width={rightSize}
               floating={floating}
               boxed={unframed && !floating}
+              inset={unframed && !floating ? "mr-(--pad) mb-(--pad)" : undefined}
               {...(floating && right.zone.display !== "fixed" ? { onClose: () => right.setOpen(false) } : {})}
             />
           </>
@@ -240,7 +246,7 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
 }
 
 /** Une zone : en-tête facultatif, puis le contenu libre qui défile. */
-function ZoneFrame({ zone, width, height, floating = false, boxed = false, onClose }: { zone: WorkspaceZoneProps; width?: number; height?: number; floating?: boolean; boxed?: boolean; onClose?: () => void }) {
+function ZoneFrame({ zone, width, height, floating = false, boxed = false, inset, edge, onClose }: { zone: WorkspaceZoneProps; width?: number; height?: number; floating?: boolean; boxed?: boolean; inset?: string | undefined; edge?: string | undefined; onClose?: () => void }) {
   const style: CSSProperties | undefined = width !== undefined ? { width } : height !== undefined ? { height } : undefined;
   const m = useMessages();
   const tabsId = useId();
@@ -269,6 +275,10 @@ function ZoneFrame({ zone, width, height, floating = false, boxed = false, onClo
         center && "flex-1",
         // Sous le bandeau sans cadre : un bloc encadré sur ses quatre côtés (D-603).
         boxed && ZONE_FRAME,
+        // Sous le bandeau sans cadre (D-606) : marges posées par le Workspace ; la zone du bas touche la sidebar et le
+        // bas de la fenêtre, un filet en haut (et à droite près de la zone droite).
+        inset,
+        edge,
         zone.placement === "bottom" && "shrink-0",
         zone.placement === "right" && !floating && "shrink-0",
         floating && "absolute top-0 right-0 bottom-0 z-30 max-w-[calc(100%-48px)] border-l border-line shadow-lg",

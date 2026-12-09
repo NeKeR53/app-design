@@ -309,3 +309,23 @@ export const SourceSuivante: Story = {
     await expect(status(canvasElement)).toHaveTextContent("Job deploy");
   },
 };
+
+/** À plat dans une zone déjà encadrée (D-605) : ni cadre ni barre d'état ; « En direct » et l'état dans le bandeau d'options. */
+export const APlat: Story = {
+  render: () => (
+    <div className="flex h-[320px] flex-col">
+      <LogViewer label="Journal du conteneur" lines={makeLines(40)} live appearance="flat" status="Mis à jour à 09:14" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const section = canvasElement.querySelector<HTMLElement>("section")!;
+    await expect(getComputedStyle(section).borderTopWidth).toBe("0px");
+    const toolbar = within(canvasElement).getByRole("toolbar", { name: "Outils du journal" });
+    await expect(toolbar).toHaveTextContent("En direct");
+    await expect(toolbar).toHaveTextContent("Mis à jour à 09:14");
+    // Pas de barre d'état en bas : le journal va jusqu'au bord.
+    const log = viewport(canvasElement).getBoundingClientRect();
+    await expect(Math.round(section.getBoundingClientRect().bottom - log.bottom)).toBeLessThanOrEqual(1);
+    await expect(section).not.toHaveTextContent(/40 lignes/);
+  },
+};
