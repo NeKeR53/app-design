@@ -3,7 +3,7 @@ Statut : validé (2026-11-21) ; forme déclarative validée par délégation de 
 Validation : docs/validation/components/DetailPanel-v1.html ; forme déclarative : docs/validation/components/DetailPanel-v2.html, docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
 
 ## Rôle
-Contenu du panneau de détail d'AppShell (D-018) : les propriétés et les réglages de l'élément sélectionné, rangés en sections. Il se place dans le slot `detail` d'AppShell.
+Contenu du panneau de détail d'AppShell (D-018) : les propriétés et les réglages de l'élément sélectionné, rangés en sections. Il se place dans la zone droite d'un `Workspace`, seul ou dans un onglet (D-598), ou dans le slot `detail` d'AppShell.
 Ne pas l'utiliser pour :
 - le contenu principal d'un élément (texte, tableau, formulaire long) : le mettre dans le gabarit `DetailPage` ou `FormPage` ;
 - les réglages de l'app : prendre `SettingsPage` (D-015).

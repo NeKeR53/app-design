@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "1.85.0";
+export const SOCLE_VERSION = "1.86.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -38,6 +38,8 @@ export type { AppShellProps, TabbarEntry } from "./patterns/AppShell/AppShell";
 export type { PageBarProps } from "./patterns/AppShell/PageBar";
 export { TopBarActionsProvider } from "./patterns/AppShell/TopBarActions";
 export type { TopBarActionsListener, TopBarActionsOptions, TopBarActionsProviderProps } from "./patterns/AppShell/TopBarActions";
+export { Workspace, useWorkspace } from "./patterns/Workspace/Workspace";
+export type { WorkspaceProps, WorkspaceZoneProps, WorkspacePlacement, WorkspaceControls } from "./patterns/Workspace/Workspace";
 export { Drawer, PropertyRow } from "./patterns/Drawer/Drawer";
 export type { DrawerProps, DrawerSectionProps, PropertyRowProps, PropertyAction } from "./patterns/Drawer/Drawer";
 export type { DrawerComposedProps, DrawerDeclarativeProps, DetailHeader, DetailSection, DetailField, SectionSummary, DrawerForm } from "./patterns/Drawer/Drawer";

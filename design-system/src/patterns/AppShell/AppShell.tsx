@@ -137,7 +137,9 @@ function useMedia(query: string): boolean {
 
 export function AppShell(props: AppShellProps) {
   // Barre publiée par la page (D-498) : ses valeurs priment sur celles données à AppShell.
-  const bar = usePageBarHost();
+  // Emplacement des boutons d'affichage d'un Workspace (D-598), donné à la page par le même hôte que la barre.
+  const [zonesSlot, setZonesSlot] = useState<HTMLElement | null>(null);
+  const bar = usePageBarHost(zonesSlot);
   const pb = bar.state;
 
   const { actions, search, contentBar, contentBarActions, sidebar, tabbar, history = true, children } = props;
@@ -179,7 +181,8 @@ export function AppShell(props: AppShellProps) {
     const list = zones();
     if (list.length === 0) return;
     const active = document.activeElement;
-    const i = list.findIndex((z) => z.contains(active));
+    // Zone la plus intérieure qui contient le focus : les zones d'un Workspace sont dans `main` (D-598).
+    const i = list.reduce((found, z, k) => (z.contains(active) ? k : found), -1);
     const next = list[i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length]!;
     focusZone(next, lastInZone.current.get(next));
   };
@@ -371,6 +374,8 @@ export function AppShell(props: AppShellProps) {
           <div data-socle-fit="" className="flex min-w-[var(--socle-fit-min,min-content)] flex-1 basis-0 items-center justify-end gap-3">
             <span ref={bar.slotRefs.actions} className="contents" />
             {actions}
+            {/* Boutons d'affichage des zones d'un Workspace (D-598) : tout à droite, après les actions de l'app. */}
+            <span ref={setZonesSlot} className="contents" />
             {detail && detailExpandable && !floating && showDetail && (
               <IconButton icon={wide ? <Minimize /> : <Maximize />} label={m.expandDetail} isSelected={wide} onChange={setWide} />
             )}

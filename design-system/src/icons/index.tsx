@@ -23,6 +23,8 @@ export const ICON_NAMES = [
   "Maximize",
   "Minimize",
   "ListDetail",
+  "ZoneRight",
+  "ZoneBottom",
   "Settings",
   "ExternalArrow",
   "Lock",
@@ -170,6 +172,26 @@ export const PanelLeft = icon(
 /** Icône du panneau de détail (liste). */
 export const Maximize = icon(<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />, "Maximize");
 export const Minimize = icon(<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />, "Minimize");
+/**
+ * Boutons d'affichage des zones d'un `Workspace` (D-598) : un carré coupé en deux, la moitié de la zone pleine quand
+ * elle est affichée (bouton sélectionné), pâle sinon. L'opacité suit `--zone-fill`, posée par le bouton.
+ */
+export const ZoneRight = icon(
+  <>
+    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4z" fill="currentColor" stroke="none" style={{ fillOpacity: "var(--zone-fill, 0.2)" }} />
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <path d="M15 3v18" />
+  </>,
+  "ZoneRight",
+);
+export const ZoneBottom = icon(
+  <>
+    <path d="M3 15h18v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor" stroke="none" style={{ fillOpacity: "var(--zone-fill, 0.2)" }} />
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <path d="M3 15h18" />
+  </>,
+  "ZoneBottom",
+);
 export const ListDetail = icon(<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />, "ListDetail");
 export const Settings = icon(
   <>

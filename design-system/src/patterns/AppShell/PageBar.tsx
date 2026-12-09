@@ -54,6 +54,8 @@ export interface PageBarCallbacks {
 export interface PageBarSlots {
   icon: HTMLElement | null;
   actions: HTMLElement | null;
+  /** Boutons d'affichage des zones d'un `Workspace` (D-598). */
+  zones: HTMLElement | null;
   detail: HTMLElement | null;
 }
 
@@ -68,7 +70,7 @@ export const PageBarContext = createContext<PageBarHost | null>(null);
 const same = (a: PageBarState | null, b: PageBarState | null) => JSON.stringify(a) === JSON.stringify(b);
 
 /** État d'AppShell pour la barre publiée par la page. Usage interne. */
-export function usePageBarHost() {
+export function usePageBarHost(zones: HTMLElement | null = null) {
   const [state, setState] = useState<PageBarState | null>(null);
   const callbacks = useRef<PageBarCallbacks>({});
   const [icon, setIcon] = useState<HTMLElement | null>(null);
@@ -76,7 +78,7 @@ export function usePageBarHost() {
   const [detail, setDetail] = useState<HTMLElement | null>(null);
   const publish = useCallback((next: PageBarState | null) => setState((prev) => (same(prev, next) ? prev : next)), []);
   // Stable tant que les emplacements ne changent pas : la page ne republie pas à chaque rendu d'AppShell.
-  const host = useMemo<PageBarHost>(() => ({ publish, callbacks, slots: { icon, actions, detail } }), [publish, icon, actions, detail]);
+  const host = useMemo<PageBarHost>(() => ({ publish, callbacks, slots: { icon, actions, zones, detail } }), [publish, icon, actions, zones, detail]);
   return {
     state,
     host,

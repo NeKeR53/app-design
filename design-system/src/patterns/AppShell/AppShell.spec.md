@@ -13,11 +13,12 @@ Une fenêtre détachée qui montre une page entière avec sa navigation (une pag
    - onglets des vues de la page (facultatifs, D-021) ;
    - actions de la page (facultatives) : boutons-icônes de l'app (cloche), puis `ActionBar` `zone="topbar"` : icônes, « … », action principale à texte (D-220 à D-222) ;
    - bouton Agrandir (facultatif, `detailExpandable`, bureau, panneau ouvert, D-241) ;
+   - boutons d'affichage des zones d'un `Workspace` dans la page (zone bas, puis zone droite), tout à droite des actions (D-598) ;
    - bouton du panneau de détail, avec l'icône liste (présent si `detail` est fourni) ;
    - en Tauri, la place réservée aux boutons de fenêtre (D-020) ; sur macOS en plein écran, aucune place (D-370) ; sous Windows, les boutons réduire, agrandir et fermer si l'app donne `windowControls` (D-422).
 2. `sidebar` (obligatoire sur bureau et tablette) : navigation, sections, puis le pied : entrées fixes, espace de travail, compte (voir `Sidebar`, D-230 à D-232).
 3. `main` (obligatoire) : le gabarit de la page.
-4. `detail` (facultatif) : panneau de détail (D-018).
+4. `detail` (facultatif) : panneau de détail (D-018). Une nouvelle page prend plutôt un `Workspace` et pose un `Drawer` dans sa zone droite (D-598).
 5. `tabbar` (mobile uniquement) : quatre entrées au plus, puis « Plus » (D-003, D-019).
 
 ## Variantes

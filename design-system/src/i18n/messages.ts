@@ -19,6 +19,11 @@ export interface SocleMessages {
   detailWidth: string;
   expandDetail: string;
   more: string;
+  /* Workspace (D-598) */
+  showZone: (label: string) => string;
+  resizeZone: (label: string) => string;
+  newTab: string;
+  closeZone: (label: string) => string;
   /* Boutons de fenêtre Windows (D-422) */
   minimizeWindow: string;
   maximizeWindow: string;
@@ -683,6 +688,10 @@ export const frenchMessages: SocleMessages = {
   detailWidth: "Largeur du panneau de détail",
   expandDetail: "Agrandir le panneau de détail",
   more: "Plus",
+  showZone: (label) => `Afficher ${label}`,
+  resizeZone: (label) => `Redimensionner ${label}`,
+  newTab: "Nouvel onglet",
+  closeZone: (label) => `Fermer ${label}`,
   minimizeWindow: "Réduire",
   maximizeWindow: "Agrandir",
   restoreWindow: "Restaurer",

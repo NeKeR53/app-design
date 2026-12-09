@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zones du socle</title>
+<meta name="claude:search" content="Propositions de style pour les zones d'une application : une zone centrale, une zone à droite et une zone en bas, chacune avec ses onglets et son en-tête d'actions. On bascule entre quatre styles (plat à filets, cartes, en-tête gris, encart), on masque les zones avec des boutons carrés, on retire l'en-tête d'une zone, on ouvre une zone depuis un élément d'une autre et on tire les séparateurs. Proche d'un IDE ou d'une application de bureau à panneaux.">
+<style>
+/* VOICE work : page de validation de maquettes, sobre, dense
+   IDEA l'app elle-même : une coque socle vivante qu'on manipule
+   PICTURE la coque interactive en grand, puis quatre vignettes chargées
+   COLOUR jetons du socle : blanc, gris neutres, accent #2f55d4
+   TYPE police système du socle, 13 à 15 px dans la coque
+   LAYOUT réglages au-dessus, coque pleine largeur, vignettes en 2×2, puis spec */
+:root{color-scheme:light dark;
+--pg:light-dark(#f6f6f6,#121212);--card:light-dark(#fff,#1b1b1b);--pgline:light-dark(#e2e2e2,#2c2c2c);--muted:light-dark(#5c5c5c,#9a9a9a);
+--fg:light-dark(#1a1a1a,#ececec);--fg2:light-dark(#5c5c5c,#ababab);--fg3:light-dark(#8a8a8a,#7d7d7d);
+--surface:light-dark(#fff,#181818);--well:light-dark(#f1f1f1,#101010);--field:light-dark(#f2f2f2,#2a2a2a);
+--line:light-dark(#e4e4e4,#2e2e2e);--line2:light-dark(#cfcfcf,#4a4a4a);--accent:light-dark(#2f55d4,#5b8def);
+--reco:light-dark(#e7f0ff,#16233d);--recofg:light-dark(#1d4ed8,#9cc0ff);--term:light-dark(#fbfbfb,#141414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--pg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:18px;margin:36px 0 10px}
+p{margin:0 0 10px;max-width:75ch}
+.lead{color:var(--fg2);font-size:16px}
+.reco{font-size:12px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--reco);color:var(--recofg);white-space:nowrap}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px 0;position:sticky;top:0;z-index:20;background:var(--pg);border-bottom:1px solid var(--pgline);margin:16px 0 14px}
+.ctl label{font-size:13px;color:var(--muted);margin-right:6px}
+.seg{display:inline-flex;border:1px solid var(--pgline);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;color:var(--fg);font:inherit;font-size:13px;padding:7px 11px;cursor:pointer;min-height:34px}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--pg)}
+.seg button:focus-visible,.ib:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.vdesc{font-size:14px;color:var(--fg2);margin:0 0 10px;min-height:2.6em}
+.frame{border:1px solid var(--pgline);border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.big{height:min(640px,78svh)}
+
+/* ---------- Coque ---------- */
+.sh{height:100%;display:flex;flex-direction:column;background:var(--surface);color:var(--fg);font-size:13px;line-height:1.4;user-select:none}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{height:44px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px 0 14px;border-bottom:1px solid var(--line)}
+.top b{font-size:14px;font-weight:600;white-space:nowrap}.top .crumb{color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:8px}
+.sp{flex:1}
+.ib{width:30px;height:30px;border:0;border-radius:7px;background:none;color:var(--fg2);display:inline-grid;place-items:center;cursor:pointer;flex:none;position:relative}
+.ib:hover{background:var(--field);color:var(--fg)}
+.ib[aria-pressed=true]{color:var(--fg)}
+.ib .fillp{fill:currentColor;opacity:.22;stroke:none}
+.ib[aria-pressed=true] .fillp{opacity:.9}
+.vsep{width:1px;height:18px;background:var(--line);margin:0 4px}
+.av{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;display:grid;place-items:center;margin-left:4px;flex:none}
+.dot{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:3px;background:var(--accent)}
+.bd{flex:1;min-height:0;display:flex}
+.colL{flex:1;display:flex;flex-direction:column;min-height:0}
+.z{display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--surface)}
+.zm{flex:1}
+.zr{width:var(--rw,38%);flex:none}
+.zb{height:var(--bh,34%);flex:none}
+.zh{height:34px;flex:none;display:flex;align-items:center;gap:2px;padding:0 6px 0 10px}
+.zh .ttl{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px}
+.zh .ib{width:26px;height:26px}.zh .ic{width:15px;height:15px}
+.tabs{display:flex;align-items:stretch;height:100%;gap:2px;overflow:hidden}
+.tab{display:flex;align-items:center;gap:6px;padding:0 9px;color:var(--fg2);white-space:nowrap;cursor:pointer;position:relative}
+.tab .x{opacity:0;font-size:12px;color:var(--fg3)}
+.tab:hover .x,.tab.on .x{opacity:1}
+.tab.on{color:var(--fg)}
+.add{color:var(--fg3)}
+.zc{flex:1;min-height:0;overflow:hidden;position:relative}
+.hide{display:none!important}
+/* séparateurs */
+.spv,.sph{flex:none;position:relative;z-index:2;background:var(--line)}
+.spv{width:1px}.sph{height:1px}
+.res .spv::after,.res .sph::after{content:"";position:absolute;inset:0;margin:-3px;background:transparent;transition:background .12s}
+.res .spv{cursor:col-resize}.res .sph{cursor:row-resize}
+.res .spv:hover::after,.res .sph:hover::after,.drag::after{background:var(--accent)!important;opacity:.6}
+
+/* --- variante plat à filets --- */
+.v-plat .zh{border-bottom:1px solid var(--line)}
+.v-plat .tab.on::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;border-radius:2px;background:var(--fg)}
+/* --- variante cartes --- */
+.v-cartes .bd{background:var(--well);padding:8px;gap:0}
+.v-cartes .z{border:1px solid var(--line);border-radius:10px}
+.v-cartes .spv,.v-cartes .sph{background:transparent}.v-cartes .spv{width:8px}.v-cartes .sph{height:8px}
+.v-cartes .res .spv::after,.v-cartes .res .sph::after{margin:0}
+.v-cartes .zh{height:38px;padding-top:4px}
+.v-cartes .tabs{height:28px;align-self:center}
+.v-cartes .tab{border-radius:7px}
+.v-cartes .tab.on{background:var(--field)}
+.v-cartes .top{border-bottom:0;background:var(--well)}
+/* --- variante en-tête gris --- */
+.v-gris .zh{background:var(--well);border-bottom:1px solid var(--line);padding-left:6px}
+.v-gris .tabs{height:34px;padding-top:5px;gap:2px}
+.v-gris .tab{border-radius:7px 7px 0 0;border:1px solid transparent;border-bottom:0}
+.v-gris .tab.on{background:var(--surface);border-color:var(--line);margin-bottom:-1px}
+/* --- variante encart --- */
+.v-encart .bd{background:var(--well)}
+.v-encart .zm{border-radius:0}
+.v-encart .colL{background:var(--surface)}
+.v-encart .zr,.v-encart .zb{margin:0;border:1px solid var(--line);border-radius:10px}
+.v-encart .zr{margin:8px 8px 8px 0}
+.v-encart .zb{margin:0 8px 8px 8px}
+.v-encart .colL .sph{background:transparent;height:1px}
+.v-encart .spv{background:var(--line)}
+.v-encart .zh{border-bottom:1px solid var(--line)}
+.v-encart .zm .zh{border-bottom:0}
+.v-encart .tab.on::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;border-radius:2px;background:var(--fg)}
+.v-encart .spv+.zr{margin-left:8px}
+
+/* contenus */
+.chat{height:100%;display:flex;flex-direction:column}
+.thread{flex:1;overflow:hidden;padding:14px 18px;display:flex;flex-direction:column;gap:12px;max-width:720px;width:100%;margin:0 auto}
+.msg{max-width:88%}.me{align-self:flex-end;background:var(--field);padding:8px 11px;border-radius:12px}
+.bot p{margin:0 0 6px;font-size:13px}
+.att{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;color:var(--fg2)}
+.cmp{margin:0 auto 12px;width:calc(100% - 28px);max-width:700px;border:1px solid var(--line2);border-radius:12px;padding:9px 10px 7px;background:var(--surface)}
+.cmp .ph{color:var(--fg3);padding:2px 2px 10px}
+.cmp .row{display:flex;gap:6px;align-items:center}
+.pill{font-size:12px;color:var(--fg2);padding:3px 8px;border-radius:6px;background:var(--field);white-space:nowrap}
+.send{width:26px;height:26px;border-radius:7px;background:var(--fg);color:var(--surface);display:grid;place-items:center}
+.slide{position:absolute;inset:12px;display:flex;flex-direction:column;gap:10px}
+.stage{flex:1;border-radius:8px;background:linear-gradient(135deg,#183a7a,#2f55d4);color:#fff;padding:7% 8%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.stage .k{font-size:11px;opacity:.75}.stage .t{font-size:20px;font-weight:650;line-height:1.1;letter-spacing:-.01em}
+.stage .bars{display:flex;gap:5px;align-items:flex-end;height:38%;margin-bottom:6px}
+.stage .bars i{flex:1;background:rgba(255,255,255,.8);border-radius:3px 3px 0 0}
+.strip{display:flex;gap:6px;flex:none}.strip i{flex:1;height:30px;border-radius:4px;background:var(--field);border:1px solid var(--line)}.strip i.on{outline:2px solid var(--accent)}
+.pager{display:flex;align-items:center;gap:6px;color:var(--fg2);font-size:12px;white-space:nowrap}
+.det{padding:10px 14px;overflow:hidden;height:100%}
+.det h4{margin:10px 0 4px;font-size:11.5px;color:var(--fg3);font-weight:600}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;font-size:12.5px}.kv span:nth-child(odd){color:var(--fg2)}
+.term{height:100%;background:var(--term);font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px 12px;color:var(--fg2);overflow:hidden;white-space:pre}
+.term b{color:#16a34a;font-weight:500}.term em{color:var(--accent);font-style:normal}
+.mini{position:relative;height:300px;overflow:hidden;border:1px solid var(--pgline);border-radius:10px;background:var(--surface)}
+.mini>.in{position:absolute;left:0;top:0;width:1100px;height:640px;transform-origin:0 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cap{font-size:14px;font-weight:600;margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.note{font-size:13px;color:var(--fg2);margin:6px 0 0}
+.box{background:var(--card);border:1px solid var(--pgline);border-radius:10px;padding:14px 16px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.icons{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.icons figure{margin:0;text-align:center;font-size:12.5px;color:var(--fg2)}
+.icons .ib{width:44px;height:44px;border:1px solid var(--line);background:var(--surface);cursor:default}
+.icons .ib .ic{width:22px;height:22px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+th,td{border:1px solid var(--pgline);padding:7px 9px;text-align:left;vertical-align:top}
+th{font-weight:600}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--pgline);border-radius:10px;padding:12px 14px;margin:0;overflow-x:auto}
+ul{margin:0;padding-left:20px}li{margin:4px 0}
+@media(max-width:860px){.grid2,.cols{grid-template-columns:1fr}.big{height:560px}}
+@media(max-width:600px){h1{font-size:26px}.mini{height:220px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Zones du socle : quatre styles, une recommandation</h1>
+<p class="lead">Une zone centrale, une zone à droite, une zone en bas. Chaque zone a son en-tête (onglets à gauche, actions à droite) et un contenu libre. Je recommande le style <b>Plat à filets</b> : c'est le seul qui reste net quand trois zones et leurs onglets sont ouverts en même temps.</p>
+
+<div class="ctl" role="group" aria-label="Réglages de la maquette">
+ <div><label>Style</label><span class="seg" id="sv"></span></div>
+ <div><label>Zone droite</label><span class="seg" id="sr"></span></div>
+ <div><label>Zone bas</label><span class="seg" id="sb"></span></div>
+ <div><label>Séparateurs</label><span class="seg" id="ss"></span></div>
+ <div><label>En-tête zone droite</label><span class="seg" id="sh"></span></div>
+</div>
+<p class="vdesc" id="vdesc"></p>
+<div class="frame big" id="big"></div>
+<p class="note">Maquette vivante : les boutons carrés en haut à droite masquent les zones, les séparateurs se tirent quand ils sont redimensionnables, les onglets se cliquent. Masque la zone droite, puis clique sur « deck-q4.html » dans la conversation : elle s'ouvre sur l'aperçu. Contenus d'exemple.</p>
+
+<h2>Les mêmes trois zones, chargées, dans chaque style</h2>
+<div class="grid2" id="minis"></div>
+
+<h2>Les boutons d'affichage</h2>
+<div class="cols">
+ <div class="icons" id="icons"></div>
+ <p class="note" style="margin:0">Un carré coupé en deux : à la verticale pour la zone droite, à l'horizontale pour la zone bas. La moitié qui représente la zone est pleine quand elle est affichée, pâle quand elle est masquée. Ils remplacent le filet à points actuel et se placent tout à droite de la barre du haut, après recherche, actualiser et notifications. Une zone fixe n'a pas de bouton.</p>
+</div>
+
+<h2>Pourquoi Plat à filets</h2>
+<div class="cols">
+ <div class="box"><ul>
+  <li>Une seule surface blanche : les zones sont séparées par un filet de 1 px, qui est aussi la poignée de redimensionnement. Rien ne s'empile.</li>
+  <li>L'en-tête de zone fait 34 px, même fond que le contenu, un filet dessous. L'onglet actif est souligné. Avec un seul onglet, on affiche un titre à la place.</li>
+  <li>Le contenu n'est pas encadré : les composants (Détail, Chat IA, aperçu) apportent leur propre structure, sans cadre dans un cadre.</li>
+ </ul></div>
+ <div class="box"><ul>
+  <li><b>Cartes</b> est joli avec deux zones, mais à trois zones on voit surtout des bords arrondis et du gris entre eux.</li>
+  <li><b>En-tête gris</b> marque bien les onglets, mais trois bandeaux gris coupent l'écran en morceaux.</li>
+  <li><b>Encart</b> (centre plat, zones annexes en cartes) est la meilleure alternative si on veut un rendu plus « app » : à garder en tête pour la zone droite seule.</li>
+ </ul></div>
+</div>
+
+<h2>Ce qu'une app déclare pour chaque zone</h2>
+<div class="scroll"><table>
+<thead><tr><th>Réglage</th><th>Valeurs</th><th>Effet</th></tr></thead>
+<tbody>
+<tr><td>Emplacement</td><td><code>center</code>, <code>right</code>, <code>bottom</code></td><td>Le centre existe toujours ; droite et bas sont facultatives.</td></tr>
+<tr><td>Affichage</td><td><code>fixed</code> ou <code>toggle</code></td><td>Fixe : toujours visible, pas de bouton. Masquable : bouton carré dans la barre du haut, état retenu.</td></tr>
+<tr><td>Taille</td><td><code>resizable</code> oui ou non, taille par défaut, mini et maxi</td><td>Oui : le filet se tire. Non : simple filet.</td></tr>
+<tr><td>Onglets</td><td>liste, fermables, bouton +</td><td>Plusieurs terminaux en bas, aperçu et détail à droite. Un seul onglet : titre simple.</td></tr>
+<tr><td>En-tête</td><td>affiché ou non</td><td>Facultatif dans chaque zone. Sans en-tête, le contenu occupe toute la zone (pas d'onglets ni d'actions de zone).</td></tr>
+<tr><td>Ouverture</td><td>par bouton ou depuis un autre panneau</td><td>Un clic sur un élément d'une zone (pièce jointe, ligne de liste) ouvre une autre zone sur le bon onglet.</td></tr>
+<tr><td>Disponibilité</td><td>toujours ou par module</td><td>Une zone ou un onglet peut venir d'un module (Réunion, par exemple) : absent tant que le module n'est pas actif.</td></tr>
+<tr><td>Actions</td><td>de zone ou globales</td><td>De zone : à droite de son en-tête, pour son contenu. Globales : barre du haut, à côté d'actualiser et des notifications.</td></tr>
+</tbody></table></div>
+<pre style="margin-top:12px"><code>&lt;Workspace&gt;
+  &lt;Zone placement="center"&gt;&lt;AiChat … /&gt;&lt;/Zone&gt;
+  &lt;Zone placement="right" display="toggle" resizable defaultSize={420} minSize={280}&gt;
+    &lt;ZoneTab id="preview" label="Aperçu" actions={…}&gt;&lt;ArtifactPreview … /&gt;&lt;/ZoneTab&gt;
+    &lt;ZoneTab id="detail" label="Détail"&gt;&lt;DetailView sections={…} /&gt;&lt;/ZoneTab&gt;
+  &lt;/Zone&gt;
+  &lt;Zone placement="bottom" display="toggle" resizable onAddTab={…}&gt;
+    &lt;ZoneTab id="t1" label="zsh" closable&gt;&lt;Terminal … /&gt;&lt;/ZoneTab&gt;
+  &lt;/Zone&gt;
+&lt;/Workspace&gt;
+
+// Zone sans en-tête
+&lt;Zone placement="right" header={false}&gt;…&lt;/Zone&gt;
+
+// Depuis un élément d'un autre panneau
+const zones = useZones();
+onClick={() =&gt; zones.open("right", { tab: "preview" })}
+
+// Zone apportée par un module (Réunion), absente sans lui
+&lt;Zone placement="right" module="reunion" … /&gt;</code></pre>
+<p class="note">Noms provisoires, pour fixer les idées.</p>
+
+<h2>Ce que ça remplace et ce que ça ajoute</h2>
+<div class="box"><ul>
+ <li><b>PageGrid main-side</b> (socle 1.85) et le <b>panneau détail</b> disparaissent au profit de la zone droite. Le panneau détail devient un composant <code>DetailView</code> (sections, puis éléments dans chaque section) qu'on pose dans n'importe quel onglet.</li>
+ <li><b>ArtifactPreview</b> et la recette Atelier restent : ce sont des contenus qu'on pose dans une zone.</li>
+ <li>Un composant <b>Chat IA</b> tout fait : fil de conversation, zone de saisie, choix du harnais et du modèle, glisser-déposer, images. Idéalement le même composant que la conversation d'Alfred, pour qu'une app n'ait rien à recomposer.</li>
+</ul></div>
+</div>
+
+<script>
+{
+const V={plat:{n:"Plat à filets",d:"Une surface, des filets de 1 px. L'en-tête de zone a le même fond que le contenu ; l'onglet actif est souligné."},
+cartes:{n:"Cartes",d:"Fond gris, chaque zone est une carte blanche arrondie, onglets en pastilles. Proche de ce qu'on a aujourd'hui."},
+gris:{n:"En-tête gris",d:"Zones plates, mais chaque en-tête est un bandeau gris avec des onglets en intercalaires."},
+encart:{n:"Encart",d:"Le centre reste plat ; les zones droite et bas sont des cartes posées sur un fond gris."}};
+const st={h:"on",v:"plat",r:"toggle",b:"toggle",s:"res",showR:true,showB:true,rw:38,bh:34,rt:0,bt:0};
+const I={
+right:'<svg class="ic" viewBox="0 0 16 16"><path class="fillp" d="M9.5 3H12a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 12 13H9.5z"/><rect x="2.5" y="3" width="11" height="10" rx="1.8"/><path d="M9.5 3v10"/></svg>',
+bottom:'<svg class="ic" viewBox="0 0 16 16"><path class="fillp" d="M2.5 9.5h11v2A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5z"/><rect x="2.5" y="3" width="11" height="10" rx="1.8"/><path d="M2.5 9.5h11"/></svg>',
+search:'<svg class="ic" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></svg>',
+refresh:'<svg class="ic" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.8v2.6h-2.6"/></svg>',
+bell:'<svg class="ic" viewBox="0 0 16 16"><path d="M4.2 11V7.4a3.8 3.8 0 0 1 7.6 0V11l1 1.3H3.2z"/><path d="M6.6 13.8a1.5 1.5 0 0 0 2.8 0"/></svg>',
+more:'<svg class="ic" viewBox="0 0 16 16"><circle cx="4" cy="8" r=".9"/><circle cx="8" cy="8" r=".9"/><circle cx="12" cy="8" r=".9"/></svg>',
+ext:'<svg class="ic" viewBox="0 0 16 16"><path d="M9 3h4v4M13 3 7.5 8.5M11.5 9.5V13h-8.5V4.5H6.5"/></svg>',
+max:'<svg class="ic" viewBox="0 0 16 16"><path d="M3 6V3h3M13 6V3h-3M3 10v3h3M13 10v3h-3"/></svg>',
+share:'<svg class="ic" viewBox="0 0 16 16"><path d="M8 2.5v7.5M5 5.2 8 2.3l3 2.9M3.5 9v3.5h9V9"/></svg>',
+trash:'<svg class="ic" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5"/></svg>',
+send:'<svg class="ic" viewBox="0 0 16 16" style="width:13px;height:13px"><path d="M8 13V3M4 7l4-4 4 4"/></svg>',
+file:'<svg class="ic" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3V13.5H4z"/><path d="M9 2.5v3h3"/></svg>'};
+const ib=(k,lab,extra="")=>`<button class="ib" aria-label="${lab}" title="${lab}" ${extra}>${I[k]}</button>`;
+const RT=["Aperçu","Détail"],BT=["zsh","npm run dev","tests"];
+function tabs(list,on,zone,closable){
+ return `<div class="tabs">${list.map((t,i)=>`<div class="tab${i===on?" on":""}" data-z="${zone}" data-i="${i}">${t}${closable?'<span class="x">×</span>':""}</div>`).join("")}${closable?'<div class="tab add" aria-label="Nouvel onglet">+</div>':""}</div>`}
+function rightC(t){return t===0?`<div class="slide"><div class="stage"><div class="bars"><i style="height:35%"></i><i style="height:52%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:92%"></i></div><div class="k">Revue trimestrielle · diapo 4</div><div class="t">Le chiffre d'affaires a crû de 18 % au T4</div></div><div class="strip"><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div></div>`
+ :`<div class="det"><h4>Fichier</h4><div class="kv"><span>Nom</span><span>deck-q4.html</span><span>Taille</span><span>48 Ko</span><span>Modifié</span><span>aujourd'hui 19:02</span></div><h4>Diapositives</h4><div class="kv"><span>Nombre</span><span>12</span><span>Format</span><span>16:9</span></div><h4>Source</h4><div class="kv"><span>Créé par</span><span>Alfred, conversation</span><span>Modèle</span><span>Opus</span></div></div>`}
+function botC(t){return t===0?`<div class="term"><em>~/Workspace/Alfred</em> $ git status
+Sur la branche socle-1.85-atelier
+rien à valider, la copie de travail est propre
+<em>~/Workspace/Alfred</em> $ ▍</div>`:t===1?`<div class="term"><b>  VITE v6.2.0</b>  prêt en 412 ms
+
+  ➜  Local:   <em>http://localhost:5173/</em>
+  ➜  press h + enter to show help</div>`:`<div class="term"> <b>✓</b> PageGrid.test.tsx (14)
+ <b>✓</b> ArtifactPreview.test.tsx (9)
+ <b>✓</b> TopBarActions.test.tsx (11)
+
+ Tests  34 passed (34)</div>`}
+function shell(s){
+ const showR=s.r==="fixed"||s.showR, showB=s.b==="fixed"||s.showB;
+ return `<div class="sh v-${s.v}"><div class="top"><b>Atelier</b><span class="crumb">/ Revue du deck Q4</span><span class="sp"></span>${ib("search","Rechercher")}${ib("refresh","Actualiser")}<span style="position:relative;display:inline-grid">${ib("bell","Notifications")}<span class="dot"></span></span>${s.r==="toggle"||s.b==="toggle"?'<span class="vsep"></span>':""}${s.b==="toggle"?ib("bottom","Afficher la zone bas",`data-t="b" aria-pressed="${s.showB}"`):""}${s.r==="toggle"?ib("right","Afficher la zone droite",`data-t="r" aria-pressed="${s.showR}"`):""}<span class="av">AD</span></div>
+ <div class="bd ${s.s}" style="--rw:${s.rw}%;--bh:${s.bh}%"><div class="colL">
+  <section class="z zm"><div class="zh"><span class="ttl">Revue du deck Q4</span><span class="sp"></span>${ib("share","Partager")}${ib("more","Plus")}</div>
+   <div class="zc"><div class="chat"><div class="thread">
+    <div class="msg me">Peux-tu resserrer la diapo 4 et mettre le chiffre clé en titre ?</div>
+    <div class="msg bot"><p>C'est fait : le titre porte maintenant la hausse de 18 %, et le graphique passe en barres simples. Je l'ai ouvert à droite.</p><span class="att" data-open="r" style="cursor:pointer">${I.file} deck-q4.html</span></div>
+   </div><div class="cmp"><div class="ph">Écrire à Alfred…</div><div class="row"><span class="pill">+</span><span class="pill">Claude Code</span><span class="pill">Opus</span><span class="sp"></span><span class="send">${I.send}</span></div></div></div></div></section>
+  <div class="sph${showB?"":" hide"}" data-d="b"></div>
+  <section class="z zb${showB?"":" hide"}"><div class="zh">${tabs(BT,s.bt,"b",true)}<span class="sp"></span>${ib("trash","Vider")}${ib("max","Agrandir")}</div><div class="zc">${botC(s.bt)}</div></section>
+ </div>
+ <div class="spv${showR?"":" hide"}" data-d="r"></div>
+ <section class="z zr${showR?"":" hide"}">${s.h==="off"?"":`<div class="zh">${tabs(RT,s.rt,"r",false)}<span class="sp"></span>${s.rt===0?'<span class="pager">4 / 12</span>':""}${ib("ext","Ouvrir à part")}${ib("more","Plus")}</div>`}<div class="zc">${rightC(s.rt)}</div></section>
+ </div></div>`}
+const big=document.getElementById("big");
+function segs(id,key,opts){const el=document.getElementById(id);el.innerHTML=opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${st[key]===v}">${l}</button>`).join("");
+ el.onclick=e=>{const b=e.target.closest("button");if(!b)return;st[key]=b.dataset.v;el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}}
+segs("sv","v",Object.entries(V).map(([k,o])=>[k,k==="plat"?o.n+" ★":o.n]));
+segs("sr","r",[["toggle","Masquable"],["fixed","Fixe"]]);
+segs("sb","b",[["toggle","Masquable"],["fixed","Fixe"]]);
+segs("ss","s",[["res","Redimensionnables"],["fix","Fixes"]]);
+segs("sh","h",[["on","Affiché"],["off","Sans"]]);
+function render(){big.innerHTML=shell(st);document.getElementById("vdesc").textContent=V[st.v].d}
+big.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){st.showR=true;st.rt=0;render();return}const t=e.target.closest("[data-t]");if(t){if(t.dataset.t==="r")st.showR=!st.showR;else st.showB=!st.showB;render();return}
+ const tb=e.target.closest(".tab[data-z]");if(tb){st[tb.dataset.z==="r"?"rt":"bt"]=+tb.dataset.i;render()}});
+big.addEventListener("pointerdown",e=>{const d=e.target.closest("[data-d]");if(!d||st.s!=="res")return;e.preventDefault();
+ const bd=big.querySelector(".bd"),R=bd.getBoundingClientRect(),col=big.querySelector(".colL").getBoundingClientRect();d.classList.add("drag");
+ const mv=ev=>{if(d.dataset.d==="r")st.rw=Math.min(60,Math.max(22,(R.right-ev.clientX)/R.width*100));else st.bh=Math.min(65,Math.max(15,(col.bottom-ev.clientY)/col.height*100));
+  bd.style.setProperty("--rw",st.rw+"%");bd.style.setProperty("--bh",st.bh+"%")};
+ const up=()=>{d.classList.remove("drag");removeEventListener("pointermove",mv);removeEventListener("pointerup",up)};
+ addEventListener("pointermove",mv);addEventListener("pointerup",up)});
+render();
+const minis=document.getElementById("minis");
+minis.innerHTML=Object.entries(V).map(([k,o])=>`<div><p class="cap">${o.n}${k==="plat"?' <span class="reco">recommandé</span>':""}</p><div class="mini"><div class="in">${shell({v:k,r:"toggle",b:"toggle",s:"fix",showR:true,showB:true,rw:40,bh:34,rt:0,bt:1})}</div></div></div>`).join("");
+const fit=()=>minis.querySelectorAll(".mini").forEach(m=>{const sc=m.clientWidth/1100;const inn=m.firstElementChild;inn.style.transform=`scale(${sc})`;m.style.height=(640*sc)+"px"});
+const ro=new ResizeObserver(fit);ro.observe(minis);fit();
+document.getElementById("icons").innerHTML=[["right","true","Zone droite affichée"],["right","false","Zone droite masquée"],["bottom","true","Zone bas affichée"],["bottom","false","Zone bas masquée"]].map(([k,p,l])=>`<figure><span class="ib" aria-pressed="${p}">${I[k]}</span><figcaption>${l}</figcaption></figure>`).join("");
+}
+</script>
+</body>
+</html>

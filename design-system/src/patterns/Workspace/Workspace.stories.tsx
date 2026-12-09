@@ -1,0 +1,284 @@
+/*
+ * Zones d'une page (D-598). Spec : Workspace.spec.md.
+ * La conversation au centre, l'aperçu et le détail à droite, des terminaux en bas : le cas d'Alexandre.
+ */
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { ArtifactPreview } from "../../components/ArtifactPreview/ArtifactPreview";
+import { Button } from "../../components/Button/Button";
+import { ChatComposer } from "../../components/ChatComposer/ChatComposer";
+import { ChatMessage } from "../../components/ChatTranscript/ChatMessage";
+import { ChatTranscript } from "../../components/ChatTranscript/ChatTranscript";
+import { IconButton } from "../../components/IconButton/IconButton";
+import { Markdown } from "../../components/Markdown/Markdown";
+import type { TabItem } from "../../components/Tabs/Tabs";
+import { ExternalArrow, MoreHorizontal } from "../../icons";
+import { ChatPage } from "../../templates/ChatPage/ChatPage";
+import { Drawer } from "../Drawer/Drawer";
+import { RecipeShell, resetStoredState } from "../../../.storybook/recipe-shell";
+import { Workspace, useWorkspace, type WorkspaceZoneProps } from "./Workspace";
+
+const SLIDES = `<!doctype html><html lang="fr"><head><style>
+  body{margin:0;font-family:system-ui,sans-serif}
+  section{box-sizing:border-box;height:100vh;padding:64px 80px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;background:linear-gradient(135deg,#183a7a,#2f55d4);color:#fff}
+  h1{font-size:56px;margin:0;letter-spacing:-.02em} p{font-size:24px;margin:0;opacity:.8}
+</style></head><body>
+<section><p>Revue trimestrielle</p><h1>Le chiffre d'affaires a crû de 18 % au T4</h1></section>
+<section><p>Revue trimestrielle</p><h1>Trois lancements, un retard</h1></section>
+<section><p>Revue trimestrielle</p><h1>Pour 2027 : deux chantiers à la fois</h1></section>
+</body></html>`;
+
+const OUT: Record<string, string> = {
+  zsh: "~/Workspace/Alfred $ git status\nSur la branche socle-1.86-zones\nrien à valider, la copie de travail est propre\n~/Workspace/Alfred $ ",
+  dev: "  VITE v6.2.0  prêt en 412 ms\n\n  ➜  Local:   http://localhost:5173/\n  ➜  press h + enter to show help",
+};
+
+function Output({ text }: { text: string }) {
+  return <pre className="m-0 h-full bg-surface-side px-3 py-2 font-mono text-sm whitespace-pre text-fg-2">{text}</pre>;
+}
+
+/** La conversation, au centre : un bouton de la réponse ouvre l'aperçu dans la zone droite. */
+function Conversation() {
+  const ws = useWorkspace();
+  return (
+    <ChatPage layout="container" composer={<ChatComposer label="Votre demande" placeholder="Écrire à Alfred…" onSubmit={() => undefined} />}>
+      <ChatTranscript>
+        <ChatMessage role="user">Peux-tu resserrer la diapo 1 et mettre le chiffre clé en titre ?</ChatMessage>
+        <ChatMessage role="assistant">
+          <Markdown>C'est fait : le titre porte maintenant la hausse de **18 %**.</Markdown>
+          <div className="mt-2">
+            <Button variant="secondary" size="sm" onPress={() => ws?.open("right")}>
+              Ouvrir l'aperçu
+            </Button>
+          </div>
+        </ChatMessage>
+      </ChatTranscript>
+    </ChatPage>
+  );
+}
+
+interface DemoProps {
+  right?: Partial<WorkspaceZoneProps>;
+  bottom?: Partial<WorkspaceZoneProps> | false;
+  centerHeader?: boolean;
+}
+
+function Demo({ right, bottom, centerHeader = true }: DemoProps) {
+  const [rightTab, setRightTab] = useState("apercu");
+  const [terms, setTerms] = useState<TabItem[]>([
+    { id: "zsh", label: "zsh", closable: true },
+    { id: "dev", label: "npm run dev", closable: true },
+  ]);
+  const [term, setTerm] = useState("zsh");
+  const [count, setCount] = useState(1);
+  return (
+    <RecipeShell page="presentations" pageTitle="Revue du deck Q4">
+      <Workspace id="story">
+        <Workspace.Zone placement="center" label="Conversation" header={centerHeader} actions={<IconButton icon={<MoreHorizontal />} label="Plus" onPress={() => undefined} />}>
+          <Conversation />
+        </Workspace.Zone>
+        <Workspace.Zone
+          placement="right"
+          label="Aperçu"
+          tabs={[
+            { id: "apercu", label: "Aperçu" },
+            { id: "detail", label: "Détail" },
+          ]}
+          selectedTab={rightTab}
+          onTabChange={setRightTab}
+          actions={<IconButton icon={<ExternalArrow />} label="Ouvrir à part" onPress={() => undefined} />}
+          {...right}
+        >
+          {rightTab === "apercu" ? (
+            <ArtifactPreview title="Présentation : Revue du deck Q4" html={SLIDES} paging="sections" aspect="16:9" />
+          ) : (
+            <Drawer
+              header={{ title: "deck-q4.html", subtitle: "Écrit par Alfred, aujourd'hui" }}
+              sections={[
+                { id: "fichier", title: "Fichier", fields: [{ label: "Taille", value: "48 Ko" }, { label: "Format", value: "16:9" }, { label: "Diapositives", value: "3" }] },
+                { id: "source", title: "Source", fields: [{ label: "Conversation", value: "Revue du deck Q4" }, { label: "Modèle", value: "Opus" }] },
+              ]}
+            />
+          )}
+        </Workspace.Zone>
+        {bottom !== false && (
+          <Workspace.Zone
+            placement="bottom"
+            label="Terminal"
+            tabs={terms}
+            selectedTab={term}
+            onTabChange={setTerm}
+            onTabClose={(id) => {
+              const rest = terms.filter((t) => t.id !== id);
+              setTerms(rest);
+              if (id === term && rest[0]) setTerm(rest[0].id);
+            }}
+            onTabAdd={() => {
+              const id = `zsh-${count + 1}`;
+              setCount(count + 1);
+              setTerms([...terms, { id, label: `zsh ${count + 1}`, closable: true }]);
+              setTerm(id);
+            }}
+            {...bottom}
+          >
+            <Output text={OUT[term] ?? "~/Workspace/Alfred $ "} />
+          </Workspace.Zone>
+        )}
+      </Workspace>
+    </RecipeShell>
+  );
+}
+
+const meta: Meta<typeof Demo> = {
+  title: "Patterns/Workspace",
+  component: Demo,
+  parameters: { layout: "fullscreen" },
+  beforeEach: resetStoredState,
+};
+export default meta;
+type Story = StoryObj<typeof Demo>;
+
+const zone = (root: HTMLElement, p: string) => root.querySelector<HTMLElement>(`[data-workspace-zone=${p}]`);
+
+/** Trois zones, style plat à filets : conversation au centre, aperçu à droite, terminaux en bas. */
+export const Reference: Story = {
+  play: async ({ canvasElement }) => {
+    const right = zone(canvasElement, "right")!;
+    const bottom = zone(canvasElement, "bottom")!;
+    await expect(right.getBoundingClientRect().width).toBe(420);
+    await expect(bottom.getBoundingClientRect().height).toBe(240);
+    // Filets de 1 px entre les zones, pas de cadre arrondi.
+    const seps = canvasElement.querySelectorAll<HTMLElement>("[data-workspace] [role=separator]");
+    await expect(seps.length).toBe(2);
+    for (const s of seps) await expect(Math.min(s.getBoundingClientRect().width, s.getBoundingClientRect().height)).toBe(1);
+    await expect(getComputedStyle(right).borderTopLeftRadius).toBe("0px");
+    // Même hauteur d'en-tête, avec ou sans onglets : les filets du dessous s'alignent.
+    const heads = [...canvasElement.querySelectorAll<HTMLElement>("[data-zone-header]")].map((h) => Math.round(h.getBoundingClientRect().height));
+    await expect(heads.length).toBe(3);
+    await expect(new Set(heads).size).toBe(1);
+    const center = zone(canvasElement, "center")!.querySelector<HTMLElement>("[data-zone-header]")!.getBoundingClientRect();
+    await expect(Math.round(right.querySelector<HTMLElement>("[data-zone-header]")!.getBoundingClientRect().bottom)).toBe(Math.round(center.bottom));
+  },
+};
+
+/** Les boutons carrés, tout à droite de la barre du haut, masquent et affichent les zones ; le choix est mémorisé. */
+export const MasquerEtAfficher: Story = {
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const toggleRight = c.getByRole("button", { name: "Afficher Aperçu" });
+    const toggleBottom = c.getByRole("button", { name: "Afficher Terminal" });
+    await expect(toggleRight).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(toggleRight);
+    await waitFor(() => expect(zone(canvasElement, "right")).toBeNull());
+    await expect(toggleRight).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(toggleBottom);
+    await waitFor(() => expect(zone(canvasElement, "bottom")).toBeNull());
+    await userEvent.click(toggleRight);
+    await waitFor(() => expect(zone(canvasElement, "right")).not.toBeNull());
+    // Bas puis droite, après les actions de la page.
+    const bar = canvasElement.querySelector("header")!;
+    const buttons: HTMLElement[] = [...bar.querySelectorAll("button")];
+    await expect(buttons.indexOf(toggleBottom)).toBeLessThan(buttons.indexOf(toggleRight));
+  },
+};
+
+/** Un élément d'une zone en ouvre une autre : « Ouvrir l'aperçu » dans la conversation affiche la zone droite. */
+export const OuvrirDepuisUnAutrePanneau: Story = {
+  args: { right: { defaultOpen: false } },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(zone(canvasElement, "right")).toBeNull();
+    await userEvent.click(c.getByRole("button", { name: "Ouvrir l'aperçu" }));
+    await waitFor(() => expect(zone(canvasElement, "right")).not.toBeNull());
+    await expect(c.getByRole("button", { name: "Afficher Aperçu" })).toHaveAttribute("aria-pressed", "true");
+  },
+};
+
+/** Le filet se tire, ou se règle au clavier : flèche vers le centre pour agrandir, Début et Fin pour les bornes. */
+export const Redimensionner: Story = {
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const handle = c.getByRole("separator", { name: "Redimensionner Aperçu" });
+    handle.focus();
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+    await waitFor(() => expect(zone(canvasElement, "right")!.getBoundingClientRect().width).toBe(452));
+    await userEvent.keyboard("{Home}");
+    await waitFor(() => expect(zone(canvasElement, "right")!.getBoundingClientRect().width).toBe(280));
+    await expect(handle).toHaveAttribute("aria-valuenow", "280");
+    const up = c.getByRole("separator", { name: "Redimensionner Terminal" });
+    up.focus();
+    await userEvent.keyboard("{ArrowUp}");
+    await waitFor(() => expect(zone(canvasElement, "bottom")!.getBoundingClientRect().height).toBe(256));
+  },
+};
+
+/** Zones fixes, non redimensionnables : pas de bouton d'affichage, un simple filet. */
+export const ZonesFixes: Story = {
+  args: { right: { display: "fixed", resizable: false }, bottom: { display: "fixed", resizable: false } },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.queryByRole("button", { name: "Afficher Aperçu" })).toBeNull();
+    await expect(c.queryByRole("separator")).toBeNull();
+    await expect(zone(canvasElement, "right")).not.toBeNull();
+  },
+};
+
+/** En-tête facultatif : sans lui, le contenu occupe toute la zone. */
+export const SansEnTete: Story = {
+  args: { right: { header: false }, centerHeader: false, bottom: false },
+  play: async ({ canvasElement }) => {
+    await expect(zone(canvasElement, "right")!.querySelector("[data-zone-header]")).toBeNull();
+    await expect(zone(canvasElement, "center")!.querySelector("[data-zone-header]")).toBeNull();
+    await expect(zone(canvasElement, "bottom")).toBeNull();
+  },
+};
+
+/** Onglets d'une zone : on passe d'un terminal à l'autre, on en ajoute un, on le ferme. */
+export const Onglets: Story = {
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const bottom = within(zone(canvasElement, "bottom")!);
+    await userEvent.click(bottom.getByRole("tab", { name: /npm run dev/ }));
+    await expect(bottom.getByText(/VITE v6.2.0/)).toBeVisible();
+    await userEvent.click(bottom.getByRole("button", { name: "Nouvel onglet" }));
+    await waitFor(() => expect(bottom.getByRole("tab", { name: /zsh 2/ })).toHaveAttribute("aria-selected", "true"));
+    // Onglets de la zone droite : Détail montre le composant détail (Drawer).
+    const right = within(zone(canvasElement, "right")!);
+    await userEvent.click(right.getByRole("tab", { name: "Détail" }));
+    await expect(right.getByText("48 Ko")).toBeVisible();
+    await expect(c.getByRole("button", { name: "Afficher Aperçu" })).toBeVisible();
+  },
+};
+
+/** Fenêtre étroite (moins de 720 px de zones) : la zone droite passe au-dessus de la conversation ; × et Échap la ferment. */
+export const Etroit: Story = {
+  render: () => (
+    <div style={{ width: 640, height: 520 }} className="border border-line">
+      <Workspace id="etroit">
+        <Workspace.Zone placement="center" label="Conversation" header={false}>
+          <Conversation />
+        </Workspace.Zone>
+        <Workspace.Zone placement="right" label="Aperçu" title="Aperçu">
+          <ArtifactPreview title="Présentation" html={SLIDES} paging="sections" aspect="16:9" />
+        </Workspace.Zone>
+      </Workspace>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const right = await waitFor(() => {
+      const r = zone(canvasElement, "right")!;
+      expect(getComputedStyle(r).position).toBe("absolute");
+      return r;
+    });
+    await expect(right.getBoundingClientRect().width).toBeLessThanOrEqual(640 - 48);
+    await userEvent.click(c.getByRole("button", { name: "Fermer Aperçu" }));
+    await waitFor(() => expect(zone(canvasElement, "right")).toBeNull());
+    await userEvent.click(c.getByRole("button", { name: "Ouvrir l'aperçu" }));
+    await waitFor(() => expect(zone(canvasElement, "right")).not.toBeNull());
+    within(zone(canvasElement, "right")!).getByRole("button", { name: "Fermer Aperçu" }).focus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(zone(canvasElement, "right")).toBeNull());
+  },
+};

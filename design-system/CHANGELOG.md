@@ -2,6 +2,17 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.86.0] — 2026-12-09
+
+### Ajouté
+- `Workspace` (D-598) : une page en zones, un centre, une zone à droite, une zone en bas. Chaque zone a un en-tête facultatif (onglets avec + et ×, ou titre ; actions à droite) et un contenu libre. Zones droite et bas masquables (`display="toggle"`, bouton carré dans la barre du haut) ou fixes (`fixed`) ; filet redimensionnable à la souris et au clavier (`resizable`), ou simple filet. Ouverture et taille mémorisées. `useWorkspace()` ouvre une zone depuis un élément d'une autre. Sous 720 px, la zone droite passe au-dessus du centre. Style « plat à filets » : une surface, des filets de 1 px, aucun cadre.
+- Icônes internes `ZoneRight` et `ZoneBottom` : un carré coupé en deux, la moitié de la zone pleine quand elle est affichée.
+- `AppShell` : emplacement des boutons d'affichage des zones, tout à droite de la barre du haut. F6 va à la zone la plus intérieure qui contient le focus.
+- Libellés `showZone`, `resizeZone`, `closeZone`, `newTab`.
+
+### Modifié
+- `Drawer` se pose aussi dans la zone droite d'un `Workspace` ; le panneau de détail d'AppShell et `PageGrid columns="main-side"` restent pris en charge, une nouvelle page prend `Workspace`.
+
 ## [1.85.0] — 2026-12-08
 
 ### Ajouté
