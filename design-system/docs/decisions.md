@@ -4544,3 +4544,11 @@
 - Raison : retour d'Alexandre (9 décembre 2026) : dans le panneau d'un ticket, « Type » et « Assigné à » (`width="lg"`) débordaient et ne se modifiaient plus. `max-w-full` ne suffisait pas : dans une piste `auto`, la piste prend la largeur fixe du champ.
 - Options écartées : demander à chaque conteneur une piste `minmax(0,1fr)` (règle à rappeler partout).
 - Validation : story `ComboBox` `ColonneEtroite` (échoue sans le correctif).
+
+## D-614 — WindowFrame : le shell de la fenêtre principale, sans menu
+- Date : 2026-12-09
+- Portée : `WindowFrame` (options `contentBar`, `contentBarActions`, `contentFrame`) ; bandeau et contenu partagés avec `AppShell` (`ContentArea`, interne). Précise D-583.
+- Décision : une fenêtre secondaire reprend le shell de la fenêtre principale, sans menu de gauche ni barre de navigation : sous la barre de titre, le même bandeau gris carré (contrôles à gauche, actions à droite), puis le contenu accolé. Avec un `Workspace`, le centre, une zone droite et une zone du bas, affichables ou fixes, redimensionnables, séparés par des filets ; leurs boutons d'affichage viennent au bout du bandeau. Le titre reste dans la barre de titre ; aucune action n'y va.
+- Raison : demande d'Alexandre (9 décembre 2026) : « une fenêtre qu'on ouvre, on n'adopterait pas un peu le même shell que la principale […] une barre qui permet de mettre des boutons et des actions, un premier contenu au milieu, un contenu sur la droite possible, un contenu en bas possible, qui s'affiche ou pas, qui sont fixes ou pas ».
+- Options écartées : `AppShell` sans sidebar (sa barre du haut porte la navigation, l'historique et les onglets) ; des actions dans la barre de titre (elle déplace la fenêtre, D-458) ; un nouveau gabarit (deux cadres de fenêtre à tenir).
+- Validation : story `Templates/WindowFrame` `ShellComplet`.

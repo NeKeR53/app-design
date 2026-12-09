@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.3.0] — 2026-12-09
+
+### Ajouté
+- `WindowFrame` : le shell de la fenêtre principale sans menu (D-614). `contentBar` et `contentBarActions` posent le bandeau gris d'`AppShell` sous la barre de titre ; le contenu est accolé ; un `Workspace` y pose une zone droite et une zone du bas, affichables ou fixes, avec leurs boutons au bout du bandeau. `contentFrame="none"` pour des blocs avec marge.
+
 ## [2.2.1] — 2026-12-09
 
 ### Corrigé

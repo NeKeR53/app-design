@@ -4,6 +4,10 @@ import { expect, userEvent, within } from "storybook/test";
 import { WindowFrame } from "./WindowFrame";
 import { LogViewer } from "../../components/LogViewer/LogViewer";
 import { SocleProvider } from "../../provider/SocleProvider";
+import { Workspace } from "../../patterns/Workspace/Workspace";
+import { Button } from "../../components/Button/Button";
+import { SearchInput } from "../../components/SearchInput/SearchInput";
+import { List } from "../../components/List/List";
 import type { Platform } from "../../provider/SocleProvider";
 
 const meta: Meta<typeof WindowFrame> = {
@@ -128,5 +132,61 @@ export const TitreLong: Story = {
     const title = c.getByText(/^Log CI ·/);
     await expect(title.scrollWidth).toBeGreaterThan(title.clientWidth);
     await expect(title.getBoundingClientRect().right).toBeLessThanOrEqual(c.getByRole("button", { name: "Réduire" }).getBoundingClientRect().left);
+  },
+};
+
+
+/**
+ * Le shell de la fenêtre principale dans une fenêtre secondaire (D-614) : barre de titre, bandeau des actions, contenu
+ * au centre, zone droite et zone du bas affichables (boutons au bout du bandeau) ou fixes, tout accolé.
+ */
+export const ShellComplet: Story = {
+  render: () => (
+    <SocleProvider platform="windows" storageKey="storybook:window-shell" windowControls={{ onMinimize: () => {}, onToggleMaximize: () => {}, onClose: () => {}, isMaximized: false }}>
+      <WindowFrame
+        title="Ticket PAY-128"
+        contentBar={<SearchInput label="Rechercher dans le ticket" onChange={() => {}} />}
+        contentBarActions={
+          <>
+            <Button size="sm">Copier la clé</Button>
+            <Button size="sm">Ouvrir dans Jira</Button>
+          </>
+        }
+      >
+        <Workspace id="story-window-shell">
+          <Workspace.Zone placement="center" label="Ticket" header={false}>
+            <div data-testid="centre" className="h-full p-(--pad)">Description du ticket</div>
+          </Workspace.Zone>
+          <Workspace.Zone placement="right" label="Détails">
+            <List label="Champs" items={[{ id: "t", title: "Type", meta: "Bug" }, { id: "a", title: "Assigné à", meta: "Camille Martin" }]} />
+          </Workspace.Zone>
+          <Workspace.Zone placement="bottom" label="Journal">
+            <LogViewer label="Journal" lines={lines} appearance="flat" />
+          </Workspace.Zone>
+        </Workspace>
+      </WindowFrame>
+    </SocleProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const bar = barOf(c.getByText("Ticket PAY-128")).getBoundingClientRect();
+    const band = c.getByRole("toolbar", { name: "Outils de la page" });
+    const b = band.getBoundingClientRect();
+    // Le bandeau est juste sous la barre de titre, carré, sur toute la largeur.
+    await expect(Math.round(b.top)).toBe(Math.round(bar.bottom));
+    await expect(Math.round(b.left)).toBe(Math.round(bar.left));
+    await expect(Math.round(b.right)).toBe(Math.round(bar.right));
+    await expect(getComputedStyle(band).borderTopLeftRadius).toBe("0px");
+    // Actions, puis les boutons d'affichage des zones, au bout du bandeau.
+    const actions = within(band).getAllByRole("button").map((el) => el.getAttribute("aria-label") ?? el.textContent);
+    await expect(actions.slice(-2).every((name) => /Journal|Détails/.test(name ?? ""))).toBe(true);
+    // Le centre touche le bandeau ; la zone droite touche le bord droit.
+    const centre = c.getByTestId("centre").getBoundingClientRect();
+    await expect(Math.round(centre.top)).toBe(Math.round(b.bottom));
+    const right = canvasElement.querySelector<HTMLElement>('[data-workspace-zone="right"]')!;
+    await expect(Math.round(right.getBoundingClientRect().right)).toBe(Math.round(b.right));
+    // Masquer la zone droite depuis le bandeau.
+    await userEvent.click(within(band).getByRole("button", { name: /Détails/ }));
+    await expect(canvasElement.querySelector('[data-workspace-zone="right"]')).toBeNull();
   },
 };

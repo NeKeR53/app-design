@@ -15,7 +15,7 @@ import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs
 import { HiddenNavIds, Sidebar, type SidebarItemProps, type SidebarProps } from "../Sidebar/Sidebar";
 import { PageBar, PageBarContext, usePageBarHost } from "./PageBar";
 import { WindowButtons } from "./WindowButtons";
-import { BandContext, ContentZoneContext, JoinedPadContext, ZONE_BAND } from "./contentZone";
+import { ContentBand, ContentBody } from "./ContentArea";
 
 export interface TabbarEntry {
   id: string;
@@ -413,31 +413,10 @@ export function AppShell(props: AppShellProps) {
         <main {...panelProps} id={mainDomId} data-socle-zone="main" className={cx("flex min-w-0 flex-1 flex-col overflow-hidden outline-none", Boolean(detail) && showDetail && !floating && "min-w-[360px]")}>
           {/* Bandeau de la page (D-533) : même aspect que la barre d'outils `band` de Page (D-532). La zone qui défile
               existe toujours, bandeau ou non : le contenu de la page n'est jamais remonté quand le bandeau apparaît. */}
-          {banded ? (
-            <div data-socle-zone="content-bar" className="shrink-0">
-              {/* Recherche, filtres et sélecteurs à gauche ; actions à droite (D-553). */}
-              <div role="toolbar" aria-label={m.pageTools} data-zone-band="" className={cx(ZONE_BAND, "overflow-x-auto whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0")}>
-                <BandContext.Provider value={true}>
-                  {contentBar}
-                  {contentBarActions ? (
-                    <div data-socle-zone="content-bar-actions" className="ms-auto flex items-center gap-1 [&>*]:shrink-0">
-                      {contentBarActions}
-                    </div>
-                  ) : null}
-                </BandContext.Provider>
-              </div>
-            </div>
-          ) : null}
-          {/* Sous le bandeau, tout est accolé (D-608) : le contenu touche le bandeau et les bords, sans cadre ni vide.
-              Même arbre avec ou sans bandeau : le contenu n'est jamais remonté quand le bandeau apparaît. */}
-          <div className="flex min-h-0 flex-1 flex-col">
-            {/* Une page sans cadre (`none`) garde sa marge ; un `Workspace` la pose dans son centre. */}
-            <div data-zone-content="" className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", unframedPage && "p-(--pad) has-[>[data-workspace]]:p-0")}>
-              <ContentZoneContext.Provider value={banded}>
-                <JoinedPadContext.Provider value={unframedPage}>{children}</JoinedPadContext.Provider>
-              </ContentZoneContext.Provider>
-            </div>
-          </div>
+          {banded ? <ContentBand bar={contentBar} actions={contentBarActions} /> : null}
+          <ContentBody banded={banded} unframed={unframedPage}>
+            {children}
+          </ContentBody>
         </main>
         {detail && showDetail && (
           <DetailColumn

@@ -1,0 +1,47 @@
+/*
+ * Zone de contenu accolée, commune à AppShell et WindowFrame (D-608, D-609, D-614) : le bandeau gris des actions de la
+ * page, puis le contenu qui touche le bandeau et les bords. Usage interne.
+ */
+import type { ReactNode, Ref } from "react";
+import { cx } from "../../lib/cx";
+import { useMessages } from "../../provider/SocleProvider";
+import { BandContext, ContentZoneContext, JoinedPadContext, ZONE_BAND } from "./contentZone";
+
+/** Bandeau gris : contrôles à gauche, actions à droite, puis les boutons d'affichage des zones (fenêtre secondaire). */
+export function ContentBand({ bar, actions, zonesRef }: { bar?: ReactNode; actions?: ReactNode; zonesRef?: Ref<HTMLSpanElement> }) {
+  const m = useMessages();
+  return (
+    <div data-socle-zone="content-bar" className="shrink-0">
+      {/* Recherche, filtres et sélecteurs à gauche ; actions à droite (D-553). */}
+      <div role="toolbar" aria-label={m.pageTools} data-zone-band="" className={cx(ZONE_BAND, "overflow-x-auto whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0")}>
+        <BandContext.Provider value={true}>
+          {bar}
+          {actions || zonesRef ? (
+            <div data-socle-zone="content-bar-actions" className="ms-auto flex items-center gap-1 [&>*]:shrink-0">
+              {actions}
+              {zonesRef ? <span ref={zonesRef} className="contents" /> : null}
+            </div>
+          ) : null}
+        </BandContext.Provider>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Contenu sous le bandeau, accolé (D-608) : il touche le bandeau et les bords, sans cadre ni vide. Même arbre avec ou
+ * sans bandeau : le contenu n'est jamais remonté quand le bandeau apparaît. Une page sans cadre (`none`) garde sa
+ * marge ; un `Workspace` la pose dans son centre. `column` : le contenu est une colonne flexible, un enfant `flex-1`
+ * remplit la hauteur (fenêtre secondaire : un journal, une console).
+ */
+export function ContentBody({ banded, unframed, column = false, children }: { banded: boolean; unframed: boolean; column?: boolean; children: ReactNode }) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div data-zone-content="" className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", column && "flex flex-col", unframed && "p-(--pad) has-[>[data-workspace]]:p-0")}>
+        <ContentZoneContext.Provider value={banded}>
+          <JoinedPadContext.Provider value={unframed}>{children}</JoinedPadContext.Provider>
+        </ContentZoneContext.Provider>
+      </div>
+    </div>
+  );
+}
