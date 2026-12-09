@@ -59,7 +59,7 @@ Aucune. Les autres styles (cartes, en-tête gris, encart) ont été écartés (D
 | Workspace étroit (moins de 720 px) | La zone droite passe au-dessus du centre, contre le bord droit, ombre `--shadow-lg`, 48 px du centre restent visibles ; × dans son en-tête, Échap la ferme. La zone bas reste en place. |
 
 ## Comportement
-- Ouverture et taille sont mémorisées par `id` de Workspace et par emplacement (`useStoredState`).
+- Ouverture et taille sont mémorisées par `id` de Workspace et par emplacement (`useStoredState`). Si l'`id` change sans que le Workspace soit remonté (un Workspace pour plusieurs pages), elles sont relues sous le nouvel `id` (D-611).
 - La taille affichée est bornée par la place : la mémoire garde la taille voulue, qui revient quand la fenêtre s'élargit.
 - Hors d'AppShell, pas de bouton d'affichage : l'app pilote `isOpen`, ou la zone est `fixed`.
 - Les zones ne sont pas montées quand elles sont masquées (AGENTS.md, règle 3).

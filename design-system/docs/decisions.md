@@ -4520,3 +4520,11 @@
 - Raison : demande d'Alexandre dans Alfred : suivre le plan de l'agent dans la conversation, comme la question posée au-dessus de la saisie, sans qu'il prenne de place.
 - Options écartées : le plan déplié dans le flux, qui pousse le pied et fait sauter le relevé à chaque survol ; un `Popover` (un clic de plus, et une couche à part pour une simple lecture) ; un état « Plan terminé » qui reste affiché (bruit au-dessus de la saisie, le plan complet est ailleurs) ; le plan sous la question (la question attend une réponse, elle reste contre la saisie) ; une animation d'ouverture (D-026).
 - Validation : demande d'Alexandre, 2026-12-09, choix délégués — docs/validation/components/PlanTracker-v1.html. Stories `Composants/PlanTracker` : `Replie`, `Survol`, `Clavier`, `Tactile`, `Avancement`, `SansEtapeEnCours`, `Termine`, `EtapeLongue` ; `Gabarits/ChatPage` : `AvecPlan`, `AvecPlanDansUnConteneur`.
+
+## D-611 — Workspace : la mémoire suit l'id
+- Date : 2026-12-09
+- Portée : `Workspace` (taille et ouverture des zones), `useStoredState`.
+- Décision : quand l'`id` d'un `Workspace` change sans qu'il soit remonté, la taille et l'ouverture de chaque zone sont relues sous le nouvel `id`, au même rendu, et les réglages suivants y sont rangés. `useStoredState` relit la valeur dès que son nom change.
+- Raison : Alfred garde un seul Workspace monté (ses pages gardées ne sont jamais remontées) et lui donne un `id` par page. Avant, la valeur lue au montage restait, et la largeur réglée sur une page s'appliquait à toutes : signalé par Alexandre.
+- Options écartées : une `key` React sur le Workspace côté app (remonte le centre et les pages gardées) ; une option `persistKey` par zone (l'`id` est déjà la clé de mémoire de la page, D-598).
+- Validation : signalement d'Alexandre, 2026-12-09. Story `Motifs/Workspace` : `TailleParPage`.

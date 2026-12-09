@@ -282,3 +282,43 @@ export const Etroit: Story = {
     await waitFor(() => expect(zone(canvasElement, "right")).toBeNull());
   },
 };
+
+function DeuxPages() {
+  const [page, setPage] = useState("suivi");
+  return (
+    <div style={{ width: 1000, height: 480 }} className="flex flex-col border border-line">
+      <div className="flex gap-2 p-2">
+        <Button variant="secondary" onPress={() => setPage("suivi")}>Suivi</Button>
+        <Button variant="secondary" onPress={() => setPage("reglages")}>Réglages</Button>
+      </div>
+      <div className="min-h-0 flex-1">
+        <Workspace id={`page:${page}`}>
+          <Workspace.Zone placement="center" label="Contenu" header={false}>
+            <p className="p-4">Page {page}</p>
+          </Workspace.Zone>
+          <Workspace.Zone placement="right" label="Panneau" header={false} defaultSize={400}>
+            <p className="p-4">Panneau de {page}</p>
+          </Workspace.Zone>
+        </Workspace>
+      </div>
+    </div>
+  );
+}
+
+/** Un seul Workspace qui change de page sans être remonté : chaque page garde sa propre largeur (D-611). */
+export const TailleParPage: Story = {
+  render: () => <DeuxPages />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const width = () => zone(canvasElement, "right")!.getBoundingClientRect().width;
+    await waitFor(() => expect(width()).toBe(400));
+    c.getByRole("separator", { name: "Redimensionner Panneau" }).focus();
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+    await waitFor(() => expect(width()).toBe(432));
+    await userEvent.click(c.getByRole("button", { name: "Réglages" }));
+    await expect(c.getByText("Panneau de reglages")).toBeVisible();
+    await waitFor(() => expect(width()).toBe(400));
+    await userEvent.click(c.getByRole("button", { name: "Suivi" }));
+    await waitFor(() => expect(width()).toBe(432));
+  },
+};

@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.1.1] — 2026-12-09
+
+### Corrigé
+- `Workspace` (D-611) : la taille et l'ouverture des zones suivent l'`id` quand il change sans que le Workspace soit remonté. Une app qui garde un seul Workspace et passe d'une page à l'autre (`id` par page) retrouve la largeur de chaque page, au lieu d'une largeur partagée. Plus largement, `useStoredState` relit la valeur quand son nom change.
+
 ## [2.1.0] — 2026-12-09
 
 ### Ajouté
