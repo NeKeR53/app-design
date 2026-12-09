@@ -30,6 +30,7 @@
   --color-fg-2: var(--fg-2);
   --color-fg-3: var(--fg-3);
   --color-scrim: var(--scrim);
+  --color-scrim-media: var(--scrim-media);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-accent-text: var(--accent-text);

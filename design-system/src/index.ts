@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "2.1.3";
+export const SOCLE_VERSION = "2.2.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -341,8 +341,8 @@ export { DragHandle } from "./components/DragHandle/DragHandle";
 export type { DragHandleProps, DragDirection } from "./components/DragHandle/DragHandle";
 export { AttachmentChip, AttachmentList } from "./components/AttachmentChip/AttachmentChip";
 export type { AttachmentChipProps, AttachmentListProps, AttachmentKind, AttachmentStatus } from "./components/AttachmentChip/AttachmentChip";
-export { ImageThumbnail, ImageGallery } from "./components/ImageThumbnail/ImageThumbnail";
-export type { ImageThumbnailProps, ImageGalleryProps, ImageGalleryItem, ImageGalleryGroup, ImageSource, ImageShape } from "./components/ImageThumbnail/ImageThumbnail";
+export { ImageThumbnail, ImageGallery, ImageViewerScope } from "./components/ImageThumbnail/ImageThumbnail";
+export type { ImageThumbnailProps, ImageGalleryProps, ImageViewerScopeProps, ImageGalleryItem, ImageGalleryGroup, ImageSource, ImageShape } from "./components/ImageThumbnail/ImageThumbnail";
 /* Relevé de conversation, travail de l'agent, question de l'agent (D-375 à D-377). */
 export { ChatTranscript } from "./components/ChatTranscript/ChatTranscript";
 export type { ChatTranscriptProps } from "./components/ChatTranscript/ChatTranscript";

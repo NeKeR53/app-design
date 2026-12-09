@@ -2,6 +2,16 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.2.0] — 2026-12-09
+
+### Ajouté
+- `ImageViewerScope` (D-614) : les `ImageThumbnail` et `ImageGallery` qu'il contient forment une seule suite. ← → passent d'une galerie ou d'une vignette à l'autre, dans l'ordre du document, images derrière « + N » comprises. À poser autour du fil d'une conversation. Sans lui, rien ne change.
+- Jeton `--scrim-media` (`bg-scrim-media`) : fond de la vue d'une image, noir à 85 % dans les deux thèmes.
+
+### Modifié
+- Vue agrandie d'`ImageThumbnail` et d'`ImageGallery` (D-614) : l'image seule, entière et centrée, sur fond sombre. Plus de `Modal` `xl`, d'en-tête, de pied précédente · « n / N » · suivante, ni de `DocumentViewer` (zoom, « Télécharger »). Échap ou un clic hors de l'image ferme ; ← → changent d'image, sans boucler ; « n / N » est annoncé aux lecteurs d'écran seulement. `onDownload` n'a plus d'effet (prop gardée, à retirer à la prochaine version majeure). Un test qui cherchait les boutons « Image précédente » / « Image suivante » ou « Télécharger » dans la vue passe aux touches ← →.
+- `ImageThumbnail` et `ImageGallery` sont mémoïsés (`React.memo`, D-572).
+
 ## [2.1.3] — 2026-12-09
 
 ### Corrigé

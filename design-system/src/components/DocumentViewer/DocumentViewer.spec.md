@@ -8,7 +8,7 @@ Ne pas l'utiliser pour :
 - du texte brut ou du code : `Code` en bloc ;
 - du Markdown : `Markdown` ;
 - un HTML reçu (courriel, page) : `HtmlContent` ;
-- une vignette d'image : `ImageThumbnail`, qui ouvre cette visionneuse en grand (D-383) ; une photo de personne : `Avatar`.
+- une vignette d'image : `ImageThumbnail`, qui affiche l'image seule en grand (D-383, D-614) ; une photo de personne : `Avatar`.
 
 ## Anatomie
 1. Cadre (obligatoire) : bord `--line`, rayon `--radius-lg`, fond `--surface`.
