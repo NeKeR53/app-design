@@ -50,6 +50,7 @@ Ne pas l'utiliser pour :
 | Survol ou focus d'une vignette | × visible (toujours visible sur écran sans survol). |
 | En préparation | Roue « Préparation de <nom> ». |
 | En erreur | Bord `--danger`, icône d'alerte nommée par l'erreur. |
+| Dans un `ChatMessage` pas encore remis (`delivery` `sending` ou `queued`) | Contour en pointillés `--line-strong`, étiquette sans fond, comme la bulle ; pleine une fois remis (D-615). |
 | Survol du × | Fond `--hover`, × en `--fg`. |
 
 ## Comportement
@@ -61,6 +62,7 @@ Ne pas l'utiliser pour :
 | Texte collé : le résumé ouvre le texte en lecture seule ; Échap ferme | verrouillé | `TexteColle` |
 | En préparation : roue ; en erreur : bord rouge, erreur dans l'info-bulle et le nom de l'icône | réglable (`status`, `error`) | `Etats` |
 | Sans `onRemove`, pas de × | réglable | `SansRetrait` |
+| Dans un message pas encore remis : pointillés, sans fond (D-615) | verrouillé | `ChatMessage` › `PiecesSeules` |
 
 ## Contenu
 - Texte collé : « Texte collé n », numéroté par l'app dans l'ordre des collages.

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChatMessage } from "./ChatMessage";
 import { MessageActions } from "./MessageActions";
+import { AttachmentChip } from "../AttachmentChip/AttachmentChip";
 import { Markdown } from "../Markdown/Markdown";
 import { SourceList } from "../SourceList/SourceList";
 
@@ -315,6 +316,47 @@ export const EtatsDEnvoi: Story = {
     await expect(Math.round(body(queued).getBoundingClientRect().height)).toBe(Math.round(body(sent).getBoundingClientRect().height));
     // Non envoyé : l'état se lit en `--danger`.
     await expect(sameTextColor(failed.querySelector("[data-message-meta]")!, "--danger")).toBe(true);
+  },
+};
+
+const PASTED = Array.from({ length: 40 }, (_, i) => `Ligne ${i + 1} du journal collé`).join("\n");
+
+/**
+ * Pièces jointes seules (D-615) : un texte collé envoyé sans autre texte. Pas de bulle vide ; tant qu'il n'est pas
+ * pris, seule la pièce passe en pointillés, sans fond ; envoyé, elle redevient pleine.
+ */
+export const PiecesSeules: Story = {
+  render: () => (
+    <>
+      <ChatMessage role="user" meta="Envoyé · 14:02" attachments={<AttachmentChip kind="text" name="Texte collé 1" text={PASTED} />} />
+      <ChatMessage
+        role="user"
+        delivery="sending"
+        meta="Envoi en cours · 14:03"
+        attachments={<AttachmentChip kind="text" name="Texte collé 2" text={PASTED} />}
+      >
+        {""}
+      </ChatMessage>
+      <ChatMessage role="user" delivery="sending" meta="Envoi en cours · 14:04" attachments={<AttachmentChip kind="text" name="Texte collé 3" text={PASTED} />}>
+        Et voici le contexte
+      </ChatMessage>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const [sent, sending, withText] = Array.from(canvasElement.querySelectorAll<HTMLElement>("article")) as [HTMLElement, HTMLElement, HTMLElement];
+    const chip = (article: HTMLElement) => article.querySelector("[data-attachment]") as HTMLElement;
+    // Sans texte, pas de bulle : la pièce forme le message.
+    await expect(sent.querySelector("[data-message-body]")).toBeNull();
+    await expect(sending.querySelector("[data-message-body]")).toBeNull();
+    // Envoyé : pièce pleine, bord continu.
+    await expect(getComputedStyle(chip(sent)).borderTopStyle).toBe("solid");
+    await expect(sameColor(chip(sent), "--surface-side")).toBe(true);
+    // Pas encore pris : seule la pièce passe en pointillés, sans fond, comme la bulle (D-443).
+    await expect(getComputedStyle(chip(sending)).borderTopStyle).toBe("dashed");
+    await expect(sameColor(chip(sending), "--surface-side")).toBe(false);
+    // Avec du texte : la bulle reste, et la pièce au-dessus est en pointillés elle aussi.
+    await expect(getComputedStyle(withText.querySelector("[data-message-body]")!).borderTopStyle).toBe("dashed");
+    await expect(getComputedStyle(chip(withText)).borderTopStyle).toBe("dashed");
   },
 };
 

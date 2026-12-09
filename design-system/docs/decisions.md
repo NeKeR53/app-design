@@ -4552,3 +4552,11 @@
 - Raison : demande d'Alexandre dans Alfred : la vue était trop lourde (modale avec en-tête, pied, et `DocumentViewer` avec sa propre barre). « Je veux juste afficher les images », et passer au clavier d'une image à l'autre dans toute la conversation, alors que ses images sont réparties dans plusieurs galeries.
 - Options écartées : garder la `Modal` sans `DocumentViewer` (l'en-tête et le pied restent) ; des flèches sur l'image (D-383 les exclut ; le clavier suffit) ; le parcours en boucle ; une liste d'images passée par l'app au périmètre (l'app devrait recomposer l'ordre du fil, que le document donne déjà) ; le fond `--scrim` (25 % en clair : l'image se détache mal de l'app derrière).
 - Validation : demande d'Alexandre, 2026-12-09 — docs/validation/components/ImageThumbnail-v2.html. Stories `Composants/ImageThumbnail` : `Agrandir`, `ClicHors`, `ParcoursAuxFleches`, `SansPerimetre`, `Conversation`, `ErreurDansLaVue`.
+
+## D-615 — Message fait seulement de pièces jointes : pas de bulle, la pièce passe des pointillés au plein
+- Date : 2026-12-09
+- Portée : `ChatMessage` (message de l'utilisateur), `AttachmentChip`, `ImageThumbnail` et `ImageGallery` dans un message. Complète D-443.
+- Décision : sans texte (`children` vide), un message de l'utilisateur n'a pas de bulle ; ses pièces jointes forment le message, alignées à droite, avec la rangée d'actions dessous. Tant que le message n'est pas remis (`delivery="sending"` ou `"queued"`), chaque pièce jointe ou vignette qu'il porte prend un contour en pointillés `--line-strong`, et l'étiquette perd son fond, comme la bulle ; avec du texte, la bulle et les pièces passent ensemble. Une fois remis, tout redevient plein.
+- Raison : signalé par Alexandre dans Alfred. Un long texte collé, envoyé sans autre texte, montrait une bulle vide en pointillés (ou la pièce dans une bulle en pointillés), puis une bulle pleine : seule la pièce « Texte collé » devait changer d'état.
+- Options écartées : garder la pièce dans une bulle (une bulle autour d'une étiquette double le cadre) ; un état propre à `AttachmentChip` passé par l'app (l'app devrait répéter l'état d'envoi sur chaque pièce, que le message porte déjà).
+- Validation : signalement d'Alexandre, 2026-12-09. Story `Composants/ChatTranscript/ChatMessage` : `PiecesSeules`.

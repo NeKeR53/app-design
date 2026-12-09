@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.2.1] — 2026-12-09
+
+### Corrigé
+- `ChatMessage` (D-615) : un message de l'utilisateur sans texte, fait seulement de pièces jointes (un texte collé envoyé seul), n'affiche plus de bulle. Avant, une bulle vide en pointillés apparaissait pendant l'envoi ; ou bien l'app glissait les pièces dans la bulle, qui passait des pointillés au plein. `children` devient facultatif : vide (`null`, `""`), les pièces forment le message.
+- `AttachmentChip`, `ImageThumbnail`, `ImageGallery` dans un `ChatMessage` `delivery="sending"` ou `"queued"` (D-615) : contour en pointillés `--line-strong`, et étiquette sans fond, comme la bulle (D-443). Une fois remis, la pièce redevient pleine. Hors d'un message, rien ne change.
+
 ## [2.2.0] — 2026-12-09
 
 ### Ajouté

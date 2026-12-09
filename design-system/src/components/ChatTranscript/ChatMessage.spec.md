@@ -10,7 +10,7 @@ Ne pas l'utiliser pour :
 
 ## Anatomie
 1. Pièces jointes (facultatif) : au-dessus de la bulle, alignées comme elle, espacées de 8 px.
-2. Corps (obligatoire) :
+2. Corps (obligatoire, sauf un message de l'utilisateur fait seulement de pièces jointes : pas de bulle, D-615) :
    - utilisateur : bulle à droite, 85 % de la colonne au plus, `--surface-side`, rayon `--radius-md`, marges 8 × 12 px, texte `--fs-md`, retours à la ligne gardés ;
    - assistant : sans bulle, pleine largeur, texte `--fs-md`, interligne 1,6 (l'app passe `Markdown`).
 3. Sources (facultatif, assistant seulement) : `SourceList`, 8 px sous le texte (D-411).
@@ -28,8 +28,8 @@ Ne pas l'utiliser pour :
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `role` | `"user" \| "assistant"` | — (obligatoire) | Auteur du message. |
-| `children` | `ReactNode` | — (obligatoire) | Texte, ou `Markdown` pour une réponse. |
-| `attachments` | `ReactNode` | aucun | Pièces jointes (`AttachmentChip`). |
+| `children` | `ReactNode` | aucun | Texte, ou `Markdown` pour une réponse. Vide (`null`, `""`) avec `attachments` : message de l'utilisateur sans bulle, les pièces forment le message (D-615). |
+| `attachments` | `ReactNode` | aucun | Pièces jointes (`AttachmentChip`, `ImageGallery`). Pas encore remises : contour en pointillés (D-615). |
 | `sources` | `ReactNode` | aucun | Sources citées par la réponse (`SourceList`), 8 px sous le texte ; masquées pendant la modification. Réponse de l'assistant seulement (D-411). |
 | `actions` | `ReactNode` | aucun | Un `MessageActions`. |
 | `meta` | `ReactNode` | aucun | Heure, état d'envoi (« Envoyé · 14:02 »). |
@@ -50,6 +50,7 @@ Ne pas l'utiliser pour :
 | Modification | Champ à la place du corps, avec « Annuler » et « Envoyer » ; rangée cachée. |
 | Envoyé, pas encore pris (`delivery="sending"`) | Bulle sans fond, contour 1 px en pointillés `--line-strong`, texte `--fg`, même taille (D-443) ; rangée toujours affichée ; pas d'icône avant `meta` : `meta` dit l'envoi (« Envoi en cours »), et `WorkStatus` reste le seul indicateur qui tourne dans la conversation (D-457) ; `aria-busy` sur l'`article`. Redevient une bulle normale quand l'agent le lit. |
 | En file (`delivery="queued"`, déconseillé, D-443) | Bulle sans fond, contour 1 px en pointillés `--line-strong`, texte `--fg-2`, même taille ; rangée toujours affichée ; horloge de 12 px avant `meta`. |
+| Pièces jointes d'un message pas encore remis (`sending`, `queued`) | Contour 1 px en pointillés `--line-strong`, étiquette sans fond ; sans texte, pas de bulle : seules les pièces changent d'état (D-615). |
 | Non envoyé (`delivery="failed"`) | Rangée toujours affichée ; alerte de 12 px avant `meta`, l'une et l'autre en `--danger`. |
 
 ## Comportement
@@ -63,6 +64,7 @@ Ne pas l'utiliser pour :
 | Sources sous le texte de la réponse, 8 px d'écart (D-411) | réglable par l'app (`sources`) | `AvecSources` |
 | Un message pas encore remis garde sa rangée affichée, sans survol, et dit son état par une icône avant `meta` (D-442) | réglable par l'app (`delivery`) | `EtatsDEnvoi` |
 | Un message qui part ne fait pas tourner de roue : une seule roue dans le relevé, celle de `WorkStatus` (D-457) | verrouillé | `EtatsDEnvoi`, `ChatTranscript` › `EnvoiSansRoue` |
+| Sans texte, pas de bulle : les pièces jointes forment le message, et passent seules des pointillés au plein (D-615) | verrouillé | `PiecesSeules` |
 | Un message en file se modifie, part tout de suite ou se retire depuis sa rangée (D-442) | réglable par l'app (`onEdit`, `onSendNow`, `onRemove` de `MessageActions`) | `MessageEnFile` |
 
 ## Contenu

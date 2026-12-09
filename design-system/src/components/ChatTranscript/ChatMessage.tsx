@@ -5,7 +5,7 @@
  * La modification en place (« Modifier ») vient de la seconde app de référence. L'état d'envoi toujours visible
  * (`delivery`) vient d'Alfred : un message qui part, qui attend son tour ou qui n'est pas parti (D-442).
  */
-import { createContext, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Children, createContext, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Button } from "../Button/Button";
 import { CircleAlert, Clock } from "../../icons";
 import { cx, nativeFocusRing } from "../../lib/cx";
@@ -19,9 +19,12 @@ export type ChatMessageDelivery = "sending" | "queued" | "failed";
 export interface ChatMessageProps {
   /** `user` : bulle à droite ; `assistant` : texte sur toute la largeur, sans bulle. */
   role: ChatMessageRole;
-  /** Contenu : texte de l'utilisateur, ou `Markdown` de Socle pour une réponse. */
-  children: ReactNode;
-  /** Pièces jointes, au-dessus de la bulle (vignettes, fichiers). */
+  /**
+   * Contenu : texte de l'utilisateur, ou `Markdown` de Socle pour une réponse. Vide (`null`, `""`) pour un message de
+   * l'utilisateur fait seulement de pièces jointes : pas de bulle, les pièces forment le message (D-615).
+   */
+  children?: ReactNode;
+  /** Pièces jointes, au-dessus de la bulle (vignettes, fichiers). Pas encore remis : contour en pointillés (D-615). */
   attachments?: ReactNode;
   /** Sources citées par une réponse (`SourceList`), sous le texte (D-411). Réponse de l'assistant seulement. */
   sources?: ReactNode;
@@ -86,6 +89,8 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
   const user = role === "user";
   // L'état d'envoi ne concerne que les messages de l'utilisateur.
   const pending = user ? delivery : undefined;
+  // Sans texte, les pièces jointes forment le message : pas de bulle vide sous elles (D-615).
+  const bubble = !user || !attachments || Children.toArray(children).some((child) => child !== "");
   const context: MessageContextValue = { role, entry, body, startEdit: setEdit };
   const close = () => {
     const current = edit;
@@ -141,7 +146,7 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
             {attachments && <div className="flex flex-wrap justify-end gap-2">{attachments}</div>}
             {edit ? (
               <MessageEditor edit={edit} onClose={close} />
-            ) : (
+            ) : bubble ? (
               <div
                 ref={body}
                 data-message-body=""
@@ -158,7 +163,7 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
               >
                 {children}
               </div>
-            )}
+            ) : null}
           </div>
         ) : (
           <>

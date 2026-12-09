@@ -22,6 +22,7 @@ import { Dialog } from "react-aria-components/Dialog";
 import { Modal as RACModal, ModalOverlay } from "react-aria-components/Modal";
 import { ImageOff } from "../../icons";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
+import { undeliveredBorder } from "../../lib/delivery";
 import { useMessages } from "../../provider/SocleProvider";
 import { Button } from "../Button/Button";
 import { Skeleton, SkeletonGroup } from "../Skeleton/Skeleton";
@@ -53,7 +54,8 @@ export interface ImageThumbnailProps extends ImageSource {
 const WIDTH: Record<ImageShape, string> = { wide: "w-90", square: "w-40", page: "w-40" };
 const RATIO: Record<ImageShape, string> = { wide: "aspect-[4/3]", square: "aspect-square", page: "aspect-[16/10]" };
 const FIT: Record<ImageShape, string> = { wide: "object-contain", square: "object-cover", page: "object-cover object-top" };
-const TILE = "socle-box relative grid w-full place-items-center overflow-hidden rounded-md border border-line bg-surface-side";
+/** Pointillés tant que le message qui la porte n'est pas remis (D-615). */
+const TILE = `socle-box relative grid w-full place-items-center overflow-hidden rounded-md border border-line bg-surface-side ${undeliveredBorder}`;
 
 /** Tuile de la vignette : chargement, image (bouton qui agrandit) ou erreur avec « Réessayer ». */
 function ImageTile({ image, shape, onOpen }: { image: ImageSource; shape: ImageShape; onOpen: () => void }) {
