@@ -4513,7 +4513,7 @@
 - Migration : retirer `contentLayout` des appels à `AppShell`. Un test qui visait `[data-zone-frame]` vise `[data-zone-content]` (contenu d'AppShell, tableau d'une `ListPage`).
 - Validation : décision d'Alexandre, 2026-12-09. Stories `Patterns/AppShell` : `BandeauDeLaPage`, `Accolee`, `AccoleeSansCadre`, `PageRemplieSousLeBandeau` ; `Patterns/TopBarActions` : `PageComposee`, `ListeSansEnTete`, `SelectionDansLeBandeau`.
 
-## D-610 — Contrôles carrés dans les bandeaux accolés
+## D-610 — Contrôles carrés dans les bandeaux accolés (annulée par D-615)
 - Date : 2026-12-09
 - Portée : bandeau gris (`ZONE_BAND` : `AppShell contentBar`, `Page` en bandeau, `ListPage` sous un `TopBarActionsProvider`) et bandeau à plat de `LogViewer`, `Terminal` et `DocumentViewer` (`appearance="flat"`). Prolonge D-609.
 - Décision : dans ces bandeaux, les champs, boutons et sélecteurs n'ont plus de coins : les rayons `--radius-sm`, `--radius-md` et `--radius-lg` valent 0 dans le bandeau (`SQUARE_CONTROLS`). Une pastille (`rounded-full`) garde sa forme ; un menu ou une liste qui s'ouvre (hors du bandeau) garde ses coins.
@@ -4552,3 +4552,11 @@
 - Raison : demande d'Alexandre (9 décembre 2026) : « une fenêtre qu'on ouvre, on n'adopterait pas un peu le même shell que la principale […] une barre qui permet de mettre des boutons et des actions, un premier contenu au milieu, un contenu sur la droite possible, un contenu en bas possible, qui s'affiche ou pas, qui sont fixes ou pas ».
 - Options écartées : `AppShell` sans sidebar (sa barre du haut porte la navigation, l'historique et les onglets) ; des actions dans la barre de titre (elle déplace la fenêtre, D-458) ; un nouveau gabarit (deux cadres de fenêtre à tenir).
 - Validation : story `Templates/WindowFrame` `ShellComplet`.
+
+## D-615 — Contrôles au rayon standard dans les bandeaux ; état du journal sur une seule ligne de texte
+- Date : 2026-12-09
+- Portée : bandeau gris (`ZONE_BAND`), bandeau à plat de `LogViewer`, `Terminal` et `DocumentViewer`. Annule D-610 ; précise D-612.
+- Décision : (1) les champs, boutons et sélecteurs d'un bandeau gardent le rayon standard du socle ; seuls le bandeau et les zones sont carrés (D-609). (2) Dans le bandeau à plat de `LogViewer`, « En direct » (point `--success`) et l'état de l'app (`status`) sont dans une seule ligne de texte : ils partagent la même ligne de base, quels que soient la police et le zoom de l'écran (Windows à 125 et 150 %). (3) « n sur N » n'occupe de place que pendant une recherche : plus de vide de 64 px après le champ de recherche.
+- Raison : retour d'Alexandre (9 décembre 2026) : les contrôles carrés « détonnent », ça fait « composant maison » ; « en direct » et « actualisé » ne sont « pas à la même hauteur », « un pixel ou deux d'écart » ; « un décalage entre la barre de recherche et tout ».
+- Options écartées : garder D-610 dans les seuls bandeaux à plat (même écart avec le reste du design) ; aligner les deux textes par centrage de boîtes (dépend des arrondis au zoom).
+- Validation : story `LogViewer` `PanneauDesJobs` (densité desktop : mêmes bornes de texte au pixel, pas de vide après la recherche), `APlat` ; `Terminal` `APlat`.

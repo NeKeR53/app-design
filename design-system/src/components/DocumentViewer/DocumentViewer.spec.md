@@ -40,7 +40,7 @@ Aucune. Le format choisit le contenu de la zone.
 | `onDownload` | `() => void` | aucun | Affiche « Télécharger » ; l'app crée le fichier. |
 | `actions` | `Action[]` | `[]` | Actions de l'app à la fin de la barre (zone `toolbar`, D-111). |
 | `height` | `"fixed" \| "fill"` | `"fixed"` | `fixed` : hauteur bornée entre 360 et 720 px ; `fill` : remplit son conteneur flex. |
-| `appearance` | `"framed" \| "flat"` | `"framed"` | `flat` (D-607) : dans une zone déjà encadrée (contenu d'AppShell sous le bandeau, zone d'un `Workspace`). Ni cadre ni coins, toute la largeur et la hauteur du conteneur, pendant la lecture comme une fois prêt ; la barre d'outils devient un bandeau fin, en haut. Jamais de cadre dans un cadre. Les contrôles du bandeau à plat (champ, boutons, sélecteurs) sont carrés, comme le bandeau accolé (D-610). |
+| `appearance` | `"framed" \| "flat"` | `"framed"` | `flat` (D-607) : dans une zone déjà encadrée (contenu d'AppShell sous le bandeau, zone d'un `Workspace`). Ni cadre ni coins, toute la largeur et la hauteur du conteneur, pendant la lecture comme une fois prêt ; la barre d'outils devient un bandeau fin, en haut. Jamais de cadre dans un cadre. |
 | `page` | `number` | aucune | Page à montrer (PDF, à partir de 1) : à l'ouverture, puis à chaque nouvelle valeur, la zone y défile ; bornée au nombre de pages. Une source citée ouvre ainsi le document à sa page (D-412). |
 
 ## Exclus

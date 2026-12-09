@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import { EmptyState } from "../EmptyState/EmptyState";
 import { Button } from "../Button/Button";
+import { Select } from "../Select/Select";
 import { LogViewer, type LogLine, type LogViewerHandle } from "./LogViewer";
 
 const MESSAGES = [
@@ -323,10 +324,9 @@ export const APlat: Story = {
     const toolbar = within(canvasElement).getByRole("toolbar", { name: "Outils du journal" });
     await expect(toolbar).toHaveTextContent("En direct");
     await expect(toolbar).toHaveTextContent("Mis à jour à 09:14");
-    // Contrôles carrés, comme le bandeau accolé (D-610).
-    for (const el of toolbar.querySelectorAll<HTMLElement>("button, [data-rac][class*=rounded], input"))
-      if (!el.className.includes("rounded-full")) await expect(getComputedStyle(el).borderTopLeftRadius).toBe("0px");
-    await expect(toolbar.querySelectorAll("button").length).toBeGreaterThan(0);
+    // Contrôles au rayon standard du socle, pas carrés (D-615).
+    for (const el of toolbar.querySelectorAll<HTMLElement>("button.socle-btn"))
+      await expect(getComputedStyle(el).borderTopLeftRadius).not.toBe("0px");
     // Pas de barre d'état en bas : le journal va jusqu'au bord.
     const log = viewport(canvasElement).getBoundingClientRect();
     await expect(Math.round(section.getBoundingClientRect().bottom - log.bottom)).toBeLessThanOrEqual(1);
@@ -346,7 +346,8 @@ function JobsLog() {
         levels
         live
         appearance="flat"
-        status="Actualisé à 09:14"
+        status={<span>Actualisé à 09:14</span>}
+        tools={<Select label="Lignes" hideLabel isRequired width="xs" value="500" options={[{ id: "500", label: "500" }, { id: "1000", label: "1 000" }]} onChange={() => {}} />}
         sources={[
           {
             label: "Jobs",
@@ -374,6 +375,7 @@ function JobsLog() {
 
 /** Log CI (D-612) : jobs et pipelines appelés à droite, au-dessus des erreurs ; état centré ; flèches de recherche seulement pendant une recherche. */
 export const PanneauDesJobs: Story = {
+  globals: { density: "desktop" },
   render: () => <JobsLog />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
@@ -392,6 +394,25 @@ export const PanneauDesJobs: Story = {
     const search = c.getByRole("combobox", { name: "Rechercher dans le journal" }).closest<HTMLElement>(".socle-box")!.getBoundingClientRect();
     await expect(Math.abs(state.top + state.height / 2 - (search.top + search.height / 2))).toBeLessThanOrEqual(0.5);
     await expect(state.bottom).toBeLessThanOrEqual(bar.bottom);
+    // Les deux textes sur la même ligne, au pixel près.
+    const textBox = (text: string) => {
+      const walker = document.createTreeWalker(canvasElement, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode())
+        if (n.textContent?.includes(text)) {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          return range.getBoundingClientRect();
+        }
+      throw new Error(text);
+    };
+    const liveText = textBox("En direct");
+    const updated = textBox("Actualisé");
+    await expect([liveText.top, liveText.bottom]).toEqual([updated.top, updated.bottom]);
+    // Pas de vide réservé après la recherche hors recherche (D-615) ; la recherche est centrée comme les boutons.
+    const field = c.getByRole("combobox", { name: "Rechercher dans le journal" }).closest<HTMLElement>(".socle-box")!;
+    await expect(Math.round(state.left - field.getBoundingClientRect().right)).toBeLessThanOrEqual(8);
+    const button = c.getByRole("button", { name: /Niveau/ }).getBoundingClientRect();
+    await expect(Math.abs(search.top + search.height / 2 - (button.top + button.height / 2))).toBeLessThanOrEqual(0.5);
     // Flèches précédente et suivante : seulement pendant une recherche.
     await expect(c.queryByRole("button", { name: /précédent/ })).toBeNull();
     await userEvent.type(c.getByRole("combobox", { name: "Rechercher dans le journal" }), "GET");

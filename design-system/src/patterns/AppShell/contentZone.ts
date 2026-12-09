@@ -4,14 +4,13 @@
  * toute la largeur, un filet dessous ; le contenu dessous touche les bords, sans cadre ni vide. Une page n'en décide pas.
  */
 import { createContext, useContext } from "react";
-import { SQUARE_CONTROLS } from "../../lib/square";
 
 /**
  * Le bandeau gris : contrôles à gauche, actions à droite. Sa hauteur ne dépend pas de son contenu (D-593) : celle d'un
  * champ (`--row-h`) plus 4 px en haut et en bas, plus son filet du bas (D-608). Un bouton `sm` seul y est centré (6 px autour en desktop) ; cocher des
  * lignes, qui remplace la recherche par la barre de sélection, ne la change pas.
  */
-export const ZONE_BAND = `flex min-h-[calc(var(--row-h)+9px)] items-center gap-1 border-b border-line bg-field px-1.5 py-1 ${SQUARE_CONTROLS}`;
+export const ZONE_BAND = "flex min-h-[calc(var(--row-h)+9px)] items-center gap-1 border-b border-line bg-field px-1.5 py-1";
 /** L'écart entre deux blocs d'une page sous le bandeau, et entre les colonnes d'une grille. */
 export const ZONE_GAP = "gap-3";
 

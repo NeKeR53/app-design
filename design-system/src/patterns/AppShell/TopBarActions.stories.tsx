@@ -46,8 +46,8 @@ async function expectBandButton(band: HTMLElement, button: HTMLElement) {
   const b = button.getBoundingClientRect();
   const sm = parseFloat(getComputedStyle(button).getPropertyValue("--btn-h-sm"));
   await expect(Math.round(b.height)).toBe(sm);
-  // Carré, comme le bandeau (D-610).
-  await expect(getComputedStyle(button).borderTopLeftRadius).toBe("0px");
+  // Rayon standard du socle ; seul le bandeau est carré (D-615).
+  await expect(getComputedStyle(button).borderTopLeftRadius).not.toBe("0px");
   await expect(Math.round(a.right - b.right)).toBe(6);
   // Centré en hauteur, filet du bas exclu (D-608). Un bandeau sans champ a la hauteur d'un bouton `sm` plus 12 px.
   const line = parseFloat(getComputedStyle(band).borderBottomWidth) || 0;

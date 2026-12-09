@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.3.1] — 2026-12-09
+
+### Corrigé
+- Contrôles des bandeaux (bandeau gris, bandeau à plat de `LogViewer`, `Terminal`, `DocumentViewer`) : retour au rayon standard du socle ; seuls le bandeau et les zones restent carrés (D-615, annule D-610).
+- `LogViewer` à plat : « En direct » et l'état sur une seule ligne de texte, même ligne de base ; plus de vide après le champ de recherche hors recherche (D-615).
+
 ## [2.3.0] — 2026-12-09
 
 ### Ajouté

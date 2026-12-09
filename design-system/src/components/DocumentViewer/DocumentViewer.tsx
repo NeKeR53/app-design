@@ -6,7 +6,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { Toolbar } from "react-aria-components/Toolbar";
 import { Download, FitPage, FitWidth, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "../../icons";
 import { cx, nativeInsetFocusRing } from "../../lib/cx";
-import { SQUARE_CONTROLS } from "../../lib/square";
 import { useMessages } from "../../provider/SocleProvider";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { Button } from "../Button/Button";
@@ -261,7 +260,7 @@ function Bar({
   const end = onDownload !== undefined || actions.some((a) => !a.isHidden);
   return (
     // Toolbar React Aria : les flèches passent d'un contrôle à l'autre.
-    <Toolbar aria-label={m.documentToolbar} className={cx("flex shrink-0 items-center gap-0.5 border-b border-line pr-1.5 pl-3 text-sm", flat ? cx("min-h-8 bg-surface-side", SQUARE_CONTROLS) : "h-(--bar-h)")}>
+    <Toolbar aria-label={m.documentToolbar} className={cx("flex shrink-0 items-center gap-0.5 border-b border-line pr-1.5 pl-3 text-sm", flat ? "min-h-8 bg-surface-side" : "h-(--bar-h)")}>
       <span aria-live="polite" className="mr-auto min-w-0 truncate text-fg-2 tabular-nums">
         {position}
       </span>
