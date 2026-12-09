@@ -944,3 +944,93 @@ export const SansCadreAvecZones: Story = {
     await expect(getComputedStyle(document.querySelector<HTMLElement>('[data-workspace-zone="bottom"]')!).borderTopWidth).toBe("1px");
   },
 };
+
+/** Mise en page accolée (D-608) : bandeau carré sur toute la largeur, contenu contre le menu, zones séparées par des filets. */
+export const Accolee: Story = {
+  render: () => (
+    <div className="fixed inset-0">
+      <AppShell
+        pageTitle="Tickets"
+        contentLayout="joined"
+        contentBar={<Button size="sm">Tous les tickets</Button>}
+        sidebar={
+          <Sidebar selectedId="t" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+            <Sidebar.Item id="t" icon={<Doc />} label="Tickets" />
+          </Sidebar>
+        }
+      >
+        <Workspace id="story-accolee">
+          <Workspace.Zone placement="center" label="Tickets" header={false}>
+            <div data-testid="tableau" className="h-full bg-field" />
+          </Workspace.Zone>
+          <Workspace.Zone placement="right" label="Détail" display="fixed" resizable={false}>
+            <div className="p-3">FAC-12</div>
+          </Workspace.Zone>
+          <Workspace.Zone placement="bottom" label="Outils" display="fixed" resizable={false}>
+            <div className="p-3">Journal</div>
+          </Workspace.Zone>
+        </Workspace>
+      </AppShell>
+    </div>
+  ),
+  play: async () => {
+    const main = document.querySelector<HTMLElement>('[data-socle-zone="main"]')!.getBoundingClientRect();
+    const toolbar = body().getByRole("toolbar", { name: "Outils de la page" });
+    const band = toolbar.getBoundingClientRect();
+    const table = body().getByTestId("tableau").getBoundingClientRect();
+    const right = document.querySelector<HTMLElement>('[data-workspace-zone="right"]')!.getBoundingClientRect();
+    const bottom = document.querySelector<HTMLElement>('[data-workspace-zone="bottom"]')!.getBoundingClientRect();
+    // Bandeau carré, sur toute la largeur.
+    await expect(getComputedStyle(toolbar).borderTopLeftRadius).toBe("0px");
+    await expect(Math.round(band.left)).toBe(Math.round(main.left));
+    await expect(Math.round(band.right)).toBe(Math.round(main.right));
+    // Le tableau part du menu de gauche, sans cadre ni vide.
+    await expect(Math.round(table.left)).toBe(Math.round(main.left));
+    await expect(document.querySelector("[data-zone-frame]")).toBeNull();
+    // Zones accolées : un filet de 1 px entre elles, contre les bords droit et bas.
+    await expect(Math.round(right.left - table.right)).toBe(1);
+    await expect(Math.round(bottom.top - table.bottom)).toBe(1);
+    await expect(Math.round(right.left - bottom.right)).toBe(1);
+    await expect(Math.round(right.right)).toBe(Math.round(main.right));
+    await expect(Math.round(bottom.bottom)).toBe(Math.round(main.bottom));
+    await expect(Math.round(bottom.left)).toBe(Math.round(main.left));
+    await expect(getComputedStyle(document.querySelector<HTMLElement>('[data-workspace-zone="right"]')!).borderTopLeftRadius).toBe("0px");
+  },
+};
+
+/** Accolée, page sans cadre (D-608) : la marge `--pad` reste autour des cartes ; les zones restent accolées. */
+export const AccoleeSansCadre: Story = {
+  render: () => (
+    <div className="fixed inset-0">
+      <AppShell
+        pageTitle="Composants"
+        contentLayout="joined"
+        contentFrame="none"
+        contentBar={<Button size="sm">Tous les composants</Button>}
+        sidebar={
+          <Sidebar selectedId="c" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+            <Sidebar.Item id="c" icon={<Doc />} label="Composants" />
+          </Sidebar>
+        }
+      >
+        <Workspace id="story-accolee-sans-cadre">
+          <Workspace.Zone placement="center" label="Composants" header={false}>
+            <div data-testid="cartes" className="h-full bg-field" />
+          </Workspace.Zone>
+          <Workspace.Zone placement="right" label="Détail" display="fixed" resizable={false}>
+            <div className="p-3">Facturation</div>
+          </Workspace.Zone>
+        </Workspace>
+      </AppShell>
+    </div>
+  ),
+  play: async () => {
+    const main = document.querySelector<HTMLElement>('[data-socle-zone="main"]')!.getBoundingClientRect();
+    const cards = body().getByTestId("cartes").getBoundingClientRect();
+    const right = document.querySelector<HTMLElement>('[data-workspace-zone="right"]')!;
+    const pad = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pad"));
+    await expect(Math.round(cards.left - main.left)).toBe(pad);
+    await expect(Math.round(right.getBoundingClientRect().right)).toBe(Math.round(main.right));
+    await expect(getComputedStyle(right).borderTopWidth).toBe("0px");
+  },
+};

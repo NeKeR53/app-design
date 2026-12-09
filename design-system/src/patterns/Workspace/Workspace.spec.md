@@ -64,7 +64,8 @@ Aucune. Les autres styles (cartes, en-tête gris, encart) ont été écartés (D
 - Hors d'AppShell, pas de bouton d'affichage : l'app pilote `isOpen`, ou la zone est `fixed`.
 - Les zones ne sont pas montées quand elles sont masquées (AGENTS.md, règle 3).
 
-- Dans le contenu d'`AppShell` sous son bandeau, sans cadre (`contentFrame="none"`, D-599) : 12 px séparent le contenu du centre de la zone droite affichée (hors zone flottante) et de la zone du bas affichée (D-601) ; ces zones sont encadrées sur leurs quatre côtés (D-603). Les cartes ne touchent jamais une zone. La zone du bas touche la sidebar et le bas de la fenêtre, sur toute la largeur du centre, avec un filet en haut (D-606) ; le centre et la zone droite gardent les marges `--pad`. Dans la zone du bas, `Terminal` et `LogViewer` se posent en `appearance="flat"` (D-605). Story `Patterns/AppShell` : `SansCadreAvecZones`.
+- Dans le contenu d'`AppShell` sous son bandeau, sans cadre (`contentFrame="none"`, D-599) : 12 px séparent le contenu du centre de la zone droite affichée (hors zone flottante) et de la zone du bas affichée (D-601) ; ces zones sont encadrées sur leurs quatre côtés (D-603). Les cartes ne touchent jamais une zone. La zone du bas touche la sidebar et le bas de la fenêtre, sur toute la largeur du centre, avec un filet en haut (D-606) ; le centre et la zone droite gardent les marges `--pad`. Dans la zone du bas, `Terminal` et `LogViewer` se posent en `appearance="flat"` (D-605).
+- Sous `AppShell contentLayout="joined"` (D-608) : style plat à filets d'origine ; les zones touchent les bords droit et bas, le centre touche le menu de gauche. Avec `contentFrame="none"`, le centre pose une marge `--pad` autour de ses blocs. Story `Patterns/AppShell` : `SansCadreAvecZones`.
 
 ## Accessibilité
 - Chaque zone est une `section` nommée par `label` ; F6 et Maj+F6 passent d'une zone à l'autre (D-350).

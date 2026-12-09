@@ -26,7 +26,7 @@ import { Plus, X, ZoneBottom, ZoneRight } from "../../icons";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs";
 import { PageBarContext } from "../AppShell/PageBar";
-import { UnframedZoneContext, ZONE_FRAME } from "../AppShell/contentZone";
+import { JoinedPadContext, UnframedZoneContext, ZONE_FRAME } from "../AppShell/contentZone";
 
 export type WorkspacePlacement = "center" | "right" | "bottom";
 
@@ -146,6 +146,8 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
   // Contenu non encadré sous le bandeau d'AppShell (D-599) : les zones droite et bas sont des blocs encadrés, à 12 px du
   // centre ; l'écart sert de poignée (D-601, D-603).
   const unframed = useContext(UnframedZoneContext);
+  // Accolé, contenu sans cadre (D-608) : la marge autour des blocs du centre ; les zones restent à filets.
+  const joinedPad = useContext(JoinedPadContext);
 
   // Taille du Workspace lue par un ResizeObserver, jamais pendant le rendu (D-570) : bornes des zones et zone flottante.
   const rootRef = useRef<HTMLDivElement>(null);
@@ -198,7 +200,7 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <ZoneFrame
             zone={zones.center ?? { placement: "center", label: "", header: false }}
-            inset={unframed ? cx("pl-(--pad)", !(rightShown && !floating) && "pr-(--pad)", !bottomShown && "pb-(--pad)") : undefined}
+            inset={joinedPad ? "p-(--pad)" : unframed ? cx("pl-(--pad)", !(rightShown && !floating) && "pr-(--pad)", !bottomShown && "pb-(--pad)") : undefined}
           />
           {bottom.zone && bottom.open && (
             <>

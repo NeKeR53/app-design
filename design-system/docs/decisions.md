@@ -4495,3 +4495,11 @@
 - Raison : retour d'Alexandre (9 décembre 2026) : en Aperçu, Exigences et Tests montraient un double cadre (le squelette puis le cadre du lecteur dans le cadre de la zone), Architecture un seul ; il veut la même chose partout. Dans la zone du bas, une bande noire d'environ 8 px restait sous la console.
 - Options écartées : retirer le cadre du lecteur par défaut (un lecteur posé seul dans une page garde son cadre) ; ajuster la hauteur de la console à un multiple de ligne (un vide resterait).
 - Validation : demande d'Alexandre, 2026-12-09, choix délégués. Stories `Composants/DocumentViewer` : `APlat` ; `Composants/Terminal` : `APlat`.
+
+## D-608 — Mise en page accolée
+- Date : 2026-12-09
+- Portée : AppShell (`contentLayout`), `Workspace` (marge du centre). Option à côté de D-592, D-601, D-603 et D-606, qui restent le défaut (`inset`).
+- Décision : `AppShell contentLayout="joined"` accole tout. Le bandeau gris est carré, sur toute la largeur du contenu, avec un filet dessous. Le contenu part du menu de gauche, sans cadre ni vide autour (un tableau touche les bords ; ses cellules gardent leur marge). Les zones d'un `Workspace` sont séparées par des filets de 1 px, sans écart ni coins ; la zone droite et la zone du bas touchent les bords droit et bas, et se touchent entre elles. Avec `contentFrame="none"`, une marge `--pad` reste autour des blocs de la page (cartes).
+- Raison : retour d'Alexandre (9 décembre 2026) : « je préfère largement quand tout est accolé » ; plus de coins arrondis ni d'écarts entre le bandeau, le centre et les panneaux.
+- Options écartées : changer le défaut (les autres apps du socle gardent la mise en page validée en D-592) ; bandeau limité à la largeur du centre (le bandeau d'AppShell est au-dessus du `Workspace` entier).
+- Validation : demande d'Alexandre, 2026-12-09, choix délégués. Stories `Patterns/AppShell` : `Accolee`, `AccoleeSansCadre`.

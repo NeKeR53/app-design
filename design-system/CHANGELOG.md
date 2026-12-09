@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [1.92.0] — 2026-12-09
+
+### Ajouté
+- `AppShell contentLayout="joined"` (D-608) : tout est accolé. Bandeau gris carré sur toute la largeur, contenu contre le menu de gauche sans cadre ni vide, zones d'un `Workspace` séparées par des filets et contre les bords. Avec `contentFrame="none"`, une marge `--pad` reste autour des blocs. Défaut inchangé (`inset`).
+
 ## [1.91.0] — 2026-12-09
 
 ### Ajouté

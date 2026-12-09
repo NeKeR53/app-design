@@ -33,3 +33,9 @@ export const useInContentZone = () => useContext(ContentZoneContext);
  * centre d'un `Workspace` garde 12 px d'écart avant le filet de la zone droite et celui de la zone du bas (D-601).
  */
 export const UnframedZoneContext = createContext(false);
+
+/**
+ * Mise en page accolée (`AppShell contentLayout="joined"`, D-608), contenu sans cadre (`contentFrame="none"`) : le
+ * centre d'un `Workspace` pose la marge `--pad` autour de ses blocs ; les zones restent accolées, à filets.
+ */
+export const JoinedPadContext = createContext(false);

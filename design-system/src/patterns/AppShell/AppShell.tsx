@@ -15,7 +15,7 @@ import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs
 import { HiddenNavIds, Sidebar, type SidebarItemProps, type SidebarProps } from "../Sidebar/Sidebar";
 import { PageBar, PageBarContext, usePageBarHost } from "./PageBar";
 import { WindowButtons } from "./WindowButtons";
-import { BandContext, ContentZoneContext, UnframedZoneContext, ZONE_BAND, ZONE_FRAME } from "./contentZone";
+import { BandContext, ContentZoneContext, JoinedPadContext, UnframedZoneContext, ZONE_BAND, ZONE_FRAME } from "./contentZone";
 
 export interface TabbarEntry {
   id: string;
@@ -63,6 +63,13 @@ export interface AppShellProps {
    * bandeau, les marges et l'écart de 12 px restent. Une page peut le publier par `AppShell.PageBar`.
    */
   contentFrame?: "frame" | "none";
+  /**
+   * Mise en page du contenu (D-608). `inset` (défaut) : bandeau gris arrondi et contenu en marge `--pad`, à 12 px l'un
+   * de l'autre (D-592). `joined` : tout est accolé ; le bandeau est carré, sur toute la largeur, un filet dessous ; le
+   * contenu part du menu de gauche, sans cadre ni vide autour ; les zones d'un `Workspace` sont séparées par des
+   * filets. Avec `contentFrame="none"`, une marge `--pad` reste autour des blocs de la page.
+   */
+  contentLayout?: "inset" | "joined";
   /** La sidebar de l'app (`Sidebar`). */
   sidebar: ReactElement<SidebarProps>;
   /** Contenu du panneau de détail ; sans lui, ni colonne ni bouton (D-018). */
@@ -150,7 +157,9 @@ export function AppShell(props: AppShellProps) {
 
   const { actions, search, contentBar, contentBarActions, sidebar, tabbar, history = true, children } = props;
   const banded = Boolean(contentBar || contentBarActions);
-  const framed = banded && ((pb?.contentFrame ?? props.contentFrame) ?? "frame") === "frame";
+  const joined = props.contentLayout === "joined";
+  const unframedPage = ((pb?.contentFrame ?? props.contentFrame) ?? "frame") === "none";
+  const framed = banded && !joined && !unframedPage;
   const pageTitle = pb ? pb.title : (props.pageTitle ?? "");
   const pageIcon = pb ? (pb.hasIcon ? <span ref={bar.slotRefs.icon} className="contents" /> : undefined) : props.pageIcon;
   const pageHue = pb ? pb.hue : props.pageHue;
@@ -414,9 +423,9 @@ export function AppShell(props: AppShellProps) {
           {/* Bandeau de la page (D-533) : même aspect que la barre d'outils `band` de Page (D-532). La zone qui défile
               existe toujours, bandeau ou non : le contenu de la page n'est jamais remonté quand le bandeau apparaît. */}
           {banded ? (
-            <div data-socle-zone="content-bar" className="shrink-0 px-(--pad) pt-3">
+            <div data-socle-zone="content-bar" className={cx("shrink-0", joined ? "border-b border-line" : "px-(--pad) pt-3")}>
               {/* Recherche, filtres et sélecteurs à gauche ; actions à droite (D-553). */}
-              <div role="toolbar" aria-label={m.pageTools} data-zone-band="" className={cx(ZONE_BAND, "overflow-x-auto whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0")}>
+              <div role="toolbar" aria-label={m.pageTools} data-zone-band="" className={cx(ZONE_BAND, joined && "rounded-none px-2", "overflow-x-auto whitespace-nowrap [scrollbar-width:thin] [&>*]:shrink-0")}>
                 <BandContext.Provider value={true}>
                   {contentBar}
                   {contentBarActions ? (
@@ -430,14 +439,22 @@ export function AppShell(props: AppShellProps) {
           ) : null}
           {/* Sous le bandeau (D-592) : le contenu est encadré, à la largeur du bandeau et à 12 px de lui. Même arbre
               avec ou sans bandeau : le contenu n'est jamais remonté quand le bandeau apparaît. */}
-          <div className={cx("flex min-h-0 flex-1 flex-col", framed && "px-(--pad) pt-3 pb-(--pad)", banded && !framed && "pt-3")}>
+          <div className={cx("flex min-h-0 flex-1 flex-col", framed && "px-(--pad) pt-3 pb-(--pad)", banded && !joined && !framed && "pt-3")}>
             {/* Sans cadre (D-599), les marges passent sur la zone qui défile ; un `Workspace` les pose lui-même, pour que
                 sa zone du bas touche la sidebar et le bas de la fenêtre (D-606). */}
             <div
               {...(framed ? { "data-zone-frame": "" } : {})}
-              className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", framed && ZONE_FRAME, banded && !framed && "px-(--pad) pb-(--pad) has-[>[data-workspace]]:p-0")}>
+              className={cx(
+                "socle-focus-scroll min-h-0 flex-1 overflow-auto",
+                framed && ZONE_FRAME,
+                banded && !joined && !framed && "px-(--pad) pb-(--pad) has-[>[data-workspace]]:p-0",
+                // Accolé (D-608) : une page sans cadre garde sa marge ; un `Workspace` la pose dans son centre.
+                joined && unframedPage && "p-(--pad) has-[>[data-workspace]]:p-0",
+              )}>
               <ContentZoneContext.Provider value={banded}>
-                <UnframedZoneContext.Provider value={banded && !framed}>{children}</UnframedZoneContext.Provider>
+                <UnframedZoneContext.Provider value={banded && !joined && !framed}>
+                  <JoinedPadContext.Provider value={joined && unframedPage}>{children}</JoinedPadContext.Provider>
+                </UnframedZoneContext.Provider>
               </ContentZoneContext.Provider>
             </div>
           </div>
