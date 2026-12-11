@@ -4624,3 +4624,11 @@
 - Raison : précision d'Alexandre (11 décembre 2026) : « pour une section à gauche, dès qu'il y en a trop, faut que le scroll bar soit dans la section ». Une règle pour toutes les sections, pas une option.
 - Options écartées : l'option `scroll` de D-622 au cas par cas (à penser sur chaque section) ; un seul arbre avec des titres collants (les sections ne gardent pas leur barre).
 - Validation : story `Patterns/Sidebar` `SectionsQuiDefilent`.
+
+## D-624 — Menu de gauche redimensionnable et plus net
+- Date : 2026-12-11
+- Portée : AppShell (bord de la sidebar), thème desktop (`--side-w`), Sidebar (lignes), IconButton.
+- Décision : (1) le bord droit de la sidebar se tire à la souris, comme le panneau de détail (D-402) : de 200 à 480 px, largeur mémorisée (`shell:sidebar-width`) ; flèches gauche et droite par 16 px ; double-clic : la largeur du thème. La partie de la barre au-dessus du menu et l'overlay replié suivent. (2) Largeur du thème desktop : 260 px (240 avant). (3) Netteté : les libellés et icônes des entrées du menu et les boutons-icônes passent de `--fg-2` à `--fg`. Les textes secondaires (sous-titres, méta, titres de section) gardent leur gris, qui marque la hiérarchie.
+- Raison : demande d'Alexandre (11 décembre 2026), en comparant à Claude Code : « les icônes, les textes […] sont un peu effacés […] je préfère que ce soit noir, bien visible » ; « agrandir légèrement le menu de gauche » et pouvoir le redimensionner.
+- Options écartées : foncer `--fg-2` partout (la hiérarchie des textes secondaires disparaît) ; une largeur fixe plus grande sans poignée.
+- Validation : stories `Patterns/AppShell` `MenuRedimensionnable` ; capture du menu dans OneApp.

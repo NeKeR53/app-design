@@ -2,7 +2,7 @@
  * Cadre commun de toutes les apps. Spec : AppShell.spec.md.
  * Décisions : D-003, D-016 à D-021, D-025 à D-027, D-220 à D-222, D-240 à D-242, D-370, D-422, D-498 (D-250 à D-252 retirées par D-253).
  */
-import { Children, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode } from "react";
+import { Children, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode } from "react";
 import { Button } from "react-aria-components/Button";
 import { Dialog as AriaDialog } from "react-aria-components/Dialog";
 import { Modal, ModalOverlay } from "react-aria-components/Modal";
@@ -88,6 +88,9 @@ export interface AppShellProps {
 }
 
 const DETAIL_MIN = 240;
+/** Largeur de la sidebar tirée à la souris (D-624) : bornes en px. */
+const SIDE_MIN = 200;
+const SIDE_MAX = 480;
 /** Largeur que la zone principale garde à côté du panneau de détail (D-241, D-402). */
 const MAIN_MIN = 360;
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
@@ -309,12 +312,16 @@ export function AppShell(props: AppShellProps) {
   // marqué comptait : les blocs enfants (titre, actions, onglets) remplissaient la barre et rien ne réagissait (D-458).
   const dragRegion = platform === "web" || macFullscreen ? {} : { "data-tauri-drag-region": "deep" };
   const width = detailWidth ?? undefined;
+  // Largeur de la sidebar choisie par l'utilisateur (D-624), mémorisée ; `null` : celle du thème (`--side-w`). Elle
+  // s'applique partout où la sidebar compte : colonne, haut de la barre au-dessus d'elle, overlay replié.
+  const [sideWidth, setSideWidth] = useStoredState<number | null>("shell:sidebar-width", null);
 
   return (
     <PageBarContext.Provider value={bar.host}>
     <div
       ref={rootRef}
       onFocus={rememberFocus}
+      style={sideWidth ? ({ "--side-w": `${sideWidth}px` } as CSSProperties) : undefined}
       className="relative box-border grid h-dvh max-h-full grid-rows-[var(--bar-h)_minmax(0,1fr)] overflow-hidden bg-surface font-sans text-md text-fg max-tablet:grid-rows-[var(--bar-h)_minmax(0,1fr)_auto]"
     >
       {/* Web : lien d'évitement, premier élément atteignable, visible au focus (WCAG 2.4.1, D-350).
@@ -396,7 +403,12 @@ export function AppShell(props: AppShellProps) {
       <div className="relative flex min-h-0 min-w-0">
         {/* Pas de repère `complementary` autour de la sidebar : son repère est la `navigation`
             nommée qu'elle contient (AppShell.spec.md, Accessibilité). */}
-        {sidebarVisible && <div data-socle-zone="side" className="socle-side box-border w-(--side-w) shrink-0 border-r border-line">{sidebar}</div>}
+        {sidebarVisible && (
+          <div data-socle-zone="side" className="socle-side relative box-border w-(--side-w) shrink-0 border-r border-line">
+            {sidebar}
+            <SideResizer width={sideWidth} onWidth={setSideWidth} />
+          </div>
+        )}
         {overlay && collapsed && !isMobile && (
           <div
             data-socle-zone="side"
@@ -479,6 +491,75 @@ export function AppShell(props: AppShellProps) {
 AppShell.PageBar = PageBar;
 
 /** Panneau de détail : colonne réglable sur bureau, overlay sur tablette, plein écran sur mobile (D-018, D-025). */
+/**
+ * Bord droit de la sidebar, à tirer (D-624) : comme celui du panneau de détail (D-402). Glisser, flèches gauche et
+ * droite par 16 px, double-clic : largeur du thème.
+ */
+function SideResizer({ width, onWidth }: { width: number | null; onWidth: (w: number | null) => void }) {
+  const m = useMessages();
+  const ref = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const current = () => width ?? ref.current?.parentElement?.getBoundingClientRect().width ?? SIDE_MIN;
+  const clamp = (w: number) => Math.round(Math.min(SIDE_MAX, Math.max(SIDE_MIN, w)));
+  const startDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const handle = e.currentTarget;
+    const id = e.pointerId;
+    const x0 = e.clientX;
+    const w0 = current();
+    const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== id) return;
+      if ((ev.buttons & 1) === 0) return end();
+      onWidth(clamp(w0 + (ev.clientX - x0)));
+    };
+    const end = () => {
+      handle.removeEventListener("pointercancel", end);
+      handle.removeEventListener("lostpointercapture", end);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("blur", end);
+      if (handle.hasPointerCapture?.(id)) handle.releasePointerCapture(id);
+      setDragging(false);
+    };
+    try {
+      handle.setPointerCapture(id);
+    } catch {
+      // Pointeur synthétique (tests) : les écouteurs de la fenêtre suffisent.
+    }
+    handle.addEventListener("pointercancel", end);
+    handle.addEventListener("lostpointercapture", end);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("blur", end);
+    setDragging(true);
+  };
+  return (
+    <>
+      <div
+        ref={ref}
+        role="separator"
+        aria-orientation="vertical"
+        aria-label={m.sidebarWidth}
+        aria-valuemin={SIDE_MIN}
+        aria-valuemax={SIDE_MAX}
+        aria-valuenow={Math.round(current())}
+        tabIndex={0}
+        onPointerDown={startDrag}
+        onDoubleClick={() => onWidth(null)}
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          e.preventDefault();
+          onWidth(clamp(current() + (e.key === "ArrowRight" ? 16 : -16)));
+        }}
+        className={cx("absolute top-0 -right-[3px] bottom-0 z-10 w-1.5 cursor-col-resize outline-none hover:bg-line focus-visible:bg-focus", dragging && "bg-line")}
+      />
+      {/* Pendant le glisser, un voile couvre la fenêtre : une iframe sous le pointeur ne prend pas le mouvement. */}
+      {dragging && <div data-socle-drag-veil="" aria-hidden className="fixed inset-0 z-50 cursor-col-resize" />}
+    </>
+  );
+}
+
 function DetailColumn({ floating, fullscreen, width, form, wide, onWidth, onClose, children }: {
   floating: boolean;
   fullscreen: boolean;

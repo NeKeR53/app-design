@@ -2,6 +2,15 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.7.0] — 2026-12-11
+
+### Ajouté
+- AppShell : le bord droit de la sidebar se tire (200 à 480 px), largeur mémorisée ; flèches et double-clic (D-624).
+
+### Modifié
+- Sidebar desktop un peu plus large : 260 px (D-624).
+- Entrées du menu et `IconButton` en `--fg` au lieu de `--fg-2` : icônes et libellés plus nets (D-624).
+
 ## [2.6.0] — 2026-12-11
 
 ### Modifié

@@ -95,7 +95,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 ## États
 | État | Rendu |
 |---|---|
-| Par défaut | Sans fond ; libellé `--fg-2` (Item) ou titre `--fg` (TreeItem). |
+| Par défaut | Sans fond ; libellé et icône en `--fg` (Item, D-624) ; titre `--fg` (TreeItem). |
 | Survol | Fond `--hover` ; les actions et le « … » apparaissent ; la hauteur de la ligne ne change pas (D-368). |
 | Sélectionné | Fond `--selected`, fixe au survol : un clic sur l'élément sélectionné ne fait rien (D-039). Le texte tertiaire passe en `--fg-2` (contraste AA). |
 | Focus clavier | Anneau de focus `--accent`, tracé sur le bord du fond, à l'intérieur de la ligne : il ne touche jamais la ligne voisine (D-395). |

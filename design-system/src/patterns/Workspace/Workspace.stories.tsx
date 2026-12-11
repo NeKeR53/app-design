@@ -221,7 +221,8 @@ export const ZonesFixes: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.queryByRole("button", { name: "Afficher Aperçu" })).toBeNull();
-    await expect(c.queryByRole("separator")).toBeNull();
+    // Aucune poignée dans le Workspace (celle du menu de gauche, D-624, n'en fait pas partie).
+    await expect(within(canvasElement.querySelector<HTMLElement>("[data-workspace]")!).queryByRole("separator")).toBeNull();
     await expect(zone(canvasElement, "right")).not.toBeNull();
   },
 };

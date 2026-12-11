@@ -327,7 +327,7 @@ export function Sidebar({ selectedId, onSelectionChange, account, footer, worksp
 /* ---------- Lignes ---------- */
 const rowBase = cx(
   // socle-nav-item : barre de l'entrée active si le thème le demande (navIndicator « bar », D-337).
-  "socle-nav-item group relative flex cursor-default items-center rounded-md text-fg-2 outline-none select-none",
+  "socle-nav-item group relative flex cursor-default items-center rounded-md text-fg outline-none select-none",
   "data-hovered:bg-hover data-hovered:text-fg",
   // Sélection : fond fixe au survol (D-039).
   "data-selected:bg-selected data-selected:text-fg data-selected:data-hovered:bg-selected",

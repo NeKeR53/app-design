@@ -73,6 +73,7 @@ La page remplit elle-même la barre : elle rend `<AppShell.PageBar …/>` n'impo
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
 | Sidebar dépliée à l'ouverture, état mémorisé (D-016) | verrouillé | `SidebarMemorisee` |
+| Sidebar : largeur réglable sur bureau en tirant son bord droit, de 200 à 480 px, mémorisée ; flèches gauche et droite par 16 px ; double-clic pour la largeur du thème (260 px en desktop). La barre au-dessus suit (D-624) | verrouillé | `MenuRedimensionnable` |
 | La page remplit la barre par `AppShell.PageBar` ; changer de page remplace titre, vues, actions et panneau (D-498) | verrouillé | `BarreDeLaPage` |
 | Fenêtre détachée (page entière avec sa navigation) : même AppShell, même bouton de repli, Mod+B et overlay ; état mémorisé sous le `storageKey` de la fenêtre (D-490) | réglable par app (`storageKey`, `history`) | `FenetreDetachee` |
 | Avec `TopBarActionsProvider`, Actualiser de `Page` et `ListPage` monte dans la barre du haut, les autres actions vont à droite de leur bandeau gris ; une action montée appelle sa dernière version, puis `onActionDone` ou `onActionError` du gabarit ; le gabarit parti, elle s'en va (D-561, D-575) | réglable par app (`TopBarActionsProvider`) | `PageComposee`, `EchecDuneAction`, `PageQuittee` |

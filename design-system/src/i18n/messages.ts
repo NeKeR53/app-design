@@ -17,6 +17,7 @@ export interface SocleMessages {
   detail: string;
   closeDetail: string;
   detailWidth: string;
+  sidebarWidth: string;
   expandDetail: string;
   more: string;
   /* Workspace (D-598) */
@@ -694,6 +695,7 @@ export const frenchMessages: SocleMessages = {
   detail: "Détail",
   closeDetail: "Fermer le détail",
   detailWidth: "Largeur du panneau de détail",
+  sidebarWidth: "Largeur du menu",
   expandDetail: "Agrandir le panneau de détail",
   more: "Plus",
   showZone: (label) => `Afficher ${label}`,
