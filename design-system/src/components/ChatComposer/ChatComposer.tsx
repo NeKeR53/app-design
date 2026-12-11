@@ -285,10 +285,11 @@ export function ChatComposer({
       )}
     </div>
   );
-  if (!above) return frame;
+  // Enveloppe toujours rendue, file au-dessus ou non (D-627) : l'arbre garde sa forme quand `queue` ou
+  // `queuePlacement` change, React ne remonte pas le cadre et le champ garde le focus.
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      {queue}
+      {above ? queue : null}
       {frame}
     </div>
   );

@@ -4648,3 +4648,11 @@
 - Raison : demande d'Alexandre (11 décembre 2026) : « la vue des tchats, c'est une ligne, c'est propre, c'est juste ce qu'il faut », avec le produit visible.
 - Options écartées : un nouveau composant de ligne (doublon de `TreeItem`) ; le sous-titre en info-bulle (le titre suffit pour reconnaître une session).
 - Validation : story `Patterns/Sidebar` `LigneCompacte`.
+
+## D-627 — ChatComposer : structure stable, le champ garde le focus
+- Date : 2026-12-11
+- Portée : `ChatComposer` (`queue`, `queuePlacement`).
+- Décision : l'enveloppe du compositeur est toujours rendue ; la file au-dessus y prend une place fixe, vide sans elle. Changer `queuePlacement` ou fournir puis retirer `queue` ne change plus la forme de l'arbre : React ne remonte pas le cadre et le champ garde le focus.
+- Raison : dans OneApp, après Entrée, un message passe par la file (dedans, puis au-dessus, puis dedans) : le cadre était remonté et le champ perdait le focus (signalé par Alexandre, 11 décembre 2026).
+- Options écartées : une clé sur le cadre (elle n'empêche pas le changement de parent) ; corriger dans OneApp (le défaut est dans le composant).
+- Validation : story `Components/ChatComposer` `FocusGardeQuandLaFileBouge`, qui échoue sans le correctif.

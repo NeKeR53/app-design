@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.8.1] — 2026-12-11
+
+### Corrigé
+- `ChatComposer` : la file qui passe de dedans à au-dessus (ou apparaît, disparaît) ne remonte plus le cadre ; le champ garde le focus (D-627).
+
 ## [2.8.0] — 2026-12-11
 
 ### Ajouté
