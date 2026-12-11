@@ -4664,3 +4664,11 @@
 - Raison : Alexandre (11 décembre 2026) : « les icônes elles sont pas assez fines […] un peu grossier » ; « une icône devant chaque nom […] une bulle de chat […] un point d'interrogation […] en orange […] vert pour dire que c'est fini, […] rouge pour […] un arrêt ».
 - Options écartées : trait 1,25 (trop pâle à 100 % sous Windows) ; garder les points à droite en plus de l'icône (deux signes pour un état).
 - Validation : story `Patterns/Sidebar` `EtatEnTete` ; capture du menu dans OneApp.
+
+## D-629 — AgentMessage : nature « Consigne » et noms ouvrables
+- Date : 2026-12-11
+- Portée : `AgentMessage` (`nature="task"`, `onOpenFrom`, `onOpenTo`) ; `AgentRow` (`interactiveLabel`, interne).
+- Décision : (1) nature `task`, libellée « Consigne », pour une tâche confiée à un sous-agent. (2) Avec `onOpenFrom` ou `onOpenTo`, le nom devient un bouton sur la ligne repliée, qui ouvre la conversation de l'agent sans déplier le message. Pas de bouton dans un bouton : celui qui déplie ne porte plus que le robot, nommé comme la ligne ; un clic ailleurs sur la ligne déplie aussi, à la souris.
+- Raison : le fil délégation de OneApp : « Information » décrivait mal l'envoi d'une tâche, et l'agent ne s'ouvrait que depuis le contenu déplié.
+- Options écartées : réutiliser `info` avec un libellé de l'app (les natures sont fermées) ; un bouton « Ouvrir » au bout de la ligne (le nom est l'endroit attendu).
+- Validation : story `Components/AgentActivity` `ConsigneEtNomsCliquables`.

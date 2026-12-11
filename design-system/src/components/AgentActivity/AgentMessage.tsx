@@ -5,19 +5,23 @@
  */
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Check } from "../../icons";
-import { cx, nativeFocusRing } from "../../lib/cx";
+import { buttonReset, cx, focusRing, nativeFocusRing } from "../../lib/cx";
+import { Button as AriaButton } from "react-aria-components/Button";
 import { useMessages } from "../../provider/SocleProvider";
 import { Button } from "../Button/Button";
 import { AgentNote, AgentRow, agentName } from "./AgentRow";
 
-export type AgentMessageNature = "info" | "question" | "answer" | "decision";
+export type AgentMessageNature = "info" | "task" | "question" | "answer" | "decision";
 
 export interface AgentMessageProps {
   /** Agent qui écrit. */
   from: string;
   /** Agent (ou conversation) qui reçoit. */
   to: string;
-  /** `info` (défaut), `question`, `answer` ; `decision` : décision attendue, en `--warning`. */
+  /**
+   * `info` (défaut), `question`, `answer` ; `task` : « Consigne », une tâche confiée à un sous-agent (D-629) ;
+   * `decision` : décision attendue, en `--warning`.
+   */
   nature?: AgentMessageNature;
   /** Texte du message, montré au dépli. Peut être riche (Markdown de l'app). */
   text: ReactNode;
@@ -40,6 +44,12 @@ export interface AgentMessageProps {
   onReply?: (text: string) => void;
   /** Réponse impossible pour l'instant. */
   isReplyDisabled?: boolean;
+  /**
+   * Ouvre l'émetteur ou le destinataire (sa conversation) : son nom devient un bouton sur la ligne repliée (D-629).
+   * Le reste de la ligne déplie toujours le message.
+   */
+  onOpenFrom?: () => void;
+  onOpenTo?: () => void;
   /** Ouverture au premier affichage. Défaut : déplié si une réponse est attendue, replié sinon. */
   defaultExpanded?: boolean;
 }
@@ -58,6 +68,8 @@ export function AgentMessage({
   onReply,
   isReplyDisabled = false,
   defaultExpanded,
+  onOpenFrom,
+  onOpenTo,
 }: AgentMessageProps) {
   const m = useMessages();
   const asks = nature === "question" || nature === "decision";
@@ -66,6 +78,7 @@ export function AgentMessage({
   const button = useRef<HTMLButtonElement>(null);
   const natureLabel = {
     info: m.agentNatureInfo,
+    task: m.agentNatureTask,
     question: m.agentNatureQuestion,
     answer: m.agentNatureAnswer,
     decision: m.agentNatureDecision,
@@ -75,14 +88,15 @@ export function AgentMessage({
     <AgentRow
       data={{ "data-agent-message": nature, ...(replying ? { "data-awaiting": "" } : {}) }}
       title={title}
+      interactiveLabel={Boolean(onOpenFrom || onOpenTo)}
       open={open}
       onOpenChange={setOpen}
       buttonRef={button}
       meta={time ? dateTime ? <time dateTime={dateTime}>{time}</time> : time : undefined}
       label={
         <>
-          <span className={cx(emphasis === "from" && agentName)}>{from}</span> <span aria-hidden="true">→</span>
-          <span className="sr-only"> {m.agentMessageTo} </span> <span className={cx(emphasis === "to" && agentName)}>{to}</span> ·{" "}
+          <AgentNameLink name={from} strong={emphasis === "from"} onOpen={onOpenFrom} /> <span aria-hidden="true">→</span>
+          <span className="sr-only"> {m.agentMessageTo} </span> <AgentNameLink name={to} strong={emphasis === "to"} onOpen={onOpenTo} /> ·{" "}
           <span className={cx(nature === "decision" && "font-medium text-warning")}>{natureLabel}</span>
         </>
       }
@@ -102,6 +116,21 @@ export function AgentMessage({
         />
       )}
     </AgentRow>
+  );
+}
+
+/** Nom d'agent ; avec `onOpen`, un bouton discret qui ouvre sa conversation, souligné au survol (D-629). */
+function AgentNameLink({ name, strong, onOpen }: { name: string; strong: boolean; onOpen: (() => void) | undefined }) {
+  const m = useMessages();
+  if (!onOpen) return <span className={cx(strong && agentName)}>{name}</span>;
+  return (
+    <AriaButton
+      aria-label={m.agentOpenNamed(name)}
+      onPress={onOpen}
+      className={cx(buttonReset, "inline cursor-pointer rounded-sm underline-offset-2 data-hovered:text-fg data-hovered:underline", strong && agentName, focusRing)}
+    >
+      {name}
+    </AriaButton>
   );
 }
 

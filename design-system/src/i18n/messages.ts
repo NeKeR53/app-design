@@ -619,6 +619,8 @@ export interface SocleMessages {
   agentOpen: string;
   /** Nature d'un message entre agents. */
   agentNatureInfo: string;
+  agentNatureTask: string;
+  agentOpenNamed: (name: string) => string;
   agentNatureQuestion: string;
   agentNatureAnswer: string;
   agentNatureDecision: string;
@@ -1226,6 +1228,8 @@ export const frenchMessages: SocleMessages = {
   workSummary: (d, n) => `A travaillé pendant ${d} · ${n} outil${n === 1 ? " appelé" : "s appelés"}`,
   agentOpen: "Ouvrir l'agent",
   agentNatureInfo: "Information",
+  agentNatureTask: "Consigne",
+  agentOpenNamed: (name) => `Ouvrir ${name}`,
   agentNatureQuestion: "Question",
   agentNatureAnswer: "Réponse",
   agentNatureDecision: "Décision attendue",

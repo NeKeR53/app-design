@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.10.0] — 2026-12-11
+
+### Ajouté
+- `AgentMessage` : nature `task` (« Consigne ») ; `onOpenFrom` / `onOpenTo` rendent les noms ouvrables sur la ligne repliée (D-629).
+
 ## [2.9.0] — 2026-12-11
 
 ### Ajouté

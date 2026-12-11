@@ -25,6 +25,7 @@ Ne pas l'utiliser pour :
 | Nature (`nature`) | Libellé | Rendu |
 |---|---|---|
 | `info` (défaut) | Information | `--fg-2` |
+| `task` | Consigne | `--fg-2` ; une tâche confiée à un sous-agent (D-629) |
 | `question` | Question | `--fg-2` ; champ « Répondre » s'il attend une réponse |
 | `answer` | Réponse | `--fg-2` |
 | `decision` | Décision attendue | `--warning` ; champ « Répondre » s'il attend une réponse |
@@ -45,6 +46,7 @@ Ne pas l'utiliser pour :
 | `onReply` | `(text: string) => void` | aucun | Reçoit la réponse ; avec `awaitingReply` et une nature `question` ou `decision`, montre le champ. |
 | `isReplyDisabled` | `boolean` | `false` | Réponse impossible pour l'instant. |
 | `defaultExpanded` | `boolean` | déplié si une réponse est attendue | Ouverture au premier affichage. |
+| `onOpenFrom`, `onOpenTo` | `() => void` | aucun | Ouvre l'émetteur ou le destinataire : son nom devient un bouton sur la ligne repliée, « Ouvrir *nom* », souligné au survol. Le bouton qui déplie ne porte plus que le robot, nommé comme la ligne ; un clic ailleurs sur la ligne déplie aussi (D-629). |
 
 ## Exclus
 - Socle n'écrit pas l'heure : l'app la passe déjà formatée.
@@ -65,6 +67,7 @@ Ne pas l'utiliser pour :
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
 | Quatre natures ; décision en `--warning` ; flèche lue « à » | verrouillé | `Natures` |
+| Consigne ; noms ouvrables depuis la ligne repliée sans déplier, reste de la ligne et robot déplient (D-629) | verrouillé | `AgentActivity` `ConsigneEtNomsCliquables` |
 | Clic, Entrée ou Espace déplient : texte, remise, accusé | verrouillé | `Deplie` |
 | Une question ou une décision qui attend une réponse est dépliée à l'arrivée, avec le champ | réglable par l'app (`awaitingReply`, `onReply`) | `DecisionAttendue` |
 | Dans le champ : Entrée envoie `onReply(texte)`, Maj+Entrée va à la ligne, Échap replie le message et rend le focus à la ligne | verrouillé | `DecisionAttendue` |
