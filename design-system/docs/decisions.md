@@ -4656,3 +4656,11 @@
 - Raison : dans OneApp, après Entrée, un message passe par la file (dedans, puis au-dessus, puis dedans) : le cadre était remonté et le champ perdait le focus (signalé par Alexandre, 11 décembre 2026).
 - Options écartées : une clé sur le cadre (elle n'empêche pas le changement de parent) ; corriger dans OneApp (le défaut est dans le composant).
 - Validation : story `Components/ChatComposer` `FocusGardeQuandLaFileBouge`, qui échoue sans le correctif.
+
+## D-628 — Icônes plus fines ; état en tête de ligne compacte
+- Date : 2026-12-11
+- Portée : `--icon-stroke` (1,6 → 1,5) ; icônes Lucide de l'app (`svg.lucide`, dans styles.css) ; `Sidebar.TreeItem` `state` ; icônes internes `MessageCircle`, `MessageCircleQuestion`.
+- Décision : (1) toutes les icônes ont un trait de 1,5 : celles de Socle et celles que l'app importe de lucide-react (trait 2 par défaut), que styles.css aligne sur `--icon-stroke`. (2) Une ligne compacte peut porter un état en tête, une icône de 16 px colorée : bulle au repos, roue en cours, bulle « ? » orange pour une question, coche verte pour terminé, alerte rouge pour un arrêt. Elle remplace les points de droite.
+- Raison : Alexandre (11 décembre 2026) : « les icônes elles sont pas assez fines […] un peu grossier » ; « une icône devant chaque nom […] une bulle de chat […] un point d'interrogation […] en orange […] vert pour dire que c'est fini, […] rouge pour […] un arrêt ».
+- Options écartées : trait 1,25 (trop pâle à 100 % sous Windows) ; garder les points à droite en plus de l'icône (deux signes pour un état).
+- Validation : story `Patterns/Sidebar` `EtatEnTete` ; capture du menu dans OneApp.

@@ -33,6 +33,8 @@ export const ICON_NAMES = [
   "ArrowDown",
   "Bell",
   "CircleCheck",
+  "MessageCircle",
+  "MessageCircleQuestion",
   "CircleInfo",
   "CircleAlert",
   "Circle",
@@ -233,6 +235,16 @@ export const CircleCheck = icon(
     <path d="m9 12 2 2 4-4" />
   </>,
   "CircleCheck",
+);
+/* Conversation (D-628) : au repos, ou en attente d'une réponse. */
+export const MessageCircle = icon(<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />, "MessageCircle");
+export const MessageCircleQuestion = icon(
+  <>
+    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+    <path d="M12 17h.01" />
+  </>,
+  "MessageCircleQuestion",
 );
 export const CircleInfo = icon(
   <>

@@ -153,7 +153,7 @@
   /* ---------- Icônes (D-011) ---------- */
   --icon: 16px;
   --icon-lg: 20px;             /* barre d'onglets mobile */
-  --icon-stroke: 1.6;
+  --icon-stroke: 1.5;            /* trait fin, net (D-628) */
 
   /* ---------- Mouvement (D-014) ---------- */
   --ease: cubic-bezier(0.2, 0, 0, 1);

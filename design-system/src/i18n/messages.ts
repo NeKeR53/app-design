@@ -39,6 +39,7 @@ export interface SocleMessages {
   unread: string;
   toDo: string;
   succeeded: string;
+  conversation: string;
   showMoreCount: (n: number) => string;
   showLess: string;
   actionsOn: (title: string) => string;
@@ -714,6 +715,7 @@ export const frenchMessages: SocleMessages = {
   unread: "Non lu",
   toDo: "À traiter",
   succeeded: "Terminé avec succès",
+  conversation: "Conversation",
   showMoreCount: (n) => `Afficher plus (${n})`,
   showLess: "Afficher moins",
   actionsOn: (t) => `Actions sur ${t}`,

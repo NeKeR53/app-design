@@ -9,7 +9,8 @@ import { Button, Tree, TreeItem, TreeItemContent } from "react-aria-components/T
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { hueStyle, type Hue } from "../../lib/hue";
-import { AlertTriangle, ChevronDown, ChevronRight, ChevronsUpDown, ExternalArrow, Folder, Lock, MoreHorizontal, Pencil, Settings } from "../../icons";
+import { AlertTriangle, ChevronDown, ChevronRight, ChevronsUpDown, CircleAlert, CircleCheck, ExternalArrow, Folder, Lock, MessageCircle, MessageCircleQuestion, MoreHorizontal, Pencil, Settings } from "../../icons";
+import { Spinner } from "../../components/Spinner/Spinner";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { DropdownMenu, useRowMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { Tooltip } from "../../components/Tooltip/Tooltip";
@@ -92,6 +93,12 @@ export interface SidebarTreeItemProps {
    * d'agent.
    */
   compact?: boolean;
+  /**
+   * État en tête de ligne, avec `compact` (D-628) : une icône devant le titre remplace les points de droite (`unread`,
+   * `indicator`, `status` ne s'affichent plus). `idle` : bulle, au repos ; `running` : roue en `--running` ;
+   * `question` : bulle avec « ? » en `--warning` ; `done` : coche en `--success` ; `error` : alerte en `--danger`.
+   */
+  state?: "idle" | "running" | "question" | "done" | "error";
   /** Enfants, sur un seul niveau (D-042, D-043). */
   children?: ReactNode;
 }
@@ -527,7 +534,8 @@ const TwoLineBody = memo(function TwoLineBody({
   editorRef,
   focusBack,
   compact,
-}: { [K in "title" | "subtitle" | "meta" | "status" | "unread" | "indicator" | "actions" | "quickActions" | "onRename" | "renameMaxLength" | "compact"]: SidebarTreeItemProps[K] } & {
+  state,
+}: { [K in "title" | "subtitle" | "meta" | "status" | "unread" | "indicator" | "actions" | "quickActions" | "onRename" | "renameMaxLength" | "compact" | "state"]: SidebarTreeItemProps[K] } & {
   depth: number;
   last: boolean;
   isExpanded: boolean;
@@ -542,9 +550,12 @@ const TwoLineBody = memo(function TwoLineBody({
   // Deux boutons au plus : « Renommer » compte parmi eux, avant les actions rapides (D-053, D-381, D-489).
   const quick = quickActions?.slice(0, (actions ? 1 : 2) - (rename ? 1 : 0)) ?? [];
   const hasButtons = Boolean(actions || rename || quick.length);
+  // Icône d'état en tête (D-628), seulement en ligne compacte.
+  const lead = compact && state ? <StateIcon state={state} /> : null;
   return (
       <>
         <Connector depth={depth} last={last} />
+        {lead}
         <span className="flex min-w-0 flex-1 flex-col">
           {/* Ligne du titre : hauteur fixe d'une ligne de texte (h-lh). Ni le « … » de 22 px,
               ni l'icône d'état ne la font grandir, au survol, au focus ou à la sélection (D-368). */}
@@ -599,7 +610,7 @@ const TwoLineBody = memo(function TwoLineBody({
             )}
             {/* Signes d'état : quand les actions apparaissent (survol, focus clavier, menu ouvert), elles prennent
                 leur place, comme pour le compteur d'un élément ; ensuite, les signes reviennent (D-393). */}
-            {(indicator || unread || status) && (
+            {!lead && (indicator || unread || status) && (
               <span
                 className={cx(
                   "flex shrink-0 items-center gap-1.5",
@@ -650,7 +661,27 @@ const TwoLineBody = memo(function TwoLineBody({
   );
 });
 
-function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions, quickActions, onRename, renameMaxLength, compact, children }: SidebarTreeItemProps) {
+/** Icône d'état en tête d'une ligne compacte (D-628) : 16 px, dans la colonne des icônes de `Sidebar.Item`. */
+function StateIcon({ state }: { state: NonNullable<SidebarTreeItemProps["state"]> }) {
+  const m = useMessages();
+  const [label, tone, glyph] =
+    state === "running"
+      ? [m.activityRunning, "text-running", <Spinner key="s" size="sm" decorative />]
+      : state === "question"
+        ? [m.toDo, "text-warning", <MessageCircleQuestion key="q" size={16} />]
+        : state === "done"
+          ? [m.activityDone, "text-success", <CircleCheck key="d" size={16} />]
+          : state === "error"
+            ? [m.activityStopped, "text-danger", <CircleAlert key="e" size={16} />]
+            : [m.conversation, "text-fg-2", <MessageCircle key="i" size={16} />];
+  return (
+    <span role="img" aria-label={label} data-state={state} className={cx("mr-2 inline-grid size-4 shrink-0 place-items-center [--spinner-fg:var(--running)]", tone)}>
+      {glyph}
+    </span>
+  );
+}
+
+function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions, quickActions, onRename, renameMaxLength, compact, state, children }: SidebarTreeItemProps) {
   const m = useMessages();
   const { depth, last } = useContext(Depth);
   const ctx = useSidebar();
@@ -718,6 +749,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
             editorRef={editorRef}
             focusBack={focusBack}
             compact={compact}
+            state={state}
           />
         )}
       </TreeItemContent>

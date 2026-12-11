@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.9.0] — 2026-12-11
+
+### Ajouté
+- `Sidebar.TreeItem` `state` (avec `compact`) : icône d'état en tête, colorée ; remplace les points de droite (D-628).
+
+### Modifié
+- Icônes plus fines : `--icon-stroke` à 1,5 ; les icônes lucide-react de l'app suivent ce trait (D-628).
+
 ## [2.8.1] — 2026-12-11
 
 ### Corrigé

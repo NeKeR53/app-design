@@ -261,6 +261,36 @@ export const LigneCompacte: Story = {
   },
 };
 
+/** Ligne compacte avec état en tête : bulle, roue, question, coche, alerte ; plus de points à droite (D-628). */
+export const EtatEnTete: Story = {
+  globals: { density: "desktop" },
+  render: () => (
+    <div className="h-[420px] w-(--side-w)">
+      <Sidebar selectedId="s0" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+        <Sidebar.Section id="agents" title="Agents" limit={10}>
+          <Sidebar.TreeItem compact state="idle" id="s0" title="Provisioning Grafana" meta="Portail" unread />
+          <Sidebar.TreeItem compact state="running" id="s1" title="Routage Kong" meta="Facturation" />
+          <Sidebar.TreeItem compact state="question" id="s2" title="Variables Docker" meta="Paie" />
+          <Sidebar.TreeItem compact state="done" id="s3" title="Export CSV" meta="Paie" />
+          <Sidebar.TreeItem compact state="error" id="s4" title="Migration base" meta="Portail" />
+          <Sidebar.Item id="x" icon={<Plus />} label="Élément de référence" />
+        </Sidebar.Section>
+      </Sidebar>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    for (const name of ["Conversation", "En cours", "À traiter", "Terminé", "Arrêté"]) await expect(c.getByRole("img", { name })).toBeVisible();
+    // L'état en tête remplace le point de non-lu.
+    await expect(c.queryByRole("img", { name: "Non lu" })).toBeNull();
+    // L'icône tombe dans la colonne des icônes d'un élément.
+    const ref = c.getByRole("row", { name: /^Élément de référence/ }).querySelector("svg")!.getBoundingClientRect();
+    const icon = c.getByRole("img", { name: "Conversation" }).getBoundingClientRect();
+    await expect(Math.round(icon.left)).toBe(Math.round(ref.left));
+    await expect(c.getByRole("img", { name: "Arrêté" }).className).toContain("text-danger");
+  },
+};
+
 /** Actions au survol, deux au plus ; le compteur laisse sa place (D-053, D-054, D-055). */
 export const ActionsAuSurvol: Story = {
   render: () => <Demo />,
