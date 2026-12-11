@@ -18,6 +18,7 @@ Ne pas l'utiliser pour :
 6. **Ligne de groupe** (si `groupBy`) : sur toute la largeur, fond `--field`, chevron de 14 px en `--fg-3`, nom en `--fg-2`, petit texte de graisse moyenne ; le nombre de lignes n'est que dans le nom accessible. Un clic n'importe où sur la ligne la replie ou la déplie (D-272, D-535, D-546).
 7. **Précision** (si `rowDescription`) : sous le nom, dans la colonne principale, en `--fs-sm` et `--fg-3` (D-273) ; ou sur la même ligne, après le nom, avec `rowDescriptionPlacement="inline"` (D-500).
 8. **Case à menu** (si `cellMenu`) : la case entière est un bouton qui ouvre le menu de l'objet qu'elle montre (D-439).
+9. **Case à interrupteur** (si `cellSwitch`) : un `Toggle` sans libellé visible, pour un oui / non qui s'applique tout de suite (D-616).
 9. **Lignes enfants** (si une ligne porte `children` ou `hasChildren`) : chevron dans la colonne principale, retrait de 16 px par niveau ; attente pendant le chargement des enfants (D-506).
 10. **Barre de sélection** (automatique) : quand au moins une ligne est cochée, la barre d'outils du gabarit affiche « n sélectionnés » et les actions groupées.
 
@@ -40,6 +41,7 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 | `onAction` | `(id) => void` | — | Ouverture d'une ligne (double-clic ou Entrée). |
 | `rowActions` | `(row) => { icon, label, onPress }[]` (2 au plus) | aucune | Actions de ligne, au survol ; « … » et le clic droit ouvrent le même menu (D-066). |
 | `cellMenu` | `(row, columnId) => { label, title?, items } \| undefined` | aucun | Matrice d'objets : la case entière ouvre ce `DropdownMenu` sous elle ; `undefined` laisse la case simple. Pas sur la colonne principale (D-439). |
+| `cellSwitch` | `(row, columnId) => { label, isSelected, onChange, isDisabled? } \| undefined` | aucun | Interrupteur dans la case : `label` est son nom accessible (« Activer pptx-maison »). `onChange(isSelected)` peut rendre une promesse : la case montre la nouvelle valeur tout de suite, reste « en cours » (`aria-busy`) jusqu'à la réponse, et revient à sa valeur si la promesse échoue. Pas sur la colonne principale (D-616). |
 | `cellTone` | `(row, columnId) => "warning" \| "danger" \| undefined` | aucun | Case en écart : fond à 10 % et trait de son ton ; la pastille et le mot de l'état restent. Jamais pour une case saine (D-440). |
 | `density` | `"default" \| "compact"` | `"default"` | `compact` : lignes de 25 px, en-tête de 28 px, marge de case de 8 px (D-271). |
 | `groupBy` | `(row) => string` | aucun | Range les lignes sous des lignes de groupe repliables, dans l'ordre de première apparition (D-272). |
@@ -89,6 +91,7 @@ Au-delà de 50 lignes affichées (lignes de groupe comprises), seules les lignes
 | Cases de sélection : au survol ; toutes visibles dès qu'une ligne est cochée ; en-tête toujours visible (D-065) | verrouillé | `SelectionMultiple` |
 | Actions de ligne : au survol, au focus et sur la ligne sélectionnée ; clic droit ou Maj+F10 ouvrent le menu « … » (D-066), avec ou sans sélection (D-462) | verrouillé | `ActionsDeLigne`, `ActionsSansSelection` |
 | Case à menu : un clic, Entrée ou Espace ouvrent son menu sous la case ; Échap le ferme et rend le focus à la case ; les flèches naviguent ; le clic droit ouvre le menu de la ligne (D-439) | réglable par l'app (`cellMenu`) | `MenuDeCase` |
+| Case à interrupteur : un clic ou Espace bascule la valeur sans sélectionner ni ouvrir la ligne ; la valeur change tout de suite ; pendant l'écriture, un autre clic est ignoré ; un échec ramène l'ancienne valeur, et l'app dit pourquoi (D-616) | réglable par l'app (`cellSwitch`) | `InterrupteurDeCase` |
 | Aucune animation au tri ni à la sélection (D-026) | verrouillé | `Tri` |
 | Densité compacte : lignes de 25 px, en-tête de 28 px ; sans l'option, rien ne change (D-271) | réglable par l'app (`density`) | `Compacte`, `DensiteParDefaut` |
 | Lignes de groupe : clic, Entrée ou Espace replient ; état mémorisé ; jamais sélectionnées ni ouvertes (D-272) | verrouillé | `Groupes` |

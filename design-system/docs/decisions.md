@@ -4560,3 +4560,11 @@
 - Raison : signalé par Alexandre dans Alfred. Un long texte collé, envoyé sans autre texte, montrait une bulle vide en pointillés (ou la pièce dans une bulle en pointillés), puis une bulle pleine : seule la pièce « Texte collé » devait changer d'état.
 - Options écartées : garder la pièce dans une bulle (une bulle autour d'une étiquette double le cadre) ; un état propre à `AttachmentChip` passé par l'app (l'app devrait répéter l'état d'envoi sur chaque pièce, que le message porte déjà).
 - Validation : signalement d'Alexandre, 2026-12-09. Story `Composants/ChatTranscript/ChatMessage` : `PiecesSeules`.
+
+## D-616 — Interrupteur dans une case du tableau
+- Date : 2026-12-11
+- Portée : `Table` (option `cellSwitch`), `ListPage` (option `columns[].switch`). Complète D-439 (case à menu) et D-021 (clic sur une ligne).
+- Décision : une case peut porter un `Toggle` sans libellé visible, pour un oui / non qui s'applique tout de suite (activer une règle, un skill). Le clic, Espace et Entrée sur l'interrupteur ne sélectionnent pas et n'ouvrent pas la ligne. La case montre la nouvelle valeur tout de suite ; si `onChange` rend une promesse, la case est « en cours » (`aria-busy`) et ignore un autre clic jusqu'à la réponse ; un rejet ramène l'ancienne valeur, l'app dit pourquoi. Pas sur la colonne principale. Dans `ListPage`, la colonne garde sa valeur pour le tri et la recherche, et prend la largeur d'un oui / non.
+- Raison : demandé par Alexandre pour Alfred (liste des skills). Une colonne « État » plus une action de ligne « Activer / Désactiver » demandaient deux lectures et un survol pour un simple oui / non.
+- Options écartées : une action de ligne (cachée jusqu'au survol, libellé qui change) ; un badge cliquable (pas un contrôle reconnu, pas de rôle `switch`) ; une case à cocher (réservée à la sélection des lignes).
+- Validation : demande d'Alexandre, 2026-12-11. Stories `Composants/Table` : `InterrupteurDeCase` ; `Gabarits/ListPage` : `ColonneInterrupteur`.

@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "2.2.1";
+export const SOCLE_VERSION = "2.3.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -44,7 +44,7 @@ export { Drawer, PropertyRow } from "./patterns/Drawer/Drawer";
 export type { DrawerProps, DrawerSectionProps, PropertyRowProps, PropertyAction } from "./patterns/Drawer/Drawer";
 export type { DrawerComposedProps, DrawerDeclarativeProps, DetailHeader, DetailSection, DetailField, SectionSummary, DrawerForm } from "./patterns/Drawer/Drawer";
 export { Table } from "./components/Table/Table";
-export type { TableProps, TableColumn, TableRowAction, TableCellMenu, TableCellTone } from "./components/Table/Table";
+export type { TableProps, TableColumn, TableRowAction, TableCellMenu, TableCellSwitch, TableCellTone } from "./components/Table/Table";
 export { DataGrid } from "./components/DataGrid/DataGrid";
 export type { DataGridProps, DataGridColumn, DataGridRow, DataGridChange, DataGridRange, DataGridValue, DataGridOption } from "./components/DataGrid/DataGrid";
 export { List } from "./components/List/List";

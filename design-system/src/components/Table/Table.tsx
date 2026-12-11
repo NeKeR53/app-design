@@ -19,6 +19,7 @@ import { Tooltip } from "../Tooltip/Tooltip";
 import { InGridContext } from "../Badge/Badge";
 import { Skeleton as Bar, SkeletonGroup } from "../Skeleton/Skeleton";
 import { OverflowTooltip } from "../Tooltip/OverflowTooltip";
+import { Toggle } from "../Toggle/Toggle";
 
 export interface TableColumn {
   id: string;
@@ -53,6 +54,19 @@ export interface TableCellMenu {
   title?: string;
   /** `DropdownMenu.Item`, `DropdownMenu.Section`, `DropdownMenu.Separator`. */
   items: ReactNode;
+}
+
+/**
+ * Interrupteur d'une case (D-616) : un oui / non qui s'applique tout de suite (activer un élément de la liste).
+ * `onChange` peut rendre une promesse : tant qu'elle court, la case montre la nouvelle valeur ; si elle rejette, la
+ * case revient à `isSelected` (l'app signale l'échec).
+ */
+export interface TableCellSwitch {
+  /** Nom accessible de l'interrupteur : « Activer pptx-maison ». */
+  label: string;
+  isSelected: boolean;
+  onChange: (isSelected: boolean) => void | Promise<unknown>;
+  isDisabled?: boolean;
 }
 
 /** Ton d'une case en écart (D-440) : jamais pour une case saine. */
@@ -96,6 +110,11 @@ export interface TableBaseProps<T extends { id: string }> extends ResultsStatePr
    * qui ouvre ce menu sous elle ; `undefined` laisse la case simple (D-439).
    */
   cellMenu?: (row: T, columnId: string) => TableCellMenu | undefined;
+  /**
+   * Interrupteur dans une case (D-616), pas dans la colonne principale : un clic ou Espace le bascule sans
+   * sélectionner la ligne ; `undefined` laisse la case simple.
+   */
+  cellSwitch?: (row: T, columnId: string) => TableCellSwitch | undefined;
   /**
    * Matrice d'objets : ton d'une case en écart (arrêté, autre version, en échec). Fond léger et trait de ce ton ;
    * la pastille et le mot de l'état restent dans la case. `undefined` : case sans fond (D-440).
@@ -191,6 +210,7 @@ function TableView<T extends { id: string }>({
   onAction,
   rowActions,
   cellMenu,
+  cellSwitch,
   cellTone,
   storageId,
   isLoading,
@@ -521,7 +541,7 @@ function TableView<T extends { id: string }>({
             <TableBody
               items={firstLoad ? [] : items}
               // Les cellules se redessinent quand la recherche ou le rendu change, même avec les mêmes lignes (D-087).
-              dependencies={[terms.join("\u0000"), renderCell, rowActions, cellMenu, cellTone, [...expanded].join("\u0000"), [...loadingKids].join("\u0000"), loadedKids]}
+              dependencies={[terms.join("\u0000"), renderCell, rowActions, cellMenu, cellSwitch, cellTone, [...expanded].join("\u0000"), [...loadingKids].join("\u0000"), loadedKids]}
               renderEmptyState={() =>
                 firstLoad ? <Skeleton cols={columns.length} /> : empty ? <NoResults terms={terms} onClearSearch={onClearSearch} /> : null
               }
@@ -577,6 +597,14 @@ function TableView<T extends { id: string }>({
                         </span>
                       ) : (
                         text
+                      );
+                    // Interrupteur d'une case (D-616) : il bascule sans sélectionner la ligne.
+                    const toggle = i > 0 ? cellSwitch?.(row, col.id) : undefined;
+                    if (toggle)
+                      return (
+                        <Cell key={col.id} className={cx(vCell, "border-b border-line whitespace-nowrap", rowH, padX, insetFocusRing)}>
+                          <CellSwitch toggle={toggle} />
+                        </Cell>
                       );
                     // Case d'une matrice : toute la case ouvre son menu (D-439) ; une case en écart prend son ton (D-440).
                     const menu = i > 0 ? cellMenu?.(row, col.id) : undefined;
@@ -788,6 +816,47 @@ const TONE_CELL: Record<TableCellTone, string> = {
  * fond `--selected` tant que le menu est ouvert. Le menu s'ouvre sous la case. Entrée ou Espace l'ouvrent : les
  * flèches gardent la navigation du tableau.
  */
+/**
+ * Interrupteur d'une case (D-616). Le clic et Espace restent à l'interrupteur : la ligne n'est ni sélectionnée ni
+ * ouverte. Pendant une écriture (promesse), la case garde la nouvelle valeur et `aria-busy` ; un rejet la ramène à
+ * `isSelected`. Un second clic pendant l'écriture est ignoré.
+ */
+function CellSwitch({ toggle }: { toggle: TableCellSwitch }) {
+  const [pending, setPending] = useState<boolean | null>(null);
+  const stop = (event: { stopPropagation: () => void }) => event.stopPropagation();
+  return (
+    <span
+      className="flex h-full min-w-0 items-center"
+      aria-busy={pending !== null || undefined}
+      onPointerDown={stop}
+      onClick={stop}
+      onDoubleClick={stop}
+      onKeyDown={(event) => {
+        if (event.key === " " || event.key === "Enter") event.stopPropagation();
+      }}
+    >
+      <Toggle
+        hideLabel
+        isSelected={pending ?? toggle.isSelected}
+        {...(toggle.isDisabled ? { isDisabled: true } : {})}
+        onChange={(next) => {
+          if (pending !== null) return;
+          const result = toggle.onChange(next);
+          if (result && typeof (result as Promise<unknown>).then === "function") {
+            setPending(next);
+            (result as Promise<unknown>).then(
+              () => setPending(null),
+              () => setPending(null),
+            );
+          }
+        }}
+      >
+        {toggle.label}
+      </Toggle>
+    </span>
+  );
+}
+
 function CellMenu({ menu, align, tone, children }: { menu: TableCellMenu; align: TableColumn["align"]; tone: TableCellTone | undefined; children: ReactNode }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [isOpen, setOpen] = useState(false);

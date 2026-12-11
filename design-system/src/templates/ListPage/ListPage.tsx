@@ -13,7 +13,7 @@ import { List, type ListItemData } from "../../components/List/List";
 import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { SearchInput } from "../../components/SearchInput/SearchInput";
 import { Select } from "../../components/Select/Select";
-import { Table, type TableColumn, type TableRowAction } from "../../components/Table/Table";
+import { Table, type TableCellSwitch, type TableColumn, type TableRowAction } from "../../components/Table/Table";
 import { MoreHorizontal } from "../../icons";
 import { norm } from "../../lib/results";
 import { ActionBar, arrangeActions, useActionRunner, type Action } from "../../patterns/ActionBar/ActionBar";
@@ -38,6 +38,17 @@ export interface ListPageColumn<Row> extends ValueFormat {
   sortable?: boolean;
   /** Toujours affichée : le menu « Colonnes » ne la masque pas. La première colonne l'est toujours. */
   required?: boolean;
+  /**
+   * Interrupteur dans la case (D-616), variante `table`, pas pour la première colonne : un oui / non qui s'applique
+   * tout de suite. La valeur se lit comme les autres (`row[id]` ou `value`) : elle sert au tri et à la recherche.
+   * `onChange` peut rendre une promesse : un rejet ramène la case à sa valeur.
+   */
+  switch?: {
+    /** Nom accessible : « Activer pptx-maison ». */
+    label: (row: Row) => string;
+    onChange: (row: Row, isSelected: boolean) => void | Promise<unknown>;
+    isDisabled?: (row: Row) => boolean;
+  };
 }
 
 /** Un filtre de la barre : un `Select` « Tous les … » suivi des options (D-174). */
@@ -442,9 +453,23 @@ export function ListPage<Row extends { id: string }>({
     }
   } else {
     const tableColumns: TableColumn[] = columns.map((c, i) => {
-      const l = valueLayout(c.type);
+      // Une case à interrupteur garde la largeur d'un oui / non (D-616).
+      const l = c.switch && i > 0 ? { align: "start" as const, width: 90 } : valueLayout(c.type);
       return { id: c.id, label: c.label, align: l.align, sortable: c.sortable ?? true, ...(i > 0 && l.width ? { width: l.width } : {}), ...(c.required ? { required: true } : {}) };
     });
+    // Interrupteur d'une case (D-616) : sa valeur est celle de la colonne.
+    const switchOf = (row: Row, id: string): TableCellSwitch | undefined => {
+      const column = byId.get(id);
+      const toggle = column?.switch;
+      if (!column || !toggle) return undefined;
+      const value = column.value ? column.value(row) : (row as Record<string, unknown>)[column.id];
+      return {
+        label: toggle.label(row),
+        isSelected: value === true || value === 1 || value === "true",
+        onChange: (next) => toggle.onChange(row, next),
+        ...(toggle.isDisabled?.(row) ? { isDisabled: true } : {}),
+      };
+    };
     // Tri : `null` (trois états, `allowsUnsort`) rend l'ordre d'origine.
     const onSort = (d: SortDescriptor | null) => {
       setSort(d ? { column: String(d.column), direction: d.direction } : null);
@@ -457,6 +482,7 @@ export function ListPage<Row extends { id: string }>({
         columns={tableColumns}
         rows={shown}
         renderCell={(row, id) => cellText(row, byId.get(id)!)}
+        {...(columns.some((c, i) => i > 0 && c.switch) ? { cellSwitch: switchOf } : {})}
         {...selectionProps}
         {...(sort ? { sortDescriptor: sort as SortDescriptor } : {})}
         {...(allowsUnsort ? { allowsUnsort: true as const, onSortChange: onSort } : { onSortChange: onSort })}

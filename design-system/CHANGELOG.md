@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.3.0] — 2026-12-11
+
+### Ajouté
+- `Table` : option `cellSwitch` (D-616). Une case porte un interrupteur pour un oui / non qui s'applique tout de suite. Le clic et Espace ne sélectionnent pas la ligne. `onChange` peut rendre une promesse : la case est en cours (`aria-busy`) jusqu'à la réponse, et un rejet ramène l'ancienne valeur. Type exporté : `TableCellSwitch`.
+- `ListPage` : option `columns[].switch` (D-616), le même interrupteur dans une colonne de la variante `table`.
+
 ## [2.2.1] — 2026-12-09
 
 ### Corrigé

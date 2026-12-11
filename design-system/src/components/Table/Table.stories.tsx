@@ -777,3 +777,77 @@ export const SansRenduInutile: Story = {
     await expect(cellRenders.n).toBe(cells);
   },
 };
+
+/** Interrupteur dans une case (D-616) : bascule sans sélectionner la ligne, Espace au clavier, état en cours, retour si l'écriture échoue. */
+interface Regle { id: string; name: string; actif: boolean }
+const REGLES: Regle[] = [
+  { id: "a", name: "Classer les factures", actif: true },
+  { id: "b", name: "Résumer les réunions", actif: false },
+  { id: "c", name: "Refuser l'écriture", actif: false },
+];
+const onSwitch = fn();
+function Interrupteurs() {
+  const [rows, setRows] = useState(REGLES);
+  const [sel, setSel] = useState<Set<Key>>(new Set());
+  return (
+    <div className="flex h-[320px] flex-col p-4">
+      <output data-testid="sel" className="mb-2 text-sm text-fg-3">{[...sel].join(",")}</output>
+      <Table
+        label="Règles"
+        columns={[{ id: "name", label: "Nom" }, { id: "actif", label: "Actif", width: 90 }]}
+        rows={rows}
+        renderCell={(r, c) => (c === "name" ? r.name : "")}
+        selectionMode="single"
+        onSelectionChange={setSel}
+        cellSwitch={(r, c) =>
+          c === "actif"
+            ? {
+                label: `Activer ${r.name}`,
+                isSelected: r.actif,
+                onChange: (on) => {
+                  onSwitch(r.id, on);
+                  return new Promise<void>((done, fail) =>
+                    setTimeout(() => {
+                      if (r.id === "c") fail(new Error("refusé"));
+                      else {
+                        setRows((all) => all.map((x) => (x.id === r.id ? { ...x, actif: on } : x)));
+                        done();
+                      }
+                    }, 150),
+                  );
+                },
+              }
+            : undefined
+        }
+      />
+    </div>
+  );
+}
+export const InterrupteurDeCase: Story = {
+  render: () => <Interrupteurs />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const sw = c.getByRole("switch", { name: "Activer Résumer les réunions" });
+    await expect(sw).not.toBeChecked();
+    // Clic : bascule tout de suite, en cours, sans sélectionner la ligne.
+    await userEvent.click(sw);
+    await expect(sw).toBeChecked();
+    await expect(sw.closest("[aria-busy]")).toHaveAttribute("aria-busy", "true");
+    await expect(c.getByTestId("sel")).toHaveTextContent("");
+    await waitFor(() => expect(sw.closest("[aria-busy='true']")).toBeNull());
+    await expect(sw).toBeChecked();
+    await expect(onSwitch).toHaveBeenCalledWith("b", true);
+    // Espace au clavier.
+    const first = c.getByRole("switch", { name: "Activer Classer les factures" });
+    first.focus();
+    await userEvent.keyboard(" ");
+    await expect(first).not.toBeChecked();
+    await waitFor(() => expect(onSwitch).toHaveBeenCalledWith("a", false));
+    await expect(c.getByTestId("sel")).toHaveTextContent("");
+    // Écriture refusée : la valeur revient.
+    const refus = c.getByRole("switch", { name: "Activer Refuser l'écriture" });
+    await userEvent.click(refus);
+    await expect(refus).toBeChecked();
+    await waitFor(() => expect(refus).not.toBeChecked());
+  },
+};

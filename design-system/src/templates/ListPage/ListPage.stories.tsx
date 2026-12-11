@@ -889,3 +889,51 @@ export const DepotSignaleParLApp: Story = {
     await expect(within(canvasElement).getByText("Déposez les PDF pour les indexer")).toBeVisible();
   },
 };
+
+/** Colonne à interrupteur (D-616) : un oui / non qui s'applique tout de suite, sans ouvrir ni sélectionner la ligne. */
+interface Regle { id: string; nom: string; actif: boolean }
+const onRegle = fn();
+const onOuvrir = fn();
+export const ColonneInterrupteur: Story = {
+  render: () => {
+    const [rows, setRows] = useState<Regle[]>([
+      { id: "a", nom: "Classer les factures", actif: true },
+      { id: "b", nom: "Résumer les réunions", actif: false },
+    ]);
+    return (
+      <div className="h-[360px] border border-line bg-surface">
+        <ListPage<Regle>
+          title="Règles"
+          rows={rows}
+          onOpen={onOuvrir}
+          columns={[
+            { id: "nom", label: "Nom" },
+            {
+              id: "actif",
+              label: "Actif",
+              switch: {
+                label: (r) => `Activer ${r.nom}`,
+                onChange: (r, on) => {
+                  onRegle(r.id, on);
+                  setRows((all) => all.map((x) => (x.id === r.id ? { ...x, actif: on } : x)));
+                },
+              },
+            },
+          ]}
+          empty={{ title: "Aucune règle", description: "Les règles apparaissent ici.", icon: <Inbox /> }}
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const sw = c.getByRole("switch", { name: "Activer Résumer les réunions" });
+    await expect(sw).not.toBeChecked();
+    await userEvent.click(sw);
+    await expect(sw).toBeChecked();
+    await expect(onRegle).toHaveBeenCalledWith("b", true);
+    await userEvent.dblClick(sw);
+    await expect(onOuvrir).not.toHaveBeenCalled();
+    await expect(c.getByRole("switch", { name: "Activer Classer les factures" })).toBeChecked();
+  },
+};
