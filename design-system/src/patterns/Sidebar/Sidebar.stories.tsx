@@ -769,18 +769,19 @@ export const TermineAvecSucces: Story = {
   },
 };
 
-/** Une section qui défile seule (D-622) : les entrées et les produits restent en place, seules les sessions défilent. */
-export const SectionQuiDefile: Story = {
+/** Chaque section qui déborde défile en elle-même (D-622, D-623) : les entrées restent en place ; une longue liste cède plus de hauteur qu'une courte. */
+export const SectionsQuiDefilent: Story = {
   render: () => (
     <div className="h-[480px] w-(--side-w)">
       <Sidebar selectedId="projets" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
         <Sidebar.Item id="projets" label="Projets" />
         <Sidebar.Item id="usine" label="Usine" />
-        <Sidebar.Section id="produits" title="Produits">
-          <Sidebar.Item id="p1" label="Facturation" />
-          <Sidebar.Item id="p2" label="Portail client" />
+        <Sidebar.Section id="produits" title="Produits" limit={20}>
+          {Array.from({ length: 12 }, (_, i) => (
+            <Sidebar.Item key={i} id={`p${i}`} label={`Produit ${i + 1}`} />
+          ))}
         </Sidebar.Section>
-        <Sidebar.Section id="agents" title="Agents" scroll>
+        <Sidebar.Section id="agents" title="Agents" limit={40}>
           {Array.from({ length: 30 }, (_, i) => (
             <Sidebar.TreeItem key={i} id={`a${i}`} title={`Session ${i + 1}`} subtitle="Analyse du ticket" />
           ))}
@@ -790,16 +791,20 @@ export const SectionQuiDefile: Story = {
   ),
   play: async () => {
     const fixed = document.querySelector<HTMLElement>("[data-sidebar-fixed]")!;
-    const list = document.querySelector<HTMLElement>("[data-sidebar-scroll]")!;
-    await expect(list).toHaveAttribute("aria-label", "Agents");
-    // Seule la liste des sessions a une barre de défilement.
+    const [products, agents] = [...document.querySelectorAll<HTMLElement>("[data-sidebar-section]")];
+    await expect(products).toHaveAttribute("aria-label", "Produits");
+    await expect(agents).toHaveAttribute("aria-label", "Agents");
+    // Les entrées ne défilent pas ; chaque section a sa barre ; la plus longue a cédé le plus.
     await expect(fixed.scrollHeight).toBeLessThanOrEqual(fixed.clientHeight);
-    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
-    const product = body().getByText("Portail client").getBoundingClientRect().top;
-    list.scrollTop = 400;
-    list.dispatchEvent(new Event("scroll"));
-    await expect(list.scrollTop).toBeGreaterThan(0);
-    // Les produits n'ont pas bougé.
-    await expect(body().getByText("Portail client").getBoundingClientRect().top).toBe(product);
+    await expect(products!.scrollHeight).toBeGreaterThan(products!.clientHeight);
+    await expect(agents!.scrollHeight).toBeGreaterThan(agents!.clientHeight);
+    await expect(agents!.scrollHeight - agents!.clientHeight).toBeGreaterThan(products!.scrollHeight - products!.clientHeight);
+    // Faire défiler les sessions ne bouge ni les entrées ni les produits.
+    const product = body().getByText("Produit 1").getBoundingClientRect().top;
+    const entry = body().getByText("Usine").getBoundingClientRect().top;
+    agents!.scrollTop = 400;
+    await expect(agents!.scrollTop).toBeGreaterThan(0);
+    await expect(body().getByText("Produit 1").getBoundingClientRect().top).toBe(product);
+    await expect(body().getByText("Usine").getBoundingClientRect().top).toBe(entry);
   },
 };

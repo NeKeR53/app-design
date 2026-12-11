@@ -4616,3 +4616,11 @@
 - Raison : demande d'Alexandre (11 décembre 2026) : avec beaucoup de sessions d'agent, tout le menu défile ; il veut « que la scroll bar ne soit que pour la session agent » et que les icônes des produits restent hors du défilement.
 - Options écartées : un en-tête de menu collant (les produits restent dans la zone qui défile) ; une hauteur fixe pour la section (perd la place quand le menu est haut).
 - Validation : story `Patterns/Sidebar` `SectionQuiDefile`.
+
+## D-623 — Sidebar : toute section qui déborde défile en elle-même
+- Date : 2026-12-11
+- Portée : `Sidebar.Section` (par défaut) ; option `scroll` de D-622 rendue sans effet.
+- Décision : chaque section est un arbre à part, à sa hauteur. Quand le menu manque de place, les sections rétrécissent, chacune avec sa propre barre de défilement ; une longue section cède plus de hauteur qu'une courte. Les entrées hors section restent en place (elles ne défilent qu'au-delà de la moitié du menu). Les flèches parcourent une section ; Tab passe d'une section à la suivante, chaque arbre est nommé par le titre de sa section.
+- Raison : précision d'Alexandre (11 décembre 2026) : « pour une section à gauche, dès qu'il y en a trop, faut que le scroll bar soit dans la section ». Une règle pour toutes les sections, pas une option.
+- Options écartées : l'option `scroll` de D-622 au cas par cas (à penser sur chaque section) ; un seul arbre avec des titres collants (les sections ne gardent pas leur barre).
+- Validation : story `Patterns/Sidebar` `SectionsQuiDefilent`.

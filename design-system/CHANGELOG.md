@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.6.0] — 2026-12-11
+
+### Modifié
+- `Sidebar` : toute section qui déborde défile en elle-même, avec sa propre barre ; les entrées hors section restent en place (D-623). Chaque section est un arbre à part : Tab passe d'une section à l'autre. L'option `scroll` de 2.5.0 est sans effet (obsolète).
+
 ## [2.5.0] — 2026-12-11
 
 ### Ajouté
