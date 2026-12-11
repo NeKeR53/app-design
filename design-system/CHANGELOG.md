@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.8.0] — 2026-12-11
+
+### Ajouté
+- `SidebarAction.pinned` : une action du titre de section toujours visible, pour un filtre ou un tri (D-625).
+- `Sidebar.TreeItem` `compact` : élément sur une ligne, étiquette grise et signes d'état à droite (D-626).
+
 ## [2.7.0] — 2026-12-11
 
 ### Ajouté

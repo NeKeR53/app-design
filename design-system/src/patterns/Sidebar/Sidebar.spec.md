@@ -62,7 +62,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | `Sidebar.Item` : `tabbar` | `boolean` | `false` | L'élément va dans la barre d'onglets mobile (4 au plus) ; sinon dans la feuille « Plus » (D-003, D-019). |
 | `Sidebar.Section` : `id`, `title` | — | — (obligatoires) | Section repliable. |
 | `Sidebar.Section` : `limit` | `number` | `5` | Nombre d'éléments affichés avant « Afficher plus (n) » (D-045). |
-| `Sidebar.Section` : `actions` | `{ icon, label, onPress }[]` (2 au plus) | aucune | Actions du titre de la section, à droite, en boutons-icônes de 22 px ; visibles au survol, au focus clavier et menu ouvert (D-386, D-392). Exemple : « + » pour créer un élément de la section. |
+| `Sidebar.Section` : `actions` | `{ icon, label, onPress, menu, pinned }[]` (2 au plus) | aucune | Actions du titre de la section, à droite, en boutons-icônes de 22 px ; visibles au survol, au focus clavier et menu ouvert (D-386, D-392). Exemple : « + » pour créer un élément de la section. `pinned` : toujours visible, pour un réglage de la liste comme un filtre ou un tri, placée après les autres (D-625). |
 | `Sidebar.Section` : `scroll` | `boolean` | — | Obsolète depuis 2.6.0, sans effet : toute section qui déborde défile seule (D-623). |
 | `Sidebar.TreeItem` : `id`, `title` | — | — (obligatoires) | Élément sur deux lignes. |
 | `Sidebar.TreeItem` : `subtitle`, `meta`, `status`, `children`, `actions` | — | aucun | Sous-titre, étiquette, icône d'état, enfants, actions du menu « … ». |
@@ -73,6 +73,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | `Sidebar.TreeItem` : `renameMaxLength` | `number` | aucune | Longueur maximale du nom, dépassable comme `InlineEdit` : au-delà, compteur en `--danger`, enregistrement refusé (D-343, D-489). |
 | `Sidebar.TreeItem` : `status` | `"warning" \| "success"` | aucun | `warning` : triangle « À traiter ». `success` : point vert de 8 px « Terminé avec succès », à la place du point de non-lu (D-545). |
 | `Sidebar.TreeItem` : `unread` | `boolean` | `false` | Point de 8 px en `--highlight` (l'accent par défaut) à droite du titre, de la taille du point « En cours » : les deux tombent dans la même colonne ; compté dans la ligne résumé du parent (D-044, D-421). |
+| `Sidebar.TreeItem` : `compact` | `boolean` | `false` | Une seule ligne, à la hauteur d'un `Sidebar.Item` : titre à gauche, `meta` en étiquette grise à droite, puis les signes d'état ; `subtitle` n'est pas affiché. Au survol, les actions prennent la place de l'étiquette et des signes (D-626). Pour une longue liste parcourue du regard, comme les sessions d'agent. |
 | `Sidebar.Account` : `name`, `detail`, `avatar`, `onSettings` | — | — | Compte et accès aux réglages. |
 | `Sidebar.Account` : `menu` | entrées de `DropdownMenu` | aucune | Menu du compte ; sans entrée, le nom est une simple étiquette (D-046). |
 | `footer` | `Sidebar.Item` (3 au plus) | aucune | Entrées fixes du bas, au-dessus du compte (D-230). |
@@ -117,6 +118,8 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | Hauteur de ligne fixe au survol, au focus et à la sélection ; icône du « … » alignée sur l'étiquette de la ligne 2 (D-368) | verrouillé | `HauteurStable` |
 | Section longue : « Afficher plus (n) » au-delà de `limit` ; choix mémorisé ; l'élément sélectionné reste toujours visible (D-045) | réglable par app (`limit`) | `SectionLongue` |
 | Chaque section qui déborde défile en elle-même, avec sa barre ; les entrées hors section restent en place ; une longue section cède plus de hauteur qu'une courte (D-622, D-623) | verrouillé | `SectionsQuiDefilent` |
+| Action de titre de section épinglée (`pinned`), visible au repos, menu de choix (D-625) | verrouillé | `ActionEpinglee` |
+| Élément compact sur une ligne : hauteur d'un élément, étiquette à droite, sous-titre masqué (D-626) | verrouillé | `LigneCompacte` |
 | Aucune animation au repli des sections et des enfants (D-026) | verrouillé | `Sections` |
 | Entrées fixes : en bas, hors du défilement, même sélection que la navigation (D-230, D-232) | verrouillé | `PiedFixe` |
 | Espace de travail : icône de dossier (ou `icon`) puis le nom, sans repère d'initiale (D-369, D-379) ; menu au-dessus, espace ouvert coché ; choisir l'espace ouvert ne fait rien ; un seul espace sans action : étiquette (D-231) | verrouillé | `EspaceDeTravail`, `EspaceUnique` |

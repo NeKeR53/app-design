@@ -192,6 +192,75 @@ export const SousPages: Story = {
   },
 };
 
+/** Une action épinglée du titre de section reste visible au repos et ouvre son menu de choix (D-625). */
+export const ActionEpinglee: Story = {
+  render: () => (
+    <div className="h-[420px] w-(--side-w)">
+      <Sidebar selectedId="a0" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+        <Sidebar.Section
+          id="agents"
+          title="Agents"
+          actions={[
+            { icon: <Plus />, label: "Nouvelle session" },
+            {
+              icon: <MoreHorizontal />,
+              label: "Trier et regrouper",
+              pinned: true,
+              menu: (
+                <DropdownMenu.Section selectionMode="single" selectedKeys={["recent"]}>
+                  <DropdownMenu.Item id="product" label="Regrouper par produit" />
+                  <DropdownMenu.Item id="recent" label="Trier par activité récente" />
+                </DropdownMenu.Section>
+              ),
+            },
+          ]}
+        >
+          {Array.from({ length: 3 }, (_, i) => (
+            <Sidebar.TreeItem key={i} id={`a${i}`} title={`Session ${i + 1}`} subtitle="Analyse du ticket" />
+          ))}
+        </Sidebar.Section>
+      </Sidebar>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    // Au repos : l'action épinglée est là, l'autre attend le survol.
+    await expect(c.getByRole("button", { name: "Trier et regrouper" })).toBeVisible();
+    await expect(c.queryByRole("button", { name: "Nouvelle session" })).toBeNull();
+    await userEvent.click(c.getByRole("button", { name: "Trier et regrouper" }));
+    await waitFor(() => expect(body().getByRole("menuitemradio", { name: "Trier par activité récente" })).toHaveAttribute("aria-checked", "true"));
+    await userEvent.keyboard("{Escape}");
+  },
+};
+
+/** Ligne compacte : titre, produit en étiquette grise à droite, signes d'état ; hauteur d'un élément (D-626). */
+export const LigneCompacte: Story = {
+  globals: { density: "desktop" },
+  render: () => (
+    <div className="h-[420px] w-(--side-w)">
+      <Sidebar selectedId="a0" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+        <Sidebar.Section id="agents" title="Agents">
+          <Sidebar.TreeItem compact id="a0" title="Provisioning Grafana par fichier" subtitle="caché" meta="Portail" actions={<DropdownMenu.Item label="Archiver" />} />
+          <Sidebar.TreeItem compact id="a1" title="Routage Kong par en-têtes" meta="Facturation" indicator="activity" />
+          <Sidebar.TreeItem compact id="a2" title="Variables d'environnement Docker Compose" meta="Paie" unread />
+          <Sidebar.Item id="x" icon={<Plus />} label="Élément de référence" />
+        </Sidebar.Section>
+      </Sidebar>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const row = c.getByRole("row", { name: /^Provisioning Grafana/ });
+    const ref = c.getByRole("row", { name: /^Élément de référence/ });
+    await expect(Math.round(row.getBoundingClientRect().height)).toBe(Math.round(ref.getBoundingClientRect().height));
+    await expect(c.queryByText("caché")).toBeNull();
+    const meta = within(row).getByText("Portail").getBoundingClientRect();
+    await expect(meta.top).toBeGreaterThanOrEqual(row.getBoundingClientRect().top);
+    await expect(meta.bottom).toBeLessThanOrEqual(row.getBoundingClientRect().bottom);
+    await expect(c.getByRole("img", { name: "Non lu" })).toBeVisible();
+  },
+};
+
 /** Actions au survol, deux au plus ; le compteur laisse sa place (D-053, D-054, D-055). */
 export const ActionsAuSurvol: Story = {
   render: () => <Demo />,

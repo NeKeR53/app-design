@@ -4632,3 +4632,19 @@
 - Raison : demande d'Alexandre (11 décembre 2026), en comparant à Claude Code : « les icônes, les textes […] sont un peu effacés […] je préfère que ce soit noir, bien visible » ; « agrandir légèrement le menu de gauche » et pouvoir le redimensionner.
 - Options écartées : foncer `--fg-2` partout (la hiérarchie des textes secondaires disparaît) ; une largeur fixe plus grande sans poignée.
 - Validation : stories `Patterns/AppShell` `MenuRedimensionnable` ; capture du menu dans OneApp.
+
+## D-625 — Sidebar : action de section toujours visible
+- Date : 2026-12-11
+- Portée : `SidebarAction.pinned`, utilisé dans `Sidebar.Section` `actions`.
+- Décision : une action `pinned` reste visible au repos, après les actions du survol. Pour un réglage de la liste (filtre, tri, regroupement), dont l'état doit se voir et s'atteindre d'un clic.
+- Raison : demande d'Alexandre (11 décembre 2026) : un bouton de filtrage à droite de « Agents », comme dans Claude Code, où il est toujours visible.
+- Options écartées : toutes les actions de section toujours visibles (le menu se charge de boutons) ; un filtre dans la barre de la page (il ne porte que sur la liste du menu).
+- Validation : story `Patterns/Sidebar` `ActionEpinglee`.
+
+## D-626 — Sidebar : élément compact sur une ligne
+- Date : 2026-12-11
+- Portée : `Sidebar.TreeItem` `compact`.
+- Décision : l'élément tient sur une ligne, à la hauteur d'un `Sidebar.Item` : titre à gauche, `meta` en étiquette grise à droite, puis les signes d'état (non lu, en cours, succès, à traiter). Le sous-titre n'est pas affiché. Au survol et au focus, les actions prennent la place de l'étiquette et des signes, comme sur deux lignes (D-393).
+- Raison : demande d'Alexandre (11 décembre 2026) : « la vue des tchats, c'est une ligne, c'est propre, c'est juste ce qu'il faut », avec le produit visible.
+- Options écartées : un nouveau composant de ligne (doublon de `TreeItem`) ; le sous-titre en info-bulle (le titre suffit pour reconnaître une session).
+- Validation : story `Patterns/Sidebar` `LigneCompacte`.

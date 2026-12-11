@@ -24,6 +24,11 @@ export interface SidebarAction {
   onPress?: () => void;
   /** Si fourni, l'action ouvre ce menu (`DropdownMenu.Item`…), par exemple pour « … ». */
   menu?: ReactNode;
+  /**
+   * Toujours visible, pas seulement au survol (D-625). Pour une action du titre de section qui montre un réglage de la
+   * liste, comme un filtre ou un tri. Les autres actions de la ligne restent au survol.
+   */
+  pinned?: boolean;
 }
 
 export interface SidebarItemProps {
@@ -81,6 +86,12 @@ export interface SidebarTreeItemProps {
   onRename?: (title: string) => void | Promise<unknown>;
   /** Longueur maximale du nom, dépassable comme `InlineEdit` : au-delà, compteur en erreur, enregistrement refusé (D-489). */
   renameMaxLength?: number;
+  /**
+   * Une seule ligne, à la hauteur d'un élément (D-626) : titre à gauche, `meta` en étiquette grise à droite, puis les
+   * signes d'état ; `subtitle` n'est pas affiché. Pour une longue liste qu'on parcourt du regard, comme les sessions
+   * d'agent.
+   */
+  compact?: boolean;
   /** Enfants, sur un seul niveau (D-042, D-043). */
   children?: ReactNode;
 }
@@ -377,18 +388,24 @@ function Actions({ actions }: { actions: SidebarAction[] }) {
   const shown = actions.slice(0, 2);
   // Le dernier menu (en général « … ») s'ouvre aussi au clic droit, à l'appui long et à Maj+F10.
   const rowMenu = shown.map((a) => Boolean(a.menu)).lastIndexOf(true);
+  const render = (a: SidebarAction) =>
+    a.menu ? (
+      <DropdownMenu key={a.label} label={a.label} placement="bottom end" trigger={<SmallAction action={a} rowMenu={shown.indexOf(a) === rowMenu} />}>
+        {a.menu}
+      </DropdownMenu>
+    ) : (
+      <SmallAction key={a.label} action={a} />
+    );
+  const hover = shown.filter((a) => !a.pinned);
+  const pinned = shown.filter((a) => a.pinned);
   return (
-    <RowActions className="hidden items-center gap-0.5 group-data-focus-visible:flex group-data-hovered:flex group-data-menu-open:flex">
-      {shown.map((a, i) =>
-        a.menu ? (
-          <DropdownMenu key={a.label} label={a.label} placement="bottom end" trigger={<SmallAction action={a} rowMenu={i === rowMenu} />}>
-            {a.menu}
-          </DropdownMenu>
-        ) : (
-          <SmallAction key={a.label} action={a} />
-        ),
+    <>
+      {hover.length > 0 && (
+        <RowActions className="hidden items-center gap-0.5 group-data-focus-visible:flex group-data-hovered:flex group-data-menu-open:flex">{hover.map(render)}</RowActions>
       )}
-    </RowActions>
+      {/* Toujours visibles (D-625), après celles du survol. */}
+      {pinned.length > 0 && <span className="flex items-center gap-0.5">{pinned.map(render)}</span>}
+    </>
   );
 }
 
@@ -509,7 +526,8 @@ const TwoLineBody = memo(function TwoLineBody({
   setRenaming,
   editorRef,
   focusBack,
-}: { [K in "title" | "subtitle" | "meta" | "status" | "unread" | "indicator" | "actions" | "quickActions" | "onRename" | "renameMaxLength"]: SidebarTreeItemProps[K] } & {
+  compact,
+}: { [K in "title" | "subtitle" | "meta" | "status" | "unread" | "indicator" | "actions" | "quickActions" | "onRename" | "renameMaxLength" | "compact"]: SidebarTreeItemProps[K] } & {
   depth: number;
   last: boolean;
   isExpanded: boolean;
@@ -573,6 +591,12 @@ const TwoLineBody = memo(function TwoLineBody({
               </Button>
             )}
             <span className="flex-1" />
+            {/* Ligne compacte : l'étiquette à droite du titre, avant les signes d'état ; les actions prennent sa place (D-626). */}
+            {compact && meta && (
+              <span className={cx("shrink-0 text-xs text-fg-3 group-data-selected:text-fg-2", hasButtons && "group-data-focus-visible:hidden group-data-hovered:hidden group-data-menu-open:hidden")}>
+                {meta}
+              </span>
+            )}
             {/* Signes d'état : quand les actions apparaissent (survol, focus clavier, menu ouvert), elles prennent
                 leur place, comme pour le compteur d'un élément ; ensuite, les signes reviennent (D-393). */}
             {(indicator || unread || status) && (
@@ -615,7 +639,7 @@ const TwoLineBody = memo(function TwoLineBody({
             )}
           </span>
           )}
-          {(subtitle || meta) && (
+          {!compact && (subtitle || meta) && (
             <span className="flex min-w-0 items-center gap-1.5 text-sm">
               <span className="min-w-0 flex-1 truncate text-fg-2">{subtitle}</span>
               {meta && <span className="shrink-0 text-xs text-fg-3 group-data-selected:text-fg-2">{meta}</span>}
@@ -626,7 +650,7 @@ const TwoLineBody = memo(function TwoLineBody({
   );
 });
 
-function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions, quickActions, onRename, renameMaxLength, children }: SidebarTreeItemProps) {
+function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions, quickActions, onRename, renameMaxLength, compact, children }: SidebarTreeItemProps) {
   const m = useMessages();
   const { depth, last } = useContext(Depth);
   const ctx = useSidebar();
@@ -671,7 +695,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
     row.focus();
   }, [renaming]);
   const row = (
-    <TreeItem ref={rowRef} id={id} textValue={title} className={cx(rowBase, "box-border min-h-(--row2-h) py-1", depth > 0 ? "pl-8" : "pl-2", "pr-2")}>
+    <TreeItem ref={rowRef} id={id} textValue={title} className={cx(rowBase, compact ? "h-(--row-h)" : "box-border min-h-(--row2-h) py-1", depth > 0 ? "pl-8" : "pl-2", "pr-2")}>
       <TreeItemContent>
         {({ isExpanded }) => (
           <TwoLineBody
@@ -693,6 +717,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
             setRenaming={setRenaming}
             editorRef={editorRef}
             focusBack={focusBack}
+            compact={compact}
           />
         )}
       </TreeItemContent>
