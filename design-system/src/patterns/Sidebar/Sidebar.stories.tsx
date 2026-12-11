@@ -768,3 +768,38 @@ export const TermineAvecSucces: Story = {
     await expect(row.queryByRole("img", { name: "Non lu" })).toBeNull();
   },
 };
+
+/** Une section qui défile seule (D-622) : les entrées et les produits restent en place, seules les sessions défilent. */
+export const SectionQuiDefile: Story = {
+  render: () => (
+    <div className="h-[480px] w-(--side-w)">
+      <Sidebar selectedId="projets" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+        <Sidebar.Item id="projets" label="Projets" />
+        <Sidebar.Item id="usine" label="Usine" />
+        <Sidebar.Section id="produits" title="Produits">
+          <Sidebar.Item id="p1" label="Facturation" />
+          <Sidebar.Item id="p2" label="Portail client" />
+        </Sidebar.Section>
+        <Sidebar.Section id="agents" title="Agents" scroll>
+          {Array.from({ length: 30 }, (_, i) => (
+            <Sidebar.TreeItem key={i} id={`a${i}`} title={`Session ${i + 1}`} subtitle="Analyse du ticket" />
+          ))}
+        </Sidebar.Section>
+      </Sidebar>
+    </div>
+  ),
+  play: async () => {
+    const fixed = document.querySelector<HTMLElement>("[data-sidebar-fixed]")!;
+    const list = document.querySelector<HTMLElement>("[data-sidebar-scroll]")!;
+    await expect(list).toHaveAttribute("aria-label", "Agents");
+    // Seule la liste des sessions a une barre de défilement.
+    await expect(fixed.scrollHeight).toBeLessThanOrEqual(fixed.clientHeight);
+    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    const product = body().getByText("Portail client").getBoundingClientRect().top;
+    list.scrollTop = 400;
+    list.dispatchEvent(new Event("scroll"));
+    await expect(list.scrollTop).toBeGreaterThan(0);
+    // Les produits n'ont pas bougé.
+    await expect(body().getByText("Portail client").getBoundingClientRect().top).toBe(product);
+  },
+};

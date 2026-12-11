@@ -95,6 +95,12 @@ export interface SidebarSectionProps {
    * élément de la section. Visibles au survol, au focus clavier et menu ouvert, comme celles d'un élément (D-386, D-392).
    */
   actions?: SidebarAction[];
+  /**
+   * La section défile seule (D-622) : elle prend la hauteur restante du menu et a sa propre barre de défilement ; ce qui
+   * la précède (entrées fixes, produits) reste en place. Pour une longue liste qui grandit, comme les sessions d'agent.
+   * Une seule section par menu ; celles qui la suivent défilent avec elle.
+   */
+  scroll?: boolean;
   children: ReactNode;
 }
 
@@ -265,6 +271,13 @@ export function Sidebar({ selectedId, onSelectionChange, account, footer, worksp
       setOpen(next);
     },
   } as const;
+  // Une section qui défile seule (D-622) : ce qui la précède est un premier arbre, fixe ; elle et ce qui suit, un second,
+  // qui défile. Sans elle, un seul arbre défile, comme avant.
+  const items = Children.toArray(children);
+  const cut = items.findIndex(
+    (c) => isValidElement<AnyProps & { scroll?: boolean }>(c) && Boolean((c.type as { [SECTION_MARK]?: boolean })[SECTION_MARK]) && Boolean(c.props.scroll),
+  );
+  const scrollTitle = cut >= 0 ? (items[cut] as ReactElement<AnyProps>).props.title : undefined;
   // Les entrées fixes masquées (déjà dans la barre d'onglets mobile, D-019) ne laissent pas d'arbre vide.
   const hidden = useContext(HiddenNavIds);
   let hasFooter = false;
@@ -280,9 +293,23 @@ export function Sidebar({ selectedId, onSelectionChange, account, footer, worksp
         {...rowMenuProps}
         onKeyDownCapture={(e) => onRowMenuKey(e)}
       >
-        <Tree {...treeProps} aria-label={m.mainNavigation} className="min-h-0 flex-1 overflow-auto p-1.5 outline-none">
-          {children}
-        </Tree>
+        {cut >= 0 ? (
+          <>
+            {/* Le haut reste en place ; il ne défile lui-même que s'il dépasse la moitié du menu. */}
+            {cut > 0 && (
+              <Tree {...treeProps} aria-label={m.mainNavigation} data-sidebar-fixed="" className="max-h-[50%] shrink-0 overflow-auto px-1.5 pt-1.5 outline-none">
+                {items.slice(0, cut)}
+              </Tree>
+            )}
+            <Tree {...treeProps} aria-label={scrollTitle ?? m.mainNavigation} data-sidebar-scroll="" className={cx("min-h-0 flex-1 overflow-auto px-1.5 pb-1.5 outline-none", cut === 0 && "pt-1.5")}>
+              {items.slice(cut)}
+            </Tree>
+          </>
+        ) : (
+          <Tree {...treeProps} aria-label={m.mainNavigation} className="min-h-0 flex-1 overflow-auto p-1.5 outline-none">
+            {children}
+          </Tree>
+        )}
         {/* Pied (D-232) : entrées fixes, espace de travail, compte ; un seul trait au-dessus. */}
         <div className="flex flex-col gap-0.5 border-t border-line px-1.5 py-2">
           {hasFooter && (

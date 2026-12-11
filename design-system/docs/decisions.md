@@ -4608,3 +4608,11 @@
 - Raison : retour d'Alexandre (9 décembre 2026) : les contrôles carrés « détonnent », ça fait « composant maison » ; « en direct » et « actualisé » ne sont « pas à la même hauteur », « un pixel ou deux d'écart » ; « un décalage entre la barre de recherche et tout ».
 - Options écartées : garder D-616 dans les seuls bandeaux à plat (même écart avec le reste du design) ; aligner les deux textes par centrage de boîtes (dépend des arrondis au zoom).
 - Validation : story `LogViewer` `PanneauDesJobs` (densité desktop : mêmes bornes de texte au pixel, pas de vide après la recherche), `APlat` ; `Terminal` `APlat`.
+
+## D-622 — Sidebar : une section qui défile seule
+- Date : 2026-12-11
+- Portée : `Sidebar.Section` (option `scroll`).
+- Décision : avec `scroll`, la section prend la hauteur restante du menu et défile seule ; ce qui la précède (entrées fixes, produits) reste en place et ne défile lui-même qu'au-delà de la moitié du menu. La section et ce qui la suit forment un second arbre, nommé par le titre de la section ; Tab passe d'un arbre à l'autre, comme pour le pied (D-232). Sans l'option, rien ne change.
+- Raison : demande d'Alexandre (11 décembre 2026) : avec beaucoup de sessions d'agent, tout le menu défile ; il veut « que la scroll bar ne soit que pour la session agent » et que les icônes des produits restent hors du défilement.
+- Options écartées : un en-tête de menu collant (les produits restent dans la zone qui défile) ; une hauteur fixe pour la section (perd la place quand le menu est haut).
+- Validation : story `Patterns/Sidebar` `SectionQuiDefile`.

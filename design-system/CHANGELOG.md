@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.5.0] — 2026-12-11
+
+### Ajouté
+- `Sidebar.Section` `scroll` : la section défile seule, le haut du menu (entrées, produits) reste en place (D-622).
+
 ## [2.4.0] — 2026-12-09
 
 Fusion de la branche socle-1.87-cadre (ses versions 2.1.0 à 2.3.1, utilisées par OneApp) dans main (2.2.1). Ses décisions D-610 à D-615 deviennent D-616 à D-621 : main avait déjà pris ces numéros.
