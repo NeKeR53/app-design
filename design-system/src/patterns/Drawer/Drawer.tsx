@@ -356,7 +356,8 @@ function Declarative({ header, sections, isLoading, hasError, onRetry, isNotFoun
   const handlers = { ...(onActionDone ? { onDone: onActionDone } : {}), ...(onActionError ? { onError: onActionError } : {}) };
   return (
     <ActionHandlers.Provider value={handlers}>
-      <div className="font-sans text-md text-fg">
+      {/* `relative` : le texte masqué (`sr-only`, en position absolue) reste dans le Drawer, donc dans le défilement de sa zone (D-630). */}
+      <div className="relative font-sans text-md text-fg">
         {isLoading && <ReloadBar />}
         {header && <Header header={header} />}
         {hasError && (

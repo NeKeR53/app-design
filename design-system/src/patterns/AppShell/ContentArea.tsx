@@ -37,7 +37,7 @@ export function ContentBand({ bar, actions, zonesRef }: { bar?: ReactNode; actio
 export function ContentBody({ banded, unframed, column = false, children }: { banded: boolean; unframed: boolean; column?: boolean; children: ReactNode }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div data-zone-content="" className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", column && "flex flex-col", unframed && "p-(--pad) has-[>[data-workspace]]:p-0")}>
+      <div data-zone-content="" className={cx("socle-focus-scroll relative min-h-0 flex-1 overflow-auto", column && "flex flex-col", unframed && "p-(--pad) has-[>[data-workspace]]:p-0")}>
         <ContentZoneContext.Provider value={banded}>
           <JoinedPadContext.Provider value={unframed}>{children}</JoinedPadContext.Provider>
         </ContentZoneContext.Provider>

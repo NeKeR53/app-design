@@ -4672,3 +4672,11 @@
 - Raison : le fil délégation de OneApp : « Information » décrivait mal l'envoi d'une tâche, et l'agent ne s'ouvrait que depuis le contenu déplié.
 - Options écartées : réutiliser `info` avec un libellé de l'app (les natures sont fermées) ; un bouton « Ouvrir » au bout de la ligne (le nom est l'endroit attendu).
 - Validation : story `Components/AgentActivity` `ConsigneEtNomsCliquables`.
+
+## D-630 — Défilement des zones : repère du contenu, place de la barre réservée
+- Date : 2026-12-11
+- Portée : Workspace (conteneur défilant de chaque zone), panneau de détail d'AppShell, ContentArea, Drawer.
+- Décision : le conteneur qui défile dans chaque zone est `relative` : un élément en position absolue du contenu (le texte masqué d'un Drawer rangeable, par exemple) reste dans ce défilement. Le Drawer est aussi `relative`. Les zones du Workspace et le panneau de détail réservent la place de leur barre (`scrollbar-gutter: stable`) : son apparition ne décale plus le contenu.
+- Raison : Alexandre (11 décembre 2026) voyait deux barres de défilement dans le panneau de droite, et « la barre décale tout ». Le texte masqué du Drawer prenait le Workspace pour repère et faisait défiler la zone de contenu en plus.
+- Options écartées : corriger dans l'app (`relative` posé par OneApp sur son panneau, contraire à la règle zéro CSS) ; masquer le débordement du Workspace (le défaut resterait ailleurs).
+- Validation : stories `Patterns/Drawer` `TexteMasqueDansLeDefilement` (échoue sans le correctif) et `Patterns/Workspace` `DefilementDesZones`.

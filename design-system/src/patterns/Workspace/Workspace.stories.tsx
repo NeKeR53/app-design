@@ -372,3 +372,15 @@ export const AligneSurLeBandeau: Story = {
     ws.removeAttribute("data-density");
   },
 };
+
+/** Le défilement de chaque zone est le repère de son contenu et garde la place de sa barre (D-630). */
+export const DefilementDesZones: Story = {
+  play: async ({ canvasElement }) => {
+    const scrollers = [...canvasElement.querySelectorAll<HTMLElement>("[data-workspace-zone] > .socle-focus-scroll")];
+    await expect(scrollers.length).toBeGreaterThan(0);
+    for (const el of scrollers) {
+      await expect(getComputedStyle(el).position).toBe("relative");
+      await expect(getComputedStyle(el).scrollbarGutter).toBe("stable");
+    }
+  },
+};

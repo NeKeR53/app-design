@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.10.1] — 2026-12-11
+
+### Corrigé
+- Une seule barre de défilement : le conteneur défilant des zones (Workspace, détail, ContentArea) et le Drawer sont `relative` ; le texte masqué du Drawer ne fait plus défiler un parent (D-630).
+- La barre de défilement d'une zone du Workspace ou du panneau de détail ne décale plus le contenu (`scrollbar-gutter: stable`, D-630).
+
 ## [2.10.0] — 2026-12-11
 
 ### Ajouté
