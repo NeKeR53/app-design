@@ -57,7 +57,7 @@ export interface TableCellMenu {
 }
 
 /**
- * Interrupteur d'une case (D-616) : un oui / non qui s'applique tout de suite (activer un élément de la liste).
+ * Interrupteur d'une case (D-631) : un oui / non qui s'applique tout de suite (activer un élément de la liste).
  * `onChange` peut rendre une promesse : tant qu'elle court, la case montre la nouvelle valeur ; si elle rejette, la
  * case revient à `isSelected` (l'app signale l'échec).
  */
@@ -111,7 +111,7 @@ export interface TableBaseProps<T extends { id: string }> extends ResultsStatePr
    */
   cellMenu?: (row: T, columnId: string) => TableCellMenu | undefined;
   /**
-   * Interrupteur dans une case (D-616), pas dans la colonne principale : un clic ou Espace le bascule sans
+   * Interrupteur dans une case (D-631), pas dans la colonne principale : un clic ou Espace le bascule sans
    * sélectionner la ligne ; `undefined` laisse la case simple.
    */
   cellSwitch?: (row: T, columnId: string) => TableCellSwitch | undefined;
@@ -598,7 +598,7 @@ function TableView<T extends { id: string }>({
                       ) : (
                         text
                       );
-                    // Interrupteur d'une case (D-616) : il bascule sans sélectionner la ligne.
+                    // Interrupteur d'une case (D-631) : il bascule sans sélectionner la ligne.
                     const toggle = i > 0 ? cellSwitch?.(row, col.id) : undefined;
                     if (toggle)
                       return (
@@ -817,7 +817,7 @@ const TONE_CELL: Record<TableCellTone, string> = {
  * flèches gardent la navigation du tableau.
  */
 /**
- * Interrupteur d'une case (D-616). Le clic et Espace restent à l'interrupteur : la ligne n'est ni sélectionnée ni
+ * Interrupteur d'une case (D-631). Le clic et Espace restent à l'interrupteur : la ligne n'est ni sélectionnée ni
  * ouverte. Pendant une écriture (promesse), la case garde la nouvelle valeur et `aria-busy` ; un rejet la ramène à
  * `isSelected`. Un second clic pendant l'écriture est ignoré.
  */

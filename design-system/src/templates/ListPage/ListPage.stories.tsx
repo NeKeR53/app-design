@@ -890,7 +890,7 @@ export const DepotSignaleParLApp: Story = {
   },
 };
 
-/** Colonne à interrupteur (D-616) : un oui / non qui s'applique tout de suite, sans ouvrir ni sélectionner la ligne. */
+/** Colonne à interrupteur (D-631) : un oui / non qui s'applique tout de suite, sans ouvrir ni sélectionner la ligne. */
 interface Regle { id: string; nom: string; actif: boolean }
 const onRegle = fn();
 const onOuvrir = fn();

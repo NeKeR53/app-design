@@ -39,7 +39,7 @@ export interface ListPageColumn<Row> extends ValueFormat {
   /** Toujours affichée : le menu « Colonnes » ne la masque pas. La première colonne l'est toujours. */
   required?: boolean;
   /**
-   * Interrupteur dans la case (D-616), variante `table`, pas pour la première colonne : un oui / non qui s'applique
+   * Interrupteur dans la case (D-631), variante `table`, pas pour la première colonne : un oui / non qui s'applique
    * tout de suite. La valeur se lit comme les autres (`row[id]` ou `value`) : elle sert au tri et à la recherche.
    * `onChange` peut rendre une promesse : un rejet ramène la case à sa valeur.
    */
@@ -453,11 +453,11 @@ export function ListPage<Row extends { id: string }>({
     }
   } else {
     const tableColumns: TableColumn[] = columns.map((c, i) => {
-      // Une case à interrupteur garde la largeur d'un oui / non (D-616).
+      // Une case à interrupteur garde la largeur d'un oui / non (D-631).
       const l = c.switch && i > 0 ? { align: "start" as const, width: 90 } : valueLayout(c.type);
       return { id: c.id, label: c.label, align: l.align, sortable: c.sortable ?? true, ...(i > 0 && l.width ? { width: l.width } : {}), ...(c.required ? { required: true } : {}) };
     });
-    // Interrupteur d'une case (D-616) : sa valeur est celle de la colonne.
+    // Interrupteur d'une case (D-631) : sa valeur est celle de la colonne.
     const switchOf = (row: Row, id: string): TableCellSwitch | undefined => {
       const column = byId.get(id);
       const toggle = column?.switch;

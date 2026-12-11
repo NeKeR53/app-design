@@ -778,7 +778,7 @@ export const SansRenduInutile: Story = {
   },
 };
 
-/** Interrupteur dans une case (D-616) : bascule sans sélectionner la ligne, Espace au clavier, état en cours, retour si l'écriture échoue. */
+/** Interrupteur dans une case (D-631) : bascule sans sélectionner la ligne, Espace au clavier, état en cours, retour si l'écriture échoue. */
 interface Regle { id: string; name: string; actif: boolean }
 const REGLES: Regle[] = [
   { id: "a", name: "Classer les factures", actif: true },
