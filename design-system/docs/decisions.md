@@ -4810,3 +4810,11 @@
 - Options écartées : retirer la description (on perd l'information) ; une colonne Description à part dans `List` (la liste n'a pas de colonnes ; dans `Table`, l'app peut déjà en déclarer une) ; garder deux lignes par défaut et demander `inline` dans chaque app (la règle s'oublierait).
 - Effet de bord : un statut posé sur un élément sans sous-titre s'affiche maintenant ; sur une ligne, il n'avait jusqu'ici pas de place.
 - Validation : stories `Composants/List` `UneLigne` et `DeuxLignes`, `Composants/Table` `PrecisionEnLigne` et `LignesDoubles` ; captures avant et après dans Alfred.
+
+## D-647 — Le pied de la page de chat suit la barre de défilement du relevé
+- Date : 2026-12-14
+- Portée : `ChatPage` (pied), `ChatTranscript` (largeur de sa barre). Complète D-382 et D-642.
+- Décision : `ChatTranscript` remonte la largeur de sa barre de défilement à la `ChatPage` qui l'entoure (contexte interne). Le pied prend la largeur du relevé sans sa barre et s'y centre : il reste sur les bords de la colonne de 760 px, barre ou pas.
+- Raison : Alexandre (14 décembre 2026), sous Windows, photo à l'appui : « Pk ce décalage ». Depuis D-642, la barre classique du relevé prend sa place quand il déborde : la colonne se centre sur une zone plus étroite et se décale d'une demi-barre vers la gauche, alors que le pied restait centré sur toute la largeur. Le dernier encart (« Non vérifié ») ne tombait plus en face de la saisie.
+- Options écartées : remettre la gouttière stable des deux côtés (bande vide refusée en D-642) ; un correctif dans Alfred (règle zéro CSS) ; placer le pied dans la zone qui défile (il défilerait avec le relevé).
+- Validation : story `Gabarits/ChatPage` `AlignementAvecDefilement` (bords de la saisie égaux à ceux de la colonne, relevé qui déborde). Rien ne change avec des barres flottantes (largeur 0).

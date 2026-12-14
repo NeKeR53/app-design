@@ -3,12 +3,13 @@
  * Comportement repris du relevé des apps de référence : colonne de 760 px, collé en bas à moins de 100 px,
  * recollé à chaque envoi ; « Nouveaux messages » et l'annonce de fin de réponse sont nouveaux (Chat-v1, Q10 A).
  */
-import { Children, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Children, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Focusable } from "react-aria-components/Focusable";
 import { Button } from "../Button/Button";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { ArrowDown } from "../../icons";
+import { ChatScrollbarContext } from "../../lib/chatScrollbar";
 import { buttonReset, cx, focusRing, nativeInsetFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 
@@ -63,6 +64,8 @@ export function ChatTranscript({ children, label, followKey, scrollKey, announce
   const m = useMessages();
   const scroller = useRef<HTMLElement>(null);
   const column = useRef<HTMLDivElement>(null);
+  /** Dans une `ChatPage` : la largeur de la barre de défilement, pour aligner le pied sur la colonne (D-647). */
+  const reportScrollbar = useContext(ChatScrollbarContext);
   /** L'utilisateur est en bas : le relevé suit le contenu. */
   const pinned = useRef(true);
   /**
@@ -137,6 +140,7 @@ export function ChatTranscript({ children, label, followKey, scrollKey, announce
     if (!el || !col) return;
     let last = col.offsetHeight;
     const observer = new ResizeObserver(() => {
+      reportScrollbar?.(el.offsetWidth - el.clientWidth);
       const height = col.offsetHeight;
       const grew = height > last;
       last = height;
@@ -152,8 +156,11 @@ export function ChatTranscript({ children, label, followKey, scrollKey, announce
     });
     observer.observe(col);
     observer.observe(el);
-    return () => observer.disconnect();
-  }, [toBottom]);
+    return () => {
+      observer.disconnect();
+      reportScrollbar?.(0);
+    };
+  }, [toBottom, reportScrollbar]);
 
   const onScroll = () => {
     const el = scroller.current;

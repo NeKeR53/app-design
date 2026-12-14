@@ -3,8 +3,10 @@
  * Barre d'outils de Page, relevé en enfant, pied aligné sur la colonne de 760 px de ChatTranscript,
  * zone de dépôt de fichiers sur toute la page (DOM, ou survol signalé par l'app).
  * D-610 : zone `plan` (`PlanTracker`), entre les alertes et la question ; son plan déplié passe par-dessus le relevé.
+ * D-647 : le pied se centre sur la largeur du relevé, barre de défilement retirée, pour rester aligné sur sa colonne.
  */
-import type { ReactNode, Ref } from "react";
+import { type CSSProperties, type ReactNode, type Ref, useState } from "react";
+import { ChatScrollbarContext } from "../../lib/chatScrollbar";
 import { cx } from "../../lib/cx";
 import { DropOverlay, useFileDrop } from "../../lib/fileDrop";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
@@ -94,6 +96,8 @@ export function ChatPage({
       toolbar
     );
   const { dropProps, showDrop } = useFileDrop({ onDropFiles, isDraggingFiles });
+  // Barre de défilement classique du relevé (Windows) : sa colonne se centre sans elle ; le pied fait de même (D-647).
+  const [scrollbar, setScrollbar] = useState(0);
   // Question, saisie et options : sous le plan.
   const below = (
     <>
@@ -136,15 +140,21 @@ export function ChatPage({
         data-chat-page-main=""
         data-dragging={showDrop || undefined}
         className="relative flex min-h-0 flex-1 flex-col [container-type:size]"
+        style={{ "--chat-scrollbar": `${scrollbar}px` } as CSSProperties}
         {...dropProps}
       >
-        <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        <ChatScrollbarContext.Provider value={setScrollbar}>
+          <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        </ChatScrollbarContext.Provider>
         {(alerts || plan || question || composer || options) && (
           <div
             data-chat-page-footer=""
             className={cx(
-              "box-border flex w-full shrink-0 flex-col gap-2",
-              container ? "max-h-[70%] px-3 pb-3" : "mx-auto max-w-[calc(760px+32px)] px-4 pb-4",
+              // Largeur du relevé sans sa barre de défilement : le pied reste aligné sur la colonne (D-647).
+              "box-border flex w-[calc(100%-var(--chat-scrollbar))] shrink-0 flex-col gap-2",
+              container
+                ? "max-h-[70%] px-3 pb-3"
+                : "ml-[max(0px,calc((100%-var(--chat-scrollbar)-792px)/2))] max-w-[calc(760px+32px)] px-4 pb-4",
               // Dans un cadre, le pied défile au-delà de 70 % ; avec un plan, seule la partie sous le plan défile,
               // pour que le plan déplié passe au-dessus du pied sans être coupé (D-610).
               container && !plan && "overflow-y-auto",

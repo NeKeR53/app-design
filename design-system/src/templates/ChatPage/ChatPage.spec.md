@@ -11,7 +11,7 @@ Ne pas l'utiliser pour :
 ## Anatomie
 1. **Barre d'outils** (facultative, fixe, trait dessous) : la même que `Page` (D-217) ; contenu libre à gauche (titre de la conversation, harnais), actions en zone `toolbar` à droite.
 2. **Relevé** (obligatoire) : l'enfant, un `ChatTranscript`. Il prend la hauteur restante et défile seul.
-3. **Pied** (fixe) : colonne de 760 px au plus, centrée, marges de 16 px sur les côtés et en bas, aligné sur la colonne du relevé. Zones empilées à 8 px :
+3. **Pied** (fixe) : colonne de 760 px au plus, centrée, marges de 16 px sur les côtés et en bas, aligné sur la colonne du relevé. Quand le relevé défile avec une barre classique (Windows), le pied se centre sur la largeur du relevé sans sa barre, comme sa colonne (D-647). Zones empilées à 8 px :
    1. `alerts` (facultatif) : `Alert` liés à la saisie (sauvegarde en échec, limite atteinte) ;
    2. `plan` (facultatif) : `PlanTracker`, une ligne ; son plan déplié grandit vers le haut, par-dessus le relevé, sans rien déplacer ; il ne défile pas avec le pied (D-610) ;
    3. `question` (facultatif) : `ChoicePrompt` ; hauteur bornée à 40 % de la hauteur de la page de chat (360 px au plus), défile au-delà ; rien n'est rendu si la zone est vide ;
@@ -63,6 +63,7 @@ Aucune.
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
 | Le pied est aligné sur la colonne de 760 px du relevé, dans les deux densités | verrouillé | `Alignement` |
+| Le pied reste aligné sur la colonne quand le relevé défile avec une barre classique (D-647) | verrouillé | `AlignementAvecDefilement` |
 | Le plan se pose entre les alertes et la question ; déplié, il passe par-dessus le relevé sans déplacer la question ni la saisie, aussi dans un cadre (D-610) | verrouillé | `AvecPlan`, `AvecPlanDansUnConteneur` |
 | La question est bornée à 40 % de la hauteur de la page de chat (360 px au plus) et défile ; vide, elle ne prend pas de place | verrouillé | `QuestionLongue` |
 | Des fichiers DOM qui survolent la page montrent le cadre ; il disparaît en sortant de la page | réglable par l'app (`onDropFiles`) | `DeposerDesFichiers` |

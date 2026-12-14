@@ -138,6 +138,48 @@ export const Alignement: Story = {
   },
 };
 
+/**
+ * Relevé qui défile, avec une barre classique (Windows) : la colonne se centre sans la barre ; le pied aussi, et reste
+ * aligné sur elle (D-647).
+ */
+export const AlignementAvecDefilement: Story = {
+  render: () => (
+    <div className="h-[480px]">
+      <ChatPage
+        composer={<ChatComposer placeholder="Répondre à l'agent…" onSubmit={fn()} />}
+        options={
+          <ChatOptions label="Options de la conversation">
+            <ChatOptionButton label="Modèle avancé" value="Moyen" onPress={fn()} />
+          </ChatOptions>
+        }
+      >
+        <ChatTranscript>
+          {Array.from({ length: 40 }, (_, i) => (
+            <ChatMessage key={i} role={i % 2 ? "assistant" : "user"}>
+              <span>Message {i + 1}</span>
+            </ChatMessage>
+          ))}
+          <Alert tone="warning" title="Non vérifié">
+            Contrôlé : check sans erreur.
+          </Alert>
+        </ChatTranscript>
+      </ChatPage>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const region = c.getByRole("region", { name: "Conversation" });
+    const column = region.firstElementChild as HTMLElement;
+    const footer = canvasElement.querySelector<HTMLElement>("[data-chat-page-footer]");
+    const composer = footer?.lastElementChild as HTMLElement;
+    await waitFor(() => expect(getComputedStyle(footer as HTMLElement).width).toBe(`${Math.min(region.clientWidth, 792)}px`));
+    const a = column.getBoundingClientRect();
+    const b = composer.getBoundingClientRect();
+    await expect(Math.abs(a.left - b.left)).toBeLessThan(1);
+    await expect(Math.abs(a.right - b.right)).toBeLessThan(1);
+  },
+};
+
 const LONG_QUESTION = (
   <ChoicePrompt
     question="Quels fichiers faut-il corriger ?"

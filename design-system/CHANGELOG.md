@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.19.1] — 2026-12-14
+
+### Corrigé
+- `ChatPage` : le pied (saisie, options) reste aligné sur la colonne du relevé quand celui-ci défile avec une barre classique (Windows) (D-647). Depuis D-642, la barre réduisait la largeur du relevé et décalait sa colonne d'une demi-barre vers la gauche, mais pas le pied. `ChatTranscript` remonte la largeur de sa barre à la `ChatPage` qui l'entoure ; le pied se centre sur la même largeur. Aucune bande vide, rien ne change avec des barres flottantes.
+
 ## [2.19.0] — 2026-12-14
 
 ### Modifié
