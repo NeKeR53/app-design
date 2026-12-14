@@ -102,7 +102,9 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright(),
+            // Barres de défilement réelles : Playwright les masque par défaut en headless, et un test d'alignement
+            // avec une barre classique (Windows) ne prouverait rien (D-647).
+            provider: playwright({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } }),
             instances: [{ browser: "chromium" }],
           },
         },

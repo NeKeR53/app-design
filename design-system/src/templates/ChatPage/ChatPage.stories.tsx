@@ -145,6 +145,8 @@ export const Alignement: Story = {
 export const AlignementAvecDefilement: Story = {
   render: () => (
     <div className="h-[480px]">
+      {/* Barre classique de 15 px, comme sous Windows, même là où le système les rend flottantes (macOS). */}
+      <style>{"[data-chat-page-main] ::-webkit-scrollbar { width: 15px; background: var(--bg-2, #eee); }"}</style>
       <ChatPage
         composer={<ChatComposer placeholder="Répondre à l'agent…" onSubmit={fn()} />}
         options={
@@ -172,11 +174,16 @@ export const AlignementAvecDefilement: Story = {
     const column = region.firstElementChild as HTMLElement;
     const footer = canvasElement.querySelector<HTMLElement>("[data-chat-page-footer]");
     const composer = footer?.lastElementChild as HTMLElement;
-    await waitFor(() => expect(getComputedStyle(footer as HTMLElement).width).toBe(`${Math.min(region.clientWidth, 792)}px`));
-    const a = column.getBoundingClientRect();
-    const b = composer.getBoundingClientRect();
-    await expect(Math.abs(a.left - b.left)).toBeLessThan(1);
-    await expect(Math.abs(a.right - b.right)).toBeLessThan(1);
+    // La barre occupe bien de la place : sans elle, le test ne prouverait rien.
+    await expect(region.offsetWidth - region.clientWidth).toBeGreaterThan(0);
+    // La barre est remontée par un ResizeObserver, après le premier rendu : attendre l'alignement lui-même.
+    await waitFor(() => {
+      const a = column.getBoundingClientRect();
+      const b = composer.getBoundingClientRect();
+      expect(Math.abs(a.left - b.left)).toBeLessThan(1);
+      expect(Math.abs(a.right - b.right)).toBeLessThan(1);
+    });
+    await expect(getComputedStyle(footer as HTMLElement).width).toBe(`${Math.min(region.clientWidth, 792)}px`);
   },
 };
 
