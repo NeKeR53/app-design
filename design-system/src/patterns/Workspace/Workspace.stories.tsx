@@ -326,12 +326,9 @@ export const TailleParPage: Story = {
   },
 };
 
-/**
- * Le bandeau gris d'une page au centre (recherche, boutons) et l'en-tête de la zone droite (onglets, actions) ont la
- * même hauteur, `--zone-bar-h` : leurs filets s'alignent, en desktop comme en web (D-613). Le cas d'Alfred.
- */
-export const AligneSurLeBandeau: Story = {
-  render: () => (
+/** Une page au centre (toute la hauteur, bandeau gris) et un aperçu dans la zone droite. */
+function PageEtApercu() {
+  return (
     <RecipeShell page="presentations" pageTitle="Revue du deck Q4">
       <Workspace id="story-bandeau">
         <Workspace.Zone placement="center" label="Contenu" header={false}>
@@ -355,7 +352,15 @@ export const AligneSurLeBandeau: Story = {
         </Workspace.Zone>
       </Workspace>
     </RecipeShell>
-  ),
+  );
+}
+
+/**
+ * Le bandeau gris d'une page au centre (recherche, boutons) et l'en-tête de la zone droite (onglets, actions) ont la
+ * même hauteur, `--zone-bar-h` : leurs filets s'alignent, en desktop comme en web (D-613). Le cas d'Alfred.
+ */
+export const AligneSurLeBandeau: Story = {
+  render: () => <PageEtApercu />,
   play: async ({ canvasElement }) => {
     const ws = canvasElement.querySelector<HTMLElement>("[data-workspace]")!;
     const band = zone(canvasElement, "center")!.querySelector<HTMLElement>("[data-zone-band]")!;
@@ -373,14 +378,27 @@ export const AligneSurLeBandeau: Story = {
   },
 };
 
-/** Le défilement de chaque zone est le repère de son contenu et garde la place de sa barre (D-630). */
+/**
+ * Le défilement de chaque zone est le repère de son contenu et garde la place de sa barre (D-630), sauf autour d'un
+ * contenu à toute la hauteur (Page, ChatPage, ListPage) : il défile lui-même, et la gouttière ferait une bande vide à
+ * droite avec des barres classiques (Windows) (D-641).
+ */
 export const DefilementDesZones: Story = {
+  render: () => <PageEtApercu />,
   play: async ({ canvasElement }) => {
     const scrollers = [...canvasElement.querySelectorAll<HTMLElement>("[data-workspace-zone] > .socle-focus-scroll")];
     await expect(scrollers.length).toBeGreaterThan(0);
+    let pages = 0;
+    let others = 0;
     for (const el of scrollers) {
       await expect(getComputedStyle(el).position).toBe("relative");
-      await expect(getComputedStyle(el).scrollbarGutter).toBe("stable");
+      const fullHeight = el.querySelector(":scope > .h-full") !== null;
+      if (fullHeight) pages++;
+      else others++;
+      await expect(getComputedStyle(el).scrollbarGutter).toBe(fullHeight ? "auto" : "stable");
+      if (fullHeight) await expect(el.clientWidth).toBe(el.getBoundingClientRect().width);
     }
+    await expect(pages).toBeGreaterThan(0);
+    await expect(others).toBeGreaterThan(0);
   },
 };

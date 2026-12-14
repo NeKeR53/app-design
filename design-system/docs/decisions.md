@@ -4760,3 +4760,12 @@
 - Raison : demande d'Alexandre (2026-12-14) : avec une autre langue, les noms des thèmes restaient en français.
 - Options écartées : traduire `label` dans les fichiers de thème (un thème est une donnée sans langue, et `label` est écrit dans les thèmes enregistrés) ; changer `name` (casse `data-socle-theme` et les choix mémorisés).
 - Validation : stories `Fondations/Langues` `NomsDesThemes` (chaque langue nomme chaque thème prêt ; noms anglais et allemand ; un thème de l'utilisateur garde son `label`), `Patterns/ThemeEditor` `EnAnglais`, `Composants/StatusTiles` `EnAnglais`.
+
+## D-641 — Pas de gouttière autour d'une page qui défile elle-même
+- Date : 2026-12-14
+- Portée : Workspace (conteneur défilant de chaque zone), panneau de détail d'AppShell. Précise D-630.
+- Décision : la gouttière stable de D-630 ne s'applique plus quand l'enfant direct du défilement prend toute la hauteur (`h-full` : `Page`, `ChatPage`, `ListPage`, une page d'app dans son cadre). Ce contenu défile lui-même : la zone ne défile jamais et n'a pas de barre à garder. Les autres contenus (texte, Drawer, formulaire) gardent la gouttière stable.
+- Raison : Alexandre (14 décembre 2026), sur Windows : « un emplacement blanc est apparu sur la droite de toutes les pages ». Avec des barres classiques (Windows, macOS en « toujours afficher »), la gouttière réservée faisait une bande vide d'environ 15 px à droite de chaque page, sous la barre d'outils et le cadre. Invisible sur Mac avec les barres flottantes.
+- Options écartées : retirer la gouttière partout (la barre décalerait de nouveau le contenu qui défile dans la zone, le défaut de D-630) ; un correctif dans l'app (contraire à la règle zéro CSS) ; une option de la zone (chaque app devrait y penser pour chaque page).
+- Coût : un sélecteur `:has(> .h-full)` par fichier (Workspace, AppShell), porté au relevé de `check-perf`. Il dépend de la structure (l'enfant direct), pas d'un état (focus, survol) : il n'est recalculé qu'au montage du contenu, ce que D-569 permet.
+- Validation : story `Patterns/Workspace` `DefilementDesZones` (gouttière `auto` et aucune largeur perdue autour d'une page, `stable` ailleurs). Dans Alfred, sous Chromium à barres classiques : la page touche le bord droit (1400 px au lieu de 1385).

@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.15.1] — 2026-12-14
+
+### Corrigé
+- `Workspace` et panneau de détail d'`AppShell` : plus de bande vide à droite d'une page (D-641). La place de la barre de défilement (D-630) n'est plus réservée autour d'un contenu à toute la hauteur (`Page`, `ChatPage`, `ListPage`, une page d'app), qui défile lui-même. Visible avec des barres classiques (Windows) : environ 15 px blancs à droite de chaque page. Les autres contenus gardent la gouttière stable.
+
 ## [2.15.0] — 2026-12-14
 
 ### Ajouté
