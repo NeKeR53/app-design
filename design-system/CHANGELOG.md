@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.18.1] — 2026-12-14
+
+### Corrigé
+- Les règles d'import de `socle-ui/eslint-config` et `socle-ui/biome` acceptent l'entrée `socle-ui/office` (D-645) : une app pouvait l'écrire dans `loadOffice`, mais son lint le refusait.
+
 ## [2.18.0] — 2026-12-14
 
 ### Ajouté
