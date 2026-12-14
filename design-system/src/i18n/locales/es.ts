@@ -239,6 +239,7 @@ export const spanishMessages: SocleMessages = {
 	settingsSearchScope: "la configuración",
 	noSettingsFound: "No se encontró ninguna sección.",
 	backToSections: "Volver a las secciones",
+	settingsAdvanced: "Avanzado",
 	settingNotSaved: "No se guardó el ajuste.",
 	shortcutNone: "Ninguno",
 	shortcutRecording: "Pulsa las teclas…",

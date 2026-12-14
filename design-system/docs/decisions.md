@@ -4777,3 +4777,11 @@
 - Raison : Alexandre (14 décembre 2026), sous Windows : après D-641, il voyait encore des bandes blanches « un peu partout », dont une « entre le contenu et le panneau de droite » : la gouttière des deux côtés de `ChatTranscript` et celle du panneau de détail. Il préfère aucune bande vide, même si le contenu bouge un peu quand la barre apparaît.
 - Options écartées : garder la gouttière là où le contenu défile souvent (la bande reste visible tant qu'il ne défile pas, le cas le plus courant) ; une gouttière d'un seul côté dans `ChatTranscript` (la bande reste contre le panneau de droite).
 - Validation : story `Patterns/Workspace` `DefilementDesZones` (aucune largeur perdue dans une zone qui ne défile pas). Dans Alfred sous Chromium à barres classiques : aucun défilement qui ne défile pas ne perd de largeur (page Agent avec son panneau, Activité, Plugins et ses onglets, pages de module, Réglages).
+
+## D-643 — Sections avancées des réglages, sous un repli « Avancé »
+- Date : 2026-12-14
+- Portée : `SettingsPage` (`SettingsSection.advanced`), libellé `settingsAdvanced`. S'appuie sur `Accordion` (D-320, D-321).
+- Décision : une section peut être `advanced`. Les sections avancées d'une rubrique se rangent, dans leur ordre, sous un repli « Avancé » placé après les autres sections, replié par défaut et mémorisé par rubrique. Elles ne sont créées qu'à l'ouverture. Sans section avancée, rien ne change.
+- Raison : demande d'Alexandre (2026-12-14) : la configuration d'Alfred est trop compliquée pour un utilisateur qui n'est pas développeur ; il faut la simplifier sans rien retirer. Choix fait sur la carte « Comment ranger les réglages avancés ? » : « Repli “Avancé” par rubrique ». L'essentiel reste visible, le reste à un clic, là où on le cherche.
+- Options écartées : un interrupteur global « Afficher les réglages avancés » (un mode qu'on oublie, des réglages qu'on ne trouve plus) ; les deux à la fois ; une option par ligne (`Setting.advanced`) : une section suffit, l'app range ses lignes avancées dans une section à part.
+- Validation : stories `Gabarits/SettingsPage` `SectionsAvancees` (essentiel visible, avancé absent puis créé à l'ouverture, ordre gardé, Entrée replie) et `SansSectionAvancee` (pas de repli). Page docs/validation/components/SettingsPage-v5.html.

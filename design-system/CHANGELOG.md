@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.16.0] — 2026-12-14
+
+### Ajouté
+- `SettingsPage` : option `advanced` d'une section (D-643). Les sections avancées d'une rubrique se rangent sous un repli « Avancé » (`Accordion`), en bas, replié par défaut et mémorisé par rubrique ; elles ne sont créées qu'à l'ouverture. Sans section avancée, rien ne change.
+- Libellé `settingsAdvanced` (« Avancé »), en français, anglais, espagnol, italien et allemand.
+
 ## [2.15.2] — 2026-12-14
 
 ### Corrigé

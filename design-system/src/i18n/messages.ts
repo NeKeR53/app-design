@@ -246,6 +246,8 @@ export interface SocleMessages {
   settingsSearchScope: string;
   noSettingsFound: string;
   backToSections: string;
+  /** Titre du repli des sections avancées d'une rubrique (D-642). */
+  settingsAdvanced: string;
   settingNotSaved: string;
   /* Ligne `shortcut` (D-463) */
   shortcutNone: string;
@@ -981,6 +983,7 @@ export const frenchMessages: SocleMessages = {
   settingsSearchScope: "les réglages",
   noSettingsFound: "Aucune rubrique trouvée.",
   backToSections: "Retour aux rubriques",
+  settingsAdvanced: "Avancé",
   settingNotSaved: "Le réglage n'a pas été enregistré.",
   shortcutNone: "Aucun",
   shortcutRecording: "Appuyez sur les touches…",

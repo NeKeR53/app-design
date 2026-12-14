@@ -5,6 +5,7 @@
  */
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
+import { Accordion } from "../../components/Accordion/Accordion";
 import { Button } from "../../components/Button/Button";
 import { Code } from "../../components/Code/Code";
 import { DropdownMenu, MenuFooterItem, PinnedMenu } from "../../components/DropdownMenu/DropdownMenu";
@@ -189,6 +190,11 @@ export interface SettingsSection {
    * revient sous la description.
    */
   statusColumn?: boolean;
+  /**
+   * Section avancée : rangée, avec les autres sections avancées de la rubrique, sous un repli
+   * « Avancé » en bas du contenu, replié par défaut (D-643). L'essentiel reste visible.
+   */
+  advanced?: boolean;
 }
 
 /** Une rubrique de la navigation. */
@@ -898,11 +904,24 @@ function CategoryBody({ category, narrow }: { category: SettingsCategory; narrow
       </div>
     );
   }
+  const essential = category.sections.filter((s) => !s.advanced);
+  const advanced = category.sections.filter((s) => s.advanced);
   return (
     <>
-      {category.sections.map((s) => (
+      {essential.map((s) => (
         <Section key={s.id} section={s} narrow={narrow} />
       ))}
+      {advanced.length > 0 && (
+        // Repli « Avancé » (D-643) : en bas, replié par défaut, mémorisé par rubrique ; ses sections ne sont créées
+        // qu'à l'ouverture (Accordion, D-320).
+        <div className="mt-7">
+          <Accordion id={`settings-advanced:${category.id}`} title={m.settingsAdvanced}>
+            {advanced.map((s) => (
+              <Section key={s.id} section={s} narrow={narrow} />
+            ))}
+          </Accordion>
+        </div>
+      )}
     </>
   );
 }

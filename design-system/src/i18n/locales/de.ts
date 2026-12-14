@@ -249,6 +249,7 @@ export const germanMessages: SocleMessages = {
 	settingsSearchScope: "den Einstellungen",
 	noSettingsFound: "Kein Bereich gefunden.",
 	backToSections: "Zurück zu den Bereichen",
+	settingsAdvanced: "Erweitert",
 	settingNotSaved: "Die Einstellung wurde nicht gespeichert.",
 	shortcutNone: "Keine",
 	shortcutRecording: "Tasten drücken…",

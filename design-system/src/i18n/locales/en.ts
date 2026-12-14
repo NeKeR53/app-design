@@ -220,6 +220,7 @@ export const englishMessages: SocleMessages = {
 	settingsSearchScope: "settings",
 	noSettingsFound: "No sections found.",
 	backToSections: "Back to sections",
+	settingsAdvanced: "Advanced",
 	settingNotSaved: "The setting wasn't saved.",
 	shortcutNone: "None",
 	shortcutRecording: "Press the keys…",

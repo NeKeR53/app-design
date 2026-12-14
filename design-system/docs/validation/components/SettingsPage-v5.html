@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SettingsPage v5 — sections avancées (D-643)</title>
+<style>
+:root{--bg:#f5f5f5;--surface:#fff;--side:#fafafa;--line:#e0e0e0;--fg:#242424;--fg2:#424242;--fg3:#616161;--accent:#0f6cbd;--ok:#107c41}
+[data-theme=dark]{--bg:#1f1f1f;--surface:#292929;--side:#242424;--line:#3d3d3d;--fg:#f5f5f5;--fg2:#d6d6d6;--fg3:#adadad;--accent:#62abf5;--ok:#54b054}
+body{margin:0;font:14px/1.4 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:1200px;margin:0 auto;padding:24px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}
+.badge{display:inline-block;background:var(--ok);color:#fff;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600}
+.bar{display:flex;gap:8px;margin:12px 0}
+button{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:4px;padding:4px 12px;cursor:pointer;min-height:32px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.screen{background:var(--surface);border:1px solid var(--line);border-radius:6px;display:flex;min-height:420px;overflow:hidden}
+.nav{width:180px;background:var(--side);border-right:1px solid var(--line);padding:12px 8px}
+.nav div{padding:5px 8px;border-radius:4px;color:var(--fg2)}.nav .cur{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--fg);font-weight:600}
+.content{flex:1;padding:16px 20px}
+.content h3{font-size:14px;margin:16px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.muted{color:var(--fg3);font-size:12px}
+.acc{margin-top:20px;background:none;border:0;padding:0;color:var(--fg3);font-size:12px;display:flex;gap:4px;align-items:center;min-height:24px}
+.acc:hover{color:var(--fg2)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 16px}
+table{border-collapse:collapse;width:100%;background:var(--surface)}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>SettingsPage — sections avancées <span class="badge">VALIDÉ le 2026-12-14</span></h1>
+<p class="muted">Demande d'Alexandre (Alfred) : simplifier la configuration pour un utilisateur qui n'est pas développeur, sans rien retirer.</p>
+<div class="bar"><button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'':'dark'">Clair / sombre</button><button onclick="toggle()">Replier / déplier « Avancé »</button></div>
+
+<h2>Actuellement / Proposition</h2>
+<div class="cols">
+  <div>
+    <div class="muted">Actuellement (2.15.1) : toutes les sections à la suite</div>
+    <div class="screen"><div class="nav"><div class="cur">Modèles d'IA</div><div>Mémoire</div><div>Voix</div></div>
+      <div class="content">
+        <h3>Par défaut</h3><div class="row"><span>Réglage par défaut</span><span class="muted">Sur cet ordinateur</span></div>
+        <h3>Par fonctionnalité</h3><div class="row"><span>Recherche par le sens</span><span class="muted">Prêt</span></div><div class="row"><span>Lecture du texte des images</span><span class="muted">À télécharger</span></div><div class="row"><span>Transcription de la parole</span><span class="muted">À télécharger</span></div>
+        <h3>Par module</h3><div class="row"><span>Réunions</span><span class="muted">Recommandé</span></div>
+        <h3>Modèles secrets</h3><div class="row"><span>Sur cet ordinateur</span><span class="muted">Secret</span></div>
+        <h3>Téléchargement des modèles locaux</h3><div class="row"><span>Source des téléchargements</span><span class="muted">Hugging Face</span></div>
+      </div></div>
+  </div>
+  <div>
+    <div class="muted">Proposition (2.16.0) : l'essentiel, puis « Avancé » replié</div>
+    <div class="screen"><div class="nav"><div class="cur">Modèles d'IA</div><div>Mémoire</div><div>Voix</div></div>
+      <div class="content">
+        <h3>Par défaut</h3><div class="row"><span>Réglage par défaut</span><span class="muted">Sur cet ordinateur</span></div>
+        <button class="acc" aria-expanded="false" id="acc" onclick="toggle()">Avancé <span id="chev">›</span></button>
+        <div id="adv" hidden>
+          <h3>Par fonctionnalité</h3><div class="row"><span>Recherche par le sens</span><span class="muted">Prêt</span></div>
+          <h3>Par module</h3><div class="row"><span>Réunions</span><span class="muted">Recommandé</span></div>
+          <h3>Modèles secrets</h3><div class="row"><span>Sur cet ordinateur</span><span class="muted">Secret</span></div>
+          <h3>Téléchargement des modèles locaux</h3><div class="row"><span>Source des téléchargements</span><span class="muted">Hugging Face</span></div>
+        </div>
+      </div></div>
+  </div>
+</div>
+
+<h2>Question tranchée</h2>
+<div class="box">
+<p><strong>Q1 — Comment ranger les réglages avancés ?</strong></p>
+<p>✔ <strong>A. Repli « Avancé » par rubrique</strong> — chaque rubrique montre l'essentiel ; un clic en bas déplie le reste. (Recommandé, choisi par Alexandre.)</p>
+<p class="muted">B. Interrupteur global « Afficher les réglages avancés » — écarté : un mode qu'on oublie.<br>C. Les deux — écarté.</p>
+</div>
+
+<h2>Déjà décidé</h2>
+<div class="box muted">D-320, D-321 (Accordion : replié par défaut, créé à l'ouverture, mémorisé par <code>id</code>, pas d'Accordion dans un Accordion) ; D-200 (réglages décrits par des données) ; D-569 (ne pas monter ce qui est caché).</div>
+
+<h2>Avant / après</h2>
+<div class="box">
+<p>Avant : une rubrique montre toutes ses sections à la suite. Après : les sections <code>advanced</code> passent sous « Avancé », en bas, replié ; les autres ne bougent pas. Une rubrique sans section avancée est identique (story <code>SansSectionAvancee</code>).</p>
+<table><tr><th>Composant</th><th>Ce qui change</th><th>Nature</th><th>Décisions</th></tr>
+<tr><td>SettingsPage</td><td><code>SettingsSection.advanced</code>, repli « Avancé » (Accordion)</td><td>Nouvelle option facultative (2.16.0)</td><td>D-643</td></tr>
+<tr><td>Libellés</td><td><code>settingsAdvanced</code>, 5 langues</td><td>Ajout</td><td>D-643</td></tr></table>
+</div>
+</main>
+<script>
+function toggle(){const a=document.getElementById('acc'),d=document.getElementById('adv'),o=a.getAttribute('aria-expanded')!=='true';a.setAttribute('aria-expanded',o);d.hidden=!o;document.getElementById('chev').textContent=o?'⌄':'›'}
+</script>
+</body>
+</html>

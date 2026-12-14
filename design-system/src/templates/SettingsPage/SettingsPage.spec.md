@@ -3,6 +3,7 @@ Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.2.0
 Validation : docs/validation/components/SettingsPage-v1.html — par délégation de l'utilisateur, 2026-11-23.
 Types `choice` et `selects`, `isLoading` de section : depuis 1.34.0 — docs/validation/components/SettingsPage-v2.html, par délégation de l'utilisateur, 2026-12-01 (D-451 à D-453).
 `statusColumn` de section : depuis 1.36.0 — docs/validation/components/SettingsPage-v3.html, par délégation de l'utilisateur, 2026-12-02 (D-456).
+`advanced` de section : depuis 2.16.0 — docs/validation/components/SettingsPage-v5.html, choix de l'utilisateur (Alexandre), 2026-12-14 (D-643).
 
 ## Rôle
 Gabarit des réglages d'une app (D-015) : une navigation par rubriques à gauche, le contenu de la rubrique à droite, des lignes de réglage qui s'appliquent tout de suite (D-007). L'app décrit ses réglages par des données ; le gabarit dessine les contrôles (D-200). Il se pose dans un `Modal` `xl` (bureau, tablette) ou dans la zone `main` d'AppShell ; seul le conteneur change.
@@ -22,7 +23,8 @@ Ne pas l'utiliser pour :
 2. Contenu (`content`, obligatoire), défile seul (D-207) :
    1. titre de la rubrique (`h2`) ;
    2. sections : titre (`h3`, facultatif), description (facultative), actions de section (facultatives, `ActionBar` zone `section`), trait ;
-   3. lignes de réglage pleine largeur : libellé et description à gauche, contrôle à droite (D-203) ; pour `choice`, les choix sous le texte (D-451) ; pour `item` dans une section à `statusColumn`, l'étiquette d'état dans une colonne alignée, entre le texte et les actions (D-456) ; ou contenu libre de la section.
+   3. repli « Avancé » (facultatif, `Accordion`), en bas, qui contient les sections `advanced` (D-643) ;
+   4. lignes de réglage pleine largeur : libellé et description à gauche, contrôle à droite (D-203) ; pour `choice`, les choix sous le texte (D-451) ; pour `item` dans une section à `statusColumn`, l'étiquette d'état dans une colonne alignée, entre le texte et les actions (D-456) ; ou contenu libre de la section.
 
 ## Le modèle de données (D-200)
 ```ts
@@ -59,6 +61,7 @@ Ne pas l'utiliser pour :
 | `content` | `ReactNode` | aucun | Contenu libre, sous les lignes : un composant de Socle (`Table`, `List`). |
 | `isLoading` | `boolean` | `false` | Squelettes à la place des lignes et du contenu ; titre, description et actions restent (D-453). |
 | `statusColumn` | `boolean` | `false` | L'étiquette d'état des lignes `item` passe à droite, avant leurs actions, dans une colonne alignée d'une ligne à l'autre (D-456). Les autres lignes gardent leur forme. |
+| `advanced` | `boolean` | `false` | Section avancée : rangée sous le repli « Avancé », en bas de la rubrique, replié par défaut (D-643). |
 
 ### `Setting` (une ligne)
 Champs communs : `id` (obligatoire), `label` (obligatoire, nom accessible du contrôle), `description` (facultative), `isDisabled` (facultatif ; sans effet pour `item` et `info`).
@@ -104,6 +107,7 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 - Rubrique en chargement : squelettes après 200 ms (D-165, D-209).
 - Rubrique en erreur : message centré « Impossible de charger ces réglages », « Réessayer » (D-209).
 - Section vide : `emptyMessage` en `--fg-3` (D-206).
+- Repli « Avancé » : replié (chevron à droite, sections absentes) ou déplié (chevron vers le bas, sections dessous) ; voir `Accordion` (D-643).
 - Recherche sans résultat : « Aucune rubrique trouvée. » (D-202).
 
 ## Comportement
@@ -115,6 +119,7 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 - Échec d'enregistrement : valeur précédente rétablie, toast `danger` « Le réglage n'a pas été enregistré. » avec le message de l'erreur (D-204).
 - Dans un `Modal`, un réglage changé ne bloque pas le clic hors (D-208).
 - `statusColumn` : les lignes `item` de la section partagent trois colonnes (texte, état, actions) ; l'état s'aligne à gauche dans sa colonne, les actions à droite. Une ligne sans étiquette garde sa cellule vide. Plus d'une étiquette : seule la première s'affiche, avec un avertissement en développement (D-454, D-456).
+- Sections `advanced` (D-643) : rangées, dans leur ordre, sous un repli « Avancé » (`Accordion`) placé après les autres sections. Replié par défaut ; ouvert ou fermé, l'état est mémorisé par rubrique (`id` de l'Accordion : `settings-advanced:<rubrique>`). Les sections repliées ne sont créées qu'à l'ouverture. Une rubrique sans section `advanced` n'a pas de repli. Story `SectionsAvancees`, `SansSectionAvancee`.
 - Aucune animation propre.
 
 ## Contenu
@@ -124,6 +129,7 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 - Pastille de `selects` : la valeur seule (« Élevé »), jamais le nom du réglage ; coupée avec « … » à 240 px.
 - Libellé de rubrique trop long : coupé avec « … » dans la navigation, en entier dans le titre.
 - Titre de section absent : les lignes suivent directement.
+- `advanced` : l'essentiel reste visible (ce qu'on règle d'habitude, l'état) ; le détail, les cas rares et les réglages techniques vont sous « Avancé ». Jamais une rubrique entièrement avancée (D-643).
 - Beaucoup de rubriques : la navigation défile ; le lien de pied reste en bas.
 
 ## Densité
@@ -135,7 +141,8 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 Hauteurs des rubriques et des contrôles : `--row-h`.
 
 ## Clavier
-- Tab : recherche, rubriques dans l'ordre, lien de pied, puis les contrôles du contenu.
+- Tab : recherche, rubriques dans l'ordre, lien de pied, puis les contrôles du contenu, le repli « Avancé » en dernier.
+- Repli « Avancé » : Entrée ou Espace l'ouvre ou le ferme (`Accordion`).
 - Entrée dans la recherche : ouvre la première rubrique trouvée (D-202). Mod+F : focus dans la recherche (D-083).
 - Entrée ou Espace sur une rubrique : l'ouvre.
 - `text` : Entrée applique, Échap rétablit la valeur enregistrée (un second Échap ferme la modale).
@@ -169,7 +176,7 @@ Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, e
 |---|---|
 | Rendu, tailles, marges, comportement | Verrouillé |
 | Rubriques, sections, réglages, lien de pied | Par page (données) |
-| Libellés internes | Par app (`SocleProvider` `messages`, D-089) |
+| Libellés internes (dont « Avancé », `settingsAdvanced`) | Par app (`SocleProvider` `messages`, D-089) |
 
 ## Placement
 - Dans le corps d'un `Modal` `xl`, sans pied (tout s'applique tout de suite), titré « Réglages » (D-015, D-120).
@@ -177,7 +184,7 @@ Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, e
 - Jamais dans le panneau de détail, ni dans une modale plus petite que `xl` (sauf sur mobile, en plein écran).
 
 ## Composition
-Contient : `SearchInput`, `Toggle`, `Select`, `TextInput`, `Button`, `ActionBar`, `Code`, `Badge`, `Skeleton`, `EmptyState` (message d'erreur), `IconButton` (retour), `RadioButtonGroup` (`choice`), `DropdownMenu` (`selects`).
+Contient : `SearchInput`, `Toggle`, `Select`, `TextInput`, `Button`, `ActionBar`, `Code`, `Badge`, `Skeleton`, `EmptyState` (message d'erreur), `IconButton` (retour), `RadioButtonGroup` (`choice`), `DropdownMenu` (`selects`), `Accordion` (repli « Avancé », D-643).
 Ne se combine pas avec : `FormPage` (pas de pied d'envoi), `Drawer`.
 
 ## Questions ouvertes

@@ -881,3 +881,107 @@ export const RaccourciClavier: Story = {
     await expect(h.onChange).toHaveBeenLastCalledWith("rename", "F2");
   },
 };
+
+/* ---------- 2.16.0 : sections avancées (D-643) ---------- */
+
+/** Une rubrique dont une partie des sections est avancée : l'essentiel d'abord, le reste sous « Avancé ». */
+function advancedGroups(): SettingsGroup[] {
+  return [
+    {
+      id: "g",
+      categories: [
+        {
+          id: "ia",
+          label: "Intelligence artificielle",
+          icon: <Server />,
+          sections: [
+            {
+              id: "where",
+              title: "Où tourne l'IA",
+              settings: [
+                {
+                  type: "choice",
+                  id: "where",
+                  label: "Emplacement",
+                  value: "local",
+                  options: [
+                    { id: "local", label: "Sur cet appareil", description: "Privé. Gratuit." },
+                    { id: "online", label: "Service en ligne", description: "Plus rapide. Demande une clé." },
+                  ],
+                  onChange: () => {},
+                },
+              ],
+            },
+            {
+              id: "features",
+              title: "Par fonctionnalité",
+              advanced: true,
+              settings: [
+                { type: "select", id: "ocr", label: "Lecture des images", value: "auto", options: [{ id: "auto", label: "Par défaut" }, { id: "fast", label: "Rapide" }], onChange: () => {} },
+              ],
+            },
+            {
+              id: "storage",
+              title: "Stockage",
+              advanced: true,
+              settings: [{ type: "info", id: "used", label: "Espace utilisé", value: "2,1 Go" }],
+            },
+          ],
+        },
+        {
+          id: "simple",
+          label: "Sans avancé",
+          icon: <Sliders />,
+          sections: [{ id: "s", title: "Affichage", settings: [{ type: "switch", id: "x", label: "Mode compact", value: false, onChange: () => {} }] }],
+        },
+      ],
+    },
+  ];
+}
+
+/**
+ * `advanced` d'une section (D-643) : les sections avancées d'une rubrique se rangent sous un repli « Avancé », en
+ * bas, replié par défaut ; elles ne sont créées qu'à l'ouverture. Une rubrique sans section avancée n'a pas de repli.
+ */
+export const SectionsAvancees: Story = {
+  render: () => (
+    <Box height={700}>
+      <SettingsPage groups={advancedGroups()} selectedId="ia" />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    // L'essentiel est visible ; l'avancé n'est pas créé.
+    await expect(c.getByRole("radiogroup", { name: "Emplacement" })).toBeInTheDocument();
+    await expect(c.queryByRole("heading", { name: "Par fonctionnalité" })).not.toBeInTheDocument();
+    const toggle = c.getByRole("button", { name: "Avancé" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    // Le repli vient après les sections essentielles.
+    const essential = c.getByRole("region", { name: "Où tourne l'IA" });
+    await expect(essential.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Ouvert : les sections avancées, dans leur ordre.
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const titles = [...canvasElement.querySelectorAll("h3")].map((e) => e.textContent);
+    await expect(titles).toEqual(["Où tourne l'IA", "Par fonctionnalité", "Stockage"]);
+    await expect(c.getByText("2,1 Go")).toBeVisible();
+    // Au clavier : Entrée replie.
+    toggle.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(c.queryByRole("heading", { name: "Stockage" })).not.toBeInTheDocument();
+  },
+};
+
+/** Sans section avancée, aucun repli : le défaut ne change pas (D-643). */
+export const SansSectionAvancee: Story = {
+  render: () => (
+    <Box height={400}>
+      <SettingsPage groups={advancedGroups()} selectedId="simple" />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("switch", { name: "Mode compact" })).toBeInTheDocument();
+    await expect(c.queryByRole("button", { name: "Avancé" })).not.toBeInTheDocument();
+  },
+};

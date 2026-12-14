@@ -245,6 +245,7 @@ export const italianMessages: SocleMessages = {
 	settingsSearchScope: "impostazioni",
 	noSettingsFound: "Nessuna sezione trovata.",
 	backToSections: "Torna alle sezioni",
+	settingsAdvanced: "Avanzate",
 	settingNotSaved: "L'impostazione non è stata salvata.",
 	shortcutNone: "Nessuna",
 	shortcutRecording: "Premi i tasti…",
