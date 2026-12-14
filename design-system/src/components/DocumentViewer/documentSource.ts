@@ -2,19 +2,34 @@
  * Lecture de la source d'un DocumentViewer. Spec : DocumentViewer.spec.md (D-310).
  */
 
-/** Ce que la visionneuse sait afficher. */
-export type DocumentFormat = "pdf" | "image";
+/** Ce que la visionneuse sait afficher. Word, PowerPoint et les classeurs passent par `loadOffice` (D-645). */
+export type DocumentFormat = "pdf" | "image" | "docx" | "pptx" | "xlsx" | "ods";
+
+/** Formats lus octet par octet, puis dessinés par un moteur. */
+type ByteFormat = Exclude<DocumentFormat, "image">;
 
 /** Octets d'un document : un `Blob` (un `File` déposé), un tampon ou un tableau d'octets. */
 export type DocumentData = Blob | ArrayBuffer | Uint8Array;
 
 /** Document lu, prêt à être affiché. */
 export type LoadedDocument =
-  | { format: "pdf"; name: string; mime: string; bytes: Uint8Array }
+  | { format: ByteFormat; name: string; mime: string; bytes: Uint8Array }
   | { format: "image"; name: string; mime: string; url: string }
   | { format: null; name: string; mime: string };
 
 const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "svg", "ico"]);
+
+/** Formats Office par type MIME, puis par extension (D-645). Les anciens formats binaires (.doc, .xls, .ppt) n'y sont pas. */
+const OFFICE_TYPES: Record<string, DocumentFormat> = {
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+  "application/vnd.ms-word.document.macroenabled.12": "docx",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+  "application/vnd.ms-powerpoint.presentation.macroenabled.12": "pptx",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+  "application/vnd.ms-excel.sheet.macroenabled.12": "xlsx",
+  "application/vnd.oasis.opendocument.spreadsheet": "ods",
+};
+const OFFICE_EXTENSIONS: Record<string, DocumentFormat> = { docx: "docx", docm: "docx", pptx: "pptx", pptm: "pptx", xlsx: "xlsx", xlsm: "xlsx", ods: "ods" };
 
 /** Extension en minuscules, sans le point ; `undefined` sans extension. */
 export function extensionOf(name: string | undefined): string | undefined {
@@ -26,10 +41,12 @@ export function detectFormat(mime: string | undefined, name: string | undefined)
   const type = (mime ?? "").split(";")[0]!.trim().toLowerCase();
   if (type === "application/pdf") return "pdf";
   if (type.startsWith("image/")) return "image";
+  const office = OFFICE_TYPES[type];
+  if (office) return office;
   const extension = extensionOf(name);
   if (extension === "pdf") return "pdf";
   if (extension && IMAGE_EXTENSIONS.has(extension)) return "image";
-  return null;
+  return (extension && OFFICE_EXTENSIONS[extension]) || null;
 }
 
 function base64Bytes(data: string): Uint8Array {
@@ -68,7 +85,7 @@ export async function loadDocument(
       const name = options.name ?? (data as Partial<File>).name ?? "";
       const mime = options.type ?? data.type;
       const format = detectFormat(mime, name);
-      if (format === "pdf") return { format, name, mime, bytes: new Uint8Array(await data.arrayBuffer()) };
+      if (format && format !== "image") return { format, name, mime, bytes: new Uint8Array(await data.arrayBuffer()) };
       if (format === "image") {
         const url = URL.createObjectURL(data);
         options.track(url);
@@ -79,7 +96,7 @@ export async function loadDocument(
     const name = options.name ?? "";
     const mime = options.type ?? "";
     const format = detectFormat(mime, name);
-    if (format === "pdf") return { format, name, mime, bytes: toBytes(data) };
+    if (format && format !== "image") return { format, name, mime, bytes: toBytes(data) };
     if (format === "image") {
       const url = URL.createObjectURL(new Blob([toBytes(data) as BlobPart], mime ? { type: mime } : {}));
       options.track(url);
@@ -94,7 +111,7 @@ export async function loadDocument(
     const parsed = parseDataUrl(src);
     const mime = options.type ?? parsed.mime;
     const format = detectFormat(mime, name);
-    if (format === "pdf") return { format, name, mime, bytes: parsed.bytes };
+    if (format && format !== "image") return { format, name, mime, bytes: parsed.bytes };
     if (format === "image") return { format, name, mime, url: src };
     return { format: null, name, mime };
   }

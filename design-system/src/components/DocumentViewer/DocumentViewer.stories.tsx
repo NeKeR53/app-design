@@ -2,10 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Activity, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ExternalArrow } from "../../icons";
-import { DocumentViewer } from "./DocumentViewer";
+import { DocumentViewer, type DocumentViewerProps } from "./DocumentViewer";
 import { Button } from "../Button/Button";
 import { loadPdf, makePdf } from "../../../.storybook/story-pdf";
 import type { PdfEngine } from "./pdf";
+import { loadOffice, makeDocx, makeOds, makePptx, makeXlsx } from "../../../.storybook/story-office";
 
 const invoice = makePdf(["Facture F-2026-114", "Conditions generales", "Annexe"]);
 const pdfBlob = () => new Blob([invoice as BlobPart], { type: "application/pdf" });
@@ -137,13 +138,13 @@ export const FormatInconnu: Story = {
   args: {
     label: "Export",
     data: new Blob(["a;b"], { type: "application/vnd.ms-excel" }),
-    name: "Export.xlsx",
+    name: "Export.xls",
     onDownload: fn(),
   },
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     await expect(await c.findByText("Format non pris en charge")).toBeVisible();
-    await expect(c.getByText("Ce type de fichier (.xlsx) ne s'affiche pas ici.")).toBeVisible();
+    await expect(c.getByText("Ce type de fichier (.xls) ne s'affiche pas ici.")).toBeVisible();
     const buttons = c.getAllByRole("button", { name: "Télécharger" });
     await userEvent.click(buttons[buttons.length - 1]!);
     await expect(args.onDownload).toHaveBeenCalledOnce();
@@ -288,5 +289,129 @@ export const APlat: Story = {
     const ready = c.getByRole("region", { name: "Facture F-2026-114" });
     await expect(getComputedStyle(ready).borderTopWidth).toBe("0px");
     await expect(Math.round(ready.getBoundingClientRect().height)).toBe(Math.round(canvasElement.querySelector<HTMLElement>(".h-\\[480px\\]")!.clientHeight));
+  },
+};
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Word, PowerPoint et classeurs (D-645) : moteur `socle-ui/office`, fourni par l'app comme pdf.js.
+ */
+
+/** Le fichier de démo est fabriqué avant le rendu (`loaders`), puis passé en `data`. */
+const officeFile = (make: () => Promise<Uint8Array>): Pick<Story, "loaders" | "render"> => ({
+  loaders: [async () => ({ file: await make() })],
+  render: (args, { loaded }) => {
+    const props = { ...(args as DocumentViewerProps), data: loaded.file as Uint8Array } as DocumentViewerProps;
+    return <DocumentViewer {...props} />;
+  },
+});
+const officeRoot = (canvas: HTMLElement) => canvas.querySelector<HTMLElement>("[data-office]")?.shadowRoot ?? null;
+
+/** Rapport Word : pages blanches à sa taille (A4), titres, gras, tableau ; un saut de page fait une deuxième page. */
+export const Word: Story = {
+  ...officeFile(makeDocx),
+  args: { label: "Rapport trimestriel", name: "Rapport trimestriel.docx", loadOffice, onDownload: fn() },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await waitFor(() => expect(c.getByText("Page 1 / 2")).toBeVisible(), { timeout: 8000 });
+    await expect(c.getByRole("document", { name: "Rapport trimestriel, 2 pages" })).toBeVisible();
+    const root = officeRoot(canvasElement)!;
+    const pages = root.querySelectorAll<HTMLElement>("section.docx");
+    await expect(pages).toHaveLength(2);
+    await expect(getComputedStyle(pages[0]!).backgroundColor).toBe("rgb(255, 255, 255)");
+    await expect(root.textContent).toContain("Rapport trimestriel");
+    await expect(root.querySelector("table")?.textContent).toContain("Nord");
+    const bold = [...root.querySelectorAll<HTMLElement>("span")].find((span) => span.textContent === "+12 %")!;
+    await expect(Number(getComputedStyle(bold).fontWeight)).toBeGreaterThanOrEqual(700);
+    // Ajusté à la largeur : la page A4 (794 px) occupe la largeur de la zone.
+    const zone = c.getByRole("document").getBoundingClientRect().width;
+    await waitFor(() => expect(Math.abs(pages[0]!.getBoundingClientRect().width - (zone - 32))).toBeLessThan(4));
+    await userEvent.click(c.getByRole("button", { name: "Page suivante" }));
+    await waitFor(() => expect(c.getByText("Page 2 / 2")).toBeVisible());
+  },
+};
+
+/** Présentation : diapositives 16:9 dessinées, positions, couleurs du thème, puces, image, tableau ; « Diapositive n / N ». */
+export const PowerPoint: Story = {
+  ...officeFile(makePptx),
+  args: { label: "Bilan du trimestre", name: "Bilan.pptx", loadOffice },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await waitFor(() => expect(c.getByText("Diapositive 1 / 2")).toBeVisible(), { timeout: 8000 });
+    await expect(c.getByRole("document", { name: "Bilan du trimestre, 2 diapositives" })).toBeVisible();
+    const root = officeRoot(canvasElement)!;
+    const slides = root.querySelectorAll<HTMLElement>(".slide");
+    await expect(slides).toHaveLength(2);
+    const first = slides[0]!;
+    // 1 280 × 720 à 100 % : le rapport 16:9 est gardé à toute échelle.
+    const box = first.getBoundingClientRect();
+    await expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.01);
+    // Le titre hérite du masque : police du thème (Georgia), gras, couleur tx2.
+    const title = [...first.querySelectorAll<HTMLElement>("span")].find((span) => span.textContent === "Bilan du trimestre")!;
+    await expect(getComputedStyle(title).color).toBe("rgb(27, 42, 74)");
+    await expect(getComputedStyle(title).fontFamily).toContain("Georgia");
+    // Puces du masque : « • » au niveau 1, « – » au niveau 2.
+    const bullets = [...first.querySelectorAll(".bullet")].map((bullet) => bullet.textContent);
+    await expect(bullets).toEqual(["•", "–", "•"]);
+    // Ellipse : géométrie SVG ; bandeau du masque dessiné sous le contenu.
+    await expect(first.querySelector("svg.geometry path")).not.toBeNull();
+    await expect(first.querySelector("img")?.getAttribute("alt")).toBe("Logo bleu");
+    await expect(slides[1]!.querySelector("table")?.textContent).toContain("Ouest");
+    await userEvent.click(c.getByRole("button", { name: "Page suivante" }));
+    await waitFor(() => expect(c.getByText("Diapositive 2 / 2")).toBeVisible());
+  },
+};
+
+/** Classeur Excel : un onglet par feuille visible, grille A, B, C…, valeurs mises en forme, fusion, en-tête coloré. */
+export const Classeur: Story = {
+  ...officeFile(makeXlsx),
+  args: { label: "Ventes 2026", name: "Ventes 2026.xlsx", loadOffice },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const tabs = await c.findByRole("tablist", { name: "Feuilles du classeur" }, { timeout: 8000 });
+    await expect(within(tabs).getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Ventes", "Notes"]);
+    await expect(c.getByRole("columnheader", { name: "A" })).toBeVisible();
+    const merged = c.getByRole("cell", { name: "Synthèse des ventes" });
+    await expect(merged.getAttribute("colspan")).toBe("4");
+    await expect(getComputedStyle(merged).backgroundColor).toBe("rgb(47, 111, 219)");
+    await expect(getComputedStyle(merged).textAlign).toBe("center");
+    await expect(c.getByRole("cell", { name: /^1\s?234,50\s€$/ })).toBeVisible();
+    await expect(c.getByRole("cell", { name: "45,67%" })).toBeVisible();
+    await expect(c.getByRole("cell", { name: "15/01/2026" })).toBeVisible();
+    await userEvent.click(within(tabs).getByRole("tab", { name: "Notes" }));
+    await expect(await c.findByRole("cell", { name: "Chiffres provisoires" })).toBeVisible();
+  },
+};
+
+/** Classeur OpenDocument : texte affiché tel qu'enregistré ; le million de lignes vides répétées n'est pas lu. */
+export const ClasseurOds: Story = {
+  ...officeFile(makeOds),
+  args: { label: "Budget", name: "Budget.ods", loadOffice },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(await c.findByRole("cell", { name: "850,00 €" }, { timeout: 8000 })).toBeVisible();
+    await expect(getComputedStyle(c.getByRole("cell", { name: "Poste" })).fontWeight).toBe("700");
+    await expect(c.queryByRole("tablist")).toBeNull();
+    await expect(c.getAllByRole("row")).toHaveLength(3);
+  },
+};
+
+/** Sans `loadOffice`, un document Office ne s'affiche pas ; « Télécharger » reste (D-645). */
+export const SansMoteurOffice: Story = {
+  ...officeFile(makeDocx),
+  args: { label: "Rapport", name: "Rapport.docx", onDownload: fn() },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(await c.findByText("Aperçu Word, Excel et PowerPoint indisponible dans cette app.")).toBeVisible();
+    await expect(c.getAllByRole("button", { name: "Télécharger" }).length).toBeGreaterThan(0);
+  },
+};
+
+/** Fichier Office abîmé : « Document illisible », cause, « Réessayer ». */
+export const OfficeAbime: Story = {
+  args: { label: "Bilan", data: new Uint8Array([80, 75, 3, 4, 0, 0]), name: "Bilan.pptx", loadOffice },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(await c.findByText("Ce fichier est abîmé, ou son contenu ne se lit pas.", {}, { timeout: 8000 })).toBeVisible();
+    await expect(c.getByRole("button", { name: "Réessayer" })).toBeVisible();
   },
 };

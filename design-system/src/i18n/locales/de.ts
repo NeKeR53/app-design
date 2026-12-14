@@ -398,6 +398,12 @@ export const germanMessages: SocleMessages = {
 	pdfInvalid:
 		"Diese Datei ist keine gültige PDF-Datei oder sie ist beschädigt.",
 	pdfUnavailable: "PDF-Vorschau in dieser App nicht verfügbar.",
+	officeUnavailable: "Word-, Excel- und PowerPoint-Vorschau in dieser App nicht verfügbar.",
+	officeInvalid: "Diese Datei ist beschädigt, oder ihr Inhalt kann nicht gelesen werden.",
+	slideOf: (n, t) => `Folie ${n} / ${t}`,
+	documentSlides: (l, n) => `${l}, ${n} ${pl(n, "Folie", "Folien")}`,
+	sheetList: "Tabellenblätter",
+	sheetTruncated: (r, c) => `Vorschau auf die ersten ${num(r)} Zeilen und ${c} Spalten begrenzt.`,
 	unsupportedFormat: "Format nicht unterstützt",
 	unsupportedFormatText: (k) =>
 		`Dieser Dateityp (${k}) kann hier nicht angezeigt werden.`,

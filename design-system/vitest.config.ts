@@ -62,6 +62,9 @@ export default defineConfig({
       "@xterm/xterm",
       "@xterm/addon-fit",
       "pdfjs-dist",
+      // Moteur Office (D-646) : chargé par import() dans les stories.
+      "jszip",
+      "docx-preview",
       "react-aria-components/Toolbar",
       "react-markdown",
       "remark-gfm",

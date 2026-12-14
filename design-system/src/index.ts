@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "2.17.0";
+export const SOCLE_VERSION = "2.18.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -184,6 +184,7 @@ export type { DocumentViewerProps } from "./components/DocumentViewer/DocumentVi
 export { detectFormat } from "./components/DocumentViewer/documentSource";
 export type { DocumentData, DocumentFormat } from "./components/DocumentViewer/documentSource";
 export type { PdfEngine, PdfDocumentHandle, PdfPageHandle } from "./components/DocumentViewer/pdf";
+export type { OfficeDocument, OfficeEngine, SheetCell, SheetData } from "./components/DocumentViewer/office";
 export { HtmlContent } from "./components/HtmlContent/HtmlContent";
 export type { HtmlContentProps } from "./components/HtmlContent/HtmlContent";
 export { Accordion } from "./components/Accordion/Accordion";

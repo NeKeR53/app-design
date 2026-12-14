@@ -394,6 +394,12 @@ export const italianMessages: SocleMessages = {
 	pdfPassword: "Questo PDF è protetto da password.",
 	pdfInvalid: "Questo file non è un PDF valido oppure è danneggiato.",
 	pdfUnavailable: "Anteprima PDF non disponibile in questa app.",
+	officeUnavailable: "Anteprima di Word, Excel e PowerPoint non disponibile in questa app.",
+	officeInvalid: "Questo file è danneggiato oppure il suo contenuto non è leggibile.",
+	slideOf: (n, t) => `Diapositiva ${n} / ${t}`,
+	documentSlides: (l, n) => `${l}, ${n} ${pl(n, "diapositiva", "diapositive")}`,
+	sheetList: "Fogli della cartella",
+	sheetTruncated: (r, c) => `Anteprima limitata alle prime ${num(r)} righe e ${c} colonne.`,
 	unsupportedFormat: "Formato non supportato",
 	unsupportedFormatText: (k) =>
 		`Questo tipo di file (${k}) non può essere visualizzato qui.`,

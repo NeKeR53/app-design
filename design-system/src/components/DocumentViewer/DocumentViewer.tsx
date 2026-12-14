@@ -1,6 +1,6 @@
 /*
- * Aperçu d'un document : PDF (pdf.js, fourni par l'app) ou image.
- * Spec : DocumentViewer.spec.md (D-310 à D-316, D-412). Repris de DocumentViewer d'Alfred.
+ * Aperçu d'un document : PDF (pdf.js, fourni par l'app), image, Word, PowerPoint ou classeur (moteur Office fourni
+ * par l'app, D-645). Spec : DocumentViewer.spec.md (D-310 à D-316, D-412, D-645). Repris de DocumentViewer d'Alfred.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Toolbar } from "react-aria-components/Toolbar";
@@ -13,8 +13,11 @@ import { Separator } from "../Separator/Separator";
 import { EmptyState } from "../EmptyState/EmptyState";
 import { IconButton } from "../IconButton/IconButton";
 import { Skeleton, SkeletonGroup } from "../Skeleton/Skeleton";
+import { Tabs } from "../Tabs/Tabs";
 import { extensionOf, loadDocument, type DocumentData, type LoadedDocument } from "./documentSource";
 import { DocumentError, openPdf, renderPdfPage, type PdfDocumentHandle, type PdfEngine, type PdfPageSize } from "./pdf";
+import { openOffice, type OfficeDocument, type OfficeEngine, type SheetData } from "./office";
+import { OfficePages, SheetGrid, sheetWidth } from "./OfficeView";
 
 type Source = { src: string; data?: never } | { data: DocumentData; src?: never };
 
@@ -27,6 +30,11 @@ export type DocumentViewerProps = Source & {
   type?: string;
   /** Charge pdf.js : `() => import("pdfjs-dist")`. Sans lui, un PDF est en erreur (D-311). */
   loadPdf?: () => Promise<PdfEngine>;
+  /**
+   * Charge le moteur Office : `() => import("socle-ui/office")`. Sans lui, un document Word, PowerPoint ou un classeur
+   * est en erreur (D-645).
+   */
+  loadOffice?: () => Promise<OfficeEngine>;
   /** Affiche « Télécharger » ; l'app crée le fichier (D-312). */
   onDownload?: () => void;
   /** Actions de l'app, à la fin de la barre (zone `toolbar`). */
@@ -50,7 +58,13 @@ export type DocumentViewerProps = Source & {
 type Shown =
   | { state: "loading" }
   | { state: "failed"; kind: DocumentError["kind"] }
-  | { state: "ready"; loaded: LoadedDocument; pdf?: { document: PdfDocumentHandle; sizes: PdfPageSize[] } };
+  | {
+      state: "ready";
+      loaded: LoadedDocument;
+      pdf?: { document: PdfDocumentHandle; sizes: PdfPageSize[] };
+      office?: OfficeDocument;
+      sheets?: SheetData[];
+    };
 
 /**
  * Délai avant de libérer un document dont la vue a disparu (D-558) : une vue cachée par `<Activity>` qui revient
@@ -72,14 +86,15 @@ const frame = (height: "fixed" | "fill", flat: boolean) =>
   );
 
 export function DocumentViewer(props: DocumentViewerProps) {
-  const { label, name, type, loadPdf, onDownload, actions = [], height = "fixed", page, initialZoom, appearance = "framed" } = props;
+  const { label, name, type, loadPdf, loadOffice, onDownload, actions = [], height = "fixed", page, initialZoom, appearance = "framed" } = props;
   const flat = appearance === "flat";
   const m = useMessages();
   const sourceKey = props.src ?? props.data;
   const [attempt, setAttempt] = useState(0);
   const [shown, setShown] = useState<Shown>({ state: "loading" });
-  const loadPdfRef = useRef(loadPdf);
-  loadPdfRef.current = loadPdf;
+  // Moteurs de l'app, lus par l'effet de lecture sans le relancer quand l'app recrée ses fonctions.
+  const engines = useRef({ loadPdf, loadOffice });
+  engines.current = { loadPdf, loadOffice };
 
   // Document ouvert, gardé d'un passage à l'autre de l'effet : sous `<Activity>` de React, une vue cachée puis
   // remontrée rejoue ses effets sans démonter le composant. Pour la même source, on garde le document (pas de
@@ -123,8 +138,17 @@ export function DocumentViewer(props: DocumentViewerProps) {
       } catch {
         throw new DocumentError("read");
       }
-      if (loaded.format !== "pdf") return { state: "ready", loaded };
-      const pdf = await openPdf(loadPdfRef.current, loaded.bytes);
+      if (loaded.format === null || loaded.format === "image") return { state: "ready", loaded };
+      if (loaded.format !== "pdf") {
+        const office = await openOffice(engines.current.loadOffice, loaded.format, loaded.bytes);
+        if (office.document) {
+          const opened = office.document;
+          destroy = () => opened.release();
+          return { state: "ready", loaded, office: opened };
+        }
+        return { state: "ready", loaded, sheets: office.sheets ?? [] };
+      }
+      const pdf = await openPdf(engines.current.loadPdf, loaded.bytes);
       destroy = pdf.destroy;
       return { state: "ready", loaded, pdf: { document: pdf.document, sizes: pdf.sizes } };
     })().then(
@@ -172,7 +196,14 @@ export function DocumentViewer(props: DocumentViewerProps) {
               size="compact"
               title={m.documentUnreadable}
               description={
-                { password: m.pdfPassword, invalid: m.pdfInvalid, unavailable: m.pdfUnavailable, read: m.documentReadFailed }[shown.kind]
+                {
+                  password: m.pdfPassword,
+                  invalid: m.pdfInvalid,
+                  unavailable: m.pdfUnavailable,
+                  read: m.documentReadFailed,
+                  officeUnavailable: m.officeUnavailable,
+                  officeInvalid: m.officeInvalid,
+                }[shown.kind]
               }
               action={<Button size="sm" onPress={() => setAttempt((a) => a + 1)}>{m.retry}</Button>}
             />
@@ -202,6 +233,8 @@ export function DocumentViewer(props: DocumentViewerProps) {
       name={fileName}
       loaded={shown.loaded}
       pdf={shown.pdf}
+      office={shown.office}
+      sheets={shown.sheets}
       onDownload={onDownload}
       actions={actions}
       page={page}
@@ -294,6 +327,8 @@ function Viewer({
   name,
   loaded,
   pdf,
+  office,
+  sheets,
   onDownload,
   actions,
   page,
@@ -305,6 +340,8 @@ function Viewer({
   name: string;
   loaded: Exclude<LoadedDocument, { format: null }>;
   pdf: { document: PdfDocumentHandle; sizes: PdfPageSize[] } | undefined;
+  office: OfficeDocument | undefined;
+  sheets: SheetData[] | undefined;
   onDownload: (() => void) | undefined;
   actions: ReadonlyArray<Action>;
   page: number | undefined;
@@ -318,6 +355,12 @@ function Viewer({
   const [zoom, setZoom] = useState<"fit" | "page" | number>(initialZoom === "page" ? "page" : "fit");
   const [current, setCurrent] = useState(1);
   const [natural, setNatural] = useState<PdfPageSize>();
+  const [sheetIndex, setSheetIndex] = useState(0);
+  const sheet = sheets?.[Math.min(sheetIndex, sheets.length - 1)];
+  // Pages d'un document Office, posées dans sa racine fantôme ; celles d'un PDF sont les enfants de la zone.
+  const officePages = useRef<HTMLElement[]>([]);
+  const pageCount = pdf ? pdf.sizes.length : office ? office.pageCount : 0;
+  const pageElements = (element: HTMLElement): Element[] => (office ? officePages.current : [...element.children]);
 
   // Largeur utile de la zone, pour « Ajuster à la largeur ».
   useEffect(() => {
@@ -344,12 +387,20 @@ function Viewer({
     };
   }, []);
 
-  const widest = pdf ? Math.max(...pdf.sizes.map((s) => s.width)) : (natural?.width ?? 0);
-  // Une image n'est jamais agrandie pour remplir la largeur ; une page de PDF, si (D-313).
-  const fitScale = widest && width ? (loaded.format === "image" ? Math.min(1, width / widest) : width / widest) : 1;
-  const tallest = pdf ? Math.max(...pdf.sizes.map((s) => s.height)) : (natural?.height ?? 0);
+  const widest = pdf ? Math.max(...pdf.sizes.map((s) => s.width)) : office ? office.width : sheet ? sheetWidth(sheet) : (natural?.width ?? 0);
+  // Une image n'est jamais agrandie pour remplir la largeur ; une page de PDF, si (D-313). Une feuille non plus, et
+  // elle n'est jamais réduite sous 50 % : au-delà, ses chiffres ne se lisent plus (D-645).
+  const fitScale =
+    widest && width
+      ? loaded.format === "image"
+        ? Math.min(1, width / widest)
+        : sheet
+          ? Math.min(1, Math.max(0.5, width / widest))
+          : width / widest
+      : 1;
+  const tallest = pdf ? Math.max(...pdf.sizes.map((s) => s.height)) : office ? office.height : sheet ? Infinity : (natural?.height ?? 0);
   // Page entière : la plus petite des deux échelles, pour que la page tienne en largeur et en hauteur (D-527).
-  const pageScale = tallest && height ? Math.min(fitScale, height / tallest) : fitScale;
+  const pageScale = tallest && height && Number.isFinite(tallest) ? Math.min(fitScale, height / tallest) : fitScale;
   const scale = zoom === "fit" ? fitScale : zoom === "page" ? pageScale : zoom;
   const scaleRef = useRef(scale);
   scaleRef.current = scale;
@@ -359,7 +410,7 @@ function Viewer({
   const anchorPage = useRef<number | undefined>(undefined);
   const wheelAnchor = useRef<{ x: number; y: number; ratio: number } | undefined>(undefined);
   const changeZoom = (next: "fit" | "page" | number) => {
-    anchorPage.current = pdf ? current : undefined;
+    anchorPage.current = pageCount ? current : undefined;
     setZoom(next);
   };
   const zoomBy = (direction: 1 | -1) => {
@@ -396,24 +447,24 @@ function Viewer({
     }
     const page = anchorPage.current;
     anchorPage.current = undefined;
-    if (element && page) scrollToPage(element, page);
+    if (element && page) scrollToPage(element, pageElements(element), page);
   }, [scale]);
 
   // Page courante : celle qui occupe le tiers haut de la zone (D-314).
   const trackPage = () => {
     const element = scroller.current;
-    if (!element || !pdf) return;
+    if (!element || !pageCount) return;
     const limit = element.getBoundingClientRect().top + element.clientHeight / 3;
     let page = 1;
-    for (const [index, child] of [...element.children].entries()) if (child.getBoundingClientRect().top <= limit) page = index + 1;
+    for (const [index, child] of pageElements(element).entries()) if (child.getBoundingClientRect().top <= limit) page = index + 1;
     setCurrent(page);
   };
 
   const goTo = (page: number) => {
     const element = scroller.current;
-    if (!element || !pdf) return;
-    const target = Math.min(pdf.sizes.length, Math.max(1, page));
-    scrollToPage(element, target);
+    if (!element || !pageCount) return;
+    const target = Math.min(pageCount, Math.max(1, page));
+    scrollToPage(element, pageElements(element), target);
     setCurrent(target);
   };
 
@@ -425,11 +476,11 @@ function Viewer({
   }, [page]);
   useLayoutEffect(() => {
     const wanted = wantedPage.current;
-    if (!pdf || !width || wanted === undefined || !Number.isFinite(wanted)) return;
+    if (!pageCount || !width || wanted === undefined || !Number.isFinite(wanted)) return;
     wantedPage.current = undefined;
     goTo(Math.round(wanted));
     // `goTo` lit le dernier rendu : seules la page voulue, la largeur et l'échelle relancent le défilement.
-  }, [page, pdf, width, scale]);
+  }, [page, pageCount, width, scale]);
 
   // Ctrl/⌘ + « + », « − », « 0 » dans la visionneuse (D-313).
   const onKeyDown = (event: KeyboardEvent) => {
@@ -445,11 +496,11 @@ function Viewer({
     <section className={frameClass} aria-label={label} onKeyDown={onKeyDown} {...(flat ? { "data-appearance": "flat" } : {})}>
       <Bar
         flat={flat}
-        position={pdf ? m.pageOf(current, pdf.sizes.length) : name}
+        position={pageCount ? (loaded.format === "pptx" ? m.slideOf : m.pageOf)(current, pageCount) : name}
         onDownload={onDownload}
         actions={actions}
         subject={label}
-        {...(pdf ? { pages: { current, total: pdf.sizes.length, go: goTo } } : {})}
+        {...(pageCount ? { pages: { current, total: pageCount, go: goTo } } : {})}
         zoom={{
           percent: Math.round(scale * 100),
           canOut: ready && scale > MIN + 0.01,
@@ -462,20 +513,42 @@ function Viewer({
           toFitPage: () => changeZoom("page"),
         }}
       />
+      {sheets && sheets.length > 1 && (
+        <div className="shrink-0 border-b border-line px-3">
+          <Tabs
+            placement="content"
+            pageTitle={m.sheetList}
+            items={sheets.map((item, index) => ({ id: String(index), label: item.name }))}
+            selectedId={String(Math.min(sheetIndex, sheets.length - 1))}
+            onSelectionChange={(id) => setSheetIndex(Number(id))}
+          />
+        </div>
+      )}
       <div
         ref={scroller}
         tabIndex={0}
         role="document"
-        aria-label={pdf ? m.documentPages(label, pdf.sizes.length) : label}
-        onScroll={pdf ? trackPage : undefined}
+        aria-label={pageCount ? (loaded.format === "pptx" ? m.documentSlides : m.documentPages)(label, pageCount) : sheet ? `${label}, ${sheet.name}` : label}
+        onScroll={pageCount ? trackPage : undefined}
         className={cx(
-          "flex min-h-0 flex-1 flex-col items-center-safe gap-3 overflow-auto overscroll-contain bg-surface-side p-4",
+          "flex min-h-0 flex-1 flex-col gap-3 overflow-auto overscroll-contain bg-surface-side p-4",
+          sheet ? "items-start" : "items-center-safe",
           nativeInsetFocusRing,
         )}
       >
         {pdf?.sizes.map((size, index) => (
           <PdfPage key={index} document={pdf.document} number={index + 1} size={size} scale={scale} root={scroller} />
         ))}
+        {office && (
+          <OfficePages
+            document={office}
+            scale={scale}
+            onPages={(nodes) => {
+              officePages.current = nodes;
+            }}
+          />
+        )}
+        {sheet && <SheetGrid key={Math.min(sheetIndex, (sheets?.length ?? 1) - 1)} sheet={sheet} scale={scale} root={scroller} />}
         {loaded.format === "image" && (
           <img
             src={loaded.url}
@@ -491,8 +564,8 @@ function Viewer({
   );
 }
 
-function scrollToPage(element: HTMLElement, page: number) {
-  const target = element.children[page - 1];
+function scrollToPage(element: HTMLElement, pages: Element[], page: number) {
+  const target = pages[page - 1];
   if (target) element.scrollTop += target.getBoundingClientRect().top - element.getBoundingClientRect().top - 16;
 }
 

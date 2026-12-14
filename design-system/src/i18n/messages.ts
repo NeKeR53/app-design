@@ -371,6 +371,13 @@ export interface SocleMessages {
   pdfPassword: string;
   pdfInvalid: string;
   pdfUnavailable: string;
+  /* Aperçus Office de DocumentViewer (D-645) */
+  officeUnavailable: string;
+  officeInvalid: string;
+  slideOf: (n: number, total: number) => string;
+  documentSlides: (label: string, n: number) => string;
+  sheetList: string;
+  sheetTruncated: (rows: number, columns: number) => string;
   unsupportedFormat: string;
   unsupportedFormatText: (kind: string) => string;
   unknownFormat: string;
@@ -1100,6 +1107,12 @@ export const frenchMessages: SocleMessages = {
   pdfPassword: "Ce PDF est protégé par un mot de passe.",
   pdfInvalid: "Ce fichier n'est pas un PDF valide, ou il est abîmé.",
   pdfUnavailable: "Aperçu PDF indisponible dans cette app.",
+  officeUnavailable: "Aperçu Word, Excel et PowerPoint indisponible dans cette app.",
+  officeInvalid: "Ce fichier est abîmé, ou son contenu ne se lit pas.",
+  slideOf: (n, t) => `Diapositive ${n} / ${t}`,
+  documentSlides: (l, n) => `${l}, ${n} diapositive${s(n)}`,
+  sheetList: "Feuilles du classeur",
+  sheetTruncated: (r, c) => `Aperçu limité aux ${r.toLocaleString("fr-FR")} premières lignes et ${c} premières colonnes.`,
   unsupportedFormat: "Format non pris en charge",
   unsupportedFormatText: (k) => `Ce type de fichier (${k}) ne s'affiche pas ici.`,
   unknownFormat: "inconnu",

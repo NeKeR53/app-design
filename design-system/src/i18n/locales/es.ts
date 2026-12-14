@@ -384,6 +384,12 @@ export const spanishMessages: SocleMessages = {
 	pdfPassword: "Este PDF está protegido con contraseña.",
 	pdfInvalid: "Este archivo no es un PDF válido o está dañado.",
 	pdfUnavailable: "Vista previa de PDF no disponible en esta aplicación.",
+	officeUnavailable: "Vista previa de Word, Excel y PowerPoint no disponible en esta aplicación.",
+	officeInvalid: "Este archivo está dañado o su contenido no se puede leer.",
+	slideOf: (n, t) => `Diapositiva ${n} / ${t}`,
+	documentSlides: (l, n) => `${l}, ${n} diapositiva${s(n)}`,
+	sheetList: "Hojas del libro",
+	sheetTruncated: (r, c) => `Vista previa limitada a las primeras ${num(r)} filas y ${c} columnas.`,
 	unsupportedFormat: "Formato no compatible",
 	unsupportedFormatText: (k) =>
 		`Este tipo de archivo (${k}) no se puede mostrar aquí.`,

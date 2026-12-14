@@ -357,6 +357,12 @@ export const englishMessages: SocleMessages = {
 	pdfPassword: "This PDF is password-protected.",
 	pdfInvalid: "This file isn't a valid PDF, or it's damaged.",
 	pdfUnavailable: "PDF preview isn't available in this app.",
+	officeUnavailable: "Word, Excel and PowerPoint preview isn't available in this app.",
+	officeInvalid: "This file is damaged, or its content can't be read.",
+	slideOf: (n, t) => `Slide ${n} / ${t}`,
+	documentSlides: (l, n) => `${l}, ${n} slide${s(n)}`,
+	sheetList: "Workbook sheets",
+	sheetTruncated: (r, c) => `Preview limited to the first ${num(r)} rows and ${c} columns.`,
 	unsupportedFormat: "Unsupported format",
 	unsupportedFormatText: (k) =>
 		`This file type (${k}) can't be displayed here.`,

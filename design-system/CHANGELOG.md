@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.18.0] — 2026-12-14
+
+### Ajouté
+- `DocumentViewer` : aperçu des documents Word (.docx), des présentations PowerPoint (.pptx) et des classeurs (.xlsx, .ods) (D-645). Nouvelle option `loadOffice`, facultative : `() => import("socle-ui/office")`. Pages Word et diapositives sur papier blanc, comme un PDF (page précédente et suivante, zoom, ajustement) ; classeur en grille, un onglet par feuille. Sans `loadOffice`, un document Office est en erreur « Aperçu Word, Excel et PowerPoint indisponible ».
+- Entrée `socle-ui/office` : moteur des aperçus Office, chargé à la demande. Dépendances facultatives à installer par l'app : `docx-preview` (Apache-2.0) et `jszip` (MIT).
+- Libellés `officeUnavailable`, `officeInvalid`, `slideOf`, `documentSlides`, `sheetList`, `sheetTruncated`, en français, anglais, espagnol, italien et allemand.
+- Types `OfficeEngine`, `OfficeDocument`, `SheetData`, `SheetCell` ; `DocumentFormat` gagne `docx`, `pptx`, `xlsx` et `ods`.
+
 ## [2.17.0] — 2026-12-14
 
 ### Ajouté
