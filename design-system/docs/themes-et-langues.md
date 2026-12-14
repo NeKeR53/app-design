@@ -24,22 +24,23 @@ Coût (D-637) : langue et taille du texte n'ajoutent aucun composant à l'app. L
 
 Dans une modale `xl`, `ThemeEditor` se pose avec `bodyPadding="standard"` (D-638) : le corps d'une `xl` est sans marge par défaut.
 
-Une page « Apparence » type : un `Select` des `SOCLE_LOCALES`, un `Slider` de `TEXT_SCALE.min` à `TEXT_SCALE.max` (format pourcentage), un `Select` des `SOCLE_THEMES` plus les thèmes de l'utilisateur, et `ThemeEditor` pour en créer un. Les libellés `languageLabel`, `textScaleLabel` et `themeLabel` sont dans les messages.
+Une page « Apparence » type : un `Select` des `SOCLE_LOCALES`, un `Slider` de `TEXT_SCALE.min` à `TEXT_SCALE.max` (format pourcentage), un `Select` des `SOCLE_THEMES` plus les thèmes de l'utilisateur, et `ThemeEditor` pour en créer un. Les libellés `languageLabel`, `textScaleLabel` et `themeLabel` sont dans les messages. Pour nommer un thème dans la liste, utiliser `themeDisplayName(theme, messages)` : un thème prêt prend son nom dans la langue choisie, un thème de l'utilisateur garde son `label` (D-640).
 
 ## Ajouter un thème prêt
 
 Un thème prêt est une donnée : aucun composant à toucher.
 
 1. Créer `src/themes/<nom>.ts` sur le modèle de `src/themes/ardoise.ts` :
-   - `name` en minuscules et tirets (posé en `data-socle-theme`), `label` affiché ;
+   - `name` en minuscules et tirets (posé en `data-socle-theme`), `label` : nom en français ;
    - `light` et `dark` : au moins `surface`, `surface-side`, `surface-raised`, `field`, `hover`, `selected`, `line`, `line-strong`, `fg`, `fg-2`, `fg-3`, `accent`, `accent-fg`, `accent-text`, `info` (hexadécimal à 6 chiffres) ;
    - facultatif : `radius`, `fonts`, `signature`, `typography`.
 2. L'inscrire dans la liste `SOCLE_THEMES` de `src/themes/index.ts`, à la place où il doit être proposé.
-3. Lancer `npx vitest run --project storybook src/foundations/ThemesPrets.stories.tsx`. Les tests passent sur chaque thème inscrit :
+3. Donner son nom dans chaque langue : clé `<nom>` de `SocleThemePresetNames` (`src/i18n/messages.ts`) et de `themePresetNames` dans chaque fichier de `src/i18n/locales/` (D-640). Le typage refuse une langue sans le nom.
+4. Lancer `npx vitest run --project storybook src/foundations/ThemesPrets.stories.tsx src/foundations/Langues.stories.tsx`. Les tests passent sur chaque thème inscrit :
    - `themeContrastIssues` ne rend aucun problème ;
    - chaque texte atteint 4,5:1 sur les fonds où il est posé (`fg`, `fg-2`, `fg-3`, `accent-text`, `accent-fg`) ;
    - le thème s'écrit (`serializeTheme`) et se relit (`parseTheme`) à l'identique.
-4. Ajouter une ligne au CHANGELOG (version mineure).
+5. Ajouter une ligne au CHANGELOG (version mineure).
 
 Il apparaît aussi dans `ThemeEditor` (« Partir du thème » et nuanciers) et dans la story `Fondations/Thèmes prêts`.
 

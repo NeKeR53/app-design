@@ -4,6 +4,8 @@
  */
 import { cx } from "../../lib/cx";
 import { AlertTriangle, Check, Minus, X } from "../../icons";
+import { useMessages } from "../../provider/SocleProvider";
+import type { SocleMessages } from "../../i18n/messages";
 
 /** Verdict d'une pastille : la couleur et l'icône le portent ensemble, jamais la couleur seule. */
 export type StatusTileTone = "success" | "warning" | "danger" | "neutral";
@@ -39,12 +41,12 @@ export interface StatusTilesProps {
   segments?: { label: string; items: ReadonlyArray<StatusSegment> };
 }
 
-/** Mot caché qui dit le verdict, pour la lecture d'écran (la couleur ne compte pas). */
-const WORD: Record<StatusTileTone, string> = {
-  success: "conforme",
-  warning: "à vérifier",
-  danger: "en échec",
-  neutral: "inconnu",
+/** Mot caché qui dit le verdict, pour la lecture d'écran (la couleur ne compte pas). Dans la langue des libellés (D-640). */
+const WORD: Record<StatusTileTone, keyof SocleMessages> = {
+  success: "statusTileSuccess",
+  warning: "statusTileWarning",
+  danger: "statusTileDanger",
+  neutral: "statusTileNeutral",
 };
 const ICON = { success: Check, warning: AlertTriangle, danger: X, neutral: Minus } as const;
 
@@ -68,8 +70,9 @@ const SEGMENT_TONE: Record<StatusSegment["tone"], string> = {
 
 /** Rangée de pastilles d'état, puis segments d'environnement facultatifs. Statique : un statut se lit, il ne s'ouvre pas. */
 export function StatusTiles({ tiles, segments }: StatusTilesProps) {
+  const m = useMessages();
   const shown = segments ? (segments.items.length ? segments.items : null) : undefined;
-  const segmentDetail = shown ? shown.map(({ name, label }) => `${name} : ${label}`).join(", ") : "";
+  const segmentDetail = shown ? shown.map(({ name, label }) => m.statusTileState(name, label)).join(", ") : "";
   return (
     <div className="socle-status-tiles flex min-w-0 gap-[5px] font-sans">
       {tiles.map(({ id, label, tone, detail, size = "md", mono, running }) => {
@@ -81,7 +84,7 @@ export function StatusTiles({ tiles, segments }: StatusTilesProps) {
             role="img"
             data-tone={tone}
             title={detail ? `${detail}${extra}` : undefined}
-            aria-label={`${label} : ${WORD[tone]}${extra}${detail ? `. ${detail}` : ""}`}
+            aria-label={`${m.statusTileState(label, m[WORD[tone]] as string)}${extra}${detail ? `. ${detail}` : ""}`}
             className={cx(
               "relative box-border inline-flex h-8 min-w-0 shrink-0 items-center justify-center gap-[5px] rounded-sm px-1.5 text-xs font-semibold whitespace-nowrap text-fg",
               "forced-colors:border forced-colors:border-solid forced-colors:border-[CanvasText]",
@@ -102,10 +105,10 @@ export function StatusTiles({ tiles, segments }: StatusTilesProps) {
       {segments ? (
         <span
           role="img"
-          aria-label={`${segments.label} · ${segmentDetail || "aucun environnement"}`}
+          aria-label={`${segments.label} · ${segmentDetail || m.statusTileNoEnvironment}`}
           title={segmentDetail || undefined}
           className="flex h-8 min-w-0 flex-1 basis-0 gap-[3px]">
-          {(shown ?? [{ id: "aucun", name: segments.label, tone: "none" as const, label: "aucun environnement" }]).map(
+          {(shown ?? [{ id: "aucun", name: segments.label, tone: "none" as const, label: m.statusTileNoEnvironment }]).map(
             ({ id, tone }) => (
               <span
                 key={id}

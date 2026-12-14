@@ -783,4 +783,11 @@ export const germanMessages: SocleMessages = {
 	themeParseNoName: "Das Thema hat keinen Namen („name“).",
 	themeParseUnknown: (k) => `Unbekannt: „${k}“ wird ignoriert.`,
 	themeParseRejected: (k) => `Wert für „${k}“ abgelehnt: Nur einfache Farben, Längen und Schriftarten sind zulässig.`,
+	themePresetNames: { neutre: "Neutral", "contraste-eleve": "Hoher Kontrast", ardoise: "Schiefer", sable: "Sand", foret: "Wald" },
+	statusTileSuccess: "in Ordnung",
+	statusTileWarning: "zu prüfen",
+	statusTileDanger: "fehlgeschlagen",
+	statusTileNeutral: "unbekannt",
+	statusTileState: (label, state) => `${label}: ${state}`,
+	statusTileNoEnvironment: "keine Umgebung",
 };

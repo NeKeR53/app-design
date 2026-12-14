@@ -745,6 +745,25 @@ export interface SocleMessages {
   themeParseNoName: string;
   themeParseUnknown: (key: string) => string;
   themeParseRejected: (key: string) => string;
+  /** Noms affichés des thèmes prêts, par `name` (D-640). Le `name` reste l'identifiant ; un thème de l'utilisateur garde son `label`. */
+  themePresetNames: SocleThemePresetNames;
+  /* StatusTiles : verdict lu par la lecture d'écran (D-640) */
+  statusTileSuccess: string;
+  statusTileWarning: string;
+  statusTileDanger: string;
+  statusTileNeutral: string;
+  /** Nom accessible d'une pastille ou d'un segment : « CI : conforme ». */
+  statusTileState: (label: string, state: string) => string;
+  statusTileNoEnvironment: string;
+}
+
+/** Noms des thèmes prêts (`SOCLE_THEMES`), par `name`. Un thème prêt ajouté reçoit sa clé ici, dans chaque langue. */
+export interface SocleThemePresetNames {
+  neutre: string;
+  "contraste-eleve": string;
+  ardoise: string;
+  sable: string;
+  foret: string;
 }
 
 const s = (n: number) => (n > 1 ? "s" : "");
@@ -1396,4 +1415,11 @@ export const frenchMessages: SocleMessages = {
   themeParseNoName: "Le thème n'a pas de nom (« name »).",
   themeParseUnknown: (k) => `« ${k} » inconnu : ignoré.`,
   themeParseRejected: (k) => `Valeur refusée pour « ${k} » : seules les couleurs, longueurs et polices simples sont acceptées.`,
+  themePresetNames: { neutre: "Neutre", "contraste-eleve": "Contraste élevé", ardoise: "Ardoise", sable: "Sable", foret: "Forêt" },
+  statusTileSuccess: "conforme",
+  statusTileWarning: "à vérifier",
+  statusTileDanger: "en échec",
+  statusTileNeutral: "inconnu",
+  statusTileState: (label, state) => `${label} : ${state}`,
+  statusTileNoEnvironment: "aucun environnement",
 };

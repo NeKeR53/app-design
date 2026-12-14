@@ -704,4 +704,11 @@ export const englishMessages: SocleMessages = {
 	themeParseNoName: "The theme has no name (\"name\").",
 	themeParseUnknown: (k) => `Unknown \"${k}\": ignored.`,
 	themeParseRejected: (k) => `Value rejected for \"${k}\": only plain colors, lengths and fonts are accepted.`,
+	themePresetNames: { neutre: "Neutral", "contraste-eleve": "High contrast", ardoise: "Slate", sable: "Sand", foret: "Forest" },
+	statusTileSuccess: "passing",
+	statusTileWarning: "needs review",
+	statusTileDanger: "failing",
+	statusTileNeutral: "unknown",
+	statusTileState: (label, state) => `${label}: ${state}`,
+	statusTileNoEnvironment: "no environment",
 };

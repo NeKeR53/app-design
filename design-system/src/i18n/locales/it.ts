@@ -758,4 +758,11 @@ export const italianMessages: SocleMessages = {
 	themeParseNoName: "Il tema non ha un nome (\"name\").",
 	themeParseUnknown: (k) => `\"${k}\" sconosciuto: ignorato.`,
 	themeParseRejected: (k) => `Valore rifiutato per \"${k}\": sono accettati solo colori, lunghezze e caratteri semplici.`,
+	themePresetNames: { neutre: "Neutro", "contraste-eleve": "Contrasto elevato", ardoise: "Ardesia", sable: "Sabbia", foret: "Foresta" },
+	statusTileSuccess: "conforme",
+	statusTileWarning: "da verificare",
+	statusTileDanger: "non riuscito",
+	statusTileNeutral: "sconosciuto",
+	statusTileState: (label, state) => `${label}: ${state}`,
+	statusTileNoEnvironment: "nessun ambiente",
 };

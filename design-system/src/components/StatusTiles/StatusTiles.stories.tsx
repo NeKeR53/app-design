@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
+import { SocleProvider } from "../../provider/SocleProvider";
 import { StatusTiles } from "./StatusTiles";
 
 const meta: Meta<typeof StatusTiles> = {
@@ -60,5 +61,26 @@ export const SansEnvironnement: Story = {
     const c = within(canvasElement);
     await expect(c.getByRole("img", { name: "CI : inconnu" })).toBeVisible();
     await expect(c.getByRole("img", { name: "Déploiement · aucun environnement" })).toBeVisible();
+  },
+};
+
+/** En anglais (D-640) : le verdict lu et « aucun environnement » suivent la langue des libellés. */
+export const EnAnglais: Story = {
+  render: () => (
+    <SocleProvider locale="en" storageKey="status-tiles-en">
+      <StatusTiles
+        tiles={[
+          { id: "ci", label: "CI", tone: "danger", size: "sm" },
+          { id: "tag", label: "Tag", tone: "success" },
+        ]}
+        segments={{ label: "Deployment", items: [] }}
+      />
+    </SocleProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("img", { name: "CI: failing" })).toBeVisible();
+    await expect(c.getByRole("img", { name: "Tag: passing" })).toBeVisible();
+    await expect(c.getByRole("img", { name: "Deployment · no environment" })).toBeVisible();
   },
 };

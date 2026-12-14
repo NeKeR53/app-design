@@ -11,7 +11,7 @@ Ne pas l'utiliser pour :
 ## Anatomie
 Deux colonnes au-delà de 1024 px (réglages à gauche, 360 px au plus ; aperçu à droite, collé en haut), une seule en dessous.
 1. **Partir du thème** (`Select`) : remplace tout le thème par un thème prêt.
-2. **Nom du thème** (`TextInput`) : `label` ; `name` en est tiré (minuscules, sans accent, tirets).
+2. **Nom du thème** (`TextInput`) : `label` ; `name` en est tiré (minuscules, sans accent, tirets). Un thème prêt inchangé montre son nom dans la langue des libellés (`themeDisplayName`, D-640), comme « Partir du thème » et les nuanciers ; son `label` enregistré ne change pas.
 3. **Aperçu** (`SegmentedControl` Clair / Sombre) : mode montré, et mode dont les couleurs sont éditées.
 4. **Couleurs** (`Fieldset`) : accent, fond principal, fond secondaire, fond et texte du menu (`ColorPicker` avec code hexadécimal ; nuancier tiré des thèmes prêts).
 5. **Forme et texte** : police (Système, Segoe UI Variable, Inter, chasse fixe), coins (Droits, Normaux, Arrondis), graisse des titres (Moyenne, Demi-grasse, Grasse).

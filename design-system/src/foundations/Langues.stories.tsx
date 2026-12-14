@@ -7,6 +7,7 @@ import { Select } from "../components/Select/Select";
 import { SearchInput } from "../components/SearchInput/SearchInput";
 import { FormattedValue } from "../components/FormattedValue/FormattedValue";
 import { Pagination } from "../components/Pagination/Pagination";
+import { SOCLE_THEMES, themeDisplayName } from "../themes";
 
 /**
  * Langues (D-636) : les libellés internes de socle-ui existent en français (référence), anglais, espagnol, italien
@@ -151,6 +152,28 @@ export const FonctionsSansTrou: Story = {
         await expect(`${id}.${key}: ${hole(out) ? String(out) : typeof out}`).toBe(`${id}.${key}: ${typeof run(fr[key])}`);
       }
     }
+  },
+};
+
+/**
+ * Noms des thèmes prêts (D-640) : chaque langue nomme chaque thème de `SOCLE_THEMES`. Un thème de l'utilisateur,
+ * même parti d'un thème prêt, garde son `label`.
+ */
+export const NomsDesThemes: Story = {
+  render: () => <Demo />,
+  play: async () => {
+    for (const { id } of SOCLE_LOCALES) {
+      const m = socleMessages(id);
+      await expect(Object.keys(m.themePresetNames).sort()).toEqual(SOCLE_THEMES.map((t) => t.name).sort());
+      for (const t of SOCLE_THEMES) await expect(`${id}.${t.name}: ${themeDisplayName(t, m).length > 0}`).toBe(`${id}.${t.name}: true`);
+    }
+    await expect(SOCLE_THEMES.map((t) => themeDisplayName(t, frenchMessages))).toEqual(SOCLE_THEMES.map((t) => t.label));
+    const en = socleMessages("en");
+    await expect(SOCLE_THEMES.map((t) => themeDisplayName(t, en))).toEqual(["Neutral", "High contrast", "Slate", "Sand", "Forest"]);
+    await expect(themeDisplayName(SOCLE_THEMES[2]!, socleMessages("de"))).toBe("Schiefer");
+    await expect(themeDisplayName({ ...SOCLE_THEMES[2]!, label: "Mon ardoise" }, en)).toBe("Mon ardoise");
+    await expect(themeDisplayName({ name: "maison", label: "Maison" }, en)).toBe("Maison");
+    await expect(themeDisplayName({ name: "sans-nom" }, en)).toBe("sans-nom");
   },
 };
 

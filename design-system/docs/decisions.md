@@ -4752,3 +4752,11 @@
 - Raison : retour d'Alexandre sur Alfred (Plugins → Skills) : « la colonne Nom est trop grande et ne peut pas se réduire ». Le nom prenait toute la place, sans poignée, et la description, souvent la plus longue, restait à 140 px.
 - Options écartées : une `width` ou un `grow` réglés par l'app (contraire à D-172) ; une poignée sur le nom sans `grow` ailleurs (la place libre resterait vide à droite).
 - Validation : retour d'Alexandre, 2026-12-14. Story `Gabarits/ListPage` : `LargeurDesColonnes`.
+
+## D-640 — Noms des thèmes prêts dans la langue choisie
+- Date : 2026-12-14
+- Portée : `themeDisplayName`, messages `themePresetNames` (type `SocleThemePresetNames`), `ThemeEditor`, `StatusTiles`, `OnboardingPage`. Complète D-633, D-634 et D-636.
+- Décision : le nom affiché d'un thème prêt vient des libellés de la langue (`themePresetNames[name]`). `theme.name` reste l'identifiant stable ; `label` reste le nom français du thème prêt. Un thème est traité comme prêt s'il a le `name` d'un thème de `SOCLE_THEMES` et son `label` d'origine (ou aucun) ; sinon son `label` s'affiche tel quel. Les derniers textes visibles en dur en français passent aussi par les libellés : verdicts de `StatusTiles`, « aucun environnement », bouton de fermeture d'`OnboardingPage`.
+- Raison : demande d'Alexandre (2026-12-14) : avec une autre langue, les noms des thèmes restaient en français.
+- Options écartées : traduire `label` dans les fichiers de thème (un thème est une donnée sans langue, et `label` est écrit dans les thèmes enregistrés) ; changer `name` (casse `data-socle-theme` et les choix mémorisés).
+- Validation : stories `Fondations/Langues` `NomsDesThemes` (chaque langue nomme chaque thème prêt ; noms anglais et allemand ; un thème de l'utilisateur garde son `label`), `Patterns/ThemeEditor` `EnAnglais`, `Composants/StatusTiles` `EnAnglais`.

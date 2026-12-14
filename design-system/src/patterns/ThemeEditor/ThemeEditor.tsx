@@ -8,7 +8,7 @@ import { useMessages } from "../../provider/SocleProvider";
 import { accentVariables } from "../../provider/SocleProvider";
 import { themeContrastIssues, type SocleTheme, type ThemeMode, type ThemeToken } from "../../provider/theme";
 import { accentIssues } from "../../provider/themeIO";
-import { SOCLE_THEMES } from "../../themes";
+import { SOCLE_THEMES, findSocleTheme, themeDisplayName } from "../../themes";
 import type { SocleMessages } from "../../i18n/messages";
 import { Alert } from "../../components/Alert/Alert";
 import { ColorPicker, type ColorOption } from "../../components/ColorPicker/ColorPicker";
@@ -159,19 +159,19 @@ function cornersOf(theme: SocleTheme): CornerId {
 }
 
 /** Nuancier d'un token : les valeurs des thèmes de départ pour ce mode, sans doublon. */
-function swatches(themes: readonly SocleTheme[], token: ThemeToken, mode: ThemeMode): ColorOption[] {
+function swatches(themes: readonly SocleTheme[], token: ThemeToken, mode: ThemeMode, m: SocleMessages): ColorOption[] {
   const seen = new Set<string>();
   const out: ColorOption[] = [];
   const base = BASE[mode][token];
   if (base) {
     seen.add(base);
-    out.push({ value: base, name: themes[0]?.label ?? themes[0]?.name ?? "—" });
+    out.push({ value: base, name: themes[0] ? themeDisplayName(themes[0], m) : "—" });
   }
   for (const t of themes) {
     const v = t[mode]?.[token];
     if (!v || !/^#[0-9a-f]{6}$/i.test(v) || seen.has(v.toLowerCase())) continue;
     seen.add(v.toLowerCase());
-    out.push({ value: v, name: t.label ?? t.name });
+    out.push({ value: v, name: themeDisplayName(t, m) });
   }
   return out.slice(0, 12);
 }
@@ -272,6 +272,7 @@ function Choice(props: SegmentedSingleProps) {
 function ThemeEditorView({ value, onChange, previewMode, defaultPreviewMode = "light", onPreviewModeChange, themes = SOCLE_THEMES }: ThemeEditorProps) {
   const m = useMessages();
   const [ownMode, setOwnMode] = useState<ThemeMode>(defaultPreviewMode);
+  const [nameTyped, setNameTyped] = useState(false);
   const mode = previewMode ?? ownMode;
   const setMode = (next: ThemeMode) => {
     if (previewMode === undefined) setOwnMode(next);
@@ -300,7 +301,10 @@ function ThemeEditorView({ value, onChange, previewMode, defaultPreviewMode = "l
   };
   const color = (token: ThemeToken) => value[mode]?.[token] ?? themePreviewVariables(value, mode)[`--${token}`] ?? "";
 
-  const startOptions = themes.map((t) => ({ id: t.name, label: t.label ?? t.name }));
+  const startOptions = themes.map((t) => ({ id: t.name, label: themeDisplayName(t, m) }));
+  // Un thème prêt inchangé montre son nom dans la langue des libellés (D-640) ; le `label` enregistré ne change pas.
+  // Dès que l'utilisateur tape un nom, le champ montre ce qu'il tape, même « Ardoise ».
+  const shownName = nameTyped ? (value.label ?? "") : value.label !== undefined || findSocleTheme(value.name) ? themeDisplayName(value, m) : "";
   const fonts: Array<{ id: FontId; label: string }> = [
     { id: "system", label: m.themeFontSystem },
     { id: "segoe", label: "Segoe UI Variable" },
@@ -317,14 +321,19 @@ function ThemeEditorView({ value, onChange, previewMode, defaultPreviewMode = "l
           value={startFrom}
           onChange={(id) => {
             const preset = themes.find((t) => t.name === id);
-            if (preset) onChange(structuredClone(preset));
+            if (!preset) return;
+            setNameTyped(false);
+            onChange(structuredClone(preset));
           }}
         />
         <TextInput
           label={m.themeName}
-          value={value.label ?? ""}
+          value={shownName}
           maxLength={64}
-          onChange={(label) => update({ label, name: slug(label) })}
+          onChange={(label) => {
+            setNameTyped(true);
+            update({ label, name: slug(label) });
+          }}
         />
         <Choice
           label={m.themePreviewMode}
@@ -338,15 +347,15 @@ function ThemeEditorView({ value, onChange, previewMode, defaultPreviewMode = "l
         <Fieldset legend={`${m.themeColors} · ${mode === "dark" ? m.themeDark : m.themeLight}`}>
           <ColorPicker
             label={m.themeAccent}
-            colors={swatches(themes, "accent", "light")}
+            colors={swatches(themes, "accent", "light", m)}
             value={value.light?.accent ?? BASE.light.accent ?? ""}
             onChange={setAccent}
             allowsCustom
           />
-          <ColorPicker label={m.themeSurface} colors={swatches(themes, "surface", mode)} value={color("surface")} onChange={(v) => setToken("surface", v)} allowsCustom contrastWith={color("fg")} />
+          <ColorPicker label={m.themeSurface} colors={swatches(themes, "surface", mode, m)} value={color("surface")} onChange={(v) => setToken("surface", v)} allowsCustom contrastWith={color("fg")} />
           <ColorPicker
             label={m.themeSurfaceSide}
-            colors={swatches(themes, "surface-side", mode)}
+            colors={swatches(themes, "surface-side", mode, m)}
             value={color("surface-side")}
             onChange={(v) => setToken("surface-side", v)}
             allowsCustom
@@ -354,7 +363,7 @@ function ThemeEditorView({ value, onChange, previewMode, defaultPreviewMode = "l
           />
           <ColorPicker
             label={m.themeSideBg}
-            colors={swatches(themes, "surface-side", mode)}
+            colors={swatches(themes, "surface-side", mode, m)}
             value={value[mode]?.["side-bg"] ?? color("surface-side")}
             onChange={(v) => setToken("side-bg", v)}
             allowsCustom
@@ -362,7 +371,7 @@ function ThemeEditorView({ value, onChange, previewMode, defaultPreviewMode = "l
           />
           <ColorPicker
             label={m.themeSideFg}
-            colors={swatches(themes, "fg", mode)}
+            colors={swatches(themes, "fg", mode, m)}
             value={value[mode]?.["side-fg"] ?? color("fg")}
             onChange={(v) => setToken("side-fg", v)}
             allowsCustom

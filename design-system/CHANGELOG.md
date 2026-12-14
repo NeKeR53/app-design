@@ -2,7 +2,18 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
-## [2.14.0] — 2026-12-14
+## [2.15.0] — 2026-12-14
+
+### Ajouté
+- `themeDisplayName(theme, messages)` : nom à afficher d'un thème (D-640). Un thème prêt inchangé prend son nom dans la langue des libellés ; un thème de l'utilisateur garde son `label`, sinon son `name`. Type `SocleThemePresetNames`.
+- Libellés `themePresetNames` (noms des thèmes prêts : Neutre, Contraste élevé, Ardoise, Sable, Forêt), en français, anglais, espagnol, italien et allemand.
+- Libellés `statusTileSuccess`, `statusTileWarning`, `statusTileDanger`, `statusTileNeutral`, `statusTileState`, `statusTileNoEnvironment`.
+
+### Corrigé
+- `ThemeEditor` : « Partir du thème », les nuanciers et le champ Nom montrent les thèmes prêts dans la langue choisie (D-640). `theme.name` et le `label` enregistré ne changent pas.
+- `StatusTiles` : le verdict lu par la lecture d'écran (« conforme », « en échec »…) et « aucun environnement » suivent la langue. En français, rien ne change.
+- `OnboardingPage` : sans `closeLabel`, le bouton de fermeture prend `messages.close` au lieu de « Fermer » en dur.
+
 
 ### Changé
 - `ListPage` (variante `table`) : la première colonne de texte après le nom (une description) prend la place restante ; le nom part de 240 px et se règle comme les autres colonnes (D-639). Avant, le nom prenait toute la place restante, sans poignée, et la description restait à 140 px. Sans autre colonne de texte, rien ne change.

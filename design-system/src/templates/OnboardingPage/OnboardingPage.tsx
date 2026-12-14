@@ -5,6 +5,7 @@
 import { X } from "../../icons";
 import { type ReactNode, useId, memo, type MemoExoticComponent } from "react";
 import { IconButton } from "../../components/IconButton/IconButton";
+import { useMessages } from "../../provider/SocleProvider";
 
 export interface OnboardingPageProps {
   /** Titre de l'étape (`h1`). */
@@ -15,7 +16,7 @@ export interface OnboardingPageProps {
   progress?: ReactNode;
   /** Fermer l'accueil : bouton en haut à droite. */
   onClose?: () => void;
-  /** Libellé du bouton de fermeture. Défaut : « Fermer ». */
+  /** Libellé du bouton de fermeture. Défaut : `messages.close` (« Fermer »). */
   closeLabel?: string;
   /** Contenu de l'étape : champs, choix, explications. */
   children?: ReactNode;
@@ -26,14 +27,15 @@ export interface OnboardingPageProps {
 }
 
 /** Panneau de 600 px au plus, 24 px de marge intérieure, 16 px entre les blocs. */
-function OnboardingPageView({ title, intro, progress, onClose, closeLabel = "Fermer", children, secondaryActions, primaryAction }: OnboardingPageProps) {
+function OnboardingPageView({ title, intro, progress, onClose, closeLabel, children, secondaryActions, primaryAction }: OnboardingPageProps) {
+  const m = useMessages();
   const titleId = useId();
   return (
     <main className="grid min-h-screen place-items-center overflow-y-auto bg-surface-side px-4 py-8 text-fg">
       <section aria-labelledby={titleId} className="box-border flex w-full max-w-[600px] flex-col gap-4 rounded-lg border border-line bg-surface p-6 shadow-md">
         {onClose ? (
           <div className="flex justify-end">
-            <IconButton icon={<X />} label={closeLabel} onPress={onClose} />
+            <IconButton icon={<X />} label={closeLabel ?? m.close} onPress={onClose} />
           </div>
         ) : null}
         {progress}

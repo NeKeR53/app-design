@@ -119,5 +119,17 @@ export const EnAnglais: Story = {
     const c = within(canvasElement);
     await expect(c.getByRole("img", { name: "Theme preview" })).toBeTruthy();
     await expect(c.getByText(/the theme can be saved/)).toBeTruthy();
+    // Noms des thèmes prêts dans la langue (D-640) ; le thème garde son name et son label d'origine.
+    await expect(c.getByRole("textbox", { name: /^Theme name/ })).toHaveValue("Neutral");
+    await userEvent.click(c.getByRole("button", { name: /Start from/ }));
+    await userEvent.click((await within(document.body).findAllByRole("option", { name: "Slate" })).at(-1)!);
+    await waitFor(() => expect(state(canvasElement).name).toBe("ardoise"));
+    await expect(state(canvasElement).label).toBe("Ardoise");
+    await expect(c.getByRole("textbox", { name: /^Theme name/ })).toHaveValue("Slate");
+    // Un nom tapé par l'utilisateur est gardé tel quel.
+    await userEvent.clear(c.getByRole("textbox", { name: /^Theme name/ }));
+    await userEvent.type(c.getByRole("textbox", { name: /^Theme name/ }), "Ardoise maison");
+    await waitFor(() => expect(state(canvasElement).label).toBe("Ardoise maison"));
+    await expect(c.getByRole("textbox", { name: /^Theme name/ })).toHaveValue("Ardoise maison");
   },
 };
