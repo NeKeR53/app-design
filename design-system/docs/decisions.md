@@ -4744,3 +4744,11 @@
 - Raison : en intégrant 2.12.0 dans Alfred, `ThemeEditor` dans une modale `xl` collait au bord. Le corps sans marge de `xl` reste voulu pour un gabarit (`SettingsPage`), un tableau à panneau de détail ou un aperçu : Alfred et OneApp en ont plusieurs (réglages, moniteur de performance, secrets), qu'une marge par défaut aurait doublée.
 - Options écartées : une marge par défaut en `xl` (double la marge des gabarits existants) ; une marge propre à `ThemeEditor` (ne vaut que pour lui, et doublerait dans une page).
 - Validation : story `Composants/Modal` `MargeDuCorps` : `xl` à 0, `xl` avec `standard` égale à `lg`.
+
+## D-639 — Dans ListPage, la description prend la place, le nom se règle
+- Date : 2026-12-14
+- Portée : `ListPage`, variante `table`. Complète D-172 (le type décide de la largeur), D-067 (colonnes réglables) et D-477 (colonnes `grow`).
+- Décision : la première colonne de texte après le nom (type `text`, pas un interrupteur) reçoit `grow` : elle prend la place restante. Le nom part alors de 240 px et se règle comme les autres colonnes ; la largeur choisie est mémorisée. Une liste sans autre colonne de texte ne change pas : le nom prend la place restante.
+- Raison : retour d'Alexandre sur Alfred (Plugins → Skills) : « la colonne Nom est trop grande et ne peut pas se réduire ». Le nom prenait toute la place, sans poignée, et la description, souvent la plus longue, restait à 140 px.
+- Options écartées : une `width` ou un `grow` réglés par l'app (contraire à D-172) ; une poignée sur le nom sans `grow` ailleurs (la place libre resterait vide à droite).
+- Validation : retour d'Alexandre, 2026-12-14. Story `Gabarits/ListPage` : `LargeurDesColonnes`.

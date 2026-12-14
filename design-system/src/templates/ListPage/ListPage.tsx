@@ -452,10 +452,13 @@ export function ListPage<Row extends { id: string }>({
       list = <List label={title} items={listItems} {...(thumbnail ? { leading: "thumbnail" as const } : {})} {...selectionProps} {...actionsOf} />;
     }
   } else {
+    // Colonne de texte qui prend la place restante : la première colonne de texte après le nom (une description). Le
+    // nom garde alors sa largeur par défaut et se règle comme les autres colonnes (D-639).
+    const growIndex = columns.findIndex((c, i) => i > 0 && !c.switch && (c.type ?? "text") === "text");
     const tableColumns: TableColumn[] = columns.map((c, i) => {
       // Une case à interrupteur garde la largeur d'un oui / non (D-631).
       const l = c.switch && i > 0 ? { align: "start" as const, width: 90 } : valueLayout(c.type);
-      return { id: c.id, label: c.label, align: l.align, sortable: c.sortable ?? true, ...(i > 0 && l.width ? { width: l.width } : {}), ...(c.required ? { required: true } : {}) };
+      return { id: c.id, label: c.label, align: l.align, sortable: c.sortable ?? true, ...(i > 0 && l.width ? { width: l.width } : {}), ...(i === growIndex ? { grow: true } : {}), ...(c.required ? { required: true } : {}) };
     });
     // Interrupteur d'une case (D-631) : sa valeur est celle de la colonne.
     const switchOf = (row: Row, id: string): TableCellSwitch | undefined => {

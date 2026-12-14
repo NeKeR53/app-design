@@ -937,3 +937,43 @@ export const ColonneInterrupteur: Story = {
     await expect(c.getByRole("switch", { name: "Activer Classer les factures" })).toBeChecked();
   },
 };
+
+/**
+ * Largeurs (D-639) : la première colonne de texte après le nom (ici la description) prend la place restante ; le nom
+ * part de 240 px et a sa poignée, comme les autres colonnes.
+ */
+interface Skill {
+  id: string;
+  nom: string;
+  description: string;
+  origine: string;
+}
+const SKILLS: Skill[] = [
+  { id: "pdf", nom: "pdf", description: "Lit, remplit et fusionne des PDF ; extrait leurs tableaux et leurs images.", origine: "APM" },
+  { id: "docx", nom: "docx", description: "Crée et modifie des documents Word, avec suivi des modifications.", origine: "Espace" },
+];
+export const LargeurDesColonnes: Story = {
+  render: () => (
+    <div className="h-[360px] w-[1000px] border border-line bg-surface">
+      <ListPage<Skill>
+        title="Skills"
+        empty={{ title: "Aucun skill", description: "Les skills apparaissent ici." }}
+        rows={SKILLS}
+        columns={[
+          { id: "nom", label: "Nom" },
+          { id: "description", label: "Description" },
+          { id: "origine", label: "Origine" },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const header = (name: string) => c.getByRole("columnheader", { name: new RegExp(`^${name}`) }).getBoundingClientRect().width;
+    // Le nom a sa poignée de largeur.
+    await expect(c.getByRole("columnheader", { name: /^Nom/ }).querySelector(".cursor-col-resize")).not.toBeNull();
+    await waitFor(() => expect(header("Nom")).toBeLessThan(300));
+    await expect(header("Description")).toBeGreaterThan(header("Nom"));
+  },
+};
+

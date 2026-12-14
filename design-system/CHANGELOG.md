@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.14.0] — 2026-12-14
+
+### Changé
+- `ListPage` (variante `table`) : la première colonne de texte après le nom (une description) prend la place restante ; le nom part de 240 px et se règle comme les autres colonnes (D-639). Avant, le nom prenait toute la place restante, sans poignée, et la description restait à 140 px. Sans autre colonne de texte, rien ne change.
+
 ## [2.13.0] — 2026-12-14
 
 Fusion de socle-1.87-cadre (2.4.0 à 2.10.1, D-616 à D-630) dans la lignée 2.12 : toutes ses versions sont ci-dessous, dans l'ordre. Aucune décision de 2.4.0 à 2.10.1 n'est contredite par 2.11.0 ou 2.12.0.

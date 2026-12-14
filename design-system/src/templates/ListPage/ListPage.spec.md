@@ -67,7 +67,7 @@ Ne pas l'utiliser pour :
 | `dropLabel` | `string` | « Déposez les fichiers pour les ajouter » (i18n) | Texte du cadre de dépôt. |
 
 ## Exclus
-- Pas de rendu de cellule libre ni de largeur de colonne fixée par l'app : le type décide (D-172).
+- Pas de rendu de cellule libre ni de largeur de colonne fixée par l'app : le type décide (D-172). La première colonne de texte après le nom prend la place restante ; le nom part de 240 px et se règle (D-639).
 - Pas de vues enregistrées ni de boutons segmentés dans la barre : les vues d'une page vont dans les onglets de l'`AppShell` (D-021).
 - Pas de bouton « Actualiser » dans le gabarit : l'app le met dans ses actions si elle en a besoin.
 - Pas de visuel libre (icône, avatar) en `list` : seulement l'aperçu de `thumbnail` (D-414).
@@ -102,6 +102,7 @@ Ne pas l'utiliser pour :
 | Un filtre garde les lignes dont la valeur est la clé choisie (ou la contient, pour une liste) ; les filtres se combinent en ET (D-174) | verrouillé | `Filtres` |
 | « Effacer la recherche » vide la recherche et les filtres (D-176) | verrouillé | `AucunResultat` |
 | Tri au clic sur l'en-tête, sur la valeur et non sur le texte ; vides en dernier (D-172) | verrouillé | `Tri` |
+| Largeurs (variante `table`) : la première colonne de texte après le nom (une description) prend la place restante ; le nom part de 240 px ; toutes les colonnes se règlent, nom compris, et la largeur est mémorisée. Sans autre colonne de texte, le nom prend la place restante (D-639) | verrouillé | `LargeurDesColonnes` |
 | Les filtres, le tri, les colonnes masquées et les lignes par page sont mémorisés par page ; la recherche et la sélection ne le sont pas (D-177) | verrouillé | `Memorisation`, `Colonnes`, `LignesParPage` |
 | Pied « more » : « 50 sur 312 » et « Afficher plus » ajoute une page ; « pages » : « 1–50 sur 312 » et `Pagination` (numéros, précédente, suivante ; focus gardé dans la pagination) ; une nouvelle page s'affiche depuis le haut ; une recherche ou un filtre ramène à la page 1 (D-175, D-359) | verrouillé | `Pagination`, `PaginationDefilement`, `AfficherPlus` |
 | Tout tient sur une page : le pied ne montre que le compteur « 12 éléments » (D-175) | verrouillé | `ParDefaut` |
