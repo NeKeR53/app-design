@@ -2,8 +2,9 @@
  * Messages en file d'attente (D-373, D-443). Spec : MessageQueue.spec.md.
  * `list` (défaut) : en tête du cadre de ChatComposer, une ligne de 24 px par message : poignée (glisser, ou flèches
  * haut et bas), aperçu sur une ligne, Modifier, Retirer, « Envoyer maintenant ».
- * `stack` : pile repliée au-dessus du cadre ; au survol ou au focus, elle se déplie en cartes qu'on glisse entières,
- * qu'on modifie sur place, qu'on envoie (↑) ou qu'on retire (×). L'ordre affiché suit le glissement ; l'app reçoit
+ * `stack` : au-dessus du cadre, une ligne comme celle de PlanTracker, le prochain message et « +N » (D-650) ; au survol
+ * ou au focus, la liste grandit vers le haut, une ligne par message, qu'on glisse entière, qu'on modifie sur place,
+ * qu'on envoie (↑) ou qu'on retire (×). L'ordre affiché suit le glissement ; l'app reçoit
  * l'ordre final au relâchement.
  */
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement } from "react";
@@ -11,7 +12,7 @@ import { Button } from "react-aria-components/Button";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { useReorder } from "../../lib/reorder";
 import { useMessages } from "../../provider/SocleProvider";
-import { ArrowUp, Clock, ExternalArrow, GripVertical, Pencil, X } from "../../icons";
+import { ArrowUp, ChevronUp, Clock, ExternalArrow, GripVertical, Pencil, X } from "../../icons";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { MentionText } from "../MentionInput/MentionInput";
 import type { MentionReference } from "../MentionInput/mentions";
@@ -168,7 +169,8 @@ function keyboardFocusIn(section: HTMLElement): boolean {
 /** Après la sortie du pointeur, la pile attend un peu avant de se replier : un passage rapide ne la fait pas clignoter. */
 const FOLD_DELAY = 150;
 
-const card = "flex min-h-8 min-w-0 items-center gap-1.5 rounded-md border bg-surface-raised py-1 pr-1 pl-2.5 text-sm text-fg shadow-sm";
+/** Ligne d'un message dans la liste dépliée : 28 px au moins, comme une étape de PlanTracker (D-650). */
+const row = "flex min-h-7 min-w-0 items-center gap-2 rounded-md border py-0.5 pr-0.5 pl-1.5 text-md text-fg";
 
 function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeText, isDisabled = false }: MessageQueueProps) {
   const m = useMessages();
@@ -239,7 +241,7 @@ function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeTex
       aria-label={m.queueLabel(items.length)}
       aria-describedby={hintId}
       data-open={open || undefined}
-      className="socle-box relative min-w-0 pt-2 font-sans"
+      className="socle-box relative min-w-0 font-sans text-fg"
       onPointerEnter={() => {
         clearTimeout(fold.current);
         setHovered(true);
@@ -262,28 +264,18 @@ function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeTex
       <span id={hintId} hidden>
         {m.queueWaiting}
       </span>
-      {/* Pile repliée : la prochaine carte, les autres en tranche derrière. Décorative : la liste reste lue. */}
-      <div aria-hidden="true" data-queue-stack="" className={cx("relative transition-opacity duration-[var(--dur-fast)] ease-standard", open && "opacity-0")}>
-        {rest > 1 && <div className="absolute inset-x-3 -top-2 h-8 rounded-md border border-line bg-surface-raised" />}
-        {rest > 0 && <div className="absolute inset-x-1.5 -top-1 h-8 rounded-md border border-line bg-surface-raised" />}
-        <div className={cx(card, "relative h-8 border-line pr-2.5")}>
-          <Clock size={12} className="shrink-0 text-fg-3" />
-          <span className="min-w-0 flex-1 truncate">
-            <MentionText text={next.text} references={next.references ?? []} />
-          </span>
-          {rest > 0 && <span className="shrink-0 text-xs text-fg-3 tabular-nums">{m.queueMore(rest)}</span>}
-        </div>
-      </div>
-      {/* Pile dépliée : par-dessus le relevé, ancrée en bas ; toujours dans le DOM pour le clavier et le lecteur d'écran. */}
+      {/*
+        Liste dépliée, comme le plan de PlanTracker (D-650) : posée sur la ligne, elle grandit vers le haut par-dessus
+        le relevé, dans le même cadre. Toujours dans le DOM pour le clavier et le lecteur d'écran.
+      */}
       <div
         data-queue-cards=""
         className={cx(
-          "absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 transition-[opacity,transform] duration-[var(--dur-fast)] ease-standard",
-          open ? "opacity-100" : "pointer-events-none translate-y-1 opacity-0",
+          "socle-box socle-focus-scroll absolute inset-x-0 bottom-full z-10 -mb-px max-h-[min(40cqh,360px)] overflow-auto overscroll-contain rounded-t-lg border border-b-0 border-line bg-surface px-1.5 pt-1.5 pb-1",
+          open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       >
-        <div className="px-1 text-xs text-fg-3">{m.queueLabel(items.length)}</div>
-        <ol className="m-0 flex list-none flex-col gap-1 p-0">
+        <ol className="m-0 flex list-none flex-col p-0">
           {ordered.map((item, index) => {
             const isEditing = editing === item.id;
             return (
@@ -295,16 +287,19 @@ function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeTex
                 data-sortable-id={item.id}
                 data-sortable-scope={scope}
                 className={cx(
-                  card,
+                  row,
                   "group/card focus-visible:outline-1 focus-visible:-outline-offset-1 outline-focus focus-visible:outline-solid",
                   // Pas de sélection de texte pendant un glisser ; le champ de modification garde la sienne.
-                  isEditing ? "border-accent" : "border-line select-none hover:border-line-strong",
+                  isEditing ? "border-accent" : "border-transparent select-none hover:bg-surface-side",
                   sortable && !isEditing && "cursor-grab touch-none",
                   draggedId === item.id && "opacity-40",
                 )}
                 onPointerDown={(event) => onCardPointer(event, item.id)}
                 onKeyDown={(event) => onCardKey(event, item)}
               >
+                <span aria-hidden="true" className="w-4 shrink-0 text-sm text-fg-3 tabular-nums">
+                  {index + 1}
+                </span>
                 {isEditing ? (
                   <textarea
                     // Modification sur place : le focus y va tout de suite.
@@ -312,7 +307,7 @@ function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeTex
                     aria-label={m.queueEdit(index + 1)}
                     value={draft}
                     rows={Math.min(6, Math.max(1, Math.ceil(draft.length / 60)))}
-                    className="m-0 min-w-0 flex-1 resize-none border-0 bg-transparent p-0 font-sans text-sm text-fg outline-none"
+                    className="m-0 min-w-0 flex-1 resize-none border-0 bg-transparent p-0 font-sans text-md text-fg outline-none"
                     onChange={(event) => setDraft(event.target.value)}
                     onFocus={(event) => event.currentTarget.setSelectionRange(draft.length, draft.length)}
                     onBlur={() => endEdit(true)}
@@ -346,6 +341,19 @@ function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeTex
             );
           })}
         </ol>
+      </div>
+      {/* Ligne repliée, comme celle de PlanTracker : le prochain message et « +N ». Décorative : la liste reste lue. */}
+      <div
+        aria-hidden="true"
+        data-queue-stack=""
+        className={cx("socle-box flex h-8 min-w-0 items-center gap-2 border border-line bg-surface px-3 text-md text-fg", open ? "rounded-b-lg" : "rounded-lg")}
+      >
+        <Clock size={14} className="shrink-0 text-fg-3" />
+        <span className="min-w-0 flex-1 truncate">
+          <MentionText text={next.text} references={next.references ?? []} />
+        </span>
+        {rest > 0 && <span className="shrink-0 text-sm text-fg-3 tabular-nums">{m.queueMore(rest)}</span>}
+        <ChevronUp size={14} className={cx("shrink-0 text-fg-3", open && "rotate-180")} />
       </div>
       <span id={`${hintId}-card`} hidden>
         {sortable ? m.queueCardHint : m.queueCardEditHint}

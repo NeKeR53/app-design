@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { PlanTracker } from "../PlanTracker/PlanTracker";
 import { MessageQueue, type QueuedMessage } from "./MessageQueue";
 
 const START: QueuedMessage[] = [
@@ -161,7 +162,7 @@ export const Desactivee: Story = {
   },
 };
 
-/* ===== Variante `stack` : pile repliée au-dessus de la saisie (D-443) ===== */
+/* ===== Variante `stack` : au-dessus de la saisie, dans le style de PlanTracker (D-443, D-650) ===== */
 
 const STACK: QueuedMessage[] = [
   { id: "a", text: "Puis ajoute un export CSV" },
@@ -204,7 +205,7 @@ function StackDemo({ initial = STACK, reject = false }: { initial?: QueuedMessag
 const cards = (root: HTMLElement) => root.querySelector("[data-queue-cards]") as HTMLElement;
 const isOpen = (root: HTMLElement) => getComputedStyle(cards(root)).opacity === "1";
 
-/** Repliée : la prochaine carte, « +2 », deux tranches derrière ; la liste reste lue par le lecteur d'écran. */
+/** Repliée : une ligne de 32 px, le prochain message et « +2 », sans ombre ; la liste reste lue par le lecteur d'écran. */
 export const PileRepliee: Story = {
   render: () => <StackDemo />,
   play: async ({ canvasElement }) => {
@@ -214,6 +215,10 @@ export const PileRepliee: Story = {
     await expect(stack).toHaveAttribute("aria-hidden", "true");
     await expect(stack).toHaveTextContent("Puis ajoute un export CSV");
     await expect(stack).toHaveTextContent("+2");
+    await expect(stack.getBoundingClientRect().height).toBe(32);
+    await expect(getComputedStyle(stack).boxShadow).toBe("none");
+    // Une seule ligne : pas de tranche empilée derrière.
+    await expect(stack.parentElement?.querySelectorAll("[data-queue-stack]")).toHaveLength(1);
     await waitFor(() => expect(isOpen(canvasElement)).toBe(false));
     const items = within(section).getAllByRole("listitem");
     await expect(items).toHaveLength(3);
@@ -353,5 +358,54 @@ export const PileUnSeulMessage: Story = {
     const section = within(canvasElement).getByRole("region", { name: "1 message en file" });
     await expect(section.querySelector("[data-queue-stack]")).not.toHaveTextContent("+");
     await expect(within(section).getByRole("listitem")).toHaveAccessibleDescription("Entrée pour modifier");
+  },
+};
+
+/**
+ * Dans le style de PlanTracker (D-650) : la ligne repliée a sa hauteur, son cadre et son fond ; dépliée, la liste
+ * grandit vers le haut dans le même cadre, une ligne par message, coupée d'une ellipse.
+ */
+export const CommePlanTracker: Story = {
+  render: () => (
+    <div className="flex w-[520px] flex-col gap-2 pt-48">
+      <PlanTracker
+        steps={[
+          { label: "Lire la demande", status: "done" },
+          { label: "Corriger l'envoi", status: "in_progress" },
+          { label: "Vérifier", status: "pending" },
+        ]}
+      />
+      <MessageQueue
+        variant="stack"
+        items={[...STACK, { id: "d", text: "Un message très long qui ne tient pas sur une seule ligne de la file : il doit être coupé d'une ellipse, jamais renvoyé à la ligne." }]}
+        onRemove={() => {}}
+        onSendNow={() => {}}
+        onReorder={() => {}}
+        onChangeText={() => {}}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const tracker = c.getByRole("button", { name: /Étape 2 sur 3/ });
+    const section = c.getByRole("region", { name: "4 messages en file" });
+    const line = section.querySelector("[data-queue-stack]") as HTMLElement;
+    const a = getComputedStyle(tracker);
+    const b = getComputedStyle(line);
+    await expect(line.getBoundingClientRect().height).toBe(tracker.getBoundingClientRect().height);
+    for (const key of ["borderTopColor", "borderTopWidth", "borderTopLeftRadius", "backgroundColor", "fontSize"] as const) await expect(b[key]).toBe(a[key]);
+    await userEvent.hover(section);
+    await waitFor(() => expect(isOpen(canvasElement)).toBe(true));
+    // Même cadre : la liste est posée sur la ligne, qui perd ses coins hauts.
+    const list = cards(canvasElement);
+    await expect(Math.round(list.getBoundingClientRect().bottom)).toBe(Math.round(line.getBoundingClientRect().top + 1));
+    await expect(getComputedStyle(line).borderTopLeftRadius).toBe("0px");
+    await expect(getComputedStyle(list).borderBottomWidth).toBe("0px");
+    for (const row of within(section).getAllByRole("listitem")) {
+      await expect(row.getBoundingClientRect().height).toBe(28);
+      const text = row.querySelector("[data-queue-text]") as HTMLElement;
+      await expect(getComputedStyle(text).whiteSpace).toBe("nowrap");
+      await expect(getComputedStyle(text).textOverflow).toBe("ellipsis");
+    }
   },
 };

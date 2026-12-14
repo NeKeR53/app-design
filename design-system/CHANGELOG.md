@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.22.0] — 2026-12-15
+
+### Modifié
+- `MessageQueue` `variant="stack"` : dans le style de `PlanTracker` (D-650). Repliée, une ligne de 32 px bordée, sans ombre : horloge, prochain message, « +N », chevron. Dépliée, la liste grandit vers le haut dans le même cadre, une ligne de 28 px par message, coupée d'une ellipse. Mêmes options et même comportement : rien à changer dans les apps.
+
 ## [2.21.0] — 2026-12-14
 
 ### Modifié

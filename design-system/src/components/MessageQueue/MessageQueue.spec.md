@@ -1,5 +1,5 @@
 # MessageQueue
-Statut : validé (2026-11-23 ; variante `stack` le 2026-12-01) — Version : prochaine version mineure (non publiée)
+Statut : validé (2026-11-23 ; variante `stack` le 2026-12-01, dans le style de `PlanTracker` le 2026-12-15) — Version : prochaine version mineure (non publiée)
 Validation : docs/validation/components/Chat-v1.html (Q9 A) ; variante `stack` : docs/validation/components/MessageQueue-v2.html (2026-12-01)
 
 ## Rôle
@@ -15,18 +15,18 @@ Dans le cadre de `ChatComposer`, en tête, séparée du texte par un filet `--li
 3. **Aperçu** sur une ligne, coupé d'une ellipse, texte `--fs-sm` en `--fg`, pastilles de références à leur place.
 4. **Actions** de 24 px, icône de 14 px, en `--fg-2` : « Modifier », « Retirer », « Envoyer maintenant » (↗).
 
-### Variante `stack` (D-443)
-Au-dessus du cadre de `ChatComposer`, décollée de 8 px (`queuePlacement="above"`) :
-1. **Pile repliée** : la prochaine carte (32 px, rayon `--radius-md`, `--surface-raised`, filet `--line`, `--shadow-sm`), horloge de 12 px en `--fg-3`, aperçu sur une ligne, « +N » en `--fs-xs` `--fg-3` ; derrière, une tranche par message de plus (deux au plus), décalées de 4 et 8 px vers le haut.
-2. **Pile dépliée** (survol ou focus) : par-dessus le relevé, ancrée en bas ; « 3 messages en file » en `--fs-xs` `--fg-3`, puis une carte par message, 4 px entre elles.
-3. **Carte** : aperçu sur une ligne ; au survol ou au focus de la carte, « Envoyer maintenant » (flèche ↑ de 14 px) et « Retirer » (× de 14 px), boutons de 22 px en `--fg-3`, sans fond au repos.
-4. **Modification sur place** : le texte devient un champ sans bord, la carte prend un filet `--accent`.
+### Variante `stack` (D-443, D-650)
+Au-dessus du cadre de `ChatComposer`, décollée de 8 px (`queuePlacement="above"`), dans le style de `PlanTracker` :
+1. **Ligne repliée** : 32 px, bordure 1 px `--line`, rayon `--radius-lg`, fond `--surface`, sans ombre, marges 12 px ; horloge de 14 px en `--fg-3`, prochain message en `--fs-md` `--fg` sur une ligne, « +N » en `--fs-sm` `--fg-3`, chevron vers le haut de 14 px en `--fg-3` (retourné quand la liste est dépliée).
+2. **Liste dépliée** (survol ou focus) : posée sur la ligne, elle grandit vers le haut, par-dessus le relevé ; bordure 1 px `--line` sans trait en bas, coins hauts arrondis, sans ombre. La ligne garde sa place et perd ses coins hauts : les deux forment un seul cadre. Hauteur bornée à 40 % de la page de chat (360 px au plus) ; elle défile au-delà.
+3. **Ligne d'un message** : 28 px, rang en `--fs-sm` `--fg-3`, aperçu en `--fs-md` sur une ligne, coupé d'une ellipse ; fond `--surface-side` au survol ; « Envoyer maintenant » (flèche ↑ de 14 px) et « Retirer » (× de 14 px), boutons de 22 px en `--fg-3`, sans fond au repos, visibles au survol ou au focus de la ligne.
+4. **Modification sur place** : le texte devient un champ sans bord, la ligne prend un filet `--accent`.
 
 ## Variantes
 | Variante | Usage |
 |---|---|
 | `list` (défaut) | En tête du cadre de `ChatComposer`, lignes de 24 px avec poignée (D-373). |
-| `stack` | Pile repliée au-dessus du cadre, dépliée au survol ; cartes glissées entières, modification sur place (D-443). |
+| `stack` | Une ligne au-dessus du cadre, comme `PlanTracker`, dépliée au survol ; une ligne par message, glissée entière, modification sur place (D-443, D-650). |
 
 ## Options
 | Option | Type | Défaut | Description |
@@ -54,9 +54,9 @@ Au-dessus du cadre de `ChatComposer`, décollée de 8 px (`queuePlacement="above
 | Ligne glissée | Ligne à 40 % ; une copie suit le pointeur (`--surface-raised`, `--shadow-md`). |
 | « Modifier » inactif | Opacité 40 %. |
 | Désactivée | Pas de poignée ; actions à 40 %. |
-| `stack` repliée | Prochaine carte, « +N », tranches ; la liste reste dans le DOM, transparente, pour le clavier et le lecteur d'écran. |
-| `stack` dépliée | Cartes par-dessus le relevé ; survol d'une carte : filet `--line-strong`, ↑ et × visibles. |
-| `stack` carte glissée | Carte à 40 % ; une copie suit le pointeur. La pile reste dépliée. |
+| `stack` repliée | La ligne : prochain message, « +N », chevron ; la liste reste dans le DOM, transparente, pour le clavier et le lecteur d'écran. |
+| `stack` dépliée | Liste posée sur la ligne, par-dessus le relevé ; survol d'une ligne : fond `--surface-side`, ↑ et × visibles. |
+| `stack` ligne glissée | Ligne à 40 % ; une copie suit le pointeur. La pile reste dépliée. |
 | `stack` modification | Champ sur plusieurs lignes, filet `--accent` ; la pile reste dépliée. |
 
 ## Comportement
@@ -69,12 +69,13 @@ Au-dessus du cadre de `ChatComposer`, décollée de 8 px (`queuePlacement="above
 | Refus de l'app (promesse rejetée) : l'ordre d'avant revient | verrouillé | `ReordonnementRefuse` |
 | Un seul message : horloge à la place de la poignée | verrouillé | `UnSeulMessage` |
 | Désactivée : pas de poignée, actions inactives | réglable | `Desactivee` |
-| `stack` : repliée au repos, prochaine carte et « +N » ; liste lue par le lecteur d'écran (D-443) | verrouillé | `PileRepliee`, `PileUnSeulMessage` |
+| `stack` : repliée au repos, une ligne de 32 px, prochain message et « +N » ; liste lue par le lecteur d'écran (D-443, D-650) | verrouillé | `PileRepliee`, `PileUnSeulMessage` |
+| `stack` : même hauteur, cadre, fond et texte que `PlanTracker` ; dépliée, la liste est posée sur la ligne, une ligne de 28 px par message, coupée d'une ellipse (D-650) | verrouillé | `CommePlanTracker` |
 | `stack` : dépliée au survol ou au focus ; repliée 150 ms après la sortie, jamais pendant un glisser, une modification ou avec le focus clavier dedans ; un focus venu d'un clic ne la retient pas (D-443) | verrouillé | `DepliageAuSurvol`, `PileGlisser`, `PileAuClavier` |
-| `stack` : la carte entière se glisse après 4 px ; `onReorder` au relâchement ; un glisser n'ouvre pas la modification (D-443) | verrouillé | `PileGlisser` |
+| `stack` : la ligne entière se glisse après 4 px ; `onReorder` au relâchement ; un glisser n'ouvre pas la modification (D-443) | verrouillé | `PileGlisser` |
 | `stack` : clic sur le texte ou Entrée, modification sur place ; Entrée garde, Échap annule ; message non modifiable : rien (D-443) | verrouillé | `ModifierSurPlace`, `PileAuClavier` |
 | `stack` : ↑ envoie, × retire, boutons de 22 px sans fond ni pastille (D-443) | verrouillé | `EnvoyerEtRetirer` |
-| `stack` : Alt + flèches haut et bas sur la carte la déplacent, le focus suit, déplacement annoncé (D-373, D-443) | verrouillé | `PileAuClavier` |
+| `stack` : Alt + flèches haut et bas sur la ligne la déplacent, le focus suit, déplacement annoncé (D-373, D-443) | verrouillé | `PileAuClavier` |
 
 ## Contenu
 - Aperçu : le texte du message ; « Texte collé » pour un collage seul.
@@ -88,16 +89,16 @@ Lignes de 24 px dans les deux densités ; actions de 24 px (cible minimale).
 | Tab | Poignée, puis « Modifier », « Retirer », « Envoyer maintenant », ligne après ligne. |
 | Flèches haut et bas (poignée) | Déplacent le message. |
 | Entrée, Espace | Activent l'action. |
-| Tab (`stack`) | Carte, puis ↑, puis ×, carte après carte. Le focus déplie la pile. |
-| Alt + flèches haut et bas (carte, `stack`) | Déplacent le message. |
-| Entrée (carte, `stack`) | Modifier sur place ; dans le champ, Entrée garde, Maj+Entrée va à la ligne, Échap annule. |
+| Tab (`stack`) | Ligne, puis ↑, puis ×, ligne après ligne. Le focus déplie la liste. |
+| Alt + flèches haut et bas (ligne, `stack`) | Déplacent le message. |
+| Entrée (ligne, `stack`) | Modifier sur place ; dans le champ, Entrée garde, Maj+Entrée va à la ligne, Échap annule. |
 
 ## Accessibilité
 - `section` nommée « 3 messages en file », décrite par « En file : part à la fin de l'étape en cours » ; liste ordonnée.
 - Poignée : « Déplacer le message 1 », décrite par « Flèches haut et bas pour réordonner ».
 - Actions nommées avec le rang : « Retirer le message 2 ».
 - Déplacement annoncé dans un `status`.
-- `stack` : la pile repliée est décorative (`aria-hidden`) ; chaque carte est nommée par son texte et décrite par « Glisser ou Alt + flèches haut et bas pour déplacer, Entrée pour modifier » ; le champ de modification est nommé « Modifier le message 2 ».
+- `stack` : la ligne repliée est décorative (`aria-hidden`) ; chaque message est nommé par son texte et décrite par « Glisser ou Alt + flèches haut et bas pour déplacer, Entrée pour modifier » ; le champ de modification est nommé « Modifier le message 2 ».
 
 ## Taille d'écran
 L'aperçu se coupe ; les actions gardent leur place.
@@ -112,7 +113,7 @@ Slot `queue` de `ChatComposer` : en tête du cadre pour `list` ; avec `queuePlac
 `Tooltip`, `Button` de React Aria, `MentionText`. Icônes internes `GripVertical`, `Clock`, `Pencil`, `X`, `ExternalArrow`, `ArrowUp`.
 
 ## Décisions
-D-001, D-373, D-442, D-443.
+D-001, D-373, D-442, D-443, D-650.
 
 ## Questions ouvertes
 Aucune.

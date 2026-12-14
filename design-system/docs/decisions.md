@@ -4834,3 +4834,11 @@
 - Raison : Alexandre (14 décembre 2026), capture d'une ligne de réglages à l'appui (« ● Pas donné à l'agent ») : la pastille grise arrondie est « moche ». La couleur du point suffit à repérer un état ; le fond en faisait une gélule qui attire l'œil sur un fait sans enjeu.
 - Options écartées : interdire les statuts dans les lignes de réglages (le statut y a sa place, D-456) ; garder le fond pour les seuls tons d'alerte (deux formes pour un même composant) ; un correctif dans Alfred (règle zéro CSS).
 - Validation : maquette avant/après validée par Alexandre (« ok »), 14 décembre 2026 ; story `Fondations/CouleurTeintee` : en clair et en sombre, chaque statut est sans fond et sans rayon, son libellé AA sur la surface.
+
+## D-650 — La file d'attente prend le style du suivi du plan
+- Date : 2026-12-15
+- Portée : `MessageQueue` `variant="stack"`. Remplace l'aspect de la pile de D-443 (carte avec ombre, tranches empilées, cartes séparées) ; le comportement de D-443 ne change pas (dépli au survol et au focus, glisser, modification sur place, ↑ et ×, message qui part en pointillés dans le relevé).
+- Décision : repliée, la file est une ligne comme celle de `PlanTracker` : 32 px, bordure `--line`, rayon `--radius-lg`, fond `--surface`, sans ombre ; horloge, prochain message, « +N », chevron. Dépliée, la liste grandit vers le haut, posée sur la ligne dans un seul cadre, une ligne de 28 px par message, coupée d'une ellipse, avec son rang ; ↑ et × au survol.
+- Raison : Alexandre (15 décembre 2026) : la liste de tâches au-dessus de la saisie est « très réussie » ; il veut la file dans le même style, le prochain message visible, et au survol tous les messages, « sur une ligne seulement ». Deux éléments empilés au-dessus de la saisie se lisent mieux avec une seule forme.
+- Options écartées : garder la pile de cartes (deux styles l'un au-dessus de l'autre) ; un menu déroulant (pas de glisser ni de modification sur place) ; un correctif dans Alfred (règle zéro CSS).
+- Validation : demande d'Alexandre, 15 décembre 2026, choix délégués ; story `CommePlanTracker` : même hauteur, bordure, rayon, fond et taille de texte que `PlanTracker` ; liste posée sur la ligne, lignes de 28 px sur une ligne.
