@@ -2,6 +2,15 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.20.0] — 2026-12-14
+
+### Ajouté
+- `ai/shell.json`, livré avec le paquet (D-648) : la coquille en données, lue dans les specs et les docs à la construction. Zones et options d'AppShell (et de `AppShell.PageBar`), zones de `Workspace`, usages du panneau de droite, gabarits, titres des décisions. Une app y vérifie que ses propres règles de placement suivent la version installée.
+- `npm run check` refuse une zone d'AppShell ou de `Workspace` qui n'a pas sa ligne dans layout-rules (D-648).
+
+### Modifié
+- layout-rules (D-648) : le panneau de droite a un usage choisi d'après le besoin (`detail`, `assistant`, `tools`, `preview`, `activity`) ; nouvelle section « Zones d'une page » (`Workspace` : `center`, `right`, `bottom`) ; `ListPage` sous `TopBarActionsProvider` sans en-tête, Actualiser en haut, le reste dans le bandeau (D-561, D-575) ; une ligne par élément (D-646). Aucun composant ne change.
+
 ## [2.19.1] — 2026-12-14
 
 ### Corrigé

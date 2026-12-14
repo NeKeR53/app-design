@@ -14,7 +14,8 @@ Ces règles s'appliquent à toutes les apps. Si aucune règle ne couvre un cas, 
 | `sidebar` → `workspace` | L'espace de travail ouvert et le menu pour en changer (D-231). | Le compte de la personne. |
 | `sidebar` → `account` | L'avatar, le nom et le plan ; le bouton Réglages (roue dentée). Tout en bas, sous les entrées fixes et l'espace de travail (D-232). | Toute autre action. |
 | `main` | Le gabarit de la page (ListPage, DetailPage, FormPage…). | La navigation globale. |
-| `detail` | Les propriétés de l'élément courant, modifiables sur place ; l'aide contextuelle ; les pièces jointes. Ce panneau est facultatif (D-018). | Le contenu principal, et les actions destructrices sans confirmation. |
+| `detail` (panneau de droite) | Ce qui sert **à côté** du contenu, un seul usage, choisi d'après le besoin (« Panneau de droite », plus bas) : le détail de l'élément choisi, un assistant, des outils, un aperçu ou une activité. Facultatif (D-018). Une nouvelle page le pose dans la zone droite d'un `Workspace` (D-598, D-648). | Le contenu principal, un formulaire, et les actions destructrices sans confirmation. |
+| `workspace` (zones de la page, D-598) | Une page en zones : `center` (toujours là, l'objet principal), `right` (le panneau de droite), `bottom` (terminaux, journaux, un onglet chacun). Chaque zone a un en-tête facultatif : onglets ou titre à gauche, actions de la zone à droite. Voir « Zones d'une page ». | Des blocs côte à côte d'une page qui défile (`PageGrid`), une fenêtre posée par-dessus (`Modal`). |
 | `tabbar` (mobile) | Quatre entrées principales au plus, puis « Plus » (D-003). | Les vues d'une page. |
 
 ## Comportements globaux
@@ -29,6 +30,32 @@ Ces règles s'appliquent à toutes les apps. Si aucune règle ne couvre un cas, 
 - **Échap** ferme ce qui flotte (overlay, feuille, détail en overlay, modale, menu).
 - **Fenêtre secondaire** : `Modal`, au-dessus de l'AppShell. Pied calé à droite : « Annuler », puis l'action (D-124). Sur mobile, `sm` et `md` centrées, `lg` et `xl` en plein écran (D-121).
 - **Confirmation** : seulement avant une action irréversible (D-007), par `useConfirm` : titre en question, phrase de conséquence, bouton au verbe de l'action (D-126 à D-128).
+
+## Zones d'une page : `Workspace` (D-598, D-648)
+Une page qui a plus d'un objet à montrer à la fois se compose en zones, jamais en blocs empilés.
+
+| Zone (`placement`) | Ce qui y va | Ce qui n'y va pas |
+|---|---|---|
+| `center` | L'objet principal : ce que l'utilisateur regarde 80 % du temps (une liste, un document, une conversation, un tableau de bord). Un seul gabarit. | Une seconde tâche, des onglets de vues (ils sont dans la barre du haut). |
+| `right` | Le panneau de droite, avec un seul usage (tableau suivant). | Le contenu principal, une liste à parcourir pour elle-même. |
+| `bottom` | Ce qui se surveille en travaillant : terminaux, journaux, sorties ; un onglet chacun. | L'objet principal, des réglages. |
+
+- En-tête de zone : onglets (`Tabs placement="content"`) ou titre à gauche, actions de la zone à droite (`IconButton`, `ActionBar zone="section"`). Les actions de toute la page vont dans la barre du haut ou dans le bandeau (D-575).
+- Une zone en ouvre une autre (`useWorkspace().open("right")`) : une pièce jointe de la conversation ouvre l'aperçu.
+- Les boutons d'affichage des zones sont dans la barre du haut d'AppShell. Une page rendue hors de l'arbre d'AppShell (cadre isolé) n'a pas ces boutons : ses zones droite et bas sont `display="fixed"`, ou pilotées par `isOpen`.
+
+### Panneau de droite : un usage, choisi d'après le besoin (D-648)
+Le panneau de droite (`detail` d'AppShell, ou zone `right` d'un `Workspace`) sert ce que l'utilisateur fait à côté du contenu. Le détail de l'élément choisi est un usage parmi cinq, pas le défaut.
+
+| Usage | Quand le prendre | Contenu |
+|---|---|---|
+| `detail` | L'utilisateur choisit un élément et veut voir ou modifier ses propriétés sans quitter sa tâche | `Drawer` : `header` de l'élément, `sections` de propriétés. Affiché seulement quand un élément est choisi. |
+| `assistant` | Il parle à un agent de ce que la page montre ; l'objet reste l'essentiel | Une conversation (`ChatTranscript`, `ChatComposer`) dans une section du `Drawer` |
+| `tools` | Il règle l'objet affiché : inspecteur, calques, légende, options d'affichage | Sections du `Drawer`, un réglage par ligne ; `TreeView`, `SortableList` |
+| `preview` | Il veut voir à côté le rendu de ce que la page produit ou édite | `ArtifactPreview`, `DocumentViewer`, `Markdown` |
+| `activity` | Il suit ce qui arrive à l'objet : historique, commentaires, journal | `EventTimeline`, `List`, `LogViewer` |
+
+Rien ne sert à côté du contenu (une page de lecture, un formulaire) : pas de panneau. Une page a un panneau au plus.
 
 ## Actions (D-111)
 
@@ -52,9 +79,10 @@ Une app décrit ses actions par des données (`Action`) et les passe à `ActionB
 ## Gabarits
 
 ### ListPage
-- `header` : titre et description courte.
-- `actions` : une action principale au plus, les autres en secondaire.
-- `toolbar` : recherche et filtres (D-174). Lignes cochées : barre de sélection à la place (D-178).
+- `header` : titre et description courte. Sous un `TopBarActionsProvider`, pas d'en-tête : le titre est celui de la barre du haut, la description n'est pas affichée (D-561).
+- `actions` : une action principale au plus, les autres en secondaire. Sous un `TopBarActionsProvider`, Actualiser monte dans la barre du haut et les autres restent à droite du bandeau gris (D-575).
+- `toolbar` : recherche et filtres (D-174) ; dans le bandeau gris, à gauche. Lignes cochées : barre de sélection à la place (D-178).
+- Une ligne par élément, par défaut : le sous-titre suit le nom, en plus pâle, et se coupe le premier (D-646). Deux lignes seulement sur demande (`lines="two"`, `rowDescriptionPlacement="below"`).
 - `list` : lignes, ou vignettes pour des éléments qu'on reconnaît à leur image (`layout="grid"`, D-414). On sélectionne au clic ou aux flèches, on ouvre au double-clic ou avec Entrée. L'ouverture ajoute une vue fermable.
 - File de tri : l'élément traité quitte la liste, la sélection passe au suivant (`advanceOnRemove`, D-415).
 - Fichiers déposés : sur toute la page, jamais dans un bloc de dépôt (D-416).
@@ -82,7 +110,8 @@ Une app décrit ses actions par des données (`Action`) et les passe à `ActionB
 Une page se comprend d'un coup d'œil. Avant de poser des blocs, on répartit ce qui a déjà sa zone :
 - les vues de la page (« À faire », « Questions », « Documents ») : les onglets de la barre du haut (D-021), jamais des blocs l'un sous l'autre ;
 - les actions de la page (importer, ajouter, exporter, actualiser) : la barre du haut ou l'en-tête du gabarit (D-111), jamais un bloc qui ne porte qu'une action ;
-- l'élément sélectionné : le panneau de détail (D-018), jamais une seconde zone de la page ;
+- l'élément sélectionné : le panneau de droite, usage `detail` (D-018, D-648), jamais une seconde zone de la page ;
+- un assistant, des outils, un aperçu ou une activité de l'objet affiché : le panneau de droite avec cet usage, ou une zone d'un `Workspace` (D-598) ;
 - un élément à lire ou traiter en entier : une vue fermable (D-021).
 
 Ce qui reste va dans le gabarit. Une collection est une `ListPage` qui prend toute la page. Une page composée tient ses informations clés sur un écran : des blocs courts côte à côte (`PageGrid`) plutôt qu'une longue pile. Une colonne étroite centrée ne sert qu'à lire (DetailPage, texte) ou à converser (ChatPage). Une colonne étroite **à côté** de l'objet principal est permise pour son assistant secondaire (une conversation, des outils de l'objet) : `PageGrid columns="main-side"`, recette « Atelier » (D-595, D-597). Un objet et l'assistant qui le crée sont un seul usage : une seule page, l'objet domine. Des exemples (questions types, premiers pas) vont dans l'état vide de la zone, et disparaissent avec lui.

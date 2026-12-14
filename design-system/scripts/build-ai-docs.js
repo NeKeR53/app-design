@@ -4,6 +4,7 @@
 //   ai/specs/<X>.md   ← spec de chaque composant, pattern et gabarit exporté
 //   ai/docs/*.md      ← principes, règles de placement, journal des décisions
 //   ai/recipes/       ← recettes de pages : <Nom>.md et ses captures <Nom>-clair.png, <Nom>-sombre.png (D-405)
+//   ai/shell.json     ← la coquille en données : zones, options, usages du panneau, décisions (D-648)
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -81,6 +82,43 @@ ${deprecated.map(([old, name]) => `- \`${old}\` → \`${name}\``).join("\n")}
 `
   : "";
 
+// 4. La coquille en données (D-648) : `ai/shell.json`, pour qu'une app vérifie ses propres règles de placement contre
+// la version installée. Tout est lu dans les specs et les docs : rien n'est écrit deux fois.
+const specText = (folder, name) => readFileSync(join(root, "src", folder, name, `${name}.spec.md`), "utf8");
+const sectionOf = (md, title) => (md.split(new RegExp(`^## ${title}\\s*$`, "m"))[1] ?? "").split(/^## /m)[0];
+const appShellSpec = specText("patterns", "AppShell");
+const workspaceSpec = specText("patterns", "Workspace");
+// Zones d'AppShell : les éléments numérotés de l'anatomie (« 1. `topbar` (obligatoire) : … »).
+const appShellZones = [...sectionOf(appShellSpec, "Anatomie").matchAll(/^\d+\. `([a-z-]+)`/gm)].map((m) => m[1]);
+// Options : première colonne des tableaux d'options (« `views` », « `activeView` / `onViewChange` »).
+const optionNames = (md) =>
+  [...md.matchAll(/^\| ([^|]+) \|/gm)].flatMap((m) =>
+    // Le fournisseur des actions des gabarits a sa propre ligne (« `TopBarActionsProvider` : `onChange` ») : il compte
+    // pour une option, sous son nom.
+    m[1].includes("`TopBarActionsProvider`") ? ["TopBarActionsProvider"] : [...m[1].matchAll(/`([A-Za-z][\w.]*)`/g)].map((n) => n[1]),
+  );
+const appShellOptions = [...new Set(optionNames(sectionOf(appShellSpec, "Options").split(/^### /m)[0]))];
+const pageBarOptions = [...new Set(optionNames((sectionOf(appShellSpec, "Options").split(/^### `AppShell\.PageBar`/m)[1] ?? "")))];
+const workspacePlacements = [...(workspaceSpec.match(/`placement` \| `([^`]+)`/)?.[1] ?? "").matchAll(/"(\w+)"/g)].map((m) => m[1]);
+const layoutRules = readFileSync(join(root, "docs", "layout-rules.md"), "utf8");
+// Usages du panneau de droite : le tableau « Usage | Quand le prendre | Contenu » de layout-rules.
+const panelTable = (layoutRules.split(/^### Panneau de droite.*$/m)[1] ?? "").split(/^##/m)[0];
+const panelUses = [...panelTable.matchAll(/^\| `(\w+)` \|/gm)].map((m) => m[1]);
+const decisionsMd = readFileSync(join(root, "docs", "decisions.md"), "utf8");
+const decisions = Object.fromEntries([...decisionsMd.matchAll(/^## (D-\d+) — (.+)$/gm)].map((m) => [m[1], m[2].trim()]));
+const templates = entries.filter((e) => e.kind === "templates").map((e) => ({ name: e.name, role: e.role }));
+const shell = {
+  version: pkg.version,
+  appShell: { zones: appShellZones, options: appShellOptions, pageBarOptions },
+  workspace: { placements: workspacePlacements },
+  panelUses,
+  templates,
+  decisions,
+};
+for (const [what, list] of [["zones d'AppShell", appShellZones], ["options d'AppShell", appShellOptions], ["zones de Workspace", workspacePlacements], ["usages du panneau", panelUses]])
+  if (list.length === 0) throw new Error(`ai/shell.json : aucune entrée pour ${what} (format de la spec ou de layout-rules changé ?)`);
+writeFileSync(join(out, "shell.json"), `${JSON.stringify(shell, null, 2)}\n`);
+
 // 3. Point d'entrée.
 const kindLabel = { components: "Composant", patterns: "Pattern", templates: "Gabarit" };
 const ai = `# ${pkg.name} ${pkg.version} — guide pour l'IA
@@ -115,6 +153,7 @@ ${entries.map((e) => `### ${e.name}\n${e.options || "Voir la spec."}\n`).join("\
 - [Règles de placement](docs/layout-rules.md)
 - [Journal des décisions](docs/decisions.md)
 - [Recettes de pages](recipes/)
+- [La coquille en données](shell.json) : zones d'AppShell et de Workspace, options, usages du panneau de droite, titres des décisions (D-648)
 `;
 writeFileSync(join(out, "AI.md"), ai);
-console.log(`ai/ écrit : AI.md, ${entries.length} specs, 3 docs, ${recipes.length} recettes`);
+console.log(`ai/ écrit : AI.md, shell.json, ${entries.length} specs, 4 docs, ${recipes.length} recettes`);

@@ -56,6 +56,23 @@ if (existsSync(recipes)) {
   }
 }
 
+// Règles de placement (D-648) : chaque zone d'AppShell (anatomie de sa spec) et chaque zone de Workspace (`placement`)
+// a sa ligne dans layout-rules.md. Une zone ajoutée au socle sans sa règle ferait dériver les apps qui la lisent.
+{
+  const rules = readFileSync(join("docs", "layout-rules.md"), "utf8");
+  const section = (md, title) => (md.split(new RegExp(`^## ${title}\\s*$`, "m"))[1] ?? "").split(/^## /m)[0];
+  const appShell = readFileSync(join("src", "patterns", "AppShell", "AppShell.spec.md"), "utf8");
+  const workspace = readFileSync(join("src", "patterns", "Workspace", "Workspace.spec.md"), "utf8");
+  const shellTable = section(rules, "AppShell");
+  for (const zone of [...section(appShell, "Anatomie").matchAll(/^\d+\. `([a-z-]+)`/gm)].map((m) => m[1]))
+    if (!new RegExp(`^\\| \`${zone}\``, "m").test(shellTable))
+      errors.push(`docs/layout-rules.md : la zone \`${zone}\` d'AppShell n'a pas sa ligne dans le tableau « AppShell » (D-648)`);
+  const zonesTable = (rules.split(/^## Zones d'une page.*$/m)[1] ?? "").split(/^##/m)[0];
+  for (const zone of [...(workspace.match(/`placement` \| `([^`]+)`/)?.[1] ?? "").matchAll(/"(\w+)"/g)].map((m) => m[1]))
+    if (!new RegExp(`^\\| \`${zone}\``, "m").test(zonesTable))
+      errors.push(`docs/layout-rules.md : la zone \`${zone}\` de Workspace n'a pas sa ligne dans « Zones d'une page » (D-648)`);
+}
+
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 // Sous-entrées à dépendances facultatives (D-300) : seules exceptions à l'entrée unique.
 const allowed = new Set([".", "./styles.css", "./base.css", "./theme.css", "./eslint-config", "./biome", "./markdown", "./markdown-editor", "./mermaid", "./office", "./package.json"]);
