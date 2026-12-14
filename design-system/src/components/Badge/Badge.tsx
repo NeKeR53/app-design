@@ -1,6 +1,6 @@
 /*
  * Statut : point et libellé (Badge), ou point seul nommé (BadgeDot).
- * Spec : Badge.spec.md. Décisions : D-160, D-161, D-162, D-496, D-497.
+ * Spec : Badge.spec.md. Décisions : D-160, D-161, D-162, D-496, D-497, D-649.
  */
 import { createContext, useContext } from "react";
 import { Focusable } from "react-aria-components/Focusable";
@@ -34,7 +34,7 @@ export interface BadgeProps {
   tone?: StatusTone;
 }
 
-/** Statut : point coloré et libellé, sans fond (D-160), ou à pastille teintée (D-468). */
+/** Statut : point coloré et libellé, sans fond, dans tous les modes (D-160, D-649). */
 export function Badge({ children, tone = "neutral" }: BadgeProps) {
   return (
     <span data-tone={tone} className="socle-badge inline-flex max-w-full min-w-0 shrink-0 items-center gap-1.5 font-sans text-xs whitespace-nowrap text-fg-2">

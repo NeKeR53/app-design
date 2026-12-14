@@ -35,7 +35,7 @@ En couleurs forcées (contraste élevé), la couleur disparaît et la forme du p
 | `tone` | `StatusTone` | `"neutral"` | Ton (voir Variantes). |
 
 ## Exclus
-- Pas de pastille à fond ni de fond teinté (D-160), sauf quand l'app est en `color="tinted"` : fond du ton à 13 %, contour seul pour `pending` ; point et libellé restent (D-468).
+- Pas de pastille à fond, de fond teinté ni de contour, en `color="tinted"` aussi (D-160, D-649) : la couleur reste sur le point.
 - Pas d'icône à la place du point, pas de couleur libre, pas de `className`.
 - Pas d'action au clic : un statut se modifie dans le panneau de détail.
 

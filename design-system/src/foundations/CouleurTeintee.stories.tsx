@@ -152,8 +152,12 @@ export const Teintee: Story = {
       await waitFor(async () => {
         await check("bouton principal", css(button).color, css(button).backgroundColor, 4.5);
       });
-      for (const b of canvasElement.querySelectorAll<HTMLElement>(".socle-badge"))
-        await check(`statut ${b.dataset.tone}`, css(b).color, b.dataset.tone === "pending" ? surface : css(b).backgroundColor, 4.5);
+      // Statut sans fond en teinté aussi (D-649) : le libellé se lit sur la surface.
+      for (const b of canvasElement.querySelectorAll<HTMLElement>(".socle-badge")) {
+        expect(css(b).backgroundColor, `${mode} : statut ${b.dataset.tone} sans fond`).toBe("rgba(0, 0, 0, 0)");
+        expect(css(b).borderRadius, `${mode} : statut ${b.dataset.tone} sans pastille`).toBe("0px");
+        await check(`statut ${b.dataset.tone}`, css(b).color, surface, 4.5);
+      }
       for (const a of canvasElement.querySelectorAll(".socle-avatar")) await check("avatar", css(a).color, css(a).backgroundColor, 4.5);
       const nav = canvasElement.querySelector("nav")!;
       for (const i of nav.querySelectorAll(".socle-hue")) {

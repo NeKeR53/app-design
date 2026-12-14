@@ -3407,7 +3407,7 @@
 ## D-468 — Statuts, avatars et ligne choisie teintés
 - Date : 2026-12-03
 - Portée : Badge, Avatar, List, Table, TreeView, TileGrid (assouplit D-160 et D-163 sur demande de l'app)
-- Décision : en `tinted`, `Badge` prend un fond de son ton à 13 % et un rayon plein (`pending` : un contour) ; point et libellé restent. `Avatar` prend une teinte stable tirée du nom. La ligne choisie est en accent à 9 % (`--row-selected`). En `neutral`, rien ne change.
+- Décision : en `tinted`, `Badge` prend un fond de son ton à 13 % et un rayon plein (`pending` : un contour) ; point et libellé restent (retiré par D-649 : le Badge n'a plus de fond). `Avatar` prend une teinte stable tirée du nom. La ligne choisie est en accent à 9 % (`--row-selected`). En `neutral`, rien ne change.
 - Raison : un état et une personne se repèrent d'un coup d'œil dans un tableau ; le sens reste dans le libellé.
 - Options écartées : points sans fond, avatars neutres.
 - Validation : docs/validation/components/Couleur-v1.html (Q5 B), par l'utilisateur, 1.38.0.
@@ -4826,3 +4826,11 @@
 - Raison : audit des règles d'Alfred (Alexandre, 14 décembre 2026) : « quand on change les éléments, les règles n'évoluent pas ». layout-rules disait encore que le panneau ne montre que les propriétés de l'élément courant, ne connaissait pas `Workspace`, et donnait un en-tête à `ListPage`. Les apps recopiaient ces règles à la main et ne pouvaient pas vérifier qu'elles suivaient la version installée.
 - Options écartées : une option `role` sur `Drawer` (l'usage change le contenu, pas le composant) ; un `shell.json` écrit à la main (il dériverait comme les règles) ; vérifier dans chaque app seulement (le socle doit d'abord tenir ses propres règles).
 - Validation : demande d'Alexandre, 14 décembre 2026 (« un shell avec des recommandations sur où placer les éléments, très dirigé ») ; `npm run check` échoue si une zone perd sa ligne (vérifié en retirant les lignes `tabbar` et `bottom`).
+
+## D-649 — Le statut n'a plus de pastille, même teinté
+- Date : 2026-12-14
+- Portée : `Badge` en `color="tinted"`. Revient sur la partie Badge de D-468 ; D-160 vaut dans tous les modes.
+- Décision : `Badge` est un point de 7 px coloré par le ton et un libellé en `--fg-2`, sans fond, sans rayon ni contour, en `neutral` comme en `tinted`. Le reste de D-468 ne change pas (avatars, ligne choisie).
+- Raison : Alexandre (14 décembre 2026), capture d'une ligne de réglages à l'appui (« ● Pas donné à l'agent ») : la pastille grise arrondie est « moche ». La couleur du point suffit à repérer un état ; le fond en faisait une gélule qui attire l'œil sur un fait sans enjeu.
+- Options écartées : interdire les statuts dans les lignes de réglages (le statut y a sa place, D-456) ; garder le fond pour les seuls tons d'alerte (deux formes pour un même composant) ; un correctif dans Alfred (règle zéro CSS).
+- Validation : maquette avant/après validée par Alexandre (« ok »), 14 décembre 2026 ; story `Fondations/CouleurTeintee` : en clair et en sombre, chaque statut est sans fond et sans rayon, son libellé AA sur la surface.
