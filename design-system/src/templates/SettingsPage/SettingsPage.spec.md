@@ -4,6 +4,7 @@ Validation : docs/validation/components/SettingsPage-v1.html — par délégatio
 Types `choice` et `selects`, `isLoading` de section : depuis 1.34.0 — docs/validation/components/SettingsPage-v2.html, par délégation de l'utilisateur, 2026-12-01 (D-451 à D-453).
 `statusColumn` de section : depuis 1.36.0 — docs/validation/components/SettingsPage-v3.html, par délégation de l'utilisateur, 2026-12-02 (D-456).
 `advanced` de section : depuis 2.16.0 — docs/validation/components/SettingsPage-v5.html, choix de l'utilisateur (Alexandre), 2026-12-14 (D-643).
+`content` de rubrique (rubrique pleine) : depuis 2.17.0 — docs/validation/components/SettingsPage-v6.html, demande de l'utilisateur (Alexandre : « tout doit être dans le panneau Réglages »), 2026-12-14 (D-644).
 
 ## Rôle
 Gabarit des réglages d'une app (D-015) : une navigation par rubriques à gauche, le contenu de la rubrique à droite, des lignes de réglage qui s'appliquent tout de suite (D-007). L'app décrit ses réglages par des données ; le gabarit dessine les contrôles (D-200). Il se pose dans un `Modal` `xl` (bureau, tablette) ou dans la zone `main` d'AppShell ; seul le conteneur change.
@@ -11,7 +12,7 @@ Gabarit des réglages d'une app (D-015) : une navigation par rubriques à gauche
 Ne pas l'utiliser pour :
 - un formulaire qu'on envoie, avec « Annuler » et « Enregistrer » : prendre `FormPage` (D-022) ;
 - les propriétés de l'élément courant : prendre `Drawer` et `PropertyRow` ;
-- une longue liste qu'on cherche, trie et filtre : prendre `ListPage`, et `Table` ou `List` ;
+- une longue liste qu'on cherche, trie et filtre : prendre `ListPage`, et `Table` ou `List` ; si cette liste fait partie des réglages, la poser dans une rubrique pleine (`content` de la rubrique, D-644) ;
 - un choix ponctuel dans une modale : prendre `Modal` avec des champs.
 
 ## Anatomie
@@ -20,7 +21,7 @@ Ne pas l'utiliser pour :
    2. groupes, séparés par un trait ; titre de groupe facultatif ;
    3. rubriques : icône (obligatoire) et libellé, `aria-current="page"` sur la rubrique courante ;
    4. lien externe en pied (facultatif), avec la flèche externe.
-2. Contenu (`content`, obligatoire), défile seul (D-207) :
+2. Contenu (`content`, obligatoire), défile seul (D-207). Pour une rubrique pleine (D-644), seulement le contenu de l'app, sur toute la zone ; sinon :
    1. titre de la rubrique (`h2`) ;
    2. sections : titre (`h3`, facultatif), description (facultative), actions de section (facultatives, `ActionBar` zone `section`), trait ;
    3. repli « Avancé » (facultatif, `Accordion`), en bas, qui contient les sections `advanced` (D-643) ;
@@ -45,6 +46,7 @@ Ne pas l'utiliser pour :
 | `icon` | `ReactNode` | — (obligatoire) | Icône de l'app, 16 px (D-011). |
 | `keywords` | `string[]` | aucun | Mots de plus pour la recherche (D-202). |
 | `sections` | `SettingsSection[]` | — (obligatoire) | Les sections du contenu. |
+| `content` | `ReactNode` | aucun | Rubrique pleine (D-644) : un contenu qui prend toute la zone de la rubrique, à la place des sections et du titre visible. `ListPage`, ou `Workspace` avec la liste au centre et un `Drawer` à droite (la fiche de l'élément choisi). Il porte son titre et défile seul. |
 | `isLoading` | `boolean` | `false` | Squelettes à la place des sections (D-209). |
 | `hasError` | `boolean` | `false` | Message d'erreur à la place des sections (D-209). |
 | `onRetry` | `() => void` | aucun | Bouton « Réessayer » du message d'erreur. |
@@ -120,6 +122,7 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 - Dans un `Modal`, un réglage changé ne bloque pas le clic hors (D-208).
 - `statusColumn` : les lignes `item` de la section partagent trois colonnes (texte, état, actions) ; l'état s'aligne à gauche dans sa colonne, les actions à droite. Une ligne sans étiquette garde sa cellule vide. Plus d'une étiquette : seule la première s'affiche, avec un avertissement en développement (D-454, D-456).
 - Sections `advanced` (D-643) : rangées, dans leur ordre, sous un repli « Avancé » (`Accordion`) placé après les autres sections. Replié par défaut ; ouvert ou fermé, l'état est mémorisé par rubrique (`id` de l'Accordion : `settings-advanced:<rubrique>`). Les sections repliées ne sont créées qu'à l'ouverture. Une rubrique sans section `advanced` n'a pas de repli. Story `SectionsAvancees`, `SansSectionAvancee`.
+- Rubrique pleine (`content`, D-644) : le contenu occupe toute la zone, sans marges ni titre visible (le `h2` reste pour les lecteurs d'écran ; en étroit, il est affiché avec le retour aux rubriques). Les sections de la rubrique sont ignorées. La recherche de la navigation la trouve par son libellé et ses mots-clés. Story `RubriquePleine`.
 - Aucune animation propre.
 
 ## Contenu
@@ -185,7 +188,8 @@ Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, e
 
 ## Composition
 Contient : `SearchInput`, `Toggle`, `Select`, `TextInput`, `Button`, `ActionBar`, `Code`, `Badge`, `Skeleton`, `EmptyState` (message d'erreur), `IconButton` (retour), `RadioButtonGroup` (`choice`), `DropdownMenu` (`selects`), `Accordion` (repli « Avancé », D-643).
-Ne se combine pas avec : `FormPage` (pas de pied d'envoi), `Drawer`.
+Rubrique pleine (D-644) : `ListPage`, ou `Workspace` (liste au centre, `Drawer` à droite).
+Ne se combine pas avec : `FormPage` (pas de pied d'envoi) ; `Drawer` hors d'un `Workspace` de rubrique pleine.
 
 ## Questions ouvertes
 Aucune.

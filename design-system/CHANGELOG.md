@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.17.0] — 2026-12-14
+
+### Ajouté
+- `SettingsPage` : rubrique pleine (D-644). `SettingsCategory.content`, facultatif : un contenu qui prend toute la zone de la rubrique à la place des sections, sans titre visible ni marges (le titre reste pour les lecteurs d'écran). Pour une liste qu'on cherche (`ListPage`), ou un `Workspace` avec la liste et sa fiche (`Drawer`). Sans `content`, rien ne change.
+
 ## [2.16.0] — 2026-12-14
 
 ### Ajouté

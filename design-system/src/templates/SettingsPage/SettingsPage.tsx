@@ -206,6 +206,13 @@ export interface SettingsCategory {
   /** Mots de plus pour la recherche (D-202). */
   keywords?: string[];
   sections: SettingsSection[];
+  /**
+   * Rubrique pleine (D-644) : un contenu qui prend toute la zone de la rubrique, à la place des sections. Pour une
+   * liste qu'on cherche et qui ouvre une fiche : `ListPage`, ou un `Workspace` avec la liste au centre et un `Drawer`
+   * à droite. Il porte son propre titre (l'en-tête de `ListPage`) et défile seul ; le gabarit ne dessine ni titre
+   * visible, ni marges.
+   */
+  content?: ReactNode;
   /** Squelettes à la place des sections (D-209). */
   isLoading?: boolean;
   /** Message d'erreur à la place des sections (D-209). */
@@ -1039,7 +1046,24 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, footerLink
           )}
         </nav>
       )}
-      {showContent && current && (
+      {showContent && current?.content !== undefined && (
+        // Rubrique pleine (D-644) : le contenu prend toute la zone ; le titre reste pour les lecteurs d'écran, et en
+        // étroit pour le retour aux rubriques.
+        <section ref={contentRef} aria-labelledby={titleId} className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <h2
+            id={titleId}
+            className={cx(
+              "m-0 flex items-center gap-1.5 text-lg font-heading [overflow-wrap:anywhere]",
+              narrow ? "shrink-0 px-4 pt-3 pb-2" : "sr-only",
+            )}
+          >
+            {narrow && <IconButton icon={<ChevronLeft />} label={m.backToSections} onPress={() => setView("nav")} />}
+            {current.label}
+          </h2>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">{current.content}</div>
+        </section>
+      )}
+      {showContent && current && current.content === undefined && (
         <section
           ref={contentRef}
           aria-labelledby={titleId}

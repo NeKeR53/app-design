@@ -7,6 +7,7 @@ import { Modal } from "../../components/Modal/Modal";
 import { Table } from "../../components/Table/Table";
 import { createNotifications } from "../../components/Toast/notifications";
 import { SocleProvider } from "../../provider/SocleProvider";
+import { ListPage } from "../ListPage/ListPage";
 import { SettingsPage, filterGroups, type SettingsGroup } from "./SettingsPage";
 
 const body = () => within(document.body);
@@ -983,5 +984,79 @@ export const SansSectionAvancee: Story = {
     const c = within(canvasElement);
     await expect(c.getByRole("switch", { name: "Mode compact" })).toBeInTheDocument();
     await expect(c.queryByRole("button", { name: "Avancé" })).not.toBeInTheDocument();
+  },
+};
+
+/* ---------- 2.17.0 : rubrique pleine (D-644) ---------- */
+
+const plugins = [
+  { id: "jira", name: "Jira", version: "1.4.0", status: "Actif" },
+  { id: "notes", name: "Réunions", version: "2.0.1", status: "Actif" },
+  { id: "drive", name: "Drive", version: "0.9.0", status: "À configurer" },
+];
+
+/** Une rubrique à sections, puis une rubrique pleine qui montre une `ListPage`. */
+function fullGroups(): SettingsGroup[] {
+  return [
+    {
+      id: "g",
+      categories: [
+        {
+          id: "general",
+          label: "Général",
+          icon: <Sliders />,
+          sections: [{ id: "s", title: "Affichage", settings: [{ type: "switch", id: "x", label: "Mode compact", value: false, onChange: () => {} }] }],
+        },
+        {
+          id: "modules",
+          label: "Modules",
+          icon: <Server />,
+          keywords: ["extensions"],
+          sections: [],
+          content: (
+            <ListPage
+              title="Modules"
+              description="Ce qui est installé dans cet espace."
+              rows={plugins}
+              columns={[
+                { id: "name", label: "Nom" },
+                { id: "version", label: "Version" },
+                { id: "status", label: "État" },
+              ]}
+              itemName={{ one: "module", other: "modules" }}
+              empty={{ title: "Aucun module" }}
+            />
+          ),
+        },
+      ],
+    },
+  ];
+}
+
+/**
+ * `content` d'une rubrique (D-644) : une liste qu'on cherche prend toute la zone de la rubrique, avec son propre
+ * titre ; le gabarit ne dessine pas le sien (gardé pour les lecteurs d'écran). La recherche des rubriques la trouve
+ * par son nom et ses mots-clés.
+ */
+export const RubriquePleine: Story = {
+  render: () => (
+    <Box height={560}>
+      <SettingsPage groups={fullGroups()} />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    // Une rubrique à sections s'affiche comme avant, titre compris.
+    await expect(c.getByRole("heading", { name: "Général", level: 2 })).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: "Modules" }));
+    // La liste et sa recherche sont là ; la rubrique garde son nom pour les lecteurs d'écran.
+    const region = await c.findByRole("region", { name: "Modules" });
+    await expect(within(region).getByText("Réunions")).toBeVisible();
+    await expect(within(region).getByRole("search")).toBeInTheDocument();
+    // Un seul titre visible : celui de la liste.
+    const visible = [...region.querySelectorAll("h1, h2")].filter((e) => !e.classList.contains("sr-only"));
+    await expect(visible.map((e) => e.textContent)).toEqual(["Modules"]);
+    // La liste prend toute la hauteur de la zone.
+    await expect(region.getBoundingClientRect().height).toBeGreaterThan(400);
   },
 };
