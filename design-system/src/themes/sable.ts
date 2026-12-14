@@ -1,0 +1,42 @@
+import type { SocleTheme } from "../provider/theme";
+
+/** Sable (D-633) : gris chauds, accent ocre brun. */
+export const sable: SocleTheme = {
+  name: "sable",
+  label: "Sable",
+  light: {
+    surface: "#fffdf9",
+    "surface-side": "#f5f0e8",
+    "surface-raised": "#fffdf9",
+    field: "#f3eee5",
+    hover: "#ebe4d8",
+    selected: "#e0d7c8",
+    line: "#e6dfd3",
+    "line-strong": "#cfc5b5",
+    fg: "#2a241c",
+    "fg-2": "#5b5247",
+    "fg-3": "#685e52",
+    accent: "#8a4f12",
+    "accent-fg": "#ffffff",
+    "accent-text": "#8a4f12",
+    info: "#8a4f12",
+  },
+  dark: {
+    surface: "#1c1915",
+    "surface-side": "#24201b",
+    "surface-raised": "#2a2520",
+    field: "#2e2923",
+    hover: "#35302a",
+    selected: "#423b33",
+    line: "#36302a",
+    "line-strong": "#50483e",
+    fg: "#efe8de",
+    "fg-2": "#b8ad9f",
+    "fg-3": "#a09586",
+    accent: "#d9a35c",
+    "accent-fg": "#1f1408",
+    "accent-text": "#e3b77a",
+    info: "#d9a35c",
+  },
+  radius: { sm: "3px", md: "6px", lg: "10px" },
+};

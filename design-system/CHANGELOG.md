@@ -2,6 +2,21 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.12.0] — 2026-12-14
+
+### Ajouté
+- Taille du texte (D-632) : option `textScale` de `SocleProvider` (0,9 à 1,3, pas de 0,05 ; défaut 1) ; `useSocle()` donne `textScale` et `setTextScale(n | null)`, choix mémorisé sous `<storageKey>:text-scale`. Les `--fs-*` et les hauteurs de ligne des contrôles (`--row-h`, `--row2-h`, `--bar-h`, `--btn-h-sm`) suivent, dans les deux densités. Exports `TEXT_SCALE`, `clampTextScale`.
+- Thèmes prêts (D-633) : `SOCLE_THEMES` (Neutre, Contraste élevé, Ardoise, Sable, Forêt, en clair et en sombre) et `findSocleTheme`. `SocleTheme` reçoit `label` et `signature.focusRing` (`thin` | `thick`).
+- Thèmes de l'utilisateur (D-634) : `parseTheme(json, messages?)`, `serializeTheme(theme)`, `accentIssues(hex, messages?)`, `isSafeColor`, `isSafeLength`, `isSafeFontStack`, `THEME_FORMAT`, `accentContrasts`. `themeContrastIssues` est exporté.
+- `ThemeEditor` (D-635), avec `isThemeSavable`, `themeEditorIssues`, `themePreviewVariables`, `THEME_FONT_STACKS`.
+- Langues (D-636) : libellés en anglais, espagnol, italien et allemand (`englishMessages`, `spanishMessages`, `italianMessages`, `germanMessages`) ; option `locale` de `SocleProvider` ; `useSocle()` donne `locale` et `setLocale(id | null)`, choix mémorisé sous `<storageKey>:locale` ; `SOCLE_LOCALES`, `socleMessages(locale)`, `isSocleLocale`, type `SocleLocale`. Nouveaux libellés `languageLabel`, `textScaleLabel`, `themeLabel` et ceux de `ThemeEditor`.
+- docs/themes-et-langues.md : brancher les réglages, ajouter un thème, ajouter une langue.
+
+### Modifié
+- Formats par défaut de `Chart` (nombres), `EventTimeline` (dates) et `NotificationCenter` (heures, jours) : ils suivent `messages.locale` (D-636). En français, rien ne change pour `Chart` et `EventTimeline` ; `NotificationCenter` passe de la langue du navigateur à celle des libellés.
+
+Sans `textScale`, `locale` ni thème, le rendu ne change pas.
+
 ## [2.11.0] — 2026-12-11
 
 ### Ajouté

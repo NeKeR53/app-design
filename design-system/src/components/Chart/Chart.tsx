@@ -39,7 +39,11 @@ export interface ChartProps {
 const HEIGHT: Record<ChartSize, number> = { sm: 160, md: 232 };
 const MAX_BAR = 24;
 const MAX_BAR_SERIES = 3;
-const defaultFormat = (v: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(v);
+/* Format par défaut dans la langue des libellés (`messages.locale`, D-636). */
+const defaultFormat = (locale: string) => {
+  const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  return (v: number) => format.format(v);
+};
 
 /** Pas « rond » (1, 2, 2,5, 5 × 10^k) pour environ quatre graduations. */
 function niceTicks(min: number, max: number): number[] {
@@ -89,8 +93,9 @@ function barPath(x: number, w: number, y0: number, y1: number) {
  * Graphique en barres ou en lignes (D-428 à D-430). Un seul arrêt de Tab ; les flèches passent d'une catégorie à
  * l'autre et l'info-bulle suit ; un tableau caché donne toutes les valeurs aux lecteurs d'écran.
  */
-export function Chart({ type, label, categories, series: allSeries, formatValue = defaultFormat, highlight = "last", size = "md" }: ChartProps) {
+export function Chart({ type, label, categories, series: allSeries, formatValue: formatValueProp, highlight = "last", size = "md" }: ChartProps) {
   const m = useMessages();
+  const formatValue = formatValueProp ?? defaultFormat(m.locale);
   const descId = useId();
   const [box, width] = useWidth(480);
   const [active, setActive] = useState<number | null>(null);

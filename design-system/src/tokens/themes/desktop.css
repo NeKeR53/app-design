@@ -1,16 +1,17 @@
-/* Densité « desktop », compacte (D-004). Par défaut pour les apps Tauri. */
+/* Densité « desktop », compacte (D-004). Par défaut pour les apps Tauri.
+   Tailles de texte et hauteurs de ligne multipliées par --text-scale (D-632) : 1 par défaut, rendu inchangé. */
 [data-density="desktop"] {
-  --fs-xs: 10.5px;
-  --fs-sm: 11.5px;
-  --fs-md: 13px;
-  --fs-lg: 15px;
-  --fs-xl: 19px;
-  --fs-2xl: 23px;
+  --fs-xs: calc(10.5px * var(--text-scale, 1));
+  --fs-sm: calc(11.5px * var(--text-scale, 1));
+  --fs-md: calc(13px * var(--text-scale, 1));
+  --fs-lg: calc(15px * var(--text-scale, 1));
+  --fs-xl: calc(19px * var(--text-scale, 1));
+  --fs-2xl: calc(23px * var(--text-scale, 1));
   --lh: 1.4;
 
-  --row-h: 28px;
-  --row2-h: 44px;
-  --bar-h: 38px;
+  --row-h: round(calc(28px * var(--text-scale, 1)), 1px);
+  --row2-h: round(calc(44px * var(--text-scale, 1)), 1px);
+  --bar-h: round(calc(38px * var(--text-scale, 1)), 1px);
   --zone-bar-h: calc(var(--row-h) + 9px); /* bandeau gris et en-tête de zone : un champ, 4 px autour, le filet (D-613) */
   --pad: 12px;
   --side-w: 240px;
@@ -19,7 +20,7 @@
   --target-min: 24px;
   --dlg-pad: 16px;        /* marge intérieure d'une modale (Modal) */
   --icon-btn: 24px;       /* bouton-icône (D-035) */
-  --btn-h-sm: 24px;       /* bouton à texte, taille sm (D-101) */
+  --btn-h-sm: round(calc(24px * var(--text-scale, 1)), 1px);       /* bouton à texte, taille sm (D-101) */
   --settings-nav-w: 200px; /* navigation de SettingsPage (D-201) */
   --settings-pad: 24px;   /* marge du contenu de SettingsPage (D-207) */
   --setting-py: 10px;     /* marge verticale d'une ligne de réglage (D-203) */

@@ -39,8 +39,9 @@ export function unreadBadge(n: number): string {
   return n > 9 ? "9+" : String(n);
 }
 
-const time = (at: number) => new Date(at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-const date = (at: number) => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "long" });
+/* Dans la langue des libellés (`messages.locale`, D-636). */
+const time = (at: number, locale: string) => new Date(at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+const date = (at: number, locale: string) => new Date(at).toLocaleDateString(locale, { day: "numeric", month: "long" });
 
 export function NotificationCenter() {
   const m = useMessages();
@@ -141,7 +142,7 @@ function Rows({
   onRemove: (id: string) => void;
 }) {
   const m = useMessages();
-  const groups = groupByDay(items, { today: m.today, yesterday: m.yesterday, date });
+  const groups = groupByDay(items, { today: m.today, yesterday: m.yesterday, date: (at: number) => date(at, m.locale) });
   const byId = new Map(items.map((i) => [i.id, i]));
   return (
     <GridList
@@ -187,7 +188,7 @@ function Rows({
                   </span>
                   {item.description ? <span className="block text-sm whitespace-pre-line text-fg-2 break-words">{item.description}</span> : null}
                   <span className="mt-0.5 block text-xs text-fg-3">
-                    {time(item.at)}
+                    {time(item.at, m.locale)}
                     {item.source ? ` · ${item.source}` : ""}
                   </span>
                 </div>

@@ -1,17 +1,18 @@
-/* Densité « web », confortable (D-004). Par défaut pour les apps web. */
+/* Densité « web », confortable (D-004). Par défaut pour les apps web.
+   Tailles de texte et hauteurs de ligne multipliées par --text-scale (D-632) : 1 par défaut, rendu inchangé. */
 :root,
 [data-density="web"] {
-  --fs-xs: 11.5px;
-  --fs-sm: 12.5px;
-  --fs-md: 14px;
-  --fs-lg: 16px;
-  --fs-xl: 20px;
-  --fs-2xl: 24px;
+  --fs-xs: calc(11.5px * var(--text-scale, 1));
+  --fs-sm: calc(12.5px * var(--text-scale, 1));
+  --fs-md: calc(14px * var(--text-scale, 1));
+  --fs-lg: calc(16px * var(--text-scale, 1));
+  --fs-xl: calc(20px * var(--text-scale, 1));
+  --fs-2xl: calc(24px * var(--text-scale, 1));
   --lh: 1.45;
 
-  --row-h: 34px;          /* ligne d'une ligne : navigation, champ, bouton */
-  --row2-h: 52px;         /* élément sur deux lignes */
-  --bar-h: 44px;          /* barre supérieure */
+  --row-h: round(calc(34px * var(--text-scale, 1)), 1px);          /* ligne d'une ligne : navigation, champ, bouton */
+  --row2-h: round(calc(52px * var(--text-scale, 1)), 1px);         /* élément sur deux lignes */
+  --bar-h: round(calc(44px * var(--text-scale, 1)), 1px);          /* barre supérieure */
   --zone-bar-h: calc(var(--row-h) + 9px); /* bandeau gris et en-tête de zone : un champ, 4 px autour, le filet (D-613) */
   --pad: 16px;            /* marge intérieure d'une zone */
   --side-w: 264px;        /* sidebar */
@@ -20,7 +21,7 @@
   --target-min: 24px;     /* cible minimale (AA) */
   --dlg-pad: 20px;        /* marge intérieure d'une modale (Modal) */
   --icon-btn: 28px;       /* bouton-icône (D-035) */
-  --btn-h-sm: 26px;       /* bouton à texte, taille sm (D-101) */
+  --btn-h-sm: round(calc(26px * var(--text-scale, 1)), 1px);       /* bouton à texte, taille sm (D-101) */
   --settings-nav-w: 220px; /* navigation de SettingsPage (D-201) */
   --settings-pad: 28px;   /* marge du contenu de SettingsPage (D-207) */
   --setting-py: 12px;     /* marge verticale d'une ligne de réglage (D-203) */

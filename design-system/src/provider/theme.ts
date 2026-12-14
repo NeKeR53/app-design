@@ -75,6 +75,8 @@ export type ThemeMode = "light" | "dark";
 export interface SocleTheme {
   /** Nom du thème, posé en `data-socle-theme` sur `<html>` (ex. « acme »). */
   name: string;
+  /** Nom affiché à l'utilisateur (ex. « Ardoise ») ; défaut : `name` (D-634). */
+  label?: string;
   /** Valeurs en mode clair. */
   light?: Partial<Record<ThemeToken, string>>;
   /** Valeurs en mode sombre. */
@@ -93,6 +95,8 @@ export interface SocleTheme {
     tableHeader?: "plain" | "tinted";
     /** Bouton secondaire : fond `--field` (`fill`, défaut) ou transparent, trait et texte en `--accent-text` (`outline`). */
     buttonSecondary?: "fill" | "outline";
+    /** Anneau de focus clavier : 1 px (`thin`, défaut) ou 2 px (`thick`, thème Contraste élevé, D-633). */
+    focusRing?: "thin" | "thick";
   };
   /** Typographie : graisse des titres (page, section, modale, panneau), par exemple `"700"`. Défaut : `--fw-semibold` (600). */
   typography?: { headingWeight?: string };
@@ -135,6 +139,7 @@ export function themeAttributes(theme: SocleTheme): Record<string, string> {
     "data-tabs": theme.signature?.tabs ?? "pill",
     "data-table-header": theme.signature?.tableHeader ?? "plain",
     "data-button-secondary": theme.signature?.buttonSecondary ?? "fill",
+    "data-focus-ring": theme.signature?.focusRing ?? "thin",
   };
 }
 

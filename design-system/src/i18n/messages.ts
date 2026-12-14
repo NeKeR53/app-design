@@ -675,6 +675,71 @@ export interface SocleMessages {
   planPending: string;
   planRunning: string;
   planDone: string;
+  /* Thèmes, langue, taille du texte (D-632 à D-636) */
+  languageLabel: string;
+  textScaleLabel: string;
+  themeLabel: string;
+  themeEditor: string;
+  themeStartFrom: string;
+  themeName: string;
+  themePreviewMode: string;
+  themeLight: string;
+  themeDark: string;
+  themeColors: string;
+  themeAccent: string;
+  themeSurface: string;
+  themeSurfaceSide: string;
+  themeSideBg: string;
+  themeSideFg: string;
+  themeShape: string;
+  themeFont: string;
+  themeFontSystem: string;
+  themeFontMono: string;
+  themeCorners: string;
+  themeCornersSquare: string;
+  themeCornersNormal: string;
+  themeCornersRound: string;
+  themeHeadingWeight: string;
+  themeWeightMedium: string;
+  themeWeightSemibold: string;
+  themeWeightBold: string;
+  themeSignature: string;
+  themeTabs: string;
+  themeTabsPill: string;
+  themeTabsUnderline: string;
+  themeNavIndicator: string;
+  themeNavFill: string;
+  themeNavBar: string;
+  themeTableHeader: string;
+  themeTablePlain: string;
+  themeTableTinted: string;
+  themeButtonSecondary: string;
+  themeButtonFill: string;
+  themeButtonOutline: string;
+  themeFocusRing: string;
+  themeFocusThin: string;
+  themeFocusThick: string;
+  themePreview: string;
+  themeSampleTitle: string;
+  themeSampleText: string;
+  themeSampleNav: (index: number) => string;
+  themeSampleTabs: (index: number) => string;
+  themeSampleColumns: (index: number) => string;
+  themeSampleRows: (index: number) => string;
+  themeSampleStatus: string;
+  themeSamplePrimary: string;
+  themeSampleSecondary: string;
+  themeSampleLink: string;
+  themeSavable: string;
+  themeNotSavable: (n: number) => string;
+  themeAccentInvalid: string;
+  themeAccentWhiteText: (ratio: string) => string;
+  themeAccentDarkText: (ratio: string) => string;
+  themeAccentDarkFg: (ratio: string) => string;
+  themeParseNotObject: string;
+  themeParseNoName: string;
+  themeParseUnknown: (key: string) => string;
+  themeParseRejected: (key: string) => string;
 }
 
 const s = (n: number) => (n > 1 ? "s" : "");
@@ -1257,4 +1322,68 @@ export const frenchMessages: SocleMessages = {
   planPending: "À faire",
   planRunning: "En cours",
   planDone: "Faite",
+  languageLabel: "Langue",
+  textScaleLabel: "Taille du texte",
+  themeLabel: "Thème",
+  themeEditor: "Éditeur de thème",
+  themeStartFrom: "Partir du thème",
+  themeName: "Nom du thème",
+  themePreviewMode: "Aperçu",
+  themeLight: "Clair",
+  themeDark: "Sombre",
+  themeColors: "Couleurs",
+  themeAccent: "Accent",
+  themeSurface: "Fond principal",
+  themeSurfaceSide: "Fond secondaire",
+  themeSideBg: "Fond du menu",
+  themeSideFg: "Texte du menu",
+  themeShape: "Forme et texte",
+  themeFont: "Police",
+  themeFontSystem: "Système",
+  themeFontMono: "Chasse fixe",
+  themeCorners: "Coins",
+  themeCornersSquare: "Droits",
+  themeCornersNormal: "Normaux",
+  themeCornersRound: "Arrondis",
+  themeHeadingWeight: "Graisse des titres",
+  themeWeightMedium: "Moyenne",
+  themeWeightSemibold: "Demi-grasse",
+  themeWeightBold: "Grasse",
+  themeSignature: "Détails",
+  themeTabs: "Onglet actif",
+  themeTabsPill: "Pastille",
+  themeTabsUnderline: "Souligné",
+  themeNavIndicator: "Entrée active du menu",
+  themeNavFill: "Fond",
+  themeNavBar: "Fond et barre",
+  themeTableHeader: "En-tête de tableau",
+  themeTablePlain: "Sans fond",
+  themeTableTinted: "Teinté",
+  themeButtonSecondary: "Bouton secondaire",
+  themeButtonFill: "Plein",
+  themeButtonOutline: "Contour",
+  themeFocusRing: "Anneau de focus",
+  themeFocusThin: "Fin",
+  themeFocusThick: "Épais",
+  themePreview: "Aperçu du thème",
+  themeSampleTitle: "Rapports",
+  themeSampleText: "Texte secondaire d'exemple",
+  themeSampleNav: (i) => ["Accueil", "Rapports", "Réglages"][i] ?? "",
+  themeSampleTabs: (i) => ["Tous", "Les miens"][i] ?? "",
+  themeSampleColumns: (i) => ["Nom", "État"][i] ?? "",
+  themeSampleRows: (i) => ["Rapport annuel", "Budget"][i] ?? "",
+  themeSampleStatus: "En cours",
+  themeSamplePrimary: "Enregistrer",
+  themeSampleSecondary: "Annuler",
+  themeSampleLink: "Voir le détail",
+  themeSavable: "Les contrastes sont suffisants : le thème peut être enregistré.",
+  themeNotSavable: (n) => `${n} contraste${n > 1 ? "s" : ""} insuffisant${n > 1 ? "s" : ""} : corrigez-le${n > 1 ? "s" : ""} pour enregistrer le thème.`,
+  themeAccentInvalid: "Couleur illisible : saisissez une valeur au format #rrggbb.",
+  themeAccentWhiteText: (r) => `Le texte blanc sur l'accent n'atteint que ${r}:1 (4,5:1 requis). Choisissez un accent plus foncé.`,
+  themeAccentDarkText: (r) => `En mode sombre, l'accent éclairci sur le fond n'atteint que ${r}:1 (4,5:1 requis).`,
+  themeAccentDarkFg: (r) => `En mode sombre, le texte sur l'accent n'atteint que ${r}:1 (4,5:1 requis).`,
+  themeParseNotObject: "Le fichier n'est pas un thème : un objet JSON est attendu.",
+  themeParseNoName: "Le thème n'a pas de nom (« name »).",
+  themeParseUnknown: (k) => `« ${k} » inconnu : ignoré.`,
+  themeParseRejected: (k) => `Valeur refusée pour « ${k} » : seules les couleurs, longueurs et polices simples sont acceptées.`,
 };

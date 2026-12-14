@@ -1,0 +1,42 @@
+import type { SocleTheme } from "../provider/theme";
+
+/** Forêt (D-633) : gris verdis, accent vert sapin. */
+export const foret: SocleTheme = {
+  name: "foret",
+  label: "Forêt",
+  light: {
+    surface: "#ffffff",
+    "surface-side": "#eef3ef",
+    "surface-raised": "#ffffff",
+    field: "#eef2ef",
+    hover: "#e2eae4",
+    selected: "#d3dfd6",
+    line: "#dde5df",
+    "line-strong": "#c2cfc5",
+    fg: "#17251c",
+    "fg-2": "#47574c",
+    "fg-3": "#55655a",
+    accent: "#2a6642",
+    "accent-fg": "#ffffff",
+    "accent-text": "#2a6642",
+    info: "#2a6642",
+  },
+  dark: {
+    surface: "#141a16",
+    "surface-side": "#1b231d",
+    "surface-raised": "#1f2822",
+    field: "#243026",
+    hover: "#2a372d",
+    selected: "#344437",
+    line: "#2a352d",
+    "line-strong": "#435246",
+    fg: "#e4eee7",
+    "fg-2": "#a7b8ac",
+    "fg-3": "#8fa294",
+    accent: "#6fbf8b",
+    "accent-fg": "#08170d",
+    "accent-text": "#8fd0a6",
+    info: "#6fbf8b",
+  },
+  signature: { navIndicator: "bar" },
+};

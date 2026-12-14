@@ -5,6 +5,22 @@
  * Accent : redéfinissable par app en surchargeant --accent, --accent-fg et --accent-text.
  */
 
+/*
+ * Taille du texte (D-632) : tailles et hauteurs déclarées comme longueurs. Calculées depuis --text-scale, elles se lisent
+ * quand même en pixels (getComputedStyle rend « 34px », pas la formule), comme avant.
+ */
+@property --text-scale { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --fs-xs { syntax: "<length>"; inherits: true; initial-value: 11.5px; }
+@property --fs-sm { syntax: "<length>"; inherits: true; initial-value: 12.5px; }
+@property --fs-md { syntax: "<length>"; inherits: true; initial-value: 14px; }
+@property --fs-lg { syntax: "<length>"; inherits: true; initial-value: 16px; }
+@property --fs-xl { syntax: "<length>"; inherits: true; initial-value: 20px; }
+@property --fs-2xl { syntax: "<length>"; inherits: true; initial-value: 24px; }
+@property --row-h { syntax: "<length>"; inherits: true; initial-value: 34px; }
+@property --row2-h { syntax: "<length>"; inherits: true; initial-value: 52px; }
+@property --bar-h { syntax: "<length>"; inherits: true; initial-value: 44px; }
+@property --btn-h-sm { syntax: "<length>"; inherits: true; initial-value: 26px; }
+
 :root {
   /* ---------- Couleurs, mode clair ---------- */
   --surface: #ffffff;          /* contenu principal */
@@ -121,6 +137,9 @@
   --fw-semibold: 600;
   --fw-heading: var(--fw-semibold);  /* titres : page, section, modale, panneau (D-338) */
   /* Tailles : définies par la densité (themes/web.css, themes/desktop.css). */
+  /* Taille du texte choisie par l'utilisateur (D-632), de 0,9 à 1,3 : multiplie les --fs-* et les hauteurs de ligne
+     des contrôles (--row-h, --row2-h, --bar-h, --btn-h-sm). Posée par SocleProvider (textScale) ; 1 = rendu de base. */
+  --text-scale: 1;
 
   /* ---------- Espacements (base 4 px) ---------- */
   --sp-1: 4px;

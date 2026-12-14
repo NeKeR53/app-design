@@ -46,9 +46,10 @@ export interface EventTimelineProps {
 }
 
 const time = (value: Date | number | string) => (value instanceof Date ? value.getTime() : new Date(value).getTime());
-const dayMonth = (date: Date) => date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-const dateTime = (date: Date) =>
-  date.toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+/* Formats par défaut dans la langue des libellés (`messages.locale`, D-636). */
+const dayMonth = (locale: string) => (date: Date) => date.toLocaleDateString(locale, { day: "numeric", month: "short" });
+const dateTime = (locale: string) => (date: Date) =>
+  date.toLocaleString(locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** Point plein du ton, cerné de `--surface` puis d'un trait du ton ; en couleurs forcées, `CanvasText`. */
 const TONE: Record<EventTimelineTone, string> = {
@@ -66,10 +67,12 @@ export function EventTimeline({
   lanes,
   selectedId,
   onSelect,
-  formatDate = dayMonth,
-  formatDateTime = dateTime,
+  formatDate: formatDateProp,
+  formatDateTime: formatDateTimeProp,
 }: EventTimelineProps) {
   const m = useMessages();
+  const formatDate = formatDateProp ?? dayMonth(m.locale);
+  const formatDateTime = formatDateTimeProp ?? dateTime(m.locale);
   const root = useRef<HTMLDivElement>(null);
   const from = time(start);
   const to = time(end);

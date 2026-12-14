@@ -5,13 +5,25 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "2.11.0";
+export const SOCLE_VERSION = "2.12.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
 export type { SocleMessages } from "./i18n/messages";
 export type { SocleProviderProps, Platform, Density, ColorMode, ColorScheme, WindowControls } from "./provider/SocleProvider";
-export { THEME_TOKENS } from "./provider/theme";
+export { THEME_TOKENS, themeContrastIssues } from "./provider/theme";
+/* Taille du texte (D-632), thèmes prêts (D-633), thèmes de l'utilisateur (D-634), éditeur (D-635), langues (D-636). */
+export { TEXT_SCALE, clampTextScale, accentContrasts } from "./provider/SocleProvider";
+export { SOCLE_THEMES, findSocleTheme } from "./themes";
+export { parseTheme, serializeTheme, accentIssues, isSafeColor, isSafeLength, isSafeFontStack, THEME_FORMAT } from "./provider/themeIO";
+export { ThemeEditor, isThemeSavable, themeEditorIssues, themePreviewVariables, THEME_FONT_STACKS } from "./patterns/ThemeEditor/ThemeEditor";
+export type { ThemeEditorProps } from "./patterns/ThemeEditor/ThemeEditor";
+export { SOCLE_LOCALES, socleMessages, isSocleLocale } from "./i18n/locales";
+export type { SocleLocale } from "./i18n/locales";
+export { englishMessages } from "./i18n/locales/en";
+export { spanishMessages } from "./i18n/locales/es";
+export { italianMessages } from "./i18n/locales/it";
+export { germanMessages } from "./i18n/locales/de";
 export type { SocleTheme, ThemeToken, ThemeMode, ThemeIcons } from "./provider/theme";
 export { ICON_NAMES } from "./icons";
 export type { IconName } from "./icons";

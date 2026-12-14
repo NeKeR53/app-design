@@ -446,6 +446,17 @@
   background-color: var(--selected);
 }
 
+/*
+ * focusRing « thick » (D-633) : anneau clavier de 2 px au lieu de 1 px, pour le thème Contraste élevé.
+ * Il garde son retrait : 1 px dehors, 1 px dedans.
+ */
+:root[data-focus-ring="thick"] [data-focus-visible],
+:root[data-focus-ring="thick"] :focus-visible,
+:root[data-focus-ring="thick"] [data-focused].socle-focus-within,
+:root[data-focus-ring="thick"] :focus-within > .socle-focus-within-ring {
+  outline-width: 2px;
+}
+
 /* tableHeader « tinted » : teinte posée sur le fond opaque de l'en-tête (il reste collant). */
 :root[data-table-header="tinted"] .socle-table-head {
   background-image: linear-gradient(var(--table-head-bg), var(--table-head-bg));

@@ -1,0 +1,41 @@
+import type { SocleTheme } from "../provider/theme";
+
+/** Ardoise (D-633) : gris bleutés froids, accent bleu acier. */
+export const ardoise: SocleTheme = {
+  name: "ardoise",
+  label: "Ardoise",
+  light: {
+    surface: "#ffffff",
+    "surface-side": "#eef1f4",
+    "surface-raised": "#ffffff",
+    field: "#eef1f4",
+    hover: "#e3e8ed",
+    selected: "#d5dde5",
+    line: "#dde3e9",
+    "line-strong": "#c3ccd6",
+    fg: "#1b2430",
+    "fg-2": "#4c5866",
+    "fg-3": "#5b6774",
+    accent: "#2f5b8c",
+    "accent-fg": "#ffffff",
+    "accent-text": "#2f5b8c",
+    info: "#2f5b8c",
+  },
+  dark: {
+    surface: "#161b22",
+    "surface-side": "#1d242d",
+    "surface-raised": "#222a34",
+    field: "#26303b",
+    hover: "#2c3743",
+    selected: "#36424f",
+    line: "#2c3540",
+    "line-strong": "#45515e",
+    fg: "#e6ebf1",
+    "fg-2": "#a9b4c0",
+    "fg-3": "#939fac",
+    accent: "#7fa3d1",
+    "accent-fg": "#0d1620",
+    "accent-text": "#9dbbe0",
+    info: "#7fa3d1",
+  },
+};

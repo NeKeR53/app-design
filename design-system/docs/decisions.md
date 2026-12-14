@@ -4568,3 +4568,44 @@
 - Raison : demandé par Alexandre pour Alfred (liste des skills). Une colonne « État » plus une action de ligne « Activer / Désactiver » demandaient deux lectures et un survol pour un simple oui / non.
 - Options écartées : une action de ligne (cachée jusqu'au survol, libellé qui change) ; un badge cliquable (pas un contrôle reconnu, pas de rôle `switch`) ; une case à cocher (réservée à la sélection des lignes).
 - Validation : demande d'Alexandre, 2026-12-11. Stories `Composants/Table` : `InterrupteurDeCase` ; `Gabarits/ListPage` : `ColonneInterrupteur`.
+
+## D-632 — Taille du texte choisie par l'utilisateur
+- Date : 2026-12-14
+- Portée : `SocleProvider` (option `textScale`), `useSocle()` (`textScale`, `setTextScale`), jetons de densité (`--fs-*`, `--row-h`, `--row2-h`, `--bar-h`, `--btn-h-sm`), nouveau jeton `--text-scale`. Exports `TEXT_SCALE`, `clampTextScale`.
+- Décision : un facteur de 0,9 à 1,3, par pas de 0,05, multiplie les six tailles de texte et les hauteurs de ligne des contrôles, dans les deux densités. Les hauteurs sont arrondies au pixel (`round()`) : pas de trait flou. La hauteur de ligne relative (`--lh`) ne change pas : elle suit déjà la taille. Les icônes, les espacements et les largeurs ne changent pas. Le provider pose `--text-scale` sur `<html>` seulement s'il diffère de 1. Le choix de l'utilisateur est mémorisé comme la densité (`<storageKey>:text-scale`) et passe avant l'option de l'app ; `setTextScale(null)` revient au défaut.
+- Raison : demande d'Alexandre (2026-12-14) : régler la taille des caractères dans Alfred, avec les thèmes. Agrandir le texte sans agrandir les lignes faisait déborder les contrôles à 130 %.
+- Options écartées : le zoom de la page (agrandit tout, casse la densité compacte) ; un facteur libre (des tailles non testées) ; agrandir aussi les icônes (Fluent garde 16 px).
+- Validation : stories `Fondations/Taille du texte` : `ParDefaut`, `Agrandi` (texte dans chaque contrôle, hauteurs entières, champ et bouton alignés), `Reduit`, `ChoixMemorise`, `Bornes`.
+
+## D-633 — Thèmes prêts
+- Date : 2026-12-14
+- Portée : `SOCLE_THEMES`, `findSocleTheme`, dossier `src/themes/` ; `SocleTheme` reçoit `label` et la variante `signature.focusRing` (`thin` | `thick`, attribut `data-focus-ring`). Complète D-337 : socle-ui livre désormais quelques thèmes, en plus du mécanisme.
+- Décision : cinq thèmes, chacun en clair et en sombre : Neutre (aucun token : le rendu de base), Contraste élevé (textes à 7:1 au moins, traits et focus à 3:1 au moins, anneau de 2 px, bouton secondaire en contour), Ardoise, Sable, Forêt (gris teintés et accent sobre, compatibles Fluent 2 compact). Un thème = un fichier de données, inscrit dans une liste ; aucun composant à toucher. Les tests de contraste passent sur chaque thème inscrit.
+- Raison : demande d'Alexandre (2026-12-14), « le truc le plus complet possible, qu'on puisse facilement le mettre à jour ».
+- Options écartées : des thèmes vifs (contraires à D-001) ; un thème par fichier CSS (non vérifiable par les tests, non lisible par `ThemeEditor`).
+- Validation : stories `Fondations/Thèmes prêts` : `ContrastesConformes`, `ContrasteEleve`, `NeutreSansVariable`, `AllerRetourJson` ; `Planche` et `Galerie` pour l'œil. Marche à suivre : docs/themes-et-langues.md.
+
+## D-634 — Thèmes de l'utilisateur : lecture, écriture, accent libre
+- Date : 2026-12-14
+- Portée : `parseTheme`, `serializeTheme`, `accentIssues`, `isSafeColor`, `isSafeLength`, `isSafeFontStack`, `THEME_FORMAT`, `accentContrasts`, `themeContrastIssues` (désormais exporté).
+- Décision : un thème importé ne garde que des valeurs sûres à poser comme variables CSS : couleurs hexadécimales, `rgb()` / `hsl()` à valeurs numériques, `transparent` ; longueurs `0`, px, rem, em (trois chiffres au plus) ; piles de noms de polices simples ; ombres faites de ces valeurs ; tracés d'icônes en commandes SVG. Les clés inconnues sont ignorées ; chaque écart est décrit, dans la langue des messages. Le JSON écrit porte `format: "socle-theme/1"` et se relit à l'identique. `accentIssues` reprend les contrôles d'`accentVariables` (D-029) et dit lequel échoue, avec le rapport obtenu.
+- Raison : l'utilisateur pourra partager ou importer un thème ; une valeur comme `url(…)` ou `red; } …` ne doit jamais atteindre le style de l'app.
+- Options écartées : accepter toute chaîne et compter sur `style.setProperty` (une `url()` resterait possible) ; refuser tout le thème au premier écart (un thème d'une version plus récente deviendrait illisible).
+- Validation : stories `Fondations/Thèmes de l'utilisateur` : `ValeursSures`, `LectureDUnThemeImporte`, `EntreesRefusees`, `Ecriture`, `AccentLibre`.
+
+## D-635 — ThemeEditor
+- Date : 2026-12-14
+- Portée : nouveau pattern `ThemeEditor` ; fonctions `isThemeSavable`, `themeEditorIssues`, `themePreviewVariables`, `THEME_FONT_STACKS`.
+- Décision : éditeur contrôlé (`value`, `onChange`, mode d'aperçu). Il part d'un thème prêt et règle l'accent (décliné en clair et en sombre), les fonds principal et secondaire, le fond et le texte du menu, la police (système, Segoe UI Variable, Inter, chasse fixe), les coins, la graisse des titres et les variantes signature. L'aperçu est dessiné avec les variables du thème posées sur son seul cadre, et complété des valeurs neutres du mode : il montre le mode choisi, quel que soit le mode de l'app. Il dit si le thème est enregistrable et liste les contrastes insuffisants. Composé des seuls contrôles du socle ; libellés dans les messages.
+- Raison : demande d'Alexandre (2026-12-14) : choisir une couleur d'accent et changer des détails, avec un rendu visible avant d'appliquer.
+- Options écartées : appliquer le thème à toute l'app pendant l'édition (l'éditeur lui-même deviendrait illisible avec un mauvais contraste) ; éditer chaque token (trop de réglages ; l'import JSON couvre ce besoin).
+- Validation : à faire par Alexandre. Stories `Patterns/ThemeEditor` : `PartirDUnTheme`, `AccentRefuse`, `FormeEtDetails`, `EnAnglais`.
+
+## D-636 — Langues : français, anglais, espagnol, italien, allemand
+- Date : 2026-12-14
+- Portée : `SocleProvider` (option `locale`), `useSocle()` (`locale`, `setLocale`), `SOCLE_LOCALES`, `socleMessages`, `isSocleLocale`, `englishMessages`, `spanishMessages`, `italianMessages`, `germanMessages`, dossier `src/i18n/locales/`. Complète D-089.
+- Décision : les libellés internes existent dans cinq langues ; le français reste la référence. Une langue = un fichier, inscrit dans une liste. `messages` passe avant la langue, entrée par entrée. Le choix de l'utilisateur est mémorisé (`<storageKey>:locale`) et passe avant l'option de l'app. Avec une langue explicite (option ou choix), le provider pose l'attribut `lang` de `<html>` et la langue de React Aria (`I18nProvider`) ; sans elle, rien ne change. Les dates et les nombres par défaut de `Chart`, `EventTimeline` et `NotificationCenter` suivent `messages.locale`, comme `FormattedValue` et `DatePicker` déjà.
+- Raison : demande d'Alexandre (2026-12-14) : un choix de langue « français, anglais, espagnol, italien, allemand », facile à compléter.
+- Options écartées : une bibliothèque d'i18n (dépendance pour 600 libellés) ; des fichiers JSON (perdent les pluriels écrits en fonctions et la vérification des types).
+- Validation : stories `Fondations/Langues` : `ChoixDeLaLangue`, `LangueDeLApp`, `SansLangue`, `MemesClesPartout` (mêmes clés, mêmes arguments), `FonctionsSansTrou`. Traductions relues par sondage ; une relecture par une personne de chaque langue reste à faire.
+
