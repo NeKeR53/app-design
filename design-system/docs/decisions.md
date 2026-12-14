@@ -4769,3 +4769,11 @@
 - Options écartées : retirer la gouttière partout (la barre décalerait de nouveau le contenu qui défile dans la zone, le défaut de D-630) ; un correctif dans l'app (contraire à la règle zéro CSS) ; une option de la zone (chaque app devrait y penser pour chaque page).
 - Coût : un sélecteur `:has(> .h-full)` par fichier (Workspace, AppShell), porté au relevé de `check-perf`. Il dépend de la structure (l'enfant direct), pas d'un état (focus, survol) : il n'est recalculé qu'au montage du contenu, ce que D-569 permet.
 - Validation : story `Patterns/Workspace` `DefilementDesZones` (gouttière `auto` et aucune largeur perdue autour d'une page, `stable` ailleurs). Dans Alfred, sous Chromium à barres classiques : la page touche le bord droit (1400 px au lieu de 1385).
+
+## D-642 — Aucune place réservée pour la barre de défilement
+- Date : 2026-12-14
+- Portée : Workspace (défilement de chaque zone), panneau de détail d'AppShell, `ChatTranscript`, `AgentActivity`. Remplace la gouttière stable de D-630 et D-641 ; le défilement `relative` de D-630 reste.
+- Décision : aucun défilement du socle ne pose `scrollbar-gutter: stable`. La barre prend sa place quand le contenu déborde, et seulement alors.
+- Raison : Alexandre (14 décembre 2026), sous Windows : après D-641, il voyait encore des bandes blanches « un peu partout », dont une « entre le contenu et le panneau de droite » : la gouttière des deux côtés de `ChatTranscript` et celle du panneau de détail. Il préfère aucune bande vide, même si le contenu bouge un peu quand la barre apparaît.
+- Options écartées : garder la gouttière là où le contenu défile souvent (la bande reste visible tant qu'il ne défile pas, le cas le plus courant) ; une gouttière d'un seul côté dans `ChatTranscript` (la bande reste contre le panneau de droite).
+- Validation : story `Patterns/Workspace` `DefilementDesZones` (aucune largeur perdue dans une zone qui ne défile pas). Dans Alfred sous Chromium à barres classiques : aucun défilement qui ne défile pas ne perd de largeur (page Agent avec son panneau, Activité, Plugins et ses onglets, pages de module, Réglages).

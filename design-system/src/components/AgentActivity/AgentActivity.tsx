@@ -153,7 +153,7 @@ function Output({ text, attachments, title, id }: { text: string | undefined; at
           rows={rows}
           value={text}
           className={cx(
-            "socle-box block max-h-[320px] w-full resize-none overflow-auto rounded-md border-0 bg-surface-side p-3 font-mono text-sm leading-[1.6] whitespace-pre-wrap text-fg [overflow-wrap:anywhere] [scrollbar-gutter:stable]",
+            "socle-box block max-h-[320px] w-full resize-none overflow-auto rounded-md border-0 bg-surface-side p-3 font-mono text-sm leading-[1.6] whitespace-pre-wrap text-fg [overflow-wrap:anywhere]",
             nativeFocusRing,
           )}
         />

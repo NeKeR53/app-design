@@ -63,7 +63,7 @@ Aucune. Les autres styles (cartes, en-tête gris, encart) ont été écartés (D
 - La taille affichée est bornée par la place : la mémoire garde la taille voulue, qui revient quand la fenêtre s'élargit.
 - Hors d'AppShell, pas de bouton d'affichage : l'app pilote `isOpen`, ou la zone est `fixed`.
 - Les zones ne sont pas montées quand elles sont masquées (AGENTS.md, règle 3).
-- Le défilement de chaque zone est `relative` : un élément en position absolue du contenu y reste. Il réserve la place de sa barre (`scrollbar-gutter: stable`) : rien ne décale quand elle apparaît (D-630). Sauf autour d'un contenu à toute la hauteur (enfant direct `h-full` : `Page`, `ChatPage`, `ListPage`, une page d'app) : il défile lui-même, la zone ne défile jamais, et sa gouttière serait une bande vide à droite avec des barres classiques (D-641). Story `DefilementDesZones`.
+- Le défilement de chaque zone est `relative` : un élément en position absolue du contenu y reste. Il ne réserve pas la place de sa barre : avec des barres classiques (Windows), une gouttière réservée faisait une bande vide sur le bord de chaque zone (D-642). Story `DefilementDesZones`.
 
 - Sous `AppShell contentFrame="none"` (D-599, D-608), le centre pose une marge `--pad` autour de ses blocs ; les zones restent accolées. Dans la zone du bas, `Terminal` et `LogViewer` se posent en `appearance="flat"` (D-605). Story `Patterns/AppShell` : `Accolee`, `AccoleeSansCadre`.
 

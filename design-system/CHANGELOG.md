@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.15.2] — 2026-12-14
+
+### Corrigé
+- Plus aucune place réservée pour la barre de défilement (D-642) : zones du `Workspace`, panneau de détail d'`AppShell`, `ChatTranscript` (des deux côtés), `AgentActivity`. Sous Windows, ces gouttières faisaient des bandes vides, entre autres entre la conversation et le panneau de droite. La barre ne prend sa place que quand le contenu déborde.
+
 ## [2.15.1] — 2026-12-14
 
 ### Corrigé

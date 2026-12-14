@@ -9,7 +9,7 @@ Ne pas l'utiliser pour :
 - un journal technique : prendre `LogViewer`.
 
 ## Anatomie
-1. Zone défilante (obligatoire) : `section` nommée, focusable, marges 12 px en haut, 16 px sur les côtés et en bas, gouttière de barre stable.
+1. Zone défilante (obligatoire) : `section` nommée, focusable, marges 12 px en haut, 16 px sur les côtés et en bas, sans place réservée pour la barre (D-642).
 2. Colonne (obligatoire) : 760 px au plus, centrée.
 3. Ligne de contexte (si `context` et des messages) : texte centré `--fs-sm`, `--fg-2`, 4 px au-dessus du premier élément ; avec `contextDetail`, focusable, le détail en `Tooltip` (D-382).
 4. « Afficher les messages précédents » (si `hasEarlier`) : bouton `subtle` `sm`, en haut de la colonne.

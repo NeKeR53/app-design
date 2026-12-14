@@ -300,10 +300,9 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { 
           )}
         </div>
       )}
-      {/* `relative` : un élément en position absolue du contenu reste dans ce défilement ; gouttière stable : l'apparition
-          de la barre ne décale pas le contenu (D-630). Un contenu à toute la hauteur (`h-full` : Page, ChatPage, ListPage,
-          une page d'app) défile lui-même : la zone ne défile jamais, sa gouttière serait une bande vide à droite (D-641). */}
-      <div {...panelProps} className={cx("socle-focus-scroll relative min-h-0 flex-1 overflow-auto [scrollbar-gutter:stable] [&:has(>.h-full)]:[scrollbar-gutter:auto]", nativeFocusRing)}>
+      {/* `relative` : un élément en position absolue du contenu reste dans ce défilement (D-630). Aucune place réservée
+          pour la barre : avec des barres classiques (Windows), elle faisait une bande vide sur le bord (D-642). */}
+      <div {...panelProps} className={cx("socle-focus-scroll relative min-h-0 flex-1 overflow-auto", nativeFocusRing)}>
         {zone.children}
       </div>
     </section>

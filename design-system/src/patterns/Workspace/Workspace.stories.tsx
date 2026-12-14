@@ -379,26 +379,18 @@ export const AligneSurLeBandeau: Story = {
 };
 
 /**
- * Le défilement de chaque zone est le repère de son contenu et garde la place de sa barre (D-630), sauf autour d'un
- * contenu à toute la hauteur (Page, ChatPage, ListPage) : il défile lui-même, et la gouttière ferait une bande vide à
- * droite avec des barres classiques (Windows) (D-641).
+ * Le défilement de chaque zone est le repère de son contenu (D-630) et ne réserve pas la place de sa barre : une zone
+ * qui ne défile pas ne perd aucune largeur, même avec des barres classiques (Windows) (D-642).
  */
 export const DefilementDesZones: Story = {
   render: () => <PageEtApercu />,
   play: async ({ canvasElement }) => {
     const scrollers = [...canvasElement.querySelectorAll<HTMLElement>("[data-workspace-zone] > .socle-focus-scroll")];
-    await expect(scrollers.length).toBeGreaterThan(0);
-    let pages = 0;
-    let others = 0;
+    await expect(scrollers.length).toBeGreaterThan(1);
     for (const el of scrollers) {
       await expect(getComputedStyle(el).position).toBe("relative");
-      const fullHeight = el.querySelector(":scope > .h-full") !== null;
-      if (fullHeight) pages++;
-      else others++;
-      await expect(getComputedStyle(el).scrollbarGutter).toBe(fullHeight ? "auto" : "stable");
-      if (fullHeight) await expect(el.clientWidth).toBe(el.getBoundingClientRect().width);
+      await expect(getComputedStyle(el).scrollbarGutter).toBe("auto");
+      await expect(el.clientWidth).toBe(el.getBoundingClientRect().width);
     }
-    await expect(pages).toBeGreaterThan(0);
-    await expect(others).toBeGreaterThan(0);
   },
 };

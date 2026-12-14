@@ -1,8 +1,6 @@
 {
   "has": {
     "src/components/InlineEdit/InlineEdit.tsx": 3,
-    "src/patterns/AppShell/AppShell.tsx": 1,
-    "src/patterns/Workspace/Workspace.tsx": 1,
     "src/styles.css": 6
   },
   "globalListeners": {

@@ -720,8 +720,8 @@ function DetailColumn({ floating, fullscreen, width, form, wide, onWidth, onClos
           <IconButton icon={<X />} label={m.closeDetail} onPress={onClose} />
         </div>
       )}
-      {/* `relative` et gouttière stable, sauf autour d'un contenu à toute la hauteur, comme une zone du Workspace (D-630, D-641). */}
-      <div className="socle-focus-scroll relative min-h-0 flex-1 overflow-auto [scrollbar-gutter:stable] [&:has(>.h-full)]:[scrollbar-gutter:auto]">{children}</div>
+      {/* `relative`, sans place réservée pour la barre, comme une zone du Workspace (D-630, D-642). */}
+      <div className="socle-focus-scroll relative min-h-0 flex-1 overflow-auto">{children}</div>
     </aside>
   );
 }
