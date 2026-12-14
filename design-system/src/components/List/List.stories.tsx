@@ -95,6 +95,41 @@ export const Actions: Story = {
   },
 };
 
+/**
+ * Une ligne par élément, par défaut (D-646) : le sous-titre suit le titre, en `--fg-3`, se coupe le premier ; le statut
+ * et la méta restent sur la même ligne, à droite. Hauteur `--row-h`.
+ */
+export const UneLigne: Story = {
+  render: () => <Demo />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const rowH = parseFloat(getComputedStyle(canvasElement).getPropertyValue("--row-h"));
+    const row = c.getByRole("row", { name: /Remboursement de frais/ });
+    await expect(Math.round(row.getBoundingClientRect().height)).toBe(Math.round(rowH));
+    const title = within(row).getByText("Remboursement de frais de déplacement");
+    const subtitle = within(row).getByText(/Louis Bernard ·/);
+    const badge = within(row).getByText("En attente");
+    await expect(subtitle.getBoundingClientRect().left).toBeGreaterThan(title.getBoundingClientRect().right);
+    await expect(Math.abs(subtitle.getBoundingClientRect().top - title.getBoundingClientRect().top)).toBeLessThan(6);
+    await expect(badge.getBoundingClientRect().left).toBeGreaterThan(subtitle.getBoundingClientRect().left);
+    await expect(c.getByRole("img", { name: "Non lu" })).toBeVisible();
+  },
+};
+
+/** Deux lignes, sur demande (`lines="two"`) : sous-titre et statut sur la deuxième ligne, hauteur `--row2-h` (D-068, D-646). */
+export const DeuxLignes: Story = {
+  render: () => <Demo lines="two" />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const row2H = parseFloat(getComputedStyle(canvasElement).getPropertyValue("--row2-h"));
+    const row = c.getByRole("row", { name: /Remboursement de frais/ });
+    await expect(Math.round(row.getBoundingClientRect().height)).toBeGreaterThanOrEqual(Math.round(row2H));
+    const title = within(row).getByText("Remboursement de frais de déplacement");
+    const subtitle = within(row).getByText(/Louis Bernard ·/);
+    await expect(subtitle.getBoundingClientRect().top).toBeGreaterThanOrEqual(title.getBoundingClientRect().bottom - 1);
+  },
+};
+
 /** Les actions qui apparaissent au survol, au focus ou à la sélection ne font pas grandir la ligne (D-379). */
 export const HauteurStable: Story = {
   render: () => <Demo selectionMode="single" />,
@@ -179,7 +214,7 @@ export const SurlignageEtNonLu: Story = {
   },
 };
 
-/** Volume (D-475) : 1 500 éléments sur deux lignes ; seuls les éléments visibles existent dans la page. */
+/** Volume (D-475) : 1 500 éléments avec sous-titre ; seuls les éléments visibles existent dans la page. */
 const VOLUME_ITEMS: ListItemData[] = Array.from({ length: 1500 }, (_, i) => ({
   id: `p${i}`,
   title: `Personne ${i + 1}`,

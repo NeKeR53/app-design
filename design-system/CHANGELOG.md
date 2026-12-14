@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.19.0] — 2026-12-14
+
+### Modifié
+- Une ligne par élément, par défaut, dans `List` et `Table` (D-646). `List` : nouvelle option `lines` (`"one"` par défaut, `"two"`) ; sur une ligne, le sous-titre suit le titre en `--fg-3` et se coupe le premier, statut et méta à droite. `Table` : `rowDescriptionPlacement` vaut maintenant `"inline"` par défaut. Pour garder deux lignes : `lines="two"` ou `rowDescriptionPlacement="below"`.
+
+### Corrigé
+- `List` : le statut d'un élément sans sous-titre s'affiche (il n'avait pas de place sur une ligne).
+
 ## [2.18.1] — 2026-12-14
 
 ### Corrigé

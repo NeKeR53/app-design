@@ -60,6 +60,12 @@ export interface ListProps extends ResultsStateProps {
   groups?: ListGroup[];
   /** Trait `--line` entre les éléments (D-064). `false` pour une courte liste dans une section (étapes d'un plan) ; elle s'aligne alors sur le bord du contenu, sans retrait (D-400). */
   dividers?: boolean;
+  /**
+   * Nombre de lignes de texte par élément (D-646). `one` (défaut) : le sous-titre suit le titre sur la même ligne, en
+   * `--fg-3`, et se coupe le premier, texte complet en info-bulle ; le statut et la méta restent à droite. `two` : le
+   * sous-titre et le statut passent sur une deuxième ligne (D-068).
+   */
+  lines?: "one" | "two";
   /** Type de visuel à gauche, le même pour toute la liste (D-069). */
   leading?: "icon" | "avatar" | "thumbnail";
   selectionMode?: "none" | "single" | "multiple";
@@ -113,6 +119,7 @@ function ListView({
   items,
   groups,
   leading,
+  lines = "one",
   dividers = true,
   selectionMode = "single",
   selectedKeys,
@@ -134,7 +141,8 @@ function ListView({
   const m = useMessages();
   const all = groups ? groups.flatMap((g) => g.items) : (items ?? []);
   const terms = searchTerms?.filter(Boolean) ?? [];
-  const twoLines = all.some((i) => i.subtitle);
+  // Une ligne par élément par défaut (D-646) ; deux seulement sur demande, et si un élément a un sous-titre.
+  const twoLines = lines === "two" && all.some((i) => i.subtitle);
   // Au-delà de VIRTUAL_FROM éléments sans groupes, seuls les éléments visibles existent dans la page (D-475) ; les
   // hauteurs sont estimées puis mesurées. Les listes groupées restent natives : leurs en-têtes restent collés.
   const virtual = !groups && all.length > VIRTUAL_FROM;
@@ -209,9 +217,27 @@ function ListView({
         {/* Ligne du titre : hauteur fixe d'une ligne de texte (h-lh). Les actions de 22 px qui apparaissent au
             survol, au focus ou à la sélection ne la font pas grandir (D-368, D-379). */}
         <span className="flex h-lh min-w-0 items-center gap-2">
-          <OverflowTooltip text={it.title} textClass="min-w-0 flex-1 truncate text-fg">
-            {highlight(it.title, terms)}
-          </OverflowTooltip>
+          {twoLines || !it.subtitle ? (
+            <OverflowTooltip text={it.title} textClass="min-w-0 flex-1 truncate text-fg">
+              {highlight(it.title, terms)}
+            </OverflowTooltip>
+          ) : (
+            // Une seule ligne (D-646) : le titre garde sa place, le sous-titre le suit et se coupe le premier.
+            <span className="flex min-w-0 flex-1 items-baseline gap-2">
+              <OverflowTooltip text={it.title} textClass="block min-w-0 flex-[0_1_auto] truncate text-fg">
+                {highlight(it.title, terms)}
+              </OverflowTooltip>
+              <OverflowTooltip text={it.subtitle} textClass="block min-w-0 flex-[1_1_0%] truncate text-sm text-fg-3 group-data-selected/item:text-fg-2">
+                {highlight(it.subtitle, terms)}
+              </OverflowTooltip>
+            </span>
+          )}
+          {!twoLines &&
+            (it.unread ? (
+              <span role="img" aria-label={m.unread} className="size-2 shrink-0 rounded-full bg-highlight" />
+            ) : (
+              it.status && <Badge tone={it.status.tone}>{it.status.label}</Badge>
+            ))}
           {it.meta && (
             <span className={cx("shrink-0 text-sm text-fg-3 tabular-nums group-data-selected/item:text-fg-2", itemActions && "group-data-focus-visible/item:hidden group-data-hovered/item:hidden group-data-selected/item:hidden group-data-menu-open/item:hidden")}>
               {it.meta}

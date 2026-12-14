@@ -278,7 +278,7 @@ function Dense(props: { density?: "compact"; group?: boolean; double?: boolean; 
         {...(props.group ? { groupBy: (r: Variable) => r.service } : {})}
         {...(props.collapsed ? { defaultCollapsedGroups: props.collapsed } : {})}
         {...(props.double || props.inline ? { rowDescription: (r: Variable) => r.path } : {})}
-        {...(props.inline ? { rowDescriptionPlacement: "inline" as const } : {})}
+        {...(props.double ? { rowDescriptionPlacement: "below" as const } : {})}
       />
     </div>
   );
@@ -380,7 +380,7 @@ export const GroupesControles: Story = {
   },
 };
 
-/** Lignes doubles : précision sous le nom, hauteur `--row-h` + 12 px (D-273). */
+/** Lignes doubles, sur demande (`rowDescriptionPlacement="below"`) : précision sous le nom, hauteur `--row-h` + 12 px (D-273, D-646). */
 export const LignesDoubles: Story = {
   render: () => <Dense double />,
   play: async ({ canvasElement }) => {
@@ -392,7 +392,7 @@ export const LignesDoubles: Story = {
   },
 };
 
-/** Précision sur la même ligne (D-500) : après le nom, en `--fg-3` ; les lignes restent simples. */
+/** Précision sur la même ligne, par défaut (D-500, D-646) : après le nom, en `--fg-3` ; les lignes restent simples. */
 export const PrecisionEnLigne: Story = {
   render: () => <Dense density="compact" inline />,
   play: async ({ canvasElement }) => {

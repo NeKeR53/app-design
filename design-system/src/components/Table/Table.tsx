@@ -135,11 +135,12 @@ export interface TableBaseProps<T extends { id: string }> extends ResultsStatePr
   collapsedGroups?: string[];
   /** Appelé quand l'utilisateur replie ou déplie un groupe (D-554). */
   onCollapsedGroupsChange?: (groups: string[]) => void;
-  /** Précision sous le nom, dans la colonne principale : toutes les lignes deviennent doubles (D-273). */
+  /** Précision du nom, dans la colonne principale : sur la même ligne par défaut (D-646), dessous avec `below` (D-273). */
   rowDescription?: (row: T) => string | undefined;
   /**
-   * Place de la précision (D-500) : `below` (défaut), sous le nom, lignes doubles ; `inline`, sur la même ligne,
-   * après le nom, en `--fg-3` : la précision est coupée la première, les lignes restent simples.
+   * Place de la précision (D-500, D-646) : `inline` (défaut), sur la même ligne, après le nom, en `--fg-3` : la
+   * précision est coupée la première, texte complet en info-bulle, les lignes restent simples ; `below`, sous le nom,
+   * lignes doubles (D-273).
    */
   rowDescriptionPlacement?: "below" | "inline";
   /**
@@ -225,7 +226,7 @@ function TableView<T extends { id: string }>({
   collapsedGroups,
   onCollapsedGroupsChange,
   rowDescription,
-  rowDescriptionPlacement = "below",
+  rowDescriptionPlacement = "inline",
   expandedIds,
   defaultExpandedIds,
   onExpandedChange,
