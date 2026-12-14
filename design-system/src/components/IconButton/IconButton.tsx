@@ -48,7 +48,7 @@ export interface IconButtonProps {
 /** Taille `--icon-btn` (D-035), rayon 8 px (D-036, D-040), une seule variante transparente (D-037) ; au survol, fond `--hover` et icône en `--accent-text` (D-476). */
 const base = cx(
   buttonReset,
-  "inline-grid size-(--icon-btn) shrink-0 cursor-default place-items-center rounded-md text-fg-2",
+  "inline-grid size-(--icon-btn) shrink-0 cursor-default place-items-center rounded-md text-fg",
   "transition-colors duration-[var(--dur-fast)] ease-standard",
   "data-hovered:bg-hover data-hovered:text-accent-text data-pressed:bg-selected",
   "data-disabled:opacity-40 data-disabled:data-hovered:bg-transparent",

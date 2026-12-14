@@ -62,7 +62,8 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | `Sidebar.Item` : `tabbar` | `boolean` | `false` | L'élément va dans la barre d'onglets mobile (4 au plus) ; sinon dans la feuille « Plus » (D-003, D-019). |
 | `Sidebar.Section` : `id`, `title` | — | — (obligatoires) | Section repliable. |
 | `Sidebar.Section` : `limit` | `number` | `5` | Nombre d'éléments affichés avant « Afficher plus (n) » (D-045). |
-| `Sidebar.Section` : `actions` | `{ icon, label, onPress }[]` (2 au plus) | aucune | Actions du titre de la section, à droite, en boutons-icônes de 22 px ; visibles au survol, au focus clavier et menu ouvert (D-386, D-392). Exemple : « + » pour créer un élément de la section. |
+| `Sidebar.Section` : `actions` | `{ icon, label, onPress, menu, pinned }[]` (2 au plus) | aucune | Actions du titre de la section, à droite, en boutons-icônes de 22 px ; visibles au survol, au focus clavier et menu ouvert (D-386, D-392). Exemple : « + » pour créer un élément de la section. `pinned` : toujours visible, pour un réglage de la liste comme un filtre ou un tri, placée après les autres (D-625). |
+| `Sidebar.Section` : `scroll` | `boolean` | — | Obsolète depuis 2.6.0, sans effet : toute section qui déborde défile seule (D-623). |
 | `Sidebar.TreeItem` : `id`, `title` | — | — (obligatoires) | Élément sur deux lignes. |
 | `Sidebar.TreeItem` : `subtitle`, `meta`, `status`, `children`, `actions` | — | aucun | Sous-titre, étiquette, icône d'état, enfants, actions du menu « … ». |
 | `Sidebar.TreeItem` : `quickActions` | `{ icon, label, onPress }[]` | aucune | Actions en bouton-icône avant le « … », au survol, au focus et sur l'élément sélectionné ; deux boutons au plus en tout (une avec `actions`, deux sans), « Renommer » compris (D-489). Une action rapide n'est pas répétée dans le menu (D-381). |
@@ -72,6 +73,8 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | `Sidebar.TreeItem` : `renameMaxLength` | `number` | aucune | Longueur maximale du nom, dépassable comme `InlineEdit` : au-delà, compteur en `--danger`, enregistrement refusé (D-343, D-489). |
 | `Sidebar.TreeItem` : `status` | `"warning" \| "success"` | aucun | `warning` : triangle « À traiter ». `success` : point vert de 8 px « Terminé avec succès », à la place du point de non-lu (D-545). |
 | `Sidebar.TreeItem` : `unread` | `boolean` | `false` | Point de 8 px en `--highlight` (l'accent par défaut) à droite du titre, de la taille du point « En cours » : les deux tombent dans la même colonne ; compté dans la ligne résumé du parent (D-044, D-421). |
+| `Sidebar.TreeItem` : `compact` | `boolean` | `false` | Une seule ligne, à la hauteur d'un `Sidebar.Item` : titre à gauche, `meta` en étiquette grise à droite, puis les signes d'état ; `subtitle` n'est pas affiché. Au survol, les actions prennent la place de l'étiquette et des signes (D-626). Pour une longue liste parcourue du regard, comme les sessions d'agent. |
+| `Sidebar.TreeItem` : `state` | `"idle" \| "running" \| "question" \| "done" \| "error"` | aucun | Avec `compact` : icône de 16 px en tête, dans la colonne des icônes de `Sidebar.Item`. `idle` bulle en `--fg-2` « Conversation » ; `running` roue en `--running` « En cours » ; `question` bulle « ? » en `--warning` « À traiter » ; `done` coche en `--success` « Terminé » ; `error` alerte en `--danger` « Arrêté ». Elle remplace les points de droite : `unread`, `indicator` et `status` ne s'affichent plus (D-628). |
 | `Sidebar.Account` : `name`, `detail`, `avatar`, `onSettings` | — | — | Compte et accès aux réglages. |
 | `Sidebar.Account` : `menu` | entrées de `DropdownMenu` | aucune | Menu du compte ; sans entrée, le nom est une simple étiquette (D-046). |
 | `footer` | `Sidebar.Item` (3 au plus) | aucune | Entrées fixes du bas, au-dessus du compte (D-230). |
@@ -94,7 +97,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 ## États
 | État | Rendu |
 |---|---|
-| Par défaut | Sans fond ; libellé `--fg-2` (Item) ou titre `--fg` (TreeItem). |
+| Par défaut | Sans fond ; libellé et icône en `--fg` (Item, D-624) ; titre `--fg` (TreeItem). |
 | Survol | Fond `--hover` ; les actions et le « … » apparaissent ; la hauteur de la ligne ne change pas (D-368). |
 | Sélectionné | Fond `--selected`, fixe au survol : un clic sur l'élément sélectionné ne fait rien (D-039). Le texte tertiaire passe en `--fg-2` (contraste AA). |
 | Focus clavier | Anneau de focus `--accent`, tracé sur le bord du fond, à l'intérieur de la ligne : il ne touche jamais la ligne voisine (D-395). |
@@ -115,6 +118,10 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | Actions et « … » : visibles au survol, au focus clavier et tant que leur menu est ouvert, jamais sur le seul élément sélectionné ; elles remplacent alors le compteur ou les signes d’état ; sur tactile, appui long (D-007, D-053, D-054, D-386, D-393) | verrouillé | `ActionsAuSurvol` |
 | Hauteur de ligne fixe au survol, au focus et à la sélection ; icône du « … » alignée sur l'étiquette de la ligne 2 (D-368) | verrouillé | `HauteurStable` |
 | Section longue : « Afficher plus (n) » au-delà de `limit` ; choix mémorisé ; l'élément sélectionné reste toujours visible (D-045) | réglable par app (`limit`) | `SectionLongue` |
+| Chaque section qui déborde défile en elle-même, avec sa barre ; les entrées hors section restent en place ; une longue section cède plus de hauteur qu'une courte (D-622, D-623) | verrouillé | `SectionsQuiDefilent` |
+| Action de titre de section épinglée (`pinned`), visible au repos, menu de choix (D-625) | verrouillé | `ActionEpinglee` |
+| Élément compact sur une ligne : hauteur d'un élément, étiquette à droite, sous-titre masqué (D-626) | verrouillé | `LigneCompacte` |
+| Ligne compacte avec état en tête : icône et couleur par état, plus de points à droite (D-628) | verrouillé | `EtatEnTete` |
 | Aucune animation au repli des sections et des enfants (D-026) | verrouillé | `Sections` |
 | Entrées fixes : en bas, hors du défilement, même sélection que la navigation (D-230, D-232) | verrouillé | `PiedFixe` |
 | Espace de travail : icône de dossier (ou `icon`) puis le nom, sans repère d'initiale (D-369, D-379) ; menu au-dessus, espace ouvert coché ; choisir l'espace ouvert ne fait rien ; un seul espace sans action : étiquette (D-231) | verrouillé | `EspaceDeTravail`, `EspaceUnique` |
@@ -129,9 +136,9 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 Hauteurs `--row-h` (Item) et `--row2-h` (TreeItem), marges comprises. La hauteur d'une ligne ne change jamais au survol, au focus ni à la sélection : les actions et le « … » apparaissent sans l'agrandir (D-368). Largeur `--side-w`. Rayon de 8 px (D-040). Écart de 2 px transparent en haut et en bas de chaque ligne, dans sa hauteur : deux fonds voisins (survol, sélection) restent séparés de 4 px (D-395).
 
 ## Clavier
-- Tab entre dans la sidebar sur l'élément sélectionné, puis passe aux entrées fixes, à l'espace de travail et au compte.
+- Tab entre dans la sidebar sur l'élément sélectionné, puis passe d'une section à la suivante (chaque section est un arbre à part, nommé par son titre, D-623), aux entrées fixes, à l'espace de travail et au compte.
 - Espace de travail : Entrée, Espace ou flèche bas ouvrent le menu ; Échap le ferme et rend le focus au bouton.
-- Flèches haut et bas : élément précédent ou suivant, titres de section compris.
+- Flèches haut et bas : élément précédent ou suivant, titre de la section compris, dans la section.
 - Flèche droite : déplie (section ou parent) ; flèche gauche : replie, ou remonte au parent.
 - Entrée : sélectionne. Maj+F10 ou la touche Menu : ouvre le menu « … ».
 - F2 (élément sur deux lignes avec `onRename`) : renomme sur place ; en saisie, Entrée enregistre, Échap annule, et le focus revient à la ligne (D-489).

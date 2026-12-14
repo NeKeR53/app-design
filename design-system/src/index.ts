@@ -176,7 +176,7 @@ export { Terminal } from "./components/Terminal/Terminal";
 export type { TerminalProps, TerminalHandle, TerminalConnection, TerminalState } from "./components/Terminal/Terminal";
 export type { TerminalEngine, TerminalEngineSource } from "./components/Terminal/terminalEngine";
 export { LogViewer } from "./components/LogViewer/LogViewer";
-export type { LogViewerProps, LogViewerHandle, LogViewerView, LogLevelFilter, LogLine, LogLevel } from "./components/LogViewer/LogViewer";
+export type { LogViewerProps, LogViewerHandle, LogViewerSource, LogViewerView, LogLevelFilter, LogLine, LogLevel } from "./components/LogViewer/LogViewer";
 export { DiffView, DiffStat } from "./components/DiffView/DiffView";
 export type { DiffViewProps, DiffViewMode, DiffStatProps } from "./components/DiffView/DiffView";
 export { DocumentViewer, ZOOM_STEPS } from "./components/DocumentViewer/DocumentViewer";

@@ -4561,6 +4561,126 @@
 - Options écartées : garder la pièce dans une bulle (une bulle autour d'une étiquette double le cadre) ; un état propre à `AttachmentChip` passé par l'app (l'app devrait répéter l'état d'envoi sur chaque pièce, que le message porte déjà).
 - Validation : signalement d'Alexandre, 2026-12-09. Story `Composants/ChatTranscript/ChatMessage` : `PiecesSeules`.
 
+## D-616 — Contrôles carrés dans les bandeaux accolés (annulée par D-621)
+- Date : 2026-12-09
+- Portée : bandeau gris (`ZONE_BAND` : `AppShell contentBar`, `Page` en bandeau, `ListPage` sous un `TopBarActionsProvider`) et bandeau à plat de `LogViewer`, `Terminal` et `DocumentViewer` (`appearance="flat"`). Prolonge D-609.
+- Décision : dans ces bandeaux, les champs, boutons et sélecteurs n'ont plus de coins : les rayons `--radius-sm`, `--radius-md` et `--radius-lg` valent 0 dans le bandeau (`SQUARE_CONTROLS`). Une pastille (`rounded-full`) garde sa forme ; un menu ou une liste qui s'ouvre (hors du bandeau) garde ses coins.
+- Raison : demande d'Alexandre (9 décembre 2026) : « on met un peu tout en carré et là le header avec tous les boutons du log c'est des bordures arrondies. Donc ça ne va pas dans le contexte ».
+- Options écartées : une prop par composant (chaque app devrait y penser) ; tout le socle sans coins (hors demande).
+- Validation : stories `LogViewer` `APlat`, `Terminal` `APlat`, `Patterns/TopBarActions` (boutons du bandeau).
+
+## D-617 — Pas d'anneau de focus autour du terminal
+- Date : 2026-12-09
+- Portée : `Terminal`, `appearance` `flat` et `framed`. Remplace, pour le terminal, l'anneau commun de D-425.
+- Décision : le terminal n'a plus d'anneau de focus autour de lui. Le curseur d'xterm montre le focus : plein quand le terminal a le focus, en contour sinon. En contraste élevé (`forced-colors`), le contour `Highlight` reste.
+- Raison : demande d'Alexandre (9 décembre 2026) : à l'ouverture de la console, « un gros carré rouge qui fait même pas tout le tour […] j'en veux pas ». Dans une zone qui le coupe, l'anneau n'apparaissait qu'en partie.
+- Options écartées : garder l'anneau en `framed` seulement (une console de page plein écran a le même défaut) ; le poser à l'intérieur (il double le curseur).
+- Validation : stories `Terminal` `SortieClavier` et `APlat`.
+
+## D-618 — LogViewer : jobs dans le panneau de droite, état centré, flèches de recherche à la demande
+- Date : 2026-12-09
+- Portée : `LogViewer` (option `sources`, type `LogViewerSource`), barre d'outils. Prolonge D-287 et D-605.
+- Décision : (1) `sources` pose une ou plusieurs listes à choisir en haut du panneau de droite (260 px), au-dessus de la liste des erreurs : jobs d'un pipeline, pipelines appelés, avec leur état et une durée en `meta`. Le panneau est ouvert au départ dès qu'il y a une liste, même sans erreur ; son bouton devient « Panneau latéral ». Sous 641 px, tout passe sous les lignes. (2) En `flat`, « En direct » (point `--success`) et `status` forment une seule ligne de texte du même corps, centrée comme les contrôles. (3) Les flèches « Résultat précédent » et « Résultat suivant » n'apparaissent que pendant une recherche.
+- Raison : demandes d'Alexandre (9 décembre 2026) : « tu mets les jobs, tu mets la liste des jobs, puis après la liste des erreurs » ; l'état « en direct et actualisé, c'est pas bien centré verticalement » ; « j'ai des flèches […] je sais pas à quoi servent ».
+- Options écartées : une colonne de jobs à gauche du journal (une deuxième colonne, D-287 garde un seul panneau) ; garder les flèches désactivées hors recherche (elles ne disent rien).
+- Validation : story `PanneauDesJobs`.
+
+## D-619 — Largeur d'un champ : plafond, jamais débordement
+- Date : 2026-12-09
+- Portée : tous les champs bâtis sur `fieldRoot` (TextField, TextArea, Select, ComboBox, DatePicker, Slider, MarkdownEditor…). Précise D-133.
+- Décision : les largeurs `xs`, `sm`, `md` et `lg` sont des plafonds : le champ prend la place de sa colonne jusqu'à 96, 160, 240 ou 360 px. Avec la place, rien ne change ; dans une colonne plus étroite (colonne valeur d'un panneau de détail, piste de grille `auto`), le champ se réduit au lieu de déborder.
+- Raison : retour d'Alexandre (9 décembre 2026) : dans le panneau d'un ticket, « Type » et « Assigné à » (`width="lg"`) débordaient et ne se modifiaient plus. `max-w-full` ne suffisait pas : dans une piste `auto`, la piste prend la largeur fixe du champ.
+- Options écartées : demander à chaque conteneur une piste `minmax(0,1fr)` (règle à rappeler partout).
+- Validation : story `ComboBox` `ColonneEtroite` (échoue sans le correctif).
+
+## D-620 — WindowFrame : le shell de la fenêtre principale, sans menu
+- Date : 2026-12-09
+- Portée : `WindowFrame` (options `contentBar`, `contentBarActions`, `contentFrame`) ; bandeau et contenu partagés avec `AppShell` (`ContentArea`, interne). Précise D-583.
+- Décision : une fenêtre secondaire reprend le shell de la fenêtre principale, sans menu de gauche ni barre de navigation : sous la barre de titre, le même bandeau gris carré (contrôles à gauche, actions à droite), puis le contenu accolé. Avec un `Workspace`, le centre, une zone droite et une zone du bas, affichables ou fixes, redimensionnables, séparés par des filets ; leurs boutons d'affichage viennent au bout du bandeau. Le titre reste dans la barre de titre ; aucune action n'y va.
+- Raison : demande d'Alexandre (9 décembre 2026) : « une fenêtre qu'on ouvre, on n'adopterait pas un peu le même shell que la principale […] une barre qui permet de mettre des boutons et des actions, un premier contenu au milieu, un contenu sur la droite possible, un contenu en bas possible, qui s'affiche ou pas, qui sont fixes ou pas ».
+- Options écartées : `AppShell` sans sidebar (sa barre du haut porte la navigation, l'historique et les onglets) ; des actions dans la barre de titre (elle déplace la fenêtre, D-458) ; un nouveau gabarit (deux cadres de fenêtre à tenir).
+- Validation : story `Templates/WindowFrame` `ShellComplet`.
+
+## D-621 — Contrôles au rayon standard dans les bandeaux ; état du journal sur une seule ligne de texte
+- Date : 2026-12-09
+- Portée : bandeau gris (`ZONE_BAND`), bandeau à plat de `LogViewer`, `Terminal` et `DocumentViewer`. Annule D-616 ; précise D-618.
+- Décision : (1) les champs, boutons et sélecteurs d'un bandeau gardent le rayon standard du socle ; seuls le bandeau et les zones sont carrés (D-609). (2) Dans le bandeau à plat de `LogViewer`, « En direct » (point `--success`) et l'état de l'app (`status`) sont dans une seule ligne de texte : ils partagent la même ligne de base, quels que soient la police et le zoom de l'écran (Windows à 125 et 150 %). (3) « n sur N » n'occupe de place que pendant une recherche : plus de vide de 64 px après le champ de recherche.
+- Raison : retour d'Alexandre (9 décembre 2026) : les contrôles carrés « détonnent », ça fait « composant maison » ; « en direct » et « actualisé » ne sont « pas à la même hauteur », « un pixel ou deux d'écart » ; « un décalage entre la barre de recherche et tout ».
+- Options écartées : garder D-616 dans les seuls bandeaux à plat (même écart avec le reste du design) ; aligner les deux textes par centrage de boîtes (dépend des arrondis au zoom).
+- Validation : story `LogViewer` `PanneauDesJobs` (densité desktop : mêmes bornes de texte au pixel, pas de vide après la recherche), `APlat` ; `Terminal` `APlat`.
+
+## D-622 — Sidebar : une section qui défile seule
+- Date : 2026-12-11
+- Portée : `Sidebar.Section` (option `scroll`).
+- Décision : avec `scroll`, la section prend la hauteur restante du menu et défile seule ; ce qui la précède (entrées fixes, produits) reste en place et ne défile lui-même qu'au-delà de la moitié du menu. La section et ce qui la suit forment un second arbre, nommé par le titre de la section ; Tab passe d'un arbre à l'autre, comme pour le pied (D-232). Sans l'option, rien ne change.
+- Raison : demande d'Alexandre (11 décembre 2026) : avec beaucoup de sessions d'agent, tout le menu défile ; il veut « que la scroll bar ne soit que pour la session agent » et que les icônes des produits restent hors du défilement.
+- Options écartées : un en-tête de menu collant (les produits restent dans la zone qui défile) ; une hauteur fixe pour la section (perd la place quand le menu est haut).
+- Validation : story `Patterns/Sidebar` `SectionQuiDefile`.
+
+## D-623 — Sidebar : toute section qui déborde défile en elle-même
+- Date : 2026-12-11
+- Portée : `Sidebar.Section` (par défaut) ; option `scroll` de D-622 rendue sans effet.
+- Décision : chaque section est un arbre à part, à sa hauteur. Quand le menu manque de place, les sections rétrécissent, chacune avec sa propre barre de défilement ; une longue section cède plus de hauteur qu'une courte. Les entrées hors section restent en place (elles ne défilent qu'au-delà de la moitié du menu). Les flèches parcourent une section ; Tab passe d'une section à la suivante, chaque arbre est nommé par le titre de sa section.
+- Raison : précision d'Alexandre (11 décembre 2026) : « pour une section à gauche, dès qu'il y en a trop, faut que le scroll bar soit dans la section ». Une règle pour toutes les sections, pas une option.
+- Options écartées : l'option `scroll` de D-622 au cas par cas (à penser sur chaque section) ; un seul arbre avec des titres collants (les sections ne gardent pas leur barre).
+- Validation : story `Patterns/Sidebar` `SectionsQuiDefilent`.
+
+## D-624 — Menu de gauche redimensionnable et plus net
+- Date : 2026-12-11
+- Portée : AppShell (bord de la sidebar), thème desktop (`--side-w`), Sidebar (lignes), IconButton.
+- Décision : (1) le bord droit de la sidebar se tire à la souris, comme le panneau de détail (D-402) : de 200 à 480 px, largeur mémorisée (`shell:sidebar-width`) ; flèches gauche et droite par 16 px ; double-clic : la largeur du thème. La partie de la barre au-dessus du menu et l'overlay replié suivent. (2) Largeur du thème desktop : 260 px (240 avant). (3) Netteté : les libellés et icônes des entrées du menu et les boutons-icônes passent de `--fg-2` à `--fg`. Les textes secondaires (sous-titres, méta, titres de section) gardent leur gris, qui marque la hiérarchie.
+- Raison : demande d'Alexandre (11 décembre 2026), en comparant à Claude Code : « les icônes, les textes […] sont un peu effacés […] je préfère que ce soit noir, bien visible » ; « agrandir légèrement le menu de gauche » et pouvoir le redimensionner.
+- Options écartées : foncer `--fg-2` partout (la hiérarchie des textes secondaires disparaît) ; une largeur fixe plus grande sans poignée.
+- Validation : stories `Patterns/AppShell` `MenuRedimensionnable` ; capture du menu dans OneApp.
+
+## D-625 — Sidebar : action de section toujours visible
+- Date : 2026-12-11
+- Portée : `SidebarAction.pinned`, utilisé dans `Sidebar.Section` `actions`.
+- Décision : une action `pinned` reste visible au repos, après les actions du survol. Pour un réglage de la liste (filtre, tri, regroupement), dont l'état doit se voir et s'atteindre d'un clic.
+- Raison : demande d'Alexandre (11 décembre 2026) : un bouton de filtrage à droite de « Agents », comme dans Claude Code, où il est toujours visible.
+- Options écartées : toutes les actions de section toujours visibles (le menu se charge de boutons) ; un filtre dans la barre de la page (il ne porte que sur la liste du menu).
+- Validation : story `Patterns/Sidebar` `ActionEpinglee`.
+
+## D-626 — Sidebar : élément compact sur une ligne
+- Date : 2026-12-11
+- Portée : `Sidebar.TreeItem` `compact`.
+- Décision : l'élément tient sur une ligne, à la hauteur d'un `Sidebar.Item` : titre à gauche, `meta` en étiquette grise à droite, puis les signes d'état (non lu, en cours, succès, à traiter). Le sous-titre n'est pas affiché. Au survol et au focus, les actions prennent la place de l'étiquette et des signes, comme sur deux lignes (D-393).
+- Raison : demande d'Alexandre (11 décembre 2026) : « la vue des tchats, c'est une ligne, c'est propre, c'est juste ce qu'il faut », avec le produit visible.
+- Options écartées : un nouveau composant de ligne (doublon de `TreeItem`) ; le sous-titre en info-bulle (le titre suffit pour reconnaître une session).
+- Validation : story `Patterns/Sidebar` `LigneCompacte`.
+
+## D-627 — ChatComposer : structure stable, le champ garde le focus
+- Date : 2026-12-11
+- Portée : `ChatComposer` (`queue`, `queuePlacement`).
+- Décision : l'enveloppe du compositeur est toujours rendue ; la file au-dessus y prend une place fixe, vide sans elle. Changer `queuePlacement` ou fournir puis retirer `queue` ne change plus la forme de l'arbre : React ne remonte pas le cadre et le champ garde le focus.
+- Raison : dans OneApp, après Entrée, un message passe par la file (dedans, puis au-dessus, puis dedans) : le cadre était remonté et le champ perdait le focus (signalé par Alexandre, 11 décembre 2026).
+- Options écartées : une clé sur le cadre (elle n'empêche pas le changement de parent) ; corriger dans OneApp (le défaut est dans le composant).
+- Validation : story `Components/ChatComposer` `FocusGardeQuandLaFileBouge`, qui échoue sans le correctif.
+
+## D-628 — Icônes plus fines ; état en tête de ligne compacte
+- Date : 2026-12-11
+- Portée : `--icon-stroke` (1,6 → 1,5) ; icônes Lucide de l'app (`svg.lucide`, dans styles.css) ; `Sidebar.TreeItem` `state` ; icônes internes `MessageCircle`, `MessageCircleQuestion`.
+- Décision : (1) toutes les icônes ont un trait de 1,5 : celles de Socle et celles que l'app importe de lucide-react (trait 2 par défaut), que styles.css aligne sur `--icon-stroke`. (2) Une ligne compacte peut porter un état en tête, une icône de 16 px colorée : bulle au repos, roue en cours, bulle « ? » orange pour une question, coche verte pour terminé, alerte rouge pour un arrêt. Elle remplace les points de droite.
+- Raison : Alexandre (11 décembre 2026) : « les icônes elles sont pas assez fines […] un peu grossier » ; « une icône devant chaque nom […] une bulle de chat […] un point d'interrogation […] en orange […] vert pour dire que c'est fini, […] rouge pour […] un arrêt ».
+- Options écartées : trait 1,25 (trop pâle à 100 % sous Windows) ; garder les points à droite en plus de l'icône (deux signes pour un état).
+- Validation : story `Patterns/Sidebar` `EtatEnTete` ; capture du menu dans OneApp.
+
+## D-629 — AgentMessage : nature « Consigne » et noms ouvrables
+- Date : 2026-12-11
+- Portée : `AgentMessage` (`nature="task"`, `onOpenFrom`, `onOpenTo`) ; `AgentRow` (`interactiveLabel`, interne).
+- Décision : (1) nature `task`, libellée « Consigne », pour une tâche confiée à un sous-agent. (2) Avec `onOpenFrom` ou `onOpenTo`, le nom devient un bouton sur la ligne repliée, qui ouvre la conversation de l'agent sans déplier le message. Pas de bouton dans un bouton : celui qui déplie ne porte plus que le robot, nommé comme la ligne ; un clic ailleurs sur la ligne déplie aussi, à la souris.
+- Raison : le fil délégation de OneApp : « Information » décrivait mal l'envoi d'une tâche, et l'agent ne s'ouvrait que depuis le contenu déplié.
+- Options écartées : réutiliser `info` avec un libellé de l'app (les natures sont fermées) ; un bouton « Ouvrir » au bout de la ligne (le nom est l'endroit attendu).
+- Validation : story `Components/AgentActivity` `ConsigneEtNomsCliquables`.
+
+## D-630 — Défilement des zones : repère du contenu, place de la barre réservée
+- Date : 2026-12-11
+- Portée : Workspace (conteneur défilant de chaque zone), panneau de détail d'AppShell, ContentArea, Drawer.
+- Décision : le conteneur qui défile dans chaque zone est `relative` : un élément en position absolue du contenu (le texte masqué d'un Drawer rangeable, par exemple) reste dans ce défilement. Le Drawer est aussi `relative`. Les zones du Workspace et le panneau de détail réservent la place de leur barre (`scrollbar-gutter: stable`) : son apparition ne décale plus le contenu.
+- Raison : Alexandre (11 décembre 2026) voyait deux barres de défilement dans le panneau de droite, et « la barre décale tout ». Le texte masqué du Drawer prenait le Workspace pour repère et faisait défiler la zone de contenu en plus.
+- Options écartées : corriger dans l'app (`relative` posé par OneApp sur son panneau, contraire à la règle zéro CSS) ; masquer le débordement du Workspace (le défaut resterait ailleurs).
+- Validation : stories `Patterns/Drawer` `TexteMasqueDansLeDefilement` (échoue sans le correctif) et `Patterns/Workspace` `DefilementDesZones`.
+
 ## D-631 — Interrupteur dans une case du tableau
 - Date : 2026-12-11
 - Portée : `Table` (option `cellSwitch`), `ListPage` (option `columns[].switch`). Complète D-439 (case à menu) et D-021 (clic sur une ligne).

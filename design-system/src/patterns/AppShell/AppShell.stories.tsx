@@ -88,6 +88,38 @@ export const SidebarMemorisee: Story = {
   },
 };
 
+/** Le bord droit du menu se tire (D-624) : largeur bornée, mémorisée, suivie par la barre ; flèches et double-clic. */
+export const MenuRedimensionnable: Story = {
+  render: () => <Demo />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const side = () => canvasElement.querySelector<HTMLElement>('[data-socle-zone="side"]')!.getBoundingClientRect();
+    const handle = c.getByRole("separator", { name: "Largeur du menu" });
+    const w0 = side().width;
+    const r = handle.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + 100;
+    handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 3, button: 0, buttons: 1, clientX: x, clientY: y }));
+    window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 3, buttons: 1, clientX: x + 80, clientY: y }));
+    window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 3, buttons: 0, clientX: x + 80, clientY: y }));
+    await waitFor(() => expect(Math.round(side().width)).toBe(Math.round(w0 + 80)));
+    await expect(localStorage.getItem("storybook:shell:sidebar-width")).toBe(String(Math.round(w0 + 80)));
+    // La partie de la barre au-dessus du menu suit la même largeur.
+    const barLeft = canvasElement.querySelector<HTMLElement>('[data-socle-zone="bar"] > div')!.getBoundingClientRect();
+    await expect(Math.round(barLeft.width)).toBe(Math.round(side().width));
+    // Bornée à 480 px ; flèche gauche : 16 px de moins ; double-clic : largeur du thème.
+    handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 4, button: 0, buttons: 1, clientX: x, clientY: y }));
+    window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 4, buttons: 1, clientX: x + 900, clientY: y }));
+    window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 4, buttons: 0, clientX: x + 900, clientY: y }));
+    await waitFor(() => expect(Math.round(side().width)).toBe(480));
+    handle.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() => expect(Math.round(side().width)).toBe(464));
+    await userEvent.dblClick(handle);
+    await waitFor(() => expect(Math.round(side().width)).toBe(Math.round(w0)));
+  },
+};
+
 /** Repliée : overlay au survol du bouton, fermé 250 ms après la sortie (D-017). */
 export const SidebarOverlay: Story = {
   render: () => <Demo />,

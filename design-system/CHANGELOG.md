@@ -23,6 +23,70 @@ Sans `textScale`, `locale` ni thème, le rendu ne change pas.
 - `Table` : option `cellSwitch` (D-631). Une case porte un interrupteur pour un oui / non qui s'applique tout de suite. Le clic et Espace ne sélectionnent pas la ligne. `onChange` peut rendre une promesse : la case est en cours (`aria-busy`) jusqu'à la réponse, et un rejet ramène l'ancienne valeur. Type exporté : `TableCellSwitch`.
 - `ListPage` : option `columns[].switch` (D-631), le même interrupteur dans une colonne de la variante `table`.
 
+## [2.10.1] — 2026-12-11
+
+### Corrigé
+- Une seule barre de défilement : le conteneur défilant des zones (Workspace, détail, ContentArea) et le Drawer sont `relative` ; le texte masqué du Drawer ne fait plus défiler un parent (D-630).
+- La barre de défilement d'une zone du Workspace ou du panneau de détail ne décale plus le contenu (`scrollbar-gutter: stable`, D-630).
+
+## [2.10.0] — 2026-12-11
+
+### Ajouté
+- `AgentMessage` : nature `task` (« Consigne ») ; `onOpenFrom` / `onOpenTo` rendent les noms ouvrables sur la ligne repliée (D-629).
+
+## [2.9.0] — 2026-12-11
+
+### Ajouté
+- `Sidebar.TreeItem` `state` (avec `compact`) : icône d'état en tête, colorée ; remplace les points de droite (D-628).
+
+### Modifié
+- Icônes plus fines : `--icon-stroke` à 1,5 ; les icônes lucide-react de l'app suivent ce trait (D-628).
+
+## [2.8.1] — 2026-12-11
+
+### Corrigé
+- `ChatComposer` : la file qui passe de dedans à au-dessus (ou apparaît, disparaît) ne remonte plus le cadre ; le champ garde le focus (D-627).
+
+## [2.8.0] — 2026-12-11
+
+### Ajouté
+- `SidebarAction.pinned` : une action du titre de section toujours visible, pour un filtre ou un tri (D-625).
+- `Sidebar.TreeItem` `compact` : élément sur une ligne, étiquette grise et signes d'état à droite (D-626).
+
+## [2.7.0] — 2026-12-11
+
+### Ajouté
+- AppShell : le bord droit de la sidebar se tire (200 à 480 px), largeur mémorisée ; flèches et double-clic (D-624).
+
+### Modifié
+- Sidebar desktop un peu plus large : 260 px (D-624).
+- Entrées du menu et `IconButton` en `--fg` au lieu de `--fg-2` : icônes et libellés plus nets (D-624).
+
+## [2.6.0] — 2026-12-11
+
+### Modifié
+- `Sidebar` : toute section qui déborde défile en elle-même, avec sa propre barre ; les entrées hors section restent en place (D-623). Chaque section est un arbre à part : Tab passe d'une section à l'autre. L'option `scroll` de 2.5.0 est sans effet (obsolète).
+
+## [2.5.0] — 2026-12-11
+
+### Ajouté
+- `Sidebar.Section` `scroll` : la section défile seule, le haut du menu (entrées, produits) reste en place (D-622).
+
+## [2.4.0] — 2026-12-09
+
+Fusion de la branche socle-1.87-cadre (ses versions 2.1.0 à 2.3.1, utilisées par OneApp) dans main (2.2.1). Ses décisions D-610 à D-615 deviennent D-616 à D-621 : main avait déjà pris ces numéros.
+
+### Ajouté
+- `WindowFrame` : le shell de la fenêtre principale sans menu (D-620). `contentBar` et `contentBarActions` posent le bandeau gris d'`AppShell` sous la barre de titre ; le contenu est accolé ; un `Workspace` y pose une zone droite et une zone du bas, affichables ou fixes, avec leurs boutons au bout du bandeau. `contentFrame="none"` pour des blocs avec marge.
+- `LogViewer` `sources` (type `LogViewerSource`) : listes à choisir (jobs, pipelines appelés) en haut du panneau de droite, au-dessus des erreurs ; panneau ouvert au départ, bouton « Panneau latéral » (D-618).
+
+### Modifié
+- `LogViewer` à plat : « En direct » et l'état sur une seule ligne de texte, même ligne de base ; flèches précédent et suivant et « n sur N » seulement pendant une recherche (D-618, D-621).
+
+### Corrigé
+- Champs (`width` `xs` à `lg`) : la largeur est un plafond, le champ ne déborde plus d'une colonne étroite, même dans une piste de grille `auto` (D-619).
+- `Terminal` : plus d'anneau de focus autour du terminal, à plat ou encadré (D-617). Le curseur montre le focus ; le contraste élevé garde son contour.
+- Contrôles des bandeaux : rayon standard du socle ; seuls le bandeau et les zones sont carrés (D-621, annule D-616 : contrôles carrés, publiée seulement sur socle-1.87-cadre).
 ## [2.2.1] — 2026-12-09
 
 ### Corrigé

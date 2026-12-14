@@ -459,3 +459,39 @@ export const FileEnPile: Story = {
     await expect(Math.round(frame.getBoundingClientRect().top - queue.getBoundingClientRect().bottom)).toBe(8);
   },
 };
+
+/** La file passe de dedans à au-dessus et revient : le cadre n'est pas remonté, le champ garde le focus (D-627). */
+export const FocusGardeQuandLaFileBouge: Story = {
+  render: function Render() {
+    const [above, setAbove] = useState(false);
+    const [value, setValue] = useState("");
+    return (
+      <div className="flex flex-col gap-3">
+        <button type="button" data-testid="toggle" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => setAbove((v) => !v)}>
+          Basculer
+        </button>
+        <ChatComposer
+          value={value}
+          onChange={setValue}
+          onSubmit={() => {}}
+          queuePlacement={above ? "above" : "inside"}
+          {...(above ? { queue: <MessageQueue variant="stack" items={[{ id: "1", text: "Puis ajoute un export CSV" }]} /> } : {})}
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const field = c.getByRole("textbox", { name: "Message" });
+    field.focus();
+    await expect(field).toHaveFocus();
+    c.getByTestId("toggle").click();
+    await waitFor(() => expect(c.getByRole("region", { name: "1 message en file" })).toBeVisible());
+    await expect(c.getByRole("textbox", { name: "Message" })).toBe(field);
+    await expect(field).toHaveFocus();
+    c.getByTestId("toggle").click();
+    await waitFor(() => expect(c.queryByRole("region", { name: "1 message en file" })).toBeNull());
+    await expect(c.getByRole("textbox", { name: "Message" })).toBe(field);
+    await expect(field).toHaveFocus();
+  },
+};

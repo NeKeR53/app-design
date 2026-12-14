@@ -515,3 +515,25 @@ export const RangeeDeChamps: Story = {
       await expect(Math.round(stack[i]!.getBoundingClientRect().top - stack[i - 1]!.getBoundingClientRect().bottom)).toBe(16);
   },
 };
+
+/**
+ * Dans une boîte qui défile, le texte masqué du rangement reste dans le Drawer : il ne fait défiler ni la page ni un
+ * parent, une seule barre (D-630).
+ */
+export const TexteMasqueDansLeDefilement: Story = {
+  render: () => (
+    <div data-testid="outer" className="h-[240px] w-[300px] overflow-auto">
+      <div data-testid="scroller" className="h-[200px] overflow-auto border border-line">
+        <Drawer header={{ title: "Conversation" }} sections={Array.from({ length: 12 }, (_, i) => ({ id: `s${i}`, title: `Section ${i + 1}`, content: "Contenu." }))} reorderable orderKey="masque" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const live = canvasElement.querySelector<HTMLElement>('[data-testid="scroller"] [role="status"].sr-only')!;
+    // Repère du texte masqué : dans le Drawer, pas un ancêtre hors du défilement.
+    await expect(c.getByTestId("scroller").contains(live.offsetParent)).toBe(true);
+    const outer = c.getByTestId("outer");
+    await expect(outer.scrollHeight).toBeLessThanOrEqual(outer.clientHeight);
+  },
+};

@@ -18,6 +18,13 @@
  * (couleur, taille de texte, marges).
  */
 @layer base {
+  /* Icônes Lucide de l'app : même trait que celles de Socle (D-628). La classe `lucide` est posée par lucide-react. */
+  svg.lucide {
+    stroke-width: var(--icon-stroke);
+  }
+}
+
+@layer base {
   .socle-btn {
     appearance: none;
     margin: 0;

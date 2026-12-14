@@ -45,7 +45,7 @@ Une seule. Les états « au repos » et « pendant une réponse » (`isRunning`)
 | `onPasteLongText` | `(text: string) => void` | aucun | Collage long à montrer en pièce « Texte collé n ». Sans lui, le collage entre dans le champ. |
 | `addMenu` | `ChatAddMenuItem[]` | `[]` | Entrées du menu « + » après les fichiers et les déclencheurs : `{ id, label, icon?, onAction, isDisabled? }`. |
 | `queue` | `ReactNode` | aucun | Une `MessageQueue`. |
-| `queuePlacement` | `"inside" \| "above"` | `"inside"` | `above` : la file hors du cadre, 8 px au-dessus, pour `MessageQueue` `variant="stack"` (D-443). |
+| `queuePlacement` | `"inside" \| "above"` | `"inside"` | `above` : la file hors du cadre, 8 px au-dessus, pour `MessageQueue` `variant="stack"` (D-443). Changer `queuePlacement` ou `queue` ne remonte pas le cadre : le champ garde le focus (D-627). |
 | `attachments` | `ReactNode` | aucun | Des `AttachmentChip`. |
 | `trailing` | `ReactNode` | aucun | Un `IconButton` de l'app (dictée). |
 | `ref` | `Ref<ChatComposerHandle>` | — | `focus()` ; `insertText(text)` insère au curseur (citation, déclencheur). |
@@ -82,6 +82,7 @@ Fonctions exportées : `isLongPaste(text)` (2 000 caractères ou 20 lignes), `cl
 | « Arrêter » juste avant l'envoi pendant une réponse ; info-bulle « Arrêter Échap » ; Échap dans le champ arrête (Q1 B) | verrouillé | `Arreter` |
 | Échap ferme d'abord la liste des suggestions, sans arrêter l'agent | verrouillé | `EchapFermeDAbordLaListe` |
 | Saisie en composition (IME) : Entrée valide la composition, n'envoie pas | verrouillé | — (navigateur) |
+| La file passe de dedans à au-dessus et revient sans remonter le cadre : le champ garde le focus (D-627) | verrouillé | `FocusGardeQuandLaFileBouge` |
 | `isPending` : roue, Entrée n'envoie pas | réglable | `EnPreparation` |
 | Menu « + » vers le haut : « Joindre des fichiers… », puis un déclencheur par entrée (« Commande / ») qui insère son caractère et ouvre ses suggestions, puis `addMenu` (Q5 A) | réglable (`onAddFiles`, `triggers`, `addMenu`) | `MenuPlus`, `JoindreDesFichiers` |
 | Coller une image : `onAddFiles`, rien dans le texte | réglable (`onAddFiles`) | `CollerUneImage` |

@@ -126,6 +126,7 @@ Aucune.
 | Actions d'en-tête et de section : règle de la zone `section` ; `onActionDone` après réussite (D-181, D-183) | verrouillé | `DeclaratifActions` |
 | Section `defaultCollapsed` repliée, ouverte au clic, choix mémorisé ; résumé visible repliée (D-183) | verrouillé | `DeclaratifReplie` |
 | États : erreur, chargement, introuvable, vide ; barre et bandeau avec données (D-184) | verrouillé | `DeclaratifEtats` |
+| Le texte masqué du rangement reste dans le Drawer (`relative`) : il ne fait défiler aucun parent (D-630) | verrouillé | `TexteMasqueDansLeDefilement` |
 | Accès refusé : cadenas, « Vous n'avez pas accès à cet élément », phrase, « Demander l'accès » facultatif ; passe avant les autres états et ne montre aucune donnée (D-351) | réglable par l'app (`isForbidden`) | `AccesRefuse` |
 | Mode formulaire : pied collé en bas (« Annuler », action principale), Mod+Entrée envoie, Échap annule et demande avant de perdre une saisie (D-509) | réglable par l'app (`form`) | `FormulaireDansLePanneau` |
 | « Tout replier » / « Tout déplier » dès 3 sections : dans la ligne de l'en-tête d'objet, à droite du titre, quand il y en a un (D-528), sinon en haut du panneau ; `openSectionId` ouvre une section et y défile (D-510) | verrouillé (3 sections) ; réglable par l'app (`openSectionId`) | `ToutReplier` |

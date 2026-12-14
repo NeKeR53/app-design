@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import { EmptyState } from "../EmptyState/EmptyState";
 import { Button } from "../Button/Button";
+import { Select } from "../Select/Select";
 import { LogViewer, type LogLine, type LogViewerHandle } from "./LogViewer";
 
 const MESSAGES = [
@@ -323,9 +324,98 @@ export const APlat: Story = {
     const toolbar = within(canvasElement).getByRole("toolbar", { name: "Outils du journal" });
     await expect(toolbar).toHaveTextContent("En direct");
     await expect(toolbar).toHaveTextContent("Mis à jour à 09:14");
+    // Contrôles au rayon standard du socle, pas carrés (D-621).
+    for (const el of toolbar.querySelectorAll<HTMLElement>("button.socle-btn"))
+      await expect(getComputedStyle(el).borderTopLeftRadius).not.toBe("0px");
     // Pas de barre d'état en bas : le journal va jusqu'au bord.
     const log = viewport(canvasElement).getBoundingClientRect();
     await expect(Math.round(section.getBoundingClientRect().bottom - log.bottom)).toBeLessThanOrEqual(1);
     await expect(section).not.toHaveTextContent(/40 lignes/);
+  },
+};
+
+const onJob = fn();
+
+function JobsLog() {
+  const [job, setJob] = useState("build");
+  return (
+    <div className="flex h-[420px] flex-col">
+      <LogViewer
+        label="Journal du job"
+        lines={makeLines(60)}
+        levels
+        live
+        appearance="flat"
+        status={<span>Actualisé à 09:14</span>}
+        tools={<Select label="Lignes" hideLabel isRequired width="xs" value="500" options={[{ id: "500", label: "500" }, { id: "1000", label: "1 000" }]} onChange={() => {}} />}
+        sources={[
+          {
+            label: "Jobs",
+            selectedId: job,
+            onSelect: (id) => {
+              onJob(id);
+              setJob(id);
+            },
+            items: [
+              { id: "build", label: "build", meta: "1 min 12 s", status: { label: "Terminé", tone: "success" } },
+              { id: "test", label: "test", meta: "3 min 40 s", status: { label: "En échec", tone: "danger" } },
+              { id: "deploy", label: "deploy", status: { label: "En cours", tone: "running" } },
+            ],
+          },
+          {
+            label: "Pipelines appelés",
+            onSelect: onJob,
+            items: [{ id: "front", label: "front / main", status: { label: "Terminé", tone: "success" } }],
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+/** Log CI (D-618) : jobs et pipelines appelés à droite, au-dessus des erreurs ; état centré ; flèches de recherche seulement pendant une recherche. */
+export const PanneauDesJobs: Story = {
+  globals: { density: "desktop" },
+  render: () => <JobsLog />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    // Panneau ouvert au départ : les listes de l'app d'abord, les erreurs ensuite.
+    const panel = c.getByRole("complementary", { name: "Panneau latéral" });
+    const headings = within(panel).getAllByRole("heading").map((h) => h.textContent);
+    await expect(headings[0]).toBe("Jobs");
+    await expect(headings[1]).toBe("Pipelines appelés");
+    await expect(headings[2]).toMatch(/^Erreurs/);
+    await expect(c.getByRole("button", { name: "Panneau latéral" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(within(panel).getByText("test"));
+    await expect(onJob).toHaveBeenCalledWith("test");
+    // « En direct » et l'état, même corps, centrés comme les contrôles de la barre.
+    const bar = c.getByRole("toolbar", { name: "Outils du journal" }).getBoundingClientRect();
+    const state = canvasElement.querySelector<HTMLElement>("[data-log-state]")!.getBoundingClientRect();
+    const search = c.getByRole("combobox", { name: "Rechercher dans le journal" }).closest<HTMLElement>(".socle-box")!.getBoundingClientRect();
+    await expect(Math.abs(state.top + state.height / 2 - (search.top + search.height / 2))).toBeLessThanOrEqual(0.5);
+    await expect(state.bottom).toBeLessThanOrEqual(bar.bottom);
+    // Les deux textes sur la même ligne, au pixel près.
+    const textBox = (text: string) => {
+      const walker = document.createTreeWalker(canvasElement, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode())
+        if (n.textContent?.includes(text)) {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          return range.getBoundingClientRect();
+        }
+      throw new Error(text);
+    };
+    const liveText = textBox("En direct");
+    const updated = textBox("Actualisé");
+    await expect([liveText.top, liveText.bottom]).toEqual([updated.top, updated.bottom]);
+    // Pas de vide réservé après la recherche hors recherche (D-621) ; la recherche est centrée comme les boutons.
+    const field = c.getByRole("combobox", { name: "Rechercher dans le journal" }).closest<HTMLElement>(".socle-box")!;
+    await expect(Math.round(state.left - field.getBoundingClientRect().right)).toBeLessThanOrEqual(8);
+    const button = c.getByRole("button", { name: /Niveau/ }).getBoundingClientRect();
+    await expect(Math.abs(search.top + search.height / 2 - (button.top + button.height / 2))).toBeLessThanOrEqual(0.5);
+    // Flèches précédente et suivante : seulement pendant une recherche.
+    await expect(c.queryByRole("button", { name: /précédent/ })).toBeNull();
+    await userEvent.type(c.getByRole("combobox", { name: "Rechercher dans le journal" }), "GET");
+    await waitFor(() => expect(c.getByRole("button", { name: /précédent/ })).toBeVisible());
   },
 };

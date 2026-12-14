@@ -17,6 +17,7 @@ export interface SocleMessages {
   detail: string;
   closeDetail: string;
   detailWidth: string;
+  sidebarWidth: string;
   expandDetail: string;
   more: string;
   /* Workspace (D-598) */
@@ -38,6 +39,7 @@ export interface SocleMessages {
   unread: string;
   toDo: string;
   succeeded: string;
+  conversation: string;
   showMoreCount: (n: number) => string;
   showLess: string;
   actionsOn: (title: string) => string;
@@ -300,6 +302,7 @@ export interface SocleMessages {
   wrapLines: string;
   showTimestamps: string;
   errorList: string;
+  sidePanel: string;
   copyLog: string;
   copySelection: string;
   copied: string;
@@ -616,6 +619,8 @@ export interface SocleMessages {
   agentOpen: string;
   /** Nature d'un message entre agents. */
   agentNatureInfo: string;
+  agentNatureTask: string;
+  agentOpenNamed: (name: string) => string;
   agentNatureQuestion: string;
   agentNatureAnswer: string;
   agentNatureDecision: string;
@@ -758,6 +763,7 @@ export const frenchMessages: SocleMessages = {
   detail: "Détail",
   closeDetail: "Fermer le détail",
   detailWidth: "Largeur du panneau de détail",
+  sidebarWidth: "Largeur du menu",
   expandDetail: "Agrandir le panneau de détail",
   more: "Plus",
   showZone: (label) => `Afficher ${label}`,
@@ -776,6 +782,7 @@ export const frenchMessages: SocleMessages = {
   unread: "Non lu",
   toDo: "À traiter",
   succeeded: "Terminé avec succès",
+  conversation: "Conversation",
   showMoreCount: (n) => `Afficher plus (${n})`,
   showLess: "Afficher moins",
   actionsOn: (t) => `Actions sur ${t}`,
@@ -1005,6 +1012,7 @@ export const frenchMessages: SocleMessages = {
   wrapLines: "Retour à la ligne",
   showTimestamps: "Horodatage",
   errorList: "Liste des erreurs",
+  sidePanel: "Panneau latéral",
   copyLog: "Copier le journal",
   copySelection: "Copier la sélection",
   copied: "Copié",
@@ -1285,6 +1293,8 @@ export const frenchMessages: SocleMessages = {
   workSummary: (d, n) => `A travaillé pendant ${d} · ${n} outil${n === 1 ? " appelé" : "s appelés"}`,
   agentOpen: "Ouvrir l'agent",
   agentNatureInfo: "Information",
+  agentNatureTask: "Consigne",
+  agentOpenNamed: (name) => `Ouvrir ${name}`,
   agentNatureQuestion: "Question",
   agentNatureAnswer: "Réponse",
   agentNatureDecision: "Décision attendue",

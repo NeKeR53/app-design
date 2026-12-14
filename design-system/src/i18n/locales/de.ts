@@ -19,6 +19,7 @@ export const germanMessages: SocleMessages = {
 	detail: "Details",
 	closeDetail: "Details schließen",
 	detailWidth: "Breite des Detailbereichs",
+	sidebarWidth: "Breite des Menüs",
 	expandDetail: "Detailbereich vergrößern",
 	more: "Mehr",
 	/* Workspace */
@@ -40,6 +41,7 @@ export const germanMessages: SocleMessages = {
 	unread: "Ungelesen",
 	toDo: "Zu bearbeiten",
 	succeeded: "Erfolgreich abgeschlossen",
+	conversation: "Unterhaltung",
 	showMoreCount: (n) => `Mehr anzeigen (${n})`,
 	showLess: "Weniger anzeigen",
 	actionsOn: (t) => `Aktionen für ${t}`,
@@ -314,6 +316,7 @@ export const germanMessages: SocleMessages = {
 	wrapLines: "Zeilenumbruch",
 	showTimestamps: "Zeitstempel",
 	errorList: "Fehlerliste",
+	sidePanel: "Seitenbereich",
 	copyLog: "Protokoll kopieren",
 	copySelection: "Auswahl kopieren",
 	copied: "Kopiert",
@@ -673,6 +676,8 @@ export const germanMessages: SocleMessages = {
 	/* Agent-Orchestrierung */
 	agentOpen: "Agent öffnen",
 	agentNatureInfo: "Information",
+	agentNatureTask: "Anweisung",
+	agentOpenNamed: (name) => `${name} öffnen`,
 	agentNatureQuestion: "Frage",
 	agentNatureAnswer: "Antwort",
 	agentNatureDecision: "Entscheidung erforderlich",

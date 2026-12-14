@@ -300,7 +300,9 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { 
           )}
         </div>
       )}
-      <div {...panelProps} className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto", nativeFocusRing)}>
+      {/* `relative` : un élément en position absolue du contenu reste dans ce défilement ; gouttière stable : l'apparition
+          de la barre ne décale pas le contenu (D-630). */}
+      <div {...panelProps} className={cx("socle-focus-scroll relative min-h-0 flex-1 overflow-auto [scrollbar-gutter:stable]", nativeFocusRing)}>
         {zone.children}
       </div>
     </section>

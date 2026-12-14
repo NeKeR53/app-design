@@ -42,7 +42,7 @@ Une seule, transparente : fond seulement au survol, à la pression ou en sélect
 ## États
 | État | Rendu |
 |---|---|
-| Par défaut | Fond transparent, icône en `--fg-2`. |
+| Par défaut | Fond transparent, icône en `--fg` : nette, pas grisée (D-624). |
 | Survol | Fond `--hover`, icône en `--accent-text` (D-476). |
 | Pressé | Fond `--selected`. |
 | Focus clavier | Anneau de focus `--accent`, 2 px. |

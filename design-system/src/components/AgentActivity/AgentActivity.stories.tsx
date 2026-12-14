@@ -504,3 +504,32 @@ export const Orchestration: Story = {
     </div>
   ),
 };
+
+/** Consigne à un sous-agent ; les noms s'ouvrent depuis la ligne repliée, le reste de la ligne déplie (D-629). */
+const openFrom = fn();
+const openTo = fn();
+export const ConsigneEtNomsCliquables: Story = {
+  render: () => (
+    <AgentMessage from="Orchestrateur" to="Agent API" nature="task" text="Ajoute la validation de dateFin et ses tests." time="16:34" onOpenFrom={openFrom} onOpenTo={openTo} />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    openFrom.mockClear();
+    openTo.mockClear();
+    await expect(c.getByText("Consigne")).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: "Ouvrir Agent API" }));
+    await expect(openTo).toHaveBeenCalledTimes(1);
+    // Ouvrir un nom ne déplie pas le message.
+    await expect(c.queryByText("Ajoute la validation de dateFin et ses tests.")).toBeNull();
+    await userEvent.click(c.getByRole("button", { name: "Ouvrir Orchestrateur" }));
+    await expect(openFrom).toHaveBeenCalledTimes(1);
+    // Le reste de la ligne déplie, à la souris et au clavier.
+    await userEvent.click(c.getByText("Consigne"));
+    await expect(c.getByText("Ajoute la validation de dateFin et ses tests.")).toBeVisible();
+    const toggle = c.getByRole("button", { name: /^Orchestrateur → Agent API · Consigne/ });
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    toggle.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(c.queryByText("Ajoute la validation de dateFin et ses tests.")).toBeNull();
+  },
+};

@@ -34,9 +34,14 @@ export interface AgentRowProps {
   buttonRef?: Ref<HTMLButtonElement>;
   /** Attributs de repère pour les tests et le style. */
   data?: Record<string, string>;
+  /**
+   * Le texte contient des boutons (un nom d'agent à ouvrir, D-629) : le bouton qui déplie ne porte que l'icône, nommé
+   * par `title` ; un clic ailleurs sur la ligne déplie aussi, à la souris. Pas de bouton dans un bouton.
+   */
+  interactiveLabel?: boolean;
 }
 
-export function AgentRow({ label, title, meta, children, open: controlled, onOpenChange, defaultOpen = false, end, bare = false, buttonRef, data }: AgentRowProps) {
+export function AgentRow({ label, title, meta, children, open: controlled, onOpenChange, defaultOpen = false, end, bare = false, buttonRef, data, interactiveLabel = false }: AgentRowProps) {
   const panel = useId();
   const [own, setOwn] = useState(defaultOpen);
   const open = controlled ?? own;
@@ -58,7 +63,34 @@ export function AgentRow({ label, title, meta, children, open: controlled, onOpe
   return (
     <div {...data} className="relative min-w-0 font-sans">
       <div className="flex min-w-0 items-center gap-2">
-        {openable ? (
+        {openable && interactiveLabel ? (
+          <div className={agentLine}>
+            <Button
+              ref={buttonRef}
+              aria-expanded={open}
+              aria-label={title}
+              {...(open ? { "aria-controls": panel } : {})}
+              onPress={() => setOpen(!open)}
+              className={cx(buttonReset, "-mx-0.5 inline-grid shrink-0 cursor-default place-items-center rounded-sm px-0.5 data-hovered:text-fg", focusRing)}
+            >
+              <Bot size={15} />
+            </Button>
+            {/* Clic hors d'un bouton : déplie, comme la ligne entière ailleurs ; le clavier passe par le bouton de l'icône. */}
+            <span
+              data-row-toggle=""
+              className="flex min-w-0 cursor-default items-center gap-2 hover:text-fg"
+              onClick={(e) => {
+                if (!(e.target as Element).closest("button, a")) setOpen(!open);
+              }}
+            >
+              <span className="min-w-0 truncate" title={title}>
+                {label}
+              </span>
+              {meta && <span className="shrink-0 text-fg-3 tabular-nums">{meta}</span>}
+              <ChevronDown size={12} aria-hidden="true" className={cx("shrink-0 text-fg-3", !open && "-rotate-90")} />
+            </span>
+          </div>
+        ) : openable ? (
           <Button
             ref={buttonRef}
             aria-expanded={open}

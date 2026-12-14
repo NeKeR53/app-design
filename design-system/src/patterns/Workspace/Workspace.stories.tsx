@@ -221,7 +221,8 @@ export const ZonesFixes: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.queryByRole("button", { name: "Afficher Aperçu" })).toBeNull();
-    await expect(c.queryByRole("separator")).toBeNull();
+    // Aucune poignée dans le Workspace (celle du menu de gauche, D-624, n'en fait pas partie).
+    await expect(within(canvasElement.querySelector<HTMLElement>("[data-workspace]")!).queryByRole("separator")).toBeNull();
     await expect(zone(canvasElement, "right")).not.toBeNull();
   },
 };
@@ -369,5 +370,17 @@ export const AligneSurLeBandeau: Story = {
       await expect(h.bottom).toBe(b.bottom);
     }
     ws.removeAttribute("data-density");
+  },
+};
+
+/** Le défilement de chaque zone est le repère de son contenu et garde la place de sa barre (D-630). */
+export const DefilementDesZones: Story = {
+  play: async ({ canvasElement }) => {
+    const scrollers = [...canvasElement.querySelectorAll<HTMLElement>("[data-workspace-zone] > .socle-focus-scroll")];
+    await expect(scrollers.length).toBeGreaterThan(0);
+    for (const el of scrollers) {
+      await expect(getComputedStyle(el).position).toBe("relative");
+      await expect(getComputedStyle(el).scrollbarGutter).toBe("stable");
+    }
   },
 };
