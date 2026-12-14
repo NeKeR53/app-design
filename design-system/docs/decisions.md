@@ -4729,3 +4729,18 @@
 - Options écartées : une bibliothèque d'i18n (dépendance pour 600 libellés) ; des fichiers JSON (perdent les pluriels écrits en fonctions et la vérification des types).
 - Validation : stories `Fondations/Langues` : `ChoixDeLaLangue`, `LangueDeLApp`, `SansLangue`, `MemesClesPartout` (mêmes clés, mêmes arguments), `FonctionsSansTrou`. Traductions relues par sondage ; une relecture par une personne de chaque langue reste à faire.
 
+## D-637 — Langue sans composant de plus : pas d'I18nProvider à la racine
+- Date : 2026-12-14
+- Portée : `SocleProvider`, `useSocle()` (`localeTag`), `AttachmentChip`. Précise D-636.
+- Décision : `SocleProvider` ne pose plus d'`I18nProvider` de React Aria autour de l'app. La langue explicite passe par le contexte du socle (`localeTag`, balise BCP 47, sinon `null`). Les composants du socle qui formatent posent déjà leur `I18nProvider` (`DatePicker`, `NumberField`, `Slider`, `ColorPicker`) ou lisent `localeTag` (`AttachmentChip`, par `useFormatLocale`, interne). Une app qui utilise React Aria directement pose son propre `I18nProvider` si elle veut qu'il suive la langue choisie.
+- Raison : en intégrant 2.12.0, Alfred montait deux composants de plus sur chaque page (`I18nProvider` et `I18nProviderWithLocale`), même sans `locale` : son test des budgets de rendu échouait (297 pour 295). React Aria n'exporte pas son contexte de langue : tout `I18nProvider` coûte deux composants. Le poser seulement avec une langue explicite aurait remonté toute l'app au premier choix de langue.
+- Options écartées : un `I18nProvider` conditionnel (remonte l'app, perd l'état) ; un `I18nProvider` dans chaque composant React Aria du socle (coûte à chaque instance) ; relever le budget d'Alfred (contraire à sa règle).
+- Validation : story `Fondations/Langues` `SansComposantDePlus` : mêmes composants entre le contenu et le provider avec ou sans `locale` et `textScale`, aucun `I18nProvider`, deux au plus.
+
+## D-638 — Modal : marge du corps au choix
+- Date : 2026-12-14
+- Portée : `Modal` (option `bodyPadding`). Précise D-555.
+- Décision : `bodyPadding="standard"` donne au corps la marge de `lg` (`--dlg-pad`) ; `"none"` le laisse contre les bords. Défaut inchangé : `none` en `xl`, `standard` sinon. `ThemeEditor` dans une `xl` se pose avec `standard`.
+- Raison : en intégrant 2.12.0 dans Alfred, `ThemeEditor` dans une modale `xl` collait au bord. Le corps sans marge de `xl` reste voulu pour un gabarit (`SettingsPage`), un tableau à panneau de détail ou un aperçu : Alfred et OneApp en ont plusieurs (réglages, moniteur de performance, secrets), qu'une marge par défaut aurait doublée.
+- Options écartées : une marge par défaut en `xl` (double la marge des gabarits existants) ; une marge propre à `ThemeEditor` (ne vaut que pour lui, et doublerait dans une page).
+- Validation : story `Composants/Modal` `MargeDuCorps` : `xl` à 0, `xl` avec `standard` égale à `lg`.

@@ -58,6 +58,12 @@ export interface ModalProps {
   toolbar?: ReactNode;
   /** Panneau de détail à droite du corps, 360 px, le plus souvent un `Drawer`. Pour `xl` (D-521). */
   detail?: ReactNode;
+  /**
+   * Marge du corps (D-638). `standard` : la marge de `lg` (`--dlg-pad`), pour un contenu qui n'a pas la sienne
+   * (formulaire, `ThemeEditor`). `none` : sans marge, pour un gabarit (`SettingsPage`), un tableau ou un aperçu qui
+   * touche les bords. Défaut : `none` en `xl` (D-555), `standard` sinon.
+   */
+  bodyPadding?: "standard" | "none";
 }
 
 /* ---------- Pièces partagées avec la confirmation ---------- */
@@ -223,6 +229,7 @@ export function Modal({
   storageId,
   toolbar,
   detail,
+  bodyPadding,
 }: ModalProps) {
   const m = useMessages();
   const id = useId();
@@ -262,6 +269,7 @@ export function Modal({
     edited.current = true;
   };
   const flush = size === "xl";
+  const padded = (bodyPadding ?? (flush ? "none" : "standard")) === "standard";
   const [maximized, setMaximized] = useState(isMaximizable && defaultMaximized);
   useEffect(() => {
     setMaximized(isOpen && isMaximizable && defaultMaximized);
@@ -315,7 +323,7 @@ export function Modal({
               ref={bodyRef}
               onScroll={update}
               data-dialog-body=""
-              className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto overscroll-contain", !flush && "flex flex-col gap-3 px-(--dlg-pad) pt-2 pb-(--dlg-pad)")}
+              className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto overscroll-contain", padded && "flex flex-col gap-3 px-(--dlg-pad) pt-2 pb-(--dlg-pad)")}
             >
               <FocusFirstField body={bodyRef} />
               {children}

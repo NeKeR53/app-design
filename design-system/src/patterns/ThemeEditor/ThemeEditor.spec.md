@@ -3,7 +3,7 @@ Statut : proposé (2026-12-14) — Version : depuis 2.12.0
 Validation : à faire par Alexandre — stories `Patterns/ThemeEditor`, D-635
 
 ## Rôle
-Composer un thème d'utilisateur à partir d'un thème prêt (`SOCLE_THEMES`, D-633), avec un aperçu en direct. Se place dans une page de réglages (« Apparence ») ou une modale. L'app garde le thème, l'enregistre (`serializeTheme`) et l'applique (`SocleProvider theme`).
+Composer un thème d'utilisateur à partir d'un thème prêt (`SOCLE_THEMES`, D-633), avec un aperçu en direct. Se place dans une page de réglages (« Apparence ») ou une modale ; dans un `Modal` `xl`, avec `bodyPadding="standard"` (D-638), pour garder la marge de `lg`. L'app garde le thème, l'enregistre (`serializeTheme`) et l'applique (`SocleProvider theme`).
 Ne pas l'utiliser pour :
 - changer seulement le mode clair / sombre ou la densité : un `SegmentedControl` relié à `useSocle()` suffit ;
 - la marque d'une organisation : un thème d'organisation vit dans son propre package (D-337).

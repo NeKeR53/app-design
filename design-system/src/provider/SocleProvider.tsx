@@ -6,7 +6,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { contrast, mixWithWhite, parseHex, toHex } from "../lib/color";
-import { I18nProvider, useLocale } from "react-aria-components/I18nProvider";
+import { useLocale } from "react-aria-components/I18nProvider";
 import { frenchMessages, type SocleMessages } from "../i18n/messages";
 import { isSocleLocale, socleMessages, type SocleLocale } from "../i18n/locales";
 import { ConfirmProvider } from "../components/Modal/useConfirm";
@@ -113,6 +113,12 @@ interface SocleContextValue {
   textScale: number;
   /** Mémorise la taille du texte de l'utilisateur (ramenée dans les bornes) ; `null` revient au défaut de l'app. */
   setTextScale: (v: number | null) => void;
+  /**
+   * Balise BCP 47 de la langue explicite (option `locale` ou choix de l'utilisateur), sinon `null` (D-636, D-637).
+   * Les composants React Aria du socle qui formatent (dates, nombres, filtre) la reçoivent ; sans elle, ils gardent
+   * la langue d'avant (navigateur ou `I18nProvider` de l'app).
+   */
+  localeTag: string | null;
 }
 
 const SocleContext = createContext<SocleContextValue | null>(null);
@@ -369,7 +375,6 @@ export function SocleProvider({
 
   // Attribut lang de <html> (D-636) : posé seulement pour une langue explicite, rendu à sa valeur ensuite.
   const langTag = explicitLocale ? merged.locale : null;
-  const outerLocale = useLocale().locale;
   useEffect(() => {
     if (!langTag) return;
     const root = document.documentElement;
@@ -397,23 +402,21 @@ export function SocleProvider({
       setLocale,
       textScale: currentScale,
       setTextScale,
+      localeTag: langTag,
     }),
-    [resolvedPlatform, isFullscreen, windowControls, isMac, storageKey, currentDensity, setDensity, userScheme, setColorScheme, merged, notifications, currentLocale, setLocale, currentScale, setTextScale],
+    [resolvedPlatform, isFullscreen, windowControls, isMac, storageKey, currentDensity, setDensity, userScheme, setColorScheme, merged, notifications, currentLocale, setLocale, currentScale, setTextScale, langTag],
   );
   // La confirmation (D-127) et la région des toasts (D-154) sont affichées ici, une seule fois pour toute l'app.
-  const tree = (
-    <ThemeIconsContext.Provider value={iconSet}>
-      <ConfirmProvider>
-        <FormDialogProvider>{children}</FormDialogProvider>
-      </ConfirmProvider>
-      {notifications ? <ToastRegion notifications={notifications} /> : null}
-    </ThemeIconsContext.Provider>
-  );
-  // Langue explicite : les composants React Aria (dates, nombres) la suivent aussi (D-636). Sans elle, la langue
-  // reste celle d'avant (navigateur ou I18nProvider de l'app). Toujours présent : choisir une langue ne remonte pas l'app.
+  // Pas d'I18nProvider ici (D-637) : il ajoutait deux composants à chaque app. La langue passe par le contexte
+  // (`localeTag`) ; les composants du socle qui formatent posent leur I18nProvider eux-mêmes.
   return (
     <SocleContext.Provider value={value}>
-      <I18nProvider locale={langTag ?? outerLocale}>{tree}</I18nProvider>
+      <ThemeIconsContext.Provider value={iconSet}>
+        <ConfirmProvider>
+          <FormDialogProvider>{children}</FormDialogProvider>
+        </ConfirmProvider>
+        {notifications ? <ToastRegion notifications={notifications} /> : null}
+      </ThemeIconsContext.Provider>
     </SocleContext.Provider>
   );
 }
@@ -434,11 +437,22 @@ const FALLBACK: SocleContextValue = {
   setLocale: () => {},
   textScale: TEXT_SCALE.default,
   setTextScale: () => {},
+  localeTag: null,
 };
 
 /** Réglages de l'app et choix de l'utilisateur. Sans provider : valeurs par défaut. */
 export function useSocle(): SocleContextValue {
   return useContext(SocleContext) ?? { ...FALLBACK, isMac: detectIsMac() };
+}
+
+/**
+ * Langue de formatage d'un composant React Aria du socle (D-637) : la langue explicite du provider, sinon celle
+ * d'un `I18nProvider` de l'app, sinon celle du navigateur. Interne : non exporté par le paquet.
+ */
+export function useFormatLocale(): string {
+  const tag = useSocle().localeTag;
+  const outer = useLocale().locale;
+  return tag ?? outer;
 }
 
 /** Libellés internes (D-089). */

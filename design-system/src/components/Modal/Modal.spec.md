@@ -25,7 +25,7 @@ Ne pas l'utiliser pour :
    - titre (obligatoire), en `--fs-lg` et `--fw-semibold` ;
    - description (facultative), en `--fg-2`, sous le titre ;
    - bouton × (`IconButton`, libellé « Fermer »), en haut à droite.
-4. Corps (facultatif) : marges `--dlg-pad`, défile seul quand il est trop haut. En `xl`, sans marge.
+4. Corps (facultatif) : marges `--dlg-pad`, défile seul quand il est trop haut. En `xl`, sans marge, sauf `bodyPadding="standard"` (D-638).
 5. Trait sous l'en-tête et au-dessus du pied : seulement quand le corps défile (D-123).
 6. Pied (facultatif) : boutons calés à droite, « Annuler » puis l'action (D-124).
 
@@ -64,6 +64,7 @@ Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 | `storageId` | `string` | le titre | Mémoire de la position d'une fenêtre déplaçable. |
 | `toolbar` | `ReactNode` | aucune | Barre d'outils sous le titre, pour `xl` (D-521). |
 | `detail` | `ReactNode` | aucun | Panneau de détail de 360 px à droite du corps, pour `xl` (D-521). |
+| `bodyPadding` | `"standard" \| "none"` | `"none"` en `xl`, `"standard"` sinon | Marge du corps (D-638) : `standard`, celle de `lg` ; `none`, contenu contre les bords (gabarit, tableau). |
 
 ### useConfirm
 `const confirm = useConfirm();` puis `const ok = await confirm(options);`. La promesse rend `true` si l'utilisateur confirme, `false` s'il annule.
@@ -119,6 +120,7 @@ Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 | Sur mobile, `sm` et `md` centrées, `lg` et `xl` en plein écran (D-121) | verrouillé | `Tailles` (selon la largeur de la fenêtre de test), `Mobile` (visuel) |
 | Fenêtre déplaçable : non modale, sans fond ; glisser par l'en-tête, Alt+Maj+flèches ; gardée dans l'écran, position mémorisée ; Échap la ferme, le focus revient au déclencheur (D-516) | réglable par l'app (`isMovable`, `isMaximizable`) | `Deplacable` |
 | Modale de travail : barre d'outils sous le titre, panneau de détail à droite (D-521) | réglable par l'app (`toolbar`, `detail`) | `ModaleDeTravail` |
+| Marge du corps : `xl` sans marge par défaut, `bodyPadding="standard"` donne celle de `lg` (D-638) | réglable par l'app (`bodyPadding`) | `MargeDuCorps` |
 
 Persistance : aucune. Le contenu n'est rendu que pendant l'ouverture : une saisie abandonnée repart de zéro.
 

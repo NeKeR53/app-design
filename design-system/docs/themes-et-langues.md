@@ -20,6 +20,10 @@ import { SocleProvider, useSocle, SOCLE_THEMES, SOCLE_LOCALES, ThemeEditor, pars
 
 `null` revient au défaut de l'app. `messages` passe toujours avant la langue, entrée par entrée.
 
+Coût (D-637) : langue et taille du texte n'ajoutent aucun composant à l'app. Le provider ne pose pas d'`I18nProvider` de React Aria : les composants du socle qui formatent (`DatePicker`, `NumberField`, `Slider`, `ColorPicker`, `AttachmentChip`, `FormattedValue`…) suivent la langue d'eux-mêmes. Si l'app utilise React Aria directement (sans le socle) et veut qu'il suive la langue choisie, elle pose son propre `<I18nProvider locale={useSocle().localeTag ?? undefined}>` autour de ce morceau.
+
+Dans une modale `xl`, `ThemeEditor` se pose avec `bodyPadding="standard"` (D-638) : le corps d'une `xl` est sans marge par défaut.
+
 Une page « Apparence » type : un `Select` des `SOCLE_LOCALES`, un `Slider` de `TEXT_SCALE.min` à `TEXT_SCALE.max` (format pourcentage), un `Select` des `SOCLE_THEMES` plus les thèmes de l'utilisateur, et `ThemeEditor` pour en créer un. Les libellés `languageLabel`, `textScaleLabel` et `themeLabel` sont dans les messages.
 
 ## Ajouter un thème prêt

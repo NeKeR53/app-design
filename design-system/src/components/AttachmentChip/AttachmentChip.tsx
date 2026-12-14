@@ -5,10 +5,9 @@
  */
 import { Children, useState, type ReactNode } from "react";
 import { Button } from "react-aria-components/Button";
-import { useLocale } from "react-aria-components/I18nProvider";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { undeliveredBorder, undeliveredFill } from "../../lib/delivery";
-import { useMessages } from "../../provider/SocleProvider";
+import { useFormatLocale, useMessages } from "../../provider/SocleProvider";
 import { CircleAlert, FileImage, FileText, Paperclip, X } from "../../icons";
 import { Modal } from "../Modal/Modal";
 import { Spinner } from "../Spinner/Spinner";
@@ -78,7 +77,7 @@ function RemoveButton({ name, onRemove, round }: { name: string; onRemove: () =>
 
 export function AttachmentChip({ kind, name, src, text = "", status = "ready", error, onRemove }: AttachmentChipProps) {
   const m = useMessages();
-  const { locale } = useLocale();
+  const locale = useFormatLocale();
   const [open, setOpen] = useState(false);
   const pending = status === "pending";
   const failed = status === "error";

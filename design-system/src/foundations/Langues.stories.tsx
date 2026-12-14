@@ -153,3 +153,44 @@ export const FonctionsSansTrou: Story = {
     }
   },
 };
+
+/** Composants (fonction, classe, forwardRef, memo) entre un élément et le SocleProvider le plus proche. */
+function componentsUnderProvider(el: Element): string[] {
+  const key = Object.keys(el).find((k) => k.startsWith("__reactFiber$"));
+  type F = { tag: number; type: unknown; return: F | null };
+  let fiber = key ? ((el as unknown as Record<string, F>)[key] ?? null) : null;
+  const names: string[] = [];
+  while (fiber && fiber.type !== SocleProvider) {
+    if ([0, 1, 11, 15].includes(fiber.tag)) {
+      const t = fiber.type as { displayName?: string; name?: string } | null;
+      names.push(t?.displayName ?? t?.name ?? "?");
+    }
+    fiber = fiber.return;
+  }
+  return names;
+}
+
+/**
+ * Langue et taille du texte ne coûtent aucun composant (D-637) : entre le contenu et SocleProvider, les mêmes
+ * composants avec ou sans `locale`, `textScale` ou un choix de l'utilisateur. Plus d'I18nProvider à la racine.
+ */
+export const SansComposantDePlus: Story = {
+  render: () => (
+    <div className="flex flex-col gap-2">
+      <SocleProvider storageKey="lang-demo-a">
+        <span data-testid="plain">Sans option</span>
+      </SocleProvider>
+      <SocleProvider storageKey="lang-demo-b" locale="de" textScale={1.2}>
+        <span data-testid="options">Mit Optionen</span>
+      </SocleProvider>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const plain = componentsUnderProvider(c.getByTestId("plain"));
+    const options = componentsUnderProvider(c.getByTestId("options"));
+    await expect(options).toEqual(plain);
+    await expect(plain.some((n) => n.includes("I18n"))).toBe(false);
+    await expect(plain.length).toBeLessThanOrEqual(2);
+  },
+};

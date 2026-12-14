@@ -580,6 +580,48 @@ function WorkModal() {
 }
 
 /** Modale de travail (D-521) : barre d'outils sous le titre, panneau de détail de 360 px à droite. */
+/**
+ * Marge du corps (D-638) : en `xl`, sans marge par défaut (gabarit, tableau) ; `bodyPadding="standard"` donne la marge
+ * de `lg` à un contenu qui n'a pas la sienne (formulaire, ThemeEditor).
+ */
+export const MargeDuCorps: Story = {
+  render: () => {
+    const [open, setOpen] = useState<"lg" | "xl" | "xl-standard" | null>(null);
+    return (
+      <div className="flex gap-2">
+        <Button onPress={() => setOpen("lg")}>Grande</Button>
+        <Button onPress={() => setOpen("xl")}>Très grande</Button>
+        <Button onPress={() => setOpen("xl-standard")}>Très grande avec marge</Button>
+        <Modal
+          isOpen={open !== null}
+          onOpenChange={() => setOpen(null)}
+          title="Thème"
+          size={open === "lg" ? "lg" : "xl"}
+          {...(open === "xl-standard" ? { bodyPadding: "standard" as const } : {})}
+        >
+          <Fields />
+        </Modal>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const padding = async (name: string) => {
+      await userEvent.click(c.getByRole("button", { name }));
+      const dialog = await waitFor(() => body().getByRole("dialog"));
+      const b = getComputedStyle(dialog.querySelector("[data-dialog-body]")!);
+      const out = [b.paddingLeft, b.paddingRight, b.paddingBottom].join(" ");
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+      return out;
+    };
+    const lg = await padding("Grande");
+    await expect(lg).not.toBe("0px 0px 0px");
+    await expect(await padding("Très grande")).toBe("0px 0px 0px");
+    await expect(await padding("Très grande avec marge")).toBe(lg);
+  },
+};
+
 export const ModaleDeTravail: Story = {
   render: () => <WorkModal />,
   play: async () => {

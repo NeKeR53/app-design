@@ -2,6 +2,19 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.13.0] — 2026-12-14
+
+Fusion de socle-1.87-cadre (2.4.0 à 2.10.1, D-616 à D-630) dans la lignée 2.12 : toutes ses versions sont ci-dessous, dans l'ordre. Aucune décision de 2.4.0 à 2.10.1 n'est contredite par 2.11.0 ou 2.12.0.
+
+### Ajouté
+- `Modal` : option `bodyPadding` (`"standard"` | `"none"`, D-638). En `xl`, le corps reste sans marge par défaut (D-555) ; `bodyPadding="standard"` lui donne la marge de `lg`, pour un contenu qui n'a pas la sienne (`ThemeEditor`, un formulaire).
+- `useSocle()` donne `localeTag` : la balise BCP 47 de la langue explicite, sinon `null` (D-637).
+- Libellés de socle-1.87-cadre traduits en anglais, espagnol, italien et allemand : `sidebarWidth`, `conversation`, `sidePanel`, `agentNatureTask`, `agentOpenNamed`.
+
+### Corrigé
+- `SocleProvider` ne pose plus d'`I18nProvider` de React Aria (D-637). Depuis 2.12.0, il ajoutait deux composants à chaque app, même sans `locale`. Les composants du socle qui formatent suivent la langue d'eux-mêmes ; `AttachmentChip` passe par `localeTag`. Avec ou sans `locale` et `textScale`, l'app a le même nombre de composants qu'en 2.11.0.
+- Allemand : « Thema » au lieu de « Design » pour le thème (`themeLabel`, `ThemeEditor`, messages d'import). Vocabulaire aligné : theme, tema, tema, Thema.
+
 ## [2.12.0] — 2026-12-14
 
 ### Ajouté
