@@ -4866,3 +4866,11 @@
 - Raison : Alexandre (16 décembre 2026) : à l'envoi, « Arrêter » paraissait à côté d'une flèche grisée et décalait toute la ligne. Une flèche inactive à côté d'« Arrêter » ne sert à rien.
 - Options écartées : « Arrêter » seul pendant toute la réponse (plus d'envoi à la souris ni au toucher d'un message écrit pendant la réponse) ; une case vide réservée à « Arrêter » au repos (un trou dans la ligne) ; un correctif dans Alfred (règle zéro CSS).
 - Validation : demande d'Alexandre, choix de détail délégués, 16 décembre 2026. Story `ArreterALaPlaceDeLEnvoi`.
+
+## D-654 — Rayons et bouton d'envoi : fixés par le socle, pas par app
+- Date : 2026-12-17
+- Portée : `SocleTheme`, `ThemeEditor`, thème `sable`, `ChatComposer`. Retire les rayons de D-337, D-633 et D-635 ; étend à tous les modes la partie « bouton d'envoi » de D-469. D-040 ne change pas.
+- Décision : les rayons sont ceux de D-040 (4, 8, 12 px) dans toutes les apps ; un thème ne les change plus. L'envoi possible de `ChatComposer` est plein (`--accent`, `--accent-fg`) dans tous les modes ; la couleur vient de l'accent du thème, la forme est la même partout. « Arrêter » reste sans fond.
+- Raison : Alexandre (17 décembre 2026) : la barre de saisie de OneApp (coins de 6 px, flèche sans fond) ne ressemblait pas à celle d'Alfred. « Fixe-le dans le socle. Je ne veux pas de changement par app. »
+- Options écartées : aligner le thème de OneApp seul (l'écart peut revenir) ; `color="tinted"` dans OneApp (teinte aussi menus, sélections et avatars) ; une option de `ChatComposer` (encore un réglage par app) ; garder `radius` sans effet (une option qui ment).
+- Validation : demande d'Alexandre, 17 décembre 2026. Stories `ThemeDemo`, `LectureDUnThemeImporte`, `FormeEtDetails`, `ChatComposer/Anatomie`.

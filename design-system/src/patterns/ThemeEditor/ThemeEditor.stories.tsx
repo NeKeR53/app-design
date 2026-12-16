@@ -80,12 +80,11 @@ export const AccentRefuse: Story = {
   },
 };
 
-/** Forme et détails : police, coins, graisse des titres, variantes signature ; le JSON se relit à l'identique. */
+/** Forme et détails : police, graisse des titres, variantes signature ; le JSON se relit à l'identique. */
 export const FormeEtDetails: Story = {
   render: () => <Demo />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole("radio", { name: "Arrondis" }));
     await userEvent.click(c.getByRole("radio", { name: "Grasse" }));
     await userEvent.click(c.getByRole("radio", { name: "Souligné" }));
     await userEvent.click(c.getByRole("radio", { name: "Fond et barre" }));
@@ -97,11 +96,11 @@ export const FormeEtDetails: Story = {
     await waitFor(() => expect(state(canvasElement).label).toBe("Mon thème"));
     const t = state(canvasElement);
     await expect(t.name).toBe("mon-theme");
-    await expect(t.radius).toEqual({ sm: "6px", md: "12px", lg: "16px" });
     await expect(t.typography).toEqual({ headingWeight: "700" });
     await expect(t.signature).toEqual({ tabs: "underline", navIndicator: "bar", focusRing: "thick" });
     await expect(t.fonts?.sans).toContain("Segoe UI Variable");
-    await expect(preview(canvasElement).style.getPropertyValue("--radius-md")).toBe("12px");
+    // Les coins ne se règlent pas : les rayons sont ceux du socle (D-654).
+    await expect(c.queryByRole("radiogroup", { name: "Coins" })).toBeNull();
     const back = parseTheme(JSON.parse(serializeTheme(t)));
     await expect(back.issues).toEqual([]);
     await expect(back.theme).toEqual(t);

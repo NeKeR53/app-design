@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { accentIssues, isSafeColor, isSafeFontStack, isSafeLength, parseTheme, serializeTheme, THEME_FORMAT } from "../provider/themeIO";
+import { accentIssues, isSafeColor, isSafeFontStack, parseTheme, serializeTheme, THEME_FORMAT } from "../provider/themeIO";
 import { englishMessages } from "../i18n/locales/en";
 import type { SocleTheme } from "../provider/theme";
 
@@ -22,8 +22,6 @@ export const ValeursSures: Story = {
       await expect(isSafeColor(ok)).toBe(true);
     for (const bad of ["red; } body { display:none", "url(x)", "var(--accent)", "expression(alert(1))", "#12345g", "rgb(calc(1),0,0)", "javascript:alert(1)"])
       await expect(isSafeColor(bad)).toBe(false);
-    for (const ok of ["0", "4px", "0.5rem", "12px"]) await expect(isSafeLength(ok)).toBe(true);
-    for (const bad of ["4px;", "calc(4px)", "-2px", "4vw", "9999px"]) await expect(isSafeLength(bad)).toBe(false);
     await expect(isSafeFontStack('-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif')).toBe(true);
     await expect(isSafeFontStack('"Inter"; } * { color: red')).toBe(false);
     await expect(isSafeFontStack("url(https://x.test/f.woff)")).toBe(false);
@@ -41,7 +39,8 @@ export const LectureDUnThemeImporte: Story = {
       light: { accent: "#0f766e", surface: "url(evil)", bogus: "#fff" },
       dark: { fg: "#eeeeee", "shadow-md": "0 6px 20px rgb(0 0 0 / 0.5)" },
       fonts: { sans: '"Inter", system-ui, sans-serif', mono: "x;y" },
-      radius: { md: "6px", lg: "1e9px" },
+      // Rayons fixes (D-654) : un ancien thème qui en donne se lit encore, sans eux.
+      radius: { md: "6px" },
       signature: { tabs: "underline", navIndicator: "glow", extra: true },
       typography: { headingWeight: 700 },
       script: "alert(1)",
@@ -52,7 +51,6 @@ export const LectureDUnThemeImporte: Story = {
       light: { accent: "#0f766e" },
       dark: { fg: "#eeeeee", "shadow-md": "0 6px 20px rgb(0 0 0 / 0.5)" },
       fonts: { sans: '"Inter", system-ui, sans-serif' },
-      radius: { md: "6px" },
       signature: { tabs: "underline" },
       typography: { headingWeight: "700" },
     } satisfies SocleTheme);
@@ -62,7 +60,7 @@ export const LectureDUnThemeImporte: Story = {
         expect.stringContaining("« light.surface »"),
         expect.stringContaining("« light.bogus »"),
         expect.stringContaining("« fonts.mono »"),
-        expect.stringContaining("« radius.lg »"),
+        expect.stringContaining("« radius »"),
         expect.stringContaining("« signature.navIndicator »"),
         expect.stringContaining("« signature.extra »"),
       ]),
@@ -89,12 +87,12 @@ export const EntreesRefusees: Story = {
 export const Ecriture: Story = {
   render: () => <Note />,
   play: async () => {
-    const theme: SocleTheme = { name: "t", light: { fg: "#111111", accent: "#1d4ed8" }, signature: { tabs: "pill" }, radius: {} };
+    const theme: SocleTheme = { name: "t", light: { fg: "#111111", accent: "#1d4ed8" }, signature: { tabs: "pill" }, fonts: {} };
     const text = serializeTheme(theme);
     const data = JSON.parse(text) as Record<string, unknown>;
     await expect(data.format).toBe(THEME_FORMAT);
     await expect(Object.keys(data.light as object)).toEqual(["fg", "accent"]);
-    await expect("radius" in data).toBe(false);
+    await expect("fonts" in data).toBe(false);
     await expect(text).toContain('\n  "name": "t"');
     await expect(parseTheme(data).theme).toEqual({ name: "t", light: { fg: "#111111", accent: "#1d4ed8" }, signature: { tabs: "pill" } });
   },

@@ -38,5 +38,4 @@ export const sable: SocleTheme = {
     "accent-text": "#e3b77a",
     info: "#d9a35c",
   },
-  radius: { sm: "3px", md: "6px", lg: "10px" },
 };

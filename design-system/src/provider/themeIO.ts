@@ -32,7 +32,6 @@ const HSL = new RegExp(
   String.raw`^hsla?\(\s*(?:${NUM}(?:deg)?\s*,\s*${PCT}\s*,\s*${PCT}(?:\s*,\s*${ALPHA})?|${NUM}(?:deg)?\s+${PCT}\s+${PCT}(?:\s*/\s*${ALPHA})?)\s*\)$`,
   "i",
 );
-const LENGTH = /^(?:0|\d{1,3}(?:\.\d+)?(?:px|rem|em))$/;
 const SHADOW_LAYER = new RegExp(String.raw`^(?:inset\s+)?(?:${NUM}(?:px)?\s+){2,4}(\S.*)$`, "i");
 const FONT_NAME = /^(?:"[A-Za-z0-9 \-]{1,40}"|'[A-Za-z0-9 \-]{1,40}'|-?[A-Za-z][A-Za-z0-9\-]{0,39}(?: [A-Za-z][A-Za-z0-9\-]{0,39}){0,3})$/;
 const WEIGHTS = ["400", "500", "600", "700", "800"] as const;
@@ -43,11 +42,6 @@ const VIEWBOX = new RegExp(String.raw`^${NUM}(?:[\s,]+${NUM}){3}$`);
 export function isSafeColor(value: string): boolean {
   const v = value.trim();
   return v === "transparent" || HEX.test(v) || RGB.test(v) || HSL.test(v);
-}
-
-/** Longueur sûre : `0`, ou un nombre en px, rem ou em (rayons). */
-export function isSafeLength(value: string): boolean {
-  return LENGTH.test(value.trim());
 }
 
 /** Pile de polices sûre : noms simples ou entre guillemets, séparés par des virgules ; au plus 8 noms. */
@@ -92,7 +86,7 @@ export function parseTheme(json: unknown, messages: Messages = frenchMessages): 
   const name = typeof raw.name === "string" ? raw.name.trim().slice(0, 64) : "";
   if (!name) return { theme: null, issues: [m.themeParseNoName] };
   const theme: SocleTheme = { name };
-  const known = new Set(["name", "label", "light", "dark", "fonts", "radius", "signature", "typography", "icons", "format"]);
+  const known = new Set(["name", "label", "light", "dark", "fonts", "signature", "typography", "icons", "format"]);
   for (const k of Object.keys(raw)) if (!known.has(k)) issues.push(m.themeParseUnknown(k));
   if (typeof raw.label === "string" && raw.label.trim()) theme.label = raw.label.trim().slice(0, 64);
 
@@ -126,17 +120,6 @@ export function parseTheme(json: unknown, messages: Messages = frenchMessages): 
     }
     if (Object.keys(fonts).length) theme.fonts = fonts;
   } else if (raw.fonts !== undefined) issues.push(m.themeParseRejected("fonts"));
-
-  if (isObject(raw.radius)) {
-    const radius: NonNullable<SocleTheme["radius"]> = {};
-    for (const k of ["sm", "md", "lg"] as const) {
-      const v = raw.radius[k];
-      if (v === undefined) continue;
-      if (typeof v === "string" && isSafeLength(v)) radius[k] = v.trim();
-      else issues.push(m.themeParseRejected(`radius.${k}`));
-    }
-    if (Object.keys(radius).length) theme.radius = radius;
-  } else if (raw.radius !== undefined) issues.push(m.themeParseRejected("radius"));
 
   if (isObject(raw.signature)) {
     const sig: NonNullable<SocleTheme["signature"]> = {};
@@ -208,7 +191,6 @@ export function serializeTheme(theme: SocleTheme): string {
     light: ordered(theme.light),
     dark: ordered(theme.dark),
     fonts: clean(theme.fonts),
-    radius: clean(theme.radius),
     signature: clean(theme.signature),
     typography: clean(theme.typography),
     icons: theme.icons,

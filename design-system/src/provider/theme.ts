@@ -83,8 +83,6 @@ export interface SocleTheme {
   dark?: Partial<Record<ThemeToken, string>>;
   /** Piles de polices CSS ; l'app ou le package du thème charge les fichiers. */
   fonts?: { sans?: string; mono?: string };
-  /** Rayons. */
-  radius?: { sm?: string; md?: string; lg?: string };
   /** Variantes signature ; la valeur par défaut est le rendu neutre. */
   signature?: {
     /** Entrée active de la sidebar : fond seul (`fill`, défaut) ou fond et barre de 3 px à gauche (`bar`). */
@@ -115,7 +113,7 @@ export const ACCENT_KEYS: readonly ThemeToken[] = ["accent", "accent-fg", "accen
 
 const isToken = (k: string): k is ThemeToken => (THEME_TOKENS as readonly string[]).includes(k);
 
-/** Variables CSS du thème pour un mode (couleurs du mode, polices, rayons). */
+/** Variables CSS du thème pour un mode (couleurs du mode, polices). Les rayons sont fixes (D-040, D-654). */
 export function themeVariables(theme: SocleTheme, mode: ThemeMode, omit: readonly ThemeToken[] = []): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(theme[mode] ?? {})) {
@@ -123,10 +121,6 @@ export function themeVariables(theme: SocleTheme, mode: ThemeMode, omit: readonl
   }
   if (theme.fonts?.sans) out["--font-sans"] = theme.fonts.sans;
   if (theme.fonts?.mono) out["--font-mono"] = theme.fonts.mono;
-  for (const size of ["sm", "md", "lg"] as const) {
-    const r = theme.radius?.[size];
-    if (r) out[`--radius-${size}`] = r;
-  }
   if (theme.typography?.headingWeight) out["--fw-heading"] = theme.typography.headingWeight;
   return out;
 }

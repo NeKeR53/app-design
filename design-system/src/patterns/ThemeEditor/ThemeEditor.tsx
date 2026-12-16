@@ -42,13 +42,6 @@ export const THEME_FONT_STACKS = {
 } as const;
 type FontId = keyof typeof THEME_FONT_STACKS;
 
-const CORNERS = {
-  square: { sm: "0", md: "0", lg: "0" },
-  normal: undefined,
-  round: { sm: "6px", md: "12px", lg: "16px" },
-} as const;
-type CornerId = keyof typeof CORNERS;
-
 /* Valeurs neutres de base.css, pour un aperçu complet dans les deux modes, quel que soit le mode de l'app. */
 const BASE: Record<ThemeMode, Partial<Record<ThemeToken, string>>> = {
   light: {
@@ -113,10 +106,6 @@ export function themePreviewVariables(theme: SocleTheme, mode: ThemeMode): Recor
     "color-scheme": mode,
   });
   if (theme.fonts?.sans) vars["--font-sans"] = theme.fonts.sans;
-  for (const size of ["sm", "md", "lg"] as const) {
-    const r = theme.radius?.[size];
-    if (r) vars[`--radius-${size}`] = r;
-  }
   if (theme.typography?.headingWeight) vars["--fw-heading"] = theme.typography.headingWeight;
   return vars;
 }
@@ -149,13 +138,6 @@ function fontOf(theme: SocleTheme): FontId {
   const sans = theme.fonts?.sans;
   const found = (Object.keys(THEME_FONT_STACKS) as FontId[]).find((k) => THEME_FONT_STACKS[k] === sans);
   return found ?? "system";
-}
-
-function cornersOf(theme: SocleTheme): CornerId {
-  const md = theme.radius?.md;
-  if (md === "0" || md === "0px") return "square";
-  if (md && parseFloat(md) > 8) return "round";
-  return "normal";
 }
 
 /** Nuancier d'un token : les valeurs des thèmes de départ pour ce mode, sans doublon. */
@@ -283,7 +265,7 @@ function ThemeEditorView({ value, onChange, previewMode, defaultPreviewMode = "l
 
   const update = (patch: Partial<SocleTheme>) => onChange({ ...value, ...patch });
   // Une section vide est retirée du thème : il s'écrit et se relit à l'identique (serializeTheme).
-  const setSection = <K extends "fonts" | "radius" | "typography">(key: K, section: SocleTheme[K] | undefined) => {
+  const setSection = <K extends "fonts" | "typography">(key: K, section: SocleTheme[K] | undefined) => {
     const next = { ...value };
     if (section && Object.keys(section).length) next[key] = section;
     else delete next[key];
@@ -388,19 +370,6 @@ function ThemeEditorView({ value, onChange, previewMode, defaultPreviewMode = "l
               delete rest.sans;
               setSection("fonts", sans ? { ...rest, sans } : rest);
             }}
-          />
-          <Choice
-            label={m.themeCorners}
-            value={cornersOf(value)}
-            onChange={(v) => {
-              const r = CORNERS[v as CornerId];
-              setSection("radius", r ? { ...r } : undefined);
-            }}
-            options={[
-              { value: "square", label: m.themeCornersSquare },
-              { value: "normal", label: m.themeCornersNormal },
-              { value: "round", label: m.themeCornersRound },
-            ]}
           />
           <Choice
             label={m.themeHeadingWeight}

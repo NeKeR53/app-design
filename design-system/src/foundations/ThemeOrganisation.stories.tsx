@@ -47,7 +47,6 @@ const DEMO: SocleTheme = {
     "side-highlight": "#5eead4",
     "chart-1": "#2dd4bf",
   },
-  radius: { md: "6px" },
   signature: { navIndicator: "bar", tabs: "underline", tableHeader: "tinted", buttonSecondary: "outline" },
   typography: { headingWeight: "700" },
   // Jeu d'icônes de démo : la roue des réglages devient un disque plein, sur une grille de 16.
@@ -168,7 +167,9 @@ export const ThemeDemo: Story = {
       await expect(root().getAttribute("data-nav-indicator")).toBe("bar");
       await expect(root().getAttribute("data-tabs")).toBe("underline");
       await expect(root().getAttribute("data-table-header")).toBe("tinted");
-      await expect(inline("--radius-md")).toBe("6px");
+      // Rayons : ceux du socle, aucun thème ne les change (D-654).
+      await expect(inline("--radius-md")).toBe("");
+      await expect(getComputedStyle(root()).getPropertyValue("--radius-md").trim()).toBe("8px");
       await expect(getComputedStyle(within(canvasElement).getByRole("navigation")).backgroundColor).toBe(rgb("#134e4a"));
 
       // Mode sombre : les valeurs du mode sombre remplacent celles du clair ; une clé absente est retirée.

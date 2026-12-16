@@ -2,6 +2,20 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.0.0] — 2026-12-17
+
+### Modifié (cassant)
+- Les rayons sont fixés par le socle (D-654) : 4, 8 et 12 px, les mêmes dans toutes les apps. `SocleTheme` perd `radius`, `ThemeEditor` son choix « Coins », le thème prêt `sable` ses rayons.
+
+### Modifié
+- `ChatComposer` : le bouton d'envoi possible est plein en accent dans tous les modes et tous les thèmes (D-654), plus seulement avec `color="tinted"`.
+
+### Retiré
+- `isSafeLength` et les messages `themeCorners`, `themeCornersSquare`, `themeCornersNormal`, `themeCornersRound`.
+
+### Migration
+- Retirer `radius` de chaque `SocleTheme` ; rien ne le remplace. Un thème enregistré en JSON qui en contient se lit encore : `parseTheme` ignore la clé et le dit dans `issues`.
+
 ## [2.23.0] — 2026-12-16
 
 ### Modifié

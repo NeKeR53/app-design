@@ -489,14 +489,15 @@
   color: color-mix(in oklab, var(--hue) var(--avatar-ink), var(--fg));
 }
 /* Statut : point et libellé, sans fond, dans tous les modes (D-649). */
-/* Conversation : envoi possible et travail en cours en accent (D-469). */
-:root[data-socle-color="tinted"] .socle-send button:not([data-disabled], [data-pending]) {
-  background-color: var(--primary);
-  color: var(--primary-fg);
+/* Conversation : envoi possible, plein en accent dans tous les modes et tous les thèmes (D-654). */
+.socle-send button:not([data-disabled], [data-pending]) {
+  background-color: var(--accent);
+  color: var(--accent-fg);
 }
-:root[data-socle-color="tinted"] .socle-send button[data-hovered]:not([data-disabled], [data-pending]) {
-  background-color: color-mix(in srgb, var(--primary) 82%, var(--primary-mix));
+.socle-send button[data-hovered]:not([data-disabled], [data-pending]) {
+  background-color: color-mix(in srgb, var(--accent) 82%, var(--fg));
 }
+/* Travail en cours en accent (D-469). */
 :root[data-socle-color="tinted"] .socle-work {
   --spinner-fg: var(--accent);
 }

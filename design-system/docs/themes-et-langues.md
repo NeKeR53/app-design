@@ -33,7 +33,7 @@ Un thème prêt est une donnée : aucun composant à toucher.
 1. Créer `src/themes/<nom>.ts` sur le modèle de `src/themes/ardoise.ts` :
    - `name` en minuscules et tirets (posé en `data-socle-theme`), `label` : nom en français ;
    - `light` et `dark` : au moins `surface`, `surface-side`, `surface-raised`, `field`, `hover`, `selected`, `line`, `line-strong`, `fg`, `fg-2`, `fg-3`, `accent`, `accent-fg`, `accent-text`, `info` (hexadécimal à 6 chiffres) ;
-   - facultatif : `radius`, `fonts`, `signature`, `typography`.
+   - facultatif : `fonts`, `signature`, `typography`. Pas de rayons : ils sont fixes (D-654).
 2. L'inscrire dans la liste `SOCLE_THEMES` de `src/themes/index.ts`, à la place où il doit être proposé.
 3. Donner son nom dans chaque langue : clé `<nom>` de `SocleThemePresetNames` (`src/i18n/messages.ts`) et de `themePresetNames` dans chaque fichier de `src/i18n/locales/` (D-640). Le typage refuse une langue sans le nom.
 4. Lancer `npx vitest run --project storybook src/foundations/ThemesPrets.stories.tsx src/foundations/Langues.stories.tsx`. Les tests passent sur chaque thème inscrit :

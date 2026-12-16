@@ -14,7 +14,7 @@ Deux colonnes au-delà de 1024 px (réglages à gauche, 360 px au plus ; aperçu
 2. **Nom du thème** (`TextInput`) : `label` ; `name` en est tiré (minuscules, sans accent, tirets). Un thème prêt inchangé montre son nom dans la langue des libellés (`themeDisplayName`, D-640), comme « Partir du thème » et les nuanciers ; son `label` enregistré ne change pas.
 3. **Aperçu** (`SegmentedControl` Clair / Sombre) : mode montré, et mode dont les couleurs sont éditées.
 4. **Couleurs** (`Fieldset`) : accent, fond principal, fond secondaire, fond et texte du menu (`ColorPicker` avec code hexadécimal ; nuancier tiré des thèmes prêts).
-5. **Forme et texte** : police (Système, Segoe UI Variable, Inter, chasse fixe), coins (Droits, Normaux, Arrondis), graisse des titres (Moyenne, Demi-grasse, Grasse).
+5. **Forme et texte** : police (Système, Segoe UI Variable, Inter, chasse fixe), graisse des titres (Moyenne, Demi-grasse, Grasse).
 6. **Détails** : onglet actif, entrée active du menu, en-tête de tableau, bouton secondaire, anneau de focus.
 7. **Aperçu du thème** : menu, titre, texte secondaire, onglets, tableau, lien, boutons et anneau de focus, dessinés avec les variables du thème.
 8. **État** (`Alert`) : « enregistrable » en succès, ou la liste des contrastes insuffisants en alerte.
@@ -55,6 +55,7 @@ Fonctions liées : `isThemeSavable(theme)`, `themeEditorIssues(theme, messages?)
 - L'état est une `Alert` annoncée poliment à chaque changement.
 
 ## Exclus
+- Pas de réglage des coins : les rayons sont ceux du socle, les mêmes dans toutes les apps (D-040, D-654).
 - Pas d'édition de chaque token : seulement les rôles qui font un thème lisible. Un thème complet s'importe en JSON (`parseTheme`).
 - Pas d'import ni d'export dans le composant : l'app place ses boutons et lit ou écrit le fichier.
 - Pas de police chargée par le socle : Inter doit être chargée par l'app pour s'afficher.

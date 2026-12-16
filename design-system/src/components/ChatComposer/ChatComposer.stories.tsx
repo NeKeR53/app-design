@@ -149,8 +149,19 @@ export const Anatomie: Story = {
     await expect(getComputedStyle(box).overflowY).toBe("auto");
     await expect(getComputedStyle(box, "::before").content).toContain("Que puis-je faire pour vous ?");
     // Envoi inactif tant que la zone est vide ; « Arrêter » absent au repos.
-    await expect(within(canvasElement).getByRole("button", { name: "Envoyer" })).toBeDisabled();
+    const send = within(canvasElement).getByRole("button", { name: "Envoyer" });
+    await expect(send).toBeDisabled();
+    await expect(getComputedStyle(send).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     await expect(within(canvasElement).queryByRole("button", { name: "Arrêter" })).toBeNull();
+    // Envoi possible : plein en accent, sans `color="tinted"` (D-654).
+    await userEvent.click(box);
+    await userEvent.keyboard("Bonjour");
+    const accent = document.createElement("span");
+    accent.style.cssText = "background-color: var(--accent); color: var(--accent-fg)";
+    document.body.append(accent);
+    await waitFor(() => expect(getComputedStyle(send).backgroundColor).toBe(getComputedStyle(accent).backgroundColor));
+    await expect(getComputedStyle(send).color).toBe(getComputedStyle(accent).color);
+    accent.remove();
   },
 };
 

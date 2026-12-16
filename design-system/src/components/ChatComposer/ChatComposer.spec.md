@@ -61,7 +61,7 @@ Fonctions exportées : `isLongPaste(text)` (2 000 caractères ou 20 lignes), `cl
 | État | Rendu |
 |---|---|
 | Repos, vide | Texte d'attente de l'app ; envoi inactif (opacité 40 %). |
-| Repos, rempli | Envoi actif, « Envoyer ». |
+| Repos, rempli | Envoi actif, « Envoyer » : fond `--accent`, flèche `--accent-fg`, dans tous les modes et tous les thèmes (D-654). « Envoyer maintenant » et « Relancer » aussi ; « Arrêter » reste sans fond. |
 | Focus dans le cadre | Bord teinté d'accent (55 % d'accent dans `--line-strong`) ; exception à l'anneau commun, contraste ≥ 3:1 dans les deux modes (D-425). |
 | Pendant une réponse | Texte d'attente « ⌘↩ pour mettre en file » ; zone vide : « Arrêter » à la place de la flèche ; zone remplie (texte, pastille ou pièce jointe) : flèche « Envoyer maintenant », Échap arrête. |
 | Vide après un échec (`canResume`) | Envoi actif, « Relancer ». |
@@ -126,10 +126,10 @@ En bas d'une conversation, sous `ChatTranscript`, suivi de `ChatOptions`. Une se
 `MessageQueue`, `AttachmentList` et `AttachmentChip`, `DropdownMenu`, `IconButton`, `MentionInput`, Tooltip de React Aria (« Arrêter »). Icônes internes `Plus`, `Paperclip`, `Square`, `ArrowUp`.
 
 ## Couleur teintée
-Avec `SocleProvider color="tinted"` : bouton d'envoi plein en accent quand l'envoi est possible (D-469). Sans elle, rendu inchangé.
+Sans effet ici : le bouton d'envoi est plein en accent dans tous les modes (D-654).
 
 ## Décisions
-D-001, D-006, D-035, D-107, D-371, D-372, D-373, D-374, D-653.
+D-001, D-006, D-035, D-107, D-371, D-372, D-373, D-374, D-653, D-654.
 
 ## Questions ouvertes
 Aucune.

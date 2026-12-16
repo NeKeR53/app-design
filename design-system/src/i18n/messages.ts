@@ -709,10 +709,6 @@ export interface SocleMessages {
   themeFont: string;
   themeFontSystem: string;
   themeFontMono: string;
-  themeCorners: string;
-  themeCornersSquare: string;
-  themeCornersNormal: string;
-  themeCornersRound: string;
   themeHeadingWeight: string;
   themeWeightMedium: string;
   themeWeightSemibold: string;
@@ -1386,10 +1382,6 @@ export const frenchMessages: SocleMessages = {
   themeFont: "Police",
   themeFontSystem: "Système",
   themeFontMono: "Chasse fixe",
-  themeCorners: "Coins",
-  themeCornersSquare: "Droits",
-  themeCornersNormal: "Normaux",
-  themeCornersRound: "Arrondis",
   themeHeadingWeight: "Graisse des titres",
   themeWeightMedium: "Moyenne",
   themeWeightSemibold: "Demi-grasse",

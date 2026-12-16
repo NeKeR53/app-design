@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "2.23.0";
+export const SOCLE_VERSION = "3.0.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -15,7 +15,7 @@ export { THEME_TOKENS, themeContrastIssues } from "./provider/theme";
 /* Taille du texte (D-632), thèmes prêts (D-633), thèmes de l'utilisateur (D-634), éditeur (D-635), langues (D-636). */
 export { TEXT_SCALE, clampTextScale, accentContrasts } from "./provider/SocleProvider";
 export { SOCLE_THEMES, findSocleTheme, themeDisplayName } from "./themes";
-export { parseTheme, serializeTheme, accentIssues, isSafeColor, isSafeLength, isSafeFontStack, THEME_FORMAT } from "./provider/themeIO";
+export { parseTheme, serializeTheme, accentIssues, isSafeColor, isSafeFontStack, THEME_FORMAT } from "./provider/themeIO";
 export { ThemeEditor, isThemeSavable, themeEditorIssues, themePreviewVariables, THEME_FONT_STACKS } from "./patterns/ThemeEditor/ThemeEditor";
 export type { ThemeEditorProps } from "./patterns/ThemeEditor/ThemeEditor";
 export { SOCLE_LOCALES, socleMessages, isSocleLocale } from "./i18n/locales";
