@@ -117,7 +117,6 @@ function Catalog({ rows = PRODUITS, initialSelected = "P-200" }: { rows?: Produi
             ],
           }
         : {})}
-      emptyMessage="Sélectionnez un produit pour voir sa fiche."
     />
   );
 
@@ -132,7 +131,7 @@ function Catalog({ rows = PRODUITS, initialSelected = "P-200" }: { rows?: Produi
       activeView={view}
       onViewChange={setView}
       detail={panel}
-      isDetailOpen
+      isDetailOpen={current !== null}
     >
       <ListPage<Produit>
         title={view === "en-vente" ? "En vente" : "Archivés"}
@@ -204,6 +203,8 @@ export const Vide: Story = {
     const c = within(canvasElement);
     await expect(c.getByRole("heading", { name: "Aucun produit" })).toBeVisible();
     await expect(c.getByRole("button", { name: "Nouveau produit" })).toBeVisible();
+    // Rien à montrer : pas de panneau, pas de phrase d'attente (D-651).
+    await expect(c.queryByRole("complementary", { name: "Détail" })).toBeNull();
   },
 };
 

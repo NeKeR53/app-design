@@ -102,12 +102,11 @@ function ListDetail({ rows = CONTACTS, initialSelected = "c1" }: { rows?: Contac
             ],
           }
         : {})}
-      emptyMessage="Sélectionnez un contact pour voir sa fiche."
     />
   );
 
   return (
-    <RecipeShell page="contacts" pageTitle="Contacts" detail={panel} isDetailOpen>
+    <RecipeShell page="contacts" pageTitle="Contacts" detail={panel} isDetailOpen={current !== null}>
       <ListPage<Contact>
         title="Contacts"
         description="Clients, prescripteurs et fournisseurs."
@@ -173,10 +172,12 @@ export const Vide: Story = {
     const c = within(canvasElement);
     await expect(c.getByRole("heading", { name: "Aucun contact" })).toBeVisible();
     await expect(c.getByRole("button", { name: "Nouveau contact" })).toBeVisible();
+    // Rien à montrer : pas de panneau, pas de phrase d'attente (D-651).
+    await expect(c.queryByRole("complementary", { name: "Détail" })).toBeNull();
   },
 };
 
-/** Premier chargement : squelettes de lignes ; le panneau attend une sélection. */
+/** Premier chargement : squelettes de lignes, sans panneau. */
 export const Chargement: Story = {
   args: { rows: undefined, initialSelected: null },
 };

@@ -4842,3 +4842,11 @@
 - Raison : Alexandre (15 décembre 2026) : la liste de tâches au-dessus de la saisie est « très réussie » ; il veut la file dans le même style, le prochain message visible, et au survol tous les messages, « sur une ligne seulement ». Deux éléments empilés au-dessus de la saisie se lisent mieux avec une seule forme.
 - Options écartées : garder la pile de cartes (deux styles l'un au-dessus de l'autre) ; un menu déroulant (pas de glisser ni de modification sur place) ; un correctif dans Alfred (règle zéro CSS).
 - Validation : demande d'Alexandre, 15 décembre 2026, choix délégués ; story `CommePlanTracker` : même hauteur, bordure, rayon, fond et taille de texte que `PlanTracker` ; liste posée sur la ligne, lignes de 28 px sur une ligne.
+
+## D-651 — Pas de phrase d'attente dans le panneau des recettes
+- Date : 2026-12-16
+- Portée : recettes `ListDetail`, `Catalog` et `TriageQueue`. `emptyMessage` de `Drawer` ne change pas.
+- Décision : sans élément choisi, le panneau est fermé ; il s'ouvre au premier choix. La file de tri ouvre sa première demande à l'arrivée et au changement de vue. Les recettes n'écrivent plus « Sélectionnez… ».
+- Raison : un panneau qui demande de choisir prend la place du contenu sans rien montrer. Les agents recopient les recettes : la phrase se retrouvait dans les pages d'Alfred.
+- Options écartées : garder la phrase plus courte (toujours un panneau vide) ; retirer `emptyMessage` de `Drawer` (changement cassant, utile ailleurs).
+- Validation : plan validé par Alexandre (« Oui go »), 16 décembre 2026 ; stories `Vide`, `RienATrier` et `ChangerDeVue`.

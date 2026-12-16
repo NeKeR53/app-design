@@ -37,7 +37,7 @@ Une zone de l'écran, une responsabilité (D-404, D-417) : chaque zone ci-dessou
 | Collection vide | `EmptyState` de `ListPage` : icône, « Aucun contact », phrase, « Nouveau contact ». |
 | Aucun résultat | Rendu par `ListPage`, avec « Effacer la recherche ». |
 | Chargement, erreur | `ListPage` (`rows` vaut `undefined`, `hasError`) ; `Drawer` (`isLoading`, `hasError`, `isNotFound`). |
-| Aucune sélection | `emptyMessage` : « Sélectionnez un contact pour voir sa fiche. » |
+| Aucune sélection | Pas de panneau : il s'ouvre quand l'utilisateur choisit un contact. Jamais de phrase d'attente (D-651). |
 | Section sans contenu | `empty` de la section : « Aucune note ». |
 
 ## Comportement

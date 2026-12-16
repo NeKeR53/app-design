@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.22.1] — 2026-12-16
+
+### Corrigé
+- Recettes `ListDetail`, `Catalog` et `TriageQueue` : plus de phrase « Sélectionnez… » dans le panneau (D-651). Sans élément choisi, pas de panneau ; la file de tri ouvre sa première demande. Aucun composant ne change.
+
 ## [2.22.0] — 2026-12-15
 
 ### Modifié

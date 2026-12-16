@@ -131,7 +131,6 @@ function TriageQueue({ empty = false, initialSelected = "R-318" }: { empty?: boo
             ],
           }
         : {})}
-      emptyMessage={todo && rows.length === 0 ? "Rien à trier." : "Sélectionnez une demande pour la trier."}
     />
   );
 
@@ -147,10 +146,11 @@ function TriageQueue({ empty = false, initialSelected = "R-318" }: { empty?: boo
       activeView={view}
       onViewChange={(id) => {
         setView(id);
-        setSelected(null);
+        // La première demande de la vue s'ouvre aussitôt (D-651).
+        setSelected(all.find((d) => d.traitee === (id === "traitees"))?.id ?? null);
       }}
       detail={panel}
-      isDetailOpen
+      isDetailOpen={current !== null}
     >
       <ListPage<Demande>
         title={todo ? "À trier" : "Traitées"}
@@ -208,10 +208,22 @@ export const TraiterPuisSuivante: Story = {
   },
 };
 
-/** File vide : « Rien à trier » ; le panneau le dit aussi. */
+/** Changer de vue : sa première demande s'ouvre dans le panneau (D-651). */
+export const ChangerDeVue: Story = {
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("tab", { name: "Traitées" }));
+    const panel = within(c.getByRole("complementary", { name: "Détail" }));
+    await waitFor(() => expect(panel.getByRole("heading", { name: "Mise à jour du site" })).toBeVisible());
+  },
+};
+
+/** File vide : « Rien à trier », sans panneau. */
 export const RienATrier: Story = {
   args: { empty: true, initialSelected: null },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("heading", { name: "Rien à trier" })).toBeVisible();
+    const c = within(canvasElement);
+    await expect(c.getByRole("heading", { name: "Rien à trier" })).toBeVisible();
+    await expect(c.queryByRole("complementary", { name: "Détail" })).toBeNull();
   },
 };

@@ -36,7 +36,7 @@ Une zone de l'écran, une responsabilité (D-404, D-417) : chaque zone ci-dessou
 | Premier chargement | Vignettes en squelette (`rows` vaut `undefined`). |
 | Aucun résultat, erreur | Rendus par `ListPage`. |
 | Produit sans photo | Aperçu vide ; pour un document, l'icône et le type de fichier (`thumbnail.type`). |
-| Aucune sélection | `emptyMessage` : « Sélectionnez un produit pour voir sa fiche. » |
+| Aucune sélection | Pas de panneau : il s'ouvre quand l'utilisateur choisit un produit. Jamais de phrase d'attente (D-651). |
 | Photos au-dessus de la page | Cadre « Déposez les photos pour créer les produits ». |
 
 ## Comportement

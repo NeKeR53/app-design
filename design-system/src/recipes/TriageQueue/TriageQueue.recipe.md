@@ -35,8 +35,8 @@ Libellés courts dans l'en-tête du panneau : « Traiter », pas « Marquer comm
 ## États
 | État | Rendu |
 |---|---|
-| File vide | `EmptyState` de `ListPage` : « Rien à trier », « Les nouvelles demandes arrivent ici. », sans action. Le panneau dit « Rien à trier. ». |
-| Aucune sélection | `emptyMessage` du panneau : « Sélectionnez une demande pour la trier. » |
+| File vide | `EmptyState` de `ListPage` : « Rien à trier », « Les nouvelles demandes arrivent ici. », sans action. Pas de panneau. |
+| Arrivée sur la page | La première demande est déjà ouverte dans le panneau. Jamais de phrase d'attente (D-651). |
 | Chargement, erreur | Rendus par `ListPage` et `Drawer` (`isLoading`, `hasError`, `onRetry`). |
 | Élément traité | Il quitte « À trier » et passe dans « Traitées » ; le compteur de la sidebar baisse. |
 
