@@ -117,7 +117,8 @@ const TREND_ICON = { up: ArrowUp, down: ArrowDown, flat: Minus } as const;
  * temps que les textes ; un fond en fondu sous des textes déjà changés passait sous le contraste minimal.
  */
 const ROOT = cx(
-  "socle-box relative flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface p-(--pad) font-sans text-md text-fg",
+  // Grille d'une colonne `minmax(0, 1fr)` : le contenu n'impose jamais sa largeur au parent (D-652).
+  "socle-box relative grid min-w-0 grid-cols-1 content-start gap-2 rounded-lg border border-line bg-surface p-(--pad) font-sans text-md text-fg",
   // État de la cible relevé sur la carte (`data-hovered`, `data-pressed`), sans sélecteur `:has()` (D-569).
   "data-hovered:transition-colors data-hovered:duration-[var(--dur-fast)] data-hovered:ease-standard",
   "data-hovered:bg-hover",
@@ -126,6 +127,12 @@ const ROOT = cx(
   "data-selected:border-accent data-selected:shadow-[inset_0_0_0_1px_var(--accent)]",
   "forced-colors:data-selected:outline-2 forced-colors:data-selected:outline-solid forced-colors:data-selected:outline-[color:Highlight] forced-colors:data-selected:-outline-offset-2",
 );
+
+/**
+ * Texte en face d'un coin (D-652) : il garde au moins la largeur de son mot le plus long ; sinon le coin passe à la ligne.
+ * Un mot plus long que la carte se coupe.
+ */
+const BESIDE_CORNER = "w-min min-w-0 flex-auto wrap-break-word";
 
 /** La cible couvre toute la carte par un pseudo-élément ; le texte garde l'aspect d'un titre. */
 const TARGET = cx(
@@ -186,7 +193,7 @@ export function Card(props: CardProps) {
   );
 
   const heading = name ? (
-    <Heading className={cx("m-0 min-w-0 leading-snug", metric ? "text-sm font-normal text-fg-3" : "text-md font-heading text-fg")}>{target}</Heading>
+    <Heading className={cx("m-0 leading-snug", icon ? "min-w-0 wrap-break-word" : BESIDE_CORNER, metric ? "text-sm font-normal text-fg-3" : "text-md font-heading text-fg")}>{target}</Heading>
   ) : null;
 
   // Carte cliquable : les actions passent toutes dans « … », hors du lien (icônes retirées : zone `row`, aucune icône visible).
@@ -210,9 +217,9 @@ export function Card(props: CardProps) {
       {...(loading || refreshing ? { "aria-busy": true } : {})}>
       {refreshing && <ReloadBar placement="overlay" label={m.refreshing} />}
       {(heading || menu || corner) && (
-        <div className="flex min-w-0 items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-start gap-2">
           {icon && heading ? (
-            <div className="flex min-w-0 items-center gap-2">
+            <div className={cx("flex items-center gap-2", BESIDE_CORNER)}>
               <span aria-hidden {...hueStyle(hue)} className={cx("inline-grid size-4 shrink-0 place-items-center [&>svg]:size-4", hue && "socle-hue")}>
                 {icon}
               </span>
@@ -222,7 +229,7 @@ export function Card(props: CardProps) {
             heading
           )}
           {corner || menu ? (
-            <div className="relative z-10 -my-1 flex shrink-0 items-center gap-1">
+            <div className="relative z-10 -my-1 ml-auto flex max-w-full shrink-0 items-center gap-1">
               {corner}
               {menu}
             </div>
@@ -250,10 +257,10 @@ export function Card(props: CardProps) {
       ) : (
         (props.children !== undefined || bottomCorner) &&
         (bottomCorner ? (
-          // Coin bas droit (D-541) : le contenu à gauche, les étiquettes en face de sa dernière ligne.
-          <div className="flex min-w-0 items-end justify-between gap-2">
-            <div className="min-w-0">{props.children}</div>
-            <div className="relative z-10 flex shrink-0 flex-wrap items-center justify-end gap-1">{bottomCorner}</div>
+          // Coin bas droit (D-541) : le contenu à gauche, les étiquettes en face de sa dernière ligne, ou dessous sans la place (D-652).
+          <div className="flex min-w-0 flex-wrap items-end gap-2">
+            <div className={BESIDE_CORNER}>{props.children}</div>
+            <div className="relative z-10 ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1">{bottomCorner}</div>
           </div>
         ) : (
           <div className="min-w-0">{props.children}</div>

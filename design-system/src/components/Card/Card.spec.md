@@ -94,6 +94,11 @@ Marge intérieure `--pad` : 16 px en web, 12 px en desktop. Textes selon les tai
 ## Taille d'écran
 La carte prend la largeur que lui donne sa `PageGrid` (D-403). Le titre passe à la ligne, il n'est pas coupé.
 
+Carte étroite (D-652), par exemple dans une colonne de Kanban :
+- la carte n'élargit jamais sa colonne : son contenu ne lui impose pas de largeur minimale ;
+- `corner` et `bottomCorner` restent en face du texte tant que son mot le plus long tient à côté ; sinon ils passent à la ligne, entiers et calés à droite ;
+- un mot plus long que la carte (clé de ticket, nom technique) se coupe.
+
 ## Erreurs
 Une action qui échoue suit `ActionBar` (`onError`, D-116).
 
@@ -107,6 +112,6 @@ Dans une `PageGrid` de la page composée (`Page`) : une rangée de chiffres clé
 `ActionBar` (zones `section` et `row`), `DropdownMenu`, `IconButton`, `Skeleton`, `Sparkline` (D-428), la barre de relecture commune (D-084, D-426), icônes Socle.
 
 ## Décisions
-D-001, D-040, D-111, D-115, D-116, D-361, D-403, D-423, D-424, D-426, D-428, D-534, D-539, D-540.
+D-001, D-040, D-111, D-115, D-116, D-361, D-403, D-423, D-424, D-426, D-428, D-534, D-539, D-540, D-541, D-652.
 
 ## Questions ouvertes

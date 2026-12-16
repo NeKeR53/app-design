@@ -4850,3 +4850,11 @@
 - Raison : un panneau qui demande de choisir prend la place du contenu sans rien montrer. Les agents recopient les recettes : la phrase se retrouvait dans les pages d'Alfred.
 - Options écartées : garder la phrase plus courte (toujours un panneau vide) ; retirer `emptyMessage` de `Drawer` (changement cassant, utile ailleurs).
 - Validation : plan validé par Alexandre (« Oui go »), 16 décembre 2026 ; stories `Vide`, `RienATrier` et `ChangerDeVue`.
+
+## D-652 — Card étroite : les coins passent à la ligne
+- Date : 2026-12-16
+- Portée : Card (`corner`, `bottomCorner`). Complète D-534 et D-541.
+- Décision : le contenu d'une carte ne lui impose plus de largeur minimale. Un coin reste en face du texte tant que le mot le plus long du texte tient à côté ; sinon il passe à la ligne, entier et calé à droite. Un mot plus long que la carte se coupe.
+- Raison : dans une colonne de Kanban étroite (panneau de droite ouvert), la clé et le tag côte à côte élargissaient la carte au-delà de la colonne : tag coupé, avatar du responsable hors de vue.
+- Options écartées : couper le tag d'une ellipse (on ne lit plus la version) ; un seuil de largeur fixe (le coin descendrait alors qu'il a la place) ; un correctif dans OneApp (règle zéro CSS).
+- Validation : demande d'Alexandre depuis OneApp (« Go »), 16 décembre 2026. Story `CarteEtroite`, qui échoue sans le correctif.

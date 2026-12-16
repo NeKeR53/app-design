@@ -5,6 +5,7 @@ import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
 import { Folder, Lock } from "../../icons";
 import { useState } from "react";
+import { Avatar } from "../Avatar/Avatar";
 import { Badge } from "../Badge/Badge";
 import { Code } from "../Code/Code";
 import { StatusTiles } from "../StatusTiles/StatusTiles";
@@ -425,5 +426,64 @@ export const CoinBasDroit: Story = {
     // Sur la ligne de la clé, à droite.
     await expect(Math.abs(tag.getBoundingClientRect().bottom - key.getBoundingClientRect().bottom)).toBeLessThan(6);
     await expect(tag.getBoundingClientRect().left).toBeGreaterThan(key.getBoundingClientRect().right);
+  },
+};
+
+/**
+ * Carte étroite (D-652) : dans une colonne de 168 px, la carte garde la largeur de la colonne. Un coin qui n'a pas la
+ * place passe à la ligne, entier et calé à droite ; un mot plus long que la carte se coupe. À 320 px, rien ne change.
+ */
+export const CarteEtroite: Story = {
+  decorators: [(S) => <div className="flex w-[640px] items-start gap-4">{S()}</div>],
+  render: () => (
+    <>
+      {[168, 320].map((width) => (
+        <ul key={width} data-column={width} style={{ width }} className="m-0 grid list-none gap-1 overflow-y-auto p-0">
+          {[
+            { title: "Page blanche sous Safari 17", id: "portail/web#2", product: "Portail client" },
+            { title: "Internationalisation du portail", id: "facturation/ecritures-comptables#128", product: "Facturation" },
+          ].map(({ title, id, product }) => (
+            <li key={id}>
+              <Card
+                title={title}
+                onPress={fn()}
+                corner={
+                  <>
+                    <Button size="sm" variant="subtle" onPress={fn()}>
+                      0,3 j
+                    </Button>
+                    <Avatar name="Emma Dubois" size="sm" label={`Responsable de ${id}`} onPress={fn()} />
+                  </>
+                }
+                bottomCorner={<Badge>portail-1.8</Badge>}>
+                <Code>{id}</Code> {product}
+              </Card>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const column of canvasElement.querySelectorAll<HTMLElement>("[data-column]")) {
+      // La carte ne dépasse pas de la colonne, et rien ne dépasse de la carte.
+      await expect(column.scrollWidth).toBe(column.clientWidth);
+      for (const card of column.querySelectorAll<HTMLElement>("[data-clickable]")) {
+        const box = card.getBoundingClientRect();
+        const c = within(card);
+        for (const el of [c.getByText("portail-1.8"), c.getByText("0,3 j"), c.getByRole("button", { name: /Responsable/ }), c.getByRole("heading"), c.getByText(/#/)]) {
+          const r = el.getBoundingClientRect();
+          await expect(r.right).toBeLessThanOrEqual(box.right);
+          await expect(r.left).toBeGreaterThanOrEqual(box.left);
+          await expect(el.scrollWidth).toBeLessThanOrEqual(Math.max(el.clientWidth, Math.ceil(r.width)));
+        }
+      }
+    }
+    // Colonne étroite : le tag passe sous le contenu. Colonne large : il reste en face de la clé.
+    const first = (width: number) => within(canvasElement.querySelector<HTMLElement>(`[data-column="${width}"] [data-clickable]`)!);
+    const top = (el: HTMLElement) => el.getBoundingClientRect().top;
+    const bottom = (el: HTMLElement) => el.getBoundingClientRect().bottom;
+    await expect(top(first(168).getByText("portail-1.8"))).toBeGreaterThanOrEqual(bottom(first(168).getByText("portail/web#2")));
+    await expect(top(first(320).getByText("portail-1.8"))).toBeLessThan(bottom(first(320).getByText("portail/web#2")));
   },
 };
