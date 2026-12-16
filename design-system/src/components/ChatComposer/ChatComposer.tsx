@@ -2,7 +2,7 @@
  * Zone de saisie d'un chat avec un agent (D-371). Spec : ChatComposer.spec.md.
  * Validation : docs/validation/components/Chat-v1.html (Q1 B, Q5 A, Q6 A, Q9 A).
  * Cadre de 6 px de marge : la file, les pièces jointes, puis la ligne « + », texte à pastilles, emplacement de l'app,
- * « Arrêter » pendant une réponse, envoi. Entrée envoie, Maj+Entrée va à la ligne, ⌘/Ctrl+Entrée met en file
+ * puis l'envoi ; pendant une réponse, zone vide, « Arrêter » prend sa place (D-653). Entrée envoie, Maj+Entrée va à la ligne, ⌘/Ctrl+Entrée met en file
  * pendant une réponse, Échap arrête. Collage d'images et de longs textes, dépôt de fichiers.
  */
 import { useImperativeHandle, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
@@ -49,9 +49,9 @@ export interface ChatComposerProps {
   runningPlaceholder?: string;
   /** Déclencheurs de suggestions (`@`, `/`) ; chacun a son entrée dans le menu « + ». */
   triggers?: MentionTrigger[];
-  /** L'agent répond : « Arrêter » paraît, l'envoi devient « Envoyer maintenant ». */
+  /** L'agent répond : « Arrêter » prend la place de l'envoi ; dès qu'un message est écrit, « Envoyer maintenant ». */
   isRunning?: boolean;
-  /** Arrêter la réponse : bouton « Arrêter » et Échap. */
+  /** Arrêter la réponse : bouton « Arrêter » (zone vide) et Échap. */
   onStop?: () => void;
   /** Dernier envoi en échec ou interrompu : la zone vide propose « Relancer ». */
   canResume?: boolean;
@@ -78,7 +78,7 @@ export interface ChatComposerProps {
   queuePlacement?: "inside" | "above";
   /** Des `AttachmentChip`, au-dessus du texte. */
   attachments?: ReactNode;
-  /** Emplacement avant « Arrêter » et l'envoi : dictée, par exemple. */
+  /** Emplacement avant l'envoi : dictée, par exemple. */
   trailing?: ReactNode;
   ref?: Ref<ChatComposerHandle>;
 }
@@ -144,6 +144,9 @@ export function ChatComposer({
   const filled = Boolean(text.trim() || refs.length || hasAttachments);
   const resumable = canResume && !isRunning && !filled;
   const sendLabel = resumable ? m.composerResume : isRunning ? m.composerSendNow : m.composerSend;
+
+  // Un seul bouton au bout de la ligne : rien ne bouge quand la réponse commence, et le focus reste dessus (D-653).
+  const stopping = isRunning && Boolean(onStop) && !filled && !isPending;
 
   const submit = (mode: ChatSubmitMode) => {
     if (isDisabled || isPending) return;
@@ -249,23 +252,18 @@ export function ChatComposer({
           onPaste={onPaste}
         />
         {trailing && <Slot>{trailing}</Slot>}
-        {isRunning && onStop && (
-          <Slot>
-            <IconButton icon={<Square size={14} />} label={m.composerStop} shortcut="Escape" onPress={onStop} isDisabled={isDisabled} />
-          </Slot>
-        )}
         <Slot>
-        <span className="socle-send contents">
-        <IconButton
-          icon={<ArrowUp />}
-          label={sendLabel}
-          shortcut="Enter"
-          tooltipPlacement="top"
-          isDisabled={isDisabled || (!filled && !resumable)}
-          isPending={isPending}
-          onPress={() => submit("now")}
-        />
-        </span>
+          <span className={cx("contents", !stopping && "socle-send")}>
+            <IconButton
+              icon={stopping ? <Square size={14} /> : <ArrowUp />}
+              label={stopping ? m.composerStop : sendLabel}
+              shortcut={stopping ? "Escape" : "Enter"}
+              tooltipPlacement="top"
+              isDisabled={isDisabled || (!stopping && !filled && !resumable)}
+              isPending={isPending}
+              onPress={() => (stopping ? onStop?.() : submit("now"))}
+            />
+          </span>
         </Slot>
       </div>
       {onAddFiles && (

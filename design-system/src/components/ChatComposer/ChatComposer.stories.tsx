@@ -200,7 +200,7 @@ export const MiseEnFile: Story = {
     await expect(onSubmit).toHaveBeenLastCalledWith("Tout de suite", "queue", []);
     await userEvent.keyboard("Maintenant{Enter}");
     await expect(onSubmit).toHaveBeenLastCalledWith("Maintenant", "now", []);
-    await expect(within(canvasElement).getByRole("button", { name: "Envoyer maintenant" })).toBeDisabled();
+    await expect(within(canvasElement).getByRole("button", { name: "Arrêter" })).toBeEnabled();
   },
 };
 
@@ -215,7 +215,7 @@ export const ModEntreeAuRepos: Story = {
   },
 };
 
-/** « Arrêter » à côté de la flèche pendant une réponse (Q1 B) ; Échap arrête aussi ; info-bulle « Arrêter Échap ». */
+/** « Arrêter » à la place de la flèche pendant une réponse (D-653) ; Échap arrête aussi ; info-bulle « Arrêter Échap ». */
 export const Arreter: Story = {
   render: () => <Demo isRunning />,
   play: async ({ canvasElement }) => {
@@ -223,9 +223,7 @@ export const Arreter: Story = {
     const c = within(canvasElement);
     const stop = c.getByRole("button", { name: "Arrêter" });
     await expect(stop).toHaveAttribute("aria-keyshortcuts", "Escape");
-    // Juste avant l'envoi.
-    const send = c.getByRole("button", { name: "Envoyer maintenant" });
-    await expect(stop.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expect(c.queryByRole("button", { name: /Envoyer/ })).toBeNull();
     stop.focus();
     await userEvent.keyboard("{Tab}{Shift>}{Tab}{/Shift}");
     await expect(await body().findByRole("tooltip")).toHaveTextContent("ArrêterÉchap");
@@ -234,6 +232,41 @@ export const Arreter: Story = {
     await userEvent.click(input(canvasElement));
     await userEvent.keyboard("{Escape}");
     await expect(onStop).toHaveBeenCalledTimes(2);
+  },
+};
+
+/** La réponse commence, un message s'écrit, la réponse finit : un seul bouton, la même case, le champ ne bouge pas (D-653). */
+export const ArreterALaPlaceDeLEnvoi: Story = {
+  render: () => {
+    const [running, setRunning] = useState(false);
+    return <Demo isRunning={running} onSubmit={() => setRunning(true)} onStop={() => setRunning(false)} />;
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const box = input(canvasElement);
+    const place = (el: Element) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return { left, top, width, height };
+    };
+    const field = place(box);
+    const slot = place(c.getByRole("button", { name: "Envoyer" }));
+    const same = async (name: string) => {
+      await expect(place(c.getByRole("button", { name }))).toEqual(slot);
+      await expect(place(box)).toEqual(field);
+    };
+    await userEvent.click(box);
+    await userEvent.keyboard("Bonjour{Enter}");
+    await waitFor(() => expect(c.getByRole("button", { name: "Arrêter" })).toBeEnabled());
+    await same("Arrêter");
+    await expect(c.queryByRole("button", { name: /Envoyer/ })).toBeNull();
+    await userEvent.keyboard("Et");
+    await expect(c.getByRole("button", { name: "Envoyer maintenant" })).toBeEnabled();
+    await expect(c.queryByRole("button", { name: "Arrêter" })).toBeNull();
+    await same("Envoyer maintenant");
+    await userEvent.keyboard("{Backspace}{Backspace}");
+    await same("Arrêter");
+    await userEvent.click(c.getByRole("button", { name: "Arrêter" }));
+    await same("Envoyer");
   },
 };
 

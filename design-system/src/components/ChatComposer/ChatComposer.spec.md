@@ -17,12 +17,11 @@ Un cadre (6 px de marge intérieure, rayon `--radius-md`, bord `--line-strong`, 
    1. **« + »** (`IconButton`) : menu vers le haut (`DropdownMenu`, `top start`). Absent si le menu serait vide.
    2. **Texte** (`MentionInput`, variante `plain`) : une ligne de 20 px dans 28 px, texte `--fs-lg` ; il grandit jusqu'à 240 px, puis défile.
    3. **Emplacement** (`trailing`, facultatif) : dictée, par exemple.
-   4. **« Arrêter »** : carré plein, pendant une réponse seulement, juste avant l'envoi (Q1 B).
-   5. **Envoi** (`IconButton`, flèche vers le haut).
+   4. **Envoi** (`IconButton`, flèche vers le haut). Pendant une réponse, tant que la zone est vide, **« Arrêter »** (carré plein) prend sa place, dans la même case : la ligne ne bouge pas (D-653).
 La rangée d'options sous le cadre est un composant à part : `ChatOptions`.
 
 ## Variantes
-Une seule. Les états « au repos » et « pendant une réponse » (`isRunning`) changent le texte d'attente, le nom de l'envoi et font paraître « Arrêter ».
+Une seule. Les états « au repos » et « pendant une réponse » (`isRunning`) changent le texte d'attente et le bouton du bout : « Arrêter » ou « Envoyer maintenant ».
 
 ## Options
 | Option | Type | Défaut | Description |
@@ -35,7 +34,7 @@ Une seule. Les états « au repos » et « pendant une réponse » (`isRunning`)
 | `runningPlaceholder` | `string` | « ⌘↩ pour mettre en file » | Texte d'attente pendant une réponse ; « Ctrl+↩ » hors macOS (Q6 A). |
 | `triggers` | `MentionTrigger[]` | `[]` | Déclencheurs de suggestions (voir `MentionInput`) ; chacun a son entrée dans le menu « + ». |
 | `isRunning` | `boolean` | `false` | L'agent répond. |
-| `onStop` | `() => void` | aucun | Arrêter la réponse : bouton « Arrêter » et Échap. |
+| `onStop` | `() => void` | aucun | Arrêter la réponse : bouton « Arrêter » (zone vide) et Échap (toujours). Sans lui, la flèche reste. |
 | `canResume` / `onResume` | `boolean` / `() => void` | `false` | Dernier envoi en échec ou interrompu : la zone vide propose « Relancer ». |
 | `isPending` | `boolean` | `false` | Pièces jointes en préparation : la flèche tourne, l'envoi attend. |
 | `isDisabled` | `boolean` | `false` | Rien ne se saisit ni ne s'envoie (brouillon pas encore chargé). |
@@ -55,7 +54,7 @@ Fonctions exportées : `isLongPaste(text)` (2 000 caractères ou 20 lignes), `cl
 ## Exclus
 - Pas de numérotation des « Texte collé n » ni de préparation des fichiers : l'app garde ses pièces jointes, `AttachmentChip` les affiche.
 - Pas de brouillon enregistré : l'app le garde par conversation avec `value` et `onChange`.
-- Pas de bouton unique qui change (Q1 option A écartée) : « Arrêter » s'ajoute à côté de la flèche.
+- Pas de bouton « Arrêter » à côté de la flèche : il prend sa place (D-653, revient sur Q1 B).
 - Pas de `className` ni de `style`.
 
 ## États
@@ -64,7 +63,7 @@ Fonctions exportées : `isLongPaste(text)` (2 000 caractères ou 20 lignes), `cl
 | Repos, vide | Texte d'attente de l'app ; envoi inactif (opacité 40 %). |
 | Repos, rempli | Envoi actif, « Envoyer ». |
 | Focus dans le cadre | Bord teinté d'accent (55 % d'accent dans `--line-strong`) ; exception à l'anneau commun, contraste ≥ 3:1 dans les deux modes (D-425). |
-| Pendant une réponse | Texte d'attente « ⌘↩ pour mettre en file » ; « Arrêter » paraît ; l'envoi devient « Envoyer maintenant ». |
+| Pendant une réponse | Texte d'attente « ⌘↩ pour mettre en file » ; zone vide : « Arrêter » à la place de la flèche ; zone remplie (texte, pastille ou pièce jointe) : flèche « Envoyer maintenant », Échap arrête. |
 | Vide après un échec (`canResume`) | Envoi actif, « Relancer ». |
 | Pièces en préparation (`isPending`) | Roue à la place de la flèche, `aria-disabled`. |
 | Fichiers survolés | Bord en tirets `--accent` ; texte d'attente « Déposez vos fichiers ici ». |
@@ -79,7 +78,7 @@ Fonctions exportées : `isLongPaste(text)` (2 000 caractères ou 20 lignes), `cl
 | Envoi inactif si la zone est vide, sauf `canResume` (« Relancer », `onResume`) ou `hasAttachments` | verrouillé | `Anatomie`, `Relancer`, `JoindreDesFichiers` |
 | Pendant une réponse, ⌘/Ctrl+Entrée met en file (`queue`) ; Entrée et la flèche envoient maintenant ; au repos, ⌘/Ctrl+Entrée envoie (D-371) | verrouillé | `MiseEnFile`, `ModEntreeAuRepos` |
 | Texte d'attente « ⌘↩ pour mettre en file » (Ctrl+↩ hors macOS) pendant une réponse (Q6 A) | réglable (`runningPlaceholder`) | `MiseEnFile` |
-| « Arrêter » juste avant l'envoi pendant une réponse ; info-bulle « Arrêter Échap » ; Échap dans le champ arrête (Q1 B) | verrouillé | `Arreter` |
+| Pendant une réponse, zone vide : « Arrêter » dans la case de l'envoi, sans rien décaler ; info-bulle « Arrêter Échap ». Dès qu'un message est écrit, la flèche revient. Échap dans le champ arrête dans les deux cas (D-653) | verrouillé | `Arreter`, `ArreterALaPlaceDeLEnvoi` |
 | Échap ferme d'abord la liste des suggestions, sans arrêter l'agent | verrouillé | `EchapFermeDAbordLaListe` |
 | Saisie en composition (IME) : Entrée valide la composition, n'envoie pas | verrouillé | — (navigateur) |
 | La file passe de dedans à au-dessus et revient sans remonter le cadre : le champ garde le focus (D-627) | verrouillé | `FocusGardeQuandLaFileBouge` |
@@ -105,7 +104,7 @@ Boutons `--icon-btn` (28 px web, 24 px desktop) ; texte `--fs-lg` sur 20 px ; ma
 | Maj+Entrée | Retour à la ligne. |
 | ⌘+Entrée (macOS), Ctrl+Entrée | Pendant une réponse : met en file. Au repos : envoie. |
 | Échap | Ferme la liste des suggestions ; sinon, pendant une réponse, arrête. |
-| Tab | Du champ vers l'emplacement, « Arrêter », l'envoi. Avec la liste ouverte : insère la suggestion active. |
+| Tab | Du champ vers l'emplacement, puis « Arrêter » ou l'envoi. Avec la liste ouverte : insère la suggestion active. |
 
 ## Accessibilité
 - Champ : `role="textbox"`, `aria-multiline`, nommé par `label` (voir `MentionInput`).
@@ -130,7 +129,7 @@ En bas d'une conversation, sous `ChatTranscript`, suivi de `ChatOptions`. Une se
 Avec `SocleProvider color="tinted"` : bouton d'envoi plein en accent quand l'envoi est possible (D-469). Sans elle, rendu inchangé.
 
 ## Décisions
-D-001, D-006, D-035, D-107, D-371, D-372, D-373, D-374.
+D-001, D-006, D-035, D-107, D-371, D-372, D-373, D-374, D-653.
 
 ## Questions ouvertes
 Aucune.

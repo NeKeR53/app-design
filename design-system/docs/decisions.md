@@ -4858,3 +4858,11 @@
 - Raison : dans une colonne de Kanban étroite (panneau de droite ouvert), la clé et le tag côte à côte élargissaient la carte au-delà de la colonne : tag coupé, avatar du responsable hors de vue.
 - Options écartées : couper le tag d'une ellipse (on ne lit plus la version) ; un seuil de largeur fixe (le coin descendrait alors qu'il a la place) ; un correctif dans OneApp (règle zéro CSS).
 - Validation : demande d'Alexandre depuis OneApp (« Go »), 16 décembre 2026. Story `CarteEtroite`, qui échoue sans le correctif.
+
+## D-653 — « Arrêter » prend la place de l'envoi
+- Date : 2026-12-16
+- Portée : `ChatComposer`. Remplace la partie « Arrêter à côté de la flèche » de D-371 (Q1 B) ; le clavier ne change pas.
+- Décision : un seul bouton au bout de la ligne. Pendant une réponse, zone vide : « Arrêter » (carré plein). Dès que la zone porte un message (texte, pastille ou pièce jointe) : la flèche « Envoyer maintenant ». Au repos : la flèche. Même case, même taille : ni le champ ni les autres boutons ne bougent. Échap arrête dans tous les cas.
+- Raison : Alexandre (16 décembre 2026) : à l'envoi, « Arrêter » paraissait à côté d'une flèche grisée et décalait toute la ligne. Une flèche inactive à côté d'« Arrêter » ne sert à rien.
+- Options écartées : « Arrêter » seul pendant toute la réponse (plus d'envoi à la souris ni au toucher d'un message écrit pendant la réponse) ; une case vide réservée à « Arrêter » au repos (un trou dans la ligne) ; un correctif dans Alfred (règle zéro CSS).
+- Validation : demande d'Alexandre, choix de détail délégués, 16 décembre 2026. Story `ArreterALaPlaceDeLEnvoi`.

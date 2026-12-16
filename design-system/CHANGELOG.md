@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [2.23.0] — 2026-12-16
+
+### Modifié
+- `ChatComposer` : pendant une réponse, « Arrêter » prend la place de la flèche d'envoi, dans la même case (D-653). La ligne ne se décale plus. Dès qu'un message est écrit, la flèche « Envoyer maintenant » revient ; Échap arrête toujours. Mêmes options : rien à changer dans les apps, sauf un test qui cherche les deux boutons à la fois.
+
 ## [2.22.2] — 2026-12-16
 
 ### Corrigé
