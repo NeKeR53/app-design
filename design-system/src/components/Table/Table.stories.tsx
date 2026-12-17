@@ -842,6 +842,57 @@ export const ColonnesSelonLaPlace: Story = {
   },
 };
 
+/**
+ * Colonne `grow` masquée (D-670) : quand la place manque, Marketplace (`grow`, priorité 1) se masque ; la dernière
+ * colonne affichée, État, prend son rôle. La première garde sa largeur et sa poignée, et le tableau reste plein.
+ */
+interface Paquet { id: string; name: string; market: string; version: string; etat: string }
+const PAQUETS: Paquet[] = [
+  { id: "a", name: "Classer les factures", market: "Équipe Finances", version: "1.2.0", etat: "Installé" },
+  { id: "b", name: "Résumer les réunions", market: "Perso", version: "2.0.1", etat: "À jour" },
+];
+const PAQUET_COLS: TableColumn[] = [
+  { id: "name", label: "Nom" },
+  { id: "market", label: "Marketplace", grow: true, priority: 1, width: 180 },
+  { id: "version", label: "Version", width: 100 },
+  { id: "etat", label: "État", width: 120 },
+];
+function PaquetTable({ width }: { width: number }) {
+  return (
+    <div style={{ width }} className="flex h-[160px] flex-col">
+      <Table label={`Paquets ${width}`} storageId={`paquets-${width}`} columns={PAQUET_COLS} rows={PAQUETS} selectionMode="none" />
+    </div>
+  );
+}
+export const ColonneQuiGranditMasquee: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6 p-4">
+      <PaquetTable width={900} />
+      <PaquetTable width={600} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const large = c.getByRole("grid", { name: "Paquets 900" });
+    const etroit = c.getByRole("grid", { name: "Paquets 600" });
+    await waitFor(() => expect(headers(large)).toEqual(["Nom", "Marketplace", "Version", "État"]));
+    await waitFor(() => expect(headers(etroit)).toEqual(["Nom", "Version", "État"]));
+    for (const grid of [large, etroit]) {
+      // La première colonne garde sa poignée et sa largeur de départ (240 px), dans les deux cas.
+      await expect(within(grid).getByRole("slider", { name: /Largeur de la colonne Nom/ })).toBeInTheDocument();
+      const nom = within(grid).getByRole("columnheader", { name: /Nom/ }).getBoundingClientRect();
+      await expect(Math.round(nom.width)).toBe(240);
+      // Le tableau reste plein : la dernière colonne va jusqu'au bord droit.
+      const cols = within(grid).getAllByRole("columnheader");
+      const box = grid.closest<HTMLElement>(".socle-focus-scroll")!.getBoundingClientRect();
+      await expect(Math.abs(cols.at(-1)!.getBoundingClientRect().right - box.right)).toBeLessThan(2);
+    }
+    // Masquée, Marketplace laisse sa place à État, qui grandit au-delà de sa largeur déclarée.
+    const etat = within(etroit).getByRole("columnheader", { name: /État/ }).getBoundingClientRect();
+    await expect(etat.width).toBeGreaterThan(200);
+  },
+};
+
 /** Interrupteur dans une case (D-631) : bascule sans sélectionner la ligne, Espace au clavier, état en cours, retour si l'écriture échoue. */
 interface Regle { id: string; name: string; actif: boolean }
 const REGLES: Regle[] = [

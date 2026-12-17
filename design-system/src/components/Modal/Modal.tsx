@@ -12,6 +12,7 @@ import { Modal as RACModal, ModalOverlay } from "react-aria-components/Modal";
 import { cx } from "../../lib/cx";
 import { Maximize, Minimize, X } from "../../icons";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
+import { EdgeZoneContext } from "../../lib/edgeZone";
 import { IconButton } from "../IconButton/IconButton";
 import { Badge, type StatusTone } from "../Badge/Badge";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
@@ -353,7 +354,8 @@ export function Modal({
               className={cx("socle-focus-scroll min-h-0 flex-1 overflow-auto overscroll-contain", padded && "flex flex-col gap-3 px-(--dlg-pad) pt-2 pb-(--dlg-pad)")}
             >
               <FocusFirstField body={bodyRef} />
-              {children}
+              {/* Le corps a sa propre marge : une `ListPage` y garde la sienne, même ouverte d'une zone accolée (D-669). */}
+              <EdgeZoneContext.Provider value={false}>{children}</EdgeZoneContext.Provider>
             </div>
           )}
           {detail && (

@@ -327,7 +327,15 @@ function TableView<T extends { id: string }>({
       needed -= estimate(c, i);
     }
   }
-  const columns = shown.filter((c) => !autoHidden.has(c.id));
+  const visible = shown.filter((c) => !autoHidden.has(c.id));
+  // Colonnes `grow` toutes masquées (par la place, D-660, ou par l'utilisateur, D-346) : la dernière colonne affichée
+  // prend leur rôle (D-670). La première garde sa largeur et sa poignée, et le tableau reste plein. Une colonne collée
+  // à droite (`pinned`) ne grandit pas.
+  const relay =
+    !content && allColumns.some((c, i) => i > 0 && c.grow) && !visible.some((c, i) => i > 0 && c.grow)
+      ? visible.slice(1).reverse().find((c) => c.pinned !== "end")
+      : undefined;
+  const columns = relay ? visible.map((c) => (c === relay ? { ...c, grow: true } : c)) : visible;
   // Des colonnes qui grandissent (D-477) : la première ne prend plus toute la place restante.
   const anyGrow = columns.some((c, i) => i > 0 && c.grow);
   // Le tableau défile encore en largeur : la colonne collée porte un trait à sa gauche (D-660).
@@ -524,6 +532,8 @@ function TableView<T extends { id: string }>({
   return (
     <div
       ref={boxRef}
+      // Contenu à accoler dans une section `joined` de SettingsPage (D-668).
+      data-edge-content=""
       className={cx("socle-box relative flex min-h-0 flex-1 flex-col font-sans text-md text-fg", compact && "[--row-h:25px]")}
       {...rowMenuProps}
       onKeyDownCapture={onKeyDown}

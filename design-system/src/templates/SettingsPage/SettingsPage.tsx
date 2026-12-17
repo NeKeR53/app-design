@@ -26,6 +26,7 @@ import { ActionBar, confirmRequest, type Action } from "../../patterns/ActionBar
 import { formatShortcut, isUsableShortcut, shortcutFromEvent } from "../../lib/shortcut";
 import { useMessages, useNotify, useSocle, useStoredState } from "../../provider/SocleProvider";
 import { offscreenSection } from "../../lib/offscreen";
+import { EdgeZoneContext } from "../../lib/edgeZone";
 
 /* ---------- Modèle (D-200) ---------- */
 
@@ -182,6 +183,12 @@ export interface SettingsSection {
   emptyMessage?: string;
   /** Contenu libre sous les lignes : un composant de Socle (`Table`, `List`). */
   content?: ReactNode;
+  /**
+   * Contenu accolé (D-668), comme `PageSection joined` (D-666) : le `Table` ou la `List` à traits du contenu touche les
+   * bords gauche et droit de la rubrique. Le titre, la description, les actions, les lignes de réglage, l'attente,
+   * le message vide et le reste du contenu (une `Alert`, un `EmptyState`) gardent la marge. Défaut : `false`.
+   */
+  joined?: boolean;
   /** Squelettes à la place des lignes et du contenu ; le titre et les actions restent (D-453). */
   isLoading?: boolean;
   /**
@@ -837,7 +844,16 @@ function Section({ section, narrow }: { section: SettingsSection; narrow: boolea
   const settings = section.settings ?? [];
   const hasHead = Boolean(section.title || section.description || section.actions?.length);
   return (
-    <section className={cx("mt-7 first:mt-4", offscreenSection)} aria-label={section.title}>
+    <section
+      className={cx(
+        "mt-7 first:mt-4",
+        offscreenSection,
+        // Accolé (D-668) : la section va d'un bord à l'autre (son confinement découpe ce qui déborde) ; son contenu
+        // garde la marge, sauf le tableau ou la liste.
+        section.joined && (narrow ? "-mx-4 px-4" : "-mx-(--settings-pad) px-(--settings-pad)"),
+      )}
+      aria-label={section.title}
+    >
       {hasHead && (
         <div className="flex items-start gap-3 border-b border-line pb-2">
           <div className="min-w-0 flex-1">
@@ -884,7 +900,23 @@ function Section({ section, narrow }: { section: SettingsSection; narrow: boolea
           {settings.length === 0 && section.emptyMessage && !section.content && (
             <p className="m-0 border-b border-line py-3 text-sm text-fg-3">{section.emptyMessage}</p>
           )}
-          {section.content && <div className="mt-3">{section.content}</div>}
+          {section.content && (
+            <div
+              {...(section.joined ? { "data-joined": "" } : {})}
+              className={cx(
+                "mt-3",
+                // Accolé (D-668) : un tableau et une liste à traits (`data-edge-content`) sortent de la marge de la
+                // rubrique et touchent les bords ; le reste du contenu la garde. `--joined-pad` met le texte des
+                // lignes d'une `List` sous le titre (D-666).
+                section.joined &&
+                  (narrow
+                    ? "flex flex-col gap-3 [--joined-pad:16px] [&>[data-edge-content]]:-mx-4"
+                    : "flex flex-col gap-3 [--joined-pad:var(--settings-pad)] [&>[data-edge-content]]:-mx-(--settings-pad)"),
+              )}
+            >
+              {section.content}
+            </div>
+          )}
         </>
       )}
     </section>
@@ -1060,7 +1092,10 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, footerLink
             {narrow && <IconButton icon={<ChevronLeft />} label={m.backToSections} onPress={() => setView("nav")} />}
             {current.label}
           </h2>
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">{current.content}</div>
+          {/* Une `ListPage` posée ici touche les bords, comme sous le bandeau (D-669). */}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <EdgeZoneContext.Provider value={true}>{current.content}</EdgeZoneContext.Provider>
+          </div>
         </section>
       )}
       {showContent && current && current.content === undefined && (

@@ -5,6 +5,7 @@ Types `choice` et `selects`, `isLoading` de section : depuis 1.34.0 — docs/val
 `statusColumn` de section : depuis 1.36.0 — docs/validation/components/SettingsPage-v3.html, par délégation de l'utilisateur, 2026-12-02 (D-456).
 `advanced` de section : depuis 2.16.0 — docs/validation/components/SettingsPage-v5.html, choix de l'utilisateur (Alexandre), 2026-12-14 (D-643).
 `content` de rubrique (rubrique pleine) : depuis 2.17.0 — docs/validation/components/SettingsPage-v6.html, demande de l'utilisateur (Alexandre : « tout doit être dans le panneau Réglages »), 2026-12-14 (D-644).
+`joined` de section, liste accolée dans une rubrique pleine : depuis 3.9.0 — docs/validation/components/Reglages-accoles-v1.html, demande de l'utilisateur (Alexandre), choix délégués, 2026-12-17 (D-668, D-669).
 
 ## Rôle
 Gabarit des réglages d'une app (D-015) : une navigation par rubriques à gauche, le contenu de la rubrique à droite, des lignes de réglage qui s'appliquent tout de suite (D-007). L'app décrit ses réglages par des données ; le gabarit dessine les contrôles (D-200). Il se pose dans un `Modal` `xl` (bureau, tablette) ou dans la zone `main` d'AppShell ; seul le conteneur change.
@@ -61,6 +62,7 @@ Ne pas l'utiliser pour :
 | `settings` | `Setting[]` | `[]` | Les lignes. |
 | `emptyMessage` | `string` | aucun | Phrase affichée quand `settings` est vide (D-206). |
 | `content` | `ReactNode` | aucun | Contenu libre, sous les lignes : un composant de Socle (`Table`, `List`). |
+| `joined` | `boolean` | `false` | Contenu accolé (D-668), comme `PageSection joined` (D-666) : le `Table` ou la `List` à traits du contenu touche les bords gauche et droit de la rubrique. Le titre, la description, les actions, les lignes, l'attente, le message vide et le reste du contenu (`Alert`, `EmptyState`) gardent la marge ; 12 px entre les blocs du contenu. |
 | `isLoading` | `boolean` | `false` | Squelettes à la place des lignes et du contenu ; titre, description et actions restent (D-453). |
 | `statusColumn` | `boolean` | `false` | L'étiquette d'état des lignes `item` passe à droite, avant leurs actions, dans une colonne alignée d'une ligne à l'autre (D-456). Les autres lignes gardent leur forme. |
 | `advanced` | `boolean` | `false` | Section avancée : rangée sous le repli « Avancé », en bas de la rubrique, replié par défaut (D-643). |
@@ -122,7 +124,8 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 - Dans un `Modal`, un réglage changé ne bloque pas le clic hors (D-208).
 - `statusColumn` : les lignes `item` de la section partagent trois colonnes (texte, état, actions) ; l'état s'aligne à gauche dans sa colonne, les actions à droite. Une ligne sans étiquette garde sa cellule vide. Plus d'une étiquette : seule la première s'affiche, avec un avertissement en développement (D-454, D-456).
 - Sections `advanced` (D-643) : rangées, dans leur ordre, sous un repli « Avancé » (`Accordion`) placé après les autres sections. Replié par défaut ; ouvert ou fermé, l'état est mémorisé par rubrique (`id` de l'Accordion : `settings-advanced:<rubrique>`). Les sections repliées ne sont créées qu'à l'ouverture. Une rubrique sans section `advanced` n'a pas de repli. Story `SectionsAvancees`, `SansSectionAvancee`.
-- Rubrique pleine (`content`, D-644) : le contenu occupe toute la zone, sans marges ni titre visible (le `h2` reste pour les lecteurs d'écran ; en étroit, il est affiché avec le retour aux rubriques). Les sections de la rubrique sont ignorées. La recherche de la navigation la trouve par son libellé et ses mots-clés. Story `RubriquePleine`.
+- Rubrique pleine (`content`, D-644) : le contenu occupe toute la zone, sans marges ni titre visible (le `h2` reste pour les lecteurs d'écran ; en étroit, il est affiché avec le retour aux rubriques). Les sections de la rubrique sont ignorées. La recherche de la navigation la trouve par son libellé et ses mots-clés. Une `ListPage` y touche les bords : tableau et pied contre les bords de la rubrique, en-tête et barre d'outils dans la marge (D-669). Story `RubriquePleine`.
+- Section `joined` (D-668) : la section va d'un bord à l'autre de la rubrique ; un `Table` ou une `List` à traits, enfant direct du contenu, sort de la marge et touche les bords ; le texte des lignes d'une `List` tombe sous le titre. En étroit, même chose avec la marge de 16 px. Sans `joined`, rien ne change. Stories `SectionAccolee`, `SectionNonAccolee`, `SectionAccoleeEtroite`.
 - Aucune animation propre.
 
 ## Contenu

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Copy } from "../../../.storybook/story-icons";
+import { Alert } from "../../components/Alert/Alert";
 import { Button } from "../../components/Button/Button";
 import { Modal } from "../../components/Modal/Modal";
 import { Table } from "../../components/Table/Table";
@@ -1058,5 +1059,128 @@ export const RubriquePleine: Story = {
     await expect(visible.map((e) => e.textContent)).toEqual(["Modules"]);
     // La liste prend toute la hauteur de la zone.
     await expect(region.getBoundingClientRect().height).toBeGreaterThan(400);
+    // Le tableau touche les bords de la rubrique (D-669) ; le titre de la liste garde la marge.
+    const zone = region.getBoundingClientRect();
+    const table = within(region).getByRole("grid").closest<HTMLElement>("[data-edge-content]")!.getBoundingClientRect();
+    await expect(Math.round(table.left)).toBe(Math.round(zone.left));
+    await expect(Math.round(table.right)).toBe(Math.round(zone.right));
+    const title = within(region).getByRole("heading", { name: "Modules", level: 1 }).getBoundingClientRect();
+    await expect(title.left - zone.left).toBeGreaterThan(10);
+  },
+};
+
+const services = [
+  { id: "a", name: "Annuaire", owner: "Équipe Socle", since: "12 mars" },
+  { id: "b", name: "Messagerie", owner: "Équipe Outils", since: "3 juin" },
+  { id: "c", name: "Stockage", owner: "Équipe Socle", since: "21 sept." },
+];
+
+function joinedGroups(joined: boolean): SettingsGroup[] {
+  return [
+    {
+      id: "g",
+      categories: [
+        {
+          id: "access",
+          label: "Accès",
+          icon: <Server />,
+          sections: [
+            {
+              id: "grants",
+              title: "Accès accordés",
+              description: "Les services qui lisent vos données.",
+              actions: [{ id: "add", label: "Ajouter", onPress: () => {} }],
+              joined,
+              content: (
+                <>
+                  <Alert tone="warning">La dernière lecture date d'hier.</Alert>
+                  <Table
+                    label="Accès accordés"
+                    rows={services}
+                    columns={[
+                      { id: "name", label: "Service" },
+                      { id: "owner", label: "Responsable", grow: true },
+                      { id: "since", label: "Depuis", width: 120 },
+                    ]}
+                  />
+                </>
+              ),
+            },
+            {
+              id: "other",
+              title: "Dossiers",
+              settings: [{ type: "switch", id: "share", label: "Partager les dossiers", value: true, onChange: () => {} }],
+            },
+          ],
+        },
+      ],
+    },
+  ];
+}
+
+/**
+ * `joined` d'une section (D-668), comme `PageSection joined` (D-666) : le tableau du contenu touche les bords de la
+ * rubrique ; le titre, les actions, l'alerte et les lignes de réglage gardent la marge.
+ */
+export const SectionAccolee: Story = {
+  render: () => (
+    <Box height={520}>
+      <SettingsPage groups={joinedGroups(true)} />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const region = await c.findByRole("region", { name: "Accès" });
+    // Bord droit intérieur : la barre de défilement de la rubrique n'en fait pas partie.
+    const zone = { left: region.getBoundingClientRect().left, right: region.getBoundingClientRect().left + region.clientWidth };
+    const table = c.getByRole("grid").closest<HTMLElement>("[data-edge-content]")!.getBoundingClientRect();
+    await expect(Math.round(table.left)).toBe(Math.round(zone.left));
+    await expect(Math.round(table.right)).toBe(Math.round(zone.right));
+    // Titre, alerte et ligne de réglage gardent la marge, alignés entre eux.
+    const title = c.getByRole("heading", { name: "Accès accordés", level: 3 }).getBoundingClientRect();
+    const alert = c.getByText("La dernière lecture date d'hier.").closest<HTMLElement>("[data-tone]")!.getBoundingClientRect();
+    const line = c.getByText("Partager les dossiers").getBoundingClientRect();
+    await expect(title.left - zone.left).toBeGreaterThan(20);
+    await expect(Math.round(alert.left)).toBe(Math.round(title.left));
+    await expect(Math.round(alert.right)).toBe(Math.round(zone.right - (title.left - zone.left)));
+    await expect(Math.round(line.left)).toBe(Math.round(title.left));
+  },
+};
+
+/** Sans `joined`, rien ne change : le tableau garde la marge de la rubrique. */
+export const SectionNonAccolee: Story = {
+  render: () => (
+    <Box height={520}>
+      <SettingsPage groups={joinedGroups(false)} />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const zone = (await c.findByRole("region", { name: "Accès" })).getBoundingClientRect();
+    const table = c.getByRole("grid").closest<HTMLElement>("[data-edge-content]")!.getBoundingClientRect();
+    const title = c.getByRole("heading", { name: "Accès accordés", level: 3 }).getBoundingClientRect();
+    await expect(Math.round(table.left)).toBe(Math.round(title.left));
+    await expect(table.left - zone.left).toBeGreaterThan(20);
+  },
+};
+
+/** Section accolée en étroit (D-208) : le tableau touche aussi les bords, la marge est celle de l'étroit (16 px). */
+export const SectionAccoleeEtroite: Story = {
+  render: () => (
+    <Box height={520} width={480}>
+      <SettingsPage groups={joinedGroups(true)} />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(await c.findByRole("button", { name: /Accès/ }));
+    const region = await c.findByRole("region", { name: "Accès" });
+    // Bord droit intérieur : la barre de défilement de la rubrique n'en fait pas partie.
+    const zone = { left: region.getBoundingClientRect().left, right: region.getBoundingClientRect().left + region.clientWidth };
+    const table = c.getByRole("grid").closest<HTMLElement>("[data-edge-content]")!.getBoundingClientRect();
+    await expect(Math.round(table.left)).toBe(Math.round(zone.left));
+    await expect(Math.round(table.right)).toBe(Math.round(zone.right));
+    const title = c.getByRole("heading", { name: "Accès accordés", level: 3 }).getBoundingClientRect();
+    await expect(Math.round(title.left - zone.left)).toBe(16);
   },
 };

@@ -2,7 +2,7 @@
  * Gabarit de liste. Spec : ListPage.spec.md. Décisions : D-173 à D-178, D-414 à D-416.
  * L'app décrit sa page par des données ; le gabarit dessine les zones et tous les états.
  */
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Key, SortDescriptor } from "react-aria-components";
 import { Button } from "../../components/Button/Button";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
@@ -21,6 +21,7 @@ import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
 import { DropOverlay, useFileDrop } from "../../lib/fileDrop";
 import { useTopBarActions } from "../../patterns/AppShell/TopBarActions";
+import { EdgeZoneContext } from "../../lib/edgeZone";
 import { BandContext, ZONE_BAND } from "../../patterns/AppShell/contentZone";
 import { TileGrid, TilePreview, type ListPageThumbnail, type TileData } from "./TileGrid";
 
@@ -385,6 +386,8 @@ export function ListPage<Row extends { id: string }>({
   const headerActions = isForbidden ? [] : isEmpty ? actions.map((a) => (a.primary ? { ...a, isHidden: true } : a)) : actions;
   // La barre du haut de l'app reçoit les actions quand elle le permet : la page n'a plus d'en-tête, son titre est
   // déjà dans la barre du haut (D-561).
+  // Dans une zone accolée (rubrique pleine de SettingsPage, D-669), la liste touche les bords.
+  const atEdge = useContext(EdgeZoneContext);
   const { hosted: inTopBar, local: bandActions } = useTopBarActions(headerActions, { subject: title, onError: onActionError, onDone: onActionDone });
   const terms = [...query.split(/\s+/).filter(Boolean), ...filters.flatMap((f) => f.options.filter((o) => o.id === activeFilters[f.id]).map((o) => o.label))];
 
@@ -738,7 +741,11 @@ export function ListPage<Row extends { id: string }>({
         ) : (
           <>
             {!firstLoad && toolbar && <div className="px-(--pad) py-2">{toolbar}</div>}
-            <div ref={listRef} className="flex min-h-0 flex-1 flex-col px-[calc(var(--pad)-6px)]">{list}</div>
+            {/* Rubrique pleine de SettingsPage (D-669) : tableau et pied contre les bords, comme sous le bandeau
+                (D-608) ; l'en-tête et la barre d'outils gardent la marge. */}
+            <div ref={listRef} className={cx("flex min-h-0 flex-1 flex-col", !atEdge && "px-[calc(var(--pad)-6px)]")}>
+              {list}
+            </div>
             {footer}
           </>
         )

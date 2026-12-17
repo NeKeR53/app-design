@@ -18,6 +18,7 @@ import { isEmptyValue, type ValueFormat } from "../../components/FormattedValue/
 import { Button } from "react-aria-components/Button";
 import { Button as SocleButton } from "../../components/Button/Button";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
+import { EdgeZoneContext } from "../../lib/edgeZone";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { ChevronDown, ChevronRight, ChevronsUpDown, GripVertical } from "../../icons";
 import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
@@ -250,7 +251,10 @@ function DrawerFrame({ form, openSectionId, sectionIds, hasHeader, children }: {
 
   const state = (
     <SectionsState.Provider value={{ closed, setClosed }}>
-      <HeaderControls.Provider value={hasHeader ? collapseAll : null}>{children}</HeaderControls.Provider>
+      <HeaderControls.Provider value={hasHeader ? collapseAll : null}>
+        {/* Le panneau a sa propre marge : une `ListPage` y garde la sienne, même dans une zone accolée (D-669). */}
+        <EdgeZoneContext.Provider value={false}>{children}</EdgeZoneContext.Provider>
+      </HeaderControls.Provider>
     </SectionsState.Provider>
   );
   if (!form)

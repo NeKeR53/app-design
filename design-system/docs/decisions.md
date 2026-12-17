@@ -4983,3 +4983,32 @@
 - Raison : Alexandre (17 décembre 2026), Réglages d'Alfred → Extensions → Modules et fenêtre d'un marketplace : il ne veut ni interrupteur « Installé » ni bouton à texte dans une case (« c'est moche ») ; un petit bouton icône « Installer » (téléchargement), et sur un module installé deux icônes, « Lancer l'onboarding » et « Désinstaller ».
 - Options écartées : `cellAction` avec libellé (refusé dans une case) ; `rowActions` (au survol, refusé) ; une icône dans `cellAction` (une seule action par case, et un bouton à texte n'a pas la même largeur) ; trois boutons ou plus (une case n'est pas une barre d'outils : le reste va dans le menu « … » de la ligne).
 - Validation : demande d'Alexandre, 17 décembre 2026, choix délégués ; stories `ColonneIcones` (ListPage), `DeuxBoutons` (List).
+
+## D-668 — SettingsPage : section accolée (`joined`)
+
+- Date : 2026-12-17
+- Portée : `SettingsPage` (`SettingsSection.joined`, facultatif). Reprend D-666 pour les sections de réglages.
+- Décision : une section `joined` va d'un bord à l'autre de la rubrique. Un `Table`, ou une `List` à traits, enfant direct de son `content`, sort de la marge `--settings-pad` et touche les bords gauche et droit ; `--joined-pad` met le texte des lignes d'une `List` sous le titre. Le titre, la description, les actions, les lignes de réglage, l'attente, le message vide et le reste du contenu (`Alert`, `EmptyState`) gardent la marge ; 12 px séparent les blocs du contenu. En étroit, même chose avec la marge de 16 px. Sans `joined`, rien ne change.
+- Raison : Alfred (17 décembre 2026) applique à tous ses tableaux la règle « le tableau touche les bords de sa zone » ; ses réglages Accès, Skills, Sauvegardes et Marketplaces posent un tableau dans le `content` d'une section, qui gardait 24 à 28 px de blanc de chaque côté, alors que `PageSection joined` (D-658, D-666) et `ListPage` (D-608) les collent au cadre.
+- Options écartées : accoler tout le contenu de la section (une `Alert` ou un `EmptyState` toucherait les bords, sans marge ni coins) ; une rubrique pleine pour chaque tableau (perd les lignes de réglage et les autres sections de la rubrique) ; une option sur `Table` (le tableau ne connaît pas la marge de sa zone).
+- Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/Reglages-accoles-v1.html ; stories `SectionAccolee`, `SectionNonAccolee`, `SectionAccoleeEtroite`.
+
+## D-669 — ListPage accolée dans une rubrique pleine de SettingsPage
+
+- Date : 2026-12-17
+- Portée : `ListPage` dans le `content` d'une rubrique de `SettingsPage` (D-644). Étend D-608 hors du bandeau.
+- Décision : la rubrique pleine signale une zone accolée (contexte interne). Une `ListPage` posée là met son tableau (ou sa liste) et son pied contre les bords de la rubrique, comme sous un `TopBarActionsProvider` ; son en-tête (titre, description, actions) et sa barre d'outils gardent la marge `--pad`. Un `Modal` ou un `Drawer` ouvert depuis la rubrique remet la marge : leur corps a la sienne. Ailleurs, rien ne change.
+- Raison : Alfred (17 décembre 2026), Réglages > Modules, Skills et Comptes : chaque liste gardait 6 px de marge de chaque côté, la seule de l'app à ne pas toucher son cadre.
+- Options écartées : une option `joined` sur `ListPage` (la rubrique pleine est sans marge par définition, D-644 : l'app n'a rien à choisir) ; poser un `TopBarActionsProvider` dans la rubrique (les actions monteraient dans une barre du haut qui n'existe pas dans une modale de réglages).
+- Compatibilité : une `ListPage` déjà posée dans une rubrique pleine touche maintenant les bords. Version mineure : c'est le rendu annoncé pour une zone sans marge (D-608, D-644).
+- Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/Reglages-accoles-v1.html ; story `RubriquePleine` (SettingsPage).
+
+## D-670 — Table : la colonne qui grandit passe à la dernière colonne affichée
+
+- Date : 2026-12-17
+- Portée : `Table` en largeur `fill` (précise D-477, D-530, D-660).
+- Décision : quand le tableau déclare des colonnes `grow` et qu'elles sont toutes masquées (manque de place, D-660 ; choix de l'utilisateur, D-346), la dernière colonne affichée, hors `pinned: "end"`, prend leur rôle : elle partage la place restante, sa `width` devient sa largeur minimale. La première colonne garde sa `width` (240 px par défaut) et sa poignée ; le tableau reste plein. Quand une colonne `grow` revient, elle reprend son rôle. Sans aucune colonne `grow` déclarée, rien ne change : la première prend la place restante et ne se règle pas (D-530 : déclarer une colonne `grow`, ou `width="content"`).
+- Raison : Alfred, Réglages > Modules : la colonne Marketplace (`grow`, `priority: 1`) se masque quand la place manque ; la première colonne reprenait alors toute la place et perdait sa poignée, alors que le tableau avait demandé une première colonne réglable.
+- Options écartées : la dernière colonne grandit toujours, même sans `grow` déclaré (change tous les tableaux `fill` existants : version majeure, sans demande) ; première colonne réglable tout en prenant la place restante (une fois réglée, plus aucune colonne ne prend le reste : vide à droite ou défilement, la raison de D-477) ; ne jamais masquer une colonne `grow` (va contre D-660, qui masque d'abord le moins utile).
+- Compatibilité : seul change le cas où toutes les colonnes `grow` sont masquées ; c'est le comportement annoncé par D-477 et D-530 (« dès qu'une colonne grandit, la première prend sa largeur »). Version mineure, en correction.
+- Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/Reglages-accoles-v1.html ; story `ColonneQuiGranditMasquee`.

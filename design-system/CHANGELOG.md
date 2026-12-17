@@ -2,6 +2,15 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.9.0] — 2026-12-17
+
+### Ajouté
+- `SettingsSection joined` (D-668), comme `PageSection joined` (D-666) : le `Table` ou la `List` à traits du contenu d'une section touche les bords de la rubrique ; titre, description, actions, lignes de réglage, attente, message vide et reste du contenu (`Alert`, `EmptyState`) gardent la marge. Sans `joined`, rien ne change.
+- `ListPage` dans une rubrique pleine de `SettingsPage` (D-669) : le tableau et son pied touchent les bords de la rubrique, comme sous le bandeau (D-608) ; l'en-tête et la barre d'outils gardent la marge. Dans un `Modal` ou un `Drawer`, la liste garde sa marge.
+
+### Corrigé
+- `Table` en largeur `fill` (D-670) : quand toutes les colonnes `grow` sont masquées (manque de place, D-660, ou choix de l'utilisateur, D-346), la dernière colonne affichée, hors `pinned`, grandit à leur place. La première colonne garde sa largeur et sa poignée ; avant, elle reprenait toute la place restante et perdait sa poignée.
+
 ## [3.8.0] — 2026-12-17
 
 ### Ajouté

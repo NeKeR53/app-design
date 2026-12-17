@@ -1,9 +1,9 @@
 # ListPage
-Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.2.0 ; actions dans la barre du haut depuis 1.66.0
+Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.2.0 ; actions dans la barre du haut depuis 1.66.0 ; accolé dans une rubrique pleine depuis 3.9.0 (D-669)
 Validation : docs/validation/components/ListPage-v1.html (par délégation de l'utilisateur, 2026-11-23) ; pied résumé : docs/validation/components/ListPage-v2.html (par délégation de l'utilisateur, 2026-12-02) ; actions dans la barre du haut : docs/validation/components/BarreDuHaut-actions-v1.html (par l'utilisateur, 2026-12-03, Q1 A)
 
 ## Rôle
-Gabarit d'une page qui liste des éléments de même nature : demandes, contacts, factures, fichiers. L'app **décrit** sa page par des données (titre, colonnes typées, filtres, actions) ; le gabarit dessine tout, y compris le chargement, le vide, l'absence de résultat et l'erreur (D-173). Il se place dans la zone `main` d'`AppShell`, ou dans une rubrique pleine de `SettingsPage` (`content` de la rubrique, D-644) quand la liste fait partie des réglages.
+Gabarit d'une page qui liste des éléments de même nature : demandes, contacts, factures, fichiers. L'app **décrit** sa page par des données (titre, colonnes typées, filtres, actions) ; le gabarit dessine tout, y compris le chargement, le vide, l'absence de résultat et l'erreur (D-173). Il se place dans la zone `main` d'`AppShell`, ou dans une rubrique pleine de `SettingsPage` (`content` de la rubrique, D-644) quand la liste fait partie des réglages. Là, le tableau et son pied touchent les bords de la rubrique, comme sous le bandeau ; l'en-tête et la barre d'outils gardent la marge (D-669). Dans un `Modal` ou un `Drawer`, il garde sa marge.
 Ne pas l'utiliser pour :
 - un seul élément : `DetailPage` ;
 - un formulaire : `FormPage` ;

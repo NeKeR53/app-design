@@ -337,7 +337,12 @@ function ListView({
   };
 
   return (
-    <div className="socle-box relative flex min-h-0 flex-1 flex-col font-sans text-md text-fg" {...rowMenuProps}>
+    <div
+      // Une liste à traits s'accole dans une section `joined` de SettingsPage (D-668) ; sans traits, elle garde la marge.
+      {...(dividers ? { "data-edge-content": "" } : {})}
+      className="socle-box relative flex min-h-0 flex-1 flex-col font-sans text-md text-fg"
+      {...rowMenuProps}
+    >
       {isLoading && all.length > 0 && <ReloadBar />}
       {hasError && all.length > 0 && <ErrorBanner onRetry={onRetry} updatedAt={updatedAt} />}
       {hasError && all.length === 0 ? (
