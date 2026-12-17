@@ -4874,3 +4874,11 @@
 - Raison : Alexandre (17 décembre 2026) : la barre de saisie de OneApp (coins de 6 px, flèche sans fond) ne ressemblait pas à celle d'Alfred. « Fixe-le dans le socle. Je ne veux pas de changement par app. »
 - Options écartées : aligner le thème de OneApp seul (l'écart peut revenir) ; `color="tinted"` dans OneApp (teinte aussi menus, sélections et avatars) ; une option de `ChatComposer` (encore un réglage par app) ; garder `radius` sans effet (une option qui ment).
 - Validation : demande d'Alexandre, 17 décembre 2026. Stories `ThemeDemo`, `LectureDUnThemeImporte`, `FormeEtDetails`, `ChatComposer/Anatomie`.
+
+## D-655 — Markdown : lecture par blocs pendant l'écriture
+- Date : 2026-12-17
+- Portée : `Markdown`. Aucun changement visible, aucune option.
+- Décision : `Markdown` coupe le texte en blocs qui se lisent seuls (`lib/markdownBlocks.ts`) et garde les blocs finis. Un texte dont des blocs éloignés se répondent (définition de lien, note, HTML qui traverse une ligne vide) reste lu d'un seul tenant.
+- Raison : une réponse longue était relue en entier à chaque fragment reçu. Dans le relevé d'Alfred, processeur ralenti 4 fois, une mise à jour passe de 101 à 28 ms à 24 000 caractères, de 55 à 19 ms à 12 000, de 20 à 12 ms à 3 000. Comparaison avec le document entier sur 310 000 textes aléatoires et les documents de ce dépôt : même HTML.
+- Options écartées : une option `streaming` (un réglage de plus pour un rendu identique) ; un autre moteur Markdown (autre rendu) ; un découpage dans chaque app (copie du composant).
+- Validation : par délégation de l'utilisateur, 17 décembre 2026 ; rien ne change à l'écran. Stories `RenduParBlocs`, `EcritureEnCours`.

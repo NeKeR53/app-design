@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { splitMarkdownBlocks } from "../../lib/markdownBlocks";
 import { Markdown } from "./Markdown";
 
 const meta: Meta<typeof Markdown> = {
@@ -202,5 +206,97 @@ export const ImageEnBloc: Story = {
     await expect(c.getByText("Avant l'image.").tagName).toBe("P");
     await expect(c.getByText("Un paragraphe sans image.").tagName).toBe("P");
     await expect(c.getByText(/Texte avec/).tagName).toBe("DIV");
+  },
+};
+
+/** Textes où une coupure mal placée changerait le rendu : liste espacée, code dans une liste, notes, définitions, HTML. */
+const DECOUPES: [name: string, text: string, blocks: number][] = [
+  ["document", DOC, 0],
+  ["paragraphes", "Un.\n\nDeux.\n\n\nTrois.", 3],
+  ["liste espacée", "- a\n\n- b\n\n  suite de b\n\n- c\n\nAprès la liste.", 2],
+  ["liste numérotée", "1. un\n\n2. deux\n\n10. dix\n\nFin.", 2],
+  ["code avec lignes vides", "Avant.\n\n```js\nconst a = 1;\n\nconst b = 2;\n```\n\nAprès.", 3],
+  ["code pas encore fermé", "Avant.\n\n```js\nconst a = 1;\n\nconst b", 2],
+  ["code dans une liste", "- a\n\n  ```\n  x\n\n  y\n  ```\n\nAprès.", 2],
+  ["code indenté", "Avant.\n\n    x\n\n    y\n\nAprès.", 2],
+  ["clôtures de tailles différentes", "````md\n```js\n\na\n```\n\n````\n\nAprès.", 2],
+  ["définition de lien", "Voir [le guide].\n\nTexte.\n\n[le guide]: https://example.com", 1],
+  ["note", "Texte[^1].\n\nSuite.\n\n[^1]: La note.", 1],
+  ["commentaire HTML", "Avant.\n\n<!-- a\n\nb -->\n\nAprès.", 1],
+  ["citation, tableau, trait", "> a\n\n> b\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n---\n\nFin.", 5],
+];
+
+/** Découpé en blocs, un texte donne le même HTML que lu d'un seul tenant, à chaque étape de son écriture (D-655). */
+export const RenduParBlocs: Story = {
+  args: { children: "" },
+  render: () => (
+    <>
+      {DECOUPES.flatMap(([name, text]) =>
+        [1, 0.75, 0.5, 0.25].map((part) => {
+          const written = text.slice(0, Math.ceil(text.length * part));
+          return (
+            <div key={`${name}-${part}`} data-case={`${name}, ${part * 100} %`}>
+              <div data-whole="">
+                <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml>
+                  {written}
+                </ReactMarkdown>
+              </div>
+              <div data-blocks="">
+                {splitMarkdownBlocks(written).map((block, index) => (
+                  <ReactMarkdown key={index} remarkPlugins={[remarkGfm]} skipHtml>
+                    {block}
+                  </ReactMarkdown>
+                ))}
+              </div>
+            </div>
+          );
+        }),
+      )}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    // Seuls les retours à la ligne entre deux blocs, invisibles, peuvent différer.
+    const html = (element: Element | null) => element?.innerHTML.replace(/>\n+</g, "><").trim();
+    const cases = canvasElement.querySelectorAll("[data-case]");
+    await expect(cases).toHaveLength(DECOUPES.length * 4);
+    for (const one of cases)
+      await expect(html(one.querySelector("[data-blocks]")), one.getAttribute("data-case") ?? "").toBe(html(one.querySelector("[data-whole]")));
+    for (const [name, text, count] of DECOUPES) {
+      const blocks = splitMarkdownBlocks(text);
+      await expect(blocks.join(""), name).toBe(text);
+      if (count) await expect(blocks, name).toHaveLength(count);
+    }
+  },
+};
+
+const drawn = fn();
+const drawSchema = (language: string, text: string) => {
+  if (language !== "schema") return undefined;
+  drawn(text);
+  return <div data-testid="schema">{text}</div>;
+};
+
+/** Pendant l'écriture d'une réponse, un bloc fini n'est ni relu ni redessiné : seul le dernier change (D-655). */
+export const EcritureEnCours: Story = {
+  args: { children: "" },
+  render: function Ecriture() {
+    const [text, setText] = useState("Début.\n\n```schema\nA -> B\n```\n\nLa suite");
+    return (
+      <>
+        <button type="button" onClick={() => setText((before) => `${before} arrive`)}>
+          Écrire
+        </button>
+        <Markdown renderCode={drawSchema}>{text}</Markdown>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const first = c.getByText("Début.");
+    drawn.mockClear();
+    for (let i = 0; i < 3; i += 1) await userEvent.click(c.getByRole("button", { name: "Écrire" }));
+    await expect(c.getByText("La suite arrive arrive arrive")).toBeInTheDocument();
+    await expect(c.getByText("Début.")).toBe(first);
+    await expect(drawn).not.toHaveBeenCalled();
   },
 };

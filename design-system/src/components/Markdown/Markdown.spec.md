@@ -61,6 +61,8 @@ Aucune.
 | `renderCode` remplace un bloc d'un langage (D-304) | par page | `RenduDeCode` |
 | Tableau statique, région « Tableau », alignement GFM (D-304) | verrouillé | `Tableau` |
 | Cases de tâches statiques, « Fait » ou « À faire » (D-304) | verrouillé | `Taches` |
+| Le texte se lit par blocs (paragraphe, liste, code, tableau) ; le rendu est celui du document entier, à chaque étape de l'écriture (D-655) | verrouillé | `RenduParBlocs` |
+| Pendant qu'une réponse s'écrit, un bloc fini n'est ni relu ni redessiné : seul le dernier change. Garder `renderCode`, `renderImage` et `onLinkPress` stables d'un rendu à l'autre (D-655) | verrouillé | `EcritureEnCours` |
 
 ## Contenu
 - Mot très long ou adresse longue : coupé n'importe où (`overflow-wrap: anywhere`).

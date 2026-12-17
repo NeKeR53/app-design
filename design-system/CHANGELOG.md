@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.0.1] — 2026-12-17
+
+### Modifié
+- `Markdown` : lecture par blocs (D-655). Pendant qu'une réponse s'écrit, seul son dernier bloc est relu et redessiné. Même rendu, mêmes options ; garder `renderCode`, `renderImage` et `onLinkPress` stables d'un rendu à l'autre.
+
 ## [3.0.0] — 2026-12-17
 
 ### Modifié (cassant)

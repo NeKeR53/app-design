@@ -1,9 +1,9 @@
 /*
- * Rendu de Markdown (GFM) en lecture. Spec : Markdown.spec.md. Décisions : D-300 à D-304 ; D-494 ; D-524.
+ * Rendu de Markdown (GFM) en lecture. Spec : Markdown.spec.md. Décisions : D-300 à D-304 ; D-494 ; D-524 ; D-655.
  * Exporté par la sous-entrée `socle-ui/markdown` (D-300) : react-markdown et remark-gfm sont
  * des dépendances facultatives, installées par l'app qui s'en sert.
  */
-import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Code } from "../Code/Code";
@@ -14,6 +14,7 @@ import { Check, Copy } from "../../icons";
 import { cx, nativeFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { codeRendererFor } from "../../lib/codeRenderers";
+import { splitMarkdownBlocks } from "../../lib/markdownBlocks";
 
 export type MarkdownHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -89,6 +90,15 @@ function CodeBlock({ text }: { text: string }) {
 const headingSize = ["text-[1.25em]", "text-[1.125em]", "text-[1em]", "text-[1em]", "text-[1em]", "text-[1em]"];
 
 const alignClass = (align: unknown) => (align === "right" ? "text-end" : align === "center" ? "text-center" : "text-start");
+
+/** Un bloc du texte : relu seulement quand son texte ou ses rendus changent (D-655). */
+const Block = memo(function Block({ text, components }: { text: string; components: Components }) {
+  return (
+    <ReactMarkdown remarkPlugins={plugins} components={components} skipHtml>
+      {text}
+    </ReactMarkdown>
+  );
+});
 
 /** Texte Markdown avec la typographie de Socle (D-301). Le HTML écrit dans le texte est ignoré (D-303). */
 export const Markdown = memo(function Markdown({ children, headingLevel = 2, onLinkPress, renderImage, renderCode }: MarkdownProps) {
@@ -180,6 +190,8 @@ export const Markdown = memo(function Markdown({ children, headingLevel = 2, onL
     };
   }, [headingLevel, renderImage, renderCode, m]);
 
+  const blocks = useMemo(() => splitMarkdownBlocks(children), [children]);
+
   // Un lien ne navigue pas quand l'app le reçoit (D-303) : clic, Entrée, clic du milieu compris.
   const root = useRef<HTMLDivElement>(null);
   const press = useRef(onLinkPress);
@@ -203,9 +215,13 @@ export const Markdown = memo(function Markdown({ children, headingLevel = 2, onL
 
   return (
     <div ref={root} className="socle-box min-w-0 font-sans text-md leading-[1.6] [overflow-wrap:anywhere] text-fg [&>:first-child]:mt-0 [&>:last-child]:mb-0">
-      <ReactMarkdown remarkPlugins={plugins} components={components} skipHtml>
-        {children}
-      </ReactMarkdown>
+      {blocks.map((text, index) => (
+        // Un bloc garde sa place : pendant l'écriture, le texte ne fait que s'allonger.
+        <Fragment key={index}>
+          {index > 0 && "\n"}
+          <Block text={text} components={components} />
+        </Fragment>
+      ))}
     </div>
   );
 });
