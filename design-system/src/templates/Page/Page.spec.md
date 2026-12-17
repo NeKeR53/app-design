@@ -1,6 +1,6 @@
 # Page
-Statut : validé (2026-11-26) — Version : depuis 0.3.0 ; `PageGrid` depuis 1.20.0 ; dépôt de fichiers depuis 1.22.0 ; `PageSection` encadrée et pied depuis 1.25.0 ; place de l’anneau de focus dans la barre depuis 1.26.0 ; `isRefreshing` depuis 1.27.0 ; `PageGrid columns="fill"` depuis 1.55.0 ; actions dans la barre du haut depuis 1.66.0 ; `PageGrid columns="main-side"` depuis 1.85.0
-Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/DetailPage-v1.html ; `PageGrid` et vue d'ensemble : par délégation de l'utilisateur, 2026-11-26 — docs/validation/components/PageGrid-v1.html ; dépôt de fichiers : par délégation de l'utilisateur, 2026-11-26 — docs/validation/components/PageDepot-v1.html (Q1 A, Q2 A) ; `PageSection` encadrée et pied : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/PageSection-v1.html (Q1 A, Q2 A) ; `isRefreshing` et « UI d'abord » : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/Relecture-Graphique-Suivi-v1.html (Q1 A, Q2 A, Q3 A) ; actions dans la barre du haut : par l'utilisateur, 2026-12-03 — docs/validation/components/BarreDuHaut-actions-v1.html ; `main-side` : demande d'Alexandre, 2026-12-08, choix délégués
+Statut : validé (2026-11-26) — Version : depuis 0.3.0 ; `PageGrid` depuis 1.20.0 ; dépôt de fichiers depuis 1.22.0 ; `PageSection` encadrée et pied depuis 1.25.0 ; place de l’anneau de focus dans la barre depuis 1.26.0 ; `isRefreshing` depuis 1.27.0 ; `PageGrid columns="fill"` depuis 1.55.0 ; actions dans la barre du haut depuis 1.66.0 ; `PageGrid columns="main-side"` depuis 1.85.0 ; `PageGrid dividers` depuis 3.1.0
+Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/DetailPage-v1.html ; `PageGrid` et vue d'ensemble : par délégation de l'utilisateur, 2026-11-26 — docs/validation/components/PageGrid-v1.html ; dépôt de fichiers : par délégation de l'utilisateur, 2026-11-26 — docs/validation/components/PageDepot-v1.html (Q1 A, Q2 A) ; `PageSection` encadrée et pied : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/PageSection-v1.html (Q1 A, Q2 A) ; `isRefreshing` et « UI d'abord » : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/Relecture-Graphique-Suivi-v1.html (Q1 A, Q2 A, Q3 A) ; actions dans la barre du haut : par l'utilisateur, 2026-12-03 — docs/validation/components/BarreDuHaut-actions-v1.html ; `main-side` : demande d'Alexandre, 2026-12-08, choix délégués ; `dividers` : demande d'Alexandre, 2026-12-17, choix délégués — docs/validation/components/PageGrid-traits-v1.html
 
 ## Rôle
 Page composée : gabarit libre de la zone `main` d'AppShell, quand aucun autre gabarit ne convient (tableau de bord, éditeur, graphique, synthèse de quelques blocs). Elle pose les zones standard ; l'app y place des composants du socle, sans HTML stylé (D-217). Ses blocs s'empilent, ou se rangent côte à côte dans `PageGrid` pour tenir sur un écran (D-403, D-404). Elle reçoit les fichiers déposés n'importe où sur la page (D-418).
@@ -33,6 +33,7 @@ Ne pas l'utiliser pour :
 3. le nombre de colonnes suit la largeur de la grille, pas celle de la fenêtre : une colonne garde 240 px au moins. 2 colonnes à partir de 504 px ; 3 colonnes à partir de 768 px, 2 au-dessous ; 4 colonnes à partir de 1032 px, 2 au-dessous ; une seule sous 504 px ;
 4. `columns="fill"` (D-540) : tableau de cartes du même type (cartes d'état) : autant de colonnes de 340 px au moins qu'il en tient, 12 px d'écart, lignes calées en haut.
 5. `columns="main-side"` (D-595) : deux enfants. Le premier est l'objet principal (ce que l'utilisateur regarde le plus : un aperçu, un document, un schéma) dans une colonne fluide ; le second, son assistant ou ses outils (une conversation, des réglages de l'objet) dans une colonne latérale de 32 % de la grille, bornée de 360 à 420 px. Écart de la page (24 px, 12 px sous le bandeau). Sous 840 px de grille, la colonne latérale passe sous l'objet, sur toute la largeur. Dans une `Page fill`, les deux colonnes remplissent la hauteur, sans écart, séparées par un trait `--line` (comme `ChatPage aside`, D-582) ; chacune défile seule ; en étroit, l'objet prend 60 % de la hauteur et la colonne latérale le reste, trait dessus.
+6. `dividers` (D-656), avec 2, 3 ou 4 colonnes : un trait de 1 px `--line` au milieu de l'écart entre deux blocs, en ligne comme en colonne ; aucun trait au bord de la grille. Écart de 24 px, même sous le bandeau (12 px de part et d'autre du trait). Les blocs restent sans cadre ni fond.
 
 ## Variantes
 Aucune.
@@ -65,6 +66,7 @@ Aucune.
 | `PageSection` : `footer` | `ReactNode` | aucun | Pied du bloc, collé en bas : une ligne d'état, une barre d'avancement (D-423). |
 | `PageSection` : `isRefreshing` | `boolean` | `false` | Relecture en fond du bloc : contenu gardé, barre de 2 px sous l'en-tête (sur le bord haut du cadre avec `framed`), `aria-busy`. Ignoré hors de `ready` (D-426). |
 | `PageGrid` : `columns` | `2 \| 3 \| 4 \| "fill" \| "main-side"` | `2` | Colonnes égales quand la place le permet ; moins de colonnes quand une colonne passerait sous 240 px (D-403). `fill` : cartes du même type (D-540). `main-side` : l'objet principal, puis sa colonne latérale de 360 à 420 px (D-595). |
+| `PageGrid` : `dividers` | `boolean` | `false` | Trait entre les blocs, sans cadre : une grille de blocs de même rang (un élément suivi par bloc) qu'un écart seul ne sépare pas assez (D-656). Colonnes 2, 3 ou 4 ; ignoré avec `fill` et `main-side`. |
 | `PageGrid` : `children` | `ReactNode` | — | Les blocs : `PageSection`, `Card`, un composant du socle. |
 
 ## Exclus
@@ -103,6 +105,7 @@ Aucune.
 | Relecture en fond de la page et d'un bloc : contenu gardé, barre de 2 px qui ne déplace rien, `aria-busy` ; ignorée hors de `ready` (D-426) | réglable par page et par bloc (`isRefreshing`) | `Relecture` |
 | `PageGrid` : moins de colonnes quand la grille rétrécit, jamais sous 240 px par colonne ; 4 passe à 2 (D-403) | verrouillé | `GrilleEtroite` |
 | `PageGrid columns="main-side"` : colonne latérale de 360 à 420 px, l'objet prend le reste ; sous 840 px, la colonne latérale passe dessous ; dans `Page fill`, les deux remplissent la hauteur, séparées par un trait (D-595) | réglable par page (`columns`) | `PrincipalEtLaterale`, `PrincipalEtLateraleEtroite`, `PrincipalEtLateraleRemplissent` |
+| `PageGrid dividers` : trait de 1 px au milieu de l'écart de 24 px, entre lignes et entre colonnes, jamais au bord ; blocs sans cadre, même hauteur, pied collé en bas (D-656) | réglable par page (`dividers`) | `GrilleATraits` |
 | Dépôt de fichiers sur toute la page ; un glisser qui sort ou finit ailleurs retire le cadre ; un dépôt déjà pris par un enfant (`FileUpload`, `ChatComposer`) n'est pas compté deux fois ; sans `onDropFiles`, aucun cadre (D-418) | réglable par l'app (`onDropFiles`) | `DepotDeFichiers`, `Zones` |
 | `isDraggingFiles` affiche le cadre sans dépôt DOM ; `dropLabel` change son texte (D-418) | réglable par l'app (`isDraggingFiles`, `dropLabel`) | `DepotSignaleParLApp` |
 
@@ -142,7 +145,7 @@ Zone `main` d'AppShell. `PageSection` : dans `Page` et `DetailPage`. `PageGrid` 
 Contient `ActionBar`, `Skeleton`, `EmptyState`, `Button`, et le cadre de dépôt partagé avec `ListPage` et `ChatPage`. Les zones reçoivent des composants du socle (`Select`, `ComboBox`, `Table`, `List`, `Tabs`…). Ne contient pas d'autre gabarit, sauf `ChatPage layout="container"` dans la colonne latérale d'une grille `main-side` (D-595). `PageGrid` reçoit des `PageSection`, des `Card` et des composants du socle ; pas une autre `PageGrid`.
 
 ## Décisions
-D-085, D-111, D-113, D-117, D-154, D-159, D-165, D-166, D-213, D-214, D-215, D-216, D-217, D-218, D-382, D-403, D-404, D-416, D-418, D-423, D-426, D-427, D-561, D-575
+D-085, D-111, D-113, D-117, D-154, D-159, D-165, D-166, D-213, D-214, D-215, D-216, D-217, D-218, D-382, D-403, D-404, D-416, D-418, D-423, D-426, D-427, D-561, D-575, D-656
 
 ## Questions ouvertes
 Aucune.

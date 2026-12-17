@@ -280,6 +280,50 @@ export const Grille: Story = {
   },
 };
 
+/** Blocs de même rang séparés par un trait au milieu de l'écart, sans cadre ni fond (D-656). */
+export const GrilleATraits: Story = {
+  render: () => (
+    <Frame width={960} height={560}>
+      <Page toolbar={<Filters />} toolbarAppearance="band">
+        <PageGrid columns={3} dividers>
+          {["Relevé des ventes", "Copie de sauvegarde", "Synchronisation", "Rappels", "Export mensuel"].map((title, i) => (
+            <PageSection
+              key={title}
+              title={title}
+              description="Toutes les heures"
+              footer={<span className="text-sm text-fg-2">Dernière exécution il y a {i + 2} min</span>}>
+              <p className="m-0">{i % 2 ? "Terminé sans erreur." : "Terminé : 12 éléments relus, 2 nouveaux."}</p>
+            </PageSection>
+          ))}
+        </PageGrid>
+      </Page>
+    </Frame>
+  ),
+  play: async ({ canvasElement }) => {
+    const grid = canvasElement.querySelector<HTMLElement>("[data-page-grid]")!;
+    await expect(grid.hasAttribute("data-dividers")).toBe(true);
+    const rects = cells(canvasElement);
+    await expect(firstRow(rects)).toBe(3);
+    // 24 px entre les blocs, aussi sous le bandeau ; aucun cadre.
+    await expect(Math.round(rects[1]!.left - rects[0]!.right)).toBe(24);
+    await expect(Math.round(rects[3]!.top - rects[0]!.bottom)).toBe(24);
+    await expect(canvasElement.querySelector("[data-framed]")).toBeNull();
+    // Un trait de 1 px au-dessus et à gauche de chaque case, au milieu de l'écart ; ceux du bord sont rognés.
+    const cell = grid.children[4] as HTMLElement;
+    const before = getComputedStyle(cell, "::before");
+    const after = getComputedStyle(cell, "::after");
+    await expect(before.height).toBe("1px");
+    await expect(before.top).toBe("-12.5px");
+    await expect(after.width).toBe("1px");
+    await expect(after.left).toBe("-12.5px");
+    await expect(before.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(getComputedStyle(grid).clipPath).toBe("inset(-4px)");
+    // Le pied reste collé en bas d'un bloc plus haut que son contenu.
+    const section = cell.querySelector("section")!;
+    await expect(Math.round(section.getBoundingClientRect().height)).toBe(Math.round(cell.getBoundingClientRect().height));
+  },
+};
+
 /** Quatre chiffres clés sur une ligne, de même hauteur (D-403, D-361). */
 export const GrilleDeCartes: Story = {
   render: () => (

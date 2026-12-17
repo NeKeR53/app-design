@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.1.0] — 2026-12-17
+
+### Ajouté
+- `PageGrid` : option `dividers` (D-656). Un trait de 1 px entre les blocs, au milieu de l'écart de 24 px, sans cadre ni trait au bord. Colonnes 2, 3 ou 4.
+
 ## [3.0.2] — 2026-12-17
 
 ### Corrigé

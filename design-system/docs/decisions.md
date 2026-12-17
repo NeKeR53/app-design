@@ -4882,3 +4882,11 @@
 - Raison : une réponse longue était relue en entier à chaque fragment reçu. Dans le relevé d'Alfred, processeur ralenti 4 fois, une mise à jour passe de 101 à 28 ms à 24 000 caractères, de 55 à 19 ms à 12 000, de 20 à 12 ms à 3 000. Comparaison avec le document entier sur un million de textes aléatoires : même HTML (3.0.2 : un bloc de code collé à une balise HTML n'est plus coupé).
 - Options écartées : une option `streaming` (un réglage de plus pour un rendu identique) ; un autre moteur Markdown (autre rendu) ; un découpage dans chaque app (copie du composant).
 - Validation : par délégation de l'utilisateur, 17 décembre 2026 ; rien ne change à l'écran. Stories `RenduParBlocs`, `EcritureEnCours`.
+
+## D-656 — PageGrid : trait entre les blocs, sans cadre
+- Date : 2026-12-17
+- Portée : `PageGrid`, option `dividers` (facultative). Complète D-403 ; ne revient pas sur D-423 (`framed` reste, sans changement).
+- Décision : `dividers` trace un trait de 1 px `--line` au milieu de l'écart de 24 px entre deux blocs, en ligne comme en colonne, jamais au bord de la grille. L'écart reste de 24 px sous le bandeau (12 px de part et d'autre du trait). Les blocs gardent leur aspect sans cadre ; ceux d'une ligne ont la même hauteur, le pied reste collé en bas. Colonnes 2, 3 ou 4 ; ignoré avec `fill` et `main-side`.
+- Raison : Alexandre (17 décembre 2026), page Activité d'Alfred : « je n'ai plus aucun cadre de séparation entre chaque activité ». Ses blocs étaient des `PageSection framed` ; la règle d'Alfred « jamais de cartes » (14 décembre 2026) a retiré le cadre, et un écart seul ne sépare plus des blocs de même rang rangés en grille. Un trait sépare sans refaire une carte (ni fond, ni coins, ni bord extérieur).
+- Options écartées : remettre `framed` (une carte, refusée par Alfred) ; `Separator` entre les blocs (ne sait pas suivre une grille dont le nombre de colonnes change) ; trait au bord de la grille aussi (redessine un cadre) ; garder l'écart de 12 px sous le bandeau (6 px entre le trait et le texte, trop serré).
+- Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/PageGrid-traits-v1.html ; story `GrilleATraits`.

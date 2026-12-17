@@ -201,6 +201,12 @@ export interface PageGridProps {
    * colonne latérale de 360 à 420 px. Sous 840 px de grille, la colonne latérale passe sous l'objet (D-595).
    */
   columns?: PageGridColumns;
+  /**
+   * Trait de 1 px `--line` entre les blocs, au milieu de l'écart de 24 px, sans cadre ni fond (D-656). Pour une grille
+   * de blocs de même rang (un élément suivi par bloc) qu'un écart seul ne sépare pas assez. Colonnes 2, 3 ou 4.
+   * Défaut : `false`.
+   */
+  dividers?: boolean;
   /** Les blocs : des `PageSection`, des `Card`, un composant du socle. Ils se lisent ligne par ligne. */
   children: ReactNode;
 }
@@ -251,12 +257,46 @@ function MainSideFill({ children }: { children: ReactNode }) {
 }
 MainSideFill.displayName = "PageGrid.MainSideFill";
 
+/*
+ * Grille à traits (D-656). Chaque bloc est posé dans une cellule qui trace un trait au-dessus d'elle et un à sa gauche,
+ * au milieu de l'écart de 24 px (12 px de part et d'autre, aussi sous le bandeau). Les traits du bord (première ligne,
+ * première colonne) sortent de la grille, qui les rogne : le nombre de colonnes peut changer avec la largeur sans que
+ * l'app compte rien. La cellule porte les traits, pas le bloc : `PageSection` contient sa peinture (`offscreenSection`).
+ * Le rognage laisse 4 px autour de la grille pour l'anneau de focus des blocs du bord.
+ */
+const DIVIDED_CELL = cx(
+  "relative flex min-w-0 flex-col [&>*]:flex-1",
+  "before:pointer-events-none before:absolute before:inset-x-[-12px] before:top-[-12.5px] before:h-px before:bg-line",
+  "after:pointer-events-none after:absolute after:inset-y-[-12px] after:left-[-12.5px] after:w-px after:bg-line",
+);
+
+function DividedGrid({ columns, children }: { columns: 2 | 3 | 4; children: ReactNode }) {
+  return (
+    <div className="socle-page-grid @container min-w-0">
+      <div
+        data-page-grid={columns}
+        data-dividers=""
+        className={cx("grid grid-cols-1 gap-6 [clip-path:inset(-4px)]", GRID_COLUMNS[columns])}>
+        {Children.map(children, (child) =>
+          child == null || child === false ? null : (
+            <div data-grid-cell="" className={DIVIDED_CELL}>
+              {child}
+            </div>
+          ),
+        )}
+      </div>
+    </div>
+  );
+}
+DividedGrid.displayName = "PageGrid.DividedGrid";
+
 /** Blocs côte à côte dans une page composée, à l'écart des blocs de `Page` (24 px, D-213, D-403). */
-export function PageGrid({ columns = 2, children }: PageGridProps) {
+export function PageGrid({ columns = 2, dividers = false, children }: PageGridProps) {
   // Sous le bandeau gris, l'écart unique de la zone (D-592).
   const zone = useInContentZone();
   const filling = useContext(PageFillContext);
   if (columns === "main-side" && filling) return <MainSideFill>{children}</MainSideFill>;
+  if (dividers && typeof columns === "number") return <DividedGrid columns={columns}>{children}</DividedGrid>;
   return (
     <div className="socle-page-grid @container min-w-0">
       <div data-page-grid={columns} className={cx("grid [&>*]:min-w-0", columns === "fill" ? "content-start gap-3" : cx("grid-cols-1", zone ? ZONE_GAP : "gap-6"), GRID_COLUMNS[columns])}>
