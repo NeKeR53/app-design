@@ -240,6 +240,7 @@
 - Raison : le contenu du détail varie selon l'app ; l'app Claude permet aussi ce réglage.
 - Options écartées : largeur fixe ; largeur choisie par l'app seulement.
 - Validation : docs/validation/components/AppShell-v1.html
+- Note : la borne de 480 px est remplacée par D-402 (largeur libre) ; le reste tient.
 
 ## D-026 — Panneaux sans animation
 - Date : 2026-11-21
@@ -1063,6 +1064,7 @@
 - Raison : une largeur fixe ne saute pas pendant la saisie, et quatre tailles couvrent les usages relevés dans Alfred.
 - Options écartées : largeur au contenu (320 à 800 px) ; deux largeurs (480 et 880 px).
 - Validation : docs/validation/components/Dialog-v1.html
+- Note : la taille fixe `xl` est remplacée par D-555 (75 % de la fenêtre) ; le reste tient.
 
 ## D-121 — Dialog : petit écran, centrée ou plein écran
 - Date : 2026-11-23
@@ -1799,7 +1801,7 @@
 - Options écartées : `tone` avec `fill` ou `frame` (Alfred).
 - Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/Table-v2.html
 
-## D-277 — Table : pas de menu propre à une case
+## D-277 — Table : pas de menu propre à une case (remplacée par D-439)
 - Remplacée par D-439.
 - Date : 2026-11-23
 - Portée : Table
@@ -2264,6 +2266,7 @@
 - Raison : un formulaire à l'étroit coupe ses champs ; la page sait ce qu'elle montre, pas l'utilisateur au premier affichage.
 - Options écartées : largeur en pixels libre par page (pas de cohérence entre apps) ; une seule largeur mémorisée pour tout (un réglage pour un formulaire élargirait toutes les sections).
 - Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/DetailPanel-width-v1.html
+- Note : la borne de 480 px est remplacée par D-402 (largeur libre) ; le reste tient.
 
 ## D-241 — Panneau de détail : bouton Agrandir facultatif
 - Date : 2026-11-23
@@ -2328,6 +2331,7 @@
 - Raison : une organisation peut imposer sa marque sans forker socle-ui ; le ton neutre reste le défaut (D-001).
 - Options écartées : thème livré dans socle-ui (le dépôt est public) ; variables CSS libres modifiées par l'app (écarté par D-029).
 - Validation : page de validation privée, validée par l'utilisateur le 2026-11-23
+- Note : les rayons sont retirés par D-654 (fixés par le socle) ; le reste tient.
 
 ## D-338 — Thème d'organisation : graphiques, bouton secondaire, titres, icônes
 - Date : 2026-11-23
@@ -2705,6 +2709,7 @@
 - Raison : `AttachmentChip` est la pièce d'un message avant l'envoi, à retirer (D-374) ; une image qu'on consulte (envoyée, citée, produite, capturée) a un autre rôle et d'autres tailles. `DocumentViewer` exclut la vignette (D-310) mais sert tel quel à la vue agrandie.
 - Options écartées : étendre `AttachmentChip` (`onPress`, `status: "loading"`, tailles) ; un mode vignette de `DocumentViewer` ; largeur, rapport et recadrage libres ; toute la tuile en « Réessayer » ; flèches sur l'image ; parcours en boucle ; « + N » à la fin ; bouton « Voir tout ».
 - Validation : docs/validation/components/ImageThumbnail-v1.html — par délégation de l'utilisateur, 2026-11-24
+- Note : la vue agrandie (Modal `xl` avec `DocumentViewer`, pied précédente · « n / N » · suivante) est remplacée par D-614 ; le reste tient.
 
 ## D-384 — AgentActivity : objet cliquable, pièces dans la sortie, état « Arrêté »
 - Date : 2026-11-24
@@ -2911,6 +2916,7 @@
 - Raison : une vue d'ensemble se lit sans défiler ; un chiffre sans action ne sert pas (D-361).
 - Options écartées : un graphique dans le socle (une librairie le fait mieux, la recette fixe ses couleurs) ; le graphique en pleine largeur au-dessus du tableau (deux écrans) ; plus de quatre cartes (mur de cartes).
 - Validation : par délégation de l'utilisateur, 2026-11-26 — docs/validation/components/Recettes-v1.html (question 1).
+- Note : « graphique de l'app » est remplacé par D-428 (composant `Chart`) ; le reste tient.
 
 ## D-408 — Recette « File de tri »
 - Date : 2026-11-26
@@ -3055,6 +3061,7 @@
 - Raison : dans Alfred, une barre de recherche dans une barre d'outils montrait deux éléments bleus, à gauche et à droite, au lieu d'un cadre. La barre d'outils de `Page` défile à l'horizontale ; un conteneur en `overflow-x: auto` rogne aussi à la verticale, et l'anneau dépasse de 3 px. L'audit au clavier de toutes les stories a trouvé d'autres anneaux rognés, absents, doublés ou dessinés autrement ; chaque composant écrivait son anneau à la main.
 - Options écartées : anneau en ombre portée (`box-shadow`, rognée de la même façon par un conteneur qui défile, et invisible en mode contraste élevé) ; anneau toujours tracé à l'intérieur (il recouvre le bord et le texte des petits contrôles) ; retirer le défilement de la barre d'outils (D-217 : elle tient sur une ligne) ; règle CSS globale sur tous les éléments focalisables (Socle ne pose pas de style global, D-010) ; anneau aussi sur le bouton calendrier de `DatePicker` (deux anneaux).
 - Validation : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/Focus-v1.html. Stories `Fondations/Anneau de focus` : `DansUneBarreDOutils`, `BarreQuiDefile`, `TousLesControles`, `CellulesDeTableau`, `DiscretALaSouris`.
+- Note : l'anneau est remplacé par D-549 et D-550, et pour le terminal par D-617 ; le reste tient.
 
 ## D-426 — Relecture en fond : `isRefreshing` sur Page, DetailPage, PageSection et Card ; valeur en attente de Card
 - Date : 2026-11-27
@@ -3203,6 +3210,7 @@
 - Options écartées : Q1 B (pointillés avec le fond : le passage à « lu » se voit moins) ; Q1 C (pointillés qui défilent : du mouvement en continu) ; Q2 A (pile toujours dépliée : plus de place) ; Q2 B (bloc numéroté : moins « objet » à attraper) ; Q2 D (file au bout du relevé : sort de l'écran quand on remonte) ; Q2 C au clic (le survol suffit et garde la pile repliée au repos) ; Q3 B (message en file aussi dans le relevé, sans contour : en double à l'écran).
 - Validation : docs/validation/components/MessageQueue-v2.html (Q1 A, Q2 C au survol, Q3 A), le 2026-12-01.
 - Mise à jour : `sending` garde les pointillés, sans la roue (D-457).
+- Note : la roue est remplacée par D-457, l'aspect de la pile par D-650 ; le reste tient.
 
 ## D-444 — Délégation à un autre agent : une ligne d'activité repliée
 - Date : 2026-12-01
@@ -3252,7 +3260,7 @@
 - Options écartées : fond `--surface-side` comme oneapp (Q3 B : boutons invisibles) ; boutons `subtle` dans le panneau (même défaut).
 - Validation : par délégation de l'utilisateur, 2026-12-01 — docs/validation/components/AgentOrchestration-v1.html (Q3 A). Story `Orchestration`.
 
-## D-450 — Choix du modèle dans la zone de chat : deux pastilles, deux menus
+## D-450 — Choix du modèle dans la zone de chat : deux pastilles, deux menus (remplacée par D-557)
 - Date : 2026-12-01
 - Portée : ChatOptions, DropdownMenu (exemple d'assemblage ; le choix du modèle reste construit par l'app). Remplace D-380.
 - Décision : deux `ChatOptionButton` dans `ChatOptions`, chacun déclencheur d'un `DropdownMenu` à choix coché, ouvert au-dessus (`top end`), comme l'autonomie (D-371).
@@ -4370,7 +4378,7 @@
 - Raison : le planning de OneApp plaçait barres, jalons et repères par des styles en ligne et ses propres classes ; la règle « zéro CSS, zéro style en ligne » les interdit.
 - Options écartées : un Gantt complet dans Socle (glisser, regroupements, zoom) : la logique de planning reste à l'app ; des classes générées pour chaque colonne possible.
 
-## D-592 — Zone sous le bandeau gris : même largeur, mêmes coins, un seul écart
+## D-592 — Zone sous le bandeau gris : même largeur, mêmes coins, un seul écart (remplacée par D-609)
 - Date : 2026-12-07
 - Portée : AppShell (`contentBar`), Page (`toolbarAppearance="band"`, défaut sous `TopBarActionsProvider`), ListPage (sous `TopBarActionsProvider`), PageGrid ; module interne `patterns/AppShell/contentZone.ts`. Précise D-532, D-533, D-553 et D-575.
 - Décision : le shell fixe la géométrie de la zone sous le bandeau gris. Le bandeau et chaque bloc en dessous ont la même largeur (marges `--pad`) et les mêmes coins (`rounded-lg`). Un seul écart de 12 px : au-dessus du bandeau, entre le bandeau et le premier bloc, entre deux blocs, entre les colonnes d'une `PageGrid`. Chaque bloc est encadré (bord `--line`) : une `PageSection framed`, le tableau d'une `ListPage` avec son pied, le contenu d'une `Page fill` (schéma, tableau), le contenu d'`AppShell` sous `contentBar`. La page ne choisit ni la largeur ni l'écart.
@@ -4680,6 +4688,7 @@
 - Raison : Alexandre (11 décembre 2026) voyait deux barres de défilement dans le panneau de droite, et « la barre décale tout ». Le texte masqué du Drawer prenait le Workspace pour repère et faisait défiler la zone de contenu en plus.
 - Options écartées : corriger dans l'app (`relative` posé par OneApp sur son panneau, contraire à la règle zéro CSS) ; masquer le débordement du Workspace (le défaut resterait ailleurs).
 - Validation : stories `Patterns/Drawer` `TexteMasqueDansLeDefilement` (échoue sans le correctif) et `Patterns/Workspace` `DefilementDesZones`.
+- Note : la gouttière stable est remplacée par D-642 ; le reste tient.
 
 ## D-631 — Interrupteur dans une case du tableau
 - Date : 2026-12-11
@@ -4704,6 +4713,7 @@
 - Raison : demande d'Alexandre (2026-12-14), « le truc le plus complet possible, qu'on puisse facilement le mettre à jour ».
 - Options écartées : des thèmes vifs (contraires à D-001) ; un thème par fichier CSS (non vérifiable par les tests, non lisible par `ThemeEditor`).
 - Validation : stories `Fondations/Thèmes prêts` : `ContrastesConformes`, `ContrasteEleve`, `NeutreSansVariable`, `AllerRetourJson` ; `Planche` et `Galerie` pour l'œil. Marche à suivre : docs/themes-et-langues.md.
+- Note : les rayons sont retirés par D-654 (fixés par le socle) ; le reste tient.
 
 ## D-634 — Thèmes de l'utilisateur : lecture, écriture, accent libre
 - Date : 2026-12-14
@@ -4720,6 +4730,7 @@
 - Raison : demande d'Alexandre (2026-12-14) : choisir une couleur d'accent et changer des détails, avec un rendu visible avant d'appliquer.
 - Options écartées : appliquer le thème à toute l'app pendant l'édition (l'éditeur lui-même deviendrait illisible avec un mauvais contraste) ; éditer chaque token (trop de réglages ; l'import JSON couvre ce besoin).
 - Validation : à faire par Alexandre. Stories `Patterns/ThemeEditor` : `PartirDUnTheme`, `AccentRefuse`, `FormeEtDetails`, `EnAnglais`.
+- Note : les rayons sont retirés par D-654 (fixés par le socle) ; le reste tient.
 
 ## D-636 — Langues : français, anglais, espagnol, italien, allemand
 - Date : 2026-12-14
@@ -4769,6 +4780,7 @@
 - Options écartées : retirer la gouttière partout (la barre décalerait de nouveau le contenu qui défile dans la zone, le défaut de D-630) ; un correctif dans l'app (contraire à la règle zéro CSS) ; une option de la zone (chaque app devrait y penser pour chaque page).
 - Coût : un sélecteur `:has(> .h-full)` par fichier (Workspace, AppShell), porté au relevé de `check-perf`. Il dépend de la structure (l'enfant direct), pas d'un état (focus, survol) : il n'est recalculé qu'au montage du contenu, ce que D-569 permet.
 - Validation : story `Patterns/Workspace` `DefilementDesZones` (gouttière `auto` et aucune largeur perdue autour d'une page, `stable` ailleurs). Dans Alfred, sous Chromium à barres classiques : la page touche le bord droit (1400 px au lieu de 1385).
+- Note : la gouttière stable est remplacée par D-642.
 
 ## D-642 — Aucune place réservée pour la barre de défilement
 - Date : 2026-12-14
@@ -4984,7 +4996,7 @@
 - Options écartées : `cellAction` avec libellé (refusé dans une case) ; `rowActions` (au survol, refusé) ; une icône dans `cellAction` (une seule action par case, et un bouton à texte n'a pas la même largeur) ; trois boutons ou plus (une case n'est pas une barre d'outils : le reste va dans le menu « … » de la ligne).
 - Validation : demande d'Alexandre, 17 décembre 2026, choix délégués ; stories `ColonneIcones` (ListPage), `DeuxBoutons` (List).
 
-## D-668 — SettingsPage : section accolée (`joined`)
+## D-668 — SettingsPage : section accolée (`joined`) (remplacée par D-671)
 
 - Date : 2026-12-17
 - Portée : `SettingsPage` (`SettingsSection.joined`, facultatif). Reprend D-666 pour les sections de réglages.
@@ -4993,7 +5005,7 @@
 - Options écartées : accoler tout le contenu de la section (une `Alert` ou un `EmptyState` toucherait les bords, sans marge ni coins) ; une rubrique pleine pour chaque tableau (perd les lignes de réglage et les autres sections de la rubrique) ; une option sur `Table` (le tableau ne connaît pas la marge de sa zone).
 - Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/Reglages-accoles-v1.html ; stories `SectionAccolee`, `SectionNonAccolee`, `SectionAccoleeEtroite`.
 
-## D-669 — ListPage accolée dans une rubrique pleine de SettingsPage
+## D-669 — ListPage accolée dans une rubrique pleine de SettingsPage (remplacée par D-671)
 
 - Date : 2026-12-17
 - Portée : `ListPage` dans le `content` d'une rubrique de `SettingsPage` (D-644). Étend D-608 hors du bandeau.
