@@ -12,7 +12,8 @@ import { Button } from "react-aria-components/Button";
 import { Checkbox } from "react-aria-components/Checkbox";
 import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
 import { ErrorBanner, highlight, LoadError, NoResults, ReloadBar, RetryButton, type ResultsStateProps } from "../../lib/results";
-import { Check, GripVertical } from "../../icons";
+import { Check, CircleHelp, GripVertical } from "../../icons";
+import { IconButton } from "../IconButton/IconButton";
 import { DropdownMenu, useRowMenu } from "../DropdownMenu/DropdownMenu";
 import { useMessages } from "../../provider/SocleProvider";
 import { Tooltip } from "../Tooltip/Tooltip";
@@ -35,6 +36,29 @@ export interface ListItemData {
   unread?: boolean;
   /** Visuel : icône, initiales ou image, selon le type choisi pour la liste (D-069). */
   visual?: ReactNode;
+  /**
+   * Aide de l'élément (D-664) : une ou deux phrases, montrées dans l'info-bulle d'un bouton « ? » placé juste après le
+   * titre. Au survol et au focus clavier ; nom accessible « À propos de <titre> ».
+   */
+  help?: string;
+  /**
+   * Élément discret (D-664) : titre et visuel en `--fg-3`, sous-titre en `--fg-3` ; pour un élément offert mais pas
+   * retenu (une fonctionnalité non utilisée, un droit non accordé). Il reste lisible, sélectionnable et actif.
+   */
+  muted?: boolean;
+}
+
+/**
+ * Action toujours visible au bout d'un élément (D-664) : un bouton-icône (`IconButton`), nommé par `label`, qui sert
+ * l'élément selon son état (régler ce qui est retenu, ajouter ce qui ne l'est pas). Un clic ne sélectionne pas
+ * l'élément et n'appelle pas `onAction`.
+ */
+export interface ListItemAction {
+  icon: ReactNode;
+  /** Nom accessible et texte de l'info-bulle : « Régler la mémoire », « Ajouter la mémoire ». */
+  label: string;
+  onPress: () => void;
+  isDisabled?: boolean;
 }
 
 /** Interrupteur d'un élément (D-491) : un réglage de l'élément qui s'applique tout de suite. */
@@ -82,6 +106,11 @@ export interface ListProps extends ResultsStateProps {
    */
   itemToggle?: (item: ListItemData) => ListItemToggle | undefined;
   /**
+   * Bouton-icône toujours visible au bout de l'élément (D-664), avant l'interrupteur s'il y en a un. `undefined` : pas
+   * de bouton pour cet élément (sa place reste gardée, les boutons restent alignés).
+   */
+  itemAction?: (item: ListItemData) => ListItemAction | undefined;
+  /**
    * Réordonner (D-517) : une poignée au début de chaque élément, au survol et au focus ; souris, doigt et clavier
    * (Entrée saisit, flèches, Entrée dépose, Échap annule). L'app range ses éléments et les rend dans le nouvel ordre.
    */
@@ -127,6 +156,7 @@ function ListView({
   onAction,
   itemActions,
   itemToggle,
+  itemAction,
   totalCount,
   onLoadMore,
   onMove,
@@ -175,6 +205,19 @@ function ListView({
 
   const renderItem = (it: ListItemData) => {
     const toggle = itemToggle?.(it);
+    const action = itemAction?.(it);
+    // Élément discret (D-664) : titre et sous-titre en --fg-3.
+    const titleTone = it.muted ? "text-fg-3 group-data-selected/item:text-fg-2" : "text-fg";
+    const help = it.help ? (
+      <Tooltip content={it.help}>
+        <Button
+          aria-label={m.aboutItem(it.title)}
+          className={cx(buttonReset, "-my-1 inline-grid size-[22px] shrink-0 cursor-default place-items-center rounded-sm text-fg-3 data-hovered:bg-hover data-hovered:text-fg [&>svg]:size-3.5", focusRing)}
+        >
+          <CircleHelp />
+        </Button>
+      </Tooltip>
+    ) : null;
     return (
     <GridListItem
       key={it.id}
@@ -209,7 +252,7 @@ function ListView({
         </Checkbox>
       )}
       {leading && (
-        <span className={cx("inline-grid shrink-0 place-items-center", VISUAL[leading], !twoLines && leading !== "icon" && "size-6")}>
+        <span className={cx("inline-grid shrink-0 place-items-center", VISUAL[leading], !twoLines && leading !== "icon" && "size-6", it.muted && "text-fg-3 opacity-70")}>
           {it.visual}
         </span>
       )}
@@ -218,15 +261,19 @@ function ListView({
             survol, au focus ou à la sélection ne la font pas grandir (D-368, D-379). */}
         <span className="flex h-lh min-w-0 items-center gap-2">
           {twoLines || !it.subtitle ? (
-            <OverflowTooltip text={it.title} textClass="min-w-0 flex-1 truncate text-fg">
-              {highlight(it.title, terms)}
-            </OverflowTooltip>
+            <span className="flex min-w-0 flex-1 items-center gap-1">
+              <OverflowTooltip text={it.title} textClass={cx("min-w-0 truncate", help ? "flex-[0_1_auto]" : "flex-1", titleTone)}>
+                {highlight(it.title, terms)}
+              </OverflowTooltip>
+              {help}
+            </span>
           ) : (
             // Une seule ligne (D-646) : le titre garde sa place, le sous-titre le suit et se coupe le premier.
             <span className="flex min-w-0 flex-1 items-baseline gap-2">
-              <OverflowTooltip text={it.title} textClass="block min-w-0 flex-[0_1_auto] truncate text-fg">
+              <OverflowTooltip text={it.title} textClass={cx("block min-w-0 flex-[0_1_auto] truncate", titleTone)}>
                 {highlight(it.title, terms)}
               </OverflowTooltip>
+              {help}
               <OverflowTooltip text={it.subtitle} textClass="block min-w-0 flex-[1_1_0%] truncate text-sm text-fg-3 group-data-selected/item:text-fg-2">
                 {highlight(it.subtitle, terms)}
               </OverflowTooltip>
@@ -260,6 +307,14 @@ function ListView({
       </span>
       {/* Interrupteur au bout de la ligne, centré sur la hauteur, hors des actions au survol (D-491).
           La place reste gardée pour un élément sans interrupteur : les colonnes restent alignées. */}
+      {/* Bouton toujours visible au bout de la ligne (D-664), place gardée comme l'interrupteur. */}
+      {itemAction && (
+        <span className="inline-flex size-(--icon-btn) shrink-0 items-center justify-center">
+          {action && (
+            <IconButton icon={action.icon} label={action.label} onPress={action.onPress} tooltipPlacement="start" {...(action.isDisabled ? { isDisabled: true } : {})} />
+          )}
+        </span>
+      )}
       {itemToggle && (
         <span className="inline-flex w-[30px] shrink-0 items-center">
           {toggle && (

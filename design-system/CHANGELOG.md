@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.5.0] — 2026-12-17
+
+### Ajouté
+- `List`, options `itemAction`, `items[].help` et `items[].muted` (D-664) : un bouton-icône toujours visible au bout de l'élément (régler, ajouter) ; un bouton « ? » après le titre, son aide en info-bulle ; un élément discret, en `--fg-3`. Type `ListItemAction`, message `aboutItem`, icône `CircleHelp`. Sans ces options, rien ne change.
+
 ## [3.4.0] — 2026-12-17
 
 ### Ajouté

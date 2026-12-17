@@ -238,6 +238,7 @@ export const englishMessages: SocleMessages = {
 	expand: "Expand",
 	collapse: "Collapse",
 	moveItem: (l) => `Move ${l}`,
+	aboutItem: (l) => `About ${l}`,
 	eventTimelineLoading: (l) => `${l} is loading`,
 	eventTimelineError: (l) => `${l} unavailable`,
 	hueName: (h) =>

@@ -1,6 +1,6 @@
 # List
-Statut : validé (2026-11-22) — Version : depuis 0.1.0 ; interrupteur par élément : 1.48.0 (D-491) ; une ligne par défaut : 2.19.0 (D-646)
-Validation : docs/validation/components/List-v1.html, docs/validation/components/Results-states-v1.html (états des résultats), docs/validation/components/List-interrupteur-v1.html (interrupteur par élément, D-491), docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
+Statut : validé (2026-11-22) — Version : depuis 0.1.0 ; interrupteur par élément : 1.48.0 (D-491) ; une ligne par défaut : 2.19.0 (D-646) ; aide, élément discret et bouton visible : 3.5.0 (D-664)
+Validation : docs/validation/components/List-v1.html, docs/validation/components/Results-states-v1.html (états des résultats), docs/validation/components/List-interrupteur-v1.html (interrupteur par élément, D-491), docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05), docs/validation/components/List-fonctionnalites-v1.html (D-664, choix délégués, 2026-12-17)
 
 ## Rôle
 Liste d'éléments qui se lisent un par un : un titre, un sous-titre, une méta. Elle sert dans la zone `list` du gabarit `ListPage` (messages, demandes, tâches, contacts) et remplace le tableau sur mobile (spec de Table).
@@ -15,7 +15,9 @@ Ne pas l'utiliser pour :
    2. ligne du titre : titre en `--fg`, coupé ; puis, sur la même ligne (défaut, D-646), sous-titre en `--fs-sm`, `--fg-3`, coupé le premier ; à droite, statut (`Badge`, D-160, D-169) ou point de non-lu (D-044), puis méta courte en `--fs-sm`, `--fg-3` (date, montant) ;
    3. ligne 2 (seulement avec `lines="two"`) : sous-titre en `--fg-2`, coupé ; à droite, statut ou point de non-lu ; la méta reste sur la ligne 1 ;
    4. actions de ligne au survol, deux au plus, à la place de la méta (D-066) ; elles ne changent pas la hauteur de l'élément (D-379) ;
-   5. interrupteur (facultatif, `itemToggle`) : `Toggle` sans libellé visible, au bout de l'élément, centré sur sa hauteur, toujours visible ; même colonne pour tous les éléments, place gardée pour un élément qui n'en a pas (D-491).
+   5. aide (facultative, `help`) : bouton « ? » de 22 px en `--fg-3`, juste après le titre ; son info-bulle dit l'élément en une ou deux phrases (D-664) ;
+   6. bouton toujours visible (facultatif, `itemAction`) : `IconButton` au bout de l'élément, avant l'interrupteur ; même colonne pour tous, place gardée pour un élément qui n'en a pas (D-664) ;
+   7. interrupteur (facultatif, `itemToggle`) : `Toggle` sans libellé visible, au bout de l'élément, centré sur sa hauteur, toujours visible ; même colonne pour tous les éléments, place gardée pour un élément qui n'en a pas (D-491).
 2. **En-tête de groupe** (facultatif) : `--fs-sm`, `--fg-3`, sans chevron ; collé en haut pendant le défilement (D-070).
 3. **Pied** : compteur et « Afficher plus » (layout-rules, ListPage).
 
@@ -31,6 +33,9 @@ Aucune. Les éléments sont séparés par un trait horizontal `--line`, sans ray
 | `searchTerms` / `onClearSearch` | `string[]` / `() => void` | aucun | Critères de la recherche en cours, pour l'état « aucun résultat » (D-086) et la mise en gras du texte trouvé (D-087). |
 | `onAction` | `(id) => void` | — | Ouverture (double-clic ou Entrée), dans une vue fermable (D-021). |
 | `itemActions` | `(item) => { icon, label, onPress }[]` (2 au plus) | aucune | Actions au survol (D-066). |
+| `itemAction` | `(item) => { icon, label, onPress, isDisabled? } \| undefined` | aucun | Bouton-icône toujours visible au bout de l'élément : l'action qui sert l'élément selon son état (« Régler la mémoire » sur ce qui est retenu, « Ajouter la mémoire » sur ce qui ne l'est pas). `label` : nom accessible et info-bulle. Le clic ne sélectionne pas l'élément et n'ouvre rien (D-664). |
+| `items[].help` | `string` | aucune | Aide de l'élément : un bouton « ? » après le titre, son texte en info-bulle au survol et au focus ; nom accessible « À propos de <titre> » (D-664). |
+| `items[].muted` | `boolean` | `false` | Élément discret : titre, sous-titre et visuel en `--fg-3` ; un élément offert mais pas retenu, qui reste actif (D-664). |
 | `itemToggle` | `(item) => { label, isSelected, onChange, isDisabled? } \| undefined` | aucun | Interrupteur au bout de l'élément : activer ou suspendre l'élément sur place (une règle, un abonnement), effet immédiat (Toggle, D-137). `label` est son nom accessible (« Activer Relevé du matin »). Le clic sur l'interrupteur ne sélectionne pas l'élément et n'ouvre rien (D-491). |
 | `leading` | `"icon" \| "avatar" \| "thumbnail"` | aucun | Type de visuel à gauche, le même pour toute la liste (D-069). Chaque élément fournit son icône, ses initiales ou son image. |
 | `dividers` | `boolean` | `true` | Trait entre les éléments. `false` pour une courte liste dans une section de `Drawer`, où les lignes se lisent sans trait ; le texte s'aligne alors sur le bord du contenu de la section ; le fond du survol et de la sélection déborde de 8 px de chaque côté, aux coins arrondis, pour que le texte ne touche pas son bord (D-400, D-542). |
@@ -41,7 +46,8 @@ Aucune. Les éléments sont séparés par un trait horizontal `--line`, sans ray
 ## Exclus
 - Pas plus de deux lignes de texte par élément, et une seule par défaut (D-646) : un contenu plus long va dans le panneau de détail.
 - Pas d'image en grand format dans un élément : prendre une grille de cartes (à spécifier).
-- Pas d'autre contrôle au bout de l'élément que l'interrupteur (`itemToggle`) : une case, un champ ou un bouton à texte n'y vont pas ; une action passe par `itemActions` (D-491).
+- Pas d'autre contrôle au bout de l'élément que l'interrupteur (`itemToggle`) et un bouton-icône (`itemAction`, D-664) : une case, un champ ou un bouton à texte n'y vont pas ; les autres actions passent par `itemActions` (D-491).
+- Pas d'aide longue : deux phrases au plus dans l'info-bulle ; un contenu riche va dans le panneau de détail (D-664).
 - Pas de `className` ni de `style`.
 
 ## Volume
@@ -60,6 +66,7 @@ Mêmes états que les lignes du tableau : survol `--hover`, sélection `--select
 | Groupes : l'en-tête du groupe en cours reste collé en haut (D-070) | verrouillé | `Groupes` |
 | Pas d'animation (D-026) | verrouillé | `Selection` |
 | Une ligne par élément : sous-titre après le titre, coupé le premier ; statut et méta à droite ; hauteur `--row-h` (D-646) | réglable par l'app (`lines`) | `UneLigne`, `DeuxLignes` |
+| Bouton visible (`itemAction`) : toujours visible au bout de l'élément ; clic, Entrée ou Espace dessus : l'action, sans sélectionner ni ouvrir l'élément ; même colonne pour tous. Aide (`help`) : « ? » après le titre, info-bulle au survol et au focus. Élément discret (`muted`) : texte en `--fg-3` (D-664) | réglable par app (`itemAction`, `help`, `muted`) | `Fonctionnalites` |
 | Interrupteur (`itemToggle`) : toujours visible, au bout de l'élément ; clic ou Espace dessus : bascule, sans sélectionner ni ouvrir l'élément ; flèche droite depuis l'élément l'atteint ; même colonne pour tous (D-491) | réglable par app (`itemToggle`) | `Interrupteur` |
 | Réordonner : poignée au survol et au focus ; Entrée saisit, flèches, Entrée dépose, Échap annule ; l'app range ses éléments (D-517) | réglable par l'app (`onMove`) | `Reordonner` |
 

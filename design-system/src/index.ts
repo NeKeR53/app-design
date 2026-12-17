@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "3.4.0";
+export const SOCLE_VERSION = "3.5.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -60,7 +60,7 @@ export type { TableProps, TableColumn, TableRowAction, TableCellMenu, TableCellS
 export { DataGrid } from "./components/DataGrid/DataGrid";
 export type { DataGridProps, DataGridColumn, DataGridRow, DataGridChange, DataGridRange, DataGridValue, DataGridOption } from "./components/DataGrid/DataGrid";
 export { List } from "./components/List/List";
-export type { ListProps, ListItemData, ListItemToggle, ListGroup } from "./components/List/List";
+export type { ListProps, ListItemData, ListItemToggle, ListItemAction, ListGroup } from "./components/List/List";
 export { SearchInput } from "./components/SearchInput/SearchInput";
 export type { SearchInputProps, SearchCriteria, SearchSuggestion, SearchTag } from "./components/SearchInput/SearchInput";
 export { Badge, BadgeDot } from "./components/Badge/Badge";

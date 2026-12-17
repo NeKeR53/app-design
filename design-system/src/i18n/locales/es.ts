@@ -259,6 +259,7 @@ export const spanishMessages: SocleMessages = {
 	expand: "Expandir",
 	collapse: "Contraer",
 	moveItem: (l) => `Mover ${l}`,
+	aboutItem: (l) => `Acerca de ${l}`,
 	eventTimelineLoading: (l) => `Cargando ${l}`,
 	eventTimelineError: (l) => `${l} no disponible`,
 	hueName: (h) =>

@@ -264,6 +264,7 @@ export const italianMessages: SocleMessages = {
 	expand: "Espandi",
 	collapse: "Comprimi",
 	moveItem: (l) => `Sposta ${l}`,
+	aboutItem: (l) => `Informazioni su ${l}`,
 	/* EventTimeline */
 	eventTimelineLoading: (l) => `${l}: caricamento in corso`,
 	eventTimelineError: (l) => `${l} non disponibile`,

@@ -270,6 +270,7 @@ export const germanMessages: SocleMessages = {
 	expand: "Erweitern",
 	collapse: "Reduzieren",
 	moveItem: (l) => `${l} verschieben`,
+	aboutItem: (l) => `Über ${l}`,
 	eventTimelineLoading: (l) => `${l} wird geladen`,
 	eventTimelineError: (l) => `${l} nicht verfügbar`,
 	hueName: (h) =>

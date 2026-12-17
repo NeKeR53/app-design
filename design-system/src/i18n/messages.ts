@@ -267,6 +267,8 @@ export interface SocleMessages {
   expand: string;
   collapse: string;
   moveItem: (label: string) => string;
+  /** Bouton « ? » d'un élément de List : nom accessible (D-664). */
+  aboutItem: (label: string) => string;
   /* Terminal (D-282 à D-284) */
   /* EventTimeline (D-566) */
   eventTimelineLoading: (lane: string) => string;
@@ -1003,6 +1005,7 @@ export const frenchMessages: SocleMessages = {
   expand: "Déplier",
   collapse: "Replier",
   moveItem: (l) => `Déplacer ${l}`,
+  aboutItem: (l) => `À propos de ${l}`,
   eventTimelineLoading: (l) => `${l} en cours de chargement`,
   eventTimelineError: (l) => `${l} indisponible`,
   hueName: (h) => ({ steel: "Acier", blue: "Bleu", violet: "Violet", pink: "Rose", red: "Rouge", orange: "Orange", green: "Vert", teal: "Sarcelle" })[h],

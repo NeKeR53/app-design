@@ -3,7 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { List, type ListGroup, type ListItemData } from "./List";
 import { DropdownMenu } from "../DropdownMenu/DropdownMenu";
-import { MoreHorizontal, RotateCcw } from "../../icons";
+import { Bot, Brain, Clock, MoreHorizontal, Plus, RotateCcw, Search, Settings } from "../../icons";
 
 const meta: Meta<typeof List> = {
   title: "Composants/List",
@@ -287,6 +287,55 @@ export const Interrupteur: Story = {
     // Les interrupteurs tombent dans la même colonne, à droite.
     const rights = c.getAllByRole("switch").map((s) => Math.round(s.closest("label")!.getBoundingClientRect().right));
     await expect(new Set(rights).size).toBe(1);
+  },
+};
+
+const tuned = fn();
+const added = fn();
+
+/**
+ * Checklist de fonctionnalités (D-664) : une aide « ? » par ligne, un bouton toujours visible (régler ce qui est
+ * utilisé, ajouter ce qui ne l'est pas), et les lignes non utilisées en retrait (`muted`).
+ */
+export const Fonctionnalites: Story = {
+  render: () => {
+    const items: ListItemData[] = [
+      { id: "llm", title: "IA", subtitle: "Résume chaque message reçu", visual: <Bot />, help: "Le module demande un texte ou une décision à un modèle de langage." },
+      { id: "memory", title: "Mémoire", subtitle: "Garde les contacts importants", visual: <Brain />, help: "Le module note des faits que l'agent retrouve plus tard." },
+      { id: "schedules", title: "Planification", subtitle: "Aucune", visual: <Clock />, muted: true, help: "Le module lance une fonction à heure fixe." },
+      { id: "search", title: "Recherche", subtitle: "Aucune", visual: <Search />, muted: true, help: "Le module rend ses données trouvables par la recherche globale." },
+    ];
+    return (
+      <div className="flex h-[320px] flex-col p-4">
+        <List
+          label="Fonctionnalités"
+          items={items}
+          selectionMode="none"
+          itemAction={(it) =>
+            it.muted
+              ? { icon: <Plus />, label: `Ajouter ${it.title}`, onPress: () => added(it.id) }
+              : { icon: <Settings />, label: `Régler ${it.title}`, onPress: () => tuned(it.id) }
+          }
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const add = c.getByRole("button", { name: "Ajouter Planification" });
+    // Toujours visible, pas seulement au survol.
+    await expect(add).toBeVisible();
+    await userEvent.click(add);
+    await expect(added).toHaveBeenCalledWith("schedules");
+    await userEvent.click(c.getByRole("button", { name: "Régler IA" }));
+    await expect(tuned).toHaveBeenCalledWith("llm");
+    // L'aide « ? » a un nom accessible et une infobulle.
+    const help = c.getByRole("button", { name: "À propos de Mémoire" });
+    // Au clavier : flèche droite depuis la ligne, jusqu'à l'aide.
+    c.getByRole("row", { name: /^Mémoire/ }).focus();
+    for (let i = 0; i < 3 && document.activeElement !== help; i++) await userEvent.keyboard("{ArrowRight}");
+    await expect(help).toHaveFocus();
+    await waitFor(() => expect(body().getByRole("tooltip")).toHaveTextContent("Le module note des faits"), { timeout: 3000 });
   },
 };
 

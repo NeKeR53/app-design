@@ -4947,3 +4947,11 @@
 - Raison : liste des modules d'Alfred (17 décembre 2026) : une ligne par module, et « Installer » visible sans survol sur un module proposé, dans une `ListPage` (recherche, filtres, pied) plutôt qu'un `Table` composé à la main.
 - Options écartées : `renderCell` libre (exclu par D-172) ; `rowActions` (au survol, refusé).
 - Validation : demande d'Alexandre, 17 décembre 2026, choix délégués ; story `ColonneAction`.
+
+## D-664 — List : aide par élément, élément discret, bouton toujours visible
+- Date : 2026-12-17
+- Portée : `List` (options `itemAction`, `items[].help`, `items[].muted`, facultatives) ; message `aboutItem` ; icône `CircleHelp`.
+- Décision : une liste peut montrer tout ce qu'une plateforme offre et ce qu'un objet en retient (une checklist de fonctionnalités, de droits, d'intégrations). Chaque élément peut porter une aide : un bouton « ? » de 22 px en `--fg-3` juste après le titre, dont l'info-bulle dit l'élément en une ou deux phrases. Un élément non retenu est discret (`muted`) : titre, sous-titre et visuel en `--fg-3`, toujours actif. `itemAction` pose au bout de l'élément un `IconButton` toujours visible, l'action qui sert l'élément selon son état (régler ce qui est retenu, ajouter ce qui ne l'est pas) ; même colonne pour tous, place gardée, avant l'interrupteur s'il y en a un ; le clic ne sélectionne pas l'élément. Sans ces options, rien ne change.
+- Raison : Alexandre (17 décembre 2026), page de création d'un module d'Alfred : une section « Fonctionnalités », checklist de toutes les fonctionnalités d'Alfred ; pour chacune utilisée, comment le module s'en sert et son réglage ; pour chacune non utilisée, une ligne discrète avec un « + » ; une icône « ? » qui l'explique, sans blabla sur la page ; actions visibles, jamais au survol.
+- Options écartées : `itemActions` (au survol, refusé) ; bouton à texte au bout de l'élément (exclu par D-491, et refusé dans une case) ; `Table cellAction` (bouton à texte) ; aide en sous-titre (du texte sur la page) ; un nouveau composant « checklist » (double `List`).
+- Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/List-fonctionnalites-v1.html ; story `Fonctionnalites`.
