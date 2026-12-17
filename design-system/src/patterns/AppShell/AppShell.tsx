@@ -16,6 +16,7 @@ import { HiddenNavIds, Sidebar, type SidebarItemProps, type SidebarProps } from 
 import { PageBar, PageBarContext, usePageBarHost } from "./PageBar";
 import { WindowButtons } from "./WindowButtons";
 import { ContentBand, ContentBody } from "./ContentArea";
+import { usePointerDrag } from "../../lib/pointerDrag";
 
 export interface TabbarEntry {
   id: string;
@@ -148,24 +149,24 @@ export function AppShell(props: AppShellProps) {
   // Barre publiée par la page (D-498) : ses valeurs priment sur celles données à AppShell.
   // Emplacement des boutons d'affichage d'un Workspace (D-598), donné à la page par le même hôte que la barre.
   const [zonesSlot, setZonesSlot] = useState<HTMLElement | null>(null);
-  const bar = usePageBarHost(zonesSlot);
-  const pb = bar.state;
+  // Déstructuré tout de suite : l'état publié reste séparé des refs et des rappels (règles de React Compiler, D-574).
+  const { state: pb, host: barHost, slotRefs } = usePageBarHost(zonesSlot);
 
   const { actions, search, contentBar, contentBarActions, sidebar, tabbar, history = true, children } = props;
   const banded = Boolean(contentBar || contentBarActions);
   const unframedPage = ((pb?.contentFrame ?? props.contentFrame) ?? "frame") === "none";
   const pageTitle = pb ? pb.title : (props.pageTitle ?? "");
-  const pageIcon = pb ? (pb.hasIcon ? <span ref={bar.slotRefs.icon} className="contents" /> : undefined) : props.pageIcon;
+  const pageIcon = pb ? (pb.hasIcon ? <span ref={slotRefs.icon} className="contents" /> : undefined) : props.pageIcon;
   const pageHue = pb ? pb.hue : props.pageHue;
   const views = pb ? pb.views : props.views;
   const activeView = pb ? pb.activeView : props.activeView;
-  const onViewChange = pb ? (pb.views ? (id: string) => bar.host.callbacks.current.onViewChange?.(id) : undefined) : props.onViewChange;
-  const onViewClose = pb ? (pb.closableViews ? (id: string) => bar.host.callbacks.current.onViewClose?.(id) : undefined) : props.onViewClose;
-  const detail = pb ? (pb.hasDetail ? <div ref={bar.slotRefs.detail} className="contents" /> : undefined) : props.detail;
+  const onViewChange = pb ? (pb.views ? (id: string) => barHost.callbacks.current.onViewChange?.(id) : undefined) : props.onViewChange;
+  const onViewClose = pb ? (pb.closableViews ? (id: string) => barHost.callbacks.current.onViewClose?.(id) : undefined) : props.onViewClose;
+  const detail = pb ? (pb.hasDetail ? <div ref={slotRefs.detail} className="contents" /> : undefined) : props.detail;
   const detailKind = (pb ? pb.detailWidth : props.detailWidth) ?? "default";
   const detailExpandable = (pb ? pb.detailExpandable : props.detailExpandable) ?? false;
   const isDetailOpen = pb ? pb.isDetailOpen : props.isDetailOpen;
-  const onDetailOpenChange = pb ? (open: boolean) => bar.host.callbacks.current.onDetailOpenChange?.(open) : props.onDetailOpenChange;
+  const onDetailOpenChange = pb ? (open: boolean) => barHost.callbacks.current.onDetailOpenChange?.(open) : props.onDetailOpenChange;
 
   const { isMac, platform, isFullscreen, windowControls } = useSocle();
   const m = useMessages();
@@ -204,18 +205,22 @@ export function AppShell(props: AppShellProps) {
 
   // Panneau de détail : colonne mémorisée sur bureau (D-018), largeur réglable (D-025).
   const [detailOpen, setDetailOpen] = useStoredState("shell:detail-open", true);
-  const [detailFloat, setDetailFloat] = useState(false);
+  const floating = isMobile || isTablet;
+  // Sur tablette et mobile, une ouverture demandée par l'app ouvre l'overlay ; une fermeture le ferme. L'état suit
+  // la demande pendant le rendu, sans effet (D-574) : au premier rendu, puis à chaque changement de la demande ou
+  // de la largeur.
+  const [detailFloat, setDetailFloat] = useState(() => floating && isDetailOpen === true);
+  const [floatSync, setFloatSync] = useState({ isDetailOpen, floating });
+  if (floatSync.isDetailOpen !== isDetailOpen || floatSync.floating !== floating) {
+    setFloatSync({ isDetailOpen, floating });
+    if (isDetailOpen !== undefined && floating) setDetailFloat(isDetailOpen);
+  }
   // Largeur réglée, mémorisée à part pour chaque largeur de départ (D-240) ; panneau large (D-241).
   const [detailWidth, setDetailWidth] = useStoredState<number | null>(detailKind === "form" ? "shell:detail-width:form" : "shell:detail-width", null);
   const [wideStored, setWide] = useStoredState("shell:detail-wide", false);
   const [sheet, setSheet] = useState(false);
-  const floating = isMobile || isTablet;
   // Ouverture pilotée par l'app (D-398) : elle prime sur l'état mémorisé de la colonne.
   const columnOpen = isDetailOpen ?? detailOpen;
-  useEffect(() => {
-    // Sur tablette et mobile, une ouverture demandée par l'app ouvre l'overlay ; une fermeture le ferme.
-    if (isDetailOpen !== undefined && floating) setDetailFloat(isDetailOpen);
-  }, [isDetailOpen, floating]);
   const showDetail = Boolean(detail) && (floating ? detailFloat : columnOpen);
   const wide = detailExpandable && !floating && wideStored;
 
@@ -317,7 +322,7 @@ export function AppShell(props: AppShellProps) {
   const [sideWidth, setSideWidth] = useStoredState<number | null>("shell:sidebar-width", null);
 
   return (
-    <PageBarContext.Provider value={bar.host}>
+    <PageBarContext.Provider value={barHost}>
     <div
       ref={rootRef}
       onFocus={rememberFocus}
@@ -386,7 +391,7 @@ export function AppShell(props: AppShellProps) {
               ActionBar y replie ses actions quand la place manque (D-221), avant les onglets de vues.
               Sa largeur minimale (--socle-fit-min) est posée par ActionBar : ce qui reste tout replié. */}
           <div data-socle-fit="" className="flex min-w-[var(--socle-fit-min,min-content)] flex-1 basis-0 items-center justify-end gap-3">
-            <span ref={bar.slotRefs.actions} className="contents" />
+            <span ref={slotRefs.actions} className="contents" />
             {actions}
             {/* Boutons d'affichage des zones d'un Workspace (D-598) : tout à droite, après les actions de l'app. */}
             <span ref={setZonesSlot} className="contents" />
@@ -498,41 +503,13 @@ AppShell.PageBar = PageBar;
 function SideResizer({ width, onWidth }: { width: number | null; onWidth: (w: number | null) => void }) {
   const m = useMessages();
   const ref = useRef<HTMLDivElement>(null);
-  const [dragging, setDragging] = useState(false);
+  const { dragging, start } = usePointerDrag();
   const current = () => width ?? ref.current?.parentElement?.getBoundingClientRect().width ?? SIDE_MIN;
   const clamp = (w: number) => Math.round(Math.min(SIDE_MAX, Math.max(SIDE_MIN, w)));
   const startDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    const handle = e.currentTarget;
-    const id = e.pointerId;
     const x0 = e.clientX;
     const w0 = current();
-    const move = (ev: PointerEvent) => {
-      if (ev.pointerId !== id) return;
-      if ((ev.buttons & 1) === 0) return end();
-      onWidth(clamp(w0 + (ev.clientX - x0)));
-    };
-    const end = () => {
-      handle.removeEventListener("pointercancel", end);
-      handle.removeEventListener("lostpointercapture", end);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("blur", end);
-      if (handle.hasPointerCapture?.(id)) handle.releasePointerCapture(id);
-      setDragging(false);
-    };
-    try {
-      handle.setPointerCapture(id);
-    } catch {
-      // Pointeur synthétique (tests) : les écouteurs de la fenêtre suffisent.
-    }
-    handle.addEventListener("pointercancel", end);
-    handle.addEventListener("lostpointercapture", end);
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", end);
-    window.addEventListener("blur", end);
-    setDragging(true);
+    start(e, (ev) => onWidth(clamp(w0 + (ev.clientX - x0))));
   };
   return (
     <>
@@ -628,49 +605,13 @@ function DetailColumn({ floating, fullscreen, width, form, wide, onWidth, onClos
     observer.observe(el);
     if (el.previousElementSibling) observer.observe(el.previousElementSibling);
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resizable]);
-  const [dragging, setDragging] = useState(false);
-  const endDrag = useRef<(() => void) | null>(null);
-  useEffect(() => () => endDrag.current?.(), []);
-  // Le glisser capture le pointeur : un relâché hors de la fenêtre ou au-dessus d'une iframe
-  // (une page d'Alfred) n'est plus perdu. Il finit aussi si le bouton n'est plus pressé,
-  // si le pointeur est annulé ou si la fenêtre perd le focus (D-402).
+  const { dragging, start } = usePointerDrag();
   const startDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    const handle = e.currentTarget;
-    const id = e.pointerId;
     const x0 = e.clientX;
     const w0 = current();
     const max = maxWidth();
-    const move = (ev: PointerEvent) => {
-      if (ev.pointerId !== id) return;
-      if ((ev.buttons & 1) === 0) return end();
-      onWidth(clamp(w0 + (x0 - ev.clientX), max));
-    };
-    const end = () => {
-      handle.removeEventListener("pointercancel", end);
-      handle.removeEventListener("lostpointercapture", end);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("blur", end);
-      if (handle.hasPointerCapture?.(id)) handle.releasePointerCapture(id);
-      endDrag.current = null;
-      setDragging(false);
-    };
-    try {
-      handle.setPointerCapture(id);
-    } catch {
-      // Pointeur synthétique (tests) : les écouteurs de la fenêtre suffisent.
-    }
-    handle.addEventListener("pointercancel", end);
-    handle.addEventListener("lostpointercapture", end);
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", end);
-    window.addEventListener("blur", end);
-    endDrag.current = end;
-    setDragging(true);
+    start(e, (ev) => onWidth(clamp(w0 + (x0 - ev.clientX), max)));
   };
   return (
     <aside

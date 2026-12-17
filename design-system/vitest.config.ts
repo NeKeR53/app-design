@@ -104,7 +104,12 @@ export default defineConfig({
             headless: true,
             // Barres de défilement réelles : Playwright les masque par défaut en headless, et un test d'alignement
             // avec une barre classique (Windows) ne prouverait rien (D-647).
-            provider: playwright({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } }),
+            // Navigateur en français, comme les postes des apps : nombres et dates d'un document Office suivent la
+            // langue du navigateur (DocumentViewer > Classeur). Sans cela, Chromium sans interface est en anglais.
+            provider: playwright({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] }, contextOptions: { locale: "fr-FR" } }),
+            // Fenêtre de bureau : sans elle, Vitest ouvre 414 × 896 (un téléphone) et la barre d'AppShell replie
+            // toutes ses actions (AppShell > ActionsDePage).
+            viewport: { width: 1280, height: 800 },
             instances: [{ browser: "chromium" }],
           },
         },

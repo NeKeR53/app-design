@@ -315,7 +315,8 @@ function ActionsDemo() {
       >
         <div className="flex gap-2 p-6">
           <Button onPress={() => setWidth(undefined)}>Fenêtre large</Button>
-          <Button onPress={() => setWidth(900)}>Fenêtre moyenne</Button>
+          {/* 960 : les icônes de la fin replient, le bouton à texte tient avec de la marge, quelle que soit la police. */}
+          <Button onPress={() => setWidth(960)}>Fenêtre moyenne</Button>
           <Button onPress={() => setWidth(700)}>Fenêtre étroite</Button>
         </div>
       </AppShell>

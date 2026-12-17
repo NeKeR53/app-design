@@ -22,6 +22,7 @@ import {
 import { createPortal } from "react-dom";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { cx, nativeFocusRing } from "../../lib/cx";
+import { usePointerDrag } from "../../lib/pointerDrag";
 import { Plus, X, ZoneBottom, ZoneRight } from "../../icons";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs";
@@ -192,7 +193,12 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
   return (
     <WorkspaceContext.Provider value={controls}>
       {host?.slots.zones && toggles.length > 0 && createPortal(toggles, host.slots.zones)}
-      <div ref={rootRef} data-workspace="" className="relative flex h-full min-h-0 min-w-0 bg-surface">
+      <div
+        ref={rootRef}
+        data-workspace=""
+        // Sous un contenu sans cadre, le Workspace recouvre la marge `--pad` de la zone : ses zones touchent les bords.
+        className={cx("relative flex min-h-0 min-w-0 bg-surface", pad ? "-m-(--pad) h-[calc(100%_+_2*var(--pad))]" : "h-full")}
+      >
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <ZoneFrame zone={zones.center ?? { placement: "center", label: "", header: false }} inset={pad ? "p-(--pad)" : undefined} />
           {bottom.zone && bottom.open && (
@@ -323,33 +329,14 @@ function Splitter({ orientation, label, resizable, size, min, max, onSize }: {
   onSize: (size: number) => void;
 }) {
   const vertical = orientation === "vertical";
-  const [dragging, setDragging] = useState(false);
+  const { dragging, start: startDrag } = usePointerDrag();
   if (!resizable) return <div aria-hidden className={cx("shrink-0 bg-line", vertical ? "w-px" : "h-px")} />;
   const clamp = (v: number) => Math.round(Math.min(max, Math.max(min, v)));
   // Le glisser capture le pointeur : un relâché au-dessus d'une iframe ou hors de la fenêtre n'est pas perdu (D-402).
   const start = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    const handle = e.currentTarget;
-    handle.setPointerCapture(e.pointerId);
     const from = vertical ? e.clientX : e.clientY;
     const size0 = size;
-    setDragging(true);
-    const move = (ev: PointerEvent) => {
-      if ((ev.buttons & 1) === 0) return end();
-      onSize(clamp(size0 + (from - (vertical ? ev.clientX : ev.clientY))));
-    };
-    const end = () => {
-      setDragging(false);
-      handle.removeEventListener("pointermove", move);
-      handle.removeEventListener("pointerup", end);
-      handle.removeEventListener("pointercancel", end);
-      handle.removeEventListener("lostpointercapture", end);
-    };
-    handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", end);
-    handle.addEventListener("pointercancel", end);
-    handle.addEventListener("lostpointercapture", end);
+    startDrag(e, (ev) => onSize(clamp(size0 + (from - (vertical ? ev.clientX : ev.clientY)))));
   };
   const onKeyDown = (e: ReactKeyboardEvent) => {
     // La zone est à droite ou en bas : flèche vers le centre l'agrandit.

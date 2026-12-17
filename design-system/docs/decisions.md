@@ -5022,3 +5022,20 @@
 - Options écartées : garder `joined` pour les sections et ne corriger que la rubrique pleine (les tableaux de Marketplaces ou d'Accès toucheraient encore les bords, contre la demande) ; retirer `joined` du type (version majeure pour une option sans effet) ; surcharger `--pad` dans la rubrique pleine (agrandit aussi la marge d'un `Drawer` ou d'une `Card` posés là).
 - Compatibilité : seul le rendu change, dans les Réglages. Version mineure.
 - Validation : demande d'Alexandre, 17 décembre 2026. Page docs/validation/components/Reglages-marges-v1.html ; stories `RubriquePleine`, `TableauDansUneSection`, `TableauDansUneSectionEtroite`.
+
+## D-672 — Contrôles au vert : garde-fous tenus, React Aria figé, navigateur de test de bureau
+
+- Date : 2026-12-17
+- Portée : outillage (`npm run check`, `scripts/check-perf.js`, `vitest.config.ts`, dépendances) ; `AppShell`, `WindowFrame`, `Workspace` (précise D-402, D-569, D-572, D-574, D-608).
+- Décision :
+  - Le glisser des poignées de redimensionnement (bord de la sidebar, bord du panneau de détail, filet d'un `Workspace`) passe par un seul hook, `usePointerDrag` (`lib/pointerDrag.ts`). Ses écouteurs ne vivent que pendant le geste et sont retirés si la poignée est démontée en plein glisser. Ce module est une exception du garde-fou des écouteurs globaux.
+  - `AppShell` lit l'état publié par la page à part des refs de la barre : 3 écarts aux règles de React Compiler au lieu de 54. L'overlay du détail suit `isDetailOpen` pendant le rendu, sans `setState` dans un effet.
+  - Sous un contenu sans cadre, le `Workspace` recouvre lui-même la marge `--pad` de la zone, sans `:has()`. `ContentBand` et `ContentBody` sont mémoïsés et nommés.
+  - Le garde-fou des `:has()` ignore les blocs `@media print` : ils ne sont pas évalués à l'écran (D-588).
+  - `react-aria-components` est figé à la version qui embarque le `react-aria` figé (1.22.1 avec 3.53.1).
+  - Les tests des stories tournent dans un navigateur de bureau en français : 1280 × 800, `fr-FR`.
+- Raison : `npm run check` échouait depuis la 1.80.0 (7 décembre 2026) : le relevé du garde-fou de performance n'avait jamais compté l'impression ni la fusion de socle-1.87-cadre. Le lint, les types et les tests ne tournaient donc plus. Une installation sans fichier de verrouillage prenait `react-aria-components` 1.23.0, qui embarque son propre `react-aria` 3.54.0 : deux contextes de portail, et les surcouches d'un `<dialog>` natif repartaient sous le dialog (D-486). Le navigateur de test s'ouvrait à 414 px de large et en anglais : la barre d'AppShell repliait tout, et un classeur affichait `1,234.50 €`. Le hook commun corrige aussi un oubli : la poignée de la sidebar laissait ses écouteurs sur `window` si elle était démontée en plein glisser.
+- Options écartées : réécrire le relevé pour faire passer les hausses (interdit par AGENTS.md) ; passer à `react-aria` 3.54.0 et `react-aria-components` 1.23.0 (montée de version sans demande, non testée dans les apps) ; laisser `^` sur `react-aria-components` (le problème reviendrait à la prochaine mise à jour d'une app).
+- Compatibilité : aucun changement d'API ni de rendu attendu. Les apps qui résolvent `react-aria-components` 1.23 ou plus reviennent à 1.22.1. Version corrective.
+- Validation : `npm run check` vert deux fois de suite (1150 tests sur 1150). Contrôle dans Chrome AI : story AppShell > AccoleeSansCadre (Workspace bord à bord, marge de 16 px autour du centre, aucun défilement) ; glisser à la souris des quatre poignées (sidebar, détail, Aperçu, Terminal), voile présent pendant le geste puis retiré. Choix délégués.
+

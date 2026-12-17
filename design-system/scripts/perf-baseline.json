@@ -18,7 +18,7 @@
     "src/lib/fileDrop.tsx": 2,
     "src/lib/reorder.ts": 3,
     "src/patterns/ActionBar/ActionBar.tsx": 1,
-    "src/patterns/AppShell/AppShell.tsx": 4,
+    "src/patterns/AppShell/AppShell.tsx": 1,
     "src/patterns/Sidebar/Sidebar.tsx": 1,
     "src/templates/SettingsPage/SettingsPage.tsx": 2
   },
@@ -158,7 +158,7 @@
     "src/lib/autosave.tsx": 1,
     "src/lib/form.tsx": 7,
     "src/patterns/ActionBar/ActionBar.tsx": 3,
-    "src/patterns/AppShell/AppShell.tsx": 54,
+    "src/patterns/AppShell/AppShell.tsx": 3,
     "src/patterns/AppShell/PageBar.tsx": 2,
     "src/patterns/AppShell/TopBarActions.tsx": 2,
     "src/patterns/Drawer/Drawer.tsx": 1,

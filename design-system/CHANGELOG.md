@@ -2,6 +2,19 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.10.1] — 2026-12-17
+
+### Corrigé
+- `npm run check` repasse au vert (D-672). Il échouait depuis la 1.80.0 sur le garde-fou de performance, et le lint, les types et les tests ne tournaient plus.
+- Poignées de redimensionnement (sidebar, panneau de détail, filets d'un `Workspace`) : un seul code, `usePointerDrag`. La poignée de la sidebar ne laisse plus d'écouteurs sur `window` si elle est démontée en plein glisser.
+- `AppShell` : 51 écarts aux règles de React Compiler en moins ; plus de `setState` dans un effet pour l'overlay du détail.
+- `Workspace` sous un contenu sans cadre : plus de `:has()` sur la zone de contenu ; même rendu.
+- `react-aria-components` figé à 1.22.1, la version qui va avec `react-aria` 3.53.1. Avec 1.23, deux copies de React Aria cassaient les surcouches dans un `<dialog>` natif (info-bulles, menus, listes).
+
+### Outillage
+- Tests des stories dans un navigateur de bureau en français (1280 × 800, `fr-FR`).
+- Le garde-fou des `:has()` ignore les règles d'impression.
+
 ## [3.10.0] — 2026-12-17
 
 ### Modifié

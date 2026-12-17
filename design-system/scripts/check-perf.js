@@ -31,14 +31,33 @@ const add = (rule, file, n) => {
   counts[rule] ??= {};
   counts[rule][relative(".", file)] = n;
 };
+/** Retire les blocs `@media print { … }` d'une feuille de style. */
+const withoutPrint = (code) => {
+  let out = "";
+  let i = 0;
+  for (let start = code.indexOf("@media print", i); start !== -1; start = code.indexOf("@media print", i)) {
+    out += code.slice(i, start);
+    let j = code.indexOf("{", start);
+    if (j === -1) return out + code.slice(start);
+    let depth = 0;
+    for (; j < code.length; j++) {
+      if (code[j] === "{") depth += 1;
+      else if (code[j] === "}" && --depth === 0) break;
+    }
+    i = j + 1;
+  }
+  return out + code.slice(i);
+};
 const errors = [];
 
 for (const file of files) {
   const code = stripComments(readFileSync(file, "utf8"));
-  add("has", file, (code.match(/:has\(|has-\[/g) ?? []).length);
+  // Les règles d'impression ne sont pas évaluées à l'écran : leurs :has() ne coûtent rien pendant l'usage (D-588).
+  add("has", file, (withoutPrint(code).match(/:has\(|has-\[/g) ?? []).length);
   if (!file.endsWith(".css")) {
-    // Le module partagé des écouteurs de lignes (D-571) est la seule exception légitime.
-    if (!file.endsWith("rowActivity.tsx") && !file.endsWith("truncated.tsx"))
+    // Modules partagés : écouteurs de lignes (D-571), et glisser d'une poignée, dont les écouteurs ne vivent que
+    // pendant le geste (lib/pointerDrag.ts).
+    if (!file.endsWith("rowActivity.tsx") && !file.endsWith("truncated.tsx") && !file.endsWith("pointerDrag.ts"))
       add("globalListeners", file, (code.match(/\b(document|window)\.addEventListener\(/g) ?? []).length);
   }
   if (!file.endsWith(".tsx") || !/src\/(components|patterns|templates)\//.test(file)) continue;
