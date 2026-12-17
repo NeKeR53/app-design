@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.8.0] — 2026-12-17
+
+### Ajouté
+- `Table cellIconActions` et `ListPage columns[].iconActions` (D-667) : un ou deux boutons-icônes toujours visibles dans une case, sans libellé visible (nom accessible et info-bulle), qui agissent sans sélectionner ni ouvrir la ligne. Type `TableCellIconAction`. Colonne de 88 px, collée à droite, ni triée ni masquée.
+- `List itemAction` peut rendre deux boutons (D-667) : côte à côte au bout de l'élément ; la place gardée est celle de l'élément qui en a le plus. Sans ces options, rien ne change.
+
 ## [3.7.0] — 2026-12-17
 
 ### Ajouté

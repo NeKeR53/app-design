@@ -3,7 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { List, type ListGroup, type ListItemData } from "./List";
 import { DropdownMenu } from "../DropdownMenu/DropdownMenu";
-import { Bot, Brain, Clock, MoreHorizontal, Plus, RotateCcw, Search, Settings } from "../../icons";
+import { Bot, Brain, Clock, Download, MoreHorizontal, Plus, RotateCcw, Search, Settings, X } from "../../icons";
 
 const meta: Meta<typeof List> = {
   title: "Composants/List",
@@ -405,5 +405,45 @@ export const SansTraitSurvol: Story = {
     const row = within(canvasElement).getAllByRole("row")[0]!;
     const text = within(row).getByText(/Mentions/);
     await expect(text.getBoundingClientRect().left - row.getBoundingClientRect().left).toBeGreaterThanOrEqual(8);
+  },
+};
+
+/**
+ * Deux boutons au bout d'un élément (D-667) : « Installer » sur un élément proposé ; « Relancer » et « Désinstaller »
+ * sur un élément installé. La place gardée est celle de deux boutons, pour tous les éléments.
+ */
+const installed = fn();
+const restarted = fn();
+export const DeuxBoutons: Story = {
+  render: () => {
+    const items: ListItemData[] = [
+      { id: "agenda", title: "Agenda", subtitle: "Rendez-vous de l'équipe", meta: "v1.2.0" },
+      { id: "factures", title: "Factures", subtitle: "Factures fournisseurs", meta: "v2.0.1" },
+    ];
+    return (
+      <div className="flex h-[200px] flex-col p-4">
+        <List
+          label="Modules"
+          items={items}
+          selectionMode="none"
+          itemAction={(it) =>
+            it.id === "factures"
+              ? [
+                  { icon: <RotateCcw />, label: `Relancer la configuration de ${it.title}`, onPress: () => restarted(it.id) },
+                  { icon: <X />, label: `Désinstaller ${it.title}`, onPress: () => {} },
+                ]
+              : { icon: <Download />, label: `Installer ${it.title}`, onPress: () => installed(it.id) }
+          }
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Installer Agenda" }));
+    await expect(installed).toHaveBeenCalledWith("agenda");
+    await expect(c.getByRole("button", { name: "Désinstaller Factures" })).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: "Relancer la configuration de Factures" }));
+    await expect(restarted).toHaveBeenCalledWith("factures");
   },
 };

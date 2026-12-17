@@ -21,6 +21,7 @@ import { Skeleton as Bar, SkeletonGroup } from "../Skeleton/Skeleton";
 import { OverflowTooltip } from "../Tooltip/OverflowTooltip";
 import { Toggle } from "../Toggle/Toggle";
 import { Button as SocleButton } from "../Button/Button";
+import { IconButton } from "../IconButton/IconButton";
 
 export interface TableColumn {
   id: string;
@@ -96,6 +97,20 @@ export interface TableCellAction {
   accessibleLabel?: string;
 }
 
+/**
+ * Bouton-icône d'une case (D-667) : une action de la ligne qui dépend de son état, sans libellé visible (Installer,
+ * Relancer, Désinstaller). `label` est son nom accessible et son info-bulle. `onPress` peut rendre une promesse : le
+ * bouton montre son attente jusqu'à la réponse.
+ */
+export interface TableCellIconAction {
+  icon: ReactNode;
+  /** Nom accessible et info-bulle, un verbe court : « Installer Jenkins ». */
+  label: string;
+  onPress: () => void | Promise<unknown>;
+  /** Inactif avec une raison, donnée en info-bulle et au lecteur d'écran. */
+  disabledReason?: string;
+}
+
 /** Ton d'une case en écart (D-440) : jamais pour une case saine. */
 export type TableCellTone = "warning" | "danger";
 
@@ -148,6 +163,12 @@ export interface TableBaseProps<T extends { id: string }> extends ResultsStatePr
    * simple.
    */
   cellAction?: (row: T, columnId: string) => TableCellAction | undefined;
+  /**
+   * Boutons-icônes d'une case (D-667), pas dans la colonne principale : deux au plus, côte à côte, toujours visibles ;
+   * un clic, Entrée ou Espace les lancent sans sélectionner ni ouvrir la ligne. `undefined` ou `[]` laisse la case
+   * vide.
+   */
+  cellIconActions?: (row: T, columnId: string) => TableCellIconAction[] | undefined;
   /**
    * Matrice d'objets : ton d'une case en écart (arrêté, autre version, en échec). Fond léger et trait de ce ton ;
    * la pastille et le mot de l'état restent dans la case. `undefined` : case sans fond (D-440).
@@ -246,6 +267,7 @@ function TableView<T extends { id: string }>({
   cellMenu,
   cellSwitch,
   cellAction,
+  cellIconActions,
   cellTone,
   storageId,
   isLoading,
@@ -621,7 +643,7 @@ function TableView<T extends { id: string }>({
             <TableBody
               items={firstLoad ? [] : items}
               // Les cellules se redessinent quand la recherche ou le rendu change, même avec les mêmes lignes (D-087).
-              dependencies={[terms.join("\u0000"), columns.map((c) => c.id).join("\u0000"), overflowing, renderCell, rowActions, cellMenu, cellSwitch, cellAction, cellTone, [...expanded].join("\u0000"), [...loadingKids].join("\u0000"), loadedKids]}
+              dependencies={[terms.join("\u0000"), columns.map((c) => c.id).join("\u0000"), overflowing, renderCell, rowActions, cellMenu, cellSwitch, cellAction, cellIconActions, cellTone, [...expanded].join("\u0000"), [...loadingKids].join("\u0000"), loadedKids]}
               renderEmptyState={() =>
                 firstLoad ? <Skeleton cols={columns.length} /> : empty ? <NoResults terms={terms} onClearSearch={onClearSearch} /> : null
               }
@@ -692,6 +714,14 @@ function TableView<T extends { id: string }>({
                       return (
                         <Cell key={col.id} className={cx(vCell, "border-b border-line whitespace-nowrap", rowH, padX, insetFocusRing, pinClass(col))}>
                           <CellAction action={act} rowTitle={rowTitle(row)} align={col.align} />
+                        </Cell>
+                      );
+                    // Boutons-icônes d'une case (D-667) : toujours visibles, ils agissent sans sélectionner la ligne.
+                    const icons = i > 0 ? cellIconActions?.(row, col.id) : undefined;
+                    if (icons)
+                      return (
+                        <Cell key={col.id} className={cx(vCell, "border-b border-line whitespace-nowrap", rowH, padX, insetFocusRing, pinClass(col))}>
+                          <CellIconActions actions={icons.slice(0, 2)} align={col.align} />
                         </Cell>
                       );
                     // Case d'une matrice : toute la case ouvre son menu (D-439) ; une case en écart prend son ton (D-440).
@@ -981,6 +1011,50 @@ function CellAction({ action, rowTitle, align }: { action: TableCellAction; rowT
         {action.label}
       </SocleButton>
     </span>
+  );
+}
+
+/** Arrête les gestes qui sélectionneraient ou ouvriraient la ligne, pour les contrôles posés dans une case. */
+const stopRow = {
+  onPointerDown: (event: { stopPropagation: () => void }) => event.stopPropagation(),
+  onClick: (event: { stopPropagation: () => void }) => event.stopPropagation(),
+  onDoubleClick: (event: { stopPropagation: () => void }) => event.stopPropagation(),
+  onKeyDown: (event: { key: string; stopPropagation: () => void }) => {
+    if (event.key === " " || event.key === "Enter") event.stopPropagation();
+  },
+};
+
+function CellIconActions({ actions, align }: { actions: TableCellIconAction[]; align: TableColumn["align"] }) {
+  return (
+    <span className={cx("flex h-full min-w-0 items-center gap-1", align === "end" && "justify-end")} {...stopRow}>
+      {actions.map((action) => (
+        <CellIconAction key={action.label} action={action} />
+      ))}
+    </span>
+  );
+}
+
+function CellIconAction({ action }: { action: TableCellIconAction }) {
+  const [pending, setPending] = useState(false);
+  return (
+    <IconButton
+      icon={action.icon}
+      label={action.label}
+      isPending={pending}
+      tooltipPlacement="start"
+      {...(action.disabledReason ? { disabledReason: action.disabledReason } : {})}
+      onPress={() => {
+        if (pending) return;
+        const result = action.onPress();
+        if (result && typeof (result as Promise<unknown>).then === "function") {
+          setPending(true);
+          (result as Promise<unknown>).then(
+            () => setPending(false),
+            () => setPending(false),
+          );
+        }
+      }}
+    />
   );
 }
 

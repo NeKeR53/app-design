@@ -107,9 +107,10 @@ export interface ListProps extends ResultsStateProps {
   itemToggle?: (item: ListItemData) => ListItemToggle | undefined;
   /**
    * Bouton-icône toujours visible au bout de l'élément (D-664), avant l'interrupteur s'il y en a un. `undefined` : pas
-   * de bouton pour cet élément (sa place reste gardée, les boutons restent alignés).
+   * de bouton pour cet élément (sa place reste gardée, les boutons restent alignés). Un tableau pose deux boutons au
+   * plus, côte à côte (D-667) : la place gardée est celle de l'élément qui en a le plus.
    */
-  itemAction?: (item: ListItemData) => ListItemAction | undefined;
+  itemAction?: (item: ListItemData) => ListItemAction | ListItemAction[] | undefined;
   /**
    * Réordonner (D-517) : une poignée au début de chaque élément, au survol et au focus ; souris, doigt et clavier
    * (Entrée saisit, flèches, Entrée dépose, Échap annule). L'app range ses éléments et les rend dans le nouvel ordre.
@@ -170,6 +171,12 @@ function ListView({
 }: ListProps) {
   const m = useMessages();
   const all = groups ? groups.flatMap((g) => g.items) : (items ?? []);
+  // Boutons toujours visibles (D-664, D-667) : la colonne garde la place de l'élément qui en a le plus (deux au plus).
+  const actionsOfItem = (it: ListItemData): ListItemAction[] => {
+    const value = itemAction?.(it);
+    return value === undefined ? [] : (Array.isArray(value) ? value : [value]).slice(0, 2);
+  };
+  const actionSlots = itemAction ? Math.max(1, ...all.map((it) => actionsOfItem(it).length)) : 0;
   const terms = searchTerms?.filter(Boolean) ?? [];
   // Une ligne par élément par défaut (D-646) ; deux seulement sur demande, et si un élément a un sous-titre.
   const twoLines = lines === "two" && all.some((i) => i.subtitle);
@@ -205,7 +212,7 @@ function ListView({
 
   const renderItem = (it: ListItemData) => {
     const toggle = itemToggle?.(it);
-    const action = itemAction?.(it);
+    const actions = actionsOfItem(it);
     // Élément discret (D-664) : titre et sous-titre en --fg-3.
     const titleTone = it.muted ? "text-fg-3 group-data-selected/item:text-fg-2" : "text-fg";
     const help = it.help ? (
@@ -310,10 +317,10 @@ function ListView({
           La place reste gardée pour un élément sans interrupteur : les colonnes restent alignées. */}
       {/* Bouton toujours visible au bout de la ligne (D-664), place gardée comme l'interrupteur. */}
       {itemAction && (
-        <span className="inline-flex size-(--icon-btn) shrink-0 items-center justify-center">
-          {action && (
-            <IconButton icon={action.icon} label={action.label} onPress={action.onPress} tooltipPlacement="start" {...(action.isDisabled ? { isDisabled: true } : {})} />
-          )}
+        <span className={cx("inline-flex h-(--icon-btn) shrink-0 items-center justify-end gap-1", actionSlots > 1 ? "w-[calc(var(--icon-btn)*2_+_4px)]" : "w-(--icon-btn)")}>
+          {actions.map((action) => (
+            <IconButton key={action.label} icon={action.icon} label={action.label} onPress={action.onPress} tooltipPlacement="start" {...(action.isDisabled ? { isDisabled: true } : {})} />
+          ))}
         </span>
       )}
       {itemToggle && (

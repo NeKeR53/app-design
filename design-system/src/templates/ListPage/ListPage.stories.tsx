@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { StatusMap } from "../../components/FormattedValue/FormattedValue";
-import { Check, ListDetail, Pencil, Plus, X } from "../../icons";
+import { Check, Download, ListDetail, Pencil, Plus, RotateCcw, X } from "../../icons";
 import { pageImage, productImage } from "../../../.storybook/story-images";
 import type { Action } from "../../patterns/ActionBar/ActionBar";
 import { ListPage, type ListPageColumn, type ListPageFilter, type ListPageProps } from "./ListPage";
@@ -1011,6 +1011,64 @@ export const ColonneAction: Story = {
     await expect(onInstaller).toHaveBeenCalledWith("a");
     await expect(onOuvrir).not.toHaveBeenCalled();
     await waitFor(() => expect(c.queryByRole("button", { name: "Installer Agenda" })).toBeNull());
+  },
+};
+
+/**
+ * Colonne de boutons-icônes (D-667) : un ou deux boutons sans libellé, toujours visibles, selon l'état de la ligne.
+ * Proposé : « Installer » ; installé : « Relancer » et « Désinstaller ». Nom accessible et info-bulle ; un clic agit
+ * sans ouvrir la ligne.
+ */
+const onRelancer = fn();
+const onRetirer = fn();
+export const ColonneIcones: Story = {
+  render: () => {
+    const [rows, setRows] = useState<Paquet[]>([
+      { id: "a", nom: "Agenda", source: "Catalogue de l'équipe", installe: false },
+      { id: "b", nom: "Factures", source: "Catalogue de l'équipe", installe: true },
+    ]);
+    const set = (id: string, installe: boolean) => setRows((all) => all.map((x) => (x.id === id ? { ...x, installe } : x)));
+    return (
+      <div className="h-[360px] border border-line bg-surface">
+        <ListPage<Paquet>
+          title="Paquets"
+          rows={rows}
+          onOpen={onOuvrir}
+          columns={[
+            { id: "nom", label: "Nom" },
+            { id: "source", label: "Source" },
+            {
+              id: "actions",
+              label: "Actions",
+              iconActions: (r) =>
+                r.installe
+                  ? [
+                      { icon: <RotateCcw />, label: `Relancer la configuration de ${r.nom}`, onPress: () => onRelancer(r.id) },
+                      { icon: <X />, label: `Désinstaller ${r.nom}`, onPress: () => { onRetirer(r.id); set(r.id, false); } },
+                    ]
+                  : [{ icon: <Download />, label: `Installer ${r.nom}`, onPress: () => { onInstaller(r.id); set(r.id, true); } }],
+            },
+          ]}
+          empty={{ title: "Aucun paquet", description: "Les paquets apparaissent ici.", icon: <Inbox /> }}
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    onOuvrir.mockClear();
+    onInstaller.mockClear();
+    const install = c.getByRole("button", { name: "Installer Agenda" });
+    await expect(install).toBeVisible();
+    await expect(c.getByRole("button", { name: "Relancer la configuration de Factures" })).toBeVisible();
+    await expect(c.getByRole("button", { name: "Désinstaller Factures" })).toBeVisible();
+    await userEvent.click(install);
+    await expect(onInstaller).toHaveBeenCalledWith("a");
+    await expect(onOuvrir).not.toHaveBeenCalled();
+    await waitFor(() => expect(c.getByRole("button", { name: "Désinstaller Agenda" })).toBeVisible());
+    await userEvent.click(c.getByRole("button", { name: "Relancer la configuration de Factures" }));
+    await expect(onRelancer).toHaveBeenCalledWith("b");
+    await expect(onOuvrir).not.toHaveBeenCalled();
   },
 };
 

@@ -1,5 +1,5 @@
 # Table
-Statut : validé (2026-11-22, options denses le 2026-11-23) — Version : depuis 0.1.0 ; options denses à la prochaine mineure ; `cellAction` depuis 3.2.0 ; colonnes `priority` et `pinned` depuis 3.3.0
+Statut : validé (2026-11-22, options denses le 2026-11-23) — Version : depuis 0.1.0 ; options denses à la prochaine mineure ; `cellAction` depuis 3.2.0 ; colonnes `priority` et `pinned` depuis 3.3.0 ; `cellIconActions` depuis 3.8.0 (D-667)
 Validation : docs/validation/components/Table-v1.html, docs/validation/components/Table-v3.html (menu de case, 2026-11-28), docs/validation/components/Table-v4.html (case teintée, 2026-11-28), docs/validation/components/Results-states-v1.html (états des résultats), docs/validation/components/Table-v2.html (tableau dense ; par délégation de l'utilisateur, 2026-11-23), docs/validation/components/DataGrid-v1.html (lignes enfants, 2026-12-05)
 
 ## Rôle
@@ -20,6 +20,7 @@ Ne pas l'utiliser pour :
 8. **Case à menu** (si `cellMenu`) : la case entière est un bouton qui ouvre le menu de l'objet qu'elle montre (D-439).
 9. **Case à interrupteur** (si `cellSwitch`) : un `Toggle` sans libellé visible, pour un oui / non qui s'applique tout de suite (D-631).
 9. **Case à action** (si `cellAction`) : un `Button` secondaire `sm` à libellé, toujours visible, pour l'action principale de la ligne selon son état : Installer, Mettre à jour, Ouvrir (D-657).
+9. **Case à boutons-icônes** (si `cellIconActions`) : un ou deux `IconButton` côte à côte, sans libellé visible, toujours visibles, pour les actions de la ligne selon son état : Installer ; Relancer et Désinstaller (D-667).
 9. **Lignes enfants** (si une ligne porte `children` ou `hasChildren`) : chevron dans la colonne principale, retrait de 16 px par niveau ; attente pendant le chargement des enfants (D-506).
 10. **Barre de sélection** (automatique) : quand au moins une ligne est cochée, la barre d'outils du gabarit affiche « n sélectionnés » et les actions groupées.
 
@@ -44,6 +45,7 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 | `cellMenu` | `(row, columnId) => { label, title?, items } \| undefined` | aucun | Matrice d'objets : la case entière ouvre ce `DropdownMenu` sous elle ; `undefined` laisse la case simple. Pas sur la colonne principale (D-439). |
 | `cellSwitch` | `(row, columnId) => { label, isSelected, onChange, isDisabled? } \| undefined` | aucun | Interrupteur dans la case : `label` est son nom accessible (« Activer pptx-maison »). `onChange(isSelected)` peut rendre une promesse : la case montre la nouvelle valeur tout de suite, reste « en cours » (`aria-busy`) jusqu'à la réponse, et revient à sa valeur si la promesse échoue. Pas sur la colonne principale (D-631). |
 | `cellAction` | `(row, columnId) => { label, onPress, disabledReason?, accessibleLabel? } \| undefined` | aucun | Bouton secondaire `sm` à libellé, toujours visible, dans la case. `onPress` peut rendre une promesse : le bouton attend jusqu'à la réponse. `disabledReason` : inactif, focusable, raison en info-bulle. `accessibleLabel` : nom accessible, sinon « <label> <titre de la ligne> ». Pas sur la colonne principale ; une action par case (D-657). |
+| `cellIconActions` | `(row, columnId) => { icon, label, onPress, disabledReason? }[] \| undefined` | aucun | Un ou deux boutons-icônes toujours visibles dans la case, côte à côte. `label` : nom accessible et info-bulle (« Installer Jenkins »). `onPress` peut rendre une promesse : le bouton attend jusqu'à la réponse. `disabledReason` : inactif, focusable, raison en info-bulle. Au-delà de deux, les suivants sont ignorés. Pas sur la colonne principale (D-667). |
 | `cellTone` | `(row, columnId) => "warning" \| "danger" \| undefined` | aucun | Case en écart : fond à 10 % et trait de son ton ; la pastille et le mot de l'état restent. Jamais pour une case saine (D-440). |
 | `density` | `"default" \| "compact"` | `"default"` | `compact` : lignes de 25 px, en-tête de 28 px, marge de case de 8 px (D-271). |
 | `groupBy` | `(row) => string` | aucun | Range les lignes sous des lignes de groupe repliables, dans l'ordre de première apparition (D-272). |
@@ -59,7 +61,7 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 - Pas de colonne figée à gauche dans cette version.
 - Pas de couleur de fond par ligne ; par case, seulement le ton d'un écart (`cellTone`, D-440). Sinon la couleur sert aux pastilles de statut : `BadgeDot` ou `Badge` dans `renderCell` (D-276).
 - Pas de menu de case sur la colonne principale : la ligne a son menu « … » (D-066, D-439).
-- Pas de bouton posé à la main par `renderCell` : une action de case passe par `cellAction` ; une seule par case, ni icône seule ni bouton primaire (D-657).
+- Pas de bouton posé à la main par `renderCell` : une action de case passe par `cellAction` ; une seule par case, ni icône seule ni bouton primaire (D-657) ; des boutons-icônes passent par `cellIconActions`, deux au plus (D-667).
 - Pas de ligne de groupe en bande teintée ; pas de tri des groupes par le tableau (l'app trie `rows`).
 - Pas de `className` ni de `style`.
 
@@ -96,6 +98,7 @@ Au-delà de 50 lignes affichées (lignes de groupe comprises), seules les lignes
 | Case à menu : un clic, Entrée ou Espace ouvrent son menu sous la case ; Échap le ferme et rend le focus à la case ; les flèches naviguent ; le clic droit ouvre le menu de la ligne (D-439) | réglable par l'app (`cellMenu`) | `MenuDeCase` |
 | Case à interrupteur : un clic ou Espace bascule la valeur sans sélectionner ni ouvrir la ligne ; la valeur change tout de suite ; pendant l'écriture, un autre clic est ignoré ; un échec ramène l'ancienne valeur, et l'app dit pourquoi (D-631) | réglable par l'app (`cellSwitch`) | `InterrupteurDeCase` |
 | Case à action : bouton toujours visible ; un clic, Entrée ou Espace le lancent sans sélectionner ni ouvrir la ligne ; pendant une promesse, roue et clics ignorés ; `disabledReason` : focusable, un clic ne fait rien (D-657) | réglable par l'app (`cellAction`) | `ActionDeCase` |
+| Case à boutons-icônes : toujours visibles ; un clic, Entrée ou Espace les lancent sans sélectionner ni ouvrir la ligne ; info-bulle au survol et au focus ; pendant une promesse, roue et clics ignorés (D-667) | réglable par l'app (`cellIconActions`) | `ColonneIcones` (ListPage) |
 | Manque de place : les colonnes à la plus grande `priority` se masquent d'abord, jusqu'à ce que les autres tiennent ; la première et les `pinned` jamais ; une colonne `pinned: "end"` reste collée à droite pendant le défilement horizontal, avec un trait à sa gauche seulement quand le tableau défile (D-660) | réglable par l'app (`priority`, `pinned`) | `ColonnesSelonLaPlace` |
 | Aucune animation au tri ni à la sélection (D-026) | verrouillé | `Tri` |
 | Densité compacte : lignes de 25 px, en-tête de 28 px ; sans l'option, rien ne change (D-271) | réglable par l'app (`density`) | `Compacte`, `DensiteParDefaut` |
@@ -130,7 +133,7 @@ Hauteur de ligne et d'en-tête : `--row-h` (34 px en web, 28 px en desktop) (D-0
 - La poignée de largeur a le rôle `separator`, nommée « Largeur de la colonne <libellé> ».
 - La case « tout cocher » de l'en-tête a un nom : « Tout sélectionner ».
 - Les actions de ligne ont un nom qui reprend la ligne : « Archiver Rapport trimestriel ».
-- Un bouton de case à action a un nom qui reprend la ligne : « Installer Jenkins » (D-657).
+- Un bouton de case à action a un nom qui reprend la ligne : « Installer Jenkins » (D-657). Un bouton-icône de case aussi, par son `label` (D-667).
 - Une case à menu est un bouton `aria-haspopup="menu"` qui porte `aria-expanded` ; son menu est nommé par `label` (D-439).
 - Avec des lignes enfants, rôle `treegrid` ; chaque ligne porte `aria-level`, une ligne parente `aria-expanded`, `aria-busy` pendant le chargement (D-506).
 - La ligne de groupe porte `aria-expanded` ; elle n'est pas sélectionnable (`disabledBehavior="selection"`).
@@ -151,7 +154,7 @@ Contient `Checkbox` (à spécifier), `IconButton`, `Button` (case à action, D-6
 Avec `SocleProvider color="tinted"` : ligne choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
 
 ## Décisions
-D-004, D-007, D-021, D-025, D-026, D-039, D-040, D-053, D-054, D-062, D-063, D-064, D-065, D-066, D-067, D-084, D-085, D-086, D-087, D-270, D-271, D-272, D-273, D-274, D-275, D-276, D-277 (remplacée), D-337, D-434, D-439, D-440, D-500, D-502, D-506, D-554, D-631, D-657, D-660
+D-004, D-007, D-021, D-025, D-026, D-039, D-040, D-053, D-054, D-062, D-063, D-064, D-065, D-066, D-067, D-084, D-085, D-086, D-087, D-270, D-271, D-272, D-273, D-274, D-275, D-276, D-277 (remplacée), D-337, D-434, D-439, D-440, D-500, D-502, D-506, D-554, D-631, D-657, D-660, D-667
 
 ## Questions ouvertes
 Aucune.

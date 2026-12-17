@@ -4974,3 +4974,12 @@
 - Options écartées : une nouvelle option (`edge`, `bleed`) à côté de `joined` (deux noms pour un même rendu) ; accoler toute la colonne d'une `DetailPage` (casse les sections de texte et de formulaire, qui ont besoin de la marge) ; accoler dans une cellule de `PageGrid` hors bandeau (pas de marge à traverser : le bloc déborderait sur sa voisine).
 - Compatibilité : une app qui passait `joined` hors bandeau, où il était ignoré, voit maintenant son bloc accolé. Version mineure : c'est le sens annoncé de l'option, étendu.
 - Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/Detail-accolee-v1.html ; stories `SectionAccoleeHorsBandeau` (Page), `SectionsAccolees` (DetailPage).
+
+## D-667 — Boutons-icônes toujours visibles : case d'un tableau, bout d'un élément
+
+- Date : 2026-12-17
+- Portée : `Table` (option `cellIconActions`, type `TableCellIconAction`), `ListPage` (`columns[].iconActions`), `List` (`itemAction` accepte un tableau). Facultatif.
+- Décision : une case peut montrer un ou deux `IconButton` côte à côte, sans libellé visible, toujours visibles : les actions de la ligne selon son état (proposé : « Installer » ; installé : « Relancer la configuration » et « Désinstaller »). `label` est le nom accessible et l'info-bulle ; un clic, Entrée ou Espace agissent sans sélectionner ni ouvrir la ligne ; une promesse met le bouton en attente. Dans une `ListPage`, la colonne garde la place de deux boutons (88 px), ne se trie pas, ne se masque pas et reste collée à droite, comme celle d'`action` (D-663). Au bout d'un élément de `List`, `itemAction` peut rendre deux boutons ; la place gardée est celle de l'élément qui en a le plus. Au-delà de deux, les suivants sont ignorés. Sans ces options, rien ne change.
+- Raison : Alexandre (17 décembre 2026), Réglages d'Alfred → Extensions → Modules et fenêtre d'un marketplace : il ne veut ni interrupteur « Installé » ni bouton à texte dans une case (« c'est moche ») ; un petit bouton icône « Installer » (téléchargement), et sur un module installé deux icônes, « Lancer l'onboarding » et « Désinstaller ».
+- Options écartées : `cellAction` avec libellé (refusé dans une case) ; `rowActions` (au survol, refusé) ; une icône dans `cellAction` (une seule action par case, et un bouton à texte n'a pas la même largeur) ; trois boutons ou plus (une case n'est pas une barre d'outils : le reste va dans le menu « … » de la ligne).
+- Validation : demande d'Alexandre, 17 décembre 2026, choix délégués ; stories `ColonneIcones` (ListPage), `DeuxBoutons` (List).

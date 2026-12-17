@@ -1,5 +1,5 @@
 # List
-Statut : validé (2026-11-22) — Version : depuis 0.1.0 ; interrupteur par élément : 1.48.0 (D-491) ; une ligne par défaut : 2.19.0 (D-646) ; aide, élément discret et bouton visible : 3.5.0 (D-664)
+Statut : validé (2026-11-22) — Version : depuis 0.1.0 ; interrupteur par élément : 1.48.0 (D-491) ; une ligne par défaut : 2.19.0 (D-646) ; aide, élément discret et bouton visible : 3.5.0 (D-664) ; deux boutons visibles : 3.8.0 (D-667)
 Validation : docs/validation/components/List-v1.html, docs/validation/components/Results-states-v1.html (états des résultats), docs/validation/components/List-interrupteur-v1.html (interrupteur par élément, D-491), docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05), docs/validation/components/List-fonctionnalites-v1.html (D-664, choix délégués, 2026-12-17)
 
 ## Rôle
@@ -16,7 +16,7 @@ Ne pas l'utiliser pour :
    3. ligne 2 (seulement avec `lines="two"`) : sous-titre en `--fg-2`, coupé ; à droite, statut ou point de non-lu ; la méta reste sur la ligne 1 ;
    4. actions de ligne au survol, deux au plus, à la place de la méta (D-066) ; elles ne changent pas la hauteur de l'élément (D-379) ;
    5. aide (facultative, `help`) : bouton « ? » de 22 px en `--fg-3`, juste après le titre ; son info-bulle dit l'élément en une ou deux phrases (D-664) ;
-   6. bouton toujours visible (facultatif, `itemAction`) : `IconButton` au bout de l'élément, avant l'interrupteur ; même colonne pour tous, place gardée pour un élément qui n'en a pas (D-664) ;
+   6. bouton toujours visible (facultatif, `itemAction`) : `IconButton` au bout de l'élément, avant l'interrupteur ; même colonne pour tous, place gardée pour un élément qui n'en a pas (D-664) ; deux au plus, côte à côte, la place gardée étant celle de l'élément qui en a le plus (D-667) ;
    7. interrupteur (facultatif, `itemToggle`) : `Toggle` sans libellé visible, au bout de l'élément, centré sur sa hauteur, toujours visible ; même colonne pour tous les éléments, place gardée pour un élément qui n'en a pas (D-491).
 2. **En-tête de groupe** (facultatif) : `--fs-sm`, `--fg-3`, sans chevron ; collé en haut pendant le défilement (D-070).
 3. **Pied** : compteur et « Afficher plus » (layout-rules, ListPage).
@@ -33,7 +33,7 @@ Aucune. Les éléments sont séparés par un trait horizontal `--line`, sans ray
 | `searchTerms` / `onClearSearch` | `string[]` / `() => void` | aucun | Critères de la recherche en cours, pour l'état « aucun résultat » (D-086) et la mise en gras du texte trouvé (D-087). |
 | `onAction` | `(id) => void` | — | Ouverture (double-clic ou Entrée), dans une vue fermable (D-021). |
 | `itemActions` | `(item) => { icon, label, onPress }[]` (2 au plus) | aucune | Actions au survol (D-066). |
-| `itemAction` | `(item) => { icon, label, onPress, isDisabled? } \| undefined` | aucun | Bouton-icône toujours visible au bout de l'élément : l'action qui sert l'élément selon son état (« Régler la mémoire » sur ce qui est retenu, « Ajouter la mémoire » sur ce qui ne l'est pas). `label` : nom accessible et info-bulle. Le clic ne sélectionne pas l'élément et n'ouvre rien (D-664). |
+| `itemAction` | `(item) => { icon, label, onPress, isDisabled? } \| { … }[] \| undefined` | aucun | Bouton-icône toujours visible au bout de l'élément : l'action qui sert l'élément selon son état (« Régler la mémoire » sur ce qui est retenu, « Ajouter la mémoire » sur ce qui ne l'est pas). `label` : nom accessible et info-bulle. Le clic ne sélectionne pas l'élément et n'ouvre rien (D-664). Un tableau pose deux boutons au plus, côte à côte (« Relancer », « Désinstaller ») (D-667). |
 | `items[].help` | `string` | aucune | Aide de l'élément : un bouton « ? » après le titre, son texte en info-bulle au survol et au focus ; nom accessible « À propos de <titre> » (D-664). |
 | `items[].muted` | `boolean` | `false` | Élément discret : titre, sous-titre et visuel en `--fg-3` ; un élément offert mais pas retenu, qui reste actif (D-664). |
 | `itemToggle` | `(item) => { label, isSelected, onChange, isDisabled? } \| undefined` | aucun | Interrupteur au bout de l'élément : activer ou suspendre l'élément sur place (une règle, un abonnement), effet immédiat (Toggle, D-137). `label` est son nom accessible (« Activer Relevé du matin »). Le clic sur l'interrupteur ne sélectionne pas l'élément et n'ouvre rien (D-491). |
