@@ -851,3 +851,76 @@ export const InterrupteurDeCase: Story = {
     await waitFor(() => expect(refus).not.toBeChecked());
   },
 };
+
+/** Action dans une case (D-657) : bouton à libellé toujours visible, sans sélectionner la ligne ; attente ; inactif avec une raison. */
+interface Offre { id: string; name: string; version: string; etat: "absent" | "installe" | "bloque" }
+const OFFRES: Offre[] = [
+  { id: "a", name: "Classer les factures", version: "1.2.0", etat: "absent" },
+  { id: "b", name: "Résumer les réunions", version: "2.0.1", etat: "installe" },
+  { id: "c", name: "Suivre les builds", version: "0.4.0", etat: "bloque" },
+];
+const onCellAction = fn();
+function Actions() {
+  const [rows, setRows] = useState(OFFRES);
+  const [sel, setSel] = useState<Set<Key>>(new Set());
+  return (
+    <div className="flex h-[320px] flex-col p-4">
+      <output data-testid="sel" className="mb-2 text-sm text-fg-3">{[...sel].join(",")}</output>
+      <Table
+        label="Modules proposés"
+        columns={[
+          { id: "name", label: "Nom" },
+          { id: "version", label: "Version", align: "end", width: 90 },
+          { id: "action", label: "Action", width: 130, required: true },
+        ]}
+        rows={rows}
+        renderCell={(r, c) => (c === "name" ? r.name : c === "version" ? r.version : "")}
+        selectionMode="single"
+        onSelectionChange={setSel}
+        cellAction={(r, c) => {
+          if (c !== "action") return undefined;
+          if (r.etat === "installe") return { label: "Ouvrir", onPress: () => onCellAction("ouvrir", r.id) };
+          return {
+            label: "Installer",
+            ...(r.etat === "bloque" ? { disabledReason: "Dépendance introuvable : outil-x" } : {}),
+            onPress: () => {
+              onCellAction("installer", r.id);
+              return new Promise<void>((done) =>
+                setTimeout(() => {
+                  setRows((all) => all.map((x) => (x.id === r.id ? { ...x, etat: "installe" } : x)));
+                  done();
+                }, 150),
+              );
+            },
+          };
+        }}
+      />
+    </div>
+  );
+}
+export const ActionDeCase: Story = {
+  render: () => <Actions />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    // Toujours visible, sans survol : un bouton par ligne, nommé avec la ligne.
+    const installer = c.getByRole("button", { name: "Installer Classer les factures" });
+    await expect(installer).toBeVisible();
+    await expect(c.getByRole("button", { name: "Ouvrir Résumer les réunions" })).toBeVisible();
+    // Clic : l'action part, la ligne n'est pas sélectionnée, le bouton attend la réponse.
+    await userEvent.click(installer);
+    await expect(onCellAction).toHaveBeenCalledWith("installer", "a");
+    await expect(c.getByTestId("sel")).toHaveTextContent("");
+    await waitFor(() => expect(c.getByRole("button", { name: "Ouvrir Classer les factures" })).toBeVisible());
+    // Entrée au clavier : l'action, pas l'ouverture de la ligne.
+    const ouvrir = c.getByRole("button", { name: "Ouvrir Résumer les réunions" });
+    ouvrir.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(onCellAction).toHaveBeenCalledWith("ouvrir", "b");
+    await expect(c.getByTestId("sel")).toHaveTextContent("");
+    // Inactif avec une raison : focusable, un clic ne fait rien.
+    const bloque = c.getByRole("button", { name: /^Installer Suivre les builds/ });
+    await expect(bloque).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(bloque);
+    await expect(onCellAction).not.toHaveBeenCalledWith("installer", "c");
+  },
+};

@@ -109,6 +109,12 @@ export interface PageSectionProps {
    * sur le bord haut du cadre avec `framed`) et le bloc porte `aria-busy`. Ignoré hors de l'état `ready`. Défaut : `false`.
    */
   isRefreshing?: boolean;
+  /**
+   * Contenu accolé sous le bandeau (D-658), comme le tableau d'une `ListPage` : le bloc sort de la marge de la page,
+   * son contenu (un `Table`, une `List`) touche les bords gauche et droit ; le titre, la description, les actions,
+   * les états et le pied gardent la marge `--pad`. Ignoré hors bandeau et avec `framed`. Défaut : `false`.
+   */
+  joined?: boolean;
   children?: ReactNode;
 }
 
@@ -123,10 +129,14 @@ export function PageSection({
   framed = false,
   footer,
   isRefreshing = false,
+  joined: joinedProp = false,
   children,
 }: PageSectionProps) {
   const id = useId();
   const m = useMessages();
+  // Accolé seulement sous le bandeau, et sans cadre (D-658).
+  const inZone = useInContentZone();
+  const joined = joinedProp && inZone && !framed;
   const refreshing = isRefreshing && state === "ready";
   const body =
     state === "loading" ? (
@@ -149,16 +159,19 @@ export function PageSection({
     <section
       aria-labelledby={id}
       {...(framed ? { "data-framed": "" } : {})}
+      {...(joined ? { "data-joined": "" } : {})}
       {...(refreshing ? { "aria-busy": true } : {})}
       className={cx(
         "socle-page-section relative min-w-0",
         offscreenSection,
+        // Accolé (D-658) : hors de la marge de la page, le contenu touche les bords.
+        joined && "-mx-(--pad)",
         framed && "socle-box rounded-lg border border-line bg-surface p-(--pad)",
         (framed || hasFooter) && "flex flex-col",
       )}
     >
       {refreshing && framed && <ReloadBar placement="overlay" label={m.refreshing} />}
-      <div className={cx("relative flex items-start gap-3", framed ? "mb-2" : "mb-2.5")}>
+      <div className={cx("relative flex items-start gap-3", framed ? "mb-2" : "mb-2.5", joined && "px-(--pad)")}>
         {/* Sans cadre, la barre passe sous l'en-tête, dans l'écart qui le sépare du contenu (D-426). */}
         {refreshing && !framed && (
           <div className="pointer-events-none absolute inset-x-0 top-full mt-1">
@@ -176,13 +189,14 @@ export function PageSection({
       {/* Contenu prêt : 16 px entre deux blocs, champs comme groupes (D-559). */}
       {state === "ready" && !empty ? (
         <div className="flex min-w-0 flex-col gap-4">{body}</div>
-      ) : framed || hasFooter ? (
-        <div className="min-w-0">{body}</div>
+      ) : framed || hasFooter || joined ? (
+        // Accolé : l'attente, l'erreur et l'état vide restent dans la marge de la page (D-658).
+        <div className={cx("min-w-0", joined && "px-(--pad)")}>{body}</div>
       ) : (
         body
       )}
       {hasFooter && (
-        <div data-section-footer="" className={cx("mt-auto min-w-0", children != null && children !== false && "pt-3")}>
+        <div data-section-footer="" className={cx("mt-auto min-w-0", children != null && children !== false && "pt-3", joined && "px-(--pad)")}>
           {footer}
         </div>
       )}

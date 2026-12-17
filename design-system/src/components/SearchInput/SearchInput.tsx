@@ -55,6 +55,12 @@ export interface SearchInputProps {
   inputRef?: Ref<HTMLInputElement>;
   /** Le focus quitte le champ (D-493) ; un envoi en attente part d'abord : `onChange` a déjà reçu les critères. */
   onBlur?: () => void;
+  /**
+   * Largeur de la barre (D-659). `fixed` (défaut) : 320 px, qui ne rétrécissent pas dans une ligne (D-078). `fit` :
+   * la barre s'élargit pour montrer son texte d'aide entier, raccourci compris, de 320 à 480 px ; la frappe ne change
+   * pas sa largeur. Toute la largeur sur mobile, dans les deux cas.
+   */
+  width?: "fixed" | "fit";
 }
 
 /** Délai et longueur minimale (D-080). */
@@ -79,6 +85,7 @@ export function SearchInput({
   defaultValue,
   inputRef: inputRefProp,
   onBlur,
+  width = "fixed",
 }: SearchInputProps) {
   const { isMac } = useSocle();
   const m = useMessages();
@@ -302,8 +309,10 @@ export function SearchInput({
         }
       }}
       className={cx(
-        // Largeur fixe de 320 px ; toute la largeur sur mobile (D-078). Bord fin (D-073).
-        "socle-box relative flex min-h-(--row-h) w-80 max-tablet:w-full cursor-text items-center gap-1 rounded-md border border-line-strong bg-surface pr-1 pl-2.5 font-sans text-md text-fg-3",
+        // Largeur fixe de 320 px, ou à la mesure du texte d'aide (`fit`, 320 à 480 px) ; elle ne rétrécit pas dans une
+        // ligne (D-078, D-659) ; toute la largeur sur mobile. Bord fin (D-073).
+        width === "fit" ? "w-auto min-w-80 max-w-[480px]" : "w-80",
+        "socle-box relative flex min-h-(--row-h) shrink-0 max-tablet:w-full max-tablet:max-w-none max-tablet:shrink cursor-text items-center gap-1 rounded-md border border-line-strong bg-surface pr-1 pl-2.5 font-sans text-md text-fg-3",
         "hover:border-fg-3",
         // Focus : le bord du cadre prend la couleur `--focus`, sans anneau autour (D-549) ; le champ natif n'en a pas.
         "outline-none",
@@ -353,59 +362,71 @@ export function SearchInput({
           ))}
         </span>
       )}
-      <input
-        ref={setInputRef}
-        role="combobox"
-        aria-label={m.searchIn(label)}
-        aria-expanded={open}
-        aria-controls={open ? listId : undefined}
-        aria-autocomplete={suggestions ? "list" : "none"}
-        aria-activedescendant={activeId}
-        aria-keyshortcuts={ariaShortcut("Mod+F", isMac)}
-        placeholder={tags.length ? "" : m.searchIn(label)}
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          setArmed(false);
-          requestSuggestions(e.target.value);
-          emitLater(e.target.value, tags);
-        }}
-        onKeyDown={onKeyDown}
-        onFocus={() => setFocused(true)}
-        onBlur={() => {
-          setFocused(false);
-          setArmed(false);
-          setExpanded(false);
-          setOpen(false);
-          if (onBlur) {
-            // L'app enregistre souvent à la sortie : elle reçoit d'abord les critères en attente (D-493).
-            if (sendPending.current) emitNow(text, tags);
-            onBlur();
-          }
-        }}
-        className="h-[calc(var(--row-h)-2px)] min-w-20 flex-1 border-0 bg-transparent p-0 px-0.5 font-[inherit] text-[length:inherit] text-fg outline-none placeholder:text-fg-3"
-      />
-      {/* Zone d'état toujours présente, texte masqué : l'annonce « Recherche en cours » est fiable. */}
-      {suggestions && (
-        <span role="status" className="sr-only">
-          {sugg.status === "loading" && open ? m.searching : ""}
-        </span>
-      )}
-      {sugg.status === "loading" && open && <Spinner decorative />}
-      {!filled && !focused && (
-        <kbd className="mr-1 shrink-0 rounded-sm border border-line-strong px-1.5 font-sans text-xs leading-4 text-fg-3">{formatShortcut("Mod+F", isMac, m)}</kbd>
-      )}
-      {filled && (
-        <button
-          type="button"
-          aria-label={m.clearAll}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={clearAll}
-          className={cx(buttonReset, "inline-grid size-[22px] shrink-0 place-items-center rounded-sm text-fg-2 outline-none hover:bg-selected hover:text-fg focus-visible:bg-selected focus-visible:text-fg")}
-        >
-          <X size={14} />
-        </button>
-      )}
+      {/* `fit` : un double invisible du texte d'aide, dans la même case de grille, donne sa largeur au champ (D-659). */}
+      <span className="grid min-w-20 flex-1">
+        {width === "fit" && (
+          <span aria-hidden className="invisible col-start-1 row-start-1 h-0 overflow-hidden ps-0.5 pe-[3px] whitespace-pre">
+            {m.searchIn(label)}
+          </span>
+        )}
+        <input
+          ref={setInputRef}
+          role="combobox"
+          aria-label={m.searchIn(label)}
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-autocomplete={suggestions ? "list" : "none"}
+          aria-activedescendant={activeId}
+          aria-keyshortcuts={ariaShortcut("Mod+F", isMac)}
+          placeholder={tags.length ? "" : m.searchIn(label)}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setArmed(false);
+            requestSuggestions(e.target.value);
+            emitLater(e.target.value, tags);
+          }}
+          onKeyDown={onKeyDown}
+          onFocus={() => setFocused(true)}
+          onBlur={() => {
+            setFocused(false);
+            setArmed(false);
+            setExpanded(false);
+            setOpen(false);
+            if (onBlur) {
+              // L'app enregistre souvent à la sortie : elle reçoit d'abord les critères en attente (D-493).
+              if (sendPending.current) emitNow(text, tags);
+              onBlur();
+            }
+          }}
+          className="col-start-1 row-start-1 h-[calc(var(--row-h)-2px)] w-full min-w-0 border-0 bg-transparent p-0 px-0.5 font-[inherit] text-[length:inherit] text-fg outline-none placeholder:text-fg-3"
+        />
+      </span>
+      {/* `fit` : attente, raccourci et « Tout effacer » dans une zone de largeur fixe, pour que le focus et la frappe
+          ne changent pas la largeur de la barre (D-659). */}
+      <span className={width === "fit" ? "flex w-12 shrink-0 items-center justify-end gap-1" : "contents"}>
+        {/* Zone d'état toujours présente, texte masqué : l'annonce « Recherche en cours » est fiable. */}
+        {suggestions && (
+          <span role="status" className="sr-only">
+            {sugg.status === "loading" && open ? m.searching : ""}
+          </span>
+        )}
+        {sugg.status === "loading" && open && <Spinner decorative />}
+        {!filled && !focused && (
+          <kbd className="mr-1 shrink-0 rounded-sm border border-line-strong px-1.5 font-sans text-xs leading-4 text-fg-3">{formatShortcut("Mod+F", isMac, m)}</kbd>
+        )}
+        {filled && (
+          <button
+            type="button"
+            aria-label={m.clearAll}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={clearAll}
+            className={cx(buttonReset, "inline-grid size-[22px] shrink-0 place-items-center rounded-sm text-fg-2 outline-none hover:bg-selected hover:text-fg focus-visible:bg-selected focus-visible:text-fg")}
+          >
+            <X size={14} />
+          </button>
+        )}
+      </span>
       <TopLayer anchor={fieldRef}>
         <Popover triggerRef={fieldRef} isOpen={open && optionCount > 0} onOpenChange={setOpen} isNonModal placement="bottom start" offset={4} containerPadding={8} className={cx(popoverClass, "w-80")}>
           <div id={listId} role="listbox" aria-label={m.suggestions} onMouseDown={(e) => e.preventDefault()}>

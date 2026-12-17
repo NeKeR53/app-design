@@ -130,6 +130,56 @@ export const Debordement: Story = {
   },
 };
 
+/** Dans une ligne avec un autre contrôle, la barre garde ses 320 px et son texte d'aide entier (D-078, D-659). */
+export const LargeurFixeDansUneLigne: Story = {
+  render: () => (
+    <div className="flex w-[560px] min-w-0 items-center gap-3">
+      <SearchInput label="les modules" onChange={() => {}} />
+      <Button>Un bouton au libellé assez long pour serrer la ligne</Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(Math.round(c.getByRole("search").getBoundingClientRect().width)).toBe(320);
+    // Le texte d'aide tient dans le champ : sa largeur mesurée dans la police du champ.
+    const input = c.getByRole("combobox") as HTMLInputElement;
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    const style = getComputedStyle(input);
+    ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    await expect(ctx.measureText(input.placeholder).width).toBeLessThanOrEqual(input.clientWidth);
+  },
+};
+
+/** `width="fit"` : la barre s'élargit à son texte d'aide entier, de 320 à 480 px ; ni le focus ni la frappe ne la changent (D-659). */
+export const LargeurAuTexteDAide: Story = {
+  render: () => (
+    <div className="flex w-[720px] min-w-0 items-center gap-3">
+      <SearchInput label="les modules proposés par vos sources" width="fit" onChange={() => {}} />
+      <SearchInput label="les modules" width="fit" onChange={() => {}} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const [long, short] = c.getAllByRole("search") as [HTMLElement, HTMLElement];
+    const input = within(long).getByRole("combobox") as HTMLInputElement;
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    const style = getComputedStyle(input);
+    ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const width = long.getBoundingClientRect().width;
+    // Plus large que 320 px, et le texte d'aide tient.
+    await expect(width).toBeGreaterThan(320);
+    await expect(width).toBeLessThanOrEqual(480);
+    await expect(ctx.measureText(input.placeholder).width).toBeLessThanOrEqual(input.clientWidth);
+    // Un texte d'aide court garde 320 px.
+    await expect(Math.round(short.getBoundingClientRect().width)).toBe(320);
+    // Focus puis frappe : même largeur.
+    await userEvent.click(input);
+    await expect(long.getBoundingClientRect().width).toBe(width);
+    await userEvent.type(input, "ja");
+    await expect(long.getBoundingClientRect().width).toBe(width);
+  },
+};
+
 /** Étiquette trop longue : coupée à 160 px, info-bulle au survol ou mise en avant au clavier. */
 export const EtiquetteLongue: Story = {
   render: () => <Demo withSuggestions={false} />,

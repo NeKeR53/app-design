@@ -1,5 +1,5 @@
 # Page
-Statut : validé (2026-11-26) — Version : depuis 0.3.0 ; `PageGrid` depuis 1.20.0 ; dépôt de fichiers depuis 1.22.0 ; `PageSection` encadrée et pied depuis 1.25.0 ; place de l’anneau de focus dans la barre depuis 1.26.0 ; `isRefreshing` depuis 1.27.0 ; `PageGrid columns="fill"` depuis 1.55.0 ; actions dans la barre du haut depuis 1.66.0 ; `PageGrid columns="main-side"` depuis 1.85.0 ; `PageGrid dividers` depuis 3.1.0, accolée sous le bandeau depuis 3.1.1
+Statut : validé (2026-11-26) — Version : depuis 0.3.0 ; `PageGrid` depuis 1.20.0 ; dépôt de fichiers depuis 1.22.0 ; `PageSection` encadrée et pied depuis 1.25.0 ; place de l’anneau de focus dans la barre depuis 1.26.0 ; `isRefreshing` depuis 1.27.0 ; `PageGrid columns="fill"` depuis 1.55.0 ; actions dans la barre du haut depuis 1.66.0 ; `PageGrid columns="main-side"` depuis 1.85.0 ; `PageGrid dividers` depuis 3.1.0, accolée sous le bandeau depuis 3.1.1 ; `PageSection joined` depuis 3.2.0
 Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/DetailPage-v1.html ; `PageGrid` et vue d'ensemble : par délégation de l'utilisateur, 2026-11-26 — docs/validation/components/PageGrid-v1.html ; dépôt de fichiers : par délégation de l'utilisateur, 2026-11-26 — docs/validation/components/PageDepot-v1.html (Q1 A, Q2 A) ; `PageSection` encadrée et pied : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/PageSection-v1.html (Q1 A, Q2 A) ; `isRefreshing` et « UI d'abord » : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/Relecture-Graphique-Suivi-v1.html (Q1 A, Q2 A, Q3 A) ; actions dans la barre du haut : par l'utilisateur, 2026-12-03 — docs/validation/components/BarreDuHaut-actions-v1.html ; `main-side` : demande d'Alexandre, 2026-12-08, choix délégués ; `dividers` : demande d'Alexandre, 2026-12-17, choix délégués — docs/validation/components/PageGrid-traits-v1.html
 
 ## Rôle
@@ -64,6 +64,7 @@ Aucune.
 | `PageSection` : `empty` | `{ title: string; description?: string; action?: Action }` | aucun | Donné, il remplace le contenu par un `EmptyState` compact (D-216). |
 | `PageSection` : `framed` | `boolean` | `false` | Bloc encadré et compact, pour une `PageGrid` (D-423). |
 | `PageSection` : `footer` | `ReactNode` | aucun | Pied du bloc, collé en bas : une ligne d'état, une barre d'avancement (D-423). |
+| `PageSection` : `joined` | `boolean` | `false` | Sous le bandeau : le bloc sort de la marge de la page, son contenu (`Table`, `List`) touche les bords gauche et droit, comme une `ListPage` ; titre, description, actions, états et pied gardent la marge `--pad`. Ignoré hors bandeau et avec `framed` (D-658). |
 | `PageSection` : `isRefreshing` | `boolean` | `false` | Relecture en fond du bloc : contenu gardé, barre de 2 px sous l'en-tête (sur le bord haut du cadre avec `framed`), `aria-busy`. Ignoré hors de `ready` (D-426). |
 | `PageGrid` : `columns` | `2 \| 3 \| 4 \| "fill" \| "main-side"` | `2` | Colonnes égales quand la place le permet ; moins de colonnes quand une colonne passerait sous 240 px (D-403). `fill` : cartes du même type (D-540). `main-side` : l'objet principal, puis sa colonne latérale de 360 à 420 px (D-595). |
 | `PageGrid` : `dividers` | `boolean` | `false` | Traits entre les blocs, sans cadre ; accolée comme un tableau sous le bandeau : une grille de blocs de même rang (un élément suivi par bloc) qu'un écart seul ne sépare pas assez (D-656). Colonnes 2, 3 ou 4 ; ignoré avec `fill` et `main-side`. |
@@ -106,6 +107,7 @@ Aucune.
 | `PageGrid` : moins de colonnes quand la grille rétrécit, jamais sous 240 px par colonne ; 4 passe à 2 (D-403) | verrouillé | `GrilleEtroite` |
 | `PageGrid columns="main-side"` : colonne latérale de 360 à 420 px, l'objet prend le reste ; sous 840 px, la colonne latérale passe dessous ; dans `Page fill`, les deux remplissent la hauteur, séparées par un trait (D-595) | réglable par page (`columns`) | `PrincipalEtLaterale`, `PrincipalEtLateraleEtroite`, `PrincipalEtLateraleRemplissent` |
 | `PageGrid dividers` hors bandeau : trait de 1 px au milieu de l'écart de 24 px, jamais au bord ; blocs sans cadre, même hauteur, pied collé en bas (D-656) | réglable par page (`dividers`) | `GrilleATraitsHorsBandeau` |
+| `PageSection joined` sous le bandeau : contenu contre les bords gauche et droit, titres et états dans la marge `--pad` ; hors bandeau, ignoré (D-658) | réglable par bloc (`joined`) | `SectionsAccolees`, `SectionAccoleeHorsBandeau` |
 | `PageGrid dividers` sous le bandeau : accolée au bandeau et aux bords, blocs à marge `--pad`, trait sous chaque ligne et entre les colonnes ; bloc suivant dans la marge de la page (D-656, D-608) | verrouillé | `GrilleATraits` |
 | Dépôt de fichiers sur toute la page ; un glisser qui sort ou finit ailleurs retire le cadre ; un dépôt déjà pris par un enfant (`FileUpload`, `ChatComposer`) n'est pas compté deux fois ; sans `onDropFiles`, aucun cadre (D-418) | réglable par l'app (`onDropFiles`) | `DepotDeFichiers`, `Zones` |
 | `isDraggingFiles` affiche le cadre sans dépôt DOM ; `dropLabel` change son texte (D-418) | réglable par l'app (`isDraggingFiles`, `dropLabel`) | `DepotSignaleParLApp` |
@@ -146,7 +148,7 @@ Zone `main` d'AppShell. `PageSection` : dans `Page` et `DetailPage`. `PageGrid` 
 Contient `ActionBar`, `Skeleton`, `EmptyState`, `Button`, et le cadre de dépôt partagé avec `ListPage` et `ChatPage`. Les zones reçoivent des composants du socle (`Select`, `ComboBox`, `Table`, `List`, `Tabs`…). Ne contient pas d'autre gabarit, sauf `ChatPage layout="container"` dans la colonne latérale d'une grille `main-side` (D-595). `PageGrid` reçoit des `PageSection`, des `Card` et des composants du socle ; pas une autre `PageGrid`.
 
 ## Décisions
-D-085, D-111, D-113, D-117, D-154, D-159, D-165, D-166, D-213, D-214, D-215, D-216, D-217, D-218, D-382, D-403, D-404, D-416, D-418, D-423, D-426, D-427, D-561, D-575, D-656
+D-085, D-111, D-113, D-117, D-154, D-159, D-165, D-166, D-213, D-214, D-215, D-216, D-217, D-218, D-382, D-403, D-404, D-416, D-418, D-423, D-426, D-427, D-561, D-575, D-656, D-658
 
 ## Questions ouvertes
 Aucune.

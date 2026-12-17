@@ -1,5 +1,5 @@
 # SearchInput
-Statut : validé (2026-11-22) — Version : depuis 0.1.0
+Statut : validé (2026-11-22) — Version : depuis 0.1.0 ; `width` depuis 3.2.0
 Validation : docs/validation/components/SearchField-v3.html (barre seule). Pages remplacées : SearchField-v1.html, SearchField-v2.html.
 
 ## Rôle
@@ -12,7 +12,7 @@ Ne pas l'utiliser pour :
 - filtrer par une propriété (statut, type, personne) : un bouton de filtre avec un `DropdownMenu` à choix (D-074, D-141).
 
 ## Anatomie
-1. **Champ** (obligatoire), hauteur `--row-h`, largeur fixe de 320 px (D-078), rayon de 8 px (D-040), fond `--surface` et bord de 1 px `--line-strong` (D-073).
+1. **Champ** (obligatoire), hauteur `--row-h`, largeur fixe de 320 px, qui ne rétrécit pas dans une ligne (D-078, D-659), ou à la mesure du texte d'aide avec `width="fit"`, de 320 à 480 px (D-659) ; toute la largeur sur mobile, rayon de 8 px (D-040), fond `--surface` et bord de 1 px `--line-strong` (D-073).
 2. **Loupe** à gauche (obligatoire), 16 px, `--fg-3`.
 3. **Étiquettes** (si `tagMode` ; 0 ou plus), avant le texte en cours (D-071, D-072) : libellé, puis × ; rayon de 4 px, car elles sont placées dans un autre contrôle (D-040). Quand elles ne tiennent plus, « +n » résume les plus anciennes ; un clic sur « +n » les affiche toutes, sur plusieurs lignes, tant que le champ garde le focus (D-078).
 4. **Texte en cours**, avec le texte d'aide « Rechercher dans <page> » quand il n'y a ni étiquette ni texte.
@@ -35,6 +35,7 @@ Aucune variante visuelle : fond `--surface`, bord `--line-strong` ; au survol, b
 | `value` | `string` | aucun | Texte du champ, piloté par l'app : recherche enregistrée restaurée, champ vidé depuis ailleurs (D-493). |
 | `defaultValue` | `string` | `""` | Texte de départ, sans pilotage (D-493). |
 | `inputRef` | `Ref<HTMLInputElement>` | aucune | Élément saisi : l'app lui donne le focus (commande « Rechercher » d'une palette) (D-493). |
+| `width` | `"fixed" \| "fit"` | `"fixed"` | `fixed` : 320 px (D-078). `fit` : la barre s'élargit pour montrer son texte d'aide entier, raccourci compris, de 320 à 480 px ; ni le focus ni la frappe ne changent sa largeur. Pour un texte d'aide long (D-659). |
 | `onBlur` | `() => void` | aucune | Le focus quitte le champ ; un envoi en attente part d'abord (D-493). |
 
 **Texte piloté par l'app (D-493).** Sans `value`, le champ garde son texte : rien ne change. Avec `value` :
@@ -76,6 +77,8 @@ Aucune variante visuelle : fond `--surface`, bord `--line-strong` ; au survol, b
 | Envoi des critères et demande de suggestions : à partir de 2 caractères, après 300 ms sans frappe (D-080) ; immédiat pour une étiquette, « Tout effacer » et Échap ; jamais deux fois les mêmes (D-079) | verrouillé | `Envoi` |
 | Les critères sont gardés pour la page pendant la session | verrouillé | `Memorisation` |
 | Texte piloté par l'app (`value`) : restauré ou vidé sans rappeler `onChange` ; l'écho du dernier envoi ne retouche pas le texte ; `inputRef` donne le focus ; `onBlur` après l'envoi en attente ; sans ces options, rien ne change (D-493) | réglable par l'app | `PiloteParLApp` |
+| Largeur fixe de 320 px, même dans une ligne serrée (D-659) | verrouillé | `LargeurFixeDansUneLigne` |
+| `width="fit"` : largeur du texte d'aide entier, de 320 à 480 px ; ni le focus ni la frappe ne la changent (D-659) | réglable par l'app (`width`) | `LargeurAuTexteDAide` |
 | Largeur fixe ; débordement : « +n » résume les étiquettes les plus anciennes, jamais coupées ; clic sur « +n » : toutes visibles (D-078) | verrouillé | `Debordement` |
 
 ## Contenu
@@ -107,7 +110,7 @@ Seules les erreurs de suggestions sont gérées ici : une ligne « Suggestions i
 Contient une icône interne (D-028), des `IconButton` (×) et une liste au style du `DropdownMenu`. Se combine avec `Table` ou `List`, sans les contenir.
 
 ## Décisions
-D-006, D-028, D-040, D-047, D-071, D-072, D-073, D-074, D-075, D-077, D-078, D-079, D-080, D-081, D-082, D-083, D-141 ; D-493
+D-006, D-028, D-040, D-047, D-071, D-072, D-073, D-074, D-075, D-077, D-078, D-079, D-080, D-081, D-082, D-083, D-141 ; D-493, D-659
 
 ## Questions ouvertes
 Aucune.

@@ -2,6 +2,16 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.2.0] — 2026-12-17
+
+### Ajouté
+- `Table cellAction` (D-657) : un bouton secondaire `sm` à libellé, toujours visible, dans une case ; un clic, Entrée ou Espace agissent sans sélectionner la ligne ; inactif avec une raison (`disabledReason`) ; attente pendant une promesse. Type `TableCellAction`.
+- `SearchInput width="fit"` (D-659) : la barre s'élargit pour montrer son texte d'aide entier, de 320 à 480 px ; ni le focus ni la frappe ne changent sa largeur.
+- `PageSection joined` (D-658) : sous le bandeau, le contenu du bloc (tableau, liste) touche les bords de la page, comme une `ListPage` ; titre, actions et états gardent la marge. Ignoré hors bandeau.
+
+### Corrigé
+- `SearchInput` (D-659, D-078) : la barre garde sa largeur dans une ligne flexible, au lieu de rétrécir et de couper son texte d'aide.
+
 ## [3.1.1] — 2026-12-17
 
 ### Corrigé

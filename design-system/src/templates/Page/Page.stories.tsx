@@ -374,6 +374,68 @@ export const GrilleATraitsHorsBandeau: Story = {
   },
 };
 
+/** Sections accolées sous le bandeau (D-658) : le tableau touche les bords, comme celui d'une `ListPage` ; titres dans la marge. */
+const offers = [
+  { id: "a", name: "Classer les factures", version: "1.2.0" },
+  { id: "b", name: "Résumer les réunions", version: "2.0.1" },
+  { id: "c", name: "Suivre les builds", version: "0.4.0" },
+];
+export const SectionsAccolees: Story = {
+  render: () => (
+    <Frame width={960} height={480}>
+      <Page toolbar={<Filters />} toolbarAppearance="band">
+        <PageSection title="Modules proposés" description="Ce que proposent vos sources." joined>
+          <Table
+            label="Modules proposés"
+            columns={[{ id: "name", label: "Nom" }, { id: "version", label: "Version", align: "end", width: 90 }]}
+            rows={offers}
+            selectionMode="none"
+          />
+        </PageSection>
+        <PageSection title="Sources" joined state="loading" />
+        <PageSection title="Notes">
+          <p className="m-0">Un bloc sans `joined` garde la marge de la page.</p>
+        </PageSection>
+      </Page>
+    </Frame>
+  ),
+  play: async ({ canvasElement }) => {
+    const content = canvasElement.querySelector<HTMLElement>("[data-page-content]")!.getBoundingClientRect();
+    const c = within(canvasElement);
+    const offersSection = c.getByRole("region", { name: "Modules proposés" });
+    await expect(offersSection).toHaveAttribute("data-joined");
+    // Le tableau touche les bords gauche et droit de la page.
+    const grid = within(offersSection).getByRole("grid").getBoundingClientRect();
+    await expect(Math.round(grid.left)).toBe(Math.round(content.left));
+    await expect(Math.round(grid.right)).toBe(Math.round(content.right));
+    // Les titres restent alignés sur la marge de la page, accolés ou non ; l'attente aussi.
+    const pad = c.getByRole("heading", { name: "Notes" }).getBoundingClientRect().left;
+    await expect(Math.round(c.getByRole("heading", { name: "Modules proposés" }).getBoundingClientRect().left)).toBe(Math.round(pad));
+    await expect(Math.round(c.getByRole("heading", { name: "Sources" }).getBoundingClientRect().left)).toBe(Math.round(pad));
+    await expect(Math.round(pad - content.left)).toBeGreaterThan(0);
+    await expect(c.getByRole("region", { name: "Notes" })).not.toHaveAttribute("data-joined");
+  },
+};
+
+/** Hors bandeau, `joined` est ignoré : le bloc garde la marge de la page (D-658). */
+export const SectionAccoleeHorsBandeau: Story = {
+  render: () => (
+    <Frame width={960} height={320}>
+      <Page toolbar={<Filters />}>
+        <PageSection title="Modules proposés" joined>
+          <Table label="Modules proposés" columns={[{ id: "name", label: "Nom" }]} rows={offers} selectionMode="none" />
+        </PageSection>
+      </Page>
+    </Frame>
+  ),
+  play: async ({ canvasElement }) => {
+    const content = canvasElement.querySelector<HTMLElement>("[data-page-content]")!.getBoundingClientRect();
+    const section = within(canvasElement).getByRole("region", { name: "Modules proposés" });
+    await expect(section).not.toHaveAttribute("data-joined");
+    await expect(Math.round(within(section).getByRole("grid").getBoundingClientRect().left)).toBeGreaterThan(Math.round(content.left));
+  },
+};
+
 /** Quatre chiffres clés sur une ligne, de même hauteur (D-403, D-361). */
 export const GrilleDeCartes: Story = {
   render: () => (

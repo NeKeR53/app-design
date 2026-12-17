@@ -20,6 +20,7 @@ import { InGridContext } from "../Badge/Badge";
 import { Skeleton as Bar, SkeletonGroup } from "../Skeleton/Skeleton";
 import { OverflowTooltip } from "../Tooltip/OverflowTooltip";
 import { Toggle } from "../Toggle/Toggle";
+import { Button as SocleButton } from "../Button/Button";
 
 export interface TableColumn {
   id: string;
@@ -69,6 +70,21 @@ export interface TableCellSwitch {
   isDisabled?: boolean;
 }
 
+/**
+ * Action d'une case (D-657) : un bouton secondaire `sm` à libellé, toujours visible, pour l'action principale de la
+ * ligne qui dépend de son état (Installer, Mettre à jour, Ouvrir). `onPress` peut rendre une promesse : le bouton
+ * montre son attente jusqu'à la réponse.
+ */
+export interface TableCellAction {
+  /** Libellé visible, un verbe court : « Installer ». */
+  label: string;
+  onPress: () => void | Promise<unknown>;
+  /** Inactif avec une raison, donnée en info-bulle et au lecteur d'écran. */
+  disabledReason?: string;
+  /** Nom accessible ; défaut : le libellé puis le titre de la ligne (« Installer Jenkins »). */
+  accessibleLabel?: string;
+}
+
 /** Ton d'une case en écart (D-440) : jamais pour une case saine. */
 export type TableCellTone = "warning" | "danger";
 
@@ -115,6 +131,12 @@ export interface TableBaseProps<T extends { id: string }> extends ResultsStatePr
    * sélectionner la ligne ; `undefined` laisse la case simple.
    */
   cellSwitch?: (row: T, columnId: string) => TableCellSwitch | undefined;
+  /**
+   * Action d'une case (D-657), pas dans la colonne principale : un bouton secondaire `sm` à libellé, toujours
+   * visible ; un clic, Entrée ou Espace le lancent sans sélectionner ni ouvrir la ligne. `undefined` laisse la case
+   * simple.
+   */
+  cellAction?: (row: T, columnId: string) => TableCellAction | undefined;
   /**
    * Matrice d'objets : ton d'une case en écart (arrêté, autre version, en échec). Fond léger et trait de ce ton ;
    * la pastille et le mot de l'état restent dans la case. `undefined` : case sans fond (D-440).
@@ -212,6 +234,7 @@ function TableView<T extends { id: string }>({
   rowActions,
   cellMenu,
   cellSwitch,
+  cellAction,
   cellTone,
   storageId,
   isLoading,
@@ -542,7 +565,7 @@ function TableView<T extends { id: string }>({
             <TableBody
               items={firstLoad ? [] : items}
               // Les cellules se redessinent quand la recherche ou le rendu change, même avec les mêmes lignes (D-087).
-              dependencies={[terms.join("\u0000"), renderCell, rowActions, cellMenu, cellSwitch, cellTone, [...expanded].join("\u0000"), [...loadingKids].join("\u0000"), loadedKids]}
+              dependencies={[terms.join("\u0000"), renderCell, rowActions, cellMenu, cellSwitch, cellAction, cellTone, [...expanded].join("\u0000"), [...loadingKids].join("\u0000"), loadedKids]}
               renderEmptyState={() =>
                 firstLoad ? <Skeleton cols={columns.length} /> : empty ? <NoResults terms={terms} onClearSearch={onClearSearch} /> : null
               }
@@ -605,6 +628,14 @@ function TableView<T extends { id: string }>({
                       return (
                         <Cell key={col.id} className={cx(vCell, "border-b border-line whitespace-nowrap", rowH, padX, insetFocusRing)}>
                           <CellSwitch toggle={toggle} />
+                        </Cell>
+                      );
+                    // Action d'une case (D-657) : un bouton toujours visible, qui agit sans sélectionner la ligne.
+                    const act = i > 0 ? cellAction?.(row, col.id) : undefined;
+                    if (act)
+                      return (
+                        <Cell key={col.id} className={cx(vCell, "border-b border-line whitespace-nowrap", rowH, padX, insetFocusRing)}>
+                          <CellAction action={act} rowTitle={rowTitle(row)} align={col.align} />
                         </Cell>
                       );
                     // Case d'une matrice : toute la case ouvre son menu (D-439) ; une case en écart prend son ton (D-440).
@@ -854,6 +885,43 @@ function CellSwitch({ toggle }: { toggle: TableCellSwitch }) {
       >
         {toggle.label}
       </Toggle>
+    </span>
+  );
+}
+
+function CellAction({ action, rowTitle, align }: { action: TableCellAction; rowTitle: string | undefined; align: TableColumn["align"] }) {
+  const [pending, setPending] = useState(false);
+  const stop = (event: { stopPropagation: () => void }) => event.stopPropagation();
+  return (
+    <span
+      className={cx("flex h-full min-w-0 items-center", align === "end" && "justify-end")}
+      onPointerDown={stop}
+      onClick={stop}
+      onDoubleClick={stop}
+      onKeyDown={(event) => {
+        if (event.key === " " || event.key === "Enter") event.stopPropagation();
+      }}
+    >
+      <SocleButton
+        size="sm"
+        variant="secondary"
+        aria-label={action.accessibleLabel ?? (rowTitle ? `${action.label} ${rowTitle}` : action.label)}
+        isPending={pending}
+        {...(action.disabledReason ? { disabledReason: action.disabledReason } : {})}
+        onPress={() => {
+          if (pending) return;
+          const result = action.onPress();
+          if (result && typeof (result as Promise<unknown>).then === "function") {
+            setPending(true);
+            (result as Promise<unknown>).then(
+              () => setPending(false),
+              () => setPending(false),
+            );
+          }
+        }}
+      >
+        {action.label}
+      </SocleButton>
     </span>
   );
 }
