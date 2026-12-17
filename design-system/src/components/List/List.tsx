@@ -338,7 +338,7 @@ function ListView({
 
   return (
     <div
-      // Une liste à traits s'accole dans une section `joined` de SettingsPage (D-668) ; sans traits, elle garde la marge.
+      // Repère d'une liste à traits (les Réglages ne l'accolent plus, D-671).
       {...(dividers ? { "data-edge-content": "" } : {})}
       className="socle-box relative flex min-h-0 flex-1 flex-col font-sans text-md text-fg"
       {...rowMenuProps}

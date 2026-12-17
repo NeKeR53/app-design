@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.10.0] — 2026-12-17
+
+### Modifié
+- Réglages : rien ne touche les bords (D-671, remplace D-668 et D-669). Une rubrique pleine de `SettingsPage` a la marge des autres rubriques : le titre de sa `ListPage` tombe à la place du titre d'une rubrique, sa barre d'outils, son tableau et son pied gardent la marge. `SettingsSection.joined` est déprécié et sans effet : le tableau d'une section reste aligné sur son titre. Retiré à la prochaine version majeure.
+
 ## [3.9.0] — 2026-12-17
 
 ### Ajouté

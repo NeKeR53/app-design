@@ -5012,3 +5012,13 @@
 - Options écartées : la dernière colonne grandit toujours, même sans `grow` déclaré (change tous les tableaux `fill` existants : version majeure, sans demande) ; première colonne réglable tout en prenant la place restante (une fois réglée, plus aucune colonne ne prend le reste : vide à droite ou défilement, la raison de D-477) ; ne jamais masquer une colonne `grow` (va contre D-660, qui masque d'abord le moins utile).
 - Compatibilité : seul change le cas où toutes les colonnes `grow` sont masquées ; c'est le comportement annoncé par D-477 et D-530 (« dès qu'une colonne grandit, la première prend sa largeur »). Version mineure, en correction.
 - Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/Reglages-accoles-v1.html ; story `ColonneQuiGranditMasquee`.
+
+## D-671 — Réglages : rien ne touche les bords
+
+- Date : 2026-12-17
+- Portée : `SettingsPage` (rubrique pleine, D-644 ; `SettingsSection.joined`, D-668) et `ListPage` dans une rubrique pleine (D-669). Remplace D-668 et D-669.
+- Décision : dans les Réglages, tout garde la marge de la rubrique (`--settings-pad`, 16 px en étroit). Une rubrique pleine a la même marge que les autres : la `ListPage` qu'elle porte place son titre à l'endroit du titre d'une rubrique (même retrait, même hauteur), et sa barre d'outils, son tableau et son pied gardent la marge. `SettingsSection.joined` devient sans effet et déprécié : le `Table` ou la `List` d'une section reste aligné sur le titre. La marge de la rubrique pleine passe par une variable propre (`--settings-zone-pad`) : `--pad` ne change pas, un `Drawer` ou une `Card` de la rubrique gardent la leur.
+- Raison : Alfred, 17 décembre 2026. Alexandre : les rubriques Modules, Skills et Comptes et clés « ne ressemblent absolument pas aux autres pages » des Réglages ; il faut de la marge, et les tableaux ne doivent pas toucher la bordure. Avec D-668 et D-669, le titre d'une rubrique pleine était à 12 px du bord au lieu de 24, et les tableaux touchaient les bords.
+- Options écartées : garder `joined` pour les sections et ne corriger que la rubrique pleine (les tableaux de Marketplaces ou d'Accès toucheraient encore les bords, contre la demande) ; retirer `joined` du type (version majeure pour une option sans effet) ; surcharger `--pad` dans la rubrique pleine (agrandit aussi la marge d'un `Drawer` ou d'une `Card` posés là).
+- Compatibilité : seul le rendu change, dans les Réglages. Version mineure.
+- Validation : demande d'Alexandre, 17 décembre 2026. Page docs/validation/components/Reglages-marges-v1.html ; stories `RubriquePleine`, `TableauDansUneSection`, `TableauDansUneSectionEtroite`.

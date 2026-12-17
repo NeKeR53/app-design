@@ -26,7 +26,7 @@ import { ActionBar, confirmRequest, type Action } from "../../patterns/ActionBar
 import { formatShortcut, isUsableShortcut, shortcutFromEvent } from "../../lib/shortcut";
 import { useMessages, useNotify, useSocle, useStoredState } from "../../provider/SocleProvider";
 import { offscreenSection } from "../../lib/offscreen";
-import { EdgeZoneContext } from "../../lib/edgeZone";
+import { SettingsZoneContext } from "../../lib/edgeZone";
 
 /* ---------- Modèle (D-200) ---------- */
 
@@ -184,9 +184,8 @@ export interface SettingsSection {
   /** Contenu libre sous les lignes : un composant de Socle (`Table`, `List`). */
   content?: ReactNode;
   /**
-   * Contenu accolé (D-668), comme `PageSection joined` (D-666) : le `Table` ou la `List` à traits du contenu touche les
-   * bords gauche et droit de la rubrique. Le titre, la description, les actions, les lignes de réglage, l'attente,
-   * le message vide et le reste du contenu (une `Alert`, un `EmptyState`) gardent la marge. Défaut : `false`.
+   * @deprecated Sans effet depuis 3.10.0 (D-671) : dans les Réglages, un tableau ou une liste garde la marge de la
+   * rubrique, comme le reste. Retiré à la prochaine version majeure.
    */
   joined?: boolean;
   /** Squelettes à la place des lignes et du contenu ; le titre et les actions restent (D-453). */
@@ -216,8 +215,8 @@ export interface SettingsCategory {
   /**
    * Rubrique pleine (D-644) : un contenu qui prend toute la zone de la rubrique, à la place des sections. Pour une
    * liste qu'on cherche et qui ouvre une fiche : `ListPage`, ou un `Workspace` avec la liste au centre et un `Drawer`
-   * à droite. Il porte son propre titre (l'en-tête de `ListPage`) et défile seul ; le gabarit ne dessine ni titre
-   * visible, ni marges.
+   * à droite. Il porte son propre titre (l'en-tête de `ListPage`) et défile seul. Il a la marge des autres rubriques,
+   * et son titre tombe à la même hauteur (D-671).
    */
   content?: ReactNode;
   /** Squelettes à la place des sections (D-209). */
@@ -848,9 +847,6 @@ function Section({ section, narrow }: { section: SettingsSection; narrow: boolea
       className={cx(
         "mt-7 first:mt-4",
         offscreenSection,
-        // Accolé (D-668) : la section va d'un bord à l'autre (son confinement découpe ce qui déborde) ; son contenu
-        // garde la marge, sauf le tableau ou la liste.
-        section.joined && (narrow ? "-mx-4 px-4" : "-mx-(--settings-pad) px-(--settings-pad)"),
       )}
       aria-label={section.title}
     >
@@ -901,19 +897,8 @@ function Section({ section, narrow }: { section: SettingsSection; narrow: boolea
             <p className="m-0 border-b border-line py-3 text-sm text-fg-3">{section.emptyMessage}</p>
           )}
           {section.content && (
-            <div
-              {...(section.joined ? { "data-joined": "" } : {})}
-              className={cx(
-                "mt-3",
-                // Accolé (D-668) : un tableau et une liste à traits (`data-edge-content`) sortent de la marge de la
-                // rubrique et touchent les bords ; le reste du contenu la garde. `--joined-pad` met le texte des
-                // lignes d'une `List` sous le titre (D-666).
-                section.joined &&
-                  (narrow
-                    ? "flex flex-col gap-3 [--joined-pad:16px] [&>[data-edge-content]]:-mx-4"
-                    : "flex flex-col gap-3 [--joined-pad:var(--settings-pad)] [&>[data-edge-content]]:-mx-(--settings-pad)"),
-              )}
-            >
+            // Dans les Réglages, un tableau garde la marge de la rubrique (D-671) : `joined` est sans effet.
+            <div className="mt-3">
               {section.content}
             </div>
           )}
@@ -1092,9 +1077,10 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, footerLink
             {narrow && <IconButton icon={<ChevronLeft />} label={m.backToSections} onPress={() => setView("nav")} />}
             {current.label}
           </h2>
-          {/* Une `ListPage` posée ici touche les bords, comme sous le bandeau (D-669). */}
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <EdgeZoneContext.Provider value={true}>{current.content}</EdgeZoneContext.Provider>
+          {/* La marge des autres rubriques (D-671) : une `ListPage` posée ici la prend pour son titre, sa barre d'outils
+              et sa liste ; rien ne touche les bords. */}
+          <div className={cx("flex min-h-0 min-w-0 flex-1 flex-col", narrow ? "[--settings-zone-pad:16px]" : "[--settings-zone-pad:var(--settings-pad)]")}>
+            <SettingsZoneContext.Provider value={true}>{current.content}</SettingsZoneContext.Provider>
           </div>
         </section>
       )}

@@ -21,7 +21,7 @@ import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
 import { DropOverlay, useFileDrop } from "../../lib/fileDrop";
 import { useTopBarActions } from "../../patterns/AppShell/TopBarActions";
-import { EdgeZoneContext } from "../../lib/edgeZone";
+import { SettingsZoneContext } from "../../lib/edgeZone";
 import { BandContext, ZONE_BAND } from "../../patterns/AppShell/contentZone";
 import { TileGrid, TilePreview, type ListPageThumbnail, type TileData } from "./TileGrid";
 
@@ -386,8 +386,8 @@ export function ListPage<Row extends { id: string }>({
   const headerActions = isForbidden ? [] : isEmpty ? actions.map((a) => (a.primary ? { ...a, isHidden: true } : a)) : actions;
   // La barre du haut de l'app reçoit les actions quand elle le permet : la page n'a plus d'en-tête, son titre est
   // déjà dans la barre du haut (D-561).
-  // Dans une zone accolée (rubrique pleine de SettingsPage, D-669), la liste touche les bords.
-  const atEdge = useContext(EdgeZoneContext);
+  // Dans une rubrique pleine de SettingsPage, le titre tombe à la hauteur de celui des autres rubriques (D-671).
+  const inSettings = useContext(SettingsZoneContext);
   const { hosted: inTopBar, local: bandActions } = useTopBarActions(headerActions, { subject: title, onError: onActionError, onDone: onActionDone });
   const terms = [...query.split(/\s+/).filter(Boolean), ...filters.flatMap((f) => f.options.filter((o) => o.id === activeFilters[f.id]).map((o) => o.label))];
 
@@ -662,7 +662,7 @@ export function ListPage<Row extends { id: string }>({
         </span>
       ) : null;
     footer = (
-      <div className="flex min-h-(--bar-h) flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-(--pad) py-1 text-sm text-fg-3 tabular-nums">
+      <div className={cx("flex min-h-(--bar-h) flex-wrap items-center gap-x-3 gap-y-1 border-t border-line py-1 text-sm text-fg-3 tabular-nums", inSettings ? "mx-(--settings-zone-pad)" : "px-(--pad)")}>
         <span aria-live="polite" className="min-w-0">
           {[
             fits && !count
@@ -703,7 +703,7 @@ export function ListPage<Row extends { id: string }>({
   return (
     <div className="socle-box relative flex h-full min-h-0 flex-col font-sans text-md text-fg" data-dragging={showDrop || undefined} {...dropProps}>
       {!inTopBar && (
-        <header className="flex flex-wrap items-start gap-3 px-(--pad) pt-(--pad) pb-2">
+        <header className={cx("flex flex-wrap items-start gap-3 pb-2", inSettings ? "px-(--settings-zone-pad) pt-5" : "px-(--pad) pt-(--pad)")}>
           <div className="min-w-0 flex-1">
             <h1 className="m-0 text-lg font-heading">{title}</h1>
             {description && <p className="m-0 mt-0.5 text-sm text-fg-2">{description}</p>}
@@ -740,10 +740,9 @@ export function ListPage<Row extends { id: string }>({
           </div>
         ) : (
           <>
-            {!firstLoad && toolbar && <div className="px-(--pad) py-2">{toolbar}</div>}
-            {/* Rubrique pleine de SettingsPage (D-669) : tableau et pied contre les bords, comme sous le bandeau
-                (D-608) ; l'en-tête et la barre d'outils gardent la marge. */}
-            <div ref={listRef} className={cx("flex min-h-0 flex-1 flex-col", !atEdge && "px-[calc(var(--pad)-6px)]")}>
+            {!firstLoad && toolbar && <div className={cx("py-2", inSettings ? "px-(--settings-zone-pad)" : "px-(--pad)")}>{toolbar}</div>}
+            {/* Dans une rubrique pleine, la marge des autres rubriques (D-671) : rien ne touche les bords. */}
+            <div ref={listRef} className={cx("flex min-h-0 flex-1 flex-col", inSettings ? "px-(--settings-zone-pad)" : "px-[calc(var(--pad)-6px)]")}>
               {list}
             </div>
             {footer}

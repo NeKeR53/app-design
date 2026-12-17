@@ -1,8 +1,8 @@
 import { createContext } from "react";
 
 /**
- * Vrai dans une zone dont le contenu touche les bords, sans cadre ni marge autour : la rubrique pleine de
- * `SettingsPage` (D-644, D-669). Une `ListPage` posée là s'accole comme sous le bandeau (D-608) : tableau et pied
- * contre les bords. `Modal` et `Drawer` le remettent à faux : leur corps a sa propre marge. Usage interne.
+ * Vrai dans la rubrique pleine de `SettingsPage` (D-644). Une `ListPage` posée là s'aligne sur les autres rubriques
+ * (D-671) : son titre tombe à la hauteur du titre d'une rubrique, et la liste garde la marge. `Modal` et `Drawer` le
+ * remettent à faux : leur corps a sa propre marge. Usage interne.
  */
-export const EdgeZoneContext = createContext(false);
+export const SettingsZoneContext = createContext(false);

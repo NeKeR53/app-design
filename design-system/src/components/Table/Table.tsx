@@ -532,7 +532,7 @@ function TableView<T extends { id: string }>({
   return (
     <div
       ref={boxRef}
-      // Contenu à accoler dans une section `joined` de SettingsPage (D-668).
+      // Repère du bloc du tableau (mesures des stories ; les Réglages ne l'accolent plus, D-671).
       data-edge-content=""
       className={cx("socle-box relative flex min-h-0 flex-1 flex-col font-sans text-md text-fg", compact && "[--row-h:25px]")}
       {...rowMenuProps}
