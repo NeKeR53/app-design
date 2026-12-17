@@ -4955,3 +4955,13 @@
 - Raison : Alexandre (17 décembre 2026), page de création d'un module d'Alfred : une section « Fonctionnalités », checklist de toutes les fonctionnalités d'Alfred ; pour chacune utilisée, comment le module s'en sert et son réglage ; pour chacune non utilisée, une ligne discrète avec un « + » ; une icône « ? » qui l'explique, sans blabla sur la page ; actions visibles, jamais au survol.
 - Options écartées : `itemActions` (au survol, refusé) ; bouton à texte au bout de l'élément (exclu par D-491, et refusé dans une case) ; `Table cellAction` (bouton à texte) ; aide en sous-titre (du texte sur la page) ; un nouveau composant « checklist » (double `List`).
 - Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/List-fonctionnalites-v1.html ; story `Fonctionnalites`.
+
+## D-665 — ListPage : pied sans compteur (`count`)
+
+- Date : 2026-12-17
+- Portée : `ListPage` (option `count`, facultative, vraie par défaut).
+- Décision : `count: false` retire le compteur du pied. Quand tout est affiché et qu'aucune phrase de `summary` n'est donnée, la liste n'a plus de pied : le tableau va jusqu'en bas. Le pied revient pour « Afficher plus », la pagination ou un résumé ; quand tout tient, sans le nombre.
+- Raison : Alexandre (17 décembre 2026), Réglages d'Alfred (Modules, Marketplaces, Skills) : un pied qui compte « 6 modules » sous un tableau court est jugé laid ; le nombre se voit dans le tableau.
+- Options écartées : masquer le pied par une règle CSS d'app (interdit) ; retirer le compteur pour tous (changerait le défaut, version majeure) ; un compteur dans l'en-tête (encore un nombre à lire).
+- Validation : demande d'Alexandre, 17 décembre 2026, choix délégués ; stories `SansCompteur`, `SansCompteurAvecResume`.
+

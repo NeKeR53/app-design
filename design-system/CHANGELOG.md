@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.6.0] — 2026-12-17
+
+### Ajouté
+- `ListPage`, option `count` (D-665) : `false` retire le compteur du pied ; sans résumé ni page suivante, pas de pied. Par défaut, rien ne change.
+
 ## [3.5.0] — 2026-12-17
 
 ### Ajouté

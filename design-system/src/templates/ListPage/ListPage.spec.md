@@ -49,6 +49,7 @@ Ne pas l'utiliser pour :
 | `onOpen` | `(row) => void` | aucun | Ouverture (double-clic ou Entrée), dans une vue fermable (D-021). |
 | `pagination` | `{ mode?: "more" \| "pages", pageSize?, pageSizes? }` | `{ mode: "more", pageSize: 50 }` | Pied de liste (D-175). `pageSizes` (mode `pages`) : `true` (25, 50, 100) ou une liste ; choix mémorisé (D-348). |
 | `itemName` | `{ one, other }` | « élément(s) » de `messages` | Nom de ce que compte le pied, au singulier et au pluriel ; le pluriel suit la langue (D-455). |
+| `count` | `boolean` | `true` | Compteur du pied. `false` : quand tout est affiché et sans `summary`, pas de pied ; le pied revient pour « Afficher plus », la pagination ou un résumé, sans le nombre quand tout tient (D-665). |
 | `summary` | `(string \| false \| null \| undefined)[]` | aucun | Résumé de la collection après le compteur, phrases jointes par « · » ; une phrase vide est ignorée (D-455). |
 | `empty` | `{ title, description?, icon? }` | — (obligatoire) | État vide : « Aucune demande ». |
 | `isForbidden` | `boolean` | `false` | Accès refusé : état dédié à la place de la liste (D-351). |
@@ -108,6 +109,7 @@ Ne pas l'utiliser pour :
 | Pied « more » : « 50 sur 312 » et « Afficher plus » ajoute une page ; « pages » : « 1–50 sur 312 » et `Pagination` (numéros, précédente, suivante ; focus gardé dans la pagination) ; une nouvelle page s'affiche depuis le haut ; une recherche ou un filtre ramène à la page 1 (D-175, D-359) | verrouillé | `Pagination`, `PaginationDefilement`, `AfficherPlus` |
 | Tout tient sur une page : le pied ne montre que le compteur « 12 éléments » (D-175) | verrouillé | `ParDefaut` |
 | Pied résumé : compteur nommé (`itemName`), puis les phrases de `summary` jointes par « · », après la plage en mode `pages` ; phrases vides ignorées ; texte du pied, sans couleur ; le pied passe à la ligne entre deux phrases, jamais au milieu (D-455) | réglable par l'app (`itemName`, `summary`) | `ResumeDuPied`, `ResumeDuPiedPagine` |
+| Sans compteur (`count: false`) : tout tient et rien n'est résumé, pas de pied ; un résumé garde le pied, sans le nombre ; « Afficher plus » et la pagination restent (D-665) | réglable par l'app (`count`) | `SansCompteur`, `SansCompteurAvecResume` |
 | Clic ou flèches : sélection (`onSelect`) ; double-clic ou Entrée : ouverture (`onOpen`) | verrouillé | `Ouverture` |
 | Lignes cochées : barre « n sélectionnés », actions groupées, « Tout désélectionner » (D-178) | verrouillé | `Selection` |
 | Vide : `EmptyState` avec l'action `primary` de la page ; pas de barre ni de pied (D-176) | verrouillé | `Vide` |

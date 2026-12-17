@@ -114,6 +114,27 @@ export const ParDefaut: Story = {
   },
 };
 
+/** Sans compteur (D-665) : tout tient et rien n'est résumé, donc pas de pied ; le tableau va jusqu'en bas. */
+export const SansCompteur: Story = {
+  render: () => <Frame {...base({ count: false })} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("heading", { level: 1, name: "Demandes" })).toBeVisible();
+    await expect(c.queryByText("12 éléments")).toBeNull();
+    await expect(c.queryByText(/éléments/)).toBeNull();
+  },
+};
+
+/** Sans compteur, un résumé garde le pied, sans le nombre : « 2 en attente » (D-665). */
+export const SansCompteurAvecResume: Story = {
+  render: () => <Frame {...base({ count: false, summary: ["2 en attente"] })} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByText("2 en attente")).toBeVisible();
+    await expect(c.queryByText(/12 éléments/)).toBeNull();
+  },
+};
+
 /**
  * Pied avec le nom de ce qui est compté et un résumé de la collection par état (D-455) :
  * l'app compte et écrit chaque phrase ; une phrase vide est ignorée. Sans ces options, le pied ne change pas.

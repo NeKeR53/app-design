@@ -146,6 +146,11 @@ export interface ListPageProps<Row extends { id: string }> {
    */
   itemName?: { one: string; other: string };
   /**
+   * Compteur du pied (D-665). Défaut : vrai. `false` : quand tout est affiché et sans `summary`, pas de pied ; le
+   * pied ne revient que pour « Afficher plus », la pagination ou un résumé.
+   */
+  count?: boolean;
+  /**
    * Résumé de la collection, après le compteur du pied et séparé par « · » :
    * `["1 à configurer", "2 mises à jour"]` (D-455). L'app compte et écrit chaque phrase ;
    * une phrase vide est ignorée.
@@ -208,6 +213,7 @@ export function ListPage<Row extends { id: string }>({
   onOpen,
   pagination,
   itemName,
+  count = true,
   summary,
   empty,
   isForbidden = false,
@@ -619,9 +625,10 @@ export function ListPage<Row extends { id: string }>({
     ) : null;
 
   let footer: ReactNode = null;
-  if (!firstLoad && shown.length > 0) {
-    // Tout est affiché : seulement le compteur (D-175).
-    const fits = mode === "pages" ? total <= pageSize : shown.length >= total;
+  // Tout est affiché : seulement le compteur (D-175) ; sans compteur ni résumé, pas de pied (D-665).
+  const fits = mode === "pages" ? total <= pageSize : shown.length >= total;
+  const hasSummary = (summary ?? []).some((part) => typeof part === "string" && part.trim() !== "");
+  if (!firstLoad && shown.length > 0 && (count || !fits || hasSummary)) {
     // Choix des lignes par page (D-348) : utile dès que la liste dépasse la plus petite taille.
     const sizeChoice =
       sizes && total > Math.min(...sizes) ? (
@@ -645,7 +652,9 @@ export function ListPage<Row extends { id: string }>({
       <div className="flex min-h-(--bar-h) flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-(--pad) py-1 text-sm text-fg-3 tabular-nums">
         <span aria-live="polite" className="min-w-0">
           {[
-            fits
+            fits && !count
+              ? ""
+              : fits
               ? itemName
                 ? `${nf.format(total)} ${new Intl.PluralRules(m.locale).select(total) === "one" ? itemName.one : itemName.other}`
                 : m.itemCount(nf.format(total))
@@ -654,7 +663,9 @@ export function ListPage<Row extends { id: string }>({
                 : m.shownOf(nf.format(shown.length), nf.format(total)),
             // Résumé de l'app (D-455) : des phrases jointes par « · » ; le pied passe à la ligne entre deux phrases, jamais au milieu.
             ...(summary ?? []).filter((part): part is string => typeof part === "string" && part.trim() !== ""),
-          ].map((part, i, all) => (
+          ]
+            .filter((part) => part !== "")
+            .map((part, i, all) => (
             <Fragment key={i}>
               {i > 0 && " "}
               <span className="whitespace-nowrap">{i < all.length - 1 ? `${part} ·` : part}</span>
