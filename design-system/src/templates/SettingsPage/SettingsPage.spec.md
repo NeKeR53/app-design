@@ -6,6 +6,7 @@ Types `choice` et `selects`, `isLoading` de section : depuis 1.34.0 — docs/val
 `advanced` de section : depuis 2.16.0 — docs/validation/components/SettingsPage-v5.html, choix de l'utilisateur (Alexandre), 2026-12-14 (D-643).
 `content` de rubrique (rubrique pleine) : depuis 2.17.0 — docs/validation/components/SettingsPage-v6.html, demande de l'utilisateur (Alexandre : « tout doit être dans le panneau Réglages »), 2026-12-14 (D-644).
 `joined` de section, liste accolée dans une rubrique pleine : depuis 3.9.0 (D-668, D-669) ; retirés en 3.10.0 : rien ne touche les bords des Réglages, la rubrique pleine a la marge des autres — docs/validation/components/Reglages-marges-v1.html, demande de l'utilisateur (Alexandre), 2026-12-17 (D-671).
+Îlots (colonne centrée, en-tête à tuile, groupes arrondis), `hue`, `intro`, `status`, `progress` de rubrique, `icon` et `hue` d'un `item`, ligne `step`, `count` de rubrique : depuis 3.11.0 — docs/validation/components/SettingsPage-v7.html, choix de l'utilisateur (Alexandre, direction « Îlots »), détails par délégation, 2026-12-17 (D-673 à D-680).
 
 ## Rôle
 Gabarit des réglages d'une app (D-015) : une navigation par rubriques à gauche, le contenu de la rubrique à droite, des lignes de réglage qui s'appliquent tout de suite (D-007). L'app décrit ses réglages par des données ; le gabarit dessine les contrôles (D-200). Il se pose dans un `Modal` `xl` (bureau, tablette) ou dans la zone `main` d'AppShell ; seul le conteneur change.
@@ -22,11 +23,11 @@ Ne pas l'utiliser pour :
    2. groupes, séparés par un trait ; titre de groupe facultatif ;
    3. rubriques : icône (obligatoire) et libellé, `aria-current="page"` sur la rubrique courante ;
    4. lien externe en pied (facultatif), avec la flèche externe.
-2. Contenu (`content`, obligatoire), défile seul (D-207). Pour une rubrique pleine (D-644), seulement le contenu de l'app, avec la marge des autres rubriques (D-671) ; sinon :
-   1. titre de la rubrique (`h2`) ;
-   2. sections : titre (`h3`, facultatif), description (facultative), actions de section (facultatives, `ActionBar` zone `section`), trait ;
+2. Contenu (`content`, obligatoire), défile seul. Pour une rubrique pleine (D-644), seulement le contenu de l'app, sur `--surface`, avec la marge des autres rubriques (D-671) ; sinon, sur le fond en retrait `--surface-inset`, dans une colonne centrée bornée (`--settings-column`, D-673) :
+   1. en-tête centré (D-675) : tuile de la rubrique (`--tile-lg`, teintée par `hue` en `tinted`, D-676), titre (`h2`), intro (facultative), état (facultatif, `status`) ou progression (facultative, `progress`, D-677) ;
+   2. sections : titre (`h3`, facultatif) et actions de section (facultatives, `ActionBar` zone `section`) au-dessus d'un groupe arrondi (`--surface-group`) qui porte les lignes ; description (facultative) en note sous le groupe (D-673) ;
    3. repli « Avancé » (facultatif, `Accordion`), en bas, qui contient les sections `advanced` (D-643) ;
-   4. lignes de réglage pleine largeur : libellé et description à gauche, contrôle à droite (D-203) ; pour `choice`, les choix sous le texte (D-451) ; pour `item` dans une section à `statusColumn`, l'étiquette d'état dans une colonne alignée, entre le texte et les actions (D-456) ; ou contenu libre de la section.
+   4. lignes de réglage dans le groupe : tuile facultative (`item`), libellé et description à gauche, contrôle à droite, dans le groupe borné ; un trait entre deux lignes, depuis le texte (D-674) ; pour `choice`, les choix sous le texte (D-451) ; pour `item` dans une section à `statusColumn`, l'étiquette d'état dans une colonne alignée, entre le texte et les actions (D-456) ; pour `step`, une marque d'état à gauche (D-677) ; ou contenu libre de la section, sous le groupe.
 
 ## Le modèle de données (D-200)
 ```ts
@@ -46,6 +47,11 @@ Ne pas l'utiliser pour :
 | `label` | `string` | — (obligatoire) | Libellé dans la navigation et titre du contenu. |
 | `icon` | `ReactNode` | — (obligatoire) | Icône de l'app, 16 px (D-011). |
 | `keywords` | `string[]` | aucun | Mots de plus pour la recherche (D-202). |
+| `hue` | `Hue` | aucune | Teinte de la tuile de l'en-tête, en couleur `tinted` (D-675, D-676). Sans elle, tuile neutre. La navigation ne change pas. |
+| `intro` | `string` | aucune | Une phrase sous le titre : ce que règle la rubrique (D-675). |
+| `status` | `{ label: string; tone?: StatusTone }` | aucun | État de la rubrique sous l'intro, en couleur de son ton avec son icône (D-675) : « “Maison” est ouvert » (`success`), « Sauvegardé sur cet ordinateur seulement » (`warning`). |
+| `progress` | `{ done: number; total: number }` | aucune | Parcours d'étapes : anneau et « 3 étapes sur 6 faites » à la place de `status` (D-677). |
+| `count` | `number` | aucun | Compteur gris de l'entrée du menu (« 99+ » au-delà de 99), comme `Sidebar` (D-044). Jamais dans l'en-tête de la rubrique (D-680). |
 | `sections` | `SettingsSection[]` | — (obligatoire) | Les sections du contenu. |
 | `content` | `ReactNode` | aucun | Rubrique pleine (D-644) : un contenu qui prend toute la zone de la rubrique, à la place des sections et du titre visible. `ListPage`, ou `Workspace` avec la liste au centre et un `Drawer` à droite (la fiche de l'élément choisi). Il porte son titre et défile seul. |
 | `isLoading` | `boolean` | `false` | Squelettes à la place des sections (D-209). |
@@ -76,7 +82,8 @@ Champs communs : `id` (obligatoire), `label` (obligatoire, nom accessible du con
 | `select` | `value: string \| null`, `options: SelectOption[] \| SelectSection[]`, `onChange(id)`, `width?` (défaut `md`) | `Select` à libellé masqué | Immédiate (D-204). |
 | `text` | `value: string`, `onChange(value)`, `inputType?: "text" \| "email" \| "url"`, `isRequired?`, `validate?`, `placeholder?`, `width?` (défaut `md`) | `TextInput` à libellé masqué | Entrée ou sortie du champ ; Échap rétablit (D-204). |
 | `action` | `action: Action` | `Button` secondaire | Confirmée si `danger` ou `confirm` (D-205). |
-| `item` | `code?: string`, `tags?: { label: string; tone?: StatusTone }[]`, `actions?: Action[]` | `ActionBar` zone `row` | Voir D-206. Étiquettes sous la description ; avec `statusColumn` de la section, la première seule, dans la colonne d'état (D-456). |
+| `item` | `code?: string`, `tags?: { label: string; tone?: StatusTone }[]`, `actions?: Action[]`, `icon?: ReactNode`, `hue?: Hue` | `ActionBar` zone `row` | Voir D-206. Étiquettes sous la description ; avec `statusColumn` de la section, la première seule, dans la colonne d'état (D-456). `icon` : tuile `--tile-md` à gauche, teintée par `hue` (D-676). L'action `primary` est un bouton à texte secondaire, visible, avant les icônes (D-679). |
+| `step` | `state: "done" \| "current" \| "todo" \| "optional"`, `action?: Action` | Faite : `IconButton` chevron ; en cours : `Button` principal sous le texte ; à faire, facultative : `Button` secondaire à droite (D-677) | L'action mène à l'étape ; confirmée si `danger` ou `confirm` (D-205). |
 | `info` | `value: string`, `isCode?: boolean` | Texte `--fg-2`, ou `Code` | Lecture seule. |
 | `choice` | `value: string \| null`, `options: { id, label, description?, isDisabled? }[]` (2 à 5), `onChange(id)` | `RadioButtonGroup` à libellé masqué, sous le texte, pleine largeur (D-451) | Immédiate, à chaque choix, flèches comprises (D-204). |
 | `selects` | `selects: SettingSelectPart[]` (1 ou 2) | Une pastille à cadre par partie, chacune ouvre un `DropdownMenu` à choix coché (D-452) | Immédiate, par partie (D-204). |
@@ -99,7 +106,7 @@ Quel type pour quelle valeur : le tableau « Quel contrôle pour quelle valeur �
 Exclus : `className`, `style` ; un titre propre (celui du `Modal` ou de la barre du haut suffit) ; un contrôle segmenté ; un bouton « Enregistrer ».
 
 ## Variantes
-Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main` (D-208).
+Aucune variante visuelle : toutes les apps ont les îlots (D-673). Le conteneur seul change : `Modal` `xl` ou zone `main` (D-208). La tuile suit la couleur de l'app : pleine de sa teinte en `tinted`, neutre en `neutral` (D-676).
 
 ## États
 - Rubrique : par défaut ; survol `--hover` ; courante `--selected` ; focus anneau accent (D-201).
@@ -113,6 +120,8 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 - Section vide : `emptyMessage` en `--fg-3` (D-206).
 - Repli « Avancé » : replié (chevron à droite, sections absentes) ou déplié (chevron vers le bas, sections dessous) ; voir `Accordion` (D-643).
 - Recherche sans résultat : « Aucune rubrique trouvée. » (D-202).
+- `step` (D-677) : faite (coche `--success`, libellé `--fg-2`, sans description, chevron) ; en cours (fond `--step-current`, anneau accent à point, libellé `--fs-lg` semi-gras, bouton principal sous le texte) ; à faire (cercle `--fg-3`, bouton secondaire) ; facultative (cercle en tirets, bouton secondaire) ; action en attente (bouton en chargement, D-116).
+- État de rubrique (`status`, D-675) : `success` (coche), `warning` et `danger` (cercle d'alerte), `info` (cercle d'info), `neutral` (texte `--fg-2`, sans icône).
 
 ## Comportement
 - Ouverture : la rubrique `selectedId`, sinon la dernière ouverte (mémorisée, D-007), sinon la première.
@@ -124,6 +133,8 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 - Dans un `Modal`, un réglage changé ne bloque pas le clic hors (D-208).
 - `statusColumn` : les lignes `item` de la section partagent trois colonnes (texte, état, actions) ; l'état s'aligne à gauche dans sa colonne, les actions à droite. Une ligne sans étiquette garde sa cellule vide. Plus d'une étiquette : seule la première s'affiche, avec un avertissement en développement (D-454, D-456).
 - Sections `advanced` (D-643) : rangées, dans leur ordre, sous un repli « Avancé » (`Accordion`) placé après les autres sections. Replié par défaut ; ouvert ou fermé, l'état est mémorisé par rubrique (`id` de l'Accordion : `settings-advanced:<rubrique>`). Les sections repliées ne sont créées qu'à l'ouverture. Une rubrique sans section `advanced` n'a pas de repli. Story `SectionsAvancees`, `SansSectionAvancee`.
+- Îlots (D-673) : la colonne du contenu est centrée et bornée ; sur une large fenêtre, le fond en retrait l'entoure. Une section sans ligne n'a pas de groupe : son titre, sa description puis son contenu.
+- Parcours (`step`, `progress`, D-677) : l'app calcule l'état de chaque étape et la progression ; le gabarit ne déduit rien. Une étape dont l'app ne connaît pas l'état ne s'affiche pas.
 - Rubrique pleine (`content`, D-644) : le contenu occupe toute la zone, sans titre de rubrique visible (le `h2` reste pour les lecteurs d'écran ; en étroit, il est affiché avec le retour aux rubriques). Les sections de la rubrique sont ignorées. La recherche de la navigation la trouve par son libellé et ses mots-clés. Une `ListPage` y prend la marge des autres rubriques (`--settings-pad`, 16 px en étroit) : son titre tombe à la place du titre d'une rubrique, sa barre d'outils, son tableau et son pied gardent la marge ; rien ne touche les bords (D-671). Story `RubriquePleine`.
 - Un `Table` ou une `List` dans le contenu d'une section garde la marge de la rubrique, aligné sur le titre de la section ; `joined` est sans effet (D-671). Stories `TableauDansUneSection`, `TableauDansUneSectionEtroite`.
 - Aucune animation propre.
@@ -143,6 +154,9 @@ Aucune variante visuelle. Le conteneur seul change : `Modal` `xl` ou zone `main`
 |---|---|---|
 | Navigation | 220 px | 200 px |
 | Marge du contenu | 28 px | 24 px |
+| Colonne du contenu (`--settings-column`, marges comprises) | 660 px | 620 px |
+| Marge d'un groupe (`--island-px`) | 16 px | 14 px |
+| Tuile d'une ligne / de l'en-tête (`--tile-md`, `--tile-lg`) | 32 / 60 px | 30 / 56 px |
 | Marge verticale d'une ligne | 12 px | 10 px |
 Hauteurs des rubriques et des contrôles : `--row-h`.
 
@@ -165,12 +179,14 @@ Hauteurs des rubriques et des contrôles : `--row-h`.
 - `selects` : groupe nommé par le libellé de la ligne ; chaque pastille « <valeur> : <label> » (« Modèle avancé : Modèle »), `aria-haspopup` ; options `menuitemradio`, cochée `aria-checked`.
 - `shortcut` : bouton « <raccourci> : Changer le raccourci : <label> » ; l'aide et le refus sont annoncés (`role="status"`).
 - Section en chargement : `aria-busy`.
+- En-tête : la tuile est décorative (`aria-hidden`) ; l'état (`status`) est un `role="status"` ; la progression un `role="progressbar"` nommé « 3 étapes sur 6 faites » (D-675, D-677).
+- `step` : l'état est lu avant le libellé (« Fait : », « À faire maintenant : », « À faire : », « Facultatif : »), texte masqué ; le chevron d'une étape faite porte le libellé de son action.
 - Actions d'un `item` : groupe « Actions sur {libellé} » (ActionBar).
 - Rubrique en chargement : `aria-busy` ; erreur : `role="alert"`.
 - Cibles : `--row-h` au moins.
 
 ## Taille d'écran (D-208)
-Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, en liste, avec un chevron à droite de chaque rubrique ; choisir une rubrique montre son contenu, avec la flèche « Retour aux rubriques » devant le titre. Les contrôles `select`, `text`, `selects` et `shortcut` passent sous le texte de la ligne, sur toute la largeur ; `choice` y est déjà. Avec `statusColumn`, l'étiquette d'état revient sous la description (D-456). Au-dessus de 640 px : les deux colonnes.
+Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, en liste, avec un chevron à droite de chaque rubrique ; choisir une rubrique montre son contenu, avec la flèche « Retour aux rubriques » au-dessus de l'en-tête, à gauche (D-675) ; marge de 16 px. Les contrôles `select`, `text`, `selects` et `shortcut` passent sous le texte de la ligne, sur toute la largeur ; `choice` y est déjà. Avec `statusColumn`, l'étiquette d'état revient sous la description (D-456). Au-dessus de 640 px : les deux colonnes.
 
 ## Erreurs
 - Saisie invalide (`text`) : message sous le champ, bord rouge (D-132) ; la valeur n'est pas envoyée.
@@ -190,7 +206,7 @@ Requête de conteneur sur le gabarit. Sous 640 px de large : navigation seule, e
 - Jamais dans le panneau de détail, ni dans une modale plus petite que `xl` (sauf sur mobile, en plein écran).
 
 ## Composition
-Contient : `SearchInput`, `Toggle`, `Select`, `TextInput`, `Button`, `ActionBar`, `Code`, `Badge`, `Skeleton`, `EmptyState` (message d'erreur), `IconButton` (retour), `RadioButtonGroup` (`choice`), `DropdownMenu` (`selects`), `Accordion` (repli « Avancé », D-643).
+Contient : `SearchInput`, `IconButton` (chevron d'une étape faite, D-677), `Toggle`, `Select`, `TextInput`, `Button`, `ActionBar`, `Code`, `Badge`, `Skeleton`, `EmptyState` (message d'erreur), `IconButton` (retour), `RadioButtonGroup` (`choice`), `DropdownMenu` (`selects`), `Accordion` (repli « Avancé », D-643).
 Rubrique pleine (D-644) : `ListPage`, ou `Workspace` (liste au centre, `Drawer` à droite).
 Ne se combine pas avec : `FormPage` (pas de pied d'envoi) ; `Drawer` hors d'un `Workspace` de rubrique pleine.
 

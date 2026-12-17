@@ -125,6 +125,14 @@
   --hue-green: #2e7a43;
   --hue-teal: #16786f;
 
+  /* Réglages en îlots (D-673, D-675, D-676) : fond en retrait sous des groupes arrondis, tuiles d'icône, étape en cours. */
+  --surface-inset: color-mix(in oklab, var(--surface) 95%, var(--fg)); /* fond sous des groupes */
+  --surface-group: var(--surface-raised);  /* groupe arrondi posé sur --surface-inset */
+  --step-current: color-mix(in oklab, var(--accent) 9%, var(--surface-group)); /* étape en cours d'un parcours */
+  --tile-fg: #ffffff;           /* icône sur une tuile teintée */
+  --tile-shade: #000000;        /* couleur mêlée à la teinte d'une tuile, en sombre */
+  --tile-mix: 100%;             /* part de la teinte dans le fond d'une tuile */
+
   --row-selected: var(--selected);       /* ligne choisie d'une liste ou d'un tableau (D-468) */
   --bubble: var(--surface-side);               /* message de l'utilisateur (D-469) */
   --primary-mix: var(--surface);         /* couleur mêlée au bouton principal survolé ou pressé (D-467) */
@@ -258,6 +266,8 @@
     --hue-orange: #c59465;
     --hue-green: #77a985;
     --hue-teal: #68a7a1;
+    --surface-inset: color-mix(in oklab, var(--surface) 62%, #000000);
+    --tile-mix: 82%;
     color-scheme: dark;
   }
 }
@@ -328,6 +338,8 @@
   --hue-orange: #c59465;
   --hue-green: #77a985;
   --hue-teal: #68a7a1;
+  --surface-inset: color-mix(in oklab, var(--surface) 62%, #000000);
+  --tile-mix: 82%;
   color-scheme: dark;
 }
 

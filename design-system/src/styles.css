@@ -488,6 +488,30 @@
   background-color: color-mix(in oklab, var(--hue) var(--avatar-tint), var(--surface));
   color: color-mix(in oklab, var(--hue) var(--avatar-ink), var(--fg));
 }
+/*
+ * Tuile d'icône des Réglages (D-676) : neutre, fond de champ et icône secondaire ; teintée, fond de la teinte et icône
+ * blanche. En sombre, la teinte est assombrie (--tile-mix) pour garder l'icône lisible.
+ */
+.socle-tile {
+  background-color: var(--field);
+  color: var(--fg-2);
+}
+:root[data-socle-color="tinted"] .socle-tile[data-hue] {
+  background-color: color-mix(in oklab, var(--hue) var(--tile-mix), var(--tile-shade));
+  color: var(--tile-fg);
+}
+/* Groupe de lignes des Réglages (D-674) : un trait entre deux lignes, depuis le texte (après la tuile, s'il y en a une). */
+.socle-island > [data-setting] + [data-setting]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--island-px);
+  border-top: var(--line-w) solid var(--line);
+}
+.socle-island > [data-setting][data-lead] + [data-setting][data-lead]::before {
+  left: calc(var(--island-px) * 2 + var(--tile-md));
+}
 /* Statut : point et libellé, sans fond, dans tous les modes (D-649). */
 /* Conversation : envoi possible, plein en accent dans tous les modes et tous les thèmes (D-654). */
 .socle-send button:not([data-disabled], [data-pending]) {

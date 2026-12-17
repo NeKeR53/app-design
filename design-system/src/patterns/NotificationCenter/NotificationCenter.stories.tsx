@@ -25,10 +25,14 @@ const panel = () => body().getByRole("dialog", { name: "Notifications" });
 const HOUR = 3_600_000;
 /** Historique de départ : hier et avant-hier, déjà lu. */
 function history(now = Date.now()): NotificationRecord[] {
+  // Heures fixes d'hier et d'avant-hier : `now - 26 h` tombait avant-hier entre minuit et 2 h.
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const midnight = today.getTime();
   return [
-    { id: "h1", tone: "info", title: "Synchronisation terminée", description: "412 éléments à jour.", source: "Synchronisation", at: now - 26 * HOUR, read: true },
-    { id: "h2", tone: "danger", title: "Import en échec", description: "Le fichier « clients.csv » est illisible.", source: "Import", at: now - 30 * HOUR, read: true },
-    { id: "h3", tone: "success", title: "Export prêt", source: "Export", at: now - 52 * HOUR, read: true },
+    { id: "h1", tone: "info", title: "Synchronisation terminée", description: "412 éléments à jour.", source: "Synchronisation", at: midnight - 10 * HOUR, read: true },
+    { id: "h2", tone: "danger", title: "Import en échec", description: "Le fichier « clients.csv » est illisible.", source: "Import", at: midnight - 14 * HOUR, read: true },
+    { id: "h3", tone: "success", title: "Export prêt", source: "Export", at: midnight - 38 * HOUR, read: true },
   ];
 }
 

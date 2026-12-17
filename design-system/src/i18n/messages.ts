@@ -249,6 +249,13 @@ export interface SocleMessages {
   /** Titre du repli des sections avancées d'une rubrique (D-642). */
   settingsAdvanced: string;
   settingNotSaved: string;
+  /** Progression d'un parcours d'étapes, sous l'en-tête d'une rubrique (D-677) : « 3 étapes sur 6 faites ». */
+  settingsProgress: (done: number, total: number) => string;
+  /** État d'une ligne `step`, lu avant son libellé par les lecteurs d'écran (D-677). */
+  settingsStepDone: string;
+  settingsStepCurrent: string;
+  settingsStepTodo: string;
+  settingsStepOptional: string;
   /* Ligne `shortcut` (D-463) */
   shortcutNone: string;
   shortcutRecording: string;
@@ -990,6 +997,11 @@ export const frenchMessages: SocleMessages = {
   backToSections: "Retour aux rubriques",
   settingsAdvanced: "Avancé",
   settingNotSaved: "Le réglage n'a pas été enregistré.",
+  settingsProgress: (done, total) => `${num(done)} étape${s(done)} sur ${num(total)} faite${s(done)}`,
+  settingsStepDone: "Fait",
+  settingsStepCurrent: "À faire maintenant",
+  settingsStepTodo: "À faire",
+  settingsStepOptional: "Facultatif",
   shortcutNone: "Aucun",
   shortcutRecording: "Appuyez sur les touches…",
   shortcutHint: "Échap annule, Retour arrière retire le raccourci.",

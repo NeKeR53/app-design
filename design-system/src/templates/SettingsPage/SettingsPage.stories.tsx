@@ -740,6 +740,8 @@ export const SectionEnChargement: Story = {
     await expect(within(services).getByRole("heading", { name: "Services" })).toBeInTheDocument();
     await expect(within(services).getByRole("status", { name: "Chargement des réglages" })).toHaveAttribute("aria-busy", "true");
     await expect(within(services).queryByText("Fournisseur A")).not.toBeInTheDocument();
+    // Sa phrase reste : la page ne bouge pas à l'arrivée des lignes.
+    await expect(within(services).getByText("Les fournisseurs branchés sur cet appareil.")).toBeInTheDocument();
     await expect(c.getByRole("radiogroup", { name: "Autonomie par défaut" })).toBeInTheDocument();
   },
 };
@@ -1047,11 +1049,10 @@ export const RubriquePleine: Story = {
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    // Une rubrique à sections s'affiche comme avant, titre compris. Sa marge et la place de son titre servent de mesure.
-    const general = await c.findByRole("region", { name: "Général" });
-    const gZone = general.getBoundingClientRect();
-    const gTitle = c.getByRole("heading", { name: "Général", level: 2 }).getBoundingClientRect();
-    await expect(gTitle.left - gZone.left).toBeGreaterThan(20);
+    // Une rubrique à sections a son en-tête centré (D-675) ; la marge de la rubrique pleine est `--settings-pad` (D-671).
+    await c.findByRole("region", { name: "Général" });
+    const pad = Number.parseFloat(getComputedStyle(canvasElement).getPropertyValue("--settings-pad"));
+    await expect(pad).toBeGreaterThan(20);
     await userEvent.click(c.getByRole("button", { name: "Modules" }));
     // La liste et sa recherche sont là ; la rubrique garde son nom pour les lecteurs d'écran.
     const region = await c.findByRole("region", { name: "Modules" });
@@ -1062,11 +1063,10 @@ export const RubriquePleine: Story = {
     await expect(visible.map((e) => e.textContent)).toEqual(["Modules"]);
     // La liste prend toute la hauteur de la zone.
     await expect(region.getBoundingClientRect().height).toBeGreaterThan(400);
-    // Comme les autres rubriques (D-671) : même retrait et même hauteur de titre ; le tableau garde la marge.
+    // La marge de la rubrique (D-671) : le titre et le tableau ne touchent pas les bords.
     const zone = region.getBoundingClientRect();
     const title = within(region).getByRole("heading", { name: "Modules", level: 1 }).getBoundingClientRect();
-    await expect(Math.round(title.left - zone.left)).toBe(Math.round(gTitle.left - gZone.left));
-    await expect(Math.round(title.top - zone.top)).toBe(Math.round(gTitle.top - gZone.top));
+    await expect(Math.round(title.left - zone.left)).toBe(Math.round(pad));
     // Le tableau s'aligne sur le titre, avec la même marge à droite.
     const table = within(region).getByRole("grid").closest<HTMLElement>("[data-edge-content]")!.getBoundingClientRect();
     await expect(Math.round(table.left)).toBe(Math.round(title.left));
@@ -1139,7 +1139,9 @@ export const TableauDansUneSection: Story = {
     const zone = { left: region.getBoundingClientRect().left, right: region.getBoundingClientRect().left + region.clientWidth };
     const table = c.getByRole("grid").closest<HTMLElement>("[data-edge-content]")!.getBoundingClientRect();
     const title = c.getByRole("heading", { name: "Accès accordés", level: 3 }).getBoundingClientRect();
-    await expect(Math.round(table.left)).toBe(Math.round(title.left));
+    // Le tableau s'aligne sur le bord des groupes ; le titre de section est en retrait de `--island-px` (D-673, D-674).
+    const inset = Number.parseFloat(getComputedStyle(canvasElement).getPropertyValue("--island-px"));
+    await expect(Math.round(title.left - table.left)).toBe(Math.round(inset));
     await expect(table.left - zone.left).toBeGreaterThan(20);
     await expect(zone.right - table.right).toBeGreaterThan(20);
   },
@@ -1159,5 +1161,183 @@ export const TableauDansUneSectionEtroite: Story = {
     const zone = region.getBoundingClientRect();
     const table = c.getByRole("grid").closest<HTMLElement>("[data-edge-content]")!.getBoundingClientRect();
     await expect(Math.round(table.left - zone.left)).toBe(16);
+  },
+};
+
+/* ---------- Îlots (D-673 à D-678) ---------- */
+
+const Folder = () => icon("M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z");
+const Archive = () => icon("M2 3h20v5H2zM4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4");
+const ListChecks = () => icon("M3 17l2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8");
+const Pencil = () => icon("M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z");
+
+/** Rubriques en îlots : en-tête à tuile teintée, groupes arrondis, éléments à tuile, parcours d'étapes. */
+function islandGroups(h: { onStep?: (id: string) => void; onOpen?: (id: string) => void } = {}): SettingsGroup[] {
+  const step = (id: string) => () => h.onStep?.(id);
+  return [
+    {
+      id: "start",
+      categories: [
+        {
+          id: "start",
+          label: "Bien démarrer",
+          icon: <ListChecks />,
+          hue: "orange",
+          intro: "Quelques étapes pour que l'outil travaille pour vous. Chacune se reprend plus tard.",
+          progress: { done: 2, total: 4 },
+          sections: [
+            {
+              id: "steps",
+              settings: [
+                { type: "step", id: "account", label: "Créer votre compte", state: "done", action: { id: "account", label: "Revoir le compte", onPress: step("account") } },
+                { type: "step", id: "team", label: "Inviter votre équipe", state: "done", action: { id: "team", label: "Revoir l'équipe", onPress: step("team") } },
+                { type: "step", id: "source", label: "Brancher une source de données", description: "Une source alimente vos tableaux de bord. Vous en avez trois à choisir.", state: "current", action: { id: "source", label: "Choisir une source", onPress: step("source") } },
+                { type: "step", id: "alerts", label: "Régler les alertes", description: "Recevez un message quand un seuil est dépassé.", state: "todo", action: { id: "alerts", label: "Régler", onPress: step("alerts") } },
+              ],
+            },
+            {
+              id: "optional",
+              title: "Facultatif",
+              settings: [{ type: "step", id: "theme", label: "Choisir un thème", description: "Clair, sombre ou selon le système.", state: "optional", action: { id: "theme", label: "Choisir", onPress: step("theme") } }],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "work",
+      title: "Cet espace",
+      categories: [
+        {
+          id: "projects",
+          label: "Projets",
+          icon: <Folder />,
+          hue: "blue",
+          intro: "Chaque projet garde ses tableaux, ses sources et son historique.",
+          status: { label: "« Ventes » est ouvert", tone: "success" },
+          sections: [
+            {
+              id: "list",
+              title: "Vos projets",
+              actions: [{ id: "new", label: "Nouveau projet…", primary: true, onPress: () => h.onOpen?.("new") }],
+              settings: [
+                { type: "item", id: "sales", label: "Ventes", description: "4 tableaux", icon: <Folder />, hue: "green", tags: [{ label: "Ouvert", tone: "success" }], actions: [{ id: "rename", label: "Renommer", icon: <Pencil />, onPress: () => h.onOpen?.("rename") }] },
+                { type: "item", id: "stock", label: "Stocks", description: "Ouvert le 3 décembre", icon: <Folder />, hue: "steel", actions: [{ id: "open", label: "Ouvrir", primary: true, onPress: () => h.onOpen?.("stock") }, { id: "rename", label: "Renommer", icon: <Pencil />, onPress: () => h.onOpen?.("rename") }] },
+              ],
+            },
+            {
+              id: "display",
+              title: "Affichage",
+              description: "S'applique à tous les projets.",
+              settings: [
+                { type: "switch", id: "compact", label: "Mode compact", description: "Plus de lignes à l'écran.", value: false, onChange: () => undefined },
+                { type: "select", id: "start", label: "Page d'accueil", value: "last", options: [{ id: "last", label: "Dernier projet" }, { id: "list", label: "Liste des projets" }], width: "sm", onChange: () => undefined },
+              ],
+            },
+          ],
+        },
+        {
+          id: "backups",
+          label: "Sauvegardes",
+          icon: <Archive />,
+          count: 2,
+          hue: "teal",
+          intro: "Une copie chaque jour, et avant chaque changement important.",
+          status: { label: "Sauvegardé ce matin, sur cet appareil seulement", tone: "warning" },
+          sections: [{ id: "keep", title: "Réglage", settings: [{ type: "action", id: "copy", label: "Copie dans un autre dossier", description: "Un disque externe vous protège d'une panne.", action: { id: "choose", label: "Choisir un dossier…", onPress: () => h.onOpen?.("choose") } }] }],
+        },
+      ],
+    },
+  ];
+}
+
+const tinted = (children: ReactNode) => (
+  <SocleProvider color="tinted" storageKey="ilots-demo" density="desktop">
+    {children}
+  </SocleProvider>
+);
+
+/** Îlots : colonne centrée, en-tête à tuile teintée et état, groupes arrondis, contrôle dans le groupe (D-673 à D-676). */
+export const Ilots: Story = {
+  render: (args) => tinted(
+    <Box height={720}>
+      <SettingsPage groups={islandGroups({ onOpen: args.onSelectionChange as (id: string) => void })} selectedId="projects" />
+    </Box>,
+  ),
+  args: { onSelectionChange: fn() },
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    const region = c.getByRole("region", { name: "Projets" });
+    await expect(within(region).getByRole("heading", { level: 2, name: "Projets" })).toBeInTheDocument();
+    await expect(within(region).getByText("Chaque projet garde ses tableaux, ses sources et son historique.")).toBeInTheDocument();
+    await expect(within(region).getByRole("status")).toHaveTextContent("« Ventes » est ouvert");
+    // Colonne bornée, centrée (D-673).
+    const column = region.firstElementChild as HTMLElement;
+    const max = Number.parseFloat(getComputedStyle(column).maxWidth);
+    await expect(column.getBoundingClientRect().width).toBeLessThanOrEqual(max);
+    await expect(max).toBeLessThanOrEqual(660);
+    // Tuile teintée de l'en-tête, et d'un élément (D-676).
+    const tiles = region.querySelectorAll(".socle-tile[data-hue]");
+    await expect(tiles.length).toBe(3);
+    await expect(getComputedStyle(tiles[0] as Element).color).toBe("rgb(255, 255, 255)");
+    // Groupe arrondi : lignes dans le groupe, trait entre elles (D-674).
+    const groups = region.querySelectorAll(".socle-island");
+    await expect(groups.length).toBe(2);
+    await expect(groups[0]?.querySelectorAll("[data-setting]").length).toBe(2);
+    // Le contrôle reste dans le groupe, proche du libellé.
+    const toggle = within(region).getByRole("switch", { name: "Mode compact" });
+    const group = groups[1] as HTMLElement;
+    await expect(toggle.getBoundingClientRect().right).toBeLessThanOrEqual(group.getBoundingClientRect().right);
+    // L'action principale d'un élément est un bouton à texte visible, avant ses icônes (D-679).
+    const open = within(region).getByRole("button", { name: "Ouvrir" });
+    await expect(open).toHaveTextContent("Ouvrir");
+    await userEvent.click(open);
+    await waitFor(() => expect(args.onSelectionChange).toHaveBeenCalledWith("stock"));
+    // Le compteur de la rubrique est dans le menu, à droite du libellé (D-680).
+    const entry = canvasElement.querySelector('[data-category="backups"]') as HTMLElement;
+    await expect(entry).toHaveTextContent(/^Sauvegardes\s*2$/);
+  },
+};
+
+/** Parcours « Bien démarrer » : progression, étapes faites, en cours, à faire, facultative (D-677). */
+export const BienDemarrer: Story = {
+  render: (args) => tinted(
+    <Box height={760}>
+      <SettingsPage groups={islandGroups({ onStep: args.onSelectionChange as (id: string) => void })} selectedId="start" />
+    </Box>,
+  ),
+  args: { onSelectionChange: fn() },
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    const region = c.getByRole("region", { name: "Bien démarrer" });
+    const progress = within(region).getByRole("progressbar", { name: "2 étapes sur 4 faites" });
+    await expect(progress).toHaveAttribute("aria-valuenow", "2");
+    // Étape en cours : bouton principal sous le texte ; l'état se lit avant le libellé.
+    await expect(within(region).getByText("À faire maintenant :", { exact: false })).toBeInTheDocument();
+    await userEvent.click(within(region).getByRole("button", { name: "Choisir une source" }));
+    await expect(args.onSelectionChange).toHaveBeenCalledWith("source");
+    // Étape faite : un chevron qui y mène.
+    await userEvent.click(within(region).getByRole("button", { name: "Revoir l'équipe" }));
+    await expect(args.onSelectionChange).toHaveBeenCalledWith("team");
+    // Étape à faire et facultative : bouton secondaire à droite.
+    await expect(within(region).getByRole("button", { name: "Régler" })).toBeInTheDocument();
+    await expect(region.querySelector('[data-step="optional"]')).not.toBeNull();
+    await expect(within(region).getByRole("heading", { level: 3, name: "Facultatif" })).toBeInTheDocument();
+  },
+};
+
+/** Îlots en petite largeur : retour aux rubriques au-dessus de l'en-tête, contrôles sous le texte (D-208). */
+export const IlotsEtroits: Story = {
+  render: () => tinted(
+    <Box width={420} height={720}>
+      <SettingsPage groups={islandGroups()} />
+    </Box>,
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(await c.findByRole("button", { name: /^Sauvegardes/ }));
+    // L'en-tête garde le libellé seul, sans le compteur du menu (D-680).
+    await expect(c.getByRole("heading", { level: 2 })).toHaveTextContent(/^Sauvegardes$/);
+    await expect(c.getByRole("button", { name: "Retour aux rubriques" })).toBeInTheDocument();
   },
 };

@@ -1,5 +1,5 @@
 /*
- * Gabarit des réglages. Spec : SettingsPage.spec.md (D-015, D-200 à D-209, D-451 à D-453, D-463).
+ * Gabarit des réglages. Spec : SettingsPage.spec.md (D-015, D-200 à D-209, D-451 à D-453, D-463, D-673 à D-678).
  * L'app décrit ses rubriques et ses réglages par des données ; le gabarit dessine les contrôles,
  * applique chaque changement tout de suite (D-007) et rétablit la valeur en cas d'échec.
  */
@@ -18,7 +18,8 @@ import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { Badge, type StatusTone } from "../../components/Badge/Badge";
 import { Toggle } from "../../components/Toggle/Toggle";
 import { TextInput } from "../../components/TextInput/TextInput";
-import { ChevronLeft, ChevronRight, ExternalArrow, RotateCcw } from "../../icons";
+import { Check, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleInfo, ExternalArrow, RotateCcw } from "../../icons";
+import { hueStyle, type Hue } from "../../lib/hue";
 import { useConfirmFn } from "../../lib/confirm";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { CenterMessage, RetryButton, norm } from "../../lib/results";
@@ -96,6 +97,25 @@ export interface ItemSetting extends SettingBase {
   tags?: SettingTag[];
   /** Actions de la ligne : une icône, puis « … » (D-114, D-206). */
   actions?: Action[];
+  /** Icône de l'élément, dans une tuile à gauche du texte (D-676). */
+  icon?: ReactNode;
+  /** Teinte de la tuile, en couleur `tinted` (D-466, D-676). Sans elle, la tuile reste neutre. */
+  hue?: Hue;
+}
+
+/** État d'une étape d'un parcours (D-677). */
+export type SettingStepState = "done" | "current" | "todo" | "optional";
+
+/**
+ * Une étape d'un parcours (« Bien démarrer ») : une marque d'état à gauche, le libellé, une phrase et l'action qui
+ * mène à l'étape (D-677). Faite : libellé atténué et chevron ; en cours : fond accentué et bouton principal sous le
+ * texte ; à faire ou facultative : bouton secondaire à droite.
+ */
+export interface StepSetting extends SettingBase {
+  type: "step";
+  state: SettingStepState;
+  /** Ce qui mène à l'étape ; son libellé est celui du bouton (ou du chevron d'une étape faite). */
+  action?: Action;
 }
 
 export interface InfoSetting extends SettingBase {
@@ -170,7 +190,7 @@ export interface ShortcutSetting extends SettingBase {
 }
 
 /** Une ligne de réglage ; le type choisit le contrôle (D-200). */
-export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSetting | ItemSetting | InfoSetting | ChoiceSetting | SelectsSetting | ShortcutSetting;
+export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSetting | ItemSetting | InfoSetting | ChoiceSetting | SelectsSetting | ShortcutSetting | StepSetting;
 
 export interface SettingsSection {
   id: string;
@@ -211,6 +231,16 @@ export interface SettingsCategory {
   icon: ReactNode;
   /** Mots de plus pour la recherche (D-202). */
   keywords?: string[];
+  /** Compteur gris de l'entrée du menu, « 99+ » au-delà de 99, comme dans `Sidebar` (D-044). Jamais dans l'en-tête (D-680). */
+  count?: number;
+  /** Teinte de la tuile de l'en-tête, en couleur `tinted` (D-675, D-676). La navigation ne change pas. */
+  hue?: Hue;
+  /** Une phrase sous le titre de l'en-tête : ce que la rubrique règle (D-675). */
+  intro?: string;
+  /** État de la rubrique sous l'intro : ce qui marche ou ce qui manque, en une phrase (D-675). */
+  status?: SettingsCategoryStatus;
+  /** Progression d'un parcours d'étapes, à la place de `status` (D-677). */
+  progress?: { done: number; total: number };
   sections: SettingsSection[];
   /**
    * Rubrique pleine (D-644) : un contenu qui prend toute la zone de la rubrique, à la place des sections. Pour une
@@ -224,6 +254,13 @@ export interface SettingsCategory {
   /** Message d'erreur à la place des sections (D-209). */
   hasError?: boolean;
   onRetry?: () => void;
+}
+
+/** État d'une rubrique, dans son en-tête (D-675). */
+export interface SettingsCategoryStatus {
+  label: string;
+  /** `success` : tout marche ; `warning` : un geste attend ; `danger` : en panne. Défaut : `neutral`. */
+  tone?: StatusTone;
 }
 
 export interface SettingsGroup {
@@ -310,7 +347,27 @@ function useApplied<T>(value: T, onChange: Apply<T>) {
   return [shown, apply] as const;
 }
 
-/* ---------- Lignes (D-203) ---------- */
+/* ---------- Lignes (D-203, D-674) ---------- */
+
+/** Tuile d'icône (D-676) : neutre, ou pleine de la teinte en couleur `tinted`. */
+function IconTile({ icon, hue, size }: { icon: ReactNode; hue?: Hue | undefined; size: "md" | "lg" }) {
+  return (
+    <span
+      aria-hidden
+      data-hue={hue}
+      {...hueStyle(hue)}
+      className={cx(
+        "socle-tile inline-grid shrink-0 place-items-center",
+        size === "lg" ? "size-(--tile-lg) rounded-lg [&_svg]:size-7" : "size-(--tile-md) rounded-md [&_svg]:size-4",
+      )}
+    >
+      {icon}
+    </span>
+  );
+}
+
+/** Ligne d'un groupe (D-674) : marge du groupe, trait au-dessus dès la deuxième ligne (styles.css, `.socle-island`). */
+const rowBox = "relative px-(--island-px) py-(--setting-py)";
 
 function Row({
   setting,
@@ -321,6 +378,7 @@ function Row({
   stack,
   narrow,
   status,
+  lead,
 }: {
   setting: Setting;
   title?: ReactNode;
@@ -333,37 +391,37 @@ function Row({
   /** Le contrôle va toujours sous le texte, pleine largeur (`choice`). */
   stack?: boolean;
   narrow: boolean;
+  /** Tuile d'icône à gauche du texte (D-676). */
+  lead?: ReactNode;
 }) {
   const id = useId();
+  const text = (
+    <>
+      <div id={`${id}-label`} className="flex flex-wrap items-center gap-1.5 text-md text-fg [overflow-wrap:anywhere]">
+        {title ?? setting.label}
+      </div>
+      {setting.description && (
+        <div id={`${id}-desc`} className="max-w-[72ch] text-sm text-fg-2">
+          {setting.description}
+        </div>
+      )}
+    </>
+  );
+  const leadProps = lead ? { "data-lead": "" } : {};
   if (stack) {
     return (
-      <div data-setting={setting.id} className="flex flex-col gap-2.5 border-b border-line py-(--setting-py)">
-        <div className="min-w-0">
-          <div id={`${id}-label`} className="flex flex-wrap items-center gap-1.5 text-md text-fg [overflow-wrap:anywhere]">
-            {title ?? setting.label}
-          </div>
-          {setting.description && (
-            <div id={`${id}-desc`} className="max-w-[72ch] text-sm text-fg-2">
-              {setting.description}
-            </div>
-          )}
-        </div>
+      <div data-setting={setting.id} {...leadProps} className={cx(rowBox, "flex flex-col gap-2.5")}>
+        <div className="min-w-0">{text}</div>
         {control}
       </div>
     );
   }
   if (status !== undefined) {
     return (
-      <div data-setting={setting.id} className="col-span-full grid grid-cols-subgrid items-center border-b border-line py-(--setting-py)">
-        <div className="min-w-0">
-          <div id={`${id}-label`} className="flex flex-wrap items-center gap-1.5 text-md text-fg [overflow-wrap:anywhere]">
-            {title ?? setting.label}
-          </div>
-          {setting.description && (
-            <div id={`${id}-desc`} className="max-w-[72ch] text-sm text-fg-2">
-              {setting.description}
-            </div>
-          )}
+      <div data-setting={setting.id} {...leadProps} className={cx(rowBox, "col-span-full grid grid-cols-subgrid items-center")}>
+        <div className="flex min-w-0 items-center gap-(--island-px)">
+          {lead}
+          <div className="min-w-0 flex-1">{text}</div>
         </div>
         <div data-status-cell className="flex min-w-0 items-center text-sm">
           {status}
@@ -375,20 +433,12 @@ function Row({
   return (
     <div
       data-setting={setting.id}
-      className={cx(
-        "flex items-center gap-4 border-b border-line py-(--setting-py)",
-        wraps && narrow && "flex-wrap",
-      )}
+      {...leadProps}
+      className={cx(rowBox, "flex min-h-(--row2-h) items-center gap-x-(--island-px) gap-y-2", wraps && narrow && "flex-wrap")}
     >
+      {lead}
       <div className="min-w-0 flex-1">
-        <div id={`${id}-label`} className="flex flex-wrap items-center gap-1.5 text-md text-fg [overflow-wrap:anywhere]">
-          {title ?? setting.label}
-        </div>
-        {setting.description && (
-          <div id={`${id}-desc`} className="max-w-[72ch] text-sm text-fg-2">
-            {setting.description}
-          </div>
-        )}
+        {text}
         {below}
       </div>
       <div className={cx("flex shrink-0 items-center", wraps && narrow && "w-full [&>*]:w-full")}>{control}</div>
@@ -504,14 +554,14 @@ function TextRow({ setting, narrow }: { setting: TextSetting; narrow: boolean })
   );
 }
 
-function ActionRow({ setting, narrow }: { setting: ActionSetting; narrow: boolean }) {
+/** Lance une action de ligne : confirmation si `danger` ou `confirm` (D-205), bouton en attente, toast en cas d'échec. */
+function useRunAction(action: Action | undefined) {
   const m = useMessages();
   const confirm = useConfirmFn();
   const notify = useNotify();
   const [pending, setPending] = useState(false);
-  const { action } = setting;
   const run = async () => {
-    if (pending || action.isDisabled) return;
+    if (!action || pending || action.isDisabled) return;
     const request = confirmRequest(action, m.confirmQuestion);
     if (request && !(await confirm(request))) return;
     setPending(true);
@@ -524,6 +574,12 @@ function ActionRow({ setting, narrow }: { setting: ActionSetting; narrow: boolea
       setPending(false);
     }
   };
+  return [pending, run] as const;
+}
+
+function ActionRow({ setting, narrow }: { setting: ActionSetting; narrow: boolean }) {
+  const { action } = setting;
+  const [pending, run] = useRunAction(action);
   if (action.isHidden) return null;
   return (
     <Row
@@ -548,10 +604,26 @@ function ItemRow({ setting, narrow, statusColumn = false }: { setting: ItemSetti
   const first = setting.tags?.[0];
   // Colonne d'état (D-456) : une étiquette, à droite, avant les actions.
   const inColumn = statusColumn && !narrow;
+  // L'action principale d'un élément est un bouton à texte, visible, avant ses icônes (D-679, assouplit D-114).
+  const main = setting.actions?.find((a) => a.primary && !a.danger && !a.isHidden);
+  const rest = setting.actions?.filter((a) => a !== main) ?? [];
+  const [pending, run] = useRunAction(main);
+  const bar = rest.some((a) => !a.isHidden) ? (
+    <ActionBar
+      actions={rest}
+      zone="row"
+      subject={setting.label}
+      onError={(_a, error) => {
+        const description = errorText(error);
+        notify({ tone: "danger", title: m.actionFailed, ...(description ? { description } : {}) });
+      }}
+    />
+  ) : null;
   return (
     <Row
       setting={setting}
       narrow={narrow}
+      {...(setting.icon ? { lead: <IconTile icon={setting.icon} hue={setting.hue} size="md" /> } : {})}
       {...(inColumn ? { status: first ? <Badge tone={first.tone ?? "neutral"}>{first.label}</Badge> : null } : {})}
       title={
         <>
@@ -571,17 +643,16 @@ function ItemRow({ setting, narrow, statusColumn = false }: { setting: ItemSetti
         ) : undefined
       }
       control={
-        setting.actions?.length ? (
-          <ActionBar
-            actions={setting.actions}
-            zone="row"
-            subject={setting.label}
-            onError={(_a, error) => {
-              const description = errorText(error);
-              notify({ tone: "danger", title: m.actionFailed, ...(description ? { description } : {}) });
-            }}
-          />
-        ) : null
+        main ? (
+          <div className="flex items-center gap-1">
+            <Button isPending={pending} isDisabled={Boolean(main.isDisabled || setting.isDisabled)} onPress={() => void run()} {...(main.disabledReason ? { disabledReason: main.disabledReason } : {})} {...(main.icon ? { icon: main.icon } : {})}>
+              {main.label}
+            </Button>
+            {bar}
+          </div>
+        ) : (
+          bar
+        )
       }
     />
   );
@@ -799,6 +870,74 @@ function ShortcutRow({ setting, narrow }: { setting: ShortcutSetting; narrow: bo
   );
 }
 
+/** Marque d'état d'une étape (D-677) : coche pleine, anneau à point, cercle vide, cercle en tirets. */
+function StepMark({ state }: { state: SettingStepState }) {
+  if (state === "done")
+    return (
+      <span aria-hidden className="inline-grid size-5.5 shrink-0 place-items-center rounded-full bg-success text-tile-fg">
+        <Check size={14} strokeWidth={2.5} />
+      </span>
+    );
+  return (
+    <span
+      aria-hidden
+      className={cx(
+        "inline-grid size-5.5 shrink-0 place-items-center rounded-full border-[1.5px]",
+        state === "current" ? "border-accent" : "border-fg-3",
+        state === "optional" && "border-dashed",
+      )}
+    >
+      {state === "current" && <span className="size-2.5 rounded-full bg-accent" />}
+    </span>
+  );
+}
+
+function StepRow({ setting }: { setting: StepSetting }) {
+  const m = useMessages();
+  const { state, action } = setting;
+  const [pending, run] = useRunAction(action);
+  const said = { done: m.settingsStepDone, current: m.settingsStepCurrent, todo: m.settingsStepTodo, optional: m.settingsStepOptional }[state];
+  const shown = action && !action.isHidden ? action : undefined;
+  const disabled = Boolean(shown?.isDisabled || setting.isDisabled);
+  const current = state === "current";
+  return (
+    <div
+      data-setting={setting.id}
+      data-step={state}
+      data-lead=""
+      className={cx(
+        "relative flex gap-x-(--island-px) gap-y-2 px-(--island-px)",
+        current ? "items-start bg-step-current py-3.5" : "min-h-(--row2-h) items-center py-(--setting-py)",
+      )}
+    >
+      {/* Même largeur que la tuile d'une ligne : les traits partent du texte (D-674). */}
+      <span className="flex w-(--tile-md) shrink-0 justify-center">
+        <StepMark state={state} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className={cx("[overflow-wrap:anywhere]", current ? "text-lg font-semibold text-fg" : state === "done" ? "text-md text-fg-2" : "text-md text-fg")}>
+          <span className="sr-only">{said} : </span>
+          {setting.label}
+        </div>
+        {state !== "done" && setting.description && <div className={cx("max-w-[72ch]", current ? "mt-0.5 text-md text-fg-2" : "text-sm text-fg-2")}>{setting.description}</div>}
+        {current && shown && (
+          <div className="mt-2.5">
+            <Button variant="primary" isPending={pending} isDisabled={disabled} onPress={() => void run()} {...(shown.icon ? { icon: shown.icon } : {})}>
+              {shown.label}
+            </Button>
+          </div>
+        )}
+      </div>
+      {state === "done" && shown && <IconButton icon={<ChevronRight />} label={shown.label} isDisabled={disabled} onPress={() => void run()} />}
+      {(state === "todo" || state === "optional") && shown && (
+        <Button isPending={pending} isDisabled={disabled} onPress={() => void run()} {...(shown.icon ? { icon: shown.icon } : {})}>
+          {shown.label}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 function SettingLine({ setting, narrow, statusColumn }: { setting: Setting; narrow: boolean; statusColumn?: boolean }) {
   switch (setting.type) {
     case "switch":
@@ -819,15 +958,20 @@ function SettingLine({ setting, narrow, statusColumn }: { setting: Setting; narr
       return <SelectsRow setting={setting} narrow={narrow} />;
     case "shortcut":
       return <ShortcutRow setting={setting} narrow={narrow} />;
+    case "step":
+      return <StepRow setting={setting} />;
   }
 }
 
-/* ---------- Contenu (D-207, D-209) ---------- */
+/* ---------- Contenu (D-207, D-209, D-673) ---------- */
+
+/** Groupe arrondi (D-673) : les lignes d'une section, sur `--surface-group`. */
+const island = "socle-island overflow-hidden rounded-lg bg-surface-group";
 
 /** Ligne de squelette : libellé, description, contrôle (D-209, D-453). */
 function SkeletonLine({ width }: { width: number }) {
   return (
-    <div className="flex items-center gap-4 border-b border-line py-4">
+    <div data-setting="" className={cx(rowBox, "flex items-center gap-4 py-4")}>
       <div className="flex flex-1 flex-col gap-2">
         <Skeleton width={`${width}%`} />
         <Skeleton width={`${width - 20}%`} height={8} />
@@ -841,21 +985,18 @@ function Section({ section, narrow }: { section: SettingsSection; narrow: boolea
   const m = useMessages();
   const notify = useNotify();
   const settings = section.settings ?? [];
-  const hasHead = Boolean(section.title || section.description || section.actions?.length);
+  const hasHead = Boolean(section.title || section.actions?.length);
+  const empty = settings.length === 0 && section.emptyMessage && !section.content;
+  const hasIsland = section.isLoading || settings.length > 0 || Boolean(empty);
+  // La phrase de la section suit son groupe, en note (D-673) ; sans groupe, elle suit le titre.
+  const description = section.description && (
+    <p className={cx("m-0 max-w-[72ch] px-(--island-px) text-sm text-fg-3", hasIsland ? "pt-1.5" : "pb-1.5")}>{section.description}</p>
+  );
   return (
-    <section
-      className={cx(
-        "mt-7 first:mt-4",
-        offscreenSection,
-      )}
-      aria-label={section.title}
-    >
+    <section className={cx("mt-6 first:mt-0", offscreenSection)} aria-label={section.title}>
       {hasHead && (
-        <div className="flex items-start gap-3 border-b border-line pb-2">
-          <div className="min-w-0 flex-1">
-            {section.title && <h3 className="m-0 text-md font-heading text-fg">{section.title}</h3>}
-            {section.description && <p className="m-0 mt-0.5 max-w-[72ch] text-sm text-fg-2">{section.description}</p>}
-          </div>
+        <div className="flex min-h-(--btn-h-sm) items-end gap-3 px-(--island-px) pb-1.5">
+          <div className="min-w-0 flex-1">{section.title && <h3 className="m-0 text-sm font-semibold text-fg-2">{section.title}</h3>}</div>
           {section.actions?.length ? (
             <ActionBar
               actions={section.actions}
@@ -869,38 +1010,51 @@ function Section({ section, narrow }: { section: SettingsSection; narrow: boolea
           ) : null}
         </div>
       )}
+      {!hasIsland && description}
       {section.isLoading ? (
-        <SkeletonGroup label={m.loadingSettings}>
-          {[45, 60, 50].map((w, i) => (
-            <SkeletonLine key={i} width={w} />
-          ))}
-        </SkeletonGroup>
+        // La phrase de la section reste pendant le chargement : la page ne bouge pas à l'arrivée des lignes (D-453).
+        <>
+          <div className={island}>
+            <SkeletonGroup label={m.loadingSettings}>
+              {[45, 60, 50].map((w, i) => (
+                <SkeletonLine key={i} width={w} />
+              ))}
+            </SkeletonGroup>
+          </div>
+          {description}
+        </>
       ) : (
         <>
-          {section.statusColumn && !narrow ? (
-            // Colonne d'état (D-456) : les lignes partagent les colonnes texte, état, actions.
-            <div className="grid grid-cols-[minmax(0,1fr)_max-content_max-content] gap-x-4">
-              {settings.map((s) =>
-                s.type === "item" ? (
-                  <SettingLine key={s.id} setting={s} narrow={narrow} statusColumn />
-                ) : (
-                  <div key={s.id} className="col-span-full min-w-0">
-                    <SettingLine setting={s} narrow={narrow} />
-                  </div>
-                ),
-              )}
+          {settings.length > 0 &&
+            (section.statusColumn && !narrow ? (
+              // Colonne d'état (D-456) : les lignes partagent les colonnes texte, état, actions.
+              <div className={cx(island, "grid grid-cols-[minmax(0,1fr)_max-content_max-content] gap-x-4")}>
+                {settings.map((s) =>
+                  s.type === "item" ? (
+                    <SettingLine key={s.id} setting={s} narrow={narrow} statusColumn />
+                  ) : (
+                    <div key={s.id} data-setting={s.id} className="relative col-span-full min-w-0">
+                      <SettingLine setting={s} narrow={narrow} />
+                    </div>
+                  ),
+                )}
+              </div>
+            ) : (
+              <div className={island}>
+                {settings.map((s) => (
+                  <SettingLine key={s.id} setting={s} narrow={narrow} statusColumn={section.statusColumn ?? false} />
+                ))}
+              </div>
+            ))}
+          {empty && (
+            <div className={island}>
+              <p className="m-0 px-(--island-px) py-3 text-sm text-fg-3">{section.emptyMessage}</p>
             </div>
-          ) : (
-            settings.map((s) => <SettingLine key={s.id} setting={s} narrow={narrow} statusColumn={section.statusColumn ?? false} />)
           )}
-          {settings.length === 0 && section.emptyMessage && !section.content && (
-            <p className="m-0 border-b border-line py-3 text-sm text-fg-3">{section.emptyMessage}</p>
-          )}
+          {hasIsland && description}
           {section.content && (
             // Dans les Réglages, un tableau garde la marge de la rubrique (D-671) : `joined` est sans effet.
-            <div className="mt-3">
-              {section.content}
-            </div>
+            <div className={hasIsland || hasHead ? "mt-2" : undefined}>{section.content}</div>
           )}
         </>
       )}
@@ -919,7 +1073,7 @@ function CategoryBody({ category, narrow }: { category: SettingsCategory; narrow
   }
   if (category.isLoading) {
     return (
-      <div className="mt-4">
+      <div className={island}>
         <SkeletonGroup label={m.loadingSettings}>
           {[40, 70, 55, 65].map((w, i) => (
             <SkeletonLine key={i} width={w} />
@@ -938,7 +1092,7 @@ function CategoryBody({ category, narrow }: { category: SettingsCategory; narrow
       {advanced.length > 0 && (
         // Repli « Avancé » (D-643) : en bas, replié par défaut, mémorisé par rubrique ; ses sections ne sont créées
         // qu'à l'ouverture (Accordion, D-320).
-        <div className="mt-7">
+        <div className="mt-6">
           <Accordion id={`settings-advanced:${category.id}`} title={m.settingsAdvanced}>
             {advanced.map((s) => (
               <Section key={s.id} section={s} narrow={narrow} />
@@ -947,6 +1101,72 @@ function CategoryBody({ category, narrow }: { category: SettingsCategory; narrow
         </div>
       )}
     </>
+  );
+}
+
+const STATUS_ICON: Partial<Record<StatusTone, ReactNode>> = {
+  success: <CircleCheck size={16} />,
+  warning: <CircleAlert size={16} />,
+  danger: <CircleAlert size={16} />,
+  info: <CircleInfo size={16} />,
+  running: <CircleInfo size={16} />,
+};
+const STATUS_TEXT: Record<StatusTone, string> = {
+  neutral: "text-fg-2",
+  pending: "text-fg-2",
+  info: "text-accent-text",
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+  running: "text-running",
+};
+
+/** Anneau de progression d'un parcours (D-677) : 32 px, piste `--line`, arc `--success`. */
+function ProgressRing({ done, total }: { done: number; total: number }) {
+  const m = useMessages();
+  const r = 13;
+  const c = 2 * Math.PI * r;
+  const part = total > 0 ? Math.min(1, Math.max(0, done / total)) : 0;
+  const text = m.settingsProgress(done, total);
+  return (
+    <div
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={done}
+      aria-valuetext={text}
+      aria-label={text}
+      className="mt-3 inline-flex items-center gap-3 text-sm font-medium text-fg-2"
+    >
+      <svg viewBox="0 0 32 32" aria-hidden className="size-8 -rotate-90">
+        <circle cx="16" cy="16" r={r} fill="none" stroke="var(--line)" strokeWidth="4" />
+        {part > 0 && <circle cx="16" cy="16" r={r} fill="none" stroke="var(--success)" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${c * part} ${c}`} />}
+      </svg>
+      <span>{text}</span>
+    </div>
+  );
+}
+
+/** En-tête d'une rubrique (D-675) : tuile, titre, intro, état ou progression, centrés. */
+function CategoryHeader({ category, titleId, back }: { category: SettingsCategory; titleId: string; back: ReactNode }) {
+  const tone = category.status?.tone ?? "neutral";
+  return (
+    <header className="mb-6 flex flex-col items-center text-center">
+      {back && <div className="mb-1 self-start">{back}</div>}
+      <IconTile icon={category.icon} hue={category.hue} size="lg" />
+      <h2 id={titleId} className="m-0 mt-3 text-2xl font-bold tracking-[-0.01em] [overflow-wrap:anywhere]">
+        {category.label}
+      </h2>
+      {category.intro && <p className="m-0 mt-1.5 max-w-[52ch] text-md text-fg-2">{category.intro}</p>}
+      {category.progress ? (
+        <ProgressRing done={category.progress.done} total={category.progress.total} />
+      ) : category.status ? (
+        <p role="status" className={cx("m-0 mt-2.5 inline-flex items-center gap-1.5 text-sm font-medium [&_svg]:shrink-0", STATUS_TEXT[tone])}>
+          {STATUS_ICON[tone]}
+          {category.status.label}
+        </p>
+      ) : null}
+    </header>
   );
 }
 
@@ -1047,6 +1267,9 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, footerLink
                       {c.icon}
                     </span>
                     <span className="min-w-0 flex-1 truncate">{c.label}</span>
+                    {c.count !== undefined && (
+                      <span className="px-1 text-sm text-fg-3 tabular-nums">{c.count > 99 ? "99+" : c.count}</span>
+                    )}
                     {narrow && <ChevronRight size={16} className="shrink-0 text-fg-3" />}
                   </button>
                 ))}
@@ -1085,19 +1308,16 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, footerLink
         </section>
       )}
       {showContent && current && current.content === undefined && (
-        <section
-          ref={contentRef}
-          aria-labelledby={titleId}
-          className={cx(
-            "socle-focus-scroll min-h-0 min-w-0 flex-1 overflow-auto pb-8",
-            narrow ? "px-4 pt-3" : "px-(--settings-pad) pt-5",
-          )}
-        >
-          <h2 id={titleId} className="m-0 flex items-center gap-1.5 text-lg font-heading [overflow-wrap:anywhere]">
-            {narrow && <IconButton icon={<ChevronLeft />} label={m.backToSections} onPress={() => setView("nav")} />}
-            {current.label}
-          </h2>
-          <CategoryBody category={current} narrow={narrow} />
+        // Rubrique en îlots (D-673) : fond en retrait, colonne centrée bornée, en-tête centré (D-675), groupes arrondis.
+        <section ref={contentRef} aria-labelledby={titleId} className="socle-focus-scroll min-h-0 min-w-0 flex-1 overflow-auto bg-surface-inset">
+          <div className={cx("mx-auto w-full max-w-(--settings-column) pb-10", narrow ? "px-4 pt-3" : "px-(--settings-pad) pt-7")}>
+            <CategoryHeader
+              category={current}
+              titleId={titleId}
+              back={narrow ? <IconButton icon={<ChevronLeft />} label={m.backToSections} onPress={() => setView("nav")} /> : null}
+            />
+            <CategoryBody category={current} narrow={narrow} />
+          </div>
         </section>
       )}
     </div>

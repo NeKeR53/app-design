@@ -2,6 +2,25 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.11.0] — 2026-12-18
+
+### Modifié
+- `SettingsPage` en îlots (D-673, remplace D-207 ; D-674, remplace D-203). Le contenu d'une rubrique à sections se pose sur un fond en retrait, dans une colonne centrée bornée (620 px en desktop, 660 px en web). Chaque section devient un groupe arrondi : titre et actions au-dessus, lignes dans le groupe séparées par un trait, description en note dessous. Le contrôle reste à droite dans le groupe, près de son libellé. Une rubrique pleine ne change pas. Toutes les apps ont ce rendu : aucune option.
+- En-tête de rubrique centré (D-675) : tuile de l'icône, titre, puis intro et état facultatifs. La navigation ne change pas.
+- Une section en chargement garde sa phrase sous ses squelettes (D-453) : la page ne bouge pas à l'arrivée des lignes.
+
+### Ajouté
+- `SettingsCategory` : `hue` (teinte de la tuile), `intro` (une phrase), `status` (`{ label, tone }`), `progress` (`{ done, total }`) (D-675, D-677).
+- `SettingsCategory.count` : un compteur gris dans l'entrée du menu, jamais dans l'en-tête de la rubrique (D-680).
+- `ItemSetting` : `icon` et `hue`, une tuile à gauche du texte (D-676). Son action `primary` devient un bouton à texte visible, avant les icônes (D-679, assouplit D-114).
+- Ligne `step` (`StepSetting`, `SettingStepState`) : parcours « Bien démarrer », avec un anneau de progression dans l'en-tête (D-677).
+- Tuile d'icône teintée (D-676, assouplit D-012 et D-466) : pleine de sa teinte en couleur `tinted`, neutre en `neutral`.
+- Tokens (D-678) : `--surface-inset`, `--surface-group`, `--step-current`, `--tile-fg`, `--tile-shade`, `--tile-mix`, `--settings-column`, `--island-px`, `--tile-md`, `--tile-lg` ; utilitaires `bg-surface-inset`, `bg-surface-group`, `bg-step-current`, `text-tile-fg`.
+- Messages : `settingsProgress`, `settingsStepDone`, `settingsStepCurrent`, `settingsStepTodo`, `settingsStepOptional`, dans les cinq langues.
+
+### Outillage
+- Story `NotificationCenter` « Groupes » : l'historique d'hier est posé à des heures fixes d'hier ; le test échouait entre minuit et 2 h.
+
 ## [3.10.1] — 2026-12-17
 
 ### Corrigé

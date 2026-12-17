@@ -107,6 +107,7 @@
 - Raison : choix de l'utilisateur ; le rendu est plus « outil », et tous les contrastes passent le niveau AA dans les deux modes.
 - Options écartées : T1 « chaud discret » (recommandé) ; T3 « chaud contrasté ».
 - Note : ce choix nuance D-001, qui reste valable pour la sobriété, la structure et la respiration ; seuls les gris deviennent neutres au lieu de chauds.
+- Assouplie par D-676 (2026-12-17) : en couleur `tinted`, les tuiles d'icône des Réglages sont pleines de leur teinte. Les surfaces et les textes restent neutres.
 - Validation : docs/validation/04-tokens.html
 
 ## D-013 — Points de rupture
@@ -945,6 +946,7 @@
 - Options écartées : deux icônes puis « … » (trois contrôles).
 - Validation : docs/validation/components/ActionBar-v1.html
 
+- Assouplie par D-679 : dans une ligne `item` de `SettingsPage`, l’action `primary` devient un bouton à texte visible.
 ## D-115 — Modèle Action : danger dans « … », après un trait, confirmé
 - Date : 2026-11-23
 - Portée : ActionBar
@@ -1545,7 +1547,7 @@
 - Options écartées : filtre des lignes dans le contenu ; recherche sur le libellé de rubrique seul (Alfred) ; champ de recherche propre au gabarit, filtré à chaque lettre.
 - Validation : docs/validation/components/SettingsPage-v1.html — par délégation de l'utilisateur, 2026-11-23.
 
-## D-203 — SettingsPage : ligne de réglage
+## D-203 — SettingsPage : ligne de réglage (remplacée par D-674)
 - Date : 2026-11-23
 - Portée : SettingsPage
 - Décision : une ligne prend toute la largeur. À gauche : le libellé (`--fs-md`, `--fg`), puis la description (`--fs-sm`, `--fg-2`, 72 caractères par ligne au plus) ; à droite : le contrôle, centré en hauteur. Marge verticale de 12 px en web, 10 px en desktop ; un trait `--line` sous chaque ligne. Le libellé passe à la ligne ; il n'est jamais coupé. Le contrôle porte le libellé de la ligne comme nom accessible (D-136). `select` et `text` prennent la largeur `md` (240 px) par défaut, réglable par `width` (D-133).
@@ -1577,7 +1579,7 @@
 - Options écartées : corbeille rouge visible sur la ligne (Alfred) ; `EmptyState` centré dans une section.
 - Validation : docs/validation/components/SettingsPage-v1.html — par délégation de l'utilisateur, 2026-11-23.
 
-## D-207 — SettingsPage : contenu d'une rubrique
+## D-207 — SettingsPage : contenu d'une rubrique (remplacée par D-673 et D-675)
 - Date : 2026-11-23
 - Portée : SettingsPage
 - Décision : le contenu défile seul, avec une marge de 28 px sur les côtés en web, 24 px en desktop. En tête : le libellé de la rubrique (`h2`, `--fs-lg`, `--fw-semibold`). Puis les sections, à 28 px l'une de l'autre : titre facultatif (`h3`, `--fs-md`, `--fw-semibold`), description facultative (`--fs-sm`, `--fg-2`), actions à droite, un trait dessous, puis les lignes. Le contenu libre d'une section (`content`) prend toute la largeur, sous le titre. Changer de rubrique remonte le contenu en haut.
@@ -3403,6 +3405,7 @@
 - Raison : on retrouve une section sans la lire ; les teintes ne se confondent ni avec les états ni avec les séries de graphique (D-338).
 - Options écartées : icônes grises ; seule l'icône active en accent.
 - Validation : docs/validation/components/Couleur-v1.html (Q3 C), par l'utilisateur, 1.38.0.
+- Assouplie par D-676 (2026-12-17) : dans les Réglages, une tuile d'icône teintée est pleine de sa teinte.
 
 ## D-467 — Bouton principal en accent quand l'app est teintée
 - Date : 2026-12-03
@@ -5050,4 +5053,69 @@
 - Options écartées : réécrire le relevé pour faire passer les hausses (interdit par AGENTS.md) ; passer à `react-aria` 3.54.0 et `react-aria-components` 1.23.0 (montée de version sans demande, non testée dans les apps) ; laisser `^` sur `react-aria-components` (le problème reviendrait à la prochaine mise à jour d'une app).
 - Compatibilité : aucun changement d'API ni de rendu attendu. Les apps qui résolvent `react-aria-components` 1.23 ou plus reviennent à 1.22.1. Version corrective.
 - Validation : `npm run check` vert deux fois de suite (1150 tests sur 1150). Contrôle dans Chrome AI : story AppShell > AccoleeSansCadre (Workspace bord à bord, marge de 16 px autour du centre, aucun défilement) ; glisser à la souris des quatre poignées (sidebar, détail, Aperçu, Terminal), voile présent pendant le geste puis retiré. Choix délégués.
+
+## D-673 — SettingsPage : contenu en îlots
+- Date : 2026-12-17
+- Portée : `SettingsPage` (contenu d'une rubrique à sections). Remplace D-207.
+- Décision : le contenu d'une rubrique se pose sur un fond en retrait (`--surface-inset`), dans une colonne centrée bornée (`--settings-column` : 620 px en desktop, 660 px en web, marges comprises). Chaque section devient un groupe arrondi (`--surface-group`, `--radius-lg`) : le titre de section au-dessus du groupe (`--fs-sm`, `--fw-semibold`, `--fg-2`, en retrait de `--island-px`), les actions de section à sa droite, la description en note sous le groupe (`--fs-sm`, `--fg-3`). Sans ligne, la description suit le titre. Le message vide et les squelettes sont dans le groupe. Le contenu libre (`content`) suit le groupe, aligné sur ses bords. Sections à 24 px l'une de l'autre ; le repli « Avancé » reste en bas (D-643). Une rubrique pleine (D-644) ne change pas : elle garde `--surface` et la marge de D-671.
+- Raison : Alexandre trouvait l'intérieur des Réglages d'Alfred fouillis et terne ; il a choisi la direction « Îlots » des maquettes libres (Alfred, `output/maquettes-reglages/direction-3-ilots.html`). Le groupe borné rapproche chaque contrôle de son libellé et sépare les sujets d'un coup d'œil.
+- Options écartées : colonne de lecture sans groupe (direction 1) ; état d'abord, en tableau de bord (direction 2) ; groupes sur toute la largeur (le contrôle reste loin du libellé) ; une option `variant="islands"` (Alexandre ne veut pas de réglage par app : OneApp et Alfred ont le même rendu).
+- Compatibilité : seul le rendu change ; l'API ne perd rien. Version mineure, comme D-671.
+- Validation : choix de l'utilisateur (Alexandre) parmi trois maquettes, 17 décembre 2026 ; décisions de détail par délégation. Page docs/validation/components/SettingsPage-v7.html ; stories `Ilots`, `IlotsEtroits`.
+
+## D-674 — SettingsPage : ligne dans un groupe
+- Date : 2026-12-17
+- Portée : `SettingsPage` (toutes les lignes). Remplace D-203.
+- Décision : une ligne prend la largeur de son groupe, avec une marge de `--island-px` (14 px en desktop, 16 px en web) et la marge verticale `--setting-py` ; hauteur au moins `--row2-h`. À gauche : la tuile facultative (D-676), puis le libellé (`--fs-md`, `--fg`) et la description (`--fs-sm`, `--fg-2`, 72 caractères par ligne au plus) ; à droite, le contrôle, dans le groupe borné. Un trait `--line` sépare deux lignes ; il part du texte (après la tuile quand les deux lignes en ont une), jamais du bord. Le reste de D-203 tient : libellé jamais coupé, nom accessible du contrôle, largeurs `md` par défaut de `select` et `text`.
+- Raison : dans la colonne bornée, le contrôle reste près de son libellé ; le trait en retrait garde le groupe d'un seul bloc.
+- Options écartées : trait sous chaque ligne, pleine largeur (D-203) ; aucun trait (lignes qui se confondent).
+- Validation : comme D-673.
+
+## D-675 — SettingsPage : en-tête de rubrique
+- Date : 2026-12-17
+- Portée : `SettingsPage` (`SettingsCategory.hue`, `intro`, `status`). Remplace la partie « titre » de D-207.
+- Décision : en tête du contenu, centrés : la tuile de la rubrique (`--tile-lg`, son icône à 28 px, D-676), le titre (`h2`, `--fs-2xl`, gras), puis l'intro facultative (`intro`, une phrase, `--fs-md`, `--fg-2`, 52 caractères par ligne au plus), puis l'état facultatif (`status` : `{ label, tone }`, `--fs-sm` moyen, en couleur de son ton avec son icône ; `role="status"`) ou la progression (`progress`, D-677). En étroit, la flèche « Retour aux rubriques » passe au-dessus de la tuile, à gauche. La navigation ne change pas : elle garde ses icônes de 16 px et son style.
+- Raison : chaque rubrique dit son sujet et son état avant les réglages ; le débutant sait où il est et ce qui manque.
+- Options écartées : en-tête aligné à gauche (moins lisible dans la colonne centrée) ; état en `Badge` (trop discret pour une phrase).
+- Validation : comme D-673.
+
+## D-676 — Tuile d'icône teintée
+- Date : 2026-12-17
+- Portée : `SettingsPage` (en-tête, D-675 ; `ItemSetting.icon` et `hue`), tokens `--tile-*`. Assouplit D-012 et D-466.
+- Décision : une tuile est un carré arrondi qui porte une icône : `--tile-lg` (`--radius-lg`) dans l'en-tête, `--tile-md` (`--radius-md`) dans une ligne `item`. En couleur `tinted`, une tuile qui a une teinte (`hue`) est pleine de cette teinte et son icône est blanche (`--tile-fg`) ; en sombre, la teinte est assombrie (`--tile-mix`, 82 %, mêlée à `--tile-shade`) pour garder l'icône lisible. Sans teinte, ou en couleur `neutral`, la tuile reste neutre : fond `--field`, icône `--fg-2`. La couleur ne porte jamais seule le sens : le libellé reste.
+- Raison : la maquette choisie repère chaque rubrique et chaque élément par une couleur, prise dans les teintes de section déjà utilisées par le menu (D-466). En `neutral`, le principe monochrome de D-012 tient.
+- Options écartées : icône seule en couleur, sans fond (D-466 : trop discret à 56 px) ; couleurs propres aux Réglages (deux palettes pour un même sens).
+- Validation : comme D-673.
+
+## D-677 — SettingsPage : parcours d'étapes
+- Date : 2026-12-17
+- Portée : `SettingsPage` (`StepSetting`, `SettingsCategory.progress`), messages `settingsProgress`, `settingsStepDone`, `settingsStepCurrent`, `settingsStepTodo`, `settingsStepOptional`.
+- Décision : une ligne `step` porte `state` (`done`, `current`, `todo`, `optional`) et une `action` facultative. Marque à gauche, dans la largeur d'une tuile : coche blanche sur `--success` (faite), anneau accent à point (en cours), cercle `--fg-3` (à faire), cercle en tirets (facultative). Faite : libellé en `--fg-2`, sans description, un chevron (`IconButton` nommé par l'action) à droite. En cours : fond `--step-current` (accent à 9 %), libellé `--fs-lg` semi-gras, description, bouton principal sous le texte. À faire ou facultative : description et bouton secondaire à droite. L'état est lu avant le libellé (« À faire maintenant : … »). `progress: { done, total }` met sous l'intro un anneau de 32 px (piste `--line`, arc `--success`) et « 3 étapes sur 6 faites » ; `role="progressbar"`. Les étapes facultatives vont dans leur propre section (titre « Facultatif » donné par l'app).
+- Raison : la rubrique « Bien démarrer » d'Alfred guide le débutant ; le même parcours sert à toute app (mise en route d'un compte, d'un projet).
+- Options écartées : `PlanTracker` (suivi d'un agent, pas une action de l'utilisateur) ; `ProgressBar` (moins lisible pour 4 à 8 étapes) ; une rubrique pleine faite par l'app (rendu différent d'une app à l'autre).
+- Validation : comme D-673 ; story `BienDemarrer`.
+
+## D-678 — Tokens des îlots
+- Date : 2026-12-17
+- Portée : tokens.
+- Décision : nouveaux tokens. Couleurs : `--surface-inset` (clair : `--surface` mêlé à 5 % de `--fg` ; sombre : `--surface` mêlé à 38 % de noir), `--surface-group` (`--surface-raised`), `--step-current` (accent à 9 % sur `--surface-group`), `--tile-fg` (blanc), `--tile-shade` (noir), `--tile-mix` (100 % en clair, 82 % en sombre). Densité : `--settings-column` (620 / 660 px), `--island-px` (14 / 16 px), `--tile-md` (30 / 32 px), `--tile-lg` (56 / 60 px). Utilitaires Tailwind : `bg-surface-inset`, `bg-surface-group`, `bg-step-current`, `text-tile-fg`. Les couleurs dérivent des surfaces : un thème (D-338) qui change `--surface` change aussi le fond en retrait.
+- Raison : un rôle par couleur (D-009) ; pas de valeur en dur dans le gabarit.
+- Options écartées : réutiliser `--surface-side` comme fond en retrait (il est teinté en `tinted`, comme le menu).
+- Validation : comme D-673.
+
+## D-679 — Action principale d'un élément des Réglages
+- Date : 2026-12-17
+- Portée : SettingsPage (ligne `item`).
+- Décision : dans une ligne `item`, l'action marquée `primary` (la première, sans `danger`) devient un bouton à texte secondaire, visible, à droite de l'état et avant les icônes. Les autres actions suivent la règle de la zone `row` (D-114). Sans action `primary`, rien ne change. Assouplit D-114 pour cette ligne seulement.
+- Raison : dans les îlots (D-673), le geste attendu d'un élément (« Reprendre le réglage », « Mettre à jour ») doit se voir sans ouvrir « … » ; la maquette des Réglages d'Alfred (direction « Îlots ») le montre ainsi.
+- Options écartées : bouton d'accent plein (plusieurs lignes en auraient chacune un ; la page perdrait son action principale) ; une nouvelle zone `ActionBar` (la règle ne vaut que pour cette ligne).
+- Validation : docs/validation/components/SettingsPage-v7.html
+
+## D-680 — Compteur d'une rubrique des Réglages
+- Date : 2026-12-18
+- Portée : SettingsPage (navigation).
+- Décision : `SettingsCategory.count` affiche un compteur gris à droite de l'entrée du menu, « 99+ » au-delà de 99, comme une entrée de `Sidebar` (D-044). L'en-tête de la rubrique garde le libellé seul ; ce qui attend un geste se dit dans son état (`status`, D-675).
+- Raison : l'app mettait le compteur dans le libellé (« Modules (1) ») ; avec l'en-tête centré (D-675), il devenait le grand titre de la rubrique.
+- Options écartées : compteur dans l'en-tête (il double l'état) ; pastille colorée (un nombre de mises à jour n'est pas une alerte).
+- Validation : docs/validation/components/SettingsPage-v7.html
 
