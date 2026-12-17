@@ -4915,3 +4915,11 @@
 - Raison : vitrine d'Alfred : posée dans une ligne avec un `Select`, la barre tombait à 227 px et coupait son texte d'aide (« Rechercher dans les mo… ») ; et un texte d'aide long (« Rechercher dans les modules proposés ») ne tient pas dans 320 px avec le raccourci.
 - Options écartées : élargir toutes les barres à leur texte (change l'existant) ; une largeur réglable en pixels (l'app ne connaît pas la longueur du texte traduit) ; laisser l'app choisir un texte d'aide plus court (ne tient pas dans toutes les langues).
 - Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/Vitrine-accolee-v1.html ; stories `LargeurFixeDansUneLigne`, `LargeurAuTexteDAide`.
+
+## D-660 — Table : colonnes masquées selon la place, colonne collée à droite
+- Date : 2026-12-17
+- Portée : `Table` (options de colonne `priority` et `pinned`). Précise « Taille d'écran » de la spec et D-657.
+- Décision : quand le tableau manque de place, les colonnes à la plus grande `priority` se masquent d'abord, une à une, jusqu'à ce que les autres tiennent dans sa largeur (largeur mémorisée de chaque colonne, sinon sa largeur déclarée). Sans `priority`, une colonne ne se masque jamais ainsi ; la première et les colonnes `pinned` non plus. `pinned: "end"` colle la colonne au bord droit quand le tableau défile encore en largeur ; elle porte alors un trait `--line` à sa gauche, et seulement alors. La largeur se lit par un `ResizeObserver`, posé seulement si une colonne a `priority` ou `pinned`. Sans ces options, rien ne change.
+- Raison : vitrine des modules d'Alfred à 760 px : la colonne Action (« Installer », le but de la page) sortait de l'écran, derrière un défilement horizontal.
+- Options écartées : coller automatiquement toute colonne qui porte `cellAction` (le tableau ne le sait qu'en appelant `cellAction` sur chaque ligne ; une colonne déclarée est plus prévisible) ; masquer par paliers de largeur de fenêtre (le tableau n'a pas toujours la largeur de la fenêtre : panneau, réglages) ; passer en `List` sous une largeur (autre lecture, change l'existant).
+- Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/Vitrine-accolee-v1.html (v2 des captures) ; story `ColonnesSelonLaPlace`.

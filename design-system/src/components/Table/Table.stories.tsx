@@ -778,6 +778,70 @@ export const SansRenduInutile: Story = {
   },
 };
 
+/** Manque de place (D-660) : Description, puis État se masquent ; la colonne Action reste collée à droite. */
+interface Vitrine { id: string; name: string; description: string; version: string; source: string; etat: string }
+const VITRINE: Vitrine[] = [
+  { id: "a", name: "Classer les factures", description: "Lire les factures et en extraire le montant.", version: "1.2.0", source: "Équipe", etat: "—" },
+  { id: "b", name: "Résumer les réunions", description: "Un compte rendu après chaque réunion.", version: "2.0.1", source: "Perso", etat: "Installé" },
+];
+const VITRINE_COLS: TableColumn[] = [
+  { id: "name", label: "Nom", width: 200 },
+  { id: "description", label: "Description", grow: true, priority: 2 },
+  { id: "version", label: "Version", align: "end", width: 90 },
+  { id: "source", label: "Source", width: 140 },
+  { id: "etat", label: "État", width: 150, priority: 1 },
+  { id: "action", label: "Action", width: 130, required: true, pinned: "end" },
+];
+function VitrineTable({ width }: { width: number }) {
+  return (
+    <div style={{ width }} className="flex h-[200px] flex-col">
+      <Table
+        label={`Vitrine ${width}`}
+        storageId={`vitrine-${width}`}
+        columns={VITRINE_COLS}
+        rows={VITRINE}
+        selectionMode="none"
+        renderCell={(r, c) => (c === "action" ? "" : r[c as keyof Vitrine])}
+        cellAction={(r, c) => (c === "action" ? { label: r.etat === "Installé" ? "Ouvrir" : "Installer", onPress: () => {} } : undefined)}
+      />
+    </div>
+  );
+}
+const headers = (grid: HTMLElement) => [...grid.querySelectorAll('[role="columnheader"]')].map((h) => h.textContent?.trim());
+export const ColonnesSelonLaPlace: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6 p-4">
+      <VitrineTable width={1000} />
+      <VitrineTable width={760} />
+      <VitrineTable width={420} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const large = c.getByRole("grid", { name: "Vitrine 1000" });
+    const moyen = c.getByRole("grid", { name: "Vitrine 760" });
+    const etroit = c.getByRole("grid", { name: "Vitrine 420" });
+    // Assez de place : toutes les colonnes ; pas de défilement, pas de trait.
+    await waitFor(() => expect(headers(large)).toEqual(["Nom", "Description", "Version", "Source", "État", "Action"]));
+    // Moins de place : Description se masque d'abord (priorité 2), puis État (priorité 1).
+    await waitFor(() => expect(headers(moyen)).toEqual(["Nom", "Version", "Source", "État", "Action"]));
+    await waitFor(() => expect(headers(etroit)).toEqual(["Nom", "Version", "Source", "Action"]));
+    // Trop étroit encore : le tableau défile, la colonne Action reste visible, collée à droite, un trait à sa gauche.
+    const box = etroit.closest<HTMLElement>(".socle-focus-scroll")!;
+    await expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
+    const bouton = within(etroit).getByRole("button", { name: "Installer Classer les factures" });
+    const right = box.getBoundingClientRect().right;
+    await expect(bouton.getBoundingClientRect().right).toBeLessThanOrEqual(right);
+    box.scrollLeft = 0;
+    await expect(bouton.getBoundingClientRect().right).toBeLessThanOrEqual(right);
+    const cell = bouton.closest<HTMLElement>('[role="gridcell"]')!;
+    await expect(getComputedStyle(cell).position).toBe("sticky");
+    await expect(getComputedStyle(cell).borderLeftWidth).toBe("1px");
+    const largeCell = within(large).getByRole("button", { name: "Installer Classer les factures" }).closest<HTMLElement>('[role="gridcell"]')!;
+    await expect(getComputedStyle(largeCell).borderLeftWidth).toBe("0px");
+  },
+};
+
 /** Interrupteur dans une case (D-631) : bascule sans sélectionner la ligne, Espace au clavier, état en cours, retour si l'écriture échoue. */
 interface Regle { id: string; name: string; actif: boolean }
 const REGLES: Regle[] = [

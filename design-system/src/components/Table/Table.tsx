@@ -37,6 +37,17 @@ export interface TableColumn {
   sortable?: boolean;
   /** Colonne toujours affichée : `hiddenColumns` ne la masque pas. La première colonne l'est toujours. */
   required?: boolean;
+  /**
+   * Ordre de masquage quand le tableau manque de place (D-660) : les colonnes à la plus grande priorité se masquent
+   * d'abord, jusqu'à ce que les autres tiennent dans sa largeur. Sans priorité, la colonne ne se masque jamais ainsi ;
+   * la première et les colonnes `pinned` non plus.
+   */
+  priority?: number;
+  /**
+   * `end` : colonne collée au bord droit quand le tableau défile en largeur, jamais masquée par manque de place
+   * (D-660). Pour la colonne d'une action toujours visible (`cellAction`, D-657).
+   */
+  pinned?: "end";
 }
 
 export interface TableRowAction {
@@ -261,12 +272,46 @@ function TableView<T extends { id: string }>({
   const key = storageId ?? label;
   // Colonnes masquées par l'app ou l'utilisateur ; la principale et les `required` restent (D-346).
   const hidden = new Set(hiddenColumns ?? []);
-  const columns = allColumns.filter((c, i) => i === 0 || c.required || !hidden.has(c.id));
-  // Des colonnes qui grandissent (D-477) : la première ne prend plus toute la place restante.
-  const anyGrow = columns.some((c, i) => i > 0 && c.grow);
+  const shown = allColumns.filter((c, i) => i === 0 || c.required || !hidden.has(c.id));
+  // Largeur du tableau, lue par un ResizeObserver seulement si une colonne se masque ou se colle (D-660).
+  const adaptive = shown.some((c, i) => i > 0 && (c.priority !== undefined || c.pinned === "end"));
+  const [boxWidth, setBoxWidth] = useState<number | null>(null);
   // Largeurs mémorisées par tableau (D-067) ; un double-clic sur la poignée rend la largeur par défaut.
   const [widths, setWidths] = useStoredState<Record<string, number>>(`table:${key}:widths`, {});
   const [version, setVersion] = useState(0);
+  // Manque de place (D-660) : les colonnes à la plus grande priorité se masquent d'abord. Largeur estimée de chaque
+  // colonne : celle mémorisée, sinon sa largeur déclarée (la première, sa largeur minimale quand elle prend le reste).
+  const growing = shown.some((c, i) => i > 0 && c.grow);
+  const estimate = (c: TableColumn, i: number) =>
+    widths[c.id] ??
+    (i === 0
+      ? growing || tableWidth === "content"
+        ? (c.width ?? FIRST_W)
+        : 160
+      : c.grow && tableWidth !== "content"
+        ? Math.max(NARROW_W, c.width ?? MIN_W)
+        : (c.width ?? 140));
+  const extra = (selectionMode === "multiple" ? 40 : 0) + (rowActions ? 72 : 0);
+  const autoHidden = new Set<string>();
+  let needed = shown.reduce((sum, c, i) => sum + estimate(c, i), extra);
+  if (boxWidth !== null) {
+    const candidates = shown
+      .map((c, i) => ({ c, i }))
+      .filter(({ c, i }) => i > 0 && c.priority !== undefined && c.pinned !== "end")
+      .sort((a, b) => b.c.priority! - a.c.priority! || b.i - a.i);
+    for (const { c, i } of candidates) {
+      if (needed <= boxWidth) break;
+      autoHidden.add(c.id);
+      needed -= estimate(c, i);
+    }
+  }
+  const columns = shown.filter((c) => !autoHidden.has(c.id));
+  // Des colonnes qui grandissent (D-477) : la première ne prend plus toute la place restante.
+  const anyGrow = columns.some((c, i) => i > 0 && c.grow);
+  // Le tableau défile encore en largeur : la colonne collée porte un trait à sa gauche (D-660).
+  const overflowing = boxWidth !== null && needed > boxWidth;
+  const pinClass = (c: TableColumn, head = false) =>
+    c.pinned === "end" ? cx("sticky right-0 z-[1]", head ? "bg-field" : "bg-surface", overflowing && "border-l border-line") : undefined;
   // Tri mémorisé par tableau (D-007) ; l'app trie ses données (souvent par son API).
   const [storedSort, setStoredSort] = useStoredState<SortDescriptor | null>(`table:${key}:sort`, null);
   const sort = sortDescriptor ?? storedSort ?? undefined;
@@ -320,6 +365,16 @@ function TableView<T extends { id: string }>({
     obs.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-collapsed"] });
     return () => obs.disconnect();
   }, [grouped]);
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box || !adaptive) return;
+    const obs = new ResizeObserver(([entry]) => {
+      const w = Math.floor(entry?.contentRect.width ?? 0);
+      setBoxWidth((old) => (old === w ? old : w));
+    });
+    obs.observe(box);
+    return () => obs.disconnect();
+  }, [adaptive]);
   // Lignes enfants (D-506) : arbre aplati selon les lignes dépliées.
   const [innerExpanded, setInnerExpanded] = useState(() => new Set(defaultExpandedIds ?? []));
   const expanded = expandedIds ? new Set(expandedIds) : innerExpanded;
@@ -533,6 +588,7 @@ function TableView<T extends { id: string }>({
                     padX,
                     col.align === "end" ? "text-end" : "text-start",
                     insetFocusRing,
+                    pinClass(col, true),
                   )}
                 >
                   {({ allowsSorting, sortDirection }) => (
@@ -565,7 +621,7 @@ function TableView<T extends { id: string }>({
             <TableBody
               items={firstLoad ? [] : items}
               // Les cellules se redessinent quand la recherche ou le rendu change, même avec les mêmes lignes (D-087).
-              dependencies={[terms.join("\u0000"), renderCell, rowActions, cellMenu, cellSwitch, cellAction, cellTone, [...expanded].join("\u0000"), [...loadingKids].join("\u0000"), loadedKids]}
+              dependencies={[terms.join("\u0000"), columns.map((c) => c.id).join("\u0000"), overflowing, renderCell, rowActions, cellMenu, cellSwitch, cellAction, cellTone, [...expanded].join("\u0000"), [...loadingKids].join("\u0000"), loadedKids]}
               renderEmptyState={() =>
                 firstLoad ? <Skeleton cols={columns.length} /> : empty ? <NoResults terms={terms} onClearSearch={onClearSearch} /> : null
               }
@@ -626,7 +682,7 @@ function TableView<T extends { id: string }>({
                     const toggle = i > 0 ? cellSwitch?.(row, col.id) : undefined;
                     if (toggle)
                       return (
-                        <Cell key={col.id} className={cx(vCell, "border-b border-line whitespace-nowrap", rowH, padX, insetFocusRing)}>
+                        <Cell key={col.id} className={cx(vCell, "border-b border-line whitespace-nowrap", rowH, padX, insetFocusRing, pinClass(col))}>
                           <CellSwitch toggle={toggle} />
                         </Cell>
                       );
@@ -634,7 +690,7 @@ function TableView<T extends { id: string }>({
                     const act = i > 0 ? cellAction?.(row, col.id) : undefined;
                     if (act)
                       return (
-                        <Cell key={col.id} className={cx(vCell, "border-b border-line whitespace-nowrap", rowH, padX, insetFocusRing)}>
+                        <Cell key={col.id} className={cx(vCell, "border-b border-line whitespace-nowrap", rowH, padX, insetFocusRing, pinClass(col))}>
                           <CellAction action={act} rowTitle={rowTitle(row)} align={col.align} />
                         </Cell>
                       );
@@ -652,6 +708,7 @@ function TableView<T extends { id: string }>({
                             i === 0 ? "text-fg" : "text-fg-2",
                             col.align === "end" && "text-end tabular-nums",
                             !menu && insetFocusRing,
+                            pinClass(col),
                           )}
                         >
                           {menu ? (
@@ -679,6 +736,7 @@ function TableView<T extends { id: string }>({
                           col.align === "end" && "text-end tabular-nums",
                           // Cellule atteinte aux flèches : anneau Socle, pas celui du navigateur (D-425).
                           insetFocusRing,
+                          pinClass(col),
                         )}
                       >
                         {i === 0 && meta ? (

@@ -1,5 +1,5 @@
 # Table
-Statut : validé (2026-11-22, options denses le 2026-11-23) — Version : depuis 0.1.0 ; options denses à la prochaine mineure ; `cellAction` depuis 3.2.0
+Statut : validé (2026-11-22, options denses le 2026-11-23) — Version : depuis 0.1.0 ; options denses à la prochaine mineure ; `cellAction` depuis 3.2.0 ; colonnes `priority` et `pinned` depuis 3.3.0
 Validation : docs/validation/components/Table-v1.html, docs/validation/components/Table-v3.html (menu de case, 2026-11-28), docs/validation/components/Table-v4.html (case teintée, 2026-11-28), docs/validation/components/Results-states-v1.html (états des résultats), docs/validation/components/Table-v2.html (tableau dense ; par délégation de l'utilisateur, 2026-11-23), docs/validation/components/DataGrid-v1.html (lignes enfants, 2026-12-05)
 
 ## Rôle
@@ -31,7 +31,7 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 ## Options
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `columns` | `{ id, label, align?, width?, grow?, sortable?, required? }[]` | — (obligatoire) | Colonnes. `align: "end"` pour les nombres. Une `width` sous 80 px est aussi la largeur minimale, 32 px au moins (D-274). `required` : jamais masquée par `hiddenColumns` (D-346). `grow` : la colonne partage la place restante avec les autres colonnes `grow`, sa `width` devient sa largeur minimale ; la première colonne prend alors sa `width` (240 px par défaut) (D-477). |
+| `columns` | `{ id, label, align?, width?, grow?, sortable?, required?, priority?, pinned? }[]` | — (obligatoire) | Colonnes. `priority` : ordre de masquage quand la place manque, la plus grande d'abord ; sans elle, jamais masquée ainsi (D-660). `pinned: "end"` : collée au bord droit pendant le défilement horizontal, jamais masquée par manque de place ; pour la colonne d'une `cellAction` (D-660). `align: "end"` pour les nombres. Une `width` sous 80 px est aussi la largeur minimale, 32 px au moins (D-274). `required` : jamais masquée par `hiddenColumns` (D-346). `grow` : la colonne partage la place restante avec les autres colonnes `grow`, sa `width` devient sa largeur minimale ; la première colonne prend alors sa `width` (240 px par défaut) (D-477). |
 | `rows` | `{ id, … }[]` | — (obligatoire) | Lignes. |
 | `width` | `"fill" \| "content"` | `"fill"` | `content` : chaque colonne garde sa `width`, la première comprise (240 px par défaut), réglable comme les autres ; le tableau prend la largeur de ses colonnes et la place libre reste à droite. Pour des colonnes étroites et répétées (un environnement, un mois par colonne). `grow` est alors ignoré. Avec `fill` et des colonnes `grow`, la première colonne garde sa `width` et se règle aussi (D-530). |
 | `selectionMode` | `"none" \| "single" \| "multiple"` | `"single"` | Sélection. |
@@ -96,6 +96,7 @@ Au-delà de 50 lignes affichées (lignes de groupe comprises), seules les lignes
 | Case à menu : un clic, Entrée ou Espace ouvrent son menu sous la case ; Échap le ferme et rend le focus à la case ; les flèches naviguent ; le clic droit ouvre le menu de la ligne (D-439) | réglable par l'app (`cellMenu`) | `MenuDeCase` |
 | Case à interrupteur : un clic ou Espace bascule la valeur sans sélectionner ni ouvrir la ligne ; la valeur change tout de suite ; pendant l'écriture, un autre clic est ignoré ; un échec ramène l'ancienne valeur, et l'app dit pourquoi (D-631) | réglable par l'app (`cellSwitch`) | `InterrupteurDeCase` |
 | Case à action : bouton toujours visible ; un clic, Entrée ou Espace le lancent sans sélectionner ni ouvrir la ligne ; pendant une promesse, roue et clics ignorés ; `disabledReason` : focusable, un clic ne fait rien (D-657) | réglable par l'app (`cellAction`) | `ActionDeCase` |
+| Manque de place : les colonnes à la plus grande `priority` se masquent d'abord, jusqu'à ce que les autres tiennent ; la première et les `pinned` jamais ; une colonne `pinned: "end"` reste collée à droite pendant le défilement horizontal, avec un trait à sa gauche seulement quand le tableau défile (D-660) | réglable par l'app (`priority`, `pinned`) | `ColonnesSelonLaPlace` |
 | Aucune animation au tri ni à la sélection (D-026) | verrouillé | `Tri` |
 | Densité compacte : lignes de 25 px, en-tête de 28 px ; sans l'option, rien ne change (D-271) | réglable par l'app (`density`) | `Compacte`, `DensiteParDefaut` |
 | Lignes de groupe : clic, Entrée ou Espace replient ; état mémorisé ; jamais sélectionnées ni ouvertes (D-272) | verrouillé | `Groupes` |
@@ -135,7 +136,7 @@ Hauteur de ligne et d'en-tête : `--row-h` (34 px en web, 28 px en desktop) (D-0
 - La ligne de groupe porte `aria-expanded` ; elle n'est pas sélectionnable (`disabledBehavior="selection"`).
 
 ## Taille d'écran
-Bureau et tablette : tableau ; les colonnes de faible priorité se masquent d'abord. Mobile : voir les questions ouvertes (proposition : le tableau s'affiche comme une `List`, avec la colonne principale et deux colonnes secondaires).
+Bureau et tablette : tableau ; quand la place manque, les colonnes à la plus grande `priority` se masquent d'abord, et une colonne `pinned: "end"` reste visible à droite (D-660). Mobile : voir les questions ouvertes (proposition : le tableau s'affiche comme une `List`, avec la colonne principale et deux colonnes secondaires).
 
 ## Erreurs
 Voir États (erreur de chargement). Une action groupée qui échoue affiche une notification avec « Réessayer » (D-007).
@@ -150,7 +151,7 @@ Contient `Checkbox` (à spécifier), `IconButton`, `Button` (case à action, D-6
 Avec `SocleProvider color="tinted"` : ligne choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
 
 ## Décisions
-D-004, D-007, D-021, D-025, D-026, D-039, D-040, D-053, D-054, D-062, D-063, D-064, D-065, D-066, D-067, D-084, D-085, D-086, D-087, D-270, D-271, D-272, D-273, D-274, D-275, D-276, D-277 (remplacée), D-337, D-434, D-439, D-440, D-500, D-502, D-506, D-554, D-631, D-657
+D-004, D-007, D-021, D-025, D-026, D-039, D-040, D-053, D-054, D-062, D-063, D-064, D-065, D-066, D-067, D-084, D-085, D-086, D-087, D-270, D-271, D-272, D-273, D-274, D-275, D-276, D-277 (remplacée), D-337, D-434, D-439, D-440, D-500, D-502, D-506, D-554, D-631, D-657, D-660
 
 ## Questions ouvertes
 Aucune.

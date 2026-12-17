@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.3.0] — 2026-12-17
+
+### Ajouté
+- `Table`, colonnes `priority` et `pinned` (D-660) : quand la place manque, les colonnes à la plus grande priorité se masquent d'abord ; `pinned: "end"` colle une colonne au bord droit pendant le défilement horizontal, avec un trait à sa gauche. Pour garder visible l'action d'une ligne (`cellAction`). Sans ces options, rien ne change.
+
 ## [3.2.0] — 2026-12-17
 
 ### Ajouté
