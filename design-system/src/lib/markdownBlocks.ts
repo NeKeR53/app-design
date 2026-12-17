@@ -12,6 +12,8 @@ const DOCUMENT_WIDE = /\r|\[\^|^[ \t>*+\-\d.)]*\[(?:\\[\s\S]|[^[\]\\])+\]:|^[ \t
 /** Début de bloc de code, au besoin dans un élément de liste. Une suite d'accents graves n'en a pas d'autre après elle. */
 const FENCE = /^((?:[ \t]|[-*+][ \t]|\d{1,9}[.)][ \t])*)(`{3,}(?![^\n]*`)|~{3,})(.*)$/;
 const LIST_ITEM = /^(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/;
+/** Début possible d'un bloc HTML : jusqu'à la ligne vide, une clôture y est du texte. */
+const HTML = /^[ \t>*+\-\d.)]*</;
 const BLANK = /^[ \t]*$/;
 
 /** Blocs de `text`, dans l'ordre ; bout à bout, ils redonnent le texte. */
@@ -22,10 +24,12 @@ export function splitMarkdownBlocks(text: string): string[] {
   let lineStart = 0;
   let afterBlank = false;
   let written = false;
+  let html = false;
   let fence: { mark: string; indent: number } | null = null;
   for (const line of text.split("\n")) {
     if (BLANK.test(line)) {
       afterBlank = true;
+      html = false;
     } else {
       const [, lead = "", mark = "", rest = ""] = FENCE.exec(line) ?? [];
       if (fence) {
@@ -45,11 +49,12 @@ export function splitMarkdownBlocks(text: string): string[] {
           blockStart = lineStart;
         }
         if (mark) {
-          if (lead.includes("\t")) break;
+          if (html || lead.includes("\t")) break;
           // Jusqu'à trois espaces hors d'une liste, la fermeture se lit comme sans retrait.
           fence = { mark, indent: lead.length };
         }
       }
+      if (!fence && HTML.test(line)) html = true;
       afterBlank = false;
       written = true;
     }

@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.0.2] — 2026-12-17
+
+### Corrigé
+- `Markdown` : un bloc de code collé à une balise HTML, sans ligne vide, garde le rendu du document entier (D-655).
+
 ## [3.0.1] — 2026-12-17
 
 ### Modifié

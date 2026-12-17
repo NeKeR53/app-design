@@ -223,6 +223,7 @@ const DECOUPES: [name: string, text: string, blocks: number][] = [
   ["définition de lien", "Voir [le guide].\n\nTexte.\n\n[le guide]: https://example.com", 1],
   ["note", "Texte[^1].\n\nSuite.\n\n[^1]: La note.", 1],
   ["commentaire HTML", "Avant.\n\n<!-- a\n\nb -->\n\nAprès.", 1],
+  ["code collé à une balise", "<div>\n```js\n\na\n```\n\nAprès.\n\nFin.", 1],
   ["citation, tableau, trait", "> a\n\n> b\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n---\n\nFin.", 5],
 ];
 

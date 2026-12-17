@@ -4879,6 +4879,6 @@
 - Date : 2026-12-17
 - Portée : `Markdown`. Aucun changement visible, aucune option.
 - Décision : `Markdown` coupe le texte en blocs qui se lisent seuls (`lib/markdownBlocks.ts`) et garde les blocs finis. Un texte dont des blocs éloignés se répondent (définition de lien, note, HTML qui traverse une ligne vide) reste lu d'un seul tenant.
-- Raison : une réponse longue était relue en entier à chaque fragment reçu. Dans le relevé d'Alfred, processeur ralenti 4 fois, une mise à jour passe de 101 à 28 ms à 24 000 caractères, de 55 à 19 ms à 12 000, de 20 à 12 ms à 3 000. Comparaison avec le document entier sur 310 000 textes aléatoires et les documents de ce dépôt : même HTML.
+- Raison : une réponse longue était relue en entier à chaque fragment reçu. Dans le relevé d'Alfred, processeur ralenti 4 fois, une mise à jour passe de 101 à 28 ms à 24 000 caractères, de 55 à 19 ms à 12 000, de 20 à 12 ms à 3 000. Comparaison avec le document entier sur un million de textes aléatoires : même HTML (3.0.2 : un bloc de code collé à une balise HTML n'est plus coupé).
 - Options écartées : une option `streaming` (un réglage de plus pour un rendu identique) ; un autre moteur Markdown (autre rendu) ; un découpage dans chaque app (copie du composant).
 - Validation : par délégation de l'utilisateur, 17 décembre 2026 ; rien ne change à l'écran. Stories `RenduParBlocs`, `EcritureEnCours`.
