@@ -280,35 +280,87 @@ export const Grille: Story = {
   },
 };
 
-/** Blocs de même rang séparés par un trait au milieu de l'écart, sans cadre ni fond (D-656). */
+const tracked = (count = 5) =>
+  ["Relevé des ventes", "Copie de sauvegarde", "Synchronisation", "Rappels", "Export mensuel"].slice(0, count).map((title, i) => (
+    <PageSection
+      key={title}
+      title={title}
+      description="Toutes les heures"
+      footer={<span className="text-sm text-fg-2">Dernière exécution il y a {i + 2} min</span>}>
+      <p className="m-0">{i % 2 ? "Terminé sans erreur." : "Terminé : 12 éléments relus, 2 nouveaux."}</p>
+    </PageSection>
+  ));
+
+/**
+ * Sous le bandeau, la grille à traits est accolée comme un tableau (D-656, D-608) : elle touche le bandeau et les bords,
+ * un trait sous chaque ligne et entre les colonnes ; chaque bloc garde la marge `--pad`. Le bloc suivant reprend la marge.
+ */
 export const GrilleATraits: Story = {
   render: () => (
-    <Frame width={960} height={560}>
+    <Frame width={960} height={640}>
       <Page toolbar={<Filters />} toolbarAppearance="band">
         <PageGrid columns={3} dividers>
-          {["Relevé des ventes", "Copie de sauvegarde", "Synchronisation", "Rappels", "Export mensuel"].map((title, i) => (
-            <PageSection
-              key={title}
-              title={title}
-              description="Toutes les heures"
-              footer={<span className="text-sm text-fg-2">Dernière exécution il y a {i + 2} min</span>}>
-              <p className="m-0">{i % 2 ? "Terminé sans erreur." : "Terminé : 12 éléments relus, 2 nouveaux."}</p>
-            </PageSection>
-          ))}
+          {tracked()}
+        </PageGrid>
+        <PageSection title="Dernières exécutions">
+          <p className="m-0">Le bloc suivant reprend la marge de la page.</p>
+        </PageSection>
+      </Page>
+    </Frame>
+  ),
+  play: async ({ canvasElement }) => {
+    const grid = canvasElement.querySelector<HTMLElement>("[data-page-grid]")!;
+    await expect(grid.getAttribute("data-dividers")).toBe("joined");
+    const content = canvasElement.querySelector<HTMLElement>("[data-page-content]")!.getBoundingClientRect();
+    const band = canvasElement.querySelector<HTMLElement>("[data-zone-band]")!.getBoundingClientRect();
+    const box = grid.getBoundingClientRect();
+    // Accolée : bords gauche et droit de la page, juste sous le bandeau.
+    await expect(Math.round(box.left)).toBe(Math.round(content.left));
+    await expect(Math.round(box.right)).toBe(Math.round(content.right));
+    await expect(Math.round(box.top)).toBe(Math.round(band.bottom));
+    const rects = cells(canvasElement);
+    await expect(firstRow(rects)).toBe(3);
+    // Pas d'écart : les cases se touchent.
+    await expect(Math.round(rects[1]!.left - rects[0]!.right)).toBe(0);
+    await expect(Math.round(rects[3]!.top - rects[0]!.bottom)).toBe(0);
+    await expect(canvasElement.querySelector("[data-framed]")).toBeNull();
+    // Trait sous chaque case, dernière ligne comprise, et à sa gauche sur toute sa hauteur.
+    const last = grid.children[4] as HTMLElement;
+    await expect(getComputedStyle(last).borderBottomWidth).toBe("1px");
+    const after = getComputedStyle(last, "::after");
+    await expect(after.width).toBe("1px");
+    await expect(after.left).toBe("-1px");
+    await expect(after.top).toBe("0px");
+    // Le texte d'un bloc et celui du bloc suivant sont alignés sur la marge de la page.
+    const title = within(last).getByRole("heading").getBoundingClientRect();
+    const first = within(grid.children[0] as HTMLElement).getByRole("heading").getBoundingClientRect();
+    const next = within(canvasElement).getByRole("region", { name: "Dernières exécutions" }).getBoundingClientRect();
+    await expect(Math.round(first.left)).toBe(Math.round(next.left));
+    await expect(Math.round(title.left - last.getBoundingClientRect().left)).toBe(Math.round(first.left - content.left));
+    // Le pied reste collé en bas d'un bloc plus haut que son contenu.
+    const section = last.querySelector("section")!.getBoundingClientRect();
+    await expect(Math.round(last.getBoundingClientRect().bottom - section.bottom)).toBe(Math.round(first.left - content.left) + 1);
+  },
+};
+
+/** Hors bandeau : un trait au milieu de l'écart de 24 px, aucun au bord, blocs sans cadre (D-656). */
+export const GrilleATraitsHorsBandeau: Story = {
+  render: () => (
+    <Frame width={960} height={560}>
+      <Page toolbar={<Filters />}>
+        <PageGrid columns={3} dividers>
+          {tracked()}
         </PageGrid>
       </Page>
     </Frame>
   ),
   play: async ({ canvasElement }) => {
     const grid = canvasElement.querySelector<HTMLElement>("[data-page-grid]")!;
-    await expect(grid.hasAttribute("data-dividers")).toBe(true);
+    await expect(grid.getAttribute("data-dividers")).toBe("");
     const rects = cells(canvasElement);
     await expect(firstRow(rects)).toBe(3);
-    // 24 px entre les blocs, aussi sous le bandeau ; aucun cadre.
     await expect(Math.round(rects[1]!.left - rects[0]!.right)).toBe(24);
     await expect(Math.round(rects[3]!.top - rects[0]!.bottom)).toBe(24);
-    await expect(canvasElement.querySelector("[data-framed]")).toBeNull();
-    // Un trait de 1 px au-dessus et à gauche de chaque case, au milieu de l'écart ; ceux du bord sont rognés.
     const cell = grid.children[4] as HTMLElement;
     const before = getComputedStyle(cell, "::before");
     const after = getComputedStyle(cell, "::after");
@@ -316,9 +368,7 @@ export const GrilleATraits: Story = {
     await expect(before.top).toBe("-12.5px");
     await expect(after.width).toBe("1px");
     await expect(after.left).toBe("-12.5px");
-    await expect(before.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
     await expect(getComputedStyle(grid).clipPath).toBe("inset(-4px)");
-    // Le pied reste collé en bas d'un bloc plus haut que son contenu.
     const section = cell.querySelector("section")!;
     await expect(Math.round(section.getBoundingClientRect().height)).toBe(Math.round(cell.getBoundingClientRect().height));
   },

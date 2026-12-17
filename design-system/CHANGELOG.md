@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.1.1] — 2026-12-17
+
+### Corrigé
+- `PageGrid dividers` sous le bandeau (D-656, D-608) : la grille est accolée comme un tableau. Elle touche le bandeau et les bords, sans marge de page ; chaque bloc a la marge `--pad` ; un trait sous chaque ligne, dernière comprise, et entre les colonnes. Hors bandeau, rien ne change.
+
 ## [3.1.0] — 2026-12-17
 
 ### Ajouté

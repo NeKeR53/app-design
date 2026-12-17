@@ -202,9 +202,10 @@ export interface PageGridProps {
    */
   columns?: PageGridColumns;
   /**
-   * Trait de 1 px `--line` entre les blocs, au milieu de l'écart de 24 px, sans cadre ni fond (D-656). Pour une grille
-   * de blocs de même rang (un élément suivi par bloc) qu'un écart seul ne sépare pas assez. Colonnes 2, 3 ou 4.
-   * Défaut : `false`.
+   * Trait de 1 px `--line` entre les blocs, sans cadre ni fond (D-656). Pour une grille de blocs de même rang (un élément
+   * suivi par bloc) qu'un écart seul ne sépare pas assez. Colonnes 2, 3 ou 4. Hors bandeau : trait au milieu de l'écart
+   * de 24 px, aucun au bord. Sous le bandeau : grille accolée comme un tableau, qui touche le bandeau et les bords ;
+   * chaque bloc a la marge `--pad`, un trait sous chaque ligne et entre les colonnes. Défaut : `false`.
    */
   dividers?: boolean;
   /** Les blocs : des `PageSection`, des `Card`, un composant du socle. Ils se lisent ligne par ligne. */
@@ -258,28 +259,44 @@ function MainSideFill({ children }: { children: ReactNode }) {
 MainSideFill.displayName = "PageGrid.MainSideFill";
 
 /*
- * Grille à traits (D-656). Chaque bloc est posé dans une cellule qui trace un trait au-dessus d'elle et un à sa gauche,
- * au milieu de l'écart de 24 px (12 px de part et d'autre, aussi sous le bandeau). Les traits du bord (première ligne,
- * première colonne) sortent de la grille, qui les rogne : le nombre de colonnes peut changer avec la largeur sans que
- * l'app compte rien. La cellule porte les traits, pas le bloc : `PageSection` contient sa peinture (`offscreenSection`).
- * Le rognage laisse 4 px autour de la grille pour l'anneau de focus des blocs du bord.
+ * Grille à traits (D-656). Chaque bloc est posé dans une cellule qui porte les traits, pas le bloc : `PageSection`
+ * contient sa peinture (`offscreenSection`).
+ *
+ * Hors bandeau : un trait au-dessus de chaque cellule et un à sa gauche, au milieu de l'écart de 24 px. Les traits du
+ * bord (première ligne, première colonne) sortent de la grille, qui les rogne : le nombre de colonnes peut changer avec
+ * la largeur sans que l'app compte rien. Le rognage laisse 4 px autour pour l'anneau de focus des blocs du bord.
+ *
+ * Sous le bandeau (D-656, comme un tableau, D-608) : la grille sort de la marge de la page et touche le bandeau et les
+ * bords. Pas d'écart : chaque cellule a la marge `--pad`, son texte reste aligné sur celui de la page. Un trait sous
+ * chaque cellule (dernière ligne comprise) et un à sa gauche, du bandeau au bas de la dernière ligne ; celui de la
+ * première colonne sort de la grille, qui le rogne.
  */
 const DIVIDED_CELL = cx(
   "relative flex min-w-0 flex-col [&>*]:flex-1",
   "before:pointer-events-none before:absolute before:inset-x-[-12px] before:top-[-12.5px] before:h-px before:bg-line",
   "after:pointer-events-none after:absolute after:inset-y-[-12px] after:left-[-12.5px] after:w-px after:bg-line",
 );
+const JOINED_CELL = cx(
+  "relative flex min-w-0 flex-col border-b border-line p-(--pad) [&>*]:flex-1",
+  "after:pointer-events-none after:absolute after:inset-y-0 after:-left-px after:w-px after:bg-line",
+);
 
 function DividedGrid({ columns, children }: { columns: 2 | 3 | 4; children: ReactNode }) {
+  const joined = useInContentZone();
   return (
-    <div className="socle-page-grid @container min-w-0">
+    <div
+      className={cx(
+        "socle-page-grid @container min-w-0",
+        // Accolée sous le bandeau : hors de la marge de la page (`--pad` sur les côtés, 12 px en haut si elle ouvre la page).
+        joined && "-mx-(--pad) first:-mt-3",
+      )}>
       <div
         data-page-grid={columns}
-        data-dividers=""
-        className={cx("grid grid-cols-1 gap-6 [clip-path:inset(-4px)]", GRID_COLUMNS[columns])}>
+        data-dividers={joined ? "joined" : ""}
+        className={cx("grid grid-cols-1", joined ? "[clip-path:inset(0)]" : "gap-6 [clip-path:inset(-4px)]", GRID_COLUMNS[columns])}>
         {Children.map(children, (child) =>
           child == null || child === false ? null : (
-            <div data-grid-cell="" className={DIVIDED_CELL}>
+            <div data-grid-cell="" className={joined ? JOINED_CELL : DIVIDED_CELL}>
               {child}
             </div>
           ),
