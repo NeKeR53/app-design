@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.7.0] — 2026-12-17
+
+### Ajouté
+- `PageSection joined` hors bandeau (D-666) : dans une `DetailPage` et dans une `Page` sans bandeau, la liste ou le tableau d'une section touche les bords de la colonne ; titre, actions et états gardent la marge `--pad`. Toujours ignoré dans une `PageGrid` hors bandeau et avec `framed`. Un bloc qui passait déjà `joined` hors bandeau, où il était ignoré, est maintenant accolé.
+- `List` dans une section accolée (D-666) : ses lignes, ses titres de groupe et son pied prennent la marge `--pad` de la page ; le texte tombe sous le titre de la section. Ailleurs, rien ne change.
+
 ## [3.6.0] — 2026-12-17
 
 ### Ajouté

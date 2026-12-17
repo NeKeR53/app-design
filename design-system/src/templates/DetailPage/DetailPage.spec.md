@@ -1,5 +1,5 @@
 # DetailPage
-Statut : validé (2026-11-23) — Version : depuis 0.3.0 ; `isRefreshing` depuis 1.27.0
+Statut : validé (2026-11-23) — Version : depuis 0.3.0 ; `isRefreshing` depuis 1.27.0 ; sections accolées (`joined`) depuis 3.7.0
 Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/DetailPage-v1.html ; `isRefreshing` : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/Relecture-Graphique-Suivi-v1.html (Q1 A)
 
 ## Rôle
@@ -38,7 +38,7 @@ Aucune.
 | `notFound` | `{ title: string; description?: string; icon?: ReactNode; action?: Action }` | « Élément introuvable » | État `not-found` : `EmptyState`, action en zone `empty`. |
 | `children` | `ReactNode` | — | Les sections. |
 
-`DetailPage.Section` : voir `src/templates/Page/Page.spec.md` (`PageSection`).
+`DetailPage.Section` : voir `src/templates/Page/Page.spec.md` (`PageSection`). Une section qui montre une liste ou un tableau prend `joined` : son contenu touche les bords de la colonne, son titre et ses actions gardent la marge (D-666).
 
 ## Exclus
 - Pas de propriétés dans la page : elles vont dans le panneau de détail (D-210).
@@ -69,6 +69,7 @@ Dans tous les états, le lien de retour reste visible et actif (D-215).
 | Largeur de lecture par défaut, pleine largeur en option (D-214) | réglable par page | `PleineLargeur` |
 | États d'une section (D-216) | réglable par section | `EtatsDeSection` |
 | Relecture en fond : contenu gardé, barre de 2 px sous l'en-tête, `aria-busy` (D-426) | réglable par page (`isRefreshing`) | `Relecture` |
+| Section accolée : liste ou tableau contre les bords de la colonne, titre et actions dans la marge `--pad` (D-666) | réglable par section (`joined`) | `SectionsAccolees` |
 
 ## Contenu
 - Titre long : à la ligne, jamais tronqué (D-212).
@@ -101,7 +102,7 @@ Uniquement dans la zone `main` d'AppShell, ouvert depuis une liste (vue fermable
 Contient `Link` (retour), `Badge`, `ActionBar`, `PageSection`, `Skeleton`, `EmptyState`, `Button`. Se combine avec `Drawer` à côté. Ne contient pas de `ListPage`, `FormPage` ni `Page`.
 
 ## Décisions
-D-018, D-021, D-085, D-111, D-116, D-117, D-159, D-165, D-166, D-210, D-211, D-212, D-213, D-214, D-215, D-216, D-426
+D-018, D-021, D-085, D-111, D-116, D-117, D-159, D-165, D-166, D-210, D-211, D-212, D-213, D-214, D-215, D-216, D-426, D-666
 
 ## Questions ouvertes
 Aucune.

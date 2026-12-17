@@ -15,6 +15,12 @@ import { DropOverlay, useFileDrop } from "../../lib/fileDrop";
 import { ReloadBar } from "../../lib/results";
 import { offscreenSection } from "../../lib/offscreen";
 
+/**
+ * Vrai directement dans la colonne d'une page, hors bandeau (D-666) : la colonne pose la marge `--pad` sur les côtés,
+ * qu'un bloc `joined` peut traverser. Faux dans une grille de blocs. Usage interne : Page et DetailPage.
+ */
+export const PageEdgeContext = createContext(false);
+
 /** Largeur de la colonne (D-214). */
 export type PageWidth = "full" | "text";
 
@@ -110,9 +116,10 @@ export interface PageSectionProps {
    */
   isRefreshing?: boolean;
   /**
-   * Contenu accolé sous le bandeau (D-658), comme le tableau d'une `ListPage` : le bloc sort de la marge de la page,
-   * son contenu (un `Table`, une `List`) touche les bords gauche et droit ; le titre, la description, les actions,
-   * les états et le pied gardent la marge `--pad`. Ignoré hors bandeau et avec `framed`. Défaut : `false`.
+   * Contenu accolé (D-658, D-666), comme le tableau d'une `ListPage` : le bloc sort de la marge de la page, son contenu
+   * (un `Table`, une `List`) touche les bords gauche et droit ; le titre, la description, les actions, les états et le
+   * pied gardent la marge `--pad`. Sous le bandeau, dans une `Page` hors bandeau et dans une `DetailPage`. Ignoré dans
+   * une `PageGrid` hors bandeau et avec `framed`. Défaut : `false`.
    */
   joined?: boolean;
   children?: ReactNode;
@@ -134,9 +141,10 @@ export function PageSection({
 }: PageSectionProps) {
   const id = useId();
   const m = useMessages();
-  // Accolé seulement sous le bandeau, et sans cadre (D-658).
+  // Accolé sous le bandeau (D-658) ou dans la colonne d'une page (D-666), et sans cadre.
   const inZone = useInContentZone();
-  const joined = joinedProp && inZone && !framed;
+  const atEdge = useContext(PageEdgeContext);
+  const joined = joinedProp && (inZone || atEdge) && !framed;
   const refreshing = isRefreshing && state === "ready";
   const body =
     state === "loading" ? (
@@ -188,7 +196,8 @@ export function PageSection({
       </div>
       {/* Contenu prêt : 16 px entre deux blocs, champs comme groupes (D-559). */}
       {state === "ready" && !empty ? (
-        <div className="flex min-w-0 flex-col gap-4">{body}</div>
+        // Accolé : `--joined-pad` met le texte des lignes d'une `List` sous le titre (D-666).
+        <div className={cx("flex min-w-0 flex-col gap-4", joined && "[--joined-pad:var(--pad)]")}>{body}</div>
       ) : framed || hasFooter || joined ? (
         // Accolé : l'attente, l'erreur et l'état vide restent dans la marge de la page (D-658).
         <div className={cx("min-w-0", joined && "px-(--pad)")}>{body}</div>
@@ -327,13 +336,20 @@ export function PageGrid({ columns = 2, dividers = false, children }: PageGridPr
   const zone = useInContentZone();
   const filling = useContext(PageFillContext);
   if (columns === "main-side" && filling) return <MainSideFill>{children}</MainSideFill>;
-  if (dividers && typeof columns === "number") return <DividedGrid columns={columns}>{children}</DividedGrid>;
+  if (dividers && typeof columns === "number")
+    return (
+      <PageEdgeContext.Provider value={false}>
+        <DividedGrid columns={columns}>{children}</DividedGrid>
+      </PageEdgeContext.Provider>
+    );
   return (
+    <PageEdgeContext.Provider value={false}>
     <div className="socle-page-grid @container min-w-0">
       <div data-page-grid={columns} className={cx("grid [&>*]:min-w-0", columns === "fill" ? "content-start gap-3" : cx("grid-cols-1", zone ? ZONE_GAP : "gap-6"), GRID_COLUMNS[columns])}>
         {children}
       </div>
     </div>
+    </PageEdgeContext.Provider>
   );
 }
 
@@ -515,7 +531,8 @@ export function Page({
           </div>
         ) : (
           <PageColumn width={width} layout={cx(fill && state === "ready" ? "flex min-h-0 flex-1 flex-col pt-(--pad) [&>*]:min-h-0 [&>*]:flex-1" : "flex flex-col gap-6 py-(--pad)")}>
-            {content}
+            {/* Hors bandeau, un bloc `joined` traverse la marge de la colonne (D-666). */}
+            <PageEdgeContext.Provider value={true}>{content}</PageEdgeContext.Provider>
           </PageColumn>
         )}
       </div>

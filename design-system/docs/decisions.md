@@ -4965,3 +4965,12 @@
 - Options écartées : masquer le pied par une règle CSS d'app (interdit) ; retirer le compteur pour tous (changerait le défaut, version majeure) ; un compteur dans l'en-tête (encore un nombre à lire).
 - Validation : demande d'Alexandre, 17 décembre 2026, choix délégués ; stories `SansCompteur`, `SansCompteurAvecResume`.
 
+## D-666 — PageSection : contenu accolé dans une page de détail
+
+- Date : 2026-12-17
+- Portée : `PageSection` (option `joined`, D-658), dans une `DetailPage` et dans une `Page` hors bandeau.
+- Décision : `joined` vaut aussi hors du bandeau. Directement dans la colonne d'une `DetailPage` ou d'une `Page`, le bloc sort de la marge de la page : sa liste ou son tableau touche les bords gauche et droit de la colonne. Le titre, la description, les actions, l'attente, l'erreur, l'état vide et le pied gardent la marge `--pad` ; le texte des lignes d'une `List` tombe sous le titre. Dans une `PageGrid` hors bandeau, `joined` reste ignoré : une cellule n'a pas de marge à traverser. Avec `framed`, toujours ignoré.
+- Raison : Alexandre (17 décembre 2026), page d'un module en création dans Alfred (une `DetailPage` : Pages, Fonctions, Fonctionnalités) : ses listes et tableaux gardaient 12 px de blanc dans leurs sections, alors que le reste du design les colle au cadre (`ListPage`, D-608, D-656, D-658).
+- Options écartées : une nouvelle option (`edge`, `bleed`) à côté de `joined` (deux noms pour un même rendu) ; accoler toute la colonne d'une `DetailPage` (casse les sections de texte et de formulaire, qui ont besoin de la marge) ; accoler dans une cellule de `PageGrid` hors bandeau (pas de marge à traverser : le bloc déborderait sur sa voisine).
+- Compatibilité : une app qui passait `joined` hors bandeau, où il était ignoré, voit maintenant son bloc accolé. Version mineure : c'est le sens annoncé de l'option, étendu.
+- Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/Detail-accolee-v1.html ; stories `SectionAccoleeHorsBandeau` (Page), `SectionsAccolees` (DetailPage).

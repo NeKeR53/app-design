@@ -11,7 +11,7 @@ import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { Badge, type StatusTone } from "../../components/Badge/Badge";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { ReloadBar } from "../../lib/results";
-import { PageColumn, PageEmptyState, PageError, PageSection, PageSkeleton, type PageEmpty, type PageWidth } from "../Page/Page";
+import { PageColumn, PageEdgeContext, PageEmptyState, PageError, PageSection, PageSkeleton, type PageEmpty, type PageWidth } from "../Page/Page";
 
 export interface DetailPageBack {
   /** Nom de la vue principale où mène le lien : « Demandes ». */
@@ -157,7 +157,8 @@ export function DetailPage({
       <div data-page-content {...(refreshing ? { "aria-busy": true } : {})} className="socle-focus-scroll min-h-0 flex-1 overflow-auto">
         {refreshing && <ReloadBar placement="flush" label={m.refreshing} />}
         <PageColumn width={width} layout="[&>section]:py-5 [&>section+section]:border-t [&>section+section]:border-line">
-          {content}
+          {/* Une section `joined` traverse la marge de la colonne : sa liste ou son tableau touche les bords (D-666). */}
+          <PageEdgeContext.Provider value={true}>{content}</PageEdgeContext.Provider>
         </PageColumn>
       </div>
     </div>

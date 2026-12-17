@@ -228,7 +228,8 @@ function ListView({
         "group/item flex cursor-default items-center gap-3 outline-none",
         // Sans trait, la liste est posée dans une section : elle s'aligne sur son contenu, sans retrait (D-400).
         // Le fond du survol déborde de 8 px de chaque côté, aux coins arrondis : le texte ne touche pas son bord (D-542).
-        dividers ? "border-b border-line px-3" : "rounded-md px-2",
+        // Dans une section accolée, la marge de la page : le texte tombe sous le titre (D-666).
+        dividers ? "border-b border-line px-[var(--joined-pad,12px)]" : "rounded-md px-2",
         twoLines ? "min-h-(--row2-h) py-1.5" : "min-h-(--row-h)",
         // Sur tactile, 44 px au moins (List.spec.md, Taille d'écran).
         "pointer-coarse:min-h-11",
@@ -355,7 +356,7 @@ function ListView({
             ? groups.map((g) => (
                 <GridListSection key={g.id} id={g.id} aria-label={g.title} className={offscreenSection}>
                   {/* En-tête de groupe collé en haut, sans chevron (D-070). */}
-                  <GridListHeader className="sticky top-0 z-[1] bg-surface px-3 pt-3 pb-1 text-sm text-fg-3">{g.title}</GridListHeader>
+                  <GridListHeader className="sticky top-0 z-[1] bg-surface px-[var(--joined-pad,12px)] pt-3 pb-1 text-sm text-fg-3">{g.title}</GridListHeader>
                   {g.items.map(renderItem)}
                 </GridListSection>
               ))
@@ -364,7 +365,7 @@ function ListView({
         </MaybeVirtual>
       )}
       {totalCount !== undefined && all.length > 0 && (
-        <div className="flex items-center gap-3 px-3 py-3 text-sm text-fg-3 tabular-nums" aria-live="polite">
+        <div className="flex items-center gap-3 px-[var(--joined-pad,12px)] py-3 text-sm text-fg-3 tabular-nums" aria-live="polite">
           {m.countOf(all.length, totalCount)}
           {onLoadMore && all.length < totalCount && <RetryButton onRetry={onLoadMore}>{m.showMore}</RetryButton>}
         </div>
@@ -407,7 +408,7 @@ function Skeleton({ twoLines }: { twoLines: boolean }) {
   return (
     <SkeletonGroup delay={0}>
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className={cx("flex flex-col justify-center gap-2 border-b border-line px-3", twoLines ? "min-h-(--row2-h)" : "min-h-(--row-h)")}>
+        <div key={i} className={cx("flex flex-col justify-center gap-2 border-b border-line px-[var(--joined-pad,12px)]", twoLines ? "min-h-(--row2-h)" : "min-h-(--row-h)")}>
           <Bar width={`${40 + ((i * 7) % 25)}%`} />
           {twoLines && <Bar width={`${24 + ((i * 3) % 10)}%`} />}
         </div>

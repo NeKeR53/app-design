@@ -417,22 +417,42 @@ export const SectionsAccolees: Story = {
   },
 };
 
-/** Hors bandeau, `joined` est ignoré : le bloc garde la marge de la page (D-658). */
+/**
+ * Hors bandeau aussi, `joined` accole le contenu du bloc aux bords de la colonne (D-666) ; dans une `PageGrid` hors
+ * bandeau, il reste ignoré : la cellule n'a pas de marge à traverser.
+ */
 export const SectionAccoleeHorsBandeau: Story = {
   render: () => (
-    <Frame width={960} height={320}>
+    <Frame width={960} height={560}>
       <Page toolbar={<Filters />}>
         <PageSection title="Modules proposés" joined>
           <Table label="Modules proposés" columns={[{ id: "name", label: "Nom" }]} rows={offers} selectionMode="none" />
         </PageSection>
+        <PageGrid columns={2}>
+          <PageSection title="Dans la grille" joined>
+            <Table label="Dans la grille" columns={[{ id: "name", label: "Nom" }]} rows={offers} selectionMode="none" />
+          </PageSection>
+          <PageSection title="Voisine">
+            <p className="m-0">Une cellule voisine.</p>
+          </PageSection>
+        </PageGrid>
       </Page>
     </Frame>
   ),
   play: async ({ canvasElement }) => {
     const content = canvasElement.querySelector<HTMLElement>("[data-page-content]")!.getBoundingClientRect();
-    const section = within(canvasElement).getByRole("region", { name: "Modules proposés" });
-    await expect(section).not.toHaveAttribute("data-joined");
-    await expect(Math.round(within(section).getByRole("grid").getBoundingClientRect().left)).toBeGreaterThan(Math.round(content.left));
+    const c = within(canvasElement);
+    const section = c.getByRole("region", { name: "Modules proposés" });
+    await expect(section).toHaveAttribute("data-joined");
+    const grid = within(section).getByRole("grid").getBoundingClientRect();
+    await expect(Math.round(grid.left)).toBe(Math.round(content.left));
+    await expect(Math.round(grid.right)).toBe(Math.round(content.right));
+    // Le titre garde la marge de la page.
+    await expect(Math.round(c.getByRole("heading", { name: "Modules proposés" }).getBoundingClientRect().left)).toBeGreaterThan(Math.round(content.left));
+    // Dans une grille hors bandeau, ignoré.
+    const inGrid = c.getByRole("region", { name: "Dans la grille" });
+    await expect(inGrid).not.toHaveAttribute("data-joined");
+    await expect(Math.round(within(inGrid).getByRole("grid").getBoundingClientRect().left)).toBeGreaterThan(Math.round(content.left));
   },
 };
 

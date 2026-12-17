@@ -332,3 +332,60 @@ export const Relecture: Story = {
     await expect(within(canvasElement).getByText("En attente")).toBeVisible();
   },
 };
+
+/**
+ * Sections accolées (D-666) : la liste et le tableau touchent les bords de la colonne ; titres, actions et section de
+ * texte gardent la marge ; le texte des lignes de la liste tombe sous le titre.
+ */
+export const SectionsAccolees: Story = {
+  render: () => (
+    <Frame height={640}>
+      <DetailPage title="Suivi" back={{ label: "Modules", onPress: fn() }} width="full">
+        <DetailPage.Section title="Pages" joined>
+          <List
+            label="Pages"
+            selectionMode="none"
+            items={[
+              { id: "taches", title: "Tâches" },
+              { id: "echeances", title: "Échéances" },
+            ]}
+          />
+        </DetailPage.Section>
+        <DetailPage.Section title="Fonctions" description="Cliquez sur une fonction pour la tester." joined>
+          <Table
+            label="Fonctions"
+            selectionMode="none"
+            columns={[
+              { id: "name", label: "Fonction" },
+              { id: "what", label: "À quoi elle sert" },
+            ]}
+            rows={[{ id: "sync", name: "synchroniser", what: "Synchronise les tâches avec Jira." }]}
+          />
+        </DetailPage.Section>
+        <DetailPage.Section title="Description">
+          <p className="m-0">Une section de texte garde la marge de la page.</p>
+        </DetailPage.Section>
+      </DetailPage>
+    </Frame>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const content = canvasElement.querySelector<HTMLElement>("[data-page-content]")!.getBoundingClientRect();
+    const pages = c.getByRole("region", { name: "Pages" });
+    const functions = c.getByRole("region", { name: "Fonctions" });
+    await expect(pages).toHaveAttribute("data-joined");
+    await expect(functions).toHaveAttribute("data-joined");
+    await expect(c.getByRole("region", { name: "Description" })).not.toHaveAttribute("data-joined");
+    for (const section of [pages, functions]) {
+      const box = within(section).getByRole("grid").getBoundingClientRect();
+      await expect(Math.round(box.left)).toBe(Math.round(content.left));
+      await expect(Math.round(box.right)).toBe(Math.round(content.right));
+    }
+    // Les titres restent alignés sur la marge de la page, accolés ou non.
+    const pad = c.getByRole("heading", { name: "Description" }).getBoundingClientRect().left;
+    await expect(Math.round(c.getByRole("heading", { name: "Pages" }).getBoundingClientRect().left)).toBe(Math.round(pad));
+    await expect(Math.round(pad - content.left)).toBeGreaterThan(0);
+    // Le texte des lignes de la liste tombe sous le titre.
+    await expect(Math.round(within(pages).getByText("Tâches").getBoundingClientRect().left)).toBe(Math.round(pad));
+  },
+};
