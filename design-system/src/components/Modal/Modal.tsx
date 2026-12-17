@@ -13,6 +13,8 @@ import { cx } from "../../lib/cx";
 import { Maximize, Minimize, X } from "../../icons";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { IconButton } from "../IconButton/IconButton";
+import { Badge, type StatusTone } from "../Badge/Badge";
+import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { captureFocusOrigin, restoreFocusAfterClose, type FocusOrigin, type ReturnFocusTarget } from "./focusFallback";
 
 export type ModalSize = "sm" | "md" | "lg" | "xl";
@@ -26,6 +28,17 @@ export interface ModalProps {
   title: string;
   /** Phrase sous le titre, annoncée avec lui. */
   description?: ReactNode;
+  /** État de l'élément montré, en `Badge`, devant la description (D-661). */
+  status?: { label: string; tone?: StatusTone };
+  /**
+   * Actions sur l'élément montré, en boutons à texte visibles sous le titre (D-661, zone `inline` d'`ActionBar`, D-662) :
+   * l'action principale, puis 3 au plus ; le reste et les actions danger dans « … ».
+   */
+  actions?: ReadonlyArray<Action>;
+  /** Une action de l'en-tête a échoué ; l'app affiche la notification (D-116). */
+  onActionError?: (action: Action, error: unknown) => void;
+  /** Après la réussite d'une action de l'en-tête. */
+  onActionDone?: (action: Action) => void;
   /** Corps. */
   children?: ReactNode;
   /** Pied : des `Button`, « Annuler » puis l'action (D-124). */
@@ -218,6 +231,10 @@ export function Modal({
   onOpenChange,
   title,
   description,
+  status,
+  actions,
+  onActionError,
+  onActionDone,
   children,
   footer,
   size = "md",
@@ -269,6 +286,7 @@ export function Modal({
     edited.current = true;
   };
   const flush = size === "xl";
+  const hasActions = Boolean(actions && actions.some((a) => !a.isHidden));
   const padded = (bodyPadding ?? (flush ? "none" : "standard")) === "standard";
   const [maximized, setMaximized] = useState(isMaximizable && defaultMaximized);
   useEffect(() => {
@@ -286,7 +304,8 @@ export function Modal({
             }}
             className={cx(
               "flex shrink-0 items-start gap-2 pt-(--dlg-pad) pr-[calc(var(--dlg-pad)-8px)] pb-2 pl-(--dlg-pad)",
-              (flush || edges.top || Boolean(toolbar)) && "border-b border-line",
+              (flush || edges.top || Boolean(toolbar) || hasActions) && "border-b border-line",
+              hasActions && "pb-3",
               flush && "pb-3",
               isMovable && !maximized && "cursor-move select-none",
             )}
@@ -295,9 +314,17 @@ export function Modal({
               <h2 id={`${id}-title`} className="m-0 text-lg leading-[1.35] font-heading [overflow-wrap:anywhere]">
                 {title}
               </h2>
-              {description && (
-                <div id={`${id}-desc`} className="mt-1 text-fg-2">
-                  {description}
+              {(description || status) && (
+                // L'état de l'élément devant sa description, sur la même ligne (D-661).
+                <div id={`${id}-desc`} className={cx("mt-1 text-fg-2", status && "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1")}>
+                  {status && <Badge {...(status.tone ? { tone: status.tone } : {})}>{status.label}</Badge>}
+                  {status && description ? <span className="min-w-0">{description}</span> : description}
+                </div>
+              )}
+              {hasActions && (
+                // Boutons visibles sous le titre (D-661, D-662) : rien au survol.
+                <div className="mt-3" onPointerDown={(e) => e.stopPropagation()}>
+                  <ActionBar actions={actions ?? []} zone="inline" subject={title} {...(onActionError ? { onError: onActionError } : {})} {...(onActionDone ? { onDone: onActionDone } : {})} />
                 </div>
               )}
             </div>
@@ -358,7 +385,7 @@ export function Modal({
         maximized={maximized}
         storageKey={`modal:${storageId ?? title}:position`}
         labelledBy={`${id}-title`}
-        describedBy={description ? `${id}-desc` : undefined}
+        describedBy={description || status ? `${id}-desc` : undefined}
         windowRef={modalRef}
         dragRef={drag}
         onEscape={close}
@@ -373,7 +400,7 @@ export function Modal({
       <RACModal ref={modalRef} className={cx(modalClass(size), maximized && "h-full! w-full!")}>
         <AriaDialog
           aria-labelledby={`${id}-title`}
-          {...(description ? { "aria-describedby": `${id}-desc` } : {})}
+          {...(description || status ? { "aria-describedby": `${id}-desc` } : {})}
           ref={dialogRef}
           className="flex min-h-0 flex-1 flex-col outline-none"
         >

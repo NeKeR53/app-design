@@ -32,7 +32,7 @@ Ne pas l'utiliser pour :
 | `description` | `string` | aucune | Une phrase sous le titre. |
 | `actions` | `Action[]` | aucune | Actions de la page (zone `header`). L'action `primary` revient dans l'état vide. Sous un `TopBarActionsProvider`, Actualiser (`kind: "refresh"`) monte dans la barre du haut ; les autres vont à droite du bandeau gris de la liste ; l'action `primary` n'est que dans l'état vide quand la liste est vide (D-561, D-575). Le tableau et son pied touchent alors le bandeau carré et les bords, sans cadre ni vide (D-608). |
 | `rows` | `Row[] \| undefined` | — (obligatoire) | Les lignes, chacune avec un `id` texte. `undefined` : premier chargement. |
-| `columns` | `ListPageColumn<Row>[]` | — (obligatoire) | Colonnes : `{ id, label, value?, sortable?, required?, …ValueFormat }`. `id` est lu dans la ligne, sauf si `value(row)` est donné. La première est le nom de l'élément. `required` : le menu « Colonnes » ne la masque pas. `switch: { label(row), onChange(row, isSelected), isDisabled?(row) }` : la case montre un interrupteur (variante `table`, pas la première colonne) ; sa valeur est celle de la colonne ; `onChange` peut rendre une promesse, un rejet ramène la valeur (D-631). |
+| `columns` | `ListPageColumn<Row>[]` | — (obligatoire) | Colonnes : `{ id, label, value?, sortable?, required?, …ValueFormat }`. `id` est lu dans la ligne, sauf si `value(row)` est donné. La première est le nom de l'élément. `required` : le menu « Colonnes » ne la masque pas. `switch: { label(row), onChange(row, isSelected), isDisabled?(row) }` : la case montre un interrupteur (variante `table`, pas la première colonne) ; sa valeur est celle de la colonne ; `onChange` peut rendre une promesse, un rejet ramène la valeur (D-631). `action(row)` : la case montre un bouton à texte toujours visible, l'action principale de la ligne selon son état (`Table cellAction`, D-657) ; `undefined` laisse la case vide ; la colonne ne se trie pas, ne se masque pas et reste collée à droite (D-663). `priority` : colonne masquée d'abord quand la place manque (`Table`, D-660). |
 | `layout` | `"table" \| "list" \| "grid"` | `"table"` | Variante (D-414). |
 | `item` | `{ title, subtitle?, meta?, status? }` | `title` = 1re colonne | Pour `list` et `grid` : l'`id` de la colonne qui donne chaque pièce de la ligne. |
 | `thumbnail` | `(row) => { src?, type? } \| undefined` | aucun | Pour `grid` (aperçu 4:3) et `list` (visuel de 40 px) : `src`, adresse de l'image (`blob:`, `data:`, `https:`) ; sans image, `type` (« pdf », « xlsx ») choisit l'icône et s'écrit sur l'aperçu (D-414). |
@@ -102,6 +102,7 @@ Ne pas l'utiliser pour :
 | Un filtre garde les lignes dont la valeur est la clé choisie (ou la contient, pour une liste) ; les filtres se combinent en ET (D-174) | verrouillé | `Filtres` |
 | « Effacer la recherche » vide la recherche et les filtres (D-176) | verrouillé | `AucunResultat` |
 | Tri au clic sur l'en-tête, sur la valeur et non sur le texte ; vides en dernier (D-172) | verrouillé | `Tri` |
+| Colonne d'action (`action`) : bouton toujours visible ; un clic, Entrée ou Espace agissent sans sélectionner ni ouvrir la ligne ; colonne collée à droite, ni triée ni masquée (D-663) | réglable par l'app (`action`) | `ColonneAction` |
 | Largeurs (variante `table`) : la première colonne de texte après le nom (une description) prend la place restante ; le nom part de 240 px ; toutes les colonnes se règlent, nom compris, et la largeur est mémorisée. Sans autre colonne de texte, le nom prend la place restante (D-639) | verrouillé | `LargeurDesColonnes` |
 | Les filtres, le tri, les colonnes masquées et les lignes par page sont mémorisés par page ; la recherche et la sélection ne le sont pas (D-177) | verrouillé | `Memorisation`, `Colonnes`, `LignesParPage` |
 | Pied « more » : « 50 sur 312 » et « Afficher plus » ajoute une page ; « pages » : « 1–50 sur 312 » et `Pagination` (numéros, précédente, suivante ; focus gardé dans la pagination) ; une nouvelle page s'affiche depuis le haut ; une recherche ou un filtre ramène à la page 1 (D-175, D-359) | verrouillé | `Pagination`, `PaginationDefilement`, `AfficherPlus` |
@@ -157,7 +158,7 @@ Zone `main` d'`AppShell` (layout-rules, gabarit ListPage). Le panneau de détail
 Avec `SocleProvider color="tinted"` : tuile choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
 
 ## Décisions
-D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434, D-455, D-561, D-575
+D-663, D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434, D-455, D-561, D-575
 
 ## Questions ouvertes
 Aucune.

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fenêtre d'un élément — socle-ui 3.4.0</title>
+<style>
+:root{--bg:#f7f7f5;--surface:#fff;--fg:#1d1d1b;--fg-2:#5b5b57;--line:#e4e4e0;--primary:#2f5bd3;--ok:#1f7a4d}
+body{margin:0;font:14px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:24px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#e4f3ea;color:var(--ok)}
+.status{display:inline-block;padding:2px 8px;border-radius:4px;background:#e7f6ee;color:var(--ok);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.win{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0002}
+.head{padding:20px;border-bottom:1px solid var(--line)}.head h2{margin:0;font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:#fff;font-size:13px}.btn.p{background:var(--primary);color:#fff;border-color:var(--primary)}
+.item{display:flex;justify-content:space-between;padding:10px 20px;border-bottom:1px solid var(--line)}
+.sw{width:30px;height:18px;border-radius:9px;background:var(--primary)}.sw.off{background:#ccc}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0}
+</style></head><body>
+<p><span class="status">VALIDÉ le 2026-12-17</span> (choix délégués par Alexandre)</p>
+<h1>Fenêtre d'un élément (D-661, D-662, D-663)</h1>
+<div class="box"><b>Déjà décidé :</b> D-657 (action de case), D-660 (colonnes selon la place), D-122 et D-124 (Modal), D-115 (danger dans « … »).</div>
+<div class="cols">
+<div><h3>Actuellement</h3><div class="win"><div class="head"><h2>Catalogue de l'équipe</h2><div style="color:var(--fg-2)">4 éléments</div></div><div style="padding:20px;color:var(--fg-2)">Aucune action dans l'en-tête ; les actions vont dans le pied ou dans un panneau de détail à droite.</div></div></div>
+<div><h3>Proposition</h3><div class="win"><div class="head"><h2>Catalogue de l'équipe</h2><div style="color:var(--fg-2)"><span class="badge">À jour</span> 4 éléments · synchronisé il y a 5 minutes</div><div class="row"><span class="btn p">Synchroniser</span><span class="btn">Copier le lien</span><span class="btn">Politique de mise à jour</span><span class="btn">…</span></div></div>
+<div class="item">Agenda<span class="sw"></span></div><div class="item">Factures<span class="sw off"></span></div><div class="item">Stock<span class="sw off"></span></div></div></div>
+</div>
+<div class="box"><b>Décisions :</b><ul>
+<li>D-661 — <code>Modal</code> : <code>status</code> et <code>actions</code> (boutons à texte visibles sous le titre, trait sous l'en-tête).</li>
+<li>D-662 — <code>ActionBar</code> zone <code>inline</code> : principale à gauche, 3 boutons au plus, reste et danger dans « … ».</li>
+<li>D-663 — <code>ListPageColumn.action</code> : bouton toujours visible dans la case, colonne collée à droite ; <code>priority</code>.</li></ul></div>
+<h2>Avant / après</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse;background:#fff"><tr><th>Composant</th><th>Changement</th><th>Type</th><th>Décision</th></tr>
+<tr><td>Modal</td><td>état et actions visibles dans l'en-tête</td><td>nouvelle option</td><td>D-661</td></tr>
+<tr><td>ActionBar</td><td>zone <code>inline</code></td><td>nouvelle option</td><td>D-662</td></tr>
+<tr><td>ListPage</td><td>colonne <code>action</code>, <code>priority</code></td><td>nouvelle option</td><td>D-663</td></tr></table>
+<p>Captures de l'app (Alfred, page Création) : voir le compte rendu de la session.</p>
+</body></html>

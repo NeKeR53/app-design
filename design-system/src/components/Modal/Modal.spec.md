@@ -54,6 +54,9 @@ Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 | `onOpenChange` | `(isOpen: boolean) => void` | — (obligatoire) | Appelée avec `false` par Échap, le × et le clic hors (sauf refus, D-122). |
 | `title` | `string` | — (obligatoire) | Titre, et nom accessible. |
 | `description` | `ReactNode` | aucune | Phrase sous le titre, annoncée avec lui. |
+| `status` | `{ label: string; tone?: StatusTone }` | aucun | État de l'élément montré, en `Badge`, devant la description, sur sa ligne (D-661). |
+| `actions` | `ReadonlyArray<Action>` | aucune | Actions sur l'élément montré : une rangée de boutons à texte visibles sous le titre, `ActionBar` zone `inline` (D-661, D-662). L'action principale d'abord, puis 3 au plus ; le reste et les actions danger dans « … ». Un trait sépare alors l'en-tête du corps. |
+| `onActionError` / `onActionDone` | comme `ActionBar` | aucun | Transmis à la rangée d'actions de l'en-tête (D-116). |
 | `children` | `ReactNode` | aucun | Corps. |
 | `footer` | `ReactNode` | aucun | Pied : des `Button`, « Annuler » puis l'action (D-124). |
 | `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Taille (D-120). |
@@ -102,6 +105,7 @@ Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
+| Fenêtre d'un élément : état en `Badge` devant la description ; actions en boutons à texte visibles sous le titre, rien au survol ; le reste et les actions danger dans « … » ; trait sous l'en-tête (D-661, D-662) | réglable par l'app (`status`, `actions`) | `FenetreDUnElement` |
 | Échap ferme la modale la plus haute, et seulement elle (layout-rules) | verrouillé | `Echap`, `Empilement` |
 | Le × ferme la modale | verrouillé | `Echap` |
 | Clic hors : ferme, sauf si une saisie a commencé depuis l'ouverture ; alors rebond, la modale reste (D-122) | verrouillé | `ClicHors` |
@@ -179,7 +183,7 @@ Tout est verrouillé, sauf ce que l'app passe par props : taille, description, p
 - `Action.confirm` (modèle Action, P2) appelle `useConfirm`.
 
 ## Décisions
-D-007, D-008, D-013, D-014, D-015, D-022, D-040, D-089, D-105, D-120, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-490, D-516, D-521, D-555
+D-661, D-662, D-007, D-008, D-013, D-014, D-015, D-022, D-040, D-089, D-105, D-120, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-490, D-516, D-521, D-555
 
 ## Questions ouvertes
 Aucune.

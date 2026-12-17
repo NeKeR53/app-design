@@ -632,3 +632,72 @@ export const ModaleDeTravail: Story = {
     await expect(aside.offsetWidth).toBe(360);
   },
 };
+
+/* ---------- Fenêtre d'un élément (D-661, D-662) ---------- */
+
+function ElementModal({ onInstall }: { onInstall?: (id: string) => void }) {
+  const [open, setOpen] = useState(true);
+  const [installed, setInstalled] = useState<Record<string, boolean>>({ agenda: true });
+  const items = [
+    { id: "agenda", title: "Agenda", subtitle: "Rendez-vous et rappels" },
+    { id: "factures", title: "Factures", subtitle: "Devis, factures et relances" },
+    { id: "stock", title: "Stock", subtitle: "Articles, seuils et inventaires" },
+    { id: "local", title: "Notes", subtitle: "Fait ici : déjà dans l'espace" },
+  ];
+  return (
+    <>
+      <Button onPress={() => setOpen(true)}>Ouvrir le catalogue</Button>
+      <Modal
+        isOpen={open}
+        onOpenChange={setOpen}
+        size="lg"
+        bodyPadding="none"
+        title="Catalogue de l'équipe"
+        status={{ label: "À jour", tone: "success" }}
+        description="4 éléments · synchronisé il y a 5 minutes"
+        actions={[
+          { id: "sync", label: "Synchroniser", primary: true, onPress: () => undefined },
+          { id: "copy", label: "Copier le lien", kind: "copy", copyValue: "https://exemple.org/catalogue.git" },
+          { id: "policy", label: "Politique de mise à jour", onPress: () => undefined },
+          { id: "export", label: "Exporter la liste", onPress: () => undefined },
+          { id: "rename", label: "Renommer", onPress: () => undefined },
+          { id: "remove", label: "Retirer", danger: true, onPress: () => undefined },
+        ]}
+      >
+        <List
+          label="Éléments du catalogue"
+          items={items}
+          selectionMode="none"
+          itemToggle={(item) => ({
+            label: `Installer ${item.title}`,
+            isSelected: item.id === "local" || Boolean(installed[item.id]),
+            isDisabled: item.id === "local",
+            onChange: (next) => {
+              setInstalled({ ...installed, [item.id]: next });
+              onInstall?.(item.id);
+            },
+          })}
+        />
+      </Modal>
+    </>
+  );
+}
+
+/** En-tête d'élément : état, description, boutons à texte visibles ; le reste et « Retirer » dans « … » (D-661, D-662). */
+export const FenetreDUnElement: Story = {
+  render: () => <ElementModal />,
+  play: async () => {
+    const dlg = await waitFor(() => body().getByRole("dialog", { name: "Catalogue de l'équipe" }));
+    const d = within(dlg);
+    await expect(d.getByText("À jour")).toBeInTheDocument();
+    const group = d.getByRole("group", { name: "Actions sur Catalogue de l'équipe" });
+    const g = within(group);
+    // L'action principale et trois boutons à texte, visibles sans survol.
+    for (const name of ["Synchroniser", "Copier le lien", "Politique de mise à jour", "Exporter la liste"]) await waitFor(() => expect(g.getByRole("button", { name })).toBeVisible());
+    await expect(g.queryByRole("button", { name: "Renommer" })).toBeNull();
+    await userEvent.click(g.getByRole("button", { name: "Plus d'actions" }));
+    await waitFor(() => expect(body().getByRole("menuitem", { name: "Retirer" })).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await expect(d.getAllByRole("switch")).toHaveLength(4);
+  },
+};

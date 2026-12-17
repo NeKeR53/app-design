@@ -938,6 +938,61 @@ export const ColonneInterrupteur: Story = {
   },
 };
 
+/** Colonne d'action (D-663) : un bouton toujours visible selon l'état de la ligne ; un clic n'ouvre pas la ligne. */
+const onInstaller = fn();
+interface Paquet {
+  id: string;
+  nom: string;
+  source: string;
+  installe: boolean;
+}
+export const ColonneAction: Story = {
+  render: () => {
+    const [rows, setRows] = useState<Paquet[]>([
+      { id: "a", nom: "Agenda", source: "Catalogue de l'équipe", installe: false },
+      { id: "b", nom: "Factures", source: "Catalogue de l'équipe", installe: true },
+    ]);
+    return (
+      <div className="h-[360px] border border-line bg-surface">
+        <ListPage<Paquet>
+          title="Paquets"
+          rows={rows}
+          onOpen={onOuvrir}
+          columns={[
+            { id: "nom", label: "Nom" },
+            { id: "source", label: "Source" },
+            {
+              id: "action",
+              label: "Action",
+              action: (r) =>
+                r.installe
+                  ? undefined
+                  : {
+                      label: "Installer",
+                      onPress: () => {
+                        onInstaller(r.id);
+                        setRows((all) => all.map((x) => (x.id === r.id ? { ...x, installe: true } : x)));
+                      },
+                    },
+            },
+          ]}
+          empty={{ title: "Aucun paquet", description: "Les paquets apparaissent ici.", icon: <Inbox /> }}
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const button = c.getByRole("button", { name: "Installer Agenda" });
+    await expect(button).toBeVisible();
+    await expect(c.queryByRole("button", { name: "Installer Factures" })).toBeNull();
+    await userEvent.click(button);
+    await expect(onInstaller).toHaveBeenCalledWith("a");
+    await expect(onOuvrir).not.toHaveBeenCalled();
+    await waitFor(() => expect(c.queryByRole("button", { name: "Installer Agenda" })).toBeNull());
+  },
+};
+
 /**
  * Largeurs (D-639) : la première colonne de texte après le nom (ici la description) prend la place restante ; le nom
  * part de 240 px et a sa poignée, comme les autres colonnes.

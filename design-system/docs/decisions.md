@@ -4923,3 +4923,27 @@
 - Raison : vitrine des modules d'Alfred à 760 px : la colonne Action (« Installer », le but de la page) sortait de l'écran, derrière un défilement horizontal.
 - Options écartées : coller automatiquement toute colonne qui porte `cellAction` (le tableau ne le sait qu'en appelant `cellAction` sur chaque ligne ; une colonne déclarée est plus prévisible) ; masquer par paliers de largeur de fenêtre (le tableau n'a pas toujours la largeur de la fenêtre : panneau, réglages) ; passer en `List` sous une largeur (autre lecture, change l'existant).
 - Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/Vitrine-accolee-v1.html (v2 des captures) ; story `ColonnesSelonLaPlace`.
+
+## D-661 — Modal : fenêtre d'un élément, avec son état et ses actions visibles
+- Date : 2026-12-17
+- Portée : `Modal` (options `status`, `actions`, `onActionError`, `onActionDone`, facultatives).
+- Décision : une modale peut montrer un élément (un catalogue, un paquet, un compte) : sous le titre, son état en `Badge` devant la description, sur la même ligne ; puis une rangée de boutons à texte visibles (`ActionBar` zone `inline`, D-662). Un trait sépare alors l'en-tête du corps, qui reçoit le contenu utile (une `List` à interrupteurs, du texte). Sans ces options, rien ne change.
+- Raison : Alexandre (17 décembre 2026), page Création d'Alfred : « Sors du schéma un tableau, et le panneau de détail à droite » ; un marketplace s'ouvre en fenêtre, le temps de choisir quoi installer, avec un bel en-tête et les boutons visibles ; pas de lignes libellé : valeur en série.
+- Options écartées : panneau de droite à forme libre (refusé : panneau par réflexe) ; actions dans le pied (le pied est pour « Annuler » et l'action d'un formulaire, D-124) ; icônes seules dans l'en-tête (les boutons doivent se lire sans survol) ; un nouveau composant « fenêtre d'élément » (double `Modal`).
+- Validation : demande d'Alexandre, 17 décembre 2026, choix délégués. Page docs/validation/components/Fenetre-element-v1.html ; story `FenetreDUnElement`.
+
+## D-662 — ActionBar : zone `inline`, des boutons à texte visibles
+- Date : 2026-12-17
+- Portée : `ActionBar`, nouvelle zone `inline` (et `arrangeActions`).
+- Décision : sous le titre d'un élément, l'action principale est un `Button` `primary` `sm`, en premier, à gauche ; puis 3 actions au plus en `Button` `secondary` `sm` à texte, avec leur icône si elles en ont une ; le reste et les actions danger vont dans « … », en dernier. La rangée passe à la ligne si la place manque. Les actions normées (`copy`, `refresh`) gardent leur retour (D-499).
+- Raison : D-661 ; les zones existantes cachent les actions sans icône dans « … » et mettent l'action principale à droite.
+- Options écartées : zone `section` (2 icônes, le reste dans « … ») ; toutes les actions visibles sans limite (une rangée trop longue devient illisible).
+- Validation : demande d'Alexandre, 17 décembre 2026, choix délégués ; story `FenetreDUnElement`.
+
+## D-663 — ListPage : colonne d'action
+- Date : 2026-12-17
+- Portée : `ListPageColumn` (options `action` et `priority`, facultatives).
+- Décision : `action(row)` pose dans la case le bouton toujours visible de `Table cellAction` (D-657) : l'action principale de la ligne selon son état (Installer, Mettre à jour). `undefined` laisse la case vide. La colonne ne se trie pas, ne se masque pas (ni menu « Colonnes » ni manque de place) et reste collée à droite (D-660). `priority` passe la priorité de masquage de `Table` (D-660) aux autres colonnes.
+- Raison : liste des modules d'Alfred (17 décembre 2026) : une ligne par module, et « Installer » visible sans survol sur un module proposé, dans une `ListPage` (recherche, filtres, pied) plutôt qu'un `Table` composé à la main.
+- Options écartées : `renderCell` libre (exclu par D-172) ; `rowActions` (au survol, refusé).
+- Validation : demande d'Alexandre, 17 décembre 2026, choix délégués ; story `ColonneAction`.

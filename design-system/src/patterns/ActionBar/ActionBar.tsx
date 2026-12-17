@@ -109,7 +109,7 @@ function useStandardActions(actions: ReadonlyArray<Action>, listenShortcut: bool
 }
 
 /** Zone où se trouve la barre ; elle fixe la règle (D-111). */
-export type ActionZone = "topbar" | "header" | "toolbar" | "section" | "row" | "empty";
+export type ActionZone = "topbar" | "header" | "toolbar" | "section" | "row" | "empty" | "inline";
 
 export interface ArrangedActions {
   /** Action principale à texte (absente en `row` ; en `topbar`, seulement sans icône, D-220). */
@@ -122,7 +122,7 @@ export interface ArrangedActions {
   danger: Action[];
 }
 
-const maxIcons: Record<ActionZone, number> = { topbar: 3, header: 3, toolbar: 3, section: 2, row: 1, empty: 0 };
+const maxIcons: Record<ActionZone, number> = { topbar: 3, header: 3, toolbar: 3, section: 2, row: 1, empty: 0, inline: 3 };
 const collapsesWhenNarrow = new Set<ActionZone>(["topbar", "header", "toolbar"]);
 
 /** Repli selon la place, en zone `topbar` (D-221) : ce qui tient encore dans la barre. */
@@ -161,6 +161,10 @@ export function arrangeActions(actions: ReadonlyArray<Action>, zone: ActionZone,
       lead = [primary, ...folded];
       primary = undefined;
     } else lead = folded;
+  } else if (zone === "inline") {
+    // D-662 : sous un titre (en-tête de Modal), chaque action est un bouton à texte visible, avec ou sans icône ;
+    // 3 au plus après l'action principale, le reste et les actions danger dans « … ».
+    icons = safe.slice(0, maxIcons.inline);
   } else if (zone === "row") {
     // D-114 : deux contrôles au plus ; deux icônes seulement si la ligne n'a rien d'autre.
     const allIcons = danger.length === 0 && safe.length <= 2 && safe.every((a) => a.icon);
@@ -265,6 +269,13 @@ export function ActionBar({ actions: given, zone, subject, onError, onDone }: Ac
     ) : null;
   }
   if (!primary && icons.length + menu.length + danger.length === 0) return null;
+  const menuOf = (entries: Action[], dangers: Action[]) => (
+    <DropdownMenu label={m.moreActions} placement="bottom end" trigger={<IconButton icon={<MoreHorizontal />} label={m.moreActions} isPending={[...entries, ...dangers].some((a) => pending.has(a.id))} />}>
+      {entries.map(item)}
+      {entries.length > 0 && dangers.length > 0 && <DropdownMenu.Separator />}
+      {dangers.map(item)}
+    </DropdownMenu>
+  );
 
   const item = (a: Action) => (
     <DropdownMenu.Item
@@ -279,6 +290,23 @@ export function ActionBar({ actions: given, zone, subject, onError, onDone }: Ac
       {...reasonOf(a)}
     />
   );
+  // Zone `inline` (D-662) : l'action principale d'abord, puis des boutons à texte, à gauche ; « … » en dernier.
+  if (zone === "inline")
+    return (
+      <div role="group" aria-label={subject ? m.actionsOn(subject) : m.rowActions} className="flex min-w-0 flex-wrap items-center gap-2" data-zone={zone}>
+        {primary && (
+          <Button variant="primary" size="sm" isDisabled={Boolean(primary.isDisabled)} {...reasonOf(primary)} isPending={pending.has(primary.id)} onPress={() => void run(primary)} {...(primary.icon ? { icon: primary.icon } : {})}>
+            {primary.label}
+          </Button>
+        )}
+        {icons.map((a) => (
+          <Button key={a.id} variant="secondary" size="sm" isDisabled={Boolean(a.isDisabled)} {...reasonOf(a)} isPending={pending.has(a.id)} onPress={() => void run(a)} {...(a.icon ? { icon: a.icon } : {})}>
+            {a.label}
+          </Button>
+        ))}
+        {menu.length + danger.length > 0 && menuOf(menu, danger)}
+      </div>
+    );
   // Une action du menu « … » en cours : le bouton « … » montre l'attente et ignore les clics (D-116).
   const menuPending = [...menu, ...danger].some((a) => pending.has(a.id));
 

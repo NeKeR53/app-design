@@ -13,7 +13,7 @@ import { List, type ListItemData } from "../../components/List/List";
 import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { SearchInput } from "../../components/SearchInput/SearchInput";
 import { Select } from "../../components/Select/Select";
-import { Table, type TableCellSwitch, type TableColumn, type TableRowAction } from "../../components/Table/Table";
+import { Table, type TableCellAction, type TableCellSwitch, type TableColumn, type TableRowAction } from "../../components/Table/Table";
 import { MoreHorizontal } from "../../icons";
 import { norm } from "../../lib/results";
 import { ActionBar, arrangeActions, useActionRunner, type Action } from "../../patterns/ActionBar/ActionBar";
@@ -49,6 +49,14 @@ export interface ListPageColumn<Row> extends ValueFormat {
     onChange: (row: Row, isSelected: boolean) => void | Promise<unknown>;
     isDisabled?: (row: Row) => boolean;
   };
+  /**
+   * Bouton d'action toujours visible dans la case (D-663, `Table cellAction`, D-657), variante `table`, pas pour la
+   * première colonne : l'action principale de la ligne selon son état (Installer, Mettre à jour). `undefined` : case
+   * vide. La colonne ne se trie pas, ne se masque pas et reste collée à droite (D-660).
+   */
+  action?: (row: Row) => TableCellAction | undefined;
+  /** Masquée d'abord quand la place manque (`Table`, D-660) : la plus grande priorité part la première. */
+  priority?: number;
 }
 
 /** Un filtre de la barre : un `Select` « Tous les … » suivi des options (D-174). */
@@ -454,12 +462,15 @@ export function ListPage<Row extends { id: string }>({
   } else {
     // Colonne de texte qui prend la place restante : la première colonne de texte après le nom (une description). Le
     // nom garde alors sa largeur par défaut et se règle comme les autres colonnes (D-639).
-    const growIndex = columns.findIndex((c, i) => i > 0 && !c.switch && (c.type ?? "text") === "text");
+    const growIndex = columns.findIndex((c, i) => i > 0 && !c.switch && !c.action && (c.type ?? "text") === "text");
     const tableColumns: TableColumn[] = columns.map((c, i) => {
+      // Une case d'action garde la place de son bouton, collée à droite, ni triée ni masquée (D-663).
+      if (c.action && i > 0) return { id: c.id, label: c.label, align: "start", sortable: false, width: 150, required: true, pinned: "end" };
       // Une case à interrupteur garde la largeur d'un oui / non (D-631).
       const l = c.switch && i > 0 ? { align: "start" as const, width: 90 } : valueLayout(c.type);
-      return { id: c.id, label: c.label, align: l.align, sortable: c.sortable ?? true, ...(i > 0 && l.width ? { width: l.width } : {}), ...(i === growIndex ? { grow: true } : {}), ...(c.required ? { required: true } : {}) };
+      return { id: c.id, label: c.label, align: l.align, sortable: c.sortable ?? true, ...(i > 0 && l.width ? { width: l.width } : {}), ...(i === growIndex ? { grow: true } : {}), ...(c.required ? { required: true } : {}), ...(i > 0 && c.priority !== undefined ? { priority: c.priority } : {}) };
     });
+    const actionOf = (row: Row, id: string): TableCellAction | undefined => byId.get(id)?.action?.(row);
     // Interrupteur d'une case (D-631) : sa valeur est celle de la colonne.
     const switchOf = (row: Row, id: string): TableCellSwitch | undefined => {
       const column = byId.get(id);
@@ -484,8 +495,9 @@ export function ListPage<Row extends { id: string }>({
         storageId={key}
         columns={tableColumns}
         rows={shown}
-        renderCell={(row, id) => cellText(row, byId.get(id)!)}
+        renderCell={(row, id) => (byId.get(id)!.action ? null : cellText(row, byId.get(id)!))}
         {...(columns.some((c, i) => i > 0 && c.switch) ? { cellSwitch: switchOf } : {})}
+        {...(columns.some((c, i) => i > 0 && c.action) ? { cellAction: actionOf } : {})}
         {...selectionProps}
         {...(sort ? { sortDescriptor: sort as SortDescriptor } : {})}
         {...(allowsUnsort ? { allowsUnsort: true as const, onSortChange: onSort } : { onSortChange: onSort })}

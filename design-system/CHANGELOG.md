@@ -2,6 +2,13 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.4.0] — 2026-12-17
+
+### Ajouté
+- `Modal`, options `status` et `actions` (D-661) : la fenêtre d'un élément montre son état en `Badge` devant la description, puis ses actions en boutons à texte visibles sous le titre ; un trait sépare l'en-tête du corps. `onActionError`, `onActionDone`.
+- `ActionBar`, zone `inline` (D-662) : action principale `primary` `sm` à gauche, puis 3 boutons `secondary` `sm` à texte au plus ; le reste et les actions danger dans « … ».
+- `ListPageColumn`, options `action` et `priority` (D-663) : un bouton toujours visible dans la case (`Table cellAction`), colonne collée à droite, ni triée ni masquée ; priorité de masquage des colonnes quand la place manque.
+
 ## [3.3.0] — 2026-12-17
 
 ### Ajouté
