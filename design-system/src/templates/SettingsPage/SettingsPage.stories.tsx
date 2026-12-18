@@ -1341,3 +1341,83 @@ export const IlotsEtroits: Story = {
     await expect(c.getByRole("button", { name: "Retour aux rubriques" })).toBeInTheDocument();
   },
 };
+
+/** Rubrique large (D-681) : la colonne s'élargit pour un tableau de plusieurs colonnes ; champ texte à sa largeur (D-682). */
+export const RubriqueLarge: Story = {
+  render: () => {
+    const groups: SettingsGroup[] = [
+      {
+        id: "principal",
+        categories: [
+          {
+            id: "outils",
+            label: "Outils connectés",
+            icon: <Server />,
+            intro: "Une connexion par outil, partagée par tous vos produits.",
+            wide: true,
+            sections: [
+              {
+                id: "liste",
+                actions: [{ id: "ajouter", label: "Ajouter un outil", primary: true, onPress: () => undefined }],
+                content: (
+                  <Table
+                    label="Connexions"
+                    columns={[
+                      { id: "name", label: "Outil", width: 180 },
+                      { id: "url", label: "Adresse", grow: true, width: 180 },
+                      { id: "products", label: "Produits", align: "end", width: 90 },
+                      { id: "environments", label: "Environnements", align: "end", width: 130 },
+                      { id: "state", label: "État", width: 120 },
+                    ]}
+                    rows={[
+                      { id: "gitlab", name: "GitLab", url: "gitlab.exemple.fr", products: "3", environments: "—", state: "Connectée" },
+                      { id: "bao", name: "OpenBao prod", url: "bao-prod.exemple.fr", products: "—", environments: "1", state: "Connectée" },
+                    ]}
+                  />
+                ),
+              },
+            ],
+          },
+          {
+            id: "editeur",
+            label: "Préférences",
+            icon: <Sliders />,
+            sections: [
+              {
+                id: "editeur",
+                title: "Éditeur de texte",
+                settings: [
+                  {
+                    type: "text",
+                    id: "commande",
+                    label: "Commande de lancement",
+                    value: "",
+                    placeholder: 'code --reuse-window "{{directory}}"',
+                    width: "lg",
+                    onChange: () => undefined,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    const [selected, setSelected] = useState("outils");
+    return (
+      <Box width={1100}>
+        <SettingsPage groups={groups} selectedId={selected} onSelectionChange={setSelected} />
+      </Box>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const grid = canvas.getByRole("grid", { name: "Connexions" });
+    // Plus large que la colonne des îlots (620 px, marges comprises) : le tableau tient sans défiler.
+    await waitFor(() => expect(grid.getBoundingClientRect().width).toBeGreaterThan(700));
+    await userEvent.click(canvas.getByRole("button", { name: "Préférences" }));
+    const field = await waitFor(() => canvas.getByRole("textbox", { name: "Commande de lancement" }));
+    // Largeur `lg` (360 px), pas celle du texte d'exemple.
+    await waitFor(() => expect(field.getBoundingClientRect().width).toBeGreaterThan(300));
+  },
+};

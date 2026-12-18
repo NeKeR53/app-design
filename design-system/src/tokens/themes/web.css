@@ -26,6 +26,7 @@
   --settings-pad: 28px;   /* marge du contenu de SettingsPage (D-207) */
   --setting-py: 12px;     /* marge verticale d'une ligne de réglage (D-203) */
   --settings-column: 660px; /* colonne du contenu d'une rubrique, marges comprises (D-673) */
+  --settings-column-wide: 1040px; /* colonne d'une rubrique large, à tableau (D-681) */
   --island-px: 16px;      /* marge intérieure d'un groupe de lignes (D-674) */
   --tile-md: 32px;        /* tuile d'icône d'une ligne (D-676) */
   --tile-lg: 60px;        /* tuile d'icône d'un en-tête de rubrique (D-675) */

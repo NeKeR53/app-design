@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.12.0] — 2026-12-18
+
+### Ajouté
+- `SettingsCategory.wide` (D-681) : rubrique large, la colonne des îlots prend `--settings-column-wide` (960 px en desktop, 1040 px en web). Pour une rubrique dont une section porte un `Table` de plusieurs colonnes : il tient sans défilement horizontal. Token `--settings-column-wide`.
+
+### Corrigé
+- Ligne `text` de `SettingsPage` (D-682) : le champ prend sa largeur `width` (360 px en `lg`) au lieu de se réduire à son texte.
+
 ## [3.11.0] — 2026-12-18
 
 ### Modifié

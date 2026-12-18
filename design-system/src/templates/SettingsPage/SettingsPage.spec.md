@@ -7,6 +7,7 @@ Types `choice` et `selects`, `isLoading` de section : depuis 1.34.0 — docs/val
 `content` de rubrique (rubrique pleine) : depuis 2.17.0 — docs/validation/components/SettingsPage-v6.html, demande de l'utilisateur (Alexandre : « tout doit être dans le panneau Réglages »), 2026-12-14 (D-644).
 `joined` de section, liste accolée dans une rubrique pleine : depuis 3.9.0 (D-668, D-669) ; retirés en 3.10.0 : rien ne touche les bords des Réglages, la rubrique pleine a la marge des autres — docs/validation/components/Reglages-marges-v1.html, demande de l'utilisateur (Alexandre), 2026-12-17 (D-671).
 Îlots (colonne centrée, en-tête à tuile, groupes arrondis), `hue`, `intro`, `status`, `progress` de rubrique, `icon` et `hue` d'un `item`, ligne `step`, `count` de rubrique : depuis 3.11.0 — docs/validation/components/SettingsPage-v7.html, choix de l'utilisateur (Alexandre, direction « Îlots »), détails par délégation, 2026-12-17 (D-673 à D-680).
+Rubrique large (`wide`) et champ texte à sa largeur dans une ligne : depuis 3.12.0 — par délégation de l'utilisateur (Alexandre : « tu peux tout corriger »), 2026-12-18 (D-681, D-682).
 
 ## Rôle
 Gabarit des réglages d'une app (D-015) : une navigation par rubriques à gauche, le contenu de la rubrique à droite, des lignes de réglage qui s'appliquent tout de suite (D-007). L'app décrit ses réglages par des données ; le gabarit dessine les contrôles (D-200). Il se pose dans un `Modal` `xl` (bureau, tablette) ou dans la zone `main` d'AppShell ; seul le conteneur change.
@@ -23,7 +24,7 @@ Ne pas l'utiliser pour :
    2. groupes, séparés par un trait ; titre de groupe facultatif ;
    3. rubriques : icône (obligatoire) et libellé, `aria-current="page"` sur la rubrique courante ;
    4. lien externe en pied (facultatif), avec la flèche externe.
-2. Contenu (`content`, obligatoire), défile seul. Pour une rubrique pleine (D-644), seulement le contenu de l'app, sur `--surface`, avec la marge des autres rubriques (D-671) ; sinon, sur le fond en retrait `--surface-inset`, dans une colonne centrée bornée (`--settings-column`, D-673) :
+2. Contenu (`content`, obligatoire), défile seul. Pour une rubrique pleine (D-644), seulement le contenu de l'app, sur `--surface`, avec la marge des autres rubriques (D-671) ; sinon, sur le fond en retrait `--surface-inset`, dans une colonne centrée bornée (`--settings-column`, D-673 ; `--settings-column-wide` pour une rubrique `wide`, D-681) :
    1. en-tête centré (D-675) : tuile de la rubrique (`--tile-lg`, teintée par `hue` en `tinted`, D-676), titre (`h2`), intro (facultative), état (facultatif, `status`) ou progression (facultative, `progress`, D-677) ;
    2. sections : titre (`h3`, facultatif) et actions de section (facultatives, `ActionBar` zone `section`) au-dessus d'un groupe arrondi (`--surface-group`) qui porte les lignes ; description (facultative) en note sous le groupe (D-673) ;
    3. repli « Avancé » (facultatif, `Accordion`), en bas, qui contient les sections `advanced` (D-643) ;
@@ -52,6 +53,7 @@ Ne pas l'utiliser pour :
 | `status` | `{ label: string; tone?: StatusTone }` | aucun | État de la rubrique sous l'intro, en couleur de son ton avec son icône (D-675) : « “Maison” est ouvert » (`success`), « Sauvegardé sur cet ordinateur seulement » (`warning`). |
 | `progress` | `{ done: number; total: number }` | aucune | Parcours d'étapes : anneau et « 3 étapes sur 6 faites » à la place de `status` (D-677). |
 | `count` | `number` | aucun | Compteur gris de l'entrée du menu (« 99+ » au-delà de 99), comme `Sidebar` (D-044). Jamais dans l'en-tête de la rubrique (D-680). |
+| `wide` | `boolean` | `false` | Rubrique large (D-681) : la colonne des îlots prend `--settings-column-wide` au lieu de `--settings-column`. Pour une section qui porte un `Table` de plusieurs colonnes. L'en-tête reste centré. |
 | `sections` | `SettingsSection[]` | — (obligatoire) | Les sections du contenu. |
 | `content` | `ReactNode` | aucun | Rubrique pleine (D-644) : un contenu qui prend toute la zone de la rubrique, à la place des sections et du titre visible. `ListPage`, ou `Workspace` avec la liste au centre et un `Drawer` à droite (la fiche de l'élément choisi). Il porte son titre et défile seul. |
 | `isLoading` | `boolean` | `false` | Squelettes à la place des sections (D-209). |

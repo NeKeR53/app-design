@@ -5119,3 +5119,17 @@
 - Options écartées : compteur dans l'en-tête (il double l'état) ; pastille colorée (un nombre de mises à jour n'est pas une alerte).
 - Validation : docs/validation/components/SettingsPage-v7.html
 
+## D-681 — Rubrique large des Réglages
+- Date : 2026-12-18
+- Portée : SettingsPage (rubrique en îlots).
+- Décision : `SettingsCategory.wide` élargit la colonne des îlots à `--settings-column-wide` (960 px en desktop, 1040 px en web) au lieu de `--settings-column` (D-673). L'en-tête reste centré ; les lignes de réglage restent en groupes arrondis.
+- Raison : dans OneApp, les rubriques Produits, Outils connectés, Environnements et Accès sont des tableaux de 5 ou 6 colonnes. Dans 620 px, ils défilaient de côté et leurs actions de ligne sortaient de la vue.
+- Options écartées : rubrique pleine (D-644) avec `ListPage` (les tableaux de l'app ont des groupes, des interrupteurs et un ordre manuel que `ListPage` ne décrit pas, et ils perdaient l'en-tête centré) ; colonne large pour toutes les rubriques (les lignes de réglage s'étirent et le contrôle s'éloigne du libellé, D-673).
+- Validation : par délégation de l'utilisateur (Alexandre), 2026-12-18.
+
+## D-682 — Champ texte d'une ligne de réglage à sa largeur
+- Date : 2026-12-18
+- Portée : SettingsPage (ligne `text`).
+- Décision : la case du contrôle d'une ligne `text` prend la largeur annoncée par `width` (`xs` 96 px, `sm` 160 px, `md` 240 px, `lg` 360 px, D-133). Sous 640 px, le champ reste sur toute la largeur.
+- Raison : la case se réglait sur son contenu ; le `w-full` du champ s'y réduisait à son texte. Un champ `lg` faisait 170 px et coupait son exemple.
+- Validation : par délégation de l'utilisateur (Alexandre), 2026-12-18.

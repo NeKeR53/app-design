@@ -243,6 +243,12 @@ export interface SettingsCategory {
   progress?: { done: number; total: number };
   sections: SettingsSection[];
   /**
+   * Rubrique large (D-681) : la colonne des îlots s'élargit à `--settings-column-wide` au lieu de `--settings-column`.
+   * Pour une rubrique dont une section porte un `Table` de plusieurs colonnes : le tableau tient sans défilement
+   * horizontal. L'en-tête reste centré, les lignes de réglage restent en îlots.
+   */
+  wide?: boolean;
+  /**
    * Rubrique pleine (D-644) : un contenu qui prend toute la zone de la rubrique, à la place des sections. Pour une
    * liste qu'on cherche et qui ouvre une fiche : `ListPage`, ou un `Workspace` avec la liste au centre et un `Drawer`
    * à droite. Il porte son propre titre (l'en-tête de `ListPage`) et défile seul. Il a la marge des autres rubriques,
@@ -446,6 +452,14 @@ function Row({
   );
 }
 
+/** Largeur de la case d'un champ texte, celle que le champ annonce (D-682, D-133). */
+const textControlWidths: Record<Exclude<FieldWidth, "full">, string> = {
+  xs: "w-24",
+  sm: "w-40",
+  md: "w-60",
+  lg: "w-90",
+};
+
 function SwitchRow({ setting, narrow }: { setting: SwitchSetting; narrow: boolean }) {
   const [on, apply] = useApplied(setting.value, setting.onChange);
   return (
@@ -532,7 +546,9 @@ function TextRow({ setting, narrow }: { setting: TextSetting; narrow: boolean })
       narrow={narrow}
       wraps
       control={
-        <div onKeyDown={onKeyDown} className="flex">
+        // Le champ prend la largeur annoncée (D-682) : la case du contrôle se règle sur son contenu, où le `w-full`
+        // du champ se réduisait à son texte.
+        <div onKeyDown={onKeyDown} className={cx("flex", !narrow && textControlWidths[setting.width ?? "md"])}>
           <TextInput
             label={setting.label}
             hideLabel
@@ -1310,7 +1326,13 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, footerLink
       {showContent && current && current.content === undefined && (
         // Rubrique en îlots (D-673) : fond en retrait, colonne centrée bornée, en-tête centré (D-675), groupes arrondis.
         <section ref={contentRef} aria-labelledby={titleId} className="socle-focus-scroll min-h-0 min-w-0 flex-1 overflow-auto bg-surface-inset">
-          <div className={cx("mx-auto w-full max-w-(--settings-column) pb-10", narrow ? "px-4 pt-3" : "px-(--settings-pad) pt-7")}>
+          <div
+            className={cx(
+              "mx-auto w-full pb-10",
+              current.wide ? "max-w-(--settings-column-wide)" : "max-w-(--settings-column)",
+              narrow ? "px-4 pt-3" : "px-(--settings-pad) pt-7",
+            )}
+          >
             <CategoryHeader
               category={current}
               titleId={titleId}
