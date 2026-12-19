@@ -557,6 +557,35 @@
   }
 }
 
+/*
+ * Flux de la voix d'une pastille flottante (D-689) : barres dont la hauteur suit le niveau (--socle-level, 0 à 1).
+ * Sans niveau donné par l'app, les barres ondulent ; figées si l'utilisateur réduit les animations.
+ */
+@layer base {
+  .socle-voice-bar {
+    height: calc(4px + var(--socle-level, 0) * 14px);
+    transition: height 80ms linear;
+  }
+  .socle-voice-bar[data-idle] {
+    animation: socle-voice 1s ease-in-out infinite;
+  }
+  @keyframes socle-voice {
+    0%, 100% { height: 4px; }
+    50% { height: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .socle-voice-bar { transition: none; }
+    .socle-voice-bar[data-idle] { animation: none; height: 8px; }
+  }
+  /* Transcription en direct : la fin reste visible, le début s'efface à gauche (D-684). */
+  .socle-transcript {
+    mask-image: linear-gradient(to right, transparent, #000 24px);
+  }
+  .socle-transcript:dir(rtl) {
+    mask-image: linear-gradient(to left, transparent, #000 24px);
+  }
+}
+
 /* IconButton en activité (D-578) : l'icône bat pendant une lecture ; l'anneau d'un micro ouvert suit le niveau. */
 @layer base {
   .socle-pulse {

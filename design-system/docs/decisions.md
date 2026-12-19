@@ -5133,3 +5133,59 @@
 - Décision : la case du contrôle d'une ligne `text` prend la largeur annoncée par `width` (`xs` 96 px, `sm` 160 px, `md` 240 px, `lg` 360 px, D-133). Sous 640 px, le champ reste sur toute la largeur.
 - Raison : la case se réglait sur son contenu ; le `w-full` du champ s'y réduisait à son texte. Un champ `lg` faisait 170 px et coupait son exemple.
 - Validation : par délégation de l'utilisateur (Alexandre), 2026-12-18.
+
+## D-683 — Surface flottante sombre dans les deux modes
+- Date : 2026-12-19
+- Portée : tokens, FloatingPill, FloatingCard, SocleProvider.
+- Décision : la pastille et la carte flottantes sont sombres en mode clair comme en mode sombre. Elles posent une portée sombre (`data-socle-scheme="dark"`) qui applique les valeurs du mode sombre à leur contenu et redéclare les rôles dérivés (`--primary`, `--focus`…). L'accent de l'app y garde sa valeur sombre (SocleProvider) ; le thème d'organisation et la couleur teintée ne s'y appliquent pas. Fond `--float-bg` (94 % d'opacité), ombre `--float-shadow`.
+- Raison : la pastille est posée sur le bureau, au-dessus d'autres apps dont le fond est inconnu ; une surface sombre se lit partout, comme l'info-bulle (D-030). La portée garde Button, Badge, Avatar et Spinner tels quels, sans variante « sur fond sombre ».
+- Options écartées : suivre le mode de l'app (une pastille claire se perd sur des fenêtres claires) ; des tokens `--pill-*` dédiés (il faudrait redessiner chaque composant posé dessus).
+- Validation : docs/validation/components/FloatingPill-v1.html (Q1 A, par délégation de l'utilisateur)
+
+## D-684 — Pastille flottante compacte
+- Date : 2026-12-19
+- Portée : FloatingPill.
+- Décision : `FloatingPill` est une capsule d'une ligne (40 px de haut au moins, 560 px au plus) : avatar de 24 px, puis l'état. Cinq états exclusifs (`state.kind`) : `listening` (flux de la voix, transcription en direct, raccourci), `typing` (champ qui prend le focus, Entrée envoie), `thinking` (roue et libellé), `done` (message, coche, « Annuler »), `ask` (message, 3 actions au plus, indice). Une transcription trop longue garde sa fin visible et efface son début : c'est un texte en cours, pas un contenu à valider.
+- Raison : parler à un assistant sans ouvrir la grande fenêtre (dictée façon Handy) ; un état à la fois se lit d'un coup d'œil.
+- Options écartées : un seul composant pour la capsule et la carte (une API énorme sans options communes) ; des briques libres à composer (l'app n'écrit pas de CSS).
+- Validation : docs/validation/components/FloatingPill-v1.html (Q2 A, par délégation de l'utilisateur)
+
+## D-685 — Carte de question flottante
+- Date : 2026-12-19
+- Portée : FloatingCard, layout-rules (rayons).
+- Décision : `FloatingCard` (440 px, rayon 20 px `--radius-float`) : en-tête (avatar, nom, contexte, « Fermer »), question, puis éléments numérotés (titre, détail, `Badge` d'état, élément choisi en `--accent`) ou choix courts en grille (une rangée de 4 au plus), rangée d'actions (bouton principal inversé, D-102) et indice « Répondre à la voix », compteur « +n ». Touches 1 à 9 quand le focus est dans la carte. Le texte n'est jamais coupé ; les limites (question 120, titre 50, détail 70, 4 éléments, 4 choix, 3 actions, 20 caractères par libellé) sont contrôlées par l'app. Assouplit D-040 pour cette surface seulement : la capsule est en `--radius-full`, la carte en 20 px.
+- Raison : la carte sort de la capsule et grandit vers le haut ; un rayon de 12 px casserait le lien visuel avec la capsule. Une phrase coupée peut changer de sens.
+- Options écartées : réutiliser ChoicePrompt (fait pour la colonne d'une conversation, suit le thème, champ libre) ; couper à une ligne (perd du sens).
+- Validation : docs/validation/components/FloatingPill-v1.html (Q2 A, Q6 A, par délégation de l'utilisateur)
+
+## D-686 — Passage repris d'une source : Mark
+- Date : 2026-12-19
+- Portée : Mark, tokens.
+- Décision : `Mark` surligne un passage repris d'une source (fond `--mark-bg`, texte `--mark-fg`, clair et sombre) ; sa source, facultative, est lue par les lecteurs d'écran. Les sources visibles vont dans le pied du contenu.
+- Raison : une provenance n'est pas une recherche ; Highlight reste en gras, sans fond (D-518), et garde un seul sens.
+- Options écartées : un fond pour Highlight (deux sens pour un composant) ; du gras seul (ne se distingue pas d'une emphase).
+- Validation : docs/validation/components/FloatingPill-v1.html (Q4 A, par délégation de l'utilisateur)
+
+## D-687 — Calque d'aperçu pour fenêtre transparente
+- Date : 2026-12-19
+- Portée : PreviewOverlay, layout-rules.
+- Décision : le gabarit `PreviewOverlay` remplit une fenêtre transparente : fond transparent (le flou vient de l'effet natif de la fenêtre), feuille centrée de 560 px au plus qui suit le mode de l'app (`--surface-raised`), champs d'en-tête, corps qui défile, pied des sources ; la pastille d'action en bas au centre. Échap appelle `onDismiss`.
+- Raison : voir un contenu préparé avant d'agir, sans perdre ce qu'on faisait ; le contenu appartient à l'app, seule la pastille, posée sur le bureau, reste sombre.
+- Options écartées : feuille papier (`--paper`), blanche dans les deux modes (bonne pour un document imprimable, pas pour un courriel préparé) ; un flou CSS (ne floute pas les autres apps).
+- Validation : docs/validation/components/FloatingPill-v1.html (Q5 A, par délégation de l'utilisateur)
+
+## D-688 — Annuler avec compte à rebours
+- Date : 2026-12-19
+- Portée : FloatingPill (état `done`).
+- Décision : l'app donne `undo.expiresAt` ; la pastille affiche « Annuler · 5 s », décompte, puis retire le bouton à zéro. L'app tient seule le minuteur qui rend l'action définitive.
+- Raison : si la pastille tenait le minuteur, une pastille démontée (fenêtre fermée) ne validerait jamais l'action.
+- Options écartées : minuteur dans la pastille avec `onExpire` ; secondes restantes passées par l'app (un rendu de l'app par seconde).
+- Validation : docs/validation/components/FloatingPill-v1.html (Q3 A, par délégation de l'utilisateur)
+
+## D-689 — Flux de la voix
+- Date : 2026-12-19
+- Portée : FloatingPill (état `listening`).
+- Décision : 7 barres de 3 px ; chaque hauteur vaut 4 + niveau × 14 px, d'après `levels` (0 à 1, du plus ancien au plus récent) donnés par l'app. Sans niveaux, les barres ondulent. Mouvements réduits : barres figées à 8 px sans niveaux, sans transition.
+- Raison : la voix se voit sans être un graphique ; l'app connaît le signal du micro, le socle seulement son dessin.
+- Options écartées : anneau de niveau d'IconButton (D-578 : fait pour un bouton, pas pour une capsule qui parle) ; forme d'onde continue (plus lourde à dessiner, sans gain de lecture).
+- Validation : docs/validation/components/FloatingPill-v1.html (par délégation de l'utilisateur)

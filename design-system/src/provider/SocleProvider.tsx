@@ -190,7 +190,8 @@ function accentCss(vars: NonNullable<ReturnType<typeof accentVariables>>): strin
   return (
     `:root{${block(vars.light)}}` +
     `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${block(vars.dark)}}}` +
-    `:root[data-theme="dark"]{${block(vars.dark)}}`
+    // Portée sombre (D-683) : la pastille flottante garde l'accent de l'app, dans sa valeur sombre.
+    `:root[data-theme="dark"],[data-socle-scheme="dark"]{${block(vars.dark)}}`
   );
 }
 

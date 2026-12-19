@@ -179,6 +179,21 @@ Une page qui ne ressemble à aucune recette suit les gabarits et la règle « Vu
 - Une ligne montre un seul état (`Badge`), le plus grave : `danger`, `warning`, `pending`, `info`, `success`, `neutral`. Le détail va dans la description ou dans la fiche ; une version va dans `code`.
 - Une section qui attend garde sa place : voir « Attente et relecture » (D-426, D-453).
 
+## Hors de la fenêtre de l'app (D-683 à D-687)
+
+Une app qui parle à l'utilisateur sans sa grande fenêtre (assistant, dictée, agent) utilise deux fenêtres à part, transparentes, sans bordure, toujours au premier plan.
+
+| Besoin | Où | Composant |
+|---|---|---|
+| Écouter, réfléchir, confirmer, demander une action | Pastille en bas au centre de l'écran actif | `FloatingPill` |
+| Poser une question avec des éléments ou des choix | La même place ; la carte grandit vers le haut | `FloatingCard` |
+| Montrer un contenu avant d'agir | Calque plein écran, feuille centrée, pastille en bas | `PreviewOverlay` |
+
+- Une seule question à la fois ; les suivantes attendent, comptées par « +n » sur la pastille ou la carte.
+- Le texte d'une carte n'est jamais coupé : l'app refuse un texte trop long et le fait reformuler ; le détail va dans le calque.
+- Le flou derrière le calque vient de l'effet natif de la fenêtre, jamais d'un filtre CSS.
+- Une action qui s'annule garde « Annuler » quelques secondes dans la pastille (`done`) ; une action irréversible attend un accord explicite (`ask`).
+
 ## Petites règles
 
 - Sur un fond de sélection, le texte tertiaire passe en texte secondaire (contraste AA).
@@ -189,5 +204,5 @@ Une page qui ne ressemble à aucune recette suit les gabarits et la règle « Vu
 - Une page composée courte (deux lignes de blocs au plus) ne laisse pas la moitié de l'écran vide : un bloc pleine largeur utile dessous (les derniers événements, les dernières exécutions), jamais des blocs étirés ou des graphiques grossis pour remplir (D-438).
 - Une info-bulle se place du côté où il y a de la place ; elle n'est jamais coupée par un bord.
 - Une ombre est réservée à ce qui flotte ; le reste se sépare par des traits.
-- Rayons (D-040) : 8 px pour un contrôle (bouton, bouton-icône, onglet, élément de sidebar ou de menu, champ, info-bulle) ; 4 px pour un petit contrôle placé dans un autre (× d'un onglet, case à cocher) ; 12 px pour un conteneur (carte, menu flottant, modale). Aucun autre rayon ; ni un thème ni une app ne les change (D-654).
+- Rayons (D-040) : 8 px pour un contrôle (bouton, bouton-icône, onglet, élément de sidebar ou de menu, champ, info-bulle) ; 4 px pour un petit contrôle placé dans un autre (× d'un onglet, case à cocher) ; 12 px pour un conteneur (carte, menu flottant, modale). Aucun autre rayon ; ni un thème ni une app ne les change (D-654). Seule exception, hors de la fenêtre de l'app : la pastille flottante est une capsule (`--radius-full`) et sa carte de question a 20 px (`--radius-float`, D-685).
 - Champs (D-130, D-133) : libellé au-dessus, aide ou erreur en dessous ; la largeur du champ annonce la longueur attendue (`xs` à `lg`), sinon toute la colonne.

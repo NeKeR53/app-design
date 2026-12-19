@@ -20,6 +20,9 @@ export const COLOR_TOKENS = [
   ["--info", "Information"],
   ["--tip-bg", "Fond des info-bulles (sombre dans les deux modes)"],
   ["--tip-fg", "Texte des info-bulles"],
+  ["--float-bg", "Fond de la pastille et de la carte flottantes (sombre dans les deux modes, D-683)"],
+  ["--mark-bg", "Fond d'un passage repris d'une source (Mark, D-686)"],
+  ["--mark-fg", "Texte d'un passage repris d'une source"],
   ["--ansi-0", "ANSI 0 : noir (D-281)"],
   ["--ansi-1", "ANSI 1 : rouge (D-281)"],
   ["--ansi-2", "ANSI 2 : vert (D-281)"],
@@ -44,5 +47,5 @@ export const CHART_SEQ_TOKENS = ["--chart-seq-1", "--chart-seq-2", "--chart-seq-
 
 export const TEXT_TOKENS = ["--fs-xs", "--fs-sm", "--fs-md", "--fs-lg", "--fs-xl", "--fs-2xl"] as const;
 export const SPACE_TOKENS = ["--sp-1", "--sp-1-5", "--sp-2", "--sp-3", "--sp-4", "--sp-5", "--sp-6", "--sp-8", "--sp-10", "--sp-12"] as const;
-export const RADIUS_TOKENS = ["--radius-sm", "--radius-md", "--radius-lg"] as const;
+export const RADIUS_TOKENS = ["--radius-sm", "--radius-md", "--radius-lg", "--radius-float"] as const;
 export const SHADOW_TOKENS = ["--shadow-sm", "--shadow-md", "--shadow-lg"] as const;

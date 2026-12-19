@@ -2,6 +2,18 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.13.0] — 2026-12-19
+
+### Ajouté
+- `FloatingPill` (D-684) : pastille flottante d'une ligne pour une fenêtre transparente posée au bas de l'écran. États `listening` (flux de la voix, transcription, raccourci), `typing`, `thinking`, `done` (avec « Annuler · 5 s », D-688), `ask` (actions et indice) ; compteur « +n » ; Échap : `onDismiss`.
+- `FloatingCard` (D-685) : carte de question flottante, 440 px, qui grandit vers le haut. En-tête (avatar, nom, contexte, Fermer), question, éléments numérotés (titre, détail, `Badge`, élément choisi) ou choix courts en grille, actions, indice « Répondre à la voix », « +n », touches 1 à 9.
+- Portée sombre (D-683) : `data-socle-scheme="dark"`, posée par la pastille et la carte, applique les tokens du mode sombre à leur contenu dans les deux modes ; SocleProvider y écrit l'accent de l'app en sombre.
+- `Mark` (D-686) : passage repris d'une source, surligné, avec sa source pour les lecteurs d'écran. Highlight ne change pas.
+- Gabarit `PreviewOverlay` (D-687) : calque plein écran au fond transparent pour fenêtre transparente ; feuille centrée (champs, corps, sources) qui suit le mode, pastille d'action en bas.
+- Tokens : `--float-bg`, `--float-shadow`, `--radius-float`, `--float-pill-max`, `--float-card-w`, `--mark-bg`, `--mark-fg`, `--overlay-sheet-w` ; utilitaires `bg-float-bg`, `bg-mark-bg`, `text-mark-fg`, `rounded-float`, `shadow-float`.
+- Messages : `floatingListening`, `floatingThinking`, `floatingMessage`, `floatingUndo`, `floatingUndoCountdown`, `floatingPending`, `floatingItems`, `floatingChoices`, `floatingVoiceHint`, `floatingClose`, `markSource`, `overlaySources`, `overlaySourcesLine`, dans les cinq langues.
+- Règles de placement : « Hors de la fenêtre de l'app » ; exception de rayon pour la capsule et la carte flottantes (assouplit D-040).
+
 ## [3.12.0] — 2026-12-18
 
 ### Ajouté

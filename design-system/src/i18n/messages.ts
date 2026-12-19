@@ -691,6 +691,25 @@ export interface SocleMessages {
   choiceAnswer: string;
   choiceSend: string;
   choiceCancel: string;
+  /* FloatingPill, FloatingCard (D-684, D-685) */
+  floatingListening: string;
+  floatingThinking: string;
+  floatingMessage: string;
+  floatingUndo: string;
+  /** Bouton d'annulation avec son compte à rebours : « Annuler · 5 s ». */
+  floatingUndoCountdown: (label: string, seconds: number) => string;
+  /** Compteur « +2 », pour les lecteurs d'écran. */
+  floatingPending: (n: number) => string;
+  floatingItems: string;
+  floatingChoices: string;
+  floatingVoiceHint: string;
+  floatingClose: string;
+  /* Mark (D-686) */
+  markSource: (source: string) => string;
+  /* PreviewOverlay (D-687) */
+  overlaySources: string;
+  /** Pied de la feuille : « Sources : a · b ». */
+  overlaySourcesLine: (label: string, items: string) => string;
   /* PlanTracker (D-610) */
   /** Ligne repliée, pour les lecteurs d'écran : « Étape 2 sur 5 : Clarifier la demande ». */
   planStep: (rank: number, total: number, label: string) => string;
@@ -1373,6 +1392,19 @@ export const frenchMessages: SocleMessages = {
   choiceAnswer: "Votre réponse",
   choiceSend: "Envoyer",
   choiceCancel: "Annuler",
+  floatingListening: "Écoute en cours",
+  floatingThinking: "Réflexion en cours…",
+  floatingMessage: "Votre message",
+  floatingUndo: "Annuler",
+  floatingUndoCountdown: (label, seconds) => `${label} · ${num(seconds)} s`,
+  floatingPending: (n) => `${num(n)} autre${s(n)} question${s(n)} en attente`,
+  floatingItems: "Éléments proposés",
+  floatingChoices: "Choix proposés",
+  floatingVoiceHint: "Répondre à la voix",
+  floatingClose: "Fermer",
+  markSource: (source) => `repris de : ${source}`,
+  overlaySources: "Sources",
+  overlaySourcesLine: (label, items) => `${label} : ${items}`,
   planStep: (rank, total, label) => `Étape ${num(rank)} sur ${num(total)} : ${label}`,
   planSteps: "Étapes du plan",
   planPending: "À faire",

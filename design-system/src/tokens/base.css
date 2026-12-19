@@ -81,6 +81,18 @@
   --paper-fg: #1a1a1a;
   --paper-link: #1d4ed8;
 
+  /* Surface flottante (D-683) : pastille et carte posées sur le bureau, sombres dans les deux modes, comme l'info-bulle. */
+  --float-bg: rgb(20 20 20 / 0.94);
+  --float-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
+  --radius-float: 20px;          /* carte flottante ; la pastille compacte est en --radius-full */
+  --float-pill-max: 560px;       /* largeur maximale de la pastille compacte */
+  --float-card-w: 440px;         /* largeur de la carte de question */
+  /* Passage repris d'une source (D-686), surligné : jamais pour une recherche (Highlight, D-518). */
+  --mark-bg: #fff1c2;
+  --mark-fg: #1a1a1a;
+  /* Feuille du calque d'aperçu (D-687). */
+  --overlay-sheet-w: 560px;
+
   /* Thème d'organisation (D-337) : rôles dédiés, égaux par défaut aux rôles génériques (rendu neutre inchangé). */
   --side-bg: var(--surface-side);        /* fond de la sidebar */
   --side-fg: var(--fg);                  /* texte de la sidebar */
@@ -268,11 +280,18 @@
     --hue-teal: #68a7a1;
     --surface-inset: color-mix(in oklab, var(--surface) 62%, #000000);
     --tile-mix: 82%;
+    --mark-bg: #4d3f12;
+    --mark-fg: #f5ecd0;
     color-scheme: dark;
   }
 }
 
-:root[data-theme="dark"] {
+/*
+ * Portée sombre (D-683) : `data-socle-scheme="dark"`, posé par un composant (FloatingPill, FloatingCard), applique
+ * les valeurs du mode sombre à son contenu, quel que soit le mode de l'app. Usage interne au socle.
+ */
+:root[data-theme="dark"],
+[data-socle-scheme="dark"] {
   --surface: #181818;
   --surface-side: #222222;
   --surface-raised: #262626;
@@ -340,7 +359,41 @@
   --hue-teal: #68a7a1;
   --surface-inset: color-mix(in oklab, var(--surface) 62%, #000000);
   --tile-mix: 82%;
+  --mark-bg: #4d3f12;
+  --mark-fg: #f5ecd0;
   color-scheme: dark;
+}
+
+/*
+ * Portée sombre (D-683) : les rôles dérivés sont calculés là où ils sont déclarés ; hérités de :root, ils garderaient
+ * les valeurs claires. On les redéclare donc dans la portée. Elle reste neutre : le thème d'organisation et la couleur
+ * teintée ne s'y appliquent pas ; l'accent de l'app, si, dans sa valeur sombre (SocleProvider).
+ */
+[data-socle-scheme="dark"] {
+  --running: #a78bfa;
+  --tree-line: var(--line-strong);
+  --side-bg: var(--surface-side);
+  --side-fg: var(--fg);
+  --side-fg-2: var(--fg-2);
+  --side-fg-3: var(--fg-3);
+  --side-hover: var(--hover);
+  --side-selected: var(--selected);
+  --side-selected-fg: var(--fg);
+  --side-indicator: var(--accent);
+  --side-line: var(--line);
+  --primary: var(--fg);
+  --primary-fg: var(--surface);
+  --primary-mix: var(--surface);
+  --focus: var(--accent);
+  --highlight: var(--accent);
+  --side-highlight: var(--accent-text);
+  --surface-group: var(--surface-raised);
+  --step-current: color-mix(in oklab, var(--accent) 9%, var(--surface-group));
+  --row-selected: var(--selected);
+  --bubble: var(--surface-side);
+  --avatar-tint: 0%;
+  --avatar-ink: 0%;
+  color: var(--fg);
 }
 
 /* ---------- Animations réduites (D-014) ---------- */

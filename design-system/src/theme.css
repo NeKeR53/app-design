@@ -53,6 +53,9 @@
   --color-paper: var(--paper);
   --color-paper-fg: var(--paper-fg);
   --color-paper-link: var(--paper-link);
+  --color-float-bg: var(--float-bg);
+  --color-mark-bg: var(--mark-bg);
+  --color-mark-fg: var(--mark-fg);
   --color-side-bg: var(--side-bg);
   --color-side-fg: var(--side-fg);
   --color-side-fg-2: var(--side-fg-2);
@@ -109,10 +112,12 @@
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-full: var(--radius-full);
+  --radius-float: var(--radius-float);
   --shadow-*: initial;
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
+  --shadow-float: var(--float-shadow);
 
   /* Mouvement */
   --ease-*: initial;
