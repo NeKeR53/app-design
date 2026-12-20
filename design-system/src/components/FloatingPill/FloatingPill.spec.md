@@ -47,7 +47,7 @@ Signe d'une activité (`FloatingActivityKind`, D-690) :
 
 `FloatingActivityList` (D-691) : surface et largeur de la carte (440 px, `--radius-float`, marges 12 px).
 1. En-tête (obligatoire) : avatar 24 px, nom en `--fw-semibold`, « · n activités en cours » en `--fg-2`, « Replier » (IconButton chevron) à droite si `onClose`.
-2. Rangées (une par activité) : fond `--surface-side`, rayon `--radius-lg`, marges 8 × 10 px ; signe dans une colonne de 28 px ; libellé `--fw-semibold` ; précision et durée en `--fs-sm` `--fg-2` (« Point d'équipe · Depuis 12 min ») ; `ProgressBar` sans libellé, ton `running`, si l'avancement est connu ; actions `sm` à droite (2 au plus).
+2. Rangées (une par activité) : fond `--surface-side`, rayon `--radius-lg`, marges 8 × 10 px ; signe dans une colonne de 40 px, la largeur du flux du son ; libellé `--fw-semibold` ; précision et durée en `--fs-sm` `--fg-2` (« Point d'équipe · Depuis 12 min ») ; `ProgressBar` sans libellé, ton `running`, si l'avancement est connu ; actions `sm` à droite (2 au plus).
 3. Au-delà de `--float-activities-max` (360 px), la liste défile.
 
 ## Options

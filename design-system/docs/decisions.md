@@ -5205,6 +5205,7 @@
 - Raison : voir tout ce qui tourne et l'arrêter ou l'ouvrir depuis la pastille, avec les mêmes briques que la carte de question.
 - Options écartées : ListBox à sélection (rien à choisir, seulement des actions) ; menu déroulant (actions trop petites, pas de place pour la durée ni l'avancement).
 - Validation : docs/validation/components/FloatingPill-v2.html (par délégation de l'utilisateur)
+- Correctif (3.15.1) : la colonne du signe fait 40 px, la largeur du flux du son (7 barres de 3 px et 6 espaces de 3 px). À 28 px, il débordait sur le libellé.
 
 ## D-692 — Section d'entité dans la sidebar
 - Date : 2026-12-20

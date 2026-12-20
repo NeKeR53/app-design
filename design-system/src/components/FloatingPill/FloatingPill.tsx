@@ -611,7 +611,8 @@ function ActivityRow({ activity, onAction }: { activity: FloatingActivity; onAct
   const second = [activity.detail, minutes === null ? undefined : m.floatingActivityElapsed(minutes)].filter(Boolean).join(" · ");
   return (
     <li data-activity={activity.kind} className="flex items-center gap-2.5 rounded-lg bg-surface-side px-2.5 py-2">
-      <span className="grid w-7 shrink-0 place-items-center">
+      {/* Assez large pour le flux du son (7 barres de 3 px, 39 px) : les libellés restent alignés d'une rangée à l'autre. */}
+      <span className="grid w-10 shrink-0 place-items-center">
         <ActivitySign activity={activity} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
