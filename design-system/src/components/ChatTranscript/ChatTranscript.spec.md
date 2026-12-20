@@ -63,6 +63,7 @@ Aucune.
 | Tout le fil est donné ; seuls l'écran, une marge d'une hauteur visible (600 px au moins) de chaque côté et le dernier élément sont montés. Le début s'atteint en défilant (D-697) | verrouillé | `LongueConversation` |
 | Un élément qui change de hauteur au-dessus de la lecture (monté puis mesuré, image chargée) ne déplace pas ce qu'on lit : l'élément en tête de lecture reste en place (D-697) | verrouillé | `RemonterSansSaut`, `HauteurQuiChange` |
 | La marge se monte en transition de React, par tranches entre les images ; seul un écran qui manque d'éléments (défilement plus rapide que le montage) les monte d'urgence. Une molette continue ne laisse jamais l'écran vide et ne fait rien sauter (D-699) | verrouillé | `MoletteContinue` |
+| Une zone cachée ou pas encore dessinée ne mesure ni ne change ses éléments ; montrée, elle ne monte que l'écran et ses abords (D-699) | verrouillé | `ZoneCachee` |
 | Les écarts entre éléments sont ceux d'un flux ordinaire : deux bulles 28 px, ligne de contexte → première bulle 16 px, bulle → travail et travail → bulle comme dans une colonne sans relevé (D-699) | verrouillé | `EcartsEntreElements` |
 | Un clic ou une touche dans un élément (groupe déplié) garde cet élément en place, pas celui du dessus (D-697) | verrouillé | `GroupeDeplie` |
 | Remonté, la réponse en cours qui grandit en bas ne déplace rien et affiche « Nouveaux messages ↓ » ; seul le dernier élément le déclenche, pas les mesures du dessus (D-697) | verrouillé | `HauteurQuiChange` |

@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [4.1.2] — 2026-12-20
+
+### Corrigé
+- `ChatTranscript` : une liste sans hauteur (zone cachée, pas encore dessinée, jsdom) ne mesure plus ses éléments. En 4.1.1, leurs pas valaient 0 : sous jsdom, tout le fil se montait (1 000 messages pour 500 échanges) ; dans un navigateur, les messages arrivés zone cachée gardaient une hauteur de 0 jusqu'à leur prochain montage (D-699).
+
 ## [4.1.1] — 2026-12-20
 
 ### Corrigé

@@ -818,3 +818,46 @@ export const MoletteContinue: Story = {
     await waitFor(() => expect(c.getByText(/^Question 1 :/)).toBeVisible());
   },
 };
+
+/**
+ * Relevé dans une zone cachée (onglet masqué) qui reçoit des messages un à un : rien n'est mesuré tant qu'elle n'est
+ * pas dessinée. Un message qui n'est plus le dernier ne garde pas une hauteur de 0 ; montrée, la zone ne monte que
+ * l'écran et ses abords (D-699).
+ */
+export const ZoneCachee: Story = {
+  render: function Cachee() {
+    const [hidden, setHidden] = useState(true);
+    const [count, setCount] = useState(300);
+    return (
+      <div className="flex h-[600px] flex-col bg-surface">
+        <div className="flex gap-2 p-2">
+          <button type="button" onClick={() => setHidden((v) => !v)}>Montrer</button>
+          <button type="button" onClick={() => setCount((n) => n + 1)}>Nouveau</button>
+        </div>
+        <div className={hidden ? "hidden" : "flex min-h-0 flex-1 flex-col"}>
+          <ChatTranscript>{longThread(count)}</ChatTranscript>
+        </div>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const add = c.getByRole("button", { name: "Nouveau" });
+    for (let i = 0; i < 80; i++) {
+      add.click();
+      await frames(1);
+    }
+    // Zone cachée : hors de l'arbre d'accessibilité, lue par son attribut.
+    const scroller = canvasElement.querySelector<HTMLElement>("[data-transcript]")!;
+    c.getByRole("button", { name: "Montrer" }).click();
+    // Le plus grand nombre de messages montés, image après image, depuis que la zone se montre.
+    let most = 0;
+    for (let i = 0; i < 20; i++) {
+      await frames(1);
+      most = Math.max(most, scroller.querySelectorAll("article").length);
+    }
+    await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+    await expect(most).toBeLessThan(60);
+    await expect(c.getByText(/^Question 380 :/)).toBeVisible();
+  },
+};

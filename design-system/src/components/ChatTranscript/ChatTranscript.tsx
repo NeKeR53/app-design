@@ -445,7 +445,9 @@ class TranscriptEngine {
    */
   private measure(): { changed: boolean; lastGrew: boolean } {
     const list = this.list;
-    if (!list) return { changed: false, lastGrew: false };
+    // Liste sans hauteur : zone cachée, pas encore dessinée ou sans mise en page (onglet masqué, jsdom). Toutes les
+    // positions valent 0, elles ne disent rien.
+    if (!list?.offsetHeight) return { changed: false, lastGrew: false };
     const last = this.keys[this.keys.length - 1];
     let changed = false;
     let lastGrew = false;
