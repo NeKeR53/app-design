@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.17.0] — 2026-12-20
+
+### Ajouté
+- `FloatingPill` : état `speaking` (l'assistant parle : flux de sa voix à l'accent, nommé « Réponse à voix haute », message, 2 actions au plus) et `actions` facultatives des états `listening` et `thinking` (« Terminer » d'une conversation à la voix) (D-694). Message `floatingSpeaking` dans les cinq langues.
+
 ## [3.16.0] — 2026-12-20
 
 ### Modifié

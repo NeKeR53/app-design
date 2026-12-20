@@ -1,9 +1,9 @@
 # FloatingPill, FloatingCard et FloatingActivityList
-Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0
-Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
+Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0 ; conversation à la voix depuis 3.17.0
+Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités, FloatingPill-v3.html pour la conversation à la voix (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
 
 ## Rôle
-Un assistant parle à l'utilisateur **hors de la fenêtre de l'app** : une pastille posée au bas de l'écran, dans une fenêtre transparente sans bordure, toujours au premier plan (D-684). `FloatingPill` est la capsule d'une ligne : écoute, saisie, réflexion, fait, demande. `FloatingCard` est la carte de question qui sort de la pastille et grandit vers le haut (D-685). L'état `activity` montre un travail que l'assistant mène en arrière-plan (D-690) ; `FloatingActivityList` est la liste dépliée de toutes ces activités, avec leurs actions (D-691).
+Un assistant parle à l'utilisateur **hors de la fenêtre de l'app** : une pastille posée au bas de l'écran, dans une fenêtre transparente sans bordure, toujours au premier plan (D-684). `FloatingPill` est la capsule d'une ligne : écoute, saisie, réflexion, parole, fait, demande. Pendant une conversation à la voix qui dure, l'écoute, la réflexion et la parole portent leurs actions (« Terminer ») (D-694). `FloatingCard` est la carte de question qui sort de la pastille et grandit vers le haut (D-685). L'état `activity` montre un travail que l'assistant mène en arrière-plan (D-690) ; `FloatingActivityList` est la liste dépliée de toutes ces activités, avec leurs actions (D-691).
 Ne pas l'utiliser pour :
 - une question dans une conversation ouverte : `ChoicePrompt` (D-377) ;
 - une notification dans l'app : `Toast` ; une confirmation dans l'app : `useConfirm` ou `Modal` ;
@@ -28,9 +28,10 @@ Surface commune (D-683) : fond `--float-bg` (sombre, 94 % d'opacité), bord `--l
 ## Variantes
 | État (`state.kind`) | Contenu |
 |---|---|
-| `listening` | Flux de la voix (7 barres, D-689), transcription en direct sur une ligne (la fin reste visible, le début s'efface), raccourci maintenu dans une case `kbd`. Sans transcription : `placeholder` en `--fg-2`. |
+| `listening` | Flux de la voix (7 barres, D-689), transcription en direct sur une ligne (la fin reste visible, le début s'efface), raccourci maintenu dans une case `kbd`, actions facultatives (D-694). Sans transcription : `placeholder` en `--fg-2`. |
 | `typing` | Champ sans cadre qui prend le focus ; Entrée envoie. |
 | `thinking` | Roue `sm` et libellé en `--fg-2` (« Réflexion en cours… » par défaut). |
+| `speaking` | Flux de la voix de l'assistant (7 barres à l'`--accent`, D-694), ce qu'il dit (va à la ligne, jamais coupé), actions. |
 | `done` | Message, coche `--success`, « Annuler · 5 s » tant que le délai court (D-688). |
 | `ask` | Message, boutons d'action (3 au plus), indice en `--fg-2`. |
 | `activity` | Signe du genre, libellé court, avancement « 42 % » ; chevron vers le haut si la pastille déplie la liste (D-690). |
@@ -58,13 +59,14 @@ Signe d'une activité (`FloatingActivityKind`, D-690) :
 | `avatarSrc` | `string` | aucune | Image de l'avatar. |
 | `state` | `FloatingPillState` | — (obligatoire) | État (voir Variantes) et ses données. |
 | `pending` | `number` | `0` | Questions en attente : « +n ». |
-| `onAction` | `(id) => void` | aucune | Action de l'état `ask`. |
+| `onAction` | `(id) => void` | aucune | Action de l'état `ask`, ou de `listening`, `thinking` et `speaking` (D-694). |
 | `onDismiss` | `() => void` | aucune | Échap, quand le focus est dans la pastille. |
 
 `FloatingPillState` :
-- `{ kind: "listening", levels?: number[] (0 à 1, du plus ancien au plus récent), transcript?, placeholder?, shortcut? (déjà mis en forme par formatShortcut) }`
+- `{ kind: "listening", levels?: number[] (0 à 1, du plus ancien au plus récent), transcript?, placeholder?, shortcut? (déjà mis en forme par formatShortcut), actions?: FloatingAction[] (2 au plus, D-694) }`
 - `{ kind: "typing", value, onChange, onSubmit, placeholder?, label? }`
-- `{ kind: "thinking", label? }`
+- `{ kind: "thinking", label?, actions?: FloatingAction[] (2 au plus, D-694) }`
+- `{ kind: "speaking", message?, levels?: number[] (niveaux de la voix de l'assistant ; sans eux, les barres ondulent), actions?: FloatingAction[] (2 au plus) }` (D-694)
 - `{ kind: "done", message, undo?: { onUndo, expiresAt (ms depuis l'époque), label? } }`
 - `{ kind: "ask", message, actions: FloatingAction[], hint? }`
 - `{ kind: "activity", activity: FloatingActivity, others? (« +n »), onExpand? (clic : déplier la liste) }`
@@ -107,6 +109,7 @@ Signe d'une activité (`FloatingActivityKind`, D-690) :
 - Pas de flou CSS (`backdrop-filter`) : la fenêtre transparente prend l'effet du système si l'app le veut.
 - Pas de choix multiple, pas de champ libre dans la carte : « Répondre à la voix » ou la saisie de la pastille.
 - Pas de minuteur qui valide une action : l'app le tient (D-688).
+- Pas de minuteur de silence ni de détection de la voix dans la pastille : l'app tient l'écoute, la fin d'une phrase et la fin de la conversation (D-694).
 - Pas de durée dans la pastille compacte : elle va dans la liste (D-690). Pas de sélection dans la liste des activités (D-691).
 - Pas de `className` ni de `style`.
 
@@ -130,6 +133,9 @@ Signe d'une activité (`FloatingActivityKind`, D-690) :
 | Transcription trop longue : une ligne, la fin visible, le début s'efface ; 560 px au plus | verrouillé | `TranscriptionLongue` |
 | Saisie : focus à l'ouverture ; Entrée envoie le texte sans espaces autour ; vide, rien | verrouillé | `Saisie` |
 | Réflexion : roue et libellé annoncés (`status`) | verrouillé | `Reflexion` |
+| Conversation : « Terminer » pendant l'écoute et la réflexion ; clic : `onAction` (D-694) | réglable par l'app (`actions`) | `EcouteEnConversation`, `ReflexionEnConversation` |
+| Parole : flux à l'accent nommé « Réponse à voix haute », message annoncé (`status`), 2 actions au plus ; clic : `onAction` (D-694) | réglable par l'app (`state`) | `Parle` |
+| Parole sans niveaux : les barres ondulent | verrouillé | `ParleEnAttente` |
 | Fait : « Annuler · n s » décompté depuis `expiresAt` ; clic : `onUndo` (D-688) | réglable par l'app (`undo`) | `FaitAvecAnnuler` |
 | Délai écoulé : « Annuler » disparaît | verrouillé | `AnnulerExpire` |
 | Demande : actions, indice ; Échap : `onDismiss` | réglable par l'app | `Demande` |
@@ -151,7 +157,7 @@ Limites contrôlées par l'app avant l'affichage (refuser et reformuler, jamais 
 - question : 120 caractères au plus ;
 - titre d'élément : 50 ; détail : 70 ; 4 éléments au plus ;
 - choix : 4 au plus, 20 caractères par libellé ;
-- actions : 3 au plus, 20 caractères par libellé, une seule principale ;
+- actions : 3 au plus, 20 caractères par libellé, une seule principale ; 2 au plus pendant l'écoute, la réflexion et la parole (D-694) ;
 - activité : libellé 40 caractères au plus, précision 70, 2 actions au plus (« Arrêter », « Ouvrir »).
 Ton : phrases courtes ; le nom de l'agent n'est pas répété dans la question. Une activité se dit à la première personne, au présent (« J'écoute la réunion »). Les actions sont des verbes (« Envoyer », « Lance le 1 »).
 
@@ -165,7 +171,7 @@ Identique en web et en desktop : la pastille vit hors de l'app, sur le bureau.
 - Carte : Tab atteint « Fermer », la liste (un arrêt, flèches et Entrée) ou les choix, puis les actions. Touches 1 à 9 : l'élément ou le choix de ce numéro. Échap : `onClose`.
 
 ## Accessibilité
-- Pastille : `region` nommée par `name` ; l'état est dans un `status` (annonce polie) ; flux de la voix : image nommée « Écoute en cours » ; transcription en `aria-live="polite"`.
+- Pastille : `region` nommée par `name` ; l'état est dans un `status` (annonce polie) ; flux de la voix : image nommée « Écoute en cours », ou « Réponse à voix haute » quand l'assistant parle (D-694) ; transcription en `aria-live="polite"`.
 - Carte : `region` nommée par la question ; éléments en `ListBox` à sélection simple ; chaque élément et chaque choix porte `aria-keyshortcuts` ; le numéro visible est caché aux lecteurs d'écran.
 - Activité : le bouton qui déplie se nomme « <libellé> · Voir les activités en cours », `aria-expanded="false"` ; sans `onExpand`, l'activité est un `status`.
 - Liste des activités : `region` nommée « n activités en cours » ; une `list` du même nom ; l'avancement est une `progressbar` nommée par le libellé.
@@ -184,7 +190,7 @@ En bas au centre de l'écran actif, dans une fenêtre à part, transparente, san
 `Avatar`, `Badge`, `Button`, `IconButton`, `ProgressBar`, `Spinner` du socle ; `ListBox` et `Button` de React Aria.
 
 ## Décisions
-D-683, D-684, D-685, D-688, D-689, D-690, D-691
+D-683, D-684, D-685, D-688, D-689, D-690, D-691, D-694
 
 ## Questions ouvertes
 Aucune.

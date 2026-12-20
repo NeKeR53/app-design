@@ -726,6 +726,7 @@ export const germanMessages: SocleMessages = {
 	choiceSend: "Senden",
 	choiceCancel: "Abbrechen",
 	floatingListening: "Hört zu",
+	floatingSpeaking: "Antwort laut gesprochen",
 	floatingThinking: "Denkt nach…",
 	floatingMessage: "Ihre Nachricht",
 	floatingUndo: "Rückgängig",

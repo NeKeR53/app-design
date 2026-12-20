@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversation à la voix dans la pastille — validation</title>
+<style>
+:root{--surface:#fff;--surface-side:#f3f3f3;--field:#f2f2f2;--line:#e4e4e4;--fg:#1a1a1a;--fg-2:#5c5c5c;--success:#15803d;--accent:#2563eb;
+--d-field:#2a2a2a;--d-line:#333;--d-fg:#ececec;--d-fg-2:#ababab;--pill-bg:rgb(20 20 20 / .94);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color-scheme:light}
+:root[data-theme=dark]{--surface:#181818;--surface-side:#222;--field:#2a2a2a;--line:#333;--fg:#ececec;--fg-2:#ababab;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--surface:#181818;--surface-side:#222;--field:#2a2a2a;--line:#333;--fg:#ececec;--fg-2:#ababab;color-scheme:dark}}
+body{margin:0;background:var(--surface);color:var(--fg);font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 8px}
+.status{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:color-mix(in oklab,var(--success) 15%,var(--surface));color:var(--success)}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-side)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.scene{min-height:260px;border-radius:12px;background:linear-gradient(135deg,#5b7fa6,#8fa9c4 45%,#c9b79c);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:flex-end;padding:16px}
+.pill{display:inline-flex;align-items:center;gap:10px;min-height:40px;max-width:560px;border-radius:999px;padding:6px 8px 6px 6px;background:var(--pill-bg);border:1px solid var(--d-line);box-shadow:0 12px 32px rgb(0 0 0/.4);color:var(--d-fg)}
+.av{width:24px;height:24px;border-radius:50%;background:#3b3b3b;display:grid;place-items:center;font-size:11px;font-weight:600;flex-shrink:0}
+.bars{display:flex;gap:3px;align-items:center;height:20px}.bars i{display:block;width:3px;border-radius:9px;background:var(--d-fg);animation:w 1s ease-in-out infinite}
+.bars.say i{background:var(--accent)}
+.bars i:nth-child(2){animation-delay:.13s}.bars i:nth-child(3){animation-delay:.26s}.bars i:nth-child(4){animation-delay:.39s}.bars i:nth-child(5){animation-delay:.12s}.bars i:nth-child(6){animation-delay:.25s}.bars i:nth-child(7){animation-delay:.38s}
+@keyframes w{0%,100%{height:4px}50%{height:18px}}
+@media (prefers-reduced-motion:reduce){.bars i{animation:none;height:8px}}
+.b{font:inherit;font-size:12px;border-radius:8px;border:1px solid var(--d-line);background:var(--d-field);color:var(--d-fg);padding:3px 9px}
+.muted{color:var(--d-fg-2)}.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--d-fg-2);border-top-color:transparent;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+</style></head><body><main>
+<h1>Conversation à la voix dans la pastille</h1>
+<p><span class="status">VALIDÉ le 2026-12-20</span> (par délégation de l'utilisateur) — D-694, socle-ui 3.17.0</p>
+<p>Besoin (Alfred, AP-12) : on parle, Alfred répond à voix haute, puis réécoute, sans touche. La pastille doit dire à tout moment s'il écoute, réfléchit ou parle, et offrir « Terminer ».</p>
+
+<h2>Actuellement / Proposition</h2>
+<div class="grid2">
+<div class="box"><strong>Actuellement (3.16.0)</strong>
+<div class="scene">
+<div class="pill"><span class="av">A</span><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="muted">Je vous écoute…</span></div>
+<div class="pill"><span class="av">A</span><span class="spin"></span><span class="muted">Réflexion en cours…</span></div>
+<div class="pill"><span class="av">A</span><span>J'ai préparé une réponse à Paul.</span><button class="b">Arrêter la voix</button></div>
+</div><p>Écoute et réflexion sans bouton ; la parole passe par <code>ask</code>, sans signe de voix.</p></div>
+<div class="box"><strong>Proposition (3.17.0)</strong>
+<div class="scene">
+<div class="pill"><span class="av">A</span><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="muted">Je vous écoute…</span><button class="b">Terminer</button></div>
+<div class="pill"><span class="av">A</span><span class="spin"></span><span class="muted">Réflexion en cours…</span><button class="b">Terminer</button></div>
+<div class="pill"><span class="av">A</span><span class="bars say"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>J'ai préparé une réponse à Paul. Je l'envoie ?</span><button class="b">Terminer</button></div>
+</div><p>État <code>speaking</code> : barres à l'accent, nommées « Réponse à voix haute ». <code>actions</code> facultatives (2 au plus) sur l'écoute, la réflexion et la parole.</p></div>
+</div>
+
+<h2>Déjà décidé</h2>
+<ul><li>D-684 : pastille d'une ligne, 560 px au plus. D-689 : flux de la voix en 7 barres. D-683 : surface sombre dans les deux modes.</li></ul>
+
+<h2>Options tranchées</h2>
+<table><tr><th>Question</th><th>Retenu</th><th>Écarté</th></tr>
+<tr><td>Q1 : signe de la parole</td><td>A — mêmes barres, à l'accent (recommandé)</td><td>B — <code>ask</code> + « Arrêter la voix » (aucun signe de voix) ; C — icône haut-parleur qui bat (ne suit pas le niveau)</td></tr>
+<tr><td>Q2 : arrêter la conversation</td><td>A — <code>actions</code> facultatives sur <code>listening</code>, <code>thinking</code>, <code>speaking</code> (recommandé)</td><td>B — un bouton fermer fixe (change toutes les pastilles) ; C — Échap seul (impossible sans le focus)</td></tr>
+<tr><td>Q3 : minuteur de silence</td><td>A — tenu par l'app, rien dans la pastille (recommandé)</td><td>B — décompte visible (bruit visuel)</td></tr></table>
+
+<h2>Avant / après</h2>
+<p>Avant : la parole de l'assistant se montrait comme une demande (<code>ask</code>), l'écoute n'avait aucun bouton. Après : état <code>speaking</code> et « Terminer » sur l'écoute, la réflexion et la parole. Stories : <code>EcouteEnConversation</code>, <code>ReflexionEnConversation</code>, <code>Parle</code>, <code>ParleEnAttente</code>.</p>
+<table><tr><th>Composant</th><th>Changement</th><th>Nature</th><th>Décision</th></tr>
+<tr><td>FloatingPill</td><td>État <code>speaking</code></td><td>Nouvelle option</td><td>D-694</td></tr>
+<tr><td>FloatingPill</td><td><code>actions</code> sur <code>listening</code> et <code>thinking</code></td><td>Nouvelle option</td><td>D-694</td></tr>
+<tr><td>Messages</td><td><code>floatingSpeaking</code> (5 langues)</td><td>Nouvelle option</td><td>D-694</td></tr></table>
+</main></body></html>

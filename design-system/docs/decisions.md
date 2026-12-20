@@ -5223,3 +5223,10 @@
 - Options écartées : relever les budgets de l'app (interdit) ; un arbre par section d'entité (environ 12 composants et une reconstruction de plus par entité) ; garder les actions épinglées d'une entité vide (environ 7 composants par entité, alors que le survol et le focus les montrent).
 - Validation : docs/validation/components/Sidebar-entite-v2.html (par délégation de l'utilisateur)
 
+## D-694 — Conversation à la voix dans la pastille : état « parle » et « Terminer »
+- Date : 2026-12-20
+- Portée : FloatingPill (état `speaking`, `actions` des états `listening` et `thinking`), message `floatingSpeaking`.
+- Décision : la pastille suit une conversation à la voix qui dure (on parle, l'assistant répond à voix haute, puis réécoute). Nouvel état `speaking` : le flux de la voix de l'assistant (les 7 barres de D-689, à l'`--accent` pour se distinguer de l'écoute, nommées « Réponse à voix haute » ; elles suivent `levels` ou ondulent), ce qu'il dit (`status`, va à la ligne, jamais coupé) et 2 actions au plus. `listening` et `thinking` prennent des actions facultatives (2 au plus), après leur contenu : « Terminer » arrête la conversation d'un clic. `onAction` les reçoit, comme celles de `ask`. Rien ne change sans `actions`.
+- Raison : en conversation continue (Alfred, AP-12), l'utilisateur doit voir à tout moment si l'assistant écoute, réfléchit ou parle, et pouvoir arrêter sans clavier ni raccourci. `ask` montrait la réponse dite sans signe de voix, et l'écoute n'avait aucun bouton.
+- Options écartées : `ask` avec « Arrêter la voix » pour la parole (aucun signe que l'assistant parle, le message pris pour une question) ; une couleur de barres pour l'écoute en conversation (le micro ouvert reste le même signe, D-689) ; un chronomètre de silence dans la pastille (bruit visuel ; l'app tient la fin de la conversation).
+- Validation : docs/validation/components/FloatingPill-v3.html (par délégation de l'utilisateur)

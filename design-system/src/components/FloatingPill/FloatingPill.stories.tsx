@@ -103,6 +103,70 @@ export const Reflexion: Story = {
   },
 };
 
+/** Conversation à la voix (D-694) : l'écoute qui dure porte « Terminer » ; un clic appelle `onAction`. */
+export const EcouteEnConversation: Story = {
+  args: {
+    state: {
+      kind: "listening",
+      levels: [0.1, 0.3, 0.5],
+      placeholder: "Je vous écoute…",
+      actions: [{ id: "end", label: "Terminer" }],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    await expect(c.getByText("Je vous écoute…")).toBeInTheDocument();
+    await userEvent.click(c.getByRole("button", { name: "Terminer" }));
+    await expect(args.onAction).toHaveBeenCalledWith("end");
+  },
+};
+
+/** Réflexion pendant une conversation : roue, libellé et « Terminer ». */
+export const ReflexionEnConversation: Story = {
+  args: { state: { kind: "thinking", actions: [{ id: "end", label: "Terminer" }] } },
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("status")).toHaveTextContent("Réflexion en cours…");
+    await userEvent.click(c.getByRole("button", { name: "Terminer" }));
+    await expect(args.onAction).toHaveBeenCalledWith("end");
+  },
+};
+
+/** L'assistant parle (D-694) : flux de sa voix à l'accent, nommé « Réponse à voix haute », message, deux actions au plus. */
+export const Parle: Story = {
+  args: {
+    state: {
+      kind: "speaking",
+      levels: [0.4, 0.8, 0.5, 0.9, 0.3, 0.6, 0.2],
+      message: "J'ai préparé une réponse à Paul. Je l'envoie ?",
+      actions: [
+        { id: "silence", label: "Arrêter la voix" },
+        { id: "end", label: "Terminer" },
+        { id: "extra", label: "De trop" },
+      ],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    const pill = c.getByRole("region", { name: "Alfred" });
+    await expect(pill).toHaveAttribute("data-state", "speaking");
+    await expect(c.getByRole("img", { name: "Réponse à voix haute" })).toBeInTheDocument();
+    await expect(c.getByRole("status")).toHaveTextContent("J'ai préparé une réponse à Paul.");
+    await expect(c.queryByRole("button", { name: "De trop" })).toBeNull();
+    await expect(pill.querySelector(".socle-voice-bar.bg-accent")).not.toBeNull();
+    await userEvent.click(c.getByRole("button", { name: "Arrêter la voix" }));
+    await expect(args.onAction).toHaveBeenCalledWith("silence");
+  },
+};
+
+/** Parole sans niveaux ni message : les barres ondulent. */
+export const ParleEnAttente: Story = {
+  args: { state: { kind: "speaking" } },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelectorAll(".socle-voice-bar[data-idle]")).toHaveLength(7);
+  },
+};
+
 /** Fait, avec « Annuler » et son compte à rebours ; un clic appelle `onUndo`. */
 export const FaitAvecAnnuler: Story = {
   args: { state: { kind: "done", message: "Envoyé à Paul", undo: { onUndo: fn(), expiresAt: Date.now() + 5000 } } },

@@ -4,6 +4,8 @@
  * - Surface sombre dans les deux modes (D-683) : `data-socle-scheme="dark"` applique les tokens du mode sombre au
  *   contenu ; Button, Badge, Avatar et Spinner y restent ceux du socle.
  * - FloatingPill (D-684) : capsule d'une ligne, cinq états (écoute, saisie, réflexion, fait, demande).
+ * - Conversation à la voix (D-694) : état `speaking` (l'assistant parle, flux de sa voix à l'accent) et actions
+ *   facultatives pendant l'écoute et la réflexion (« Terminer »).
  * - FloatingCard (D-685) : la carte de question, qui grandit vers le haut depuis le bas de la fenêtre.
  * - Activités en arrière-plan (D-690, D-691) : état `activity` de la pastille (l'activité principale et « +n ») et
  *   FloatingActivityList, la liste dépliée de toutes les activités avec leurs actions.
@@ -53,6 +55,8 @@ export type FloatingPillState =
       placeholder?: string;
       /** Raccourci maintenu, déjà mis en forme (`formatShortcut`) : « ⌥ Espace ». */
       shortcut?: string;
+      /** Actions après la transcription, 2 au plus (« Terminer ») : conversation à la voix qui dure (D-694). */
+      actions?: readonly FloatingAction[];
     }
   | {
       kind: "typing";
@@ -68,6 +72,17 @@ export type FloatingPillState =
       kind: "thinking";
       /** Défaut : « Réflexion en cours… » (i18n). */
       label?: string;
+      /** Actions après le libellé, 2 au plus (« Terminer ») (D-694). */
+      actions?: readonly FloatingAction[];
+    }
+  | {
+      kind: "speaking";
+      /** Ce que l'assistant dit, sur une ligne au plus de 560 px : il va à la ligne, jamais coupé. */
+      message?: string;
+      /** Niveaux récents de sa voix, de 0 à 1 ; sans eux, les barres ondulent. */
+      levels?: readonly number[];
+      /** Actions après le message, 2 au plus (« Terminer ») (D-694). */
+      actions?: readonly FloatingAction[];
     }
   | {
       kind: "done";
@@ -133,7 +148,7 @@ export interface FloatingPillProps {
   state: FloatingPillState;
   /** Questions en attente derrière celle-ci : « +2 » en haut à droite. */
   pending?: number;
-  /** Clic sur une action de l'état `ask`. */
+  /** Clic sur une action : état `ask`, ou actions de `listening`, `thinking` et `speaking` (D-694). */
   onAction?: (id: string) => void;
   /** Échap, quand le focus est dans la pastille. */
   onDismiss?: () => void;
@@ -161,11 +176,11 @@ function PendingCount({ n }: { n: number }) {
 const BARS = 7;
 
 /** Flux de la voix (D-689) : barres qui suivent les niveaux donnés, ou qui ondulent sans niveaux. */
-function VoiceLevels({ levels, still = false }: { levels?: readonly number[] | undefined; still?: boolean }) {
+function VoiceLevels({ levels, still = false, speaking = false }: { levels?: readonly number[] | undefined; still?: boolean; speaking?: boolean }) {
   const m = useMessages();
   const recent = levels ? levels.slice(-BARS) : null;
   return (
-    <span role={still ? undefined : "img"} aria-label={still ? undefined : m.floatingListening} aria-hidden={still || undefined} className="flex h-5 shrink-0 items-center gap-[3px]">
+    <span role={still ? undefined : "img"} aria-label={still ? undefined : speaking ? m.floatingSpeaking : m.floatingListening} aria-hidden={still || undefined} className="flex h-5 shrink-0 items-center gap-[3px]">
       {Array.from({ length: still ? 3 : BARS }, (_, i) => {
         const level = still ? [0.15, 0.4, 0.1][i] : recent ? (recent[i - (BARS - recent.length)] ?? 0) : 0;
         const style = { "--socle-level": Math.min(1, Math.max(0, level ?? 0)).toFixed(2), animationDelay: `${(i * 0.13) % 0.4}s` } as CSSProperties;
@@ -175,7 +190,7 @@ function VoiceLevels({ levels, still = false }: { levels?: readonly number[] | u
             key={i}
             data-idle={!still && !recent ? "" : undefined}
             style={style}
-            className={cx("socle-voice-bar block w-[3px] rounded-full", still ? "bg-fg-2" : "bg-fg")}
+            className={cx("socle-voice-bar block w-[3px] rounded-full", still ? "bg-fg-2" : speaking ? "bg-accent forced-colors:bg-[CanvasText]" : "bg-fg")}
           />
         );
       })}
@@ -235,6 +250,16 @@ function Actions({ actions, onAction }: { actions: readonly FloatingAction[]; on
         </Button>
       ))}
     </>
+  );
+}
+
+/** Actions facultatives de l'écoute, de la réflexion et de la parole (D-694) : 2 au plus, après le contenu. */
+function PillActions({ actions, onAction }: { actions?: readonly FloatingAction[] | undefined; onAction?: ((id: string) => void) | undefined }) {
+  if (!actions || actions.length === 0) return null;
+  return (
+    <span className="flex shrink-0 items-center gap-1.5">
+      <Actions actions={actions.slice(0, 2)} onAction={onAction} />
+    </span>
   );
 }
 
@@ -333,6 +358,7 @@ function FloatingPillView({ name, avatarSrc, state, pending = 0, onAction, onDis
           {state.shortcut && (
             <kbd className="shrink-0 rounded-sm border border-solid border-line px-1.5 font-sans text-xs leading-[18px] whitespace-nowrap text-fg-2">{state.shortcut}</kbd>
           )}
+          <PillActions actions={state.actions} onAction={onAction} />
         </>
       )}
       {state.kind === "typing" && <TypingField state={state} />}
@@ -341,6 +367,16 @@ function FloatingPillView({ name, avatarSrc, state, pending = 0, onAction, onDis
           <Spinner size="sm" decorative />
           {state.label ?? m.floatingThinking}
         </span>
+      )}
+      {state.kind === "thinking" && <PillActions actions={state.actions} onAction={onAction} />}
+      {state.kind === "speaking" && (
+        <>
+          <VoiceLevels levels={state.levels} speaking />
+          <span role="status" className="min-w-0">
+            {state.message}
+          </span>
+          <PillActions actions={state.actions} onAction={onAction} />
+        </>
       )}
       {state.kind === "done" && (
         <>
