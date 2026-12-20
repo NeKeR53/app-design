@@ -5238,3 +5238,11 @@
 - Raison : un assistant prépare un texte à valider avant de le dire ou de l'envoyer (Alfred, AP-13 : la question repérée en réunion et la réponse qu'il dira, avec « Dire » et « Annuler »). La question et les éléments (titre 50, détail 70) ne portent pas deux ou trois phrases ; `ask` n'a qu'un message d'une ligne et perd la question.
 - Options écartées : la réponse dans un élément numéroté (détail limité à 70 caractères, et un élément se choisit, ce qui n'a pas de sens ici) ; `ask` avec la réponse en message (la question repérée disparaît) ; le calque `PreviewOverlay` (plein écran, il couvre l'app de réunion pour deux phrases).
 - Validation : docs/validation/components/FloatingPill-v4.html (par délégation de l'utilisateur)
+
+## D-696 — Sous-pages dépliées par défaut
+- Date : 2026-12-20
+- Portée : Sidebar (`Sidebar.Item` : `defaultExpanded`).
+- Décision : `Sidebar.Item` prend `defaultExpanded`, comme `Sidebar.TreeItem` (D-420) : l'élément s'ouvre déplié, sous-pages visibles, tant que l'utilisateur ne l'a ni replié ni déplié. L'option est relue à chaque rendu, jamais mémorisée ; le choix de l'utilisateur, mémorisé, l'emporte toujours. Le rendu des sous-pages ne change pas (sans icône, libellé dans la colonne des libellés, trait et coude, D-042, D-056).
+- Raison : Alfred (AP-15) range ses agents dans une section « Agents » : Alfred, l'agent principal, a une entrée comme une page, et les agents qui travaillent sous lui sont ses sous-pages, en retrait. Repliées par défaut, elles restaient cachées tant que l'utilisateur ne dépliait pas Alfred.
+- Options écartées : une section d'entité par agent (avatar rond de 24 px, qui décale l'icône et le libellé des pages) ; tous les agents au même niveau (rien ne montre qu'ils travaillent sous Alfred) ; un troisième niveau (exclu par D-056).
+- Validation : docs/validation/components/Sidebar-sous-pages-v1.html (par délégation de l'utilisateur)

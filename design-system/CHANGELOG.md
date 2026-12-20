@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.19.0] — 2026-12-20
+
+### Ajouté
+- `Sidebar.Item` : `defaultExpanded`, l'élément s'ouvre déplié, sous-pages visibles ; le choix mémorisé de l'utilisateur l'emporte (D-696).
+
 ## [3.18.0] — 2026-12-20
 
 ### Ajouté

@@ -1,6 +1,6 @@
 # Sidebar
-Statut : validé (2026-11-21, v1 et v2) — Version : depuis 0.1.0 ; hauteur des lignes et espace de travail : 1.1.0 (D-368, D-369) ; icône de l'espace : 1.3.0 (D-379), par délégation de l'utilisateur ; renommage sur place : 1.48.0 (D-489) ; section d'entité : 3.15.0 (D-692), arbre commun et actions au survol : 3.16.0 (D-693), par délégation de l'utilisateur
-Validation : docs/validation/components/Sidebar-v1.html (sections et éléments sur deux lignes), docs/validation/components/Sidebar-v2.html (éléments du haut), docs/validation/components/Sidebar-footer-v1.html (pied : par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Sidebar-v3.html (trait et ouverture dépliée, D-420), docs/validation/components/Sidebar-v4.html (points de même taille, D-421 : par délégation de l'utilisateur, 2026-11-26), docs/validation/components/Sidebar-renommage-v1.html (renommage sur place, D-489), docs/validation/components/Sidebar-entite-v1.html (section d'entité, D-692), docs/validation/components/Sidebar-entite-v2.html (arbre commun, entité vide, D-693)
+Statut : validé (2026-11-21, v1 et v2) — Version : depuis 0.1.0 ; hauteur des lignes et espace de travail : 1.1.0 (D-368, D-369) ; icône de l'espace : 1.3.0 (D-379), par délégation de l'utilisateur ; renommage sur place : 1.48.0 (D-489) ; section d'entité : 3.15.0 (D-692), arbre commun et actions au survol : 3.16.0 (D-693), sous-pages dépliées par défaut : 3.19.0 (D-696), par délégation de l'utilisateur
+Validation : docs/validation/components/Sidebar-v1.html (sections et éléments sur deux lignes), docs/validation/components/Sidebar-v2.html (éléments du haut), docs/validation/components/Sidebar-footer-v1.html (pied : par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Sidebar-v3.html (trait et ouverture dépliée, D-420), docs/validation/components/Sidebar-v4.html (points de même taille, D-421 : par délégation de l'utilisateur, 2026-11-26), docs/validation/components/Sidebar-renommage-v1.html (renommage sur place, D-489), docs/validation/components/Sidebar-entite-v1.html (section d'entité, D-692), docs/validation/components/Sidebar-entite-v2.html (arbre commun, entité vide, D-693), docs/validation/components/Sidebar-sous-pages-v1.html (sous-pages dépliées par défaut, D-696)
 
 ## Rôle
 Navigation principale d'une app, dans la colonne de gauche d'AppShell. Elle choisit la **page** ; elle n'ouvre ni ne ferme jamais d'onglet de vue (D-021).
@@ -61,6 +61,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | `Sidebar.Item` : `count` | `number` | aucun | Compteur gris à droite ; « 99+ » au-delà de 99 (D-044). Exclu avec `indicator`. |
 | `Sidebar.Item` : `indicator` | `"external" \| "locked" \| "activity"` | aucun | Indicateur permanent à droite, avec info-bulle (D-055). Exclu avec `count`. |
 | `Sidebar.Item` : `children` | `Sidebar.Item[]` sans icône | aucun | Sous-pages, sur un seul niveau (D-056). |
+| `Sidebar.Item` : `defaultExpanded` | `boolean` | `false` | Ouvre l'élément déplié, sous-pages visibles, tant que l'utilisateur ne l'a ni replié ni déplié : son choix, mémorisé, l'emporte toujours. Relu à chaque rendu, jamais mémorisé (D-696). Exemple : un agent principal et les agents qui travaillent sous lui. |
 | `Sidebar.Item` : `tabbar` | `boolean` | `false` | L'élément va dans la barre d'onglets mobile (4 au plus) ; sinon dans la feuille « Plus » (D-003, D-019). |
 | `Sidebar.Section` : `id`, `title` | — | — (obligatoires) | Section repliable. |
 | `Sidebar.Section` : `limit` | `number` | `5` | Nombre d'éléments affichés avant « Afficher plus (n) » (D-045). |
@@ -116,6 +117,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | Un clic sélectionne l'élément et change de page ; il ne touche pas aux onglets (D-021) | verrouillé | `Selection` |
 | Sections : repliées ou dépliées au clic sur le titre ; état mémorisé par section (D-007) | verrouillé | `Sections` |
 | Item : le chevron déplie les sous-pages sans sélectionner ; le parent d'une sous-page sélectionnée reste déplié ; état mémorisé (D-056) | verrouillé | `SousPages` |
+| Item : `defaultExpanded` ouvre l'élément déplié ; le choix mémorisé de l'utilisateur l'emporte (D-696) | réglable par app (`defaultExpanded`) | `SousPagesDeplieesParDefaut` |
 | TreeItem : le chevron replie ou déplie les enfants, sans sélectionner ; la ligne résumé les déplie (D-043) ; état mémorisé ; trait et coude sous les enfants dépliés (D-042) | verrouillé | `Enfants` |
 | TreeItem : `defaultExpanded` ouvre le parent déplié ; le choix mémorisé de l'utilisateur l'emporte (D-420) | réglable par app (`defaultExpanded`) | `DeplieParDefaut`, `ChoixMemoriseLEmporte` |
 | TreeItem : le point « En cours » et le point de non-lu font 8 px tous les deux, et tombent dans la même colonne, à droite du titre (D-395, D-421) | verrouillé | `PointsDeMemeTaille` |
@@ -172,7 +174,7 @@ Uniquement dans la zone `sidebar` d'AppShell. Une seule sidebar par fenêtre.
 Contient `IconButton`, `Tooltip`, `DropdownMenu`, `Avatar` (compte, section d'entité) et le champ d'`InlineEdit` (renommage, D-489). Utilisée par `AppShell`.
 
 ## Décisions
-D-002, D-003, D-006, D-007, D-016, D-017, D-019, D-021, D-026, D-039, D-040, D-042, D-043, D-044, D-045, D-046, D-052, D-053, D-054, D-055, D-056, D-230, D-231, D-232, D-260, D-337, D-338, D-368, D-369, D-381, D-385, D-386, D-392, D-393, D-395, D-420, D-421, D-489, D-692, D-693
+D-002, D-003, D-006, D-007, D-016, D-017, D-019, D-021, D-026, D-039, D-040, D-042, D-043, D-044, D-045, D-046, D-052, D-053, D-054, D-055, D-056, D-230, D-231, D-232, D-260, D-337, D-338, D-368, D-369, D-381, D-385, D-386, D-392, D-393, D-395, D-420, D-421, D-489, D-692, D-693, D-696
 
 ## Questions ouvertes
 Aucune.

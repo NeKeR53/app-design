@@ -193,6 +193,39 @@ export const SousPages: Story = {
   },
 };
 
+/** Sous-pages dépliées par défaut (D-696) : un agent principal, les agents qui travaillent sous lui visibles d'emblée. */
+function Agents() {
+  const [sel, setSel] = useState("notes");
+  return (
+    <div className="h-[420px] w-(--side-w)">
+      <Sidebar selectedId={sel} onSelectionChange={setSel} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+        <Sidebar.Item id="notes" icon={<Doc />} label="Notes" />
+        <Sidebar.Section id="agents" title="Agents">
+          <Sidebar.Item id="alfred" icon={<Doc />} label="Alfred" defaultExpanded>
+            <Sidebar.Item id="builder" label="Builder" />
+            <Sidebar.Item id="veille" label="Veille" count={2} />
+          </Sidebar.Item>
+        </Sidebar.Section>
+      </Sidebar>
+    </div>
+  );
+}
+
+export const SousPagesDeplieesParDefaut: Story = {
+  render: () => <Agents />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    // Ouvert déplié, sans sélection dedans : les sous-pages sont visibles, reliées par le trait (D-042).
+    await expect(c.getByRole("row", { name: /Builder/ })).toBeVisible();
+    await expect(lines(c.getByRole("row", { name: /Veille/ }))).toBe(1);
+    // Le choix de l'utilisateur l'emporte : replié, il le reste.
+    await userEvent.click(c.getByRole("button", { name: /Replier Alfred/ }));
+    await waitFor(() => expect(c.queryByRole("row", { name: /Builder/ })).toBeNull());
+    await userEvent.click(c.getByRole("row", { name: /Notes/ }));
+    await expect(c.queryByRole("row", { name: /Builder/ })).toBeNull();
+  },
+};
+
 /** Une action épinglée du titre de section reste visible au repos et ouvre son menu de choix (D-625). */
 export const ActionEpinglee: Story = {
   render: () => (

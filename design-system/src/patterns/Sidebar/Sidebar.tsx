@@ -49,6 +49,11 @@ export interface SidebarItemProps {
   tabbar?: boolean;
   /** Sous-pages, sur un seul niveau (D-056). */
   children?: ReactNode;
+  /**
+   * Ouvre l'élément déplié, sous-pages visibles, tant que l'utilisateur ne l'a ni replié ni déplié : son choix,
+   * mémorisé, l'emporte toujours. Relu à chaque rendu, jamais mémorisé (D-696, comme `Sidebar.TreeItem`, D-420).
+   */
+  defaultExpanded?: boolean;
 }
 
 export interface SidebarTreeItemProps {
