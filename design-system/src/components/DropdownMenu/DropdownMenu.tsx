@@ -196,16 +196,33 @@ export function DropdownMenu({ trigger, label, title, placement = "bottom start"
     );
   }
   return (
-    <MenuTrigger {...(isOpen !== undefined ? { isOpen } : {})} {...(onOpenChange ? { onOpenChange } : {})}>
+    <LazyMenuTrigger isOpen={isOpen} onOpenChange={onOpenChange} trigger={trigger}>
+      <Popover placement={placement} offset={4} containerPadding={8} className={popoverClass}>
+        <MenuBody label={label} title={title} searchable={searchable}>
+          {children}
+        </MenuBody>
+      </Popover>
+    </LazyMenuTrigger>
+  );
+}
+
+/**
+ * Déclencheur de menu dont la fenêtre se monte à sa première ouverture, puis reste montée pour son fondu de sortie
+ * (D-693) : une page compte beaucoup de menus fermés, presque tous jamais ouverts.
+ */
+function LazyMenuTrigger({ isOpen, onOpenChange, trigger, children }: { isOpen?: boolean | undefined; onOpenChange?: ((isOpen: boolean) => void) | undefined; trigger: ReactNode; children: ReactNode }) {
+  const [seen, setSeen] = useState(false);
+  return (
+    <MenuTrigger
+      {...(isOpen !== undefined ? { isOpen } : {})}
+      onOpenChange={(open) => {
+        if (open) setSeen(true);
+        onOpenChange?.(open);
+      }}
+    >
       {trigger}
       <RowMenuMark />
-      <PopoverTopLayer>
-        <Popover placement={placement} offset={4} containerPadding={8} className={popoverClass}>
-          <MenuBody label={label} title={title} searchable={searchable}>
-            {children}
-          </MenuBody>
-        </Popover>
-      </PopoverTopLayer>
+      {seen || isOpen ? <PopoverTopLayer>{children}</PopoverTopLayer> : null}
     </MenuTrigger>
   );
 }
@@ -222,15 +239,11 @@ export function PinnedMenu({
   children,
 }: Required<Pick<DropdownMenuProps, "trigger" | "label" | "placement">> & Pick<DropdownMenuProps, "children">) {
   return (
-    <MenuTrigger>
-      {trigger}
-      <RowMenuMark />
-      <PopoverTopLayer>
-        <Popover placement={placement} shouldFlip={false} offset={4} containerPadding={8} className={popoverClass}>
-          <MenuBody label={label}>{children}</MenuBody>
-        </Popover>
-      </PopoverTopLayer>
-    </MenuTrigger>
+    <LazyMenuTrigger trigger={trigger}>
+      <Popover placement={placement} shouldFlip={false} offset={4} containerPadding={8} className={popoverClass}>
+        <MenuBody label={label}>{children}</MenuBody>
+      </Popover>
+    </LazyMenuTrigger>
   );
 }
 

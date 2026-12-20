@@ -49,6 +49,9 @@ export function NotificationCenter() {
   const items = useItems(notifications);
   const isMobile = useMedia("(max-width: 640px)");
   const [isOpen, setOpen] = useState(false);
+  // Le panneau se monte à la première ouverture, puis reste monté pour son fondu de sortie (D-693).
+  const [seen, setSeen] = useState(false);
+  if (isOpen && !seen) setSeen(true);
   // Lignes non lues à l'ouverture : leur point reste jusqu'à la fermeture (D-157).
   const unreadAtOpen = useRef<Set<string>>(new Set());
   const unread = items.filter((i) => !i.read).length;
@@ -114,7 +117,7 @@ export function NotificationCenter() {
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
       {bell}
-      {isMobile ? (
+      {!seen ? null : isMobile ? (
         <Modal className="fixed inset-0 z-50 flex flex-col bg-surface-raised font-sans text-md text-fg outline-none">{panel}</Modal>
       ) : (
         <Popover

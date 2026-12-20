@@ -960,10 +960,17 @@ export const SectionDEntite: Story = {
     await expect(head.querySelector(".socle-avatar")).not.toBeNull();
     await expect(within(head).getByRole("img", { name: "2 questions vous attendent" })).toHaveTextContent("2");
     await expect(within(c.getByRole("row", { name: /^Veille clients/ })).getByRole("img", { name: "Activité en cours" })).toBeVisible();
-    // Sans élément, la section reste là, son « + » visible au repos ; une section ordinaire garde le sien au survol.
-    await expect(c.getByRole("row", { name: /^Comptable/ })).toBeVisible();
-    await expect(c.getByRole("button", { name: "Nouvelle conversation avec Comptable" })).toBeVisible();
-    await expect(c.queryByRole("button", { name: "Nouvelle conversation avec Veille clients" })).toBeNull();
+    // Sans élément, la section reste là, sans chevron ; ses actions viennent au survol, comme partout (D-693).
+    const empty = c.getByRole("row", { name: /^Comptable/ });
+    await expect(empty).toBeVisible();
+    // Avatar à initiales : aucun dessin dans la ligne, donc pas de chevron.
+    await expect(empty.querySelector("svg")).toBeNull();
+    await expect(c.queryByRole("button", { name: "Nouvelle conversation avec Comptable" })).toBeNull();
+    await userEvent.hover(empty);
+    await expect(await c.findByRole("button", { name: "Nouvelle conversation avec Comptable" })).toBeVisible();
+    // Les sections d'entité qui se suivent partagent un arbre ; la section ordinaire garde le sien (D-693).
+    await expect(c.getByRole("treegrid", { name: "Assistant, Veille clients, Comptable" })).toBeVisible();
+    await expect(c.getByRole("treegrid", { name: "Section ordinaire" })).toBeVisible();
     // Un clic sur l'en-tête replie les éléments, comme une section.
     await userEvent.click(within(head).getByText("Assistant"));
     await waitFor(() => expect(c.queryByRole("row", { name: /^Résumé de la semaine/ })).toBeNull());

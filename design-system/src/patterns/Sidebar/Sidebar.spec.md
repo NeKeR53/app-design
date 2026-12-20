@@ -1,6 +1,6 @@
 # Sidebar
-Statut : validé (2026-11-21, v1 et v2) — Version : depuis 0.1.0 ; hauteur des lignes et espace de travail : 1.1.0 (D-368, D-369) ; icône de l'espace : 1.3.0 (D-379), par délégation de l'utilisateur ; renommage sur place : 1.48.0 (D-489) ; section d'entité : 3.15.0 (D-692), par délégation de l'utilisateur
-Validation : docs/validation/components/Sidebar-v1.html (sections et éléments sur deux lignes), docs/validation/components/Sidebar-v2.html (éléments du haut), docs/validation/components/Sidebar-footer-v1.html (pied : par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Sidebar-v3.html (trait et ouverture dépliée, D-420), docs/validation/components/Sidebar-v4.html (points de même taille, D-421 : par délégation de l'utilisateur, 2026-11-26), docs/validation/components/Sidebar-renommage-v1.html (renommage sur place, D-489), docs/validation/components/Sidebar-entite-v1.html (section d'entité, D-692)
+Statut : validé (2026-11-21, v1 et v2) — Version : depuis 0.1.0 ; hauteur des lignes et espace de travail : 1.1.0 (D-368, D-369) ; icône de l'espace : 1.3.0 (D-379), par délégation de l'utilisateur ; renommage sur place : 1.48.0 (D-489) ; section d'entité : 3.15.0 (D-692), arbre commun et actions au survol : 3.16.0 (D-693), par délégation de l'utilisateur
+Validation : docs/validation/components/Sidebar-v1.html (sections et éléments sur deux lignes), docs/validation/components/Sidebar-v2.html (éléments du haut), docs/validation/components/Sidebar-footer-v1.html (pied : par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Sidebar-v3.html (trait et ouverture dépliée, D-420), docs/validation/components/Sidebar-v4.html (points de même taille, D-421 : par délégation de l'utilisateur, 2026-11-26), docs/validation/components/Sidebar-renommage-v1.html (renommage sur place, D-489), docs/validation/components/Sidebar-entite-v1.html (section d'entité, D-692), docs/validation/components/Sidebar-entite-v2.html (arbre commun, entité vide, D-693)
 
 ## Rôle
 Navigation principale d'une app, dans la colonne de gauche d'AppShell. Elle choisit la **page** ; elle n'ouvre ni ne ferme jamais d'onglet de vue (D-021).
@@ -35,7 +35,7 @@ Ne pas l'utiliser pour :
 ### `Sidebar.Section`
 Titre en `--fs-sm`, `--fg-3`, sans majuscules, suivi d'un chevron. Un clic sur le titre replie ou déplie la section.
 
-**Section d'entité** (`avatar`, D-692) : les éléments d'une personne, d'un agent ou d'un compte. Le titre devient une ligne d'élément, de la hauteur d'un `Sidebar.Item` : `Avatar` de 24 px (fond `--selected`, D-169 ; masqué aux lecteurs d'écran, le nom est écrit à côté), nom en `--fg`, chevron, puis à droite le compteur gris (`count`, nommé par `countLabel`) ou le point « En cours » (`indicator`) ; les actions du survol prennent leur place (D-053). Elle reste affichée sans élément, ses actions alors toujours visibles : c'est par elles qu'on crée le premier élément. Ses éléments sont au premier niveau : un `TreeItem` y garde ses enfants (pas de troisième niveau, D-056).
+**Section d'entité** (`avatar`, D-692) : les éléments d'une personne, d'un agent ou d'un compte. Le titre devient une ligne d'élément, de la hauteur d'un `Sidebar.Item` : `Avatar` de 24 px (fond `--selected`, D-169 ; masqué aux lecteurs d'écran, le nom est écrit à côté), nom en `--fg`, chevron, puis à droite le compteur gris (`count`, nommé par `countLabel`) ou le point « En cours » (`indicator`) ; les actions du survol prennent leur place (D-053). Elle reste affichée sans élément, sans chevron (rien à replier) ; ses actions viennent au survol et au focus, comme sur toute ligne (D-693). Les sections d'entité qui se suivent forment un seul arbre, qui défile d'un bloc, nommé par la liste de leurs titres (D-693). Ses éléments sont au premier niveau : un `TreeItem` y garde ses enfants (pas de troisième niveau, D-056).
 
 ### `Sidebar.Workspace` (D-231)
 Nom de l'espace ouvert, puis chevron haut-bas en `--fg-3`, sans repère ni avatar : l'avatar du compte, juste en dessous, reste le seul du pied (D-369). Il ouvre un `DropdownMenu` au-dessus du pied : section « Espaces de travail » en choix unique, l'espace ouvert coché, puis un trait et les actions de l'app. Un seul espace sans action : simple étiquette.
@@ -107,7 +107,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | Sélectionné | Fond `--selected`, fixe au survol : un clic sur l'élément sélectionné ne fait rien (D-039). Le texte tertiaire passe en `--fg-2` (contraste AA). |
 | Focus clavier | Anneau de focus `--accent`, tracé sur le bord du fond, à l'intérieur de la ligne : il ne touche jamais la ligne voisine (D-395). |
 | Section repliée | Chevron vers la droite ; contenu masqué. |
-| Section vide | La section n'est pas affichée. Une section d'entité reste affichée, ses actions visibles au repos (D-692). |
+| Section vide | La section n'est pas affichée. Une section d'entité reste affichée, sans chevron, ses actions au survol (D-692, D-693). |
 
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
@@ -123,11 +123,11 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | Actions et « … » : visibles au survol, au focus clavier et tant que leur menu est ouvert, jamais sur le seul élément sélectionné ; elles remplacent alors le compteur ou les signes d’état ; sur tactile, appui long (D-007, D-053, D-054, D-386, D-393) | verrouillé | `ActionsAuSurvol` |
 | Hauteur de ligne fixe au survol, au focus et à la sélection ; icône du « … » alignée sur l'étiquette de la ligne 2 (D-368) | verrouillé | `HauteurStable` |
 | Section longue : « Afficher plus (n) » au-delà de `limit` ; choix mémorisé ; l'élément sélectionné reste toujours visible (D-045) | réglable par app (`limit`) | `SectionLongue` |
-| Chaque section qui déborde défile en elle-même, avec sa barre ; les entrées hors section restent en place ; une longue section cède plus de hauteur qu'une courte (D-622, D-623) | verrouillé | `SectionsQuiDefilent` |
+| Chaque section qui déborde défile en elle-même, avec sa barre ; les entrées hors section restent en place ; une longue section cède plus de hauteur qu'une courte ; des sections d'entité voisines défilent ensemble (D-622, D-623, D-693) | verrouillé | `SectionsQuiDefilent` |
 | Action de titre de section épinglée (`pinned`), visible au repos, menu de choix (D-625) | verrouillé | `ActionEpinglee` |
 | Élément compact sur une ligne : hauteur d'un élément, étiquette à droite, sous-titre masqué (D-626) | verrouillé | `LigneCompacte` |
 | Ligne compacte avec état en tête : icône et couleur par état, plus de points à droite (D-628) | verrouillé | `EtatEnTete` |
-| Section d'entité : titre en ligne d'élément (avatar, nom, compteur ou « En cours »), affichée même vide, actions visibles quand elle est vide (D-692) | réglable par app (`avatar`, `count`, `indicator`) | `SectionDEntite` |
+| Section d'entité : titre en ligne d'élément (avatar, nom, compteur ou « En cours »), affichée même vide et sans chevron, sections d'entité voisines dans un seul arbre (D-692, D-693) | réglable par app (`avatar`, `count`, `indicator`) | `SectionDEntite` |
 | Aucune animation au repli des sections et des enfants (D-026) | verrouillé | `Sections` |
 | Entrées fixes : en bas, hors du défilement, même sélection que la navigation (D-230, D-232) | verrouillé | `PiedFixe` |
 | Espace de travail : icône de dossier (ou `icon`) puis le nom, sans repère d'initiale (D-369, D-379) ; menu au-dessus, espace ouvert coché ; choisir l'espace ouvert ne fait rien ; un seul espace sans action : étiquette (D-231) | verrouillé | `EspaceDeTravail`, `EspaceUnique` |
@@ -142,7 +142,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 Hauteurs `--row-h` (Item) et `--row2-h` (TreeItem), marges comprises. La hauteur d'une ligne ne change jamais au survol, au focus ni à la sélection : les actions et le « … » apparaissent sans l'agrandir (D-368). Largeur `--side-w`. Rayon de 8 px (D-040). Écart de 2 px transparent en haut et en bas de chaque ligne, dans sa hauteur : deux fonds voisins (survol, sélection) restent séparés de 4 px (D-395).
 
 ## Clavier
-- Tab entre dans la sidebar sur l'élément sélectionné, puis passe d'une section à la suivante (chaque section est un arbre à part, nommé par son titre, D-623), aux entrées fixes, à l'espace de travail et au compte.
+- Tab entre dans la sidebar sur l'élément sélectionné, puis passe d'une section à la suivante (chaque section est un arbre à part, nommé par son titre, D-623 ; des sections d'entité voisines forment un seul arbre, nommé par leurs titres, D-693), aux entrées fixes, à l'espace de travail et au compte.
 - Espace de travail : Entrée, Espace ou flèche bas ouvrent le menu ; Échap le ferme et rend le focus au bouton.
 - Flèches haut et bas : élément précédent ou suivant, titre de la section compris, dans la section.
 - Flèche droite : déplie (section ou parent) ; flèche gauche : replie, ou remonte au parent.
@@ -172,7 +172,7 @@ Uniquement dans la zone `sidebar` d'AppShell. Une seule sidebar par fenêtre.
 Contient `IconButton`, `Tooltip`, `DropdownMenu`, `Avatar` (compte, section d'entité) et le champ d'`InlineEdit` (renommage, D-489). Utilisée par `AppShell`.
 
 ## Décisions
-D-002, D-003, D-006, D-007, D-016, D-017, D-019, D-021, D-026, D-039, D-040, D-042, D-043, D-044, D-045, D-046, D-052, D-053, D-054, D-055, D-056, D-230, D-231, D-232, D-260, D-337, D-338, D-368, D-369, D-381, D-385, D-386, D-392, D-393, D-395, D-420, D-421, D-489, D-692
+D-002, D-003, D-006, D-007, D-016, D-017, D-019, D-021, D-026, D-039, D-040, D-042, D-043, D-044, D-045, D-046, D-052, D-053, D-054, D-055, D-056, D-230, D-231, D-232, D-260, D-337, D-338, D-368, D-369, D-381, D-385, D-386, D-392, D-393, D-395, D-420, D-421, D-489, D-692, D-693
 
 ## Questions ouvertes
 Aucune.

@@ -389,12 +389,16 @@ function ViewList({ trigger, placement, items, selectedId, onSelect, onClose }: 
   onClose: (id: string) => void;
 }) {
   const [listOpen, setListOpen] = useState(false);
+  // La liste se monte à la première ouverture, puis reste montée pour son fondu de sortie (D-693).
+  const [seen, setSeen] = useState(false);
+  if (listOpen && !seen) setSeen(true);
   const m = useMessages();
   const close = onClose;
   const onSelectionChange = onSelect;
   return (
     <DialogTrigger isOpen={listOpen} onOpenChange={setListOpen}>
       {trigger}
+      {seen && (
       <PopoverTopLayer>
         <Popover placement={placement} offset={4} containerPadding={8} className={popoverClass}>
           <AriaDialog aria-label={m.allViews} className="outline-none">
@@ -450,6 +454,7 @@ function ViewList({ trigger, placement, items, selectedId, onSelect, onClose }: 
           </AriaDialog>
         </Popover>
       </PopoverTopLayer>
+      )}
     </DialogTrigger>
   );
 }

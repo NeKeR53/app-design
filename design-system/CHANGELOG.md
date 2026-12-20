@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.16.0] — 2026-12-20
+
+### Modifié
+- Montage à l'usage (D-693) : la bulle d'un `Tooltip`, la fenêtre d'un `DropdownMenu`, la liste « Toutes les vues » de `Tabs` et le panneau de `NotificationCenter` se montent à leur première ouverture. `Tooltip` ne passe plus par le composant `TooltipTrigger` de React Aria (mêmes hooks, deux composants de moins). Aucune option ne change.
+- `Sidebar` : les sections d'entité qui se suivent partagent un arbre, qui défile d'un bloc ; son nom est la liste de leurs titres. Le contexte du menu reste stable d'un rendu à l'autre (D-693).
+- `Sidebar.Section` d'entité vide : pas de chevron, actions au survol ou au focus et non plus épinglées au repos (révise D-692).
+- Dépendance `react-stately` (3.51.0, celle de react-aria), pour `useTooltipTriggerState`.
+
 ## [3.15.1] — 2026-12-20
 
 ### Corrigé

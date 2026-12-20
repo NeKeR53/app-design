@@ -118,8 +118,8 @@ export interface SidebarSectionProps {
   /**
    * Section d'entité (D-692) : une personne, un agent ou un compte, avec ses éléments dessous. Le titre devient une
    * ligne d'élément : cet avatar (24 px, masqué aux lecteurs d'écran, le nom est écrit à côté), le titre en `--fg`, le
-   * chevron, puis `count` ou `indicator`. La section reste affichée sans élément ; ses actions sont alors toujours
-   * visibles, pour qu'on puisse en créer un.
+   * chevron, puis `count` ou `indicator`. La section reste affichée sans élément, sans chevron, ses actions au survol ;
+   * des sections d'entité voisines forment un seul arbre (D-693).
    */
   avatar?: ReactElement<AvatarProps>;
   /** Section d'entité : compteur gris à droite du titre, « 99+ » au-delà (D-044, D-692). Exclu avec `indicator`. */
@@ -251,20 +251,27 @@ export function Sidebar({ selectedId, onSelectionChange, account, footer, worksp
     [sections, expandable, open, ancestors, preferred],
   );
 
-  const ctx: Ctx = {
-    selectedId,
-    isExpanded,
-    toggle: (id) => setOpen({ ...open, [id]: !isExpanded(id) }),
-    showAll: (id) => more[id] ?? false,
-    setShowAll: (id, v) => setMore({ ...more, [id]: v }),
-    containsSelected: (c) => {
-      let found = false;
-      walk(c, (el) => {
-        if (el.props.id === selectedId) found = true;
-      });
-      return found;
-    },
-  };
+  // Contexte stable tant que la sélection, ce qui est déplié et la forme du menu ne changent pas (D-693) : un nouveau
+  // rendu de l'app ne rend plus chaque ligne, ni ne reconstruit chaque arbre.
+  const shape = [[...sections], ancestors, [...preferred]].map((ids) => ids.join("\u0001")).join("\u0002");
+  const ctx = useMemo<Ctx>(() => {
+    const byDefault = new Set(shape.split(/[\u0001\u0002]/).filter(Boolean));
+    const expanded = (id: string) => open[id] ?? byDefault.has(id);
+    return {
+      selectedId,
+      isExpanded: expanded,
+      toggle: (id) => setOpen({ ...open, [id]: !expanded(id) }),
+      showAll: (id) => more[id] ?? false,
+      setShowAll: (id, v) => setMore({ ...more, [id]: v }),
+      containsSelected: (c) => {
+        let found = false;
+        walk(c, (el) => {
+          if (el.props.id === selectedId) found = true;
+        });
+        return found;
+      },
+    };
+  }, [selectedId, open, more, setOpen, setMore, shape]);
 
   const onSelect = (keys: Selection) => {
     if (keys === "all") return;
@@ -301,12 +308,19 @@ export function Sidebar({ selectedId, onSelectionChange, account, footer, worksp
   // Chaque section défile seule quand elle déborde (D-622, D-623) : une section est un arbre à part, à sa hauteur, qui
   // rétrécit et prend sa propre barre de défilement quand le menu manque de place ; les entrées hors section restent en
   // place. Le partage de la hauteur suit la taille des sections : une longue liste cède plus qu'une courte.
-  type Group = { section: boolean; title?: string | undefined; nodes: ReactNode[] };
+  // Les sections d'entité qui se suivent (D-692) forment un seul arbre, qui défile d'un bloc (D-693) : une entité
+  // sans élément ne coûte pas un arbre de plus.
+  type Group = { section: boolean; entity?: boolean; title?: string | undefined; nodes: ReactNode[] };
   const groups: Group[] = [];
   for (const child of Children.toArray(children)) {
     const isSection = isValidElement<AnyProps>(child) && Boolean((child.type as { [SECTION_MARK]?: boolean })[SECTION_MARK]);
+    const entity = isSection && Boolean((child as ReactElement<{ avatar?: unknown }>).props.avatar);
+    const title = isSection ? (child as ReactElement<AnyProps>).props.title : undefined;
     const last = groups[groups.length - 1];
-    if (isSection) groups.push({ section: true, title: (child as ReactElement<AnyProps>).props.title, nodes: [child] });
+    if (entity && last?.entity) {
+      last.nodes.push(child);
+      last.title = [last.title, title].filter(Boolean).join(", ");
+    } else if (isSection) groups.push({ section: true, entity, title, nodes: [child] });
     else if (last && !last.section) last.nodes.push(child);
     else groups.push({ section: false, nodes: [child] });
   }
@@ -799,8 +813,6 @@ function Section({ id, title, limit = 5, actions, avatar, count, countLabel, ind
   const all = ctx.showAll(id) || list.slice(limit).some((c) => ctx.containsSelected(c));
   const shown = all ? list : list.slice(0, limit);
   const rest = list.length - limit;
-  // Section d'entité vide (D-692) : ses actions restent visibles, seul moyen d'y créer un élément.
-  const shownActions = avatar && list.length === 0 ? actions?.map((a) => ({ ...a, pinned: true })) : actions;
   const countText = count === undefined ? null : count > 99 ? "99+" : String(count);
   return (
     <TreeItem
@@ -825,7 +837,8 @@ function Section({ id, title, limit = 5, actions, avatar, count, countLabel, ind
             ) : null}
             <span className={cx("flex min-w-0 items-center gap-1", avatar && "font-medium")}>
               {avatar ? <OverflowTooltip text={title} beside /> : title}
-              <ChevronDown size={12} className={cx("shrink-0 text-fg-3", !isExpanded && "-rotate-90")} />
+              {/* Une section d'entité vide n'a rien à replier : pas de chevron (D-693). */}
+              {avatar && list.length === 0 ? null : <ChevronDown size={12} className={cx("shrink-0 text-fg-3", !isExpanded && "-rotate-90")} />}
             </span>
             {avatar || actions?.length ? <span className="flex-1" /> : null}
             {avatar && indicator ? (
@@ -839,13 +852,13 @@ function Section({ id, title, limit = 5, actions, avatar, count, countLabel, ind
                 label={countLabel ?? countText}
                 frameClass={cx(
                   "px-1 text-sm text-fg-3 tabular-nums",
-                  Boolean(actions?.length) && list.length > 0 && "group-data-focus-visible:hidden group-data-hovered:hidden group-data-menu-open:hidden",
+                  Boolean(actions?.length) && "group-data-focus-visible:hidden group-data-hovered:hidden group-data-menu-open:hidden",
                 )}
               >
                 {countText}
               </HintTooltip>
             ) : null}
-            {shownActions?.length ? <Actions actions={shownActions} /> : null}
+            {actions?.length ? <Actions actions={actions} /> : null}
           </>
         )}
       </TreeItemContent>

@@ -2,8 +2,14 @@
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
  * licence Apache 2.0. Spec : Tooltip.spec.md.
  */
-import { cloneElement, isValidElement, type ReactElement, type Ref } from "react";
-import { Tooltip as RACTooltip, TooltipTrigger } from "react-aria-components/Tooltip";
+import { cloneElement, isValidElement, useRef, useState, type ReactElement, type Ref } from "react";
+import type { ContextValue, TooltipProps as RACTooltipProps } from "react-aria-components";
+import { Tooltip as RACTooltip, TooltipContext, TooltipTriggerStateContext } from "react-aria-components/Tooltip";
+import { useTooltipTrigger } from "react-aria/useTooltipTrigger";
+// Contexte que lit l'élément focusable (bouton, lien) pour recevoir les propriétés du déclencheur : celui que pose le
+// TooltipTrigger de React Aria, importé par le même chemin que lui (react-aria est épinglé à une version exacte).
+import { FocusableContext } from "react-aria/private/interactions/useFocusable";
+import { useTooltipTriggerState } from "react-stately/useTooltipTriggerState";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { ariaShortcut, formatShortcut } from "../../lib/shortcut";
 import { TooltipTopLayer } from "../../lib/topLayer";
@@ -24,6 +30,9 @@ export interface TooltipProps {
 /** Délai d'apparition au premier survol (D-031). */
 export const TOOLTIP_DELAY = 500;
 
+/** Réglages du déclencheur : délai d'apparition, fermeture immédiate. */
+const TRIGGER = { delay: TOOLTIP_DELAY, closeDelay: 0 };
+
 /** Bulle sombre constante (D-030), rayon 8 px (D-040), sans flèche (D-033), fondu de 120 ms. */
 export const TOOLTIP_CLASS =
   "max-w-[240px] rounded-md border border-tip-line bg-tip-bg px-2 py-[3px] font-sans text-sm leading-[1.4] text-tip-fg transition-opacity duration-[var(--dur-fast)] ease-standard data-entering:opacity-0 data-exiting:opacity-0";
@@ -31,6 +40,14 @@ export const TOOLTIP_CLASS =
 export function Tooltip({ content, placement = "bottom", shortcut, description, children }: TooltipProps) {
   const { isMac } = useSocle();
   const m = useMessages();
+  // Déclencheur de React Aria (TooltipTrigger) écrit par ses hooks : ses deux composants intermédiaires disparaissent,
+  // le comportement reste le même (D-693). La bulle se monte à sa première ouverture, puis reste montée pour son fondu
+  // de sortie : une page compte des dizaines d'info-bulles, presque toutes jamais ouvertes.
+  const state = useTooltipTriggerState(TRIGGER);
+  const ref = useRef<HTMLElement>(null);
+  const { triggerProps, tooltipProps } = useTooltipTrigger(TRIGGER, state, ref);
+  const [seen, setSeen] = useState(false);
+  if (state.isOpen && !seen) setSeen(true);
   // React Aria filtre aria-keyshortcuts : on le pose directement sur l'élément.
   const keys = shortcut ? ariaShortcut(shortcut, isMac) : null;
   // La référence posée par l'app sur l'élément (`buttonRef`, D-485) est gardée.
@@ -46,22 +63,23 @@ export function Tooltip({ content, placement = "bottom", shortcut, description, 
         })
       : children;
   return (
-    <TooltipTrigger delay={TOOLTIP_DELAY} closeDelay={0}>
+    <FocusableContext.Provider value={{ ...triggerProps, ref }}>
       {trigger}
-      {/* Dans un <dialog> modal, la bulle va dans ce dialog, au-dessus de lui (D-486). */}
-      <TooltipTopLayer>
-        <RACTooltip
-          placement={placement}
-          offset={6}
-          containerPadding={8}
-          className={TOOLTIP_CLASS}
-        >
-          {content}
-          {shortcut && <kbd className="ml-2 font-sans text-tip-fg-2">{formatShortcut(shortcut, isMac, m)}</kbd>}
-          {description && <span className="block text-tip-fg-2">{description}</span>}
-        </RACTooltip>
-      </TooltipTopLayer>
-    </TooltipTrigger>
+      {seen && (
+        <TooltipTriggerStateContext.Provider value={state}>
+          <TooltipContext.Provider value={{ ...tooltipProps, triggerRef: ref } as ContextValue<RACTooltipProps, HTMLDivElement>}>
+            {/* Dans un <dialog> modal, la bulle va dans ce dialog, au-dessus de lui (D-486). */}
+            <TooltipTopLayer>
+              <RACTooltip placement={placement} offset={6} containerPadding={8} className={TOOLTIP_CLASS}>
+                {content}
+                {shortcut && <kbd className="ml-2 font-sans text-tip-fg-2">{formatShortcut(shortcut, isMac, m)}</kbd>}
+                {description && <span className="block text-tip-fg-2">{description}</span>}
+              </RACTooltip>
+            </TooltipTopLayer>
+          </TooltipContext.Provider>
+        </TooltipTriggerStateContext.Provider>
+      )}
+    </FocusableContext.Provider>
   );
 }
 

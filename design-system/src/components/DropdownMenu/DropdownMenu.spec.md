@@ -66,6 +66,7 @@ Aucune variante du conteneur. Élément danger (option `danger`) : libellé et i
 |---|---|---|
 | S'ouvre au clic ou avec Entrée, Espace ou flèche bas sur le bouton ; le focus va au premier élément | verrouillé | `Ouverture` |
 | Un clic ou Entrée sur un élément déclenche l'action et ferme le menu | verrouillé | `Action` |
+| La fenêtre du menu se monte à la première ouverture, puis reste montée pour son fondu de sortie (D-693) | verrouillé | `Ouverture` |
 | Choix : coche à droite ; un choix unique ferme le menu, un choix multiple le laisse ouvert (D-050) | verrouillé | `Choix` |
 | `disabledReason` : atteint aux flèches, `aria-disabled`, raison visible et en description ; un clic ou Entrée ne fait rien et le menu reste ouvert | verrouillé | `InactifAvecRaison` |
 | Échap, un clic dehors ou Tab ferment le menu ; le focus revient au bouton | verrouillé | `Fermeture` |
@@ -109,7 +110,7 @@ Ouvert depuis un `IconButton`, un `Button` ou un élément de `Sidebar`, ou au c
 Contient `Separator` et, au besoin, un sous-menu d'un seul niveau (D-051). Utilisé par `Tabs` (toutes les vues), `Sidebar` (« … », compte) et `AppShell` (« Plus d'actions »).
 
 ## Décisions
-D-006, D-026, D-032, D-040, D-047, D-048, D-049, D-050, D-051, D-327, D-514, D-523
+D-006, D-026, D-032, D-040, D-047, D-048, D-049, D-050, D-051, D-327, D-514, D-523, D-693
 
 ## Questions ouvertes
 Aucune.
