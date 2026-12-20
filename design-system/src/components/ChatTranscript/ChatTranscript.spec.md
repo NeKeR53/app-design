@@ -1,5 +1,5 @@
 # ChatTranscript
-Statut : validé (2026-11-23) — Version : depuis la version qui suit 1.0.0 ; relevé virtualisé depuis 4.0.0 (D-697)
+Statut : validé (2026-11-23) — Version : depuis la version qui suit 1.0.0 ; relevé virtualisé depuis 4.0.0 (D-697) ; écarts d'origine et marge en transition depuis 4.1.1 (D-699)
 Validation : docs/validation/components/Chat-v1.html (Q10 A, Q11 A) ; docs/validation/components/ChatTranscript-virtualise-v1.html (D-697)
 
 ## Rôle
@@ -12,7 +12,7 @@ Ne pas l'utiliser pour :
 1. Zone défilante (obligatoire) : `section` nommée, focusable, marges 12 px en haut, 16 px sur les côtés et en bas, sans place réservée pour la barre (D-642).
 2. Colonne (obligatoire) : 760 px au plus, centrée.
 3. Ligne de contexte (si `context` et des messages) : texte centré `--fs-sm`, `--fg-2`, 4 px au-dessus du premier élément ; avec `contextDetail`, focusable, le détail en `Tooltip` (D-382).
-4. Éléments (obligatoire) : un par enfant direct, chacun dans son propre bloc (`flow-root` : ses marges restent dans sa hauteur). Seuls ceux de l'écran et d'une marge d'une hauteur visible (600 px au moins) au-dessus et au-dessous sont montés, plus le dernier ; un espace vide de la hauteur mesurée (ou estimée) tient la place des autres (D-697).
+4. Éléments (obligatoire) : un par enfant direct, chacun dans son propre bloc, sans contexte de formatage : les marges de deux voisins fusionnent comme dans un flux ordinaire (D-699). Seuls ceux de l'écran et d'une marge d'une hauteur visible (600 px au moins) au-dessus et au-dessous sont montés, plus le dernier ; un espace vide de la hauteur mesurée (ou estimée) tient la place des autres (D-697). La hauteur mesurée d'un élément est son pas : de son haut au haut de ce qui le suit, marge fusionnée comprise (D-699).
 5. Emplacement vide (si aucun enfant) : `empty`, centré verticalement.
 6. « Nouveaux messages ↓ » (si l'utilisateur a remonté et qu'un contenu arrive) : pastille 28 px, `--surface-raised`, ombre `--shadow-md`, centrée 12 px au-dessus du bas de la zone.
 7. Région d'annonce (cachée) : `aria-live="polite"`.
@@ -62,6 +62,8 @@ Aucune.
 | `announce` est lu poliment, une fois, quand il change ; jamais mot à mot | réglable par l'app (`announce`) | `AnnonceDeFin` |
 | Tout le fil est donné ; seuls l'écran, une marge d'une hauteur visible (600 px au moins) de chaque côté et le dernier élément sont montés. Le début s'atteint en défilant (D-697) | verrouillé | `LongueConversation` |
 | Un élément qui change de hauteur au-dessus de la lecture (monté puis mesuré, image chargée) ne déplace pas ce qu'on lit : l'élément en tête de lecture reste en place (D-697) | verrouillé | `RemonterSansSaut`, `HauteurQuiChange` |
+| La marge se monte en transition de React, par tranches entre les images ; seul un écran qui manque d'éléments (défilement plus rapide que le montage) les monte d'urgence. Une molette continue ne laisse jamais l'écran vide et ne fait rien sauter (D-699) | verrouillé | `MoletteContinue` |
+| Les écarts entre éléments sont ceux d'un flux ordinaire : deux bulles 28 px, ligne de contexte → première bulle 16 px, bulle → travail et travail → bulle comme dans une colonne sans relevé (D-699) | verrouillé | `EcartsEntreElements` |
 | Un clic ou une touche dans un élément (groupe déplié) garde cet élément en place, pas celui du dessus (D-697) | verrouillé | `GroupeDeplie` |
 | Remonté, la réponse en cours qui grandit en bas ne déplace rien et affiche « Nouveaux messages ↓ » ; seul le dernier élément le déclenche, pas les mesures du dessus (D-697) | verrouillé | `HauteurQuiChange` |
 | La position gardée (`scrollKey`) est l'élément en tête de lecture et l'écart à son haut : un long fil se rouvre sur le même message, au même endroit, que le relevé soit remonté ou garde sa zone (D-397, D-697) | réglable par l'app (`scrollKey`) | `RetourMemeEndroit`, `RetourDansUnLongFil`, `ChangerDeConversation` |
@@ -94,13 +96,13 @@ Sans objet : l'erreur d'un tour est un message de l'app dans le relevé.
 ## Placement
 Au centre d'une page ou d'un panneau de chat, au-dessus de `ChoicePrompt` et de `ChatComposer`, alignés sur la même colonne de 760 px. Dans une page : enfant de `ChatPage`, qui pose le pied aligné (D-382). Avec `MessageQueue` `stack`, les messages en file ne sont pas dans le relevé (D-443) ; avec `list`, ils se placent en dernier, après le travail en cours (`ChatMessage` `delivery="queued"`, D-442).
 Les fournisseurs du fil (`ImageViewerScope`, une limite d'erreur, un contexte de l'app) entourent `ChatTranscript`, jamais ses enfants : chaque enfant direct reste un élément (D-697). Avec `ImageViewerScope`, ← → parcourent les images des éléments montés.
-Chaque élément garde ses marges dans sa hauteur : deux bulles de l'utilisateur qui se suivent sont séparées de 44 px (28 + 16), et non plus de 28 (D-697).
+Les marges de deux éléments voisins fusionnent : deux bulles de l'utilisateur qui se suivent restent à 28 px, comme avant la virtualisation (D-699).
 
 ## Composition
 Contient `Tooltip` (détail du contexte), un `Button` de React Aria et l'icône interne `ArrowDown`. Reçoit `ChatMessage`, `ActivityGroup`, `WorkStatus`, `WorkSummary`, `EmptyState`.
 
 ## Décisions
-D-026, D-375, D-382, D-389, D-396, D-397, D-442, D-697
+D-026, D-375, D-382, D-389, D-396, D-397, D-442, D-697, D-699
 
 ## Questions ouvertes
 Aucune.

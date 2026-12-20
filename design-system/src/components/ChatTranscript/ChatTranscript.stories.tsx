@@ -391,11 +391,16 @@ export const RetourMemeEndroit: Story = {
     let scroller = c.getByRole("region", { name: "Conversation" });
     await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
     userScroll(scroller, 300);
+    // La marge au-dessus se monte après le geste (D-699) : sa hauteur réelle remplace l'estimation, le relevé compense
+    // pour que le message lu ne bouge pas. La position gardée est celle d'avant de quitter.
+    await frames(3);
+    const kept = scroller.scrollTop;
+    await expect(Math.abs(kept - 300)).toBeLessThan(20);
     await userEvent.click(c.getByRole("button", { name: "Basculer" }));
     await userEvent.click(c.getByRole("button", { name: "Nouveaux" }));
     await userEvent.click(c.getByRole("button", { name: "Basculer" }));
     scroller = await c.findByRole("region", { name: "Conversation" });
-    await waitFor(() => expect(scroller.scrollTop).toBe(300));
+    await waitFor(() => expect(scroller.scrollTop).toBe(kept));
   },
 };
 
@@ -715,5 +720,101 @@ export const ChangerDeConversation: Story = {
     await expect(again).toBeDefined();
     await expect(Math.abs(again!.getBoundingClientRect().top - before)).toBeLessThan(1.5);
     await expect(c.queryByRole("button", { name: "Nouveaux messages" })).toBeNull();
+  },
+};
+
+/* ---------- Écarts et défilement continu (D-699) ---------- */
+
+/** Écart vertical entre le bas de `a` et le haut de `b`, au dixième de pixel. */
+function gapBetween(a: Element, b: Element) {
+  return Math.round((b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) * 10) / 10;
+}
+
+/** Les mêmes éléments, chacun enfant direct du relevé : bulle, bulle, travail, réponse, bulle, bilan, bulle. */
+function gapItems(prefix: string) {
+  return [
+    <ChatMessage key={`${prefix}1`} role="user">{`${prefix} bulle 1`}</ChatMessage>,
+    <ChatMessage key={`${prefix}2`} role="user">{`${prefix} bulle 2`}</ChatMessage>,
+    <ActivityGroup key={`${prefix}3`} items={[{ id: "1", kind: "command", verb: "Exécuté", object: "npm test" }]} />,
+    <ChatMessage key={`${prefix}4`} role="assistant">
+      <Markdown>{`${prefix} réponse.`}</Markdown>
+    </ChatMessage>,
+    <ChatMessage key={`${prefix}5`} role="user">{`${prefix} bulle 3`}</ChatMessage>,
+    <WorkSummary key={`${prefix}6`} durationMs={12_000} toolCount={1} />,
+    <ChatMessage key={`${prefix}7`} role="user">{`${prefix} bulle 4`}</ChatMessage>,
+  ];
+}
+
+/**
+ * Chaque enfant est un élément du relevé, et pourtant les écarts sont ceux d'un flux ordinaire : les marges de deux
+ * voisins fusionnent. Deux bulles : 28 px ; ligne de contexte → première bulle : 16 px (D-699, comme avant D-697).
+ */
+export const EcartsEntreElements: Story = {
+  render: () => (
+    <div className="flex gap-4 bg-surface">
+      <div className="flex h-[700px] flex-1 flex-col">
+        <ChatTranscript context="Depuis Notes · 24/11/2026 09:03">{gapItems("Relevé")}</ChatTranscript>
+      </div>
+      <div data-testid="flux" className="h-[700px] flex-1 px-4 pt-3 pb-4 font-sans text-fg">
+        <div className="mx-auto max-w-[760px] [overflow-wrap:anywhere]">
+          <p className="m-0 mb-1 text-center text-sm text-fg-2">Depuis Notes · 24/11/2026 09:03</p>
+          {gapItems("Flux")}
+        </div>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const scroller = c.getByRole("region", { name: "Conversation" });
+    const flow = c.getByTestId("flux");
+    await frames(3);
+    // Le bloc de chaque élément du relevé, et les enfants de la colonne du flux ordinaire.
+    const items = [...scroller.querySelectorAll("[data-transcript-item]")].map((item) => item.firstElementChild!);
+    const inTranscript = [scroller.querySelector("[data-transcript-context]")!, ...items];
+    const inFlow = [...flow.firstElementChild!.children];
+    await expect(inTranscript.length).toBe(8);
+    await expect(inFlow.length).toBe(8);
+    for (let i = 1; i < inFlow.length; i++) {
+      await expect(gapBetween(inTranscript[i - 1]!, inTranscript[i]!)).toBe(gapBetween(inFlow[i - 1]!, inFlow[i]!));
+    }
+    // Ligne de contexte → bulle, bulle → bulle.
+    await expect(gapBetween(inTranscript[0]!, inTranscript[1]!)).toBe(16);
+    await expect(gapBetween(inTranscript[1]!, inTranscript[2]!)).toBe(28);
+  },
+};
+
+/**
+ * Molette continue, 100 px par image, de la fin au début d'un long fil : l'écran n'est jamais vide et ce qu'on lit ne
+ * saute pas. Les éléments de la marge se montent en transition, entre les images (D-699).
+ */
+export const MoletteContinue: Story = {
+  render: () => <LongThread count={200} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const scroller = c.getByRole("region", { name: "Conversation" });
+    await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+    let blank = 0;
+    let jumps = 0;
+    for (let step = 0; step < 3000 && scroller.scrollTop > 0; step++) {
+      const read = firstVisible(scroller);
+      const before = read?.getBoundingClientRect().top ?? 0;
+      const from = scroller.scrollTop;
+      userScroll(scroller, Math.max(0, from - 100));
+      const moved = from - scroller.scrollTop;
+      await frames(1);
+      if (read?.isConnected && Math.abs(read.getBoundingClientRect().top - (before + moved)) > 1.5) jumps++;
+      const zone = scroller.getBoundingClientRect();
+      const low = zone.top + zone.height / 4;
+      const high = zone.bottom - zone.height / 4;
+      const shown = [...scroller.querySelectorAll("article")].some((a) => {
+        const r = a.getBoundingClientRect();
+        return r.bottom > low && r.top < high;
+      });
+      if (!shown) blank++;
+    }
+    await expect(scroller.scrollTop).toBe(0);
+    await expect(blank).toBe(0);
+    await expect(jumps).toBe(0);
+    await waitFor(() => expect(c.getByText(/^Question 1 :/)).toBeVisible());
   },
 };

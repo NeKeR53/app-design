@@ -63,6 +63,7 @@ Aucune.
 | Cases de tâches statiques, « Fait » ou « À faire » (D-304) | verrouillé | `Taches` |
 | Le texte se lit par blocs (paragraphe, liste, code, tableau) ; le rendu est celui du document entier, à chaque étape de l'écriture (D-655) | verrouillé | `RenduParBlocs` |
 | Pendant qu'une réponse s'écrit, un bloc fini n'est ni relu ni redessiné : seul le dernier change. Garder `renderCode`, `renderImage` et `onLinkPress` stables d'un rendu à l'autre (D-655) | verrouillé | `EcritureEnCours` |
+| Un bloc déjà lu n'est pas relu : son rendu est gardé par texte, partagé entre les instances (2 000 blocs et 2 millions de caractères au plus, le plus ancien sort d'abord). Un message remonté (relevé qui défile, conversation rouverte) reprend son rendu ; `headingLevel`, `renderImage` et `renderCode` restent ceux de chaque instance (D-699) | verrouillé | `BlocDejaLu` |
 
 ## Contenu
 - Mot très long ou adresse longue : coupé n'importe où (`overflow-wrap: anywhere`).
@@ -99,7 +100,7 @@ Corps d'une `DetailPage`, section du `Drawer`, corps d'une `Modal`, message d'un
 Contient `Link`, `Code`, `Separator`, `IconButton`. Ne contient pas de `Table` (D-304) ni de `Checkbox`.
 
 ## Décisions
-D-089, D-167, D-168, D-300, D-301, D-302, D-303, D-304 ; D-494
+D-089, D-167, D-168, D-300, D-301, D-302, D-303, D-304 ; D-494 ; D-655 ; D-699
 
 ## Questions ouvertes
 Aucune.

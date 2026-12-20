@@ -4,7 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { splitMarkdownBlocks } from "../../lib/markdownBlocks";
-import { Markdown } from "./Markdown";
+import { Markdown, markdownBlocksRead } from "./Markdown";
 
 const meta: Meta<typeof Markdown> = {
   title: "Composants/Markdown",
@@ -299,5 +299,52 @@ export const EcritureEnCours: Story = {
     await expect(c.getByText("La suite arrive arrive arrive")).toBeInTheDocument();
     await expect(c.getByText("Début.")).toBe(first);
     await expect(drawn).not.toHaveBeenCalled();
+  },
+};
+
+/**
+ * Un bloc déjà lu n'est pas relu : remonté (relevé qui défile, conversation rouverte), il reprend son rendu en mémoire.
+ * Les rendus de chaque instance (`renderImage`, `headingLevel`) restent les siens (D-699).
+ */
+export const BlocDejaLu: Story = {
+  args: { children: "" },
+  render: function DejaLu() {
+    const [shown, setShown] = useState(true);
+    const text = "## Bloc déjà lu\n\nUn paragraphe avec ![un schéma](schema.png) dedans.";
+    return (
+      <>
+        <button type="button" onClick={() => setShown((v) => !v)}>
+          Basculer
+        </button>
+        {shown && (
+          <>
+            <div data-testid="a">
+              <Markdown headingLevel={2} renderImage={(src) => <span>{`Image A : ${src}`}</span>}>
+                {text}
+              </Markdown>
+            </div>
+            <div data-testid="b">
+              <Markdown headingLevel={4} renderImage={(src) => <span>{`Image B : ${src}`}</span>}>
+                {text}
+              </Markdown>
+            </div>
+          </>
+        )}
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    // Même texte, deux instances : chacune avec son niveau de titre (`##` vaut le niveau suivant) et son rendu d'image.
+    await expect(within(c.getByTestId("a")).getByRole("heading", { level: 3, name: "Bloc déjà lu" })).toBeInTheDocument();
+    await expect(within(c.getByTestId("b")).getByRole("heading", { level: 5, name: "Bloc déjà lu" })).toBeInTheDocument();
+    await expect(within(c.getByTestId("a")).getByText("Image A : schema.png")).toBeInTheDocument();
+    await expect(within(c.getByTestId("b")).getByText("Image B : schema.png")).toBeInTheDocument();
+    // Démonté puis remonté : aucun bloc n'est relu.
+    const read = markdownBlocksRead();
+    await userEvent.click(c.getByRole("button", { name: "Basculer" }));
+    await userEvent.click(c.getByRole("button", { name: "Basculer" }));
+    await expect(within(c.getByTestId("b")).getByText("Image B : schema.png")).toBeInTheDocument();
+    await expect(markdownBlocksRead()).toBe(read);
   },
 };

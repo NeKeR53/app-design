@@ -2,6 +2,13 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [4.1.1] — 2026-12-20
+
+### Corrigé
+- `ChatTranscript` : les marges de deux éléments voisins fusionnent de nouveau. Deux bulles de l'utilisateur sont à 28 px (44 en 4.0.0), la ligne de contexte à 16 px de la première bulle (20 en 4.0.0), comme avant la virtualisation (D-699). La note de migration de 4.0.0 sur les 44 px ne vaut plus.
+- `ChatTranscript` : la marge au-dessus et au-dessous de l'écran se monte en transition de React, sans figer le défilement ; un écran qui manque d'éléments est seul monté d'urgence, la marge suit (D-699).
+- `Markdown` : un bloc déjà lu n'est plus relu à chaque montage. Son rendu est gardé par texte et partagé entre les instances (2 000 blocs au plus) ; `headingLevel`, `renderImage` et `renderCode` restent ceux de chaque instance (D-699).
+
 ## [4.1.0] — 2026-12-20
 
 ### Ajouté

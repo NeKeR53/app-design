@@ -6,7 +6,7 @@
  * abords sont montés, le dernier l'est toujours. Les hauteurs mesurées sont gardées par conversation ; un élément qui
  * change de hauteur au-dessus de la lecture est compensé, la lecture ne saute pas.
  */
-import { Children, isValidElement, useContext, useLayoutEffect, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { Children, isValidElement, startTransition, useContext, useLayoutEffect, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Focusable } from "react-aria-components/Focusable";
 import { Tooltip } from "../Tooltip/Tooltip";
@@ -131,6 +131,10 @@ function indexAt(offsets: Float64Array, count: number, y: number): number {
   return low;
 }
 
+function sameRange(a: Range, b: Range): boolean {
+  return a.start === b.start && a.end === b.end && a.estimate === b.estimate;
+}
+
 function rangeBetween(offsets: Float64Array, count: number, top: number, bottom: number, estimate: number): Range {
   return { start: indexAt(offsets, count, top), end: indexAt(offsets, count, bottom), estimate };
 }
@@ -182,11 +186,16 @@ class TranscriptEngine {
   private setRange: (state: RangeState) => void = () => {};
   private setUnseen: (unseen: boolean) => void = () => {};
 
+  /** Éléments montés au dernier rendu ; `range` est le dernier choix, qui peut attendre son rendu (D-699). */
+  private rendered: Range;
+
   constructor(
     readonly scrollKey: string | undefined,
     readonly heights: Map<string, number>,
     public range: Range,
-  ) {}
+  ) {
+    this.rendered = range;
+  }
 
   private byUser() {
     return this.pointerDown || performance.now() - this.lastInput < USER_INPUT_MS;
@@ -259,7 +268,7 @@ class TranscriptEngine {
     const count = this.keys.length;
     // Zone cachée ou pas encore dessinée : les éléments montés ne changent pas.
     if (!el || !list || !count || !el.clientHeight) return;
-    const current = this.range;
+    const current = this.rendered;
     const over = Math.max(OVERSCAN, el.clientHeight);
     // En bas, l'estimation suit la moyenne mesurée : le suivi recolle au bas quoi qu'il arrive au-dessus. Remonté,
     // elle reste celle du dernier rendu.
@@ -268,7 +277,7 @@ class TranscriptEngine {
       const estimate = averageHeight(this.keys, this.heights);
       const offsets = offsetsOf(this.keys, this.heights, estimate);
       const total = offsetAt(offsets, count);
-      this.commitRange(rangeBetween(offsets, count, total - el.clientHeight - over, total, estimate));
+      this.commitRange(rangeBetween(offsets, count, total - el.clientHeight - over, total, estimate), true);
       return;
     }
     const offsets = offsetsOf(this.keys, this.heights, current.estimate);
@@ -279,21 +288,39 @@ class TranscriptEngine {
     const shift = first?.offsetHeight ? this.topOf(first, el.getBoundingClientRect().top) - list.offsetTop - offsetAt(offsets, current.start) : 0;
     const viewTop = el.scrollTop - list.offsetTop - shift;
     const viewBottom = viewTop + el.clientHeight;
-    // Les éléments montés couvrent encore une demi-marge : rien à changer.
-    if (
-      valid &&
-      offsetAt(offsets, current.start) <= Math.max(0, viewTop - over / 2) &&
-      offsetAt(offsets, current.end + 1) >= Math.min(offsetAt(offsets, count), viewBottom + over / 2)
-    )
-      return;
-    this.commitRange(rangeBetween(offsets, count, viewTop - over, viewBottom + over, current.estimate));
+    const total = offsetAt(offsets, count);
+    const covers = (range: Range, margin: number) =>
+      range.start <= range.end &&
+      range.end < count &&
+      offsetAt(offsets, range.start) <= Math.max(0, viewTop - margin) &&
+      offsetAt(offsets, range.end + 1) >= Math.min(total, viewBottom + margin);
+    // L'écran lui-même n'est pas couvert (défilement plus rapide que le montage) : rendu urgent. Sinon seule la marge
+    // manque : elle se monte en transition, par tranches entre les images, sans figer le défilement (D-699).
+    const covered = valid && covers(current, 0);
+    // Les éléments montés, ou ceux qui attendent leur rendu, couvrent encore une demi-marge : rien à changer.
+    if (valid && covers(current, over / 2)) return;
+    if (covered && this.range.estimate === current.estimate && covers(this.range, over / 2)) return;
+    const target = rangeBetween(offsets, count, viewTop - over, viewBottom + over, current.estimate);
+    if (!covered) {
+      // Écran sans éléments : d'abord l'écran seul, avec ce qui est déjà monté autour de lui ; la marge suit en
+      // transition. Un défilement rapide (barre, Début, Page préc.) ne monte d'urgence qu'un écran, pas trois.
+      const screen = rangeBetween(offsets, count, viewTop, viewBottom, current.estimate);
+      const touches = valid && current.start <= screen.end + 1 && current.end >= screen.start - 1;
+      const start = touches ? Math.min(screen.start, Math.max(current.start, target.start)) : screen.start;
+      const end = touches ? Math.max(screen.end, Math.min(current.end, target.end)) : screen.end;
+      this.commitRange({ start, end, estimate: current.estimate }, true);
+    }
+    this.commitRange(target, false);
   }
 
-  private commitRange(next: Range) {
-    const current = this.range;
-    if (next.start === current.start && next.end === current.end && next.estimate === current.estimate) return;
+  /** Nouveaux éléments montés : urgent si l'écran en manque, sinon en transition (D-699). */
+  private commitRange(next: Range, urgent: boolean) {
+    // Déjà demandés : rien à faire, sauf s'ils attendent encore leur rendu et que l'écran en a besoin tout de suite.
+    if (sameRange(next, this.range) && (!urgent || sameRange(next, this.rendered))) return;
     this.range = next;
-    this.setRange({ owner: this, range: next });
+    const state = { owner: this, range: next };
+    if (urgent) this.setRange(state);
+    else startTransition(() => this.setRange(state));
   }
 
   private remember() {
@@ -375,8 +402,15 @@ class TranscriptEngine {
     const previous = this.previous;
     this.previous = { count, last };
     if (previous && count > previous.count && last !== previous.last && !this.pinned) this.setUnseen(true);
+    // Un voisin monté ou démonté change le pas d'un élément sans changer sa boîte : aucun ResizeObserver ne le dit.
+    // La mesure prise ici, le ResizeObserver ne verra plus rien changer : la fin qui grandit se signale d'ici aussi.
+    if (this.measure().lastGrew && !this.pinned) this.setUnseen(true);
     this.settle();
-    if (!this.pinned && !this.anchor) this.captureAnchor();
+    if (!this.pinned && !this.anchor) {
+      // Élément de tête trouvé après un saut au-delà des éléments montés : la position gardée le nomme aussitôt.
+      this.captureAnchor();
+      this.remember();
+    }
     this.updateRange();
   }
 
@@ -387,30 +421,51 @@ class TranscriptEngine {
   private readonly onResize = (entries: ResizeObserverEntry[]) => {
     const el = this.scroller;
     if (!el) return;
-    const last = this.keys[this.keys.length - 1];
-    let changed = false;
-    let lastGrew = false;
+    let zoneResized = false;
+    let itemResized = false;
     for (const entry of entries) {
-      if (entry.target === el) {
-        changed = true;
+      if (entry.target !== el) itemResized = true;
+      else {
+        zoneResized = true;
         this.reportScrollbar?.(el.offsetWidth - el.clientWidth);
-        continue;
       }
-      const key = (entry.target as HTMLElement).dataset.transcriptItem;
-      if (key === undefined) continue;
-      const height = entry.borderBoxSize?.[0]?.blockSize ?? (entry.target as HTMLElement).getBoundingClientRect().height;
-      const before = this.heights.get(key);
-      if (before !== undefined && Math.abs(before - height) < 0.5) continue;
-      this.heights.set(key, height);
-      changed = true;
-      if (key === last && before !== undefined && height > before) lastGrew = true;
     }
-    if (!changed) return;
+    const { changed, lastGrew } = itemResized ? this.measure() : { changed: false, lastGrew: false };
+    if (!changed && !zoneResized) return;
     this.settle();
     if (lastGrew && !this.pinned) this.setUnseen(true);
     // Rendu à la tâche suivante : monter des éléments pendant la boucle du ResizeObserver la ferait déborder.
     this.updateRange();
   };
+
+  /**
+   * Pas de chaque élément monté : de son haut au haut de ce qui le suit. Les marges de deux éléments voisins fusionnent
+   * comme dans un flux ordinaire (deux bulles : 28 px, pas 16 + 28) ; le pas les compte, pour que les écarts des
+   * éléments non montés restent justes (D-699). Le dernier élément compte sa seule boîte.
+   */
+  private measure(): { changed: boolean; lastGrew: boolean } {
+    const list = this.list;
+    if (!list) return { changed: false, lastGrew: false };
+    const last = this.keys[this.keys.length - 1];
+    let changed = false;
+    let lastGrew = false;
+    const record = (key: string, height: number) => {
+      const before = this.heights.get(key);
+      if (before !== undefined && Math.abs(before - height) < 0.5) return;
+      this.heights.set(key, height);
+      changed = true;
+      if (key === last && before !== undefined && height > before) lastGrew = true;
+    };
+    let previous: { key: string; top: number; item: HTMLElement } | null = null;
+    for (const child of list.children) {
+      const top = child.getBoundingClientRect().top;
+      if (previous) record(previous.key, Math.max(0, top - previous.top));
+      const key = (child as HTMLElement).dataset.transcriptItem;
+      previous = key === undefined ? null : { key, top, item: child as HTMLElement };
+    }
+    if (previous) record(previous.key, previous.item.getBoundingClientRect().height);
+    return { changed, lastGrew };
+  }
 
   readonly onScroll = () => {
     const el = this.scroller;
@@ -487,11 +542,13 @@ class TranscriptEngine {
   /** Fil, rapport de la barre de défilement et états React du dernier rendu. */
   update(
     keys: readonly string[],
+    rendered: Range,
     reportScrollbar: ((width: number) => void) | null,
     setRange: (state: RangeState) => void,
     setUnseen: (unseen: boolean) => void,
   ) {
     this.keys = keys;
+    this.rendered = rendered;
     this.reportScrollbar = reportScrollbar;
     this.setRange = setRange;
     this.setUnseen = setUnseen;
@@ -534,7 +591,7 @@ export function ChatTranscript({ children, label, followKey, scrollKey, announce
   const { engine, heights, observe, setScroller, setList, onScroll, markInput, onKeyDown, onPointerDown, onPointerUp, onPointerCancel, showNew } = view;
   const range = rangeState.owner === engine ? rangeState.range : view.opening;
 
-  useLayoutEffect(() => engine.update(keys, reportScrollbar ?? null, setRangeState, setUnseen));
+  useLayoutEffect(() => engine.update(keys, range, reportScrollbar ?? null, setRangeState, setUnseen));
   useLayoutEffect(() => engine.mount(), [engine]);
   useLayoutEffect(() => engine.follow(followKey), [engine, followKey]);
   useLayoutEffect(() => engine.afterRender());
@@ -543,7 +600,9 @@ export function ChatTranscript({ children, label, followKey, scrollKey, announce
   const start = Math.max(0, Math.min(range.start, count - 1));
   const end = Math.max(start, Math.min(range.end, count - 1));
   const item = (i: number) => (
-    <div key={keys[i]} ref={observe} data-transcript-item={keys[i]} className="flow-root">
+    // Élément sans contexte de formatage propre : ses marges fusionnent avec celles de ses voisins, comme avant la
+    // virtualisation (D-699).
+    <div key={keys[i]} ref={observe} data-transcript-item={keys[i]}>
       {nodes[i]}
     </div>
   );
