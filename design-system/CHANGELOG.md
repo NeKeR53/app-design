@@ -2,6 +2,13 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [4.1.0] — 2026-12-20
+
+### Ajouté
+- `Drawer` : indicateur d'état à gauche du titre de section, `indicator: { tone, label, count? }` sur `Drawer.Section` et `DetailSection`. Point centré sur la ligne du titre, libellé lu par les lecteurs d'écran, nombre discret facultatif après le titre (D-698).
+- `Drawer` : `sectionIndicators`, chaque titre garde la colonne du point, pour que rien ne bouge quand un point apparaît ou disparaît (D-698).
+- Type exporté `SectionIndicator`.
+
 ## [4.0.0] — 2026-12-20
 
 ### Modifié (majeur)

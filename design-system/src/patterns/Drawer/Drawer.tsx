@@ -2,6 +2,7 @@
  * Contenu du panneau de détail d'AppShell. Spec : Drawer.spec.md.
  * Décisions : D-057 à D-061. Interrupteur : composant Toggle (D-136).
  * Forme déclarative : D-180 à D-185. Mode formulaire : D-509. Tout replier : D-510. Enregistrement automatique : D-511.
+ * Indicateur d'état à gauche du titre de section : D-698.
  */
 import { Children, createContext, isValidElement, useContext, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AutosaveStatus, useAutosave, AUTOSAVE_DELAY } from "../../lib/autosave";
@@ -9,7 +10,7 @@ import { useConfirm } from "../../components/Modal/useConfirm";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { useReorder } from "../../lib/reorder";
 import { ActionBar, type Action } from "../ActionBar/ActionBar";
-import { Badge, type StatusTone } from "../../components/Badge/Badge";
+import { Badge, Dot, type StatusTone } from "../../components/Badge/Badge";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { CenterMessage, ErrorBanner, ReloadBar, RetryButton } from "../../lib/results";
@@ -49,6 +50,18 @@ export interface PropertyRowProps {
 /** État court d'une section, lisible même repliée (D-183). */
 export type SectionSummary = string | { label: string; tone?: StatusTone };
 
+/**
+ * Indicateur d'état d'une section (D-698) : un point coloré à gauche du titre, centré sur sa ligne. `label` est lu par
+ * les lecteurs d'écran (« 1 question en attente ») ; `count`, facultatif, s'écrit en texte discret après le titre.
+ */
+export interface SectionIndicator {
+  tone: StatusTone;
+  /** Ce que dit le point, en clair : jamais une couleur seule. */
+  label: string;
+  /** Nombre court, après le titre, en `--fg-3` ; déjà dit par `label`. */
+  count?: number;
+}
+
 export interface DrawerSectionProps {
   id: string;
   title: string;
@@ -56,6 +69,8 @@ export interface DrawerSectionProps {
   footer?: ReactNode;
   /** État court après le chevron, lisible même repliée : « 2 en retard » (D-183). */
   summary?: SectionSummary;
+  /** Point d'état à gauche du titre, lisible même repliée (D-698). */
+  indicator?: SectionIndicator;
   /** Actions de la section, à droite du titre, règle de la zone `section` (D-113, D-183). */
   actions?: ReadonlyArray<Action>;
   /** Repliée tant que l'utilisateur ne l'a pas ouverte ; son choix est mémorisé (D-183). */
@@ -99,6 +114,8 @@ export interface DetailSection {
   empty?: string;
   actions?: ReadonlyArray<Action>;
   summary?: SectionSummary;
+  /** Point d'état à gauche du titre (D-698). */
+  indicator?: SectionIndicator;
   defaultCollapsed?: boolean;
 }
 
@@ -133,6 +150,12 @@ interface DetailPanelCommon {
   form?: DrawerForm;
   /** Ouvre cette section et la fait défiler jusqu'à elle : lien depuis ailleurs (D-510). */
   openSectionId?: string;
+  /**
+   * Les sections peuvent porter un indicateur (D-698) : chaque titre garde la place du point, même sans indicateur,
+   * pour que rien ne bouge quand un point apparaît ou disparaît. Sans elle, la place n'est gardée que si une section a
+   * un indicateur.
+   */
+  sectionIndicators?: boolean;
 }
 
 /** Forme à composants : `Drawer.Section` et `PropertyRow`. */
@@ -177,6 +200,8 @@ export interface DrawerDeclarativeProps extends DetailPanelCommon {
 export type DrawerProps = DrawerComposedProps | DrawerDeclarativeProps;
 
 const IconColumn = createContext(false);
+/** Les titres de section gardent la colonne de l'indicateur (D-698). */
+const IndicatorColumn = createContext(false);
 const ActionHandlers = createContext<{ onDone?: (a: Action) => void; onError?: (a: Action, e: unknown) => void }>({});
 
 /** État replié des sections, partagé par le panneau pour « Tout replier » (D-510). */
@@ -190,16 +215,21 @@ const HeaderControls = createContext<ReactNode>(null);
 
 export function Drawer(props: DrawerProps) {
   const declarative = props.header !== undefined || props.sections !== undefined || "isLoading" in props || "hasError" in props || "isNotFound" in props || "isForbidden" in props;
-  const sectionIds = declarative
-    ? ((props as DrawerDeclarativeProps).sections ?? []).map((s) => ({ id: s.id, defaultCollapsed: Boolean(s.defaultCollapsed) }))
+  const sectionList: ReadonlyArray<Pick<DrawerSectionProps, "id" | "defaultCollapsed" | "indicator">> = declarative
+    ? ((props as DrawerDeclarativeProps).sections ?? [])
     : Children.toArray((props as DrawerComposedProps).children)
         .filter((c) => isValidElement<DrawerSectionProps>(c) && c.type === Section)
-        .map((c) => {
-          const p = (c as React.ReactElement<DrawerSectionProps>).props;
-          return { id: p.id, defaultCollapsed: Boolean(p.defaultCollapsed) };
-        });
+        .map((c) => (c as React.ReactElement<DrawerSectionProps>).props);
+  const sectionIds = sectionList.map((s) => ({ id: s.id, defaultCollapsed: Boolean(s.defaultCollapsed) }));
+  const indicatorColumn = Boolean(props.sectionIndicators) || sectionList.some((s) => s.indicator !== undefined);
   return (
-    <DrawerFrame form={props.form} openSectionId={props.openSectionId} sectionIds={sectionIds} hasHeader={declarative && (props as DrawerDeclarativeProps).header !== undefined}>
+    <DrawerFrame
+      form={props.form}
+      openSectionId={props.openSectionId}
+      sectionIds={sectionIds}
+      indicatorColumn={indicatorColumn}
+      hasHeader={declarative && (props as DrawerDeclarativeProps).header !== undefined}
+    >
       {declarative ? <Declarative {...(props as DrawerDeclarativeProps)} /> : <Composed {...(props as DrawerComposedProps)} />}
     </DrawerFrame>
   );
@@ -213,7 +243,21 @@ function Composed({ children, emptyMessage }: DrawerComposedProps) {
 }
 
 /** Cadre du panneau : état des sections, « Tout replier », mode formulaire et enregistrement automatique (D-509 à D-511). */
-function DrawerFrame({ form, openSectionId, sectionIds, hasHeader, children }: { form: DrawerForm | undefined; openSectionId: string | undefined; sectionIds: { id: string; defaultCollapsed: boolean }[]; hasHeader: boolean; children: ReactNode }) {
+function DrawerFrame({
+  form,
+  openSectionId,
+  sectionIds,
+  indicatorColumn,
+  hasHeader,
+  children,
+}: {
+  form: DrawerForm | undefined;
+  openSectionId: string | undefined;
+  sectionIds: { id: string; defaultCollapsed: boolean }[];
+  indicatorColumn: boolean;
+  hasHeader: boolean;
+  children: ReactNode;
+}) {
   const m = useMessages();
   const confirm = useConfirm();
   const [closed, setClosed] = useStoredState<Record<string, boolean>>("detail:sections", {});
@@ -253,7 +297,9 @@ function DrawerFrame({ form, openSectionId, sectionIds, hasHeader, children }: {
     <SectionsState.Provider value={{ closed, setClosed }}>
       <HeaderControls.Provider value={hasHeader ? collapseAll : null}>
         {/* Le panneau a sa propre marge : une `ListPage` y garde la sienne, même ouverte d'une rubrique pleine (D-671). */}
-        <SettingsZoneContext.Provider value={false}>{children}</SettingsZoneContext.Provider>
+        <SettingsZoneContext.Provider value={false}>
+          <IndicatorColumn.Provider value={indicatorColumn}>{children}</IndicatorColumn.Provider>
+        </SettingsZoneContext.Provider>
       </HeaderControls.Provider>
     </SectionsState.Provider>
   );
@@ -468,7 +514,7 @@ interface Sortable {
 function DeclarativeSection({ section, sortable }: { section: DetailSection; sortable?: Sortable }) {
   const m = useMessages();
   const fieldValue = useFieldValue();
-  const { id, title, fields, content, empty, actions, summary, defaultCollapsed } = section;
+  const { id, title, fields, content, empty, actions, summary, indicator, defaultCollapsed } = section;
   const rows = (fields ?? []).filter((f) => !(f.hideEmpty && isEmptyValue(f.value)));
   const hasContent = content !== undefined && content !== null && content !== "" && content !== false;
   return (
@@ -478,6 +524,7 @@ function DeclarativeSection({ section, sortable }: { section: DetailSection; sor
       {...(sortable ? { sortable } : {})}
       {...(actions ? { actions } : {})}
       {...(summary !== undefined ? { summary } : {})}
+      {...(indicator ? { indicator } : {})}
       {...(defaultCollapsed ? { defaultCollapsed } : {})}
       after={
         <>
@@ -507,7 +554,7 @@ function Section(props: DrawerSectionProps) {
 }
 
 /** `after` : contenu libre et texte vide de la forme déclarative, hors de la liste `dl`. */
-function SectionFrame({ id, title, footer, summary, actions, defaultCollapsed = false, children, after, sortable }: DrawerSectionProps & { after?: ReactNode; sortable?: Sortable }) {
+function SectionFrame({ id, title, footer, summary, indicator, actions, defaultCollapsed = false, children, after, sortable }: DrawerSectionProps & { after?: ReactNode; sortable?: Sortable }) {
   const [ownClosed, setOwnClosed] = useStoredState<Record<string, boolean>>("detail:sections", {});
   // Dans un panneau, l'état est partagé (Tout replier, D-510).
   const shared = useContext(SectionsState);
@@ -517,6 +564,9 @@ function SectionFrame({ id, title, footer, summary, actions, defaultCollapsed = 
   const open = !(closed[id] ?? defaultCollapsed);
   const headId = useId();
   const bodyId = useId();
+  const stateId = useId();
+  // Hors d'un Drawer (section seule), la colonne n'existe que si la section a un indicateur.
+  const indicatorColumn = useContext(IndicatorColumn) || indicator !== undefined;
   const anyIcon = Children.toArray(children).some((c) => isValidElement<PropertyRowProps>(c) && Boolean(c.props.icon));
   const sum = typeof summary === "string" ? { label: summary } : summary;
   return (
@@ -533,13 +583,30 @@ function SectionFrame({ id, title, footer, summary, actions, defaultCollapsed = 
             id={headId}
             aria-expanded={open}
             aria-controls={bodyId}
+            {...(indicator ? { "aria-describedby": stateId } : {})}
             onPress={() => setClosed({ ...closed, [id]: open })}
             className={cx(buttonReset, "flex h-6 min-w-0 items-center gap-1 rounded-sm text-sm text-fg-3 data-hovered:text-fg-2", focusRing)}
           >
+            {/* Colonne du point (D-698) : gardée vide sans indicateur, pour que les titres restent alignés et que rien ne bouge. */}
+            {indicatorColumn && (
+              <span data-section-indicator={indicator?.tone ?? ""} className="mr-0.5 inline-flex w-[7px] shrink-0 items-center justify-center">
+                {indicator && <Dot tone={indicator.tone} />}
+              </span>
+            )}
             <span className="truncate">{title}</span>
+            {indicator?.count !== undefined && (
+              <span aria-hidden="true" className="shrink-0 tabular-nums">
+                {indicator.count}
+              </span>
+            )}
             <ChevronDown size={12} className={cx("shrink-0", !open && "-rotate-90")} />
           </Button>
         </h3>
+        {indicator && (
+          <span id={stateId} className="sr-only">
+            {indicator.label}
+          </span>
+        )}
         {sum && <Badge {...(sum.tone ? { tone: sum.tone } : {})}>{sum.label}</Badge>}
         {/* Actions puis poignée de rangement, au bord droit : le titre reste aligné à gauche (D-399). */}
         {((actions && actions.length > 0) || sortable) && (

@@ -537,3 +537,82 @@ export const TexteMasqueDansLeDefilement: Story = {
     await expect(outer.scrollHeight).toBeLessThanOrEqual(outer.clientHeight);
   },
 };
+
+/* ---------- Indicateur d'état à gauche du titre (D-698) ---------- */
+function IndicateursDemo() {
+  const [waiting, setWaiting] = useState(true);
+  const sections: DetailSection[] = [
+    {
+      id: "now",
+      title: "Maintenant",
+      ...(waiting ? { indicator: { tone: "warning" as const, label: "1 question en attente", count: 1 } } : {}),
+      fields: [{ label: "Question", value: waiting ? "Vous attend" : "" }],
+    },
+    {
+      id: "runs",
+      title: "Déclencheurs",
+      indicator: { tone: "danger", label: "Dernier passage en échec" },
+      fields: [{ label: "Relevé", value: "Échec · 19/12/2026 11:51" }],
+    },
+    { id: "access", title: "Accès", fields: [{ label: "Dossiers", value: "Son espace seulement" }] },
+    { id: "run", title: "En cours", indicator: { tone: "running", label: "Mission en cours" }, fields: [{ label: "Mission", value: "Tri des mails" }] },
+    { id: "ok", title: "Session", indicator: { tone: "success", label: "Session à jour" }, fields: [{ label: "Tours", value: "12" }] },
+    { id: "info", title: "Mémoire", indicator: { tone: "info", label: "Nouvelle note" }, fields: [{ label: "Carnet", value: "5 notes" }] },
+    { id: "idle", title: "Historique", indicator: { tone: "neutral", label: "Rien de nouveau" }, fields: [{ label: "Échanges", value: "8" }] },
+  ];
+  return (
+    <div>
+      <Button size="sm" onPress={() => setWaiting((w) => !w)}>
+        Basculer l'attente
+      </Button>
+      {frame(<Drawer sections={sections} sectionIndicators />)}
+    </div>
+  );
+}
+
+export const IndicateurDeSection: Story = {
+  render: () => <IndicateursDemo />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const now = c.getByRole("button", { name: /^Maintenant/ });
+    const access = c.getByRole("button", { name: /^Accès/ });
+    const titleOf = (b: HTMLElement) => [...b.querySelectorAll("span")].find((s) => s.className.includes("truncate"))!;
+    const dotOf = (b: HTMLElement) => b.querySelector<HTMLElement>(".socle-dot");
+    // Le point est à gauche du titre, centré sur sa ligne.
+    const dot = dotOf(now)!;
+    const title = titleOf(now);
+    const d = dot.getBoundingClientRect();
+    const t = title.getBoundingClientRect();
+    const line = now.getBoundingClientRect();
+    await expect(d.right).toBeLessThanOrEqual(t.left);
+    await expect(Math.abs(d.top + d.height / 2 - (line.top + line.height / 2))).toBeLessThanOrEqual(0.5);
+    // Libellé accessible : décrit le bouton, sans changer son nom ni le nom de la section.
+    await expect(now).toHaveAccessibleDescription("1 question en attente");
+    await expect(now).toHaveAccessibleName("Maintenant");
+    await expect(c.getByRole("region", { name: "Maintenant" })).toBeTruthy();
+    await expect(c.getByText("1", { selector: "[aria-hidden]" })).toBeVisible();
+    // Rien à droite du titre : ni pastille ni texte d'état.
+    await expect(canvasElement.querySelector("section .socle-badge")).toBeNull();
+    // Les titres sont alignés, avec et sans indicateur.
+    const accessLeft = titleOf(access).getBoundingClientRect().left;
+    await expect(t.left).toBe(accessLeft);
+    // Rien ne bouge quand le point disparaît.
+    await userEvent.click(c.getByRole("button", { name: "Basculer l'attente" }));
+    await waitFor(() => expect(dotOf(c.getByRole("button", { name: /^Maintenant/ }))).toBeNull());
+    const after = c.getByRole("button", { name: /^Maintenant/ });
+    await expect(titleOf(after).getBoundingClientRect().left).toBe(t.left);
+    await expect(after).not.toHaveAttribute("aria-describedby");
+  },
+};
+
+/** Sans `sectionIndicators` ni indicateur, le titre ne change pas de place (aucune colonne réservée). */
+export const SansIndicateur: Story = {
+  render: () => frame(<Drawer sections={[{ id: "a", title: "Propriétés", fields: [{ label: "Statut", value: "Actif" }] }]} />),
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", { name: /Propriétés/ });
+    await expect(button.querySelector("[data-section-indicator]")).toBeNull();
+    const section = button.closest("section")!;
+    const left = [...button.querySelectorAll("span")][0]!.getBoundingClientRect().left - section.getBoundingClientRect().left;
+    await expect(left).toBe(Number.parseFloat(getComputedStyle(section).paddingLeft));
+  },
+};

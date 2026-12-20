@@ -19,6 +19,7 @@ Deux formes, qui s'excluent (D-180) :
    2. actions à droite : `ActionBar`, règle de la zone `section` (2 icônes, « … », action principale en `Button` `secondary` `sm`) ;
    3. ligne 2 : statut (`Badge`), puis sous-titre en `--fs-sm`, `--fg-2`, une ligne.
 3. **Section** `Drawer.Section` (au moins une) : titre en `--fs-sm`, `--fg-3`, suivi d'un chevron ; un clic replie ou déplie la section, état mémorisé (D-061). Après le chevron, un résumé facultatif (`Badge`), lisible même section repliée ; à droite de la ligne du titre, des actions facultatives (`ActionBar` zone `section`) (D-183). Puis ses lignes, puis son contenu libre. Les sections sont séparées par un trait `--line`.
+   - Indicateur d'état facultatif (D-698) : un point de 7 px (celui de `Badge`, couleur du ton) à **gauche** du titre, centré sur la ligne du titre, à 6 px du libellé. Sa colonne est commune à tous les titres du panneau : un titre sans indicateur garde la place vide, les titres restent alignés et rien ne bouge quand un point apparaît ou disparaît. Un nombre facultatif suit le titre, avant le chevron, dans la couleur du titre (`--fg-3`), en chiffres tabulaires.
 4. **Ligne de propriété** `PropertyRow` :
    1. icône (facultative, 16 px, `--fg-2`) : si une ligne de la section en a une, les autres gardent la place vide (D-057) ;
    2. libellé (obligatoire), en `--fg-2`, dans une colonne de 96 px (D-058) ;
@@ -39,10 +40,12 @@ Aucune.
 | `PropertyRow` : `action` | `{ type: "link" \| "switch" \| "icon", … }` | aucune | Une action à droite, parmi trois types (D-059). |
 | `Drawer.Section` : `footer` | `Button` | aucun | Bouton à texte en pied de section, `size="sm"`, variante `secondary` (D-059, D-101). |
 | `Drawer.Section` : `summary` | `string \| { label, tone? }` | aucun | État court après le chevron, lisible même replié : « 2 en retard » (D-183). |
+| `Drawer.Section` : `indicator` | `{ tone, label, count? }` | aucun | Point d'état à gauche du titre, lisible même replié. `tone` : un `StatusTone` ; `label` : ce que dit le point, lu par les lecteurs d'écran (« 1 question en attente ») ; `count` : nombre discret après le titre, déjà dit par `label` (D-698). |
 | `Drawer.Section` : `actions` | `ReadonlyArray<Action>` | aucune | Actions de la section, à droite du titre, zone `section` (D-110, D-113, D-183). |
 | `Drawer.Section` : `defaultCollapsed` | `boolean` | `false` | Repliée tant que l'utilisateur ne l'a pas ouverte ; son choix est mémorisé (D-183). |
 | `form` | `DrawerForm` | aucun | Mode formulaire (D-509) : `onSubmit`, `submitLabel`, `onCancel`, `cancelLabel`, `isDirty`, `isSaving`, `autosave` (D-511). |
 | `openSectionId` | `string` | aucune | Ouvre cette section et la fait venir à l'écran (D-510). |
+| `sectionIndicators` | `boolean` | `false` | Les sections peuvent porter un indicateur : tous les titres gardent sa colonne, même quand aucune section n'en a un. Sans elle, la colonne n'existe que si une section a un indicateur (D-698). |
 
 ### Forme déclarative (D-180)
 | Option | Type | Défaut | Description |
@@ -78,7 +81,7 @@ Aucune.
 | `fields` | `ReadonlyArray<DetailField>` | aucun | Lignes de propriété. |
 | `content` | `ReactNode` | aucun | Contenu libre, sous les champs. Un texte devient un paragraphe. |
 | `empty` | `string` | « Aucune information » | Texte en `--fg-3` quand il n'y a ni champ visible ni contenu. |
-| `actions`, `summary`, `defaultCollapsed` | | | Comme `Drawer.Section`. |
+| `actions`, `summary`, `indicator`, `defaultCollapsed` | | | Comme `Drawer.Section`. |
 
 `DetailField` (D-182) :
 | Champ | Type | Défaut | Description |
@@ -95,6 +98,8 @@ Aucune.
 - Pas de champ de saisie dans une ligne : une modification se fait par l'action de la ligne (menu, interrupteur, fenêtre) ou dans `FormPage`. Seule exception : un texte modifiable sur place, avec `InlineEdit` comme valeur (D-324).
 - Pas de couleur dans la valeur, sauf une pastille de statut (`Badge`, à spécifier).
 - Pas de `className` ni de `style`.
+- Pas d'état d'une section à la fois dans `indicator` et dans `summary` : l'indicateur à gauche remplace la pastille à droite (D-698). `summary` reste pour un résumé sans indicateur.
+- Pas de point coloré seul : `indicator.label` est obligatoire (D-698).
 - Pas d'enfants avec `header` ou `sections` : une seule forme à la fois (D-180).
 - Pas de déplacement des sections par l'utilisateur (D-185).
 - Pas de chargement dans le panneau : pas d'option `load` (D-180).
@@ -126,6 +131,7 @@ Aucune.
 | Actions d'en-tête et de section : règle de la zone `section` ; `onActionDone` après réussite (D-181, D-183) | verrouillé | `DeclaratifActions` |
 | Section `defaultCollapsed` repliée, ouverte au clic, choix mémorisé ; résumé visible repliée (D-183) | verrouillé | `DeclaratifReplie` |
 | États : erreur, chargement, introuvable, vide ; barre et bandeau avec données (D-184) | verrouillé | `DeclaratifEtats` |
+| Indicateur de section : point à gauche du titre, centré sur sa ligne ; titres alignés avec et sans indicateur ; rien ne bouge quand il disparaît ; `label` en description du titre ; sans indicateur ni `sectionIndicators`, aucune colonne (D-698) | réglable par l'app (`indicator`, `sectionIndicators`) | `IndicateurDeSection`, `SansIndicateur` |
 | Le texte masqué du rangement reste dans le Drawer (`relative`) : il ne fait défiler aucun parent (D-630) | verrouillé | `TexteMasqueDansLeDefilement` |
 | Accès refusé : cadenas, « Vous n'avez pas accès à cet élément », phrase, « Demander l'accès » facultatif ; passe avant les autres états et ne montre aucune donnée (D-351) | réglable par l'app (`isForbidden`) | `AccesRefuse` |
 | Mode formulaire : pied collé en bas (« Annuler », action principale), Mod+Entrée envoie, Échap annule et demande avant de perdre une saisie (D-509) | réglable par l'app (`form`) | `FormulaireDansLePanneau` |
@@ -148,6 +154,7 @@ Ordre de tabulation : actions de l'en-tête, puis, par section, titre, actions d
 ## Accessibilité
 - Repère `complementary` nommé « Détail » (fourni par AppShell).
 - Chaque section est un groupe nommé par son titre ; les lignes forment une liste de descriptions (`dl`, `dt`, `dd`).
+- Indicateur de section : le point et le nombre sont décoratifs (`aria-hidden`) ; `label` est la description du bouton du titre (`aria-describedby`) : « Maintenant, développé, 1 question en attente ». Le nom du bouton et de la section reste le titre (D-698). En couleurs forcées, la forme du point dit le ton (D-497).
 - Chaque action a un nom qui reprend le libellé (« Modifier l'échéance »).
 - Titre de l'objet : titre de niveau 2. Actions de l'en-tête : groupe « Actions sur {title} » ; actions de section : « Actions sur {titre de la section} ».
 - Squelettes : `role="status"`, « Chargement… » ; erreur : `role="alert"`.
@@ -165,7 +172,7 @@ Uniquement dans le slot `detail` d'AppShell.
 Contient `IconButton`, `DropdownMenu`, `Toggle` (D-136), `Button` (D-100) et `Tooltip`. Forme déclarative : `ActionBar` (D-110), `Badge` (D-160), `SkeletonGroup` et `Skeleton` (D-165), `EmptyState` (D-166), et `FormattedValue` (D-170). Peut contenir `InlineEdit` comme valeur (D-324) et `Accordion` dans une section (D-321).
 
 ## Décisions
-D-007, D-015, D-018, D-025, D-026, D-040, D-047, D-057, D-058, D-059, D-060, D-061, D-084, D-085, D-110, D-113, D-116, D-160, D-165, D-166, D-170, D-171, D-180, D-181, D-182, D-183, D-184, D-185, D-240, D-241, D-242, D-321, D-324, D-399, D-433, D-509, D-510, D-511
+D-007, D-015, D-018, D-025, D-026, D-040, D-047, D-057, D-058, D-059, D-060, D-061, D-084, D-085, D-110, D-113, D-116, D-160, D-165, D-166, D-170, D-171, D-180, D-181, D-182, D-183, D-184, D-185, D-240, D-241, D-242, D-321, D-324, D-399, D-433, D-509, D-510, D-511, D-698
 
 ## Questions ouvertes
 Aucune.
