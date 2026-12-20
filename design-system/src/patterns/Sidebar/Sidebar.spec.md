@@ -1,6 +1,6 @@
 # Sidebar
-Statut : validé (2026-11-21, v1 et v2) — Version : depuis 0.1.0 ; hauteur des lignes et espace de travail : 1.1.0 (D-368, D-369) ; icône de l'espace : 1.3.0 (D-379), par délégation de l'utilisateur ; renommage sur place : 1.48.0 (D-489)
-Validation : docs/validation/components/Sidebar-v1.html (sections et éléments sur deux lignes), docs/validation/components/Sidebar-v2.html (éléments du haut), docs/validation/components/Sidebar-footer-v1.html (pied : par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Sidebar-v3.html (trait et ouverture dépliée, D-420), docs/validation/components/Sidebar-v4.html (points de même taille, D-421 : par délégation de l'utilisateur, 2026-11-26), docs/validation/components/Sidebar-renommage-v1.html (renommage sur place, D-489)
+Statut : validé (2026-11-21, v1 et v2) — Version : depuis 0.1.0 ; hauteur des lignes et espace de travail : 1.1.0 (D-368, D-369) ; icône de l'espace : 1.3.0 (D-379), par délégation de l'utilisateur ; renommage sur place : 1.48.0 (D-489) ; section d'entité : 3.15.0 (D-692), par délégation de l'utilisateur
+Validation : docs/validation/components/Sidebar-v1.html (sections et éléments sur deux lignes), docs/validation/components/Sidebar-v2.html (éléments du haut), docs/validation/components/Sidebar-footer-v1.html (pied : par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Sidebar-v3.html (trait et ouverture dépliée, D-420), docs/validation/components/Sidebar-v4.html (points de même taille, D-421 : par délégation de l'utilisateur, 2026-11-26), docs/validation/components/Sidebar-renommage-v1.html (renommage sur place, D-489), docs/validation/components/Sidebar-entite-v1.html (section d'entité, D-692)
 
 ## Rôle
 Navigation principale d'une app, dans la colonne de gauche d'AppShell. Elle choisit la **page** ; elle n'ouvre ni ne ferme jamais d'onglet de vue (D-021).
@@ -35,6 +35,8 @@ Ne pas l'utiliser pour :
 ### `Sidebar.Section`
 Titre en `--fs-sm`, `--fg-3`, sans majuscules, suivi d'un chevron. Un clic sur le titre replie ou déplie la section.
 
+**Section d'entité** (`avatar`, D-692) : les éléments d'une personne, d'un agent ou d'un compte. Le titre devient une ligne d'élément, de la hauteur d'un `Sidebar.Item` : `Avatar` de 24 px (fond `--selected`, D-169 ; masqué aux lecteurs d'écran, le nom est écrit à côté), nom en `--fg`, chevron, puis à droite le compteur gris (`count`, nommé par `countLabel`) ou le point « En cours » (`indicator`) ; les actions du survol prennent leur place (D-053). Elle reste affichée sans élément, ses actions alors toujours visibles : c'est par elles qu'on crée le premier élément. Ses éléments sont au premier niveau : un `TreeItem` y garde ses enfants (pas de troisième niveau, D-056).
+
 ### `Sidebar.Workspace` (D-231)
 Nom de l'espace ouvert, puis chevron haut-bas en `--fg-3`, sans repère ni avatar : l'avatar du compte, juste en dessous, reste le seul du pied (D-369). Il ouvre un `DropdownMenu` au-dessus du pied : section « Espaces de travail » en choix unique, l'espace ouvert coché, puis un trait et les actions de l'app. Un seul espace sans action : simple étiquette.
 
@@ -63,6 +65,9 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | `Sidebar.Section` : `id`, `title` | — | — (obligatoires) | Section repliable. |
 | `Sidebar.Section` : `limit` | `number` | `5` | Nombre d'éléments affichés avant « Afficher plus (n) » (D-045). |
 | `Sidebar.Section` : `actions` | `{ icon, label, onPress, menu, pinned }[]` (2 au plus) | aucune | Actions du titre de la section, à droite, en boutons-icônes de 22 px ; visibles au survol, au focus clavier et menu ouvert (D-386, D-392). Exemple : « + » pour créer un élément de la section. `pinned` : toujours visible, pour un réglage de la liste comme un filtre ou un tri, placée après les autres (D-625). |
+| `Sidebar.Section` : `avatar` | `ReactElement<AvatarProps>` | aucun | Section d'entité (D-692) : l'avatar de l'entité, rendu à 24 px. Sa teinte (`hue`, sinon tirée du nom) n'apparaît qu'en `color="tinted"`. |
+| `Sidebar.Section` : `count`, `countLabel` | `number`, `string` | aucun | Section d'entité : compteur gris à droite du titre, « 99+ » au-delà de 99 ; `countLabel` le nomme (lu, et en info-bulle). Exclu avec `indicator`. |
+| `Sidebar.Section` : `indicator` | `"activity"` | aucun | Section d'entité : point gris « En cours » qui pulse, celui de `Sidebar.Item` (D-055). Exclu avec `count`. |
 | `Sidebar.Section` : `scroll` | `boolean` | — | Obsolète depuis 2.6.0, sans effet : toute section qui déborde défile seule (D-623). |
 | `Sidebar.TreeItem` : `id`, `title` | — | — (obligatoires) | Élément sur deux lignes. |
 | `Sidebar.TreeItem` : `subtitle`, `meta`, `status`, `children`, `actions` | — | aucun | Sous-titre, étiquette, icône d'état, enfants, actions du menu « … ». |
@@ -102,7 +107,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | Sélectionné | Fond `--selected`, fixe au survol : un clic sur l'élément sélectionné ne fait rien (D-039). Le texte tertiaire passe en `--fg-2` (contraste AA). |
 | Focus clavier | Anneau de focus `--accent`, tracé sur le bord du fond, à l'intérieur de la ligne : il ne touche jamais la ligne voisine (D-395). |
 | Section repliée | Chevron vers la droite ; contenu masqué. |
-| Section vide | La section n'est pas affichée. |
+| Section vide | La section n'est pas affichée. Une section d'entité reste affichée, ses actions visibles au repos (D-692). |
 
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
@@ -122,6 +127,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | Action de titre de section épinglée (`pinned`), visible au repos, menu de choix (D-625) | verrouillé | `ActionEpinglee` |
 | Élément compact sur une ligne : hauteur d'un élément, étiquette à droite, sous-titre masqué (D-626) | verrouillé | `LigneCompacte` |
 | Ligne compacte avec état en tête : icône et couleur par état, plus de points à droite (D-628) | verrouillé | `EtatEnTete` |
+| Section d'entité : titre en ligne d'élément (avatar, nom, compteur ou « En cours »), affichée même vide, actions visibles quand elle est vide (D-692) | réglable par app (`avatar`, `count`, `indicator`) | `SectionDEntite` |
 | Aucune animation au repli des sections et des enfants (D-026) | verrouillé | `Sections` |
 | Entrées fixes : en bas, hors du défilement, même sélection que la navigation (D-230, D-232) | verrouillé | `PiedFixe` |
 | Espace de travail : icône de dossier (ou `icon`) puis le nom, sans repère d'initiale (D-369, D-379) ; menu au-dessus, espace ouvert coché ; choisir l'espace ouvert ne fait rien ; un seul espace sans action : étiquette (D-231) | verrouillé | `EspaceDeTravail`, `EspaceUnique` |
@@ -163,10 +169,10 @@ Sans objet : une section qui ne peut pas charger son contenu affiche une ligne �
 Uniquement dans la zone `sidebar` d'AppShell. Une seule sidebar par fenêtre.
 
 ## Composition
-Contient `IconButton`, `Tooltip`, `DropdownMenu` et le champ d'`InlineEdit` (renommage, D-489). Utilisée par `AppShell`.
+Contient `IconButton`, `Tooltip`, `DropdownMenu`, `Avatar` (compte, section d'entité) et le champ d'`InlineEdit` (renommage, D-489). Utilisée par `AppShell`.
 
 ## Décisions
-D-002, D-003, D-006, D-007, D-016, D-017, D-019, D-021, D-026, D-039, D-040, D-042, D-043, D-044, D-045, D-046, D-052, D-053, D-054, D-055, D-056, D-230, D-231, D-232, D-260, D-337, D-338, D-368, D-369, D-381, D-385, D-386, D-392, D-393, D-395, D-420, D-421, D-489
+D-002, D-003, D-006, D-007, D-016, D-017, D-019, D-021, D-026, D-039, D-040, D-042, D-043, D-044, D-045, D-046, D-052, D-053, D-054, D-055, D-056, D-230, D-231, D-232, D-260, D-337, D-338, D-368, D-369, D-381, D-385, D-386, D-392, D-393, D-395, D-420, D-421, D-489, D-692
 
 ## Questions ouvertes
 Aucune.

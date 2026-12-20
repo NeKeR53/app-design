@@ -3,7 +3,7 @@
  * licence Apache 2.0. Spec : Sidebar.spec.md (v1 et v2 ; pied : D-230 à D-232).
  */
 import { RowActions } from "../../lib/rowActivity";
-import { Children, createContext, isValidElement, memo, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject, type SyntheticEvent } from "react";
+import { Children, cloneElement, createContext, isValidElement, memo, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { Button, Tree, TreeItem, TreeItemContent } from "react-aria-components/Tree";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
@@ -14,7 +14,7 @@ import { Spinner } from "../../components/Spinner/Spinner";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { DropdownMenu, useRowMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { Tooltip } from "../../components/Tooltip/Tooltip";
-import { Avatar } from "../../components/Avatar/Avatar";
+import { Avatar, type AvatarProps } from "../../components/Avatar/Avatar";
 import { HintTooltip, OverflowTooltip } from "../../components/Tooltip/OverflowTooltip";
 import { InlineEdit } from "../../components/InlineEdit/InlineEdit";
 
@@ -115,7 +115,20 @@ export interface SidebarSectionProps {
   actions?: SidebarAction[];
   /** @deprecated Sans effet depuis 2.6.0 : toute section qui déborde défile seule (D-623). */
   scroll?: boolean;
-  children: ReactNode;
+  /**
+   * Section d'entité (D-692) : une personne, un agent ou un compte, avec ses éléments dessous. Le titre devient une
+   * ligne d'élément : cet avatar (24 px, masqué aux lecteurs d'écran, le nom est écrit à côté), le titre en `--fg`, le
+   * chevron, puis `count` ou `indicator`. La section reste affichée sans élément ; ses actions sont alors toujours
+   * visibles, pour qu'on puisse en créer un.
+   */
+  avatar?: ReactElement<AvatarProps>;
+  /** Section d'entité : compteur gris à droite du titre, « 99+ » au-delà (D-044, D-692). Exclu avec `indicator`. */
+  count?: number;
+  /** Nom du compteur, lu et montré en info-bulle (« 2 questions vous attendent »). */
+  countLabel?: string;
+  /** Section d'entité : point « En cours » qui pulse, celui de `Sidebar.Item` (D-055, D-692). Exclu avec `count`. */
+  indicator?: "activity";
+  children?: ReactNode;
 }
 
 export interface SidebarAccountProps {
@@ -778,7 +791,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
 }
 
 /* ---------- Sidebar.Section ---------- */
-function Section({ id, title, limit = 5, actions, children }: SidebarSectionProps) {
+function Section({ id, title, limit = 5, actions, avatar, count, countLabel, indicator, children }: SidebarSectionProps) {
   const m = useMessages();
   const ctx = useSidebar();
   const list = Children.toArray(children).filter(isValidElement);
@@ -786,21 +799,53 @@ function Section({ id, title, limit = 5, actions, children }: SidebarSectionProp
   const all = ctx.showAll(id) || list.slice(limit).some((c) => ctx.containsSelected(c));
   const shown = all ? list : list.slice(0, limit);
   const rest = list.length - limit;
+  // Section d'entité vide (D-692) : ses actions restent visibles, seul moyen d'y créer un élément.
+  const shownActions = avatar && list.length === 0 ? actions?.map((a) => ({ ...a, pinned: true })) : actions;
+  const countText = count === undefined ? null : count > 99 ? "99+" : String(count);
   return (
-    <TreeItem id={id} textValue={title} className={cx("group mt-2.5 flex h-7 cursor-default items-center rounded-md px-2 text-sm text-fg-3 outline-none data-hovered:text-fg-2", focusRing)}>
+    <TreeItem
+      id={id}
+      textValue={title}
+      data-entity={avatar ? "" : undefined}
+      className={cx(
+        "group flex cursor-default items-center rounded-md px-2 outline-none",
+        // Hauteur et écart d'une ligne d'élément (D-368, D-395) : bordures transparentes de 2 px, fond rogné dedans.
+        avatar ? "mt-1 h-(--row-h) gap-2 border-y-2 border-transparent bg-clip-padding text-fg data-hovered:bg-hover" : "mt-2.5 h-7 text-sm text-fg-3 data-hovered:text-fg-2",
+        focusRing,
+      )}
+    >
       <TreeItemContent>
         {({ isExpanded }) => (
           <>
-            <span className="flex items-center gap-1">
-              {title}
-              <ChevronDown size={12} className={cx(!isExpanded && "-rotate-90")} />
-            </span>
-            {actions?.length ? (
-              <>
-                <span className="flex-1" />
-                <Actions actions={actions} />
-              </>
+            {avatar ? (
+              // L'avatar de la sidebar a le fond `--selected` (D-169), comme celui du compte.
+              <span aria-hidden className="contents [--avatar-bg:var(--selected)]">
+                {cloneElement(avatar, { size: "sm" })}
+              </span>
             ) : null}
+            <span className={cx("flex min-w-0 items-center gap-1", avatar && "font-medium")}>
+              {avatar ? <OverflowTooltip text={title} beside /> : title}
+              <ChevronDown size={12} className={cx("shrink-0 text-fg-3", !isExpanded && "-rotate-90")} />
+            </span>
+            {avatar || actions?.length ? <span className="flex-1" /> : null}
+            {avatar && indicator ? (
+              <HintTooltip label={m.activity} frameClass="mx-1 inline-grid place-items-center text-fg-3">
+                {INDICATORS.activity.icon}
+              </HintTooltip>
+            ) : null}
+            {avatar && countText && !indicator ? (
+              // Comme celui d'un élément : les actions du survol prennent sa place (D-053).
+              <HintTooltip
+                label={countLabel ?? countText}
+                frameClass={cx(
+                  "px-1 text-sm text-fg-3 tabular-nums",
+                  Boolean(actions?.length) && list.length > 0 && "group-data-focus-visible:hidden group-data-hovered:hidden group-data-menu-open:hidden",
+                )}
+              >
+                {countText}
+              </HintTooltip>
+            ) : null}
+            {shownActions?.length ? <Actions actions={shownActions} /> : null}
           </>
         )}
       </TreeItemContent>

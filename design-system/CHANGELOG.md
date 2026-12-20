@@ -2,6 +2,13 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.15.0] — 2026-12-20
+
+### Ajouté
+- `Sidebar.Section` : section d'entité (D-692). `avatar` (un `Avatar`, rendu à 24 px) fait du titre une ligne d'élément, pour les éléments d'une personne, d'un agent ou d'un compte : avatar, nom, chevron, puis `count` (compteur gris, nommé par `countLabel`) ou `indicator="activity"` (« En cours ») ; les actions du survol prennent leur place. Une section d'entité reste affichée sans élément, ses actions alors visibles au repos.
+- `Avatar` : `hue` (teinte d'identité donnée par l'app, avant celle tirée du nom) et `icon` (une icône à la place des initiales) (D-692).
+- Exports `hueOf` et `HUES` : la teinte stable tirée d'un texte, pour qu'une app la tire d'un identifiant.
+
 ## [3.14.0] — 2026-12-20
 
 ### Ajouté

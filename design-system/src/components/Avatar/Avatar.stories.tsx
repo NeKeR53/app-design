@@ -88,3 +88,32 @@ export const AuClic: Story = {
     await expect(args.onPress).toHaveBeenCalledTimes(2);
   },
 };
+
+/** Icône à la place des initiales, et teinte imposée par l'app plutôt que tirée du nom (D-692). */
+export const IconeEtTeinte: Story = {
+  render: () => (
+    <div className="flex items-center gap-3">
+      <Avatar
+        name="Assistant"
+        size="sm"
+        hue="teal"
+        icon={
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <circle cx="12" cy="12" r="8" />
+          </svg>
+        }
+      />
+      <Avatar name="Veille clients" size="sm" hue="orange" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const assistant = c.getByRole("img", { name: "Assistant" });
+    // L'icône remplace les initiales ; le nom reste le nom accessible.
+    await expect(assistant).not.toHaveTextContent("A");
+    await expect(assistant.querySelector("svg")).not.toBeNull();
+    // La teinte imposée passe devant celle du nom.
+    await expect(assistant.getAttribute("style")).toContain("--hue-teal");
+    await expect(c.getByRole("img", { name: "Veille clients" }).getAttribute("style")).toContain("--hue-orange");
+  },
+};

@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "3.14.0";
+export const SOCLE_VERSION = "3.15.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -66,6 +66,7 @@ export type { SearchInputProps, SearchCriteria, SearchSuggestion, SearchTag } fr
 export { Badge, BadgeDot } from "./components/Badge/Badge";
 export type { BadgeProps, BadgeDotProps, StatusTone } from "./components/Badge/Badge";
 export type { Hue } from "./lib/hue";
+export { HUES, hueOf } from "./lib/hue";
 export { Avatar } from "./components/Avatar/Avatar";
 export type { AvatarProps } from "./components/Avatar/Avatar";
 export { ProgressBar } from "./components/ProgressBar/ProgressBar";

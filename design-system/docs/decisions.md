@@ -5205,3 +5205,11 @@
 - Raison : voir tout ce qui tourne et l'arrêter ou l'ouvrir depuis la pastille, avec les mêmes briques que la carte de question.
 - Options écartées : ListBox à sélection (rien à choisir, seulement des actions) ; menu déroulant (actions trop petites, pas de place pour la durée ni l'avancement).
 - Validation : docs/validation/components/FloatingPill-v2.html (par délégation de l'utilisateur)
+
+## D-692 — Section d'entité dans la sidebar
+- Date : 2026-12-20
+- Portée : Sidebar (`Sidebar.Section` : `avatar`, `count`, `countLabel`, `indicator`), Avatar (`hue`, `icon`), exports `hueOf` et `HUES`.
+- Décision : une section peut représenter une entité (personne, agent, compte) qui a ses éléments dessous. Avec `avatar`, son titre devient une ligne d'élément de la hauteur d'un `Sidebar.Item` (bordures transparentes de 2 px, D-395) : `Avatar` de 24 px au fond `--selected` (D-169), masqué aux lecteurs d'écran, nom en `--fg`, chevron, puis le compteur gris (`count`, « 99+ », nommé par `countLabel`) ou le point « En cours » (`indicator`) ; les actions du survol prennent leur place (D-053). Elle reste affichée sans élément, ses actions alors visibles au repos (c'est par elles qu'on crée le premier). Un clic sur le titre replie la section, comme toute section. `Avatar` prend une teinte donnée par l'app (`hue`, sinon tirée du nom, D-468) et une icône à la place des initiales (`icon`), pour une identité qui n'est pas une personne nommée.
+- Raison : une app d'agents (Alfred, AP-6) montre chaque agent comme une entrée toujours visible, avec son état et ses conversations repliables dessous. Un titre de section seul ne dit ni qui est l'agent ni ce qu'il fait, et disparaît quand l'agent n'a pas encore de conversation. Le même besoin vaut pour des boîtes de messagerie par compte ou des fils par personne.
+- Options écartées : un `Sidebar.Item` à sous-pages (les conversations ont leurs délégués en enfants : troisième niveau, exclu par D-056) ; un `TreeItem` parent (même raison, et pas d'avatar) ; un avatar de 20 px (une quatrième taille d'Avatar pour un gain de 4 px ; le compte du pied tient déjà 24 px dans une ligne d'élément) ; garder les sections vides cachées (l'agent sans conversation disparaît).
+- Validation : docs/validation/components/Sidebar-entite-v1.html (par délégation de l'utilisateur)

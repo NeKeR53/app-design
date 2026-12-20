@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Section d'entité de la sidebar — validation</title>
+<style>
+:root{--surface:#fff;--side:#f3f3f3;--field:#e9e9e9;--selected:#e2e2e2;--hover:#ebebeb;--line:#e4e4e4;--fg:#1a1a1a;--fg-2:#5c5c5c;--fg-3:#6b6b6b;--success:#15803d;--warning:#b45309;--running:#2563eb;
+--teal:#0f766e;--orange:#c2410c;--steel:#475569;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color-scheme:light}
+:root[data-theme=dark]{--surface:#181818;--side:#222;--field:#2a2a2a;--selected:#333;--hover:#2c2c2c;--line:#333;--fg:#ececec;--fg-2:#ababab;--fg-3:#8f8f8f;--success:#5cc98a;--warning:#e3a453;--running:#6b9cf5;--teal:#5eead4;--orange:#fdba74;--steel:#cbd5e1;color-scheme:dark}
+body{margin:0;background:var(--surface);color:var(--fg);font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 8px}
+.status{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:color-mix(in oklab,var(--success) 15%,var(--surface));color:var(--success)}
+.bar{position:sticky;top:0;display:flex;gap:8px;padding:8px 0;background:var(--surface);border-bottom:1px solid var(--line)}
+button{font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--fg);padding:4px 10px;cursor:pointer}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.side{width:260px;max-width:100%;background:var(--side);border:1px solid var(--line);border-radius:12px;padding:6px;font-size:13px}
+.sec{display:flex;align-items:center;gap:4px;height:28px;padding:0 8px;color:var(--fg-3);font-size:12px;margin-top:8px}
+.row{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:8px;margin:2px 0}
+.row.sel{background:var(--selected)}
+.ent{color:var(--fg);font-weight:500;margin-top:4px}
+.ent:hover{background:var(--hover)}
+.av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;flex:none;background:var(--selected)}
+.ic{width:16px;height:16px;display:grid;place-items:center;flex:none;color:var(--fg-2)}
+.q{color:var(--warning)}.run{color:var(--running)}
+.sp{flex:1}.count{color:var(--fg-3);font-variant-numeric:tabular-nums;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--fg-3);animation:p 1.4s ease-in-out infinite}@keyframes p{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.plus{width:22px;height:22px;border-radius:4px;display:grid;place-items:center;color:var(--fg-2)}
+.chev{color:var(--fg-3);font-size:10px}
+.cap{color:var(--fg-2);font-size:12.5px;margin:6px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+</style></head><body><main>
+<h1>Section d'entité de la sidebar</h1>
+<p><span class="status">VALIDÉ le 2026-12-20 — par délégation de l'utilisateur</span> · socle-ui 3.15.0 · demande : Alfred, AP-6 (une entrée par agent)</p>
+<div class="bar"><button id="th">Mode sombre</button></div>
+
+<h2>Besoin</h2>
+<p>Une app d'agents montre chaque agent comme une <b>entrée toujours visible</b> du menu de gauche : son avatar, son nom, son état (au travail, ou nombre de questions qui attendent l'utilisateur), puis ses conversations, repliables. « + » démarre une conversation avec lui. Le besoin est générique : boîtes de messagerie par compte, fils par personne, sessions par projet.</p>
+
+<h2>Actuellement (3.14.0)</h2>
+<div class="grid2">
+<div>
+<div class="side">
+<div class="sec">Conversations d'Alfred <span class="chev">▾</span></div>
+<div class="row sel"><span class="ic q">?</span>Préparer la réunion</div>
+<div class="row"><span class="ic">○</span>Résumé de la semaine</div>
+<div class="sec">Veille clients <span class="chev">▾</span></div>
+<div class="row"><span class="ic run">◌</span>Relances de décembre</div>
+</div>
+<p class="cap">Un titre de section gris, sans visage ni état. « Comptable », sans conversation, n'apparaît pas : une section vide est cachée.</p>
+</div>
+<div><p>Options du socle examinées :</p>
+<ul>
+<li><code>Sidebar.Item</code> à sous-pages : les conversations ont leurs délégués en enfants, ce qui ferait un troisième niveau (exclu, D-056).</li>
+<li><code>TreeItem</code> parent : même raison, et pas d'avatar.</li>
+<li>Titre de section : ni avatar, ni état, caché quand il est vide.</li>
+</ul></div>
+</div>
+
+<h2>Proposition (D-692)</h2>
+<div class="grid2">
+<div>
+<div class="side">
+<div class="row ent"><span class="av" style="color:var(--steel)">◎</span>Alfred <span class="chev">▾</span><span class="sp"></span><span class="count" title="2 questions vous attendent">2</span></div>
+<div class="row sel"><span class="ic q">?</span>Préparer la réunion</div>
+<div class="row"><span class="ic">○</span>Résumé de la semaine</div>
+<div class="row ent"><span class="av" style="color:var(--orange)">VC</span>Veille clients <span class="chev">▾</span><span class="sp"></span><span class="dot" title="En cours"></span></div>
+<div class="row"><span class="ic run">◌</span>Relances de décembre</div>
+<div class="row ent"><span class="av" style="color:var(--teal)">C</span>Comptable <span class="chev">▾</span><span class="sp"></span><span class="plus">+</span></div>
+</div>
+<p class="cap">Avatar de 24 px, nom en couleur de texte, compteur gris ou point « En cours ». La section vide reste, son « + » visible.</p>
+</div>
+<div>
+<table>
+<tr><th>Option</th><th>Effet</th></tr>
+<tr><td><code>avatar</code></td><td>Un <code>Avatar</code> (nom, <code>hue</code>, <code>icon</code>) ; le titre devient une ligne d'élément.</td></tr>
+<tr><td><code>count</code>, <code>countLabel</code></td><td>Compteur gris, nommé (« 2 questions vous attendent »).</td></tr>
+<tr><td><code>indicator="activity"</code></td><td>Point « En cours », celui de <code>Sidebar.Item</code>.</td></tr>
+<tr><td><code>Avatar.hue</code>, <code>Avatar.icon</code></td><td>Teinte donnée par l'app (tirée de l'identifiant) ; icône pour un assistant.</td></tr>
+</table>
+<p>Version mineure : tout est facultatif, une section sans <code>avatar</code> ne change pas.</p>
+</div>
+</div>
+
+<h2>Grille</h2>
+<table>
+<tr><th>Question</th><th>Réponse</th></tr>
+<tr><td>États</td><td>Survol : fond <code>--hover</code>, les actions remplacent le compteur. Focus : anneau dans la ligne (D-395). Repliée : chevron vers la droite. Vide : affichée, actions visibles.</td></tr>
+<tr><td>Clavier</td><td>Celui d'une section : flèches, droite déplie, gauche replie, Entrée replie ou déplie.</td></tr>
+<tr><td>Densité</td><td>Hauteur d'un <code>Sidebar.Item</code> dans les deux densités ; avatar de 24 px comme le compte du pied.</td></tr>
+<tr><td>Accessibilité</td><td>Avatar masqué (le nom est écrit) ; compteur et point nommés, avec info-bulle.</td></tr>
+<tr><td>Niveau de réglage</td><td>Réglable par app (<code>avatar</code>, <code>count</code>, <code>indicator</code>) ; le rendu est verrouillé.</td></tr>
+</table>
+
+<h2>Avant / après</h2>
+<table>
+<tr><th></th><th>Avant (3.14.0)</th><th>Après (3.15.0)</th></tr>
+<tr><td>Titre</td><td>Texte gris, petit</td><td>Avatar, nom en <code>--fg</code>, hauteur d'un élément</td></tr>
+<tr><td>État</td><td>Aucun</td><td>Compteur ou « En cours »</td></tr>
+<tr><td>Section vide</td><td>Cachée</td><td>Affichée, actions visibles (section d'entité seulement)</td></tr>
+<tr><td>Avatar</td><td>Initiales, teinte du nom</td><td>+ icône, + teinte donnée par l'app</td></tr>
+<tr><td>Tests</td><td>—</td><td>Stories <code>SectionDEntite</code>, <code>IconeEtTeinte</code></td></tr>
+</table>
+</main>
+<script>document.getElementById("th").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark"}</script>
+</body></html>

@@ -1,11 +1,12 @@
 /*
- * Avatar : image ou initiales, sur fond neutre, ou teinté (`color="tinted"`). Spec : Avatar.spec.md. Décisions : D-163, D-468, D-552.
+ * Avatar : image, initiales ou icône, sur fond neutre, ou teinté (`color="tinted"`). Spec : Avatar.spec.md. Décisions : D-163,
+ * D-468, D-552, D-692.
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "react-aria-components/Button";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { Tooltip } from "../Tooltip/Tooltip";
-import { hueOf, hueStyle } from "../../lib/hue";
+import { hueOf, hueStyle, type Hue } from "../../lib/hue";
 
 export interface AvatarProps {
   /** Nom de la personne ou de l'élément : nom accessible et source des initiales. */
@@ -21,7 +22,23 @@ export interface AvatarProps {
   onPress?: () => void;
   /** Nom de l'action, avec `onPress` : nom accessible du bouton et info-bulle (« Responsable : Camille Martin, changer »). */
   label?: string;
+  /**
+   * Teinte d'identité, visible en `color="tinted"` (D-692). Défaut : tirée du nom (D-468). Pour qu'une identité garde
+   * sa couleur quand son nom change, l'app la tire de son identifiant (`hueOf(id)`).
+   */
+  hue?: Hue;
+  /**
+   * Icône à la place des initiales, sans image (D-692) : une identité qui n'est pas une personne nommée, comme un
+   * assistant fourni par l'app. 14, 16 ou 20 px selon la taille.
+   */
+  icon?: ReactNode;
 }
+
+const ICON = {
+  sm: "[&>svg]:size-3.5",
+  md: "[&>svg]:size-4",
+  lg: "[&>svg]:size-5",
+} as const;
 
 const SIZE = {
   sm: "size-6 text-[10px]",
@@ -40,20 +57,28 @@ export function initials(name: string): string {
 }
 
 /** Cercle de 24, 32 ou 40 px : l'image, ou les initiales sur fond neutre (D-163). */
-export function Avatar({ name, src, size = "md", onPress, label }: AvatarProps) {
+export function Avatar({ name, src, size = "md", onPress, label, hue, icon }: AvatarProps) {
   const [failed, setFailed] = useState<string | null>(null);
   const showImage = src && failed !== src;
   const avatar = (
     <span
       role="img"
       aria-label={name}
-      {...hueStyle(hueOf(name))}
+      {...hueStyle(hue ?? hueOf(name))}
       className={cx(
         "socle-avatar inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-(--avatar-bg,var(--field)) font-sans leading-none font-semibold text-fg select-none",
         SIZE[size],
       )}
     >
-      {showImage ? <img src={src} alt="" className="block size-full object-cover" onError={() => setFailed(src)} /> : <span aria-hidden>{initials(name)}</span>}
+      {showImage ? (
+        <img src={src} alt="" className="block size-full object-cover" onError={() => setFailed(src)} />
+      ) : icon ? (
+        <span aria-hidden className={cx("inline-grid place-items-center", ICON[size])}>
+          {icon}
+        </span>
+      ) : (
+        <span aria-hidden>{initials(name)}</span>
+      )}
     </span>
   );
   if (!onPress) return avatar;

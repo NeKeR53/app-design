@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Sidebar } from "./Sidebar";
 import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
+import { Avatar } from "../../components/Avatar/Avatar";
 import { ArrowDownToLine, MoreHorizontal, Plus } from "../../icons";
 
 const archived = fn();
@@ -905,5 +906,66 @@ export const SectionsQuiDefilent: Story = {
     await expect(agents!.scrollTop).toBeGreaterThan(0);
     await expect(body().getByText("Produit 1").getBoundingClientRect().top).toBe(product);
     await expect(body().getByText("Usine").getBoundingClientRect().top).toBe(entry);
+  },
+};
+
+/**
+ * Section d'entité (D-692) : un agent, une personne ou un compte, avec ses éléments dessous. Avatar, nom, compteur ou
+ * point « En cours » ; la section vide reste affichée, son « + » visible.
+ */
+export const SectionDEntite: Story = {
+  globals: { density: "desktop" },
+  render: () => (
+    <div className="h-[520px] w-(--side-w)">
+      <Sidebar selectedId="c1" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
+        <Sidebar.Section
+          id="assistant"
+          title="Assistant"
+          avatar={<Avatar name="Assistant" hue="steel" icon={<Doc />} />}
+          count={2}
+          countLabel="2 questions vous attendent"
+          actions={[{ icon: <Plus />, label: "Nouvelle conversation avec Assistant" }]}
+        >
+          <Sidebar.TreeItem compact state="question" id="c1" title="Préparer la réunion" />
+          <Sidebar.TreeItem compact state="idle" id="c2" title="Résumé de la semaine" />
+        </Sidebar.Section>
+        <Sidebar.Section
+          id="veille"
+          title="Veille clients"
+          avatar={<Avatar name="Veille clients" hue="orange" />}
+          indicator="activity"
+          actions={[{ icon: <Plus />, label: "Nouvelle conversation avec Veille clients" }]}
+        >
+          <Sidebar.TreeItem compact state="running" id="v1" title="Relances de décembre" />
+        </Sidebar.Section>
+        <Sidebar.Section
+          id="compta"
+          title="Comptable"
+          avatar={<Avatar name="Comptable" />}
+          actions={[{ icon: <Plus />, label: "Nouvelle conversation avec Comptable" }]}
+        />
+        <Sidebar.Section id="plain" title="Section ordinaire">
+          <Sidebar.Item id="x" icon={<Doc />} label="Élément de référence" />
+        </Sidebar.Section>
+      </Sidebar>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const head = c.getByRole("row", { name: /^Assistant/ });
+    // Une ligne d'élément : la hauteur d'un élément, l'avatar masqué (le nom est écrit à côté).
+    const ref = c.getByRole("row", { name: /^Élément de référence/ });
+    await expect(Math.round(head.getBoundingClientRect().height)).toBe(Math.round(ref.getBoundingClientRect().height));
+    await expect(within(head).queryByRole("img", { name: "Assistant" })).toBeNull();
+    await expect(head.querySelector(".socle-avatar")).not.toBeNull();
+    await expect(within(head).getByRole("img", { name: "2 questions vous attendent" })).toHaveTextContent("2");
+    await expect(within(c.getByRole("row", { name: /^Veille clients/ })).getByRole("img", { name: "Activité en cours" })).toBeVisible();
+    // Sans élément, la section reste là, son « + » visible au repos ; une section ordinaire garde le sien au survol.
+    await expect(c.getByRole("row", { name: /^Comptable/ })).toBeVisible();
+    await expect(c.getByRole("button", { name: "Nouvelle conversation avec Comptable" })).toBeVisible();
+    await expect(c.queryByRole("button", { name: "Nouvelle conversation avec Veille clients" })).toBeNull();
+    // Un clic sur l'en-tête replie les éléments, comme une section.
+    await userEvent.click(within(head).getByText("Assistant"));
+    await waitFor(() => expect(c.queryByRole("row", { name: /^Résumé de la semaine/ })).toBeNull());
   },
 };
