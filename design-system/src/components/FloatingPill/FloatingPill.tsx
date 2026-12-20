@@ -446,6 +446,13 @@ export interface FloatingCardProps {
   context?: string;
   /** La question, 120 caractères au plus. */
   question: string;
+  /**
+   * Texte préparé sous la question (D-695) : une réponse à dire, un extrait, 300 caractères au plus. Va à la ligne,
+   * jamais coupé. Se combine avec `items` ou `choices`, mais sert d'ordinaire seul, avec les actions.
+   */
+  body?: string;
+  /** Petite étiquette au-dessus du texte préparé, en `--fg-2` : « Réponse préparée ». Sans `body`, ignorée. */
+  bodyLabel?: string;
   /** Éléments numérotés, 4 au plus. Exclusif avec `choices`. */
   items?: readonly FloatingCardItem[];
   /** Élément choisi (à la voix ou au clic) : bord `--accent`. */
@@ -476,6 +483,8 @@ function FloatingCardView({
   avatarSrc,
   context,
   question,
+  body,
+  bodyLabel,
   items,
   selectedId,
   onSelect,
@@ -490,6 +499,7 @@ function FloatingCardView({
 }: FloatingCardProps) {
   const m = useMessages();
   const questionId = useId();
+  const bodyId = useId();
   const hint = voiceHint === false ? null : (voiceHint ?? m.floatingVoiceHint);
   const list = items ?? [];
   const opts = choices ?? [];
@@ -534,6 +544,21 @@ function FloatingCardView({
       <p id={questionId} className="m-0 text-lg leading-[1.4] [overflow-wrap:anywhere]">
         {question}
       </p>
+      {body && (
+        <div
+          role="group"
+          aria-labelledby={bodyLabel ? bodyId : undefined}
+          aria-label={bodyLabel ? undefined : m.floatingBody}
+          className="flex flex-col gap-1 rounded-lg bg-surface-side px-2.5 py-2"
+        >
+          {bodyLabel && (
+            <span id={bodyId} className="text-sm text-fg-2">
+              {bodyLabel}
+            </span>
+          )}
+          <p className="m-0 leading-[1.45] [overflow-wrap:anywhere]">{body}</p>
+        </div>
+      )}
       {list.length > 0 && (
         <ListBox
           aria-label={m.floatingItems}

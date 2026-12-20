@@ -702,6 +702,7 @@ export const italianMessages: SocleMessages = {
 	choiceSend: "Invia",
 	choiceCancel: "Annulla",
 	floatingListening: "In ascolto",
+	floatingBody: "Testo preparato",
 	floatingSpeaking: "Risposta ad alta voce",
 	floatingThinking: "Sto pensando…",
 	floatingMessage: "Il tuo messaggio",

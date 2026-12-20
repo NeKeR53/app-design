@@ -648,6 +648,7 @@ export const englishMessages: SocleMessages = {
 	choiceSend: "Send",
 	choiceCancel: "Cancel",
 	floatingListening: "Listening",
+	floatingBody: "Prepared text",
 	floatingSpeaking: "Speaking aloud",
 	floatingThinking: "Thinking…",
 	floatingMessage: "Your message",

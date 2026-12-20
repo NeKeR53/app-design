@@ -693,6 +693,8 @@ export interface SocleMessages {
   choiceCancel: string;
   /* FloatingPill, FloatingCard (D-684, D-685) */
   floatingListening: string;
+  /** Nom du texte préparé d'une carte flottante sans étiquette (D-695). */
+  floatingBody: string;
   /** Flux de la voix de l'assistant qui parle (D-694). */
   floatingSpeaking: string;
   floatingThinking: string;
@@ -1405,6 +1407,7 @@ export const frenchMessages: SocleMessages = {
   choiceSend: "Envoyer",
   choiceCancel: "Annuler",
   floatingListening: "Écoute en cours",
+  floatingBody: "Texte préparé",
   floatingSpeaking: "Réponse à voix haute",
   floatingThinking: "Réflexion en cours…",
   floatingMessage: "Votre message",

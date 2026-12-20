@@ -5230,3 +5230,11 @@
 - Raison : en conversation continue (Alfred, AP-12), l'utilisateur doit voir à tout moment si l'assistant écoute, réfléchit ou parle, et pouvoir arrêter sans clavier ni raccourci. `ask` montrait la réponse dite sans signe de voix, et l'écoute n'avait aucun bouton.
 - Options écartées : `ask` avec « Arrêter la voix » pour la parole (aucun signe que l'assistant parle, le message pris pour une question) ; une couleur de barres pour l'écoute en conversation (le micro ouvert reste le même signe, D-689) ; un chronomètre de silence dans la pastille (bruit visuel ; l'app tient la fin de la conversation).
 - Validation : docs/validation/components/FloatingPill-v3.html (par délégation de l'utilisateur)
+
+## D-695 — Texte préparé dans la carte flottante
+- Date : 2026-12-20
+- Portée : FloatingCard (`body`, `bodyLabel`), message `floatingBody`.
+- Décision : la carte flottante peut porter un texte préparé sous la question : un bloc `--surface-side` (rayon `--radius-lg`, marges 8 × 10 px), une étiquette facultative en `--fg-2` (« Réponse préparée »), puis le texte, qui va à la ligne et n'est jamais coupé (300 caractères au plus, limite tenue par l'app). Le bloc est un `group` nommé par l'étiquette, ou « Texte préparé ». Les actions restent dessous. Rien ne change sans `body`.
+- Raison : un assistant prépare un texte à valider avant de le dire ou de l'envoyer (Alfred, AP-13 : la question repérée en réunion et la réponse qu'il dira, avec « Dire » et « Annuler »). La question et les éléments (titre 50, détail 70) ne portent pas deux ou trois phrases ; `ask` n'a qu'un message d'une ligne et perd la question.
+- Options écartées : la réponse dans un élément numéroté (détail limité à 70 caractères, et un élément se choisit, ce qui n'a pas de sens ici) ; `ask` avec la réponse en message (la question repérée disparaît) ; le calque `PreviewOverlay` (plein écran, il couvre l'app de réunion pour deux phrases).
+- Validation : docs/validation/components/FloatingPill-v4.html (par délégation de l'utilisateur)

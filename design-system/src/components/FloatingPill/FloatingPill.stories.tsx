@@ -305,6 +305,43 @@ export const CarteClavier: StoryObj<typeof FloatingCard> = {
   },
 };
 
+/** Texte préparé sous la question (D-695) : une réponse à dire, va à la ligne, jamais coupée. */
+export const CarteTextePrepare: StoryObj<typeof FloatingCard> = {
+  render: (args) => <FloatingCard {...args} />,
+  args: {
+    name: "Alfred",
+    context: "Question en réunion",
+    question: "Quand la version 2 sera-t-elle livrée ?",
+    bodyLabel: "Réponse préparée",
+    body: "Ici Alfred. La version 2 part en recette lundi 4 janvier. La livraison est prévue le 15 janvier, si la recette ne trouve pas de défaut bloquant.",
+    actions: [
+      { id: "say", label: "Dire", isPrimary: true },
+      { id: "cancel", label: "Annuler" },
+    ],
+    voiceHint: false,
+    onAction: fn(),
+    onClose: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    const body = c.getByRole("group", { name: "Réponse préparée" });
+    await expect(within(body).getByText(/15 janvier/)).toBeInTheDocument();
+    await expect(c.queryByRole("listbox")).not.toBeInTheDocument();
+    await userEvent.click(c.getByRole("button", { name: "Dire" }));
+    await expect(args.onAction).toHaveBeenLastCalledWith("say");
+  },
+};
+
+/** Texte préparé sans étiquette : le groupe prend le nom « Texte préparé ». */
+export const CarteTextePrepareSansEtiquette: StoryObj<typeof FloatingCard> = {
+  ...CarteTextePrepare,
+  args: (({ bodyLabel: _label, ...rest }) => rest)(CarteTextePrepare.args ?? {}),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("group", { name: "Texte préparé" })).toBeInTheDocument();
+  },
+};
+
 /** Choix courts en grille : un clic ou la touche du numéro répond tout de suite. */
 export const CarteChoix: StoryObj<typeof FloatingCard> = {
   render: (args) => <FloatingCard {...args} />,

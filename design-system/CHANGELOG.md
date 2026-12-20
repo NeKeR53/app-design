@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.18.0] — 2026-12-20
+
+### Ajouté
+- `FloatingCard` : texte préparé sous la question (`body`, 300 caractères au plus, va à la ligne) et son étiquette (`bodyLabel`), en `group` nommé (D-695). Message `floatingBody` dans les cinq langues.
+
 ## [3.17.0] — 2026-12-20
 
 ### Ajouté

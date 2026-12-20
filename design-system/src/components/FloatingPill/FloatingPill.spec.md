@@ -1,9 +1,9 @@
 # FloatingPill, FloatingCard et FloatingActivityList
-Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0 ; conversation à la voix depuis 3.17.0
-Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités, FloatingPill-v3.html pour la conversation à la voix (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
+Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0 ; conversation à la voix depuis 3.17.0 ; texte préparé de la carte depuis 3.18.0
+Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités, FloatingPill-v3.html pour la conversation à la voix, FloatingPill-v4.html pour le texte préparé (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
 
 ## Rôle
-Un assistant parle à l'utilisateur **hors de la fenêtre de l'app** : une pastille posée au bas de l'écran, dans une fenêtre transparente sans bordure, toujours au premier plan (D-684). `FloatingPill` est la capsule d'une ligne : écoute, saisie, réflexion, parole, fait, demande. Pendant une conversation à la voix qui dure, l'écoute, la réflexion et la parole portent leurs actions (« Terminer ») (D-694). `FloatingCard` est la carte de question qui sort de la pastille et grandit vers le haut (D-685). L'état `activity` montre un travail que l'assistant mène en arrière-plan (D-690) ; `FloatingActivityList` est la liste dépliée de toutes ces activités, avec leurs actions (D-691).
+Un assistant parle à l'utilisateur **hors de la fenêtre de l'app** : une pastille posée au bas de l'écran, dans une fenêtre transparente sans bordure, toujours au premier plan (D-684). `FloatingPill` est la capsule d'une ligne : écoute, saisie, réflexion, parole, fait, demande. Pendant une conversation à la voix qui dure, l'écoute, la réflexion et la parole portent leurs actions (« Terminer ») (D-694). `FloatingCard` est la carte de question qui sort de la pastille et grandit vers le haut (D-685) ; elle peut porter un texte préparé sous la question, une réponse à dire par exemple (D-695). L'état `activity` montre un travail que l'assistant mène en arrière-plan (D-690) ; `FloatingActivityList` est la liste dépliée de toutes ces activités, avec leurs actions (D-691).
 Ne pas l'utiliser pour :
 - une question dans une conversation ouverte : `ChoicePrompt` (D-377) ;
 - une notification dans l'app : `Toast` ; une confirmation dans l'app : `useConfirm` ou `Modal` ;
@@ -20,6 +20,7 @@ Surface commune (D-683) : fond `--float-bg` (sombre, 94 % d'opacité), bord `--l
 `FloatingCard` : carte `--radius-float` (20 px), 440 px de large (`--float-card-w`), marges 12 px, écart 10 px.
 1. En-tête (obligatoire) : avatar 24 px, nom en `--fw-semibold`, « · contexte » en `--fg-2`, « Fermer » (IconButton) à droite.
 2. Question (obligatoire) : `--fs-lg`, interligne 1,4.
+   Texte préparé (`body`, facultatif, D-695) : bloc `--surface-side`, rayon `--radius-lg`, marges 8 × 10 px ; étiquette facultative en `--fs-sm` `--fg-2` (« Réponse préparée ») ; texte `--fs-md`, interligne 1,45, va à la ligne.
 3. Éléments numérotés (`items`) : rangées `--surface-side`, rayon `--radius-lg`, marges 8 × 10 px ; numéro dans une case de 20 px `--field` ; titre `--fw-semibold`, détail `--fs-sm` `--fg-2` ; étiquette d'état à droite (`Badge`). Élément choisi : bord et liseré `--accent`.
    — ou choix courts (`choices`) : grille d'autant de colonnes que de choix (4 au plus par rangée), cases `--surface-side` rayon `--radius-lg`, libellé centré, sous-libellé `--fs-xs` `--fg-2`.
 4. Rangée d'actions (facultative) : boutons `sm`, le principal en `primary` (monochrome inversé, D-102) ; indice « Répondre à la voix » à droite, en `--fg-2`, avec trois barres figées.
@@ -91,6 +92,8 @@ Signe d'une activité (`FloatingActivityKind`, D-690) :
 | `avatarSrc` | `string` | aucune | Image de l'avatar. |
 | `context` | `string` | aucun | Après le nom : « 2 nouveaux tickets ». |
 | `question` | `string` | — (obligatoire) | La question. |
+| `body` | `string` | aucun | Texte préparé sous la question, 300 caractères au plus (D-695). |
+| `bodyLabel` | `string` | aucune | Étiquette du texte préparé ; sans elle, le groupe se nomme « Texte préparé ». |
 | `items` | `FloatingCardItem[]` | aucun | `{ id, title, detail?, status?: { label, tone? }, isDisabled? }`. Exclusif avec `choices`. |
 | `selectedId` | `string \| null` | aucun | Élément choisi (à la voix ou au clic), tenu par l'app. |
 | `onSelect` | `(id) => void` | aucune | Clic, Entrée ou touche du numéro sur un élément. |
@@ -146,6 +149,7 @@ Signe d'une activité (`FloatingActivityKind`, D-690) :
 | Choix courts : une rangée de 4 ; clic ou touche : `onChoose` ; `voiceHint={false}` | réglable par l'app | `CarteChoix` |
 | Inactive : ni clic ni touche ne répondent | réglable par l'app (`isDisabled`) | `CarteInactive` |
 | Texte long : va à la ligne, jamais coupé | verrouillé | `CarteTexteLong` |
+| Texte préparé : groupe nommé par son étiquette, va à la ligne ; actions dessous | réglable par l'app (`body`, `bodyLabel`) | `CarteTextePrepare`, `CarteTextePrepareSansEtiquette` |
 | Activité : flux du son selon `levels` ; « +n » nommé « n autres activités en cours » ; clic : `onExpand` | réglable par l'app (`state`) | `Activite` |
 | Activité avec avancement, sans `onExpand` : « 42 % », rien à cliquer, annoncée (`status`) | réglable par l'app | `ActiviteAvancement` |
 | Un signe par genre ; l'icône bat (`socle-pulse`) | verrouillé | `ActiviteGenres` |
@@ -155,6 +159,7 @@ Signe d'une activité (`FloatingActivityKind`, D-690) :
 ## Contenu
 Limites contrôlées par l'app avant l'affichage (refuser et reformuler, jamais couper) :
 - question : 120 caractères au plus ;
+- texte préparé : 300 caractères au plus (D-695) ;
 - titre d'élément : 50 ; détail : 70 ; 4 éléments au plus ;
 - choix : 4 au plus, 20 caractères par libellé ;
 - actions : 3 au plus, 20 caractères par libellé, une seule principale ; 2 au plus pendant l'écoute, la réflexion et la parole (D-694) ;
@@ -172,7 +177,7 @@ Identique en web et en desktop : la pastille vit hors de l'app, sur le bureau.
 
 ## Accessibilité
 - Pastille : `region` nommée par `name` ; l'état est dans un `status` (annonce polie) ; flux de la voix : image nommée « Écoute en cours », ou « Réponse à voix haute » quand l'assistant parle (D-694) ; transcription en `aria-live="polite"`.
-- Carte : `region` nommée par la question ; éléments en `ListBox` à sélection simple ; chaque élément et chaque choix porte `aria-keyshortcuts` ; le numéro visible est caché aux lecteurs d'écran.
+- Carte : `region` nommée par la question ; texte préparé en `group` nommé par son étiquette (« Texte préparé » sans elle) ; éléments en `ListBox` à sélection simple ; chaque élément et chaque choix porte `aria-keyshortcuts` ; le numéro visible est caché aux lecteurs d'écran.
 - Activité : le bouton qui déplie se nomme « <libellé> · Voir les activités en cours », `aria-expanded="false"` ; sans `onExpand`, l'activité est un `status`.
 - Liste des activités : `region` nommée « n activités en cours » ; une `list` du même nom ; l'avancement est une `progressbar` nommée par le libellé.
 - « Annuler · n s » : nom accessible « Annuler », le décompte n'est pas annoncé à chaque seconde.
@@ -190,7 +195,7 @@ En bas au centre de l'écran actif, dans une fenêtre à part, transparente, san
 `Avatar`, `Badge`, `Button`, `IconButton`, `ProgressBar`, `Spinner` du socle ; `ListBox` et `Button` de React Aria.
 
 ## Décisions
-D-683, D-684, D-685, D-688, D-689, D-690, D-691, D-694
+D-683, D-684, D-685, D-688, D-689, D-690, D-691, D-694, D-695
 
 ## Questions ouvertes
 Aucune.

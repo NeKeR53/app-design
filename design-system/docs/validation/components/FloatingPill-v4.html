@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Texte préparé dans la carte flottante — validation</title>
+<style>
+:root{--surface:#fff;--surface-side:#f3f3f3;--field:#f2f2f2;--line:#e4e4e4;--fg:#1a1a1a;--fg-2:#5c5c5c;--success:#15803d;--accent:#2563eb;
+--d-field:#2a2a2a;--d-line:#333;--d-fg:#ececec;--d-fg-2:#ababab;--pill-bg:rgb(20 20 20 / .94);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color-scheme:light}
+:root[data-theme=dark]{--surface:#181818;--surface-side:#222;--field:#2a2a2a;--line:#333;--fg:#ececec;--fg-2:#ababab;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--surface:#181818;--surface-side:#222;--field:#2a2a2a;--line:#333;--fg:#ececec;--fg-2:#ababab;color-scheme:dark}}
+body{margin:0;background:var(--surface);color:var(--fg);font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 8px}
+.status{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:color-mix(in oklab,var(--success) 15%,var(--surface));color:var(--success)}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-side)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.scene{min-height:260px;border-radius:12px;background:linear-gradient(135deg,#5b7fa6,#8fa9c4 45%,#c9b79c);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:flex-end;padding:16px}
+.pill{display:inline-flex;align-items:center;gap:10px;min-height:40px;max-width:560px;border-radius:999px;padding:6px 8px 6px 6px;background:var(--pill-bg);border:1px solid var(--d-line);box-shadow:0 12px 32px rgb(0 0 0/.4);color:var(--d-fg)}
+.av{width:24px;height:24px;border-radius:50%;background:#3b3b3b;display:grid;place-items:center;font-size:11px;font-weight:600;flex-shrink:0}
+.bars{display:flex;gap:3px;align-items:center;height:20px}.bars i{display:block;width:3px;border-radius:9px;background:var(--d-fg);animation:w 1s ease-in-out infinite}
+.bars.say i{background:var(--accent)}
+.bars i:nth-child(2){animation-delay:.13s}.bars i:nth-child(3){animation-delay:.26s}.bars i:nth-child(4){animation-delay:.39s}.bars i:nth-child(5){animation-delay:.12s}.bars i:nth-child(6){animation-delay:.25s}.bars i:nth-child(7){animation-delay:.38s}
+@keyframes w{0%,100%{height:4px}50%{height:18px}}
+@media (prefers-reduced-motion:reduce){.bars i{animation:none;height:8px}}
+.b{font:inherit;font-size:12px;border-radius:8px;border:1px solid var(--d-line);background:var(--d-field);color:var(--d-fg);padding:3px 9px}
+.muted{color:var(--d-fg-2)}.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--d-fg-2);border-top-color:transparent;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+</style><style>.card{width:440px;max-width:100%;border-radius:20px;padding:12px;background:var(--pill-bg);border:1px solid var(--d-line);box-shadow:0 12px 32px rgb(0 0 0/.4);color:var(--d-fg);display:flex;flex-direction:column;gap:10px}
+.card header{display:flex;gap:8px;align-items:center}.q{font-size:16px;line-height:1.4;margin:0}.body{background:#222;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}.body small{color:var(--d-fg-2);font-size:12px}
+.b.p{background:var(--d-fg);color:#141414;border-color:var(--d-fg)}</style></head><body><main>
+<h1>Texte préparé dans la carte flottante</h1>
+<p><span class="status">VALIDÉ le 2026-12-20</span> (par délégation de l'utilisateur) — D-695, socle-ui 3.18.0</p>
+<p>Besoin (Alfred, AP-13) : en réunion, Alfred repère une question et prépare une réponse orale de deux ou trois phrases. La carte doit montrer la question repérée et la réponse, avec « Dire » et « Annuler », avant que rien ne parte.</p>
+<h2>Actuellement / Proposition</h2>
+<div class="grid2">
+<div class="box"><strong>Actuellement (3.17.0)</strong><div class="scene">
+<div class="pill"><span class="av">A</span><span>Ici Alfred. La version 2 part en recette lundi 4 janvier. La livraison est prévue le 15 janvier…</span><button class="b">Dire</button></div>
+</div><p><code>ask</code> : une seule ligne, la question repérée est perdue.</p></div>
+<div class="box"><strong>Proposition (3.18.0)</strong><div class="scene">
+<div class="card"><header><span class="av">A</span><strong>Alfred</strong><span class="muted">· Question en réunion</span></header>
+<p class="q">Quand la version 2 sera-t-elle livrée ?</p>
+<div class="body"><small>Réponse préparée</small><span>Ici Alfred. La version 2 part en recette lundi 4 janvier. La livraison est prévue le 15 janvier, si la recette ne trouve pas de défaut bloquant.</span></div>
+<div><button class="b p">Dire</button> <button class="b">Annuler</button></div></div>
+</div><p><code>FloatingCard</code> avec <code>body</code> et <code>bodyLabel</code> facultatifs.</p></div>
+</div>
+<h2>Options tranchées</h2>
+<table><tr><th>Question</th><th>Retenu</th><th>Écarté</th></tr>
+<tr><td>Q1 : où mettre la réponse</td><td>A — bloc sous la question, dans la carte (recommandé)</td><td>B — élément numéroté (70 caractères, se choisit) ; C — <code>ask</code> (perd la question) ; D — <code>PreviewOverlay</code> (plein écran sur l'app de réunion)</td></tr>
+<tr><td>Q2 : étiquette</td><td>A — facultative, nom du groupe (recommandé)</td><td>B — fixe « Réponse » (métier)</td></tr></table>
+<h2>Avant / après</h2>
+<p>Avant : aucune place pour un texte de plusieurs phrases dans la carte. Après : <code>body</code> et <code>bodyLabel</code>. Stories : <code>CarteTextePrepare</code>, <code>CarteTextePrepareSansEtiquette</code>.</p>
+<table><tr><th>Composant</th><th>Changement</th><th>Nature</th><th>Décision</th></tr>
+<tr><td>FloatingCard</td><td><code>body</code>, <code>bodyLabel</code></td><td>Nouvelle option</td><td>D-695</td></tr>
+<tr><td>Messages</td><td><code>floatingBody</code> (5 langues)</td><td>Nouvelle option</td><td>D-695</td></tr></table>
+</main></body></html>
