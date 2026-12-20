@@ -1,9 +1,9 @@
-# FloatingPill et FloatingCard
-Statut : validé (2026-12-19) — Version : depuis 3.13.0
-Validation : docs/validation/components/FloatingPill-v1.html (par délégation de l'utilisateur, 2026-12-19)
+# FloatingPill, FloatingCard et FloatingActivityList
+Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0
+Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
 
 ## Rôle
-Un assistant parle à l'utilisateur **hors de la fenêtre de l'app** : une pastille posée au bas de l'écran, dans une fenêtre transparente sans bordure, toujours au premier plan (D-684). `FloatingPill` est la capsule d'une ligne : écoute, saisie, réflexion, fait, demande. `FloatingCard` est la carte de question qui sort de la pastille et grandit vers le haut (D-685).
+Un assistant parle à l'utilisateur **hors de la fenêtre de l'app** : une pastille posée au bas de l'écran, dans une fenêtre transparente sans bordure, toujours au premier plan (D-684). `FloatingPill` est la capsule d'une ligne : écoute, saisie, réflexion, fait, demande. `FloatingCard` est la carte de question qui sort de la pastille et grandit vers le haut (D-685). L'état `activity` montre un travail que l'assistant mène en arrière-plan (D-690) ; `FloatingActivityList` est la liste dépliée de toutes ces activités, avec leurs actions (D-691).
 Ne pas l'utiliser pour :
 - une question dans une conversation ouverte : `ChoicePrompt` (D-377) ;
 - une notification dans l'app : `Toast` ; une confirmation dans l'app : `useConfirm` ou `Modal` ;
@@ -33,6 +33,22 @@ Surface commune (D-683) : fond `--float-bg` (sombre, 94 % d'opacité), bord `--l
 | `thinking` | Roue `sm` et libellé en `--fg-2` (« Réflexion en cours… » par défaut). |
 | `done` | Message, coche `--success`, « Annuler · 5 s » tant que le délai court (D-688). |
 | `ask` | Message, boutons d'action (3 au plus), indice en `--fg-2`. |
+| `activity` | Signe du genre, libellé court, avancement « 42 % » ; chevron vers le haut si la pastille déplie la liste (D-690). |
+
+Signe d'une activité (`FloatingActivityKind`, D-690) :
+| Genre | Signe |
+|---|---|
+| `listening` | Flux du son (7 barres, D-689) : suit `levels`, ondule sans eux. |
+| `reading` | Livre (`BookOpen`) qui bat. |
+| `writing` | Crayon (`Pencil`) qui bat. |
+| `searching` | Loupe (`Search`) qui bat. |
+| `waiting` | Horloge (`Clock`) qui bat. |
+| `working` | Roue `sm`. |
+
+`FloatingActivityList` (D-691) : surface et largeur de la carte (440 px, `--radius-float`, marges 12 px).
+1. En-tête (obligatoire) : avatar 24 px, nom en `--fw-semibold`, « · n activités en cours » en `--fg-2`, « Replier » (IconButton chevron) à droite si `onClose`.
+2. Rangées (une par activité) : fond `--surface-side`, rayon `--radius-lg`, marges 8 × 10 px ; signe dans une colonne de 28 px ; libellé `--fw-semibold` ; précision et durée en `--fs-sm` `--fg-2` (« Point d'équipe · Depuis 12 min ») ; `ProgressBar` sans libellé, ton `running`, si l'avancement est connu ; actions `sm` à droite (2 au plus).
+3. Au-delà de `--float-activities-max` (360 px), la liste défile.
 
 ## Options
 `FloatingPill`
@@ -51,6 +67,18 @@ Surface commune (D-683) : fond `--float-bg` (sombre, 94 % d'opacité), bord `--l
 - `{ kind: "thinking", label? }`
 - `{ kind: "done", message, undo?: { onUndo, expiresAt (ms depuis l'époque), label? } }`
 - `{ kind: "ask", message, actions: FloatingAction[], hint? }`
+- `{ kind: "activity", activity: FloatingActivity, others? (« +n »), onExpand? (clic : déplier la liste) }`
+
+`FloatingActivity` : `{ id, kind: FloatingActivityKind, label (40 caractères au plus), detail? (70 au plus, liste seulement), progress? (0 à 1), levels? (genre listening), startedAt? (ms depuis l'époque, durée de la liste), actions?: FloatingAction[] (2 au plus, liste seulement) }`.
+
+`FloatingActivityList`
+| Option | Type | Défaut | Description |
+|---|---|---|---|
+| `name` | `string` | — (obligatoire) | Nom de l'agent ou de l'app. |
+| `avatarSrc` | `string` | aucune | Image de l'avatar. |
+| `activities` | `FloatingActivity[]` | — (obligatoire) | Activités en cours, la principale d'abord. |
+| `onAction` | `(activityId, actionId) => void` | aucune | Clic sur une action d'une activité. |
+| `onClose` | `() => void` | aucune | « Replier » et Échap. Sans elle, pas de bouton. |
 
 `FloatingAction` : `{ id, label, isPrimary?, isDisabled? }`.
 
@@ -79,6 +107,7 @@ Surface commune (D-683) : fond `--float-bg` (sombre, 94 % d'opacité), bord `--l
 - Pas de flou CSS (`backdrop-filter`) : la fenêtre transparente prend l'effet du système si l'app le veut.
 - Pas de choix multiple, pas de champ libre dans la carte : « Répondre à la voix » ou la saisie de la pastille.
 - Pas de minuteur qui valide une action : l'app le tient (D-688).
+- Pas de durée dans la pastille compacte : elle va dans la liste (D-690). Pas de sélection dans la liste des activités (D-691).
 - Pas de `className` ni de `style`.
 
 ## États
@@ -89,7 +118,8 @@ Surface commune (D-683) : fond `--float-bg` (sombre, 94 % d'opacité), bord `--l
 | Élément ou choix au focus | Anneau `--focus` à l'intérieur. |
 | Inactive (`isDisabled`) | Éléments, choix et actions à 40 % ; rien ne répond. |
 | Délai d'annulation écoulé | « Annuler » disparaît ; le message reste. |
-| Mouvements réduits | Pas d'entrée animée ; barres de la voix figées à 8 px sans niveaux. |
+| Mouvements réduits | Pas d'entrée animée ; barres de la voix figées à 8 px sans niveaux ; icône d'activité fixe. |
+| Activité survolée (pastille avec `onExpand`) | Fond `--hover` sur le contenu, anneau `--focus` au clavier. |
 | Couleurs forcées | Fond `Canvas`, bord `CanvasText`, élément choisi `Highlight`. |
 
 ## Comportement
@@ -110,29 +140,39 @@ Surface commune (D-683) : fond `--float-bg` (sombre, 94 % d'opacité), bord `--l
 | Choix courts : une rangée de 4 ; clic ou touche : `onChoose` ; `voiceHint={false}` | réglable par l'app | `CarteChoix` |
 | Inactive : ni clic ni touche ne répondent | réglable par l'app (`isDisabled`) | `CarteInactive` |
 | Texte long : va à la ligne, jamais coupé | verrouillé | `CarteTexteLong` |
+| Activité : flux du son selon `levels` ; « +n » nommé « n autres activités en cours » ; clic : `onExpand` | réglable par l'app (`state`) | `Activite` |
+| Activité avec avancement, sans `onExpand` : « 42 % », rien à cliquer, annoncée (`status`) | réglable par l'app | `ActiviteAvancement` |
+| Un signe par genre ; l'icône bat (`socle-pulse`) | verrouillé | `ActiviteGenres` |
+| Liste : précision et durée, avancement, actions par activité ; « Replier » et Échap : `onClose` | réglable par l'app | `ListeActivites` |
+| Liste longue : défile au-delà de 360 px ; sans `onClose`, pas de « Replier » | verrouillé | `ListeLongue` |
 
 ## Contenu
 Limites contrôlées par l'app avant l'affichage (refuser et reformuler, jamais couper) :
 - question : 120 caractères au plus ;
 - titre d'élément : 50 ; détail : 70 ; 4 éléments au plus ;
 - choix : 4 au plus, 20 caractères par libellé ;
-- actions : 3 au plus, 20 caractères par libellé, une seule principale.
-Ton : phrases courtes ; le nom de l'agent n'est pas répété dans la question. Les actions sont des verbes (« Envoyer », « Lance le 1 »).
+- actions : 3 au plus, 20 caractères par libellé, une seule principale ;
+- activité : libellé 40 caractères au plus, précision 70, 2 actions au plus (« Arrêter », « Ouvrir »).
+Ton : phrases courtes ; le nom de l'agent n'est pas répété dans la question. Une activité se dit à la première personne, au présent (« J'écoute la réunion »). Les actions sont des verbes (« Envoyer », « Lance le 1 »).
 
 ## Densité
 Identique en web et en desktop : la pastille vit hors de l'app, sur le bureau.
 
 ## Clavier
 - Pastille : Échap appelle `onDismiss` quand le focus est dedans. En écoute, la pastille ne prend pas le focus (l'app gère le raccourci global).
+- Pastille en activité : avec `onExpand`, le contenu est un bouton (Tab, Entrée, Espace).
+- Liste des activités : Tab atteint « Replier », puis les actions de chaque rangée. Échap : `onClose`.
 - Carte : Tab atteint « Fermer », la liste (un arrêt, flèches et Entrée) ou les choix, puis les actions. Touches 1 à 9 : l'élément ou le choix de ce numéro. Échap : `onClose`.
 
 ## Accessibilité
 - Pastille : `region` nommée par `name` ; l'état est dans un `status` (annonce polie) ; flux de la voix : image nommée « Écoute en cours » ; transcription en `aria-live="polite"`.
 - Carte : `region` nommée par la question ; éléments en `ListBox` à sélection simple ; chaque élément et chaque choix porte `aria-keyshortcuts` ; le numéro visible est caché aux lecteurs d'écran.
+- Activité : le bouton qui déplie se nomme « <libellé> · Voir les activités en cours », `aria-expanded="false"` ; sans `onExpand`, l'activité est un `status`.
+- Liste des activités : `region` nommée « n activités en cours » ; une `list` du même nom ; l'avancement est une `progressbar` nommée par le libellé.
 - « Annuler · n s » : nom accessible « Annuler », le décompte n'est pas annoncé à chaque seconde.
 
 ## Taille d'écran
-Pastille : 560 px au plus ; carte : 440 px, jamais plus large que sa fenêtre. La fenêtre de l'app suit la taille de la surface.
+Pastille : 560 px au plus ; carte et liste des activités : 440 px, jamais plus large que sa fenêtre. La fenêtre de l'app suit la taille de la surface.
 
 ## Erreurs
 Sans objet : l'app dit une panne dans le message (`done` ou `ask`) et garde la question en attente.
@@ -141,10 +181,10 @@ Sans objet : l'app dit une panne dans le message (`done` ou `ask`) et garde la q
 En bas au centre de l'écran actif, dans une fenêtre à part, transparente, sans bordure, toujours au premier plan. La fenêtre est ancrée par le bas : la carte grandit vers le haut. Côté app (Tauri) : `transparent: true`, `decorations: false`, `alwaysOnTop: true`, `skipTaskbar: true`, `focus: false` pendant la dictée ; le fond de la page est transparent.
 
 ## Composition
-`Avatar`, `Badge`, `Button`, `IconButton`, `Spinner` du socle ; `ListBox` et `Button` de React Aria.
+`Avatar`, `Badge`, `Button`, `IconButton`, `ProgressBar`, `Spinner` du socle ; `ListBox` et `Button` de React Aria.
 
 ## Décisions
-D-683, D-684, D-685, D-688, D-689
+D-683, D-684, D-685, D-688, D-689, D-690, D-691
 
 ## Questions ouvertes
 Aucune.

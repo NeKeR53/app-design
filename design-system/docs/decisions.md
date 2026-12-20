@@ -5189,3 +5189,19 @@
 - Raison : la voix se voit sans être un graphique ; l'app connaît le signal du micro, le socle seulement son dessin.
 - Options écartées : anneau de niveau d'IconButton (D-578 : fait pour un bouton, pas pour une capsule qui parle) ; forme d'onde continue (plus lourde à dessiner, sans gain de lecture).
 - Validation : docs/validation/components/FloatingPill-v1.html (par délégation de l'utilisateur)
+
+## D-690 — Activité en arrière-plan dans la pastille
+- Date : 2026-12-20
+- Portée : FloatingPill (état `activity`).
+- Décision : la pastille montre une activité que l'assistant mène sans attendre l'utilisateur : un signe par genre (`listening` : flux du son de D-689, avec niveaux ou qui ondule ; `reading`, `writing`, `searching`, `waiting` : icône qui bat ; `working` : roue), un libellé court (40 caractères au plus, contrôlé par l'app, jamais coupé), l'avancement en pourcentage s'il est connu. « +n » nomme les autres activités. Avec `onExpand`, le contenu est un bouton qui déplie la liste (`aria-expanded`, chevron).
+- Raison : une app qui travaille en arrière-plan (écoute d'une réunion, lecture, attente) doit le montrer d'un coup d'œil, hors de sa fenêtre, sans voler le focus ; les cinq états de D-684 décrivent un échange, pas un travail qui dure.
+- Options écartées : réutiliser `thinking` (une roue ne dit pas ce qui se fait) ; durée dans la pastille (la ligne doit rester courte, la durée va dans la liste) ; une pastille par activité (empilement au bas de l'écran).
+- Validation : docs/validation/components/FloatingPill-v2.html (par délégation de l'utilisateur)
+
+## D-691 — Liste dépliée des activités
+- Date : 2026-12-20
+- Portée : FloatingActivityList.
+- Décision : la liste reprend la surface et la largeur de la carte (D-685) : en-tête avatar, nom, « n activités en cours », « Replier » (chevron) ; une rangée `--surface-side` par activité : signe de D-690, libellé `--fw-semibold`, précision et durée en `--fg-2` (« Depuis 12 min », rafraîchie toutes les 30 s), `ProgressBar` sans libellé (ton `running`) si l'avancement est connu, 2 actions `sm` au plus à droite. Au-delà de `--float-activities-max` (360 px), la liste défile. Échap et « Replier » appellent `onClose`. Rien n'est coupé.
+- Raison : voir tout ce qui tourne et l'arrêter ou l'ouvrir depuis la pastille, avec les mêmes briques que la carte de question.
+- Options écartées : ListBox à sélection (rien à choisir, seulement des actions) ; menu déroulant (actions trop petites, pas de place pour la durée ni l'avancement).
+- Validation : docs/validation/components/FloatingPill-v2.html (par délégation de l'utilisateur)

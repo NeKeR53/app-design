@@ -735,6 +735,12 @@ export const germanMessages: SocleMessages = {
 	floatingChoices: "Vorgeschlagene Optionen",
 	floatingVoiceHint: "Per Sprache antworten",
 	floatingClose: "Schließen",
+	floatingActivitiesMore: (n) => `${num(n)} weitere ${n === 1 ? "Aktivität läuft" : "Aktivitäten laufen"}`,
+	floatingActivitiesShow: "Laufende Aktivitäten anzeigen",
+	floatingActivitiesCount: (n) => `${num(n)} ${n === 1 ? "Aktivität läuft" : "Aktivitäten laufen"}`,
+	floatingActivitiesCollapse: "Einklappen",
+	floatingActivityElapsed: (minutes) =>
+		minutes < 1 ? "Gerade eben" : minutes < 60 ? `Seit ${num(minutes)} Min.` : `Seit ${num(Math.floor(minutes / 60))} Std. ${String(minutes % 60).padStart(2, "0")}`,
 	markSource: (source) => `übernommen aus: ${source}`,
 	overlaySources: "Quellen",
 	overlaySourcesLine: (label, items) => `${label}: ${items}`,

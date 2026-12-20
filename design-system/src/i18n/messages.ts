@@ -704,6 +704,16 @@ export interface SocleMessages {
   floatingChoices: string;
   floatingVoiceHint: string;
   floatingClose: string;
+  /* Activités en arrière-plan (D-690, D-691) */
+  /** Compteur « +2 » des autres activités, pour les lecteurs d'écran. */
+  floatingActivitiesMore: (n: number) => string;
+  /** Nom du clic qui déplie la liste. */
+  floatingActivitiesShow: string;
+  /** En-tête de la liste : « 3 activités en cours ». */
+  floatingActivitiesCount: (n: number) => string;
+  floatingActivitiesCollapse: string;
+  /** Durée d'une activité : « Depuis 12 min ». */
+  floatingActivityElapsed: (minutes: number) => string;
   /* Mark (D-686) */
   markSource: (source: string) => string;
   /* PreviewOverlay (D-687) */
@@ -1402,6 +1412,12 @@ export const frenchMessages: SocleMessages = {
   floatingChoices: "Choix proposés",
   floatingVoiceHint: "Répondre à la voix",
   floatingClose: "Fermer",
+  floatingActivitiesMore: (n) => `${num(n)} autre${s(n)} activité${s(n)} en cours`,
+  floatingActivitiesShow: "Voir les activités en cours",
+  floatingActivitiesCount: (n) => `${num(n)} activité${s(n)} en cours`,
+  floatingActivitiesCollapse: "Replier",
+  floatingActivityElapsed: (minutes) =>
+    minutes < 1 ? "À l'instant" : minutes < 60 ? `Depuis ${num(minutes)} min` : `Depuis ${num(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, "0")}`,
   markSource: (source) => `repris de : ${source}`,
   overlaySources: "Sources",
   overlaySourcesLine: (label, items) => `${label} : ${items}`,

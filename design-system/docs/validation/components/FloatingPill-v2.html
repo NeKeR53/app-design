@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Activités dans la pastille — validation</title>
+<style>
+:root{--surface:#fff;--surface-side:#f3f3f3;--field:#f2f2f2;--line:#e4e4e4;--fg:#1a1a1a;--fg-2:#5c5c5c;--success:#15803d;--running:#2563eb;
+--d-side:#222;--d-field:#2a2a2a;--d-hover:#303030;--d-line:#333;--d-fg:#ececec;--d-fg-2:#ababab;--d-running:#5b8def;
+--pill-bg:rgb(20 20 20 / .94);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color-scheme:light}
+:root[data-theme=dark]{--surface:#181818;--surface-side:#222;--field:#2a2a2a;--line:#333;--fg:#ececec;--fg-2:#ababab;color-scheme:dark}
+body{margin:0;background:var(--surface);color:var(--fg);font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 8px}
+.status{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:color-mix(in oklab,var(--success) 15%,var(--surface));color:var(--success)}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;padding:8px 0;background:var(--surface);border-bottom:1px solid var(--line)}
+button{font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--fg);padding:4px 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--fg);color:var(--surface)}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-side)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.scene{min-height:300px;border-radius:12px;background:linear-gradient(135deg,#5b7fa6,#8fa9c4 45%,#c9b79c);display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:flex-end;padding:16px}
+:root[data-theme=dark] .scene{background:linear-gradient(135deg,#1d2a3a,#2c3a4d 45%,#3a3328)}
+.dk{--fg:var(--d-fg);--fg-2:var(--d-fg-2);color:var(--d-fg)}
+.pill{display:inline-flex;align-items:center;gap:10px;min-height:40px;max-width:560px;border-radius:999px;padding:6px 8px 6px 6px;background:var(--pill-bg);border:1px solid var(--d-line);box-shadow:0 12px 32px rgb(0 0 0/.4);position:relative}
+.av{width:24px;height:24px;border-radius:50%;background:#3b3b3b;display:grid;place-items:center;font-size:11px;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:2px 6px;cursor:pointer}.btn:hover{background:var(--d-hover)}
+.bars{display:flex;gap:3px;align-items:center;height:20px}.bars i{display:block;width:3px;border-radius:9px;background:var(--d-fg);animation:w 1s ease-in-out infinite}
+@keyframes w{0%,100%{height:4px}50%{height:18px}}
+.pulse{animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.bars i,.pulse{animation:none;height:8px}}
+.more{position:absolute;top:-8px;right:12px;border-radius:999px;border:1px solid var(--d-line);background:var(--d-field);font-size:11px;font-weight:600;padding:0 6px;line-height:18px}
+.card{width:440px;max-width:100%;border-radius:20px;padding:12px;background:var(--pill-bg);border:1px solid var(--d-line);box-shadow:0 12px 32px rgb(0 0 0/.4);display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:10px;background:var(--d-side);border-radius:12px;padding:8px 10px}
+.row .t{font-weight:600}.row .d{font-size:12px;color:var(--d-fg-2)}.rail{height:4px;border-radius:9px;background:var(--d-field);margin-top:4px}.rail b{display:block;height:4px;border-radius:9px;background:var(--d-running)}
+.sb{font-size:12px;border-radius:8px;border:1px solid var(--d-line);background:var(--d-field);color:var(--d-fg);padding:3px 8px}
+.opt{opacity:.5}.opt.on{opacity:1;outline:2px solid var(--success);border-radius:12px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+</style></head>
+<body><main>
+<h1>Activités en arrière-plan dans la pastille <span class="status">VALIDÉ le 2026-12-20 (par délégation de l'utilisateur)</span></h1>
+<p>socle-ui 3.14.0 — <code>FloatingPill</code> état <code>activity</code> (D-690) et <code>FloatingActivityList</code> (D-691). Besoin : un assistant qui écoute une réunion, lit des mails ou attend un build doit le montrer hors de sa fenêtre, plusieurs travaux à la fois, et permettre de les arrêter.</p>
+<div class="bar"><button id="theme" aria-pressed="false">Sombre</button><button id="open" aria-pressed="false">Déplier la liste</button></div>
+
+<h2>Actuellement / Proposition</h2>
+<div class="grid2">
+  <div><h3>Actuellement (3.13.0)</h3><div class="scene"><div class="pill dk"><span class="av">AL</span><span style="color:var(--d-fg-2)">◌ Réflexion en cours…</span></div></div>
+  <p>Seule la roue de <code>thinking</code> existe : elle ne dit pas ce qui se fait, ni combien de travaux tournent, et rien ne s'arrête.</p></div>
+  <div><h3>Proposition (3.14.0)</h3><div class="scene" id="prop">
+    <div class="card dk" id="list" hidden>
+      <div style="display:flex;align-items:center;gap:8px"><span class="av">AL</span><b>Alfred</b><span style="color:var(--d-fg-2)">· 3 activités en cours</span><span style="margin-left:auto">⌄</span></div>
+      <div class="row"><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><div style="flex:1"><div class="t">J'écoute la réunion</div><div class="d">Point d'équipe · Depuis 12 min</div></div><span class="sb">Arrêter</span><span class="sb">Ouvrir</span></div>
+      <div class="row"><span class="pulse">📖</span><div style="flex:1"><div class="t">Je lis vos mails non lus</div><div class="d">À l'instant</div><div class="rail"><b style="width:42%"></b></div></div><span class="sb">Arrêter</span><span class="sb">Ouvrir</span></div>
+      <div class="row"><span class="pulse">🕒</span><div style="flex:1"><div class="t">J'attends la fin du build</div><div class="d">Jenkins · Depuis 1 h 15</div></div><span class="sb">Arrêter</span></div>
+    </div>
+    <div class="pill dk"><span class="av">AL</span><span class="btn" id="expand"><span class="bars"><i></i><i style="animation-delay:.13s"></i><i style="animation-delay:.26s"></i><i style="animation-delay:.39s"></i><i style="animation-delay:.12s"></i><i style="animation-delay:.25s"></i><i style="animation-delay:.38s"></i></span>J'écoute la réunion <span style="color:var(--d-fg-2)">⌃</span></span><span class="more">+2</span></div>
+  </div><p>La pastille montre l'activité principale (signe du genre, libellé, avancement) et « +2 ». Un clic déplie la liste à la même place.</p></div>
+</div>
+
+<h2>Q1 — Comment déplier la liste ?</h2>
+<div class="grid2">
+  <div class="box opt on"><b>A (recommandé, retenu)</b> — tout le contenu de la pastille est un bouton (chevron à droite). Cible large, lisible d'un coup d'œil.</div>
+  <div class="box opt"><b>B</b> — un IconButton « ⌃ » séparé. Cible de 28 px au bas de l'écran : trop petite pour un geste rapide.</div>
+</div>
+<h2>Q2 — Les actions d'une activité</h2>
+<div class="grid2">
+  <div class="box opt on"><b>A (recommandé, retenu)</b> — boutons <code>sm</code> visibles dans chaque rangée (2 au plus : Arrêter, Ouvrir).</div>
+  <div class="box opt"><b>B</b> — menu « … » par rangée. Un clic de plus pour arrêter ; cache l'action la plus utile.</div>
+</div>
+<h2>Q3 — La durée</h2>
+<div class="grid2">
+  <div class="box opt on"><b>A (recommandé, retenu)</b> — dans la liste seulement (« Depuis 12 min ») ; la pastille reste courte.</div>
+  <div class="box opt"><b>B</b> — aussi dans la pastille. La ligne s'allonge et bouge chaque minute.</div>
+</div>
+
+<h2>Déjà décidé</h2>
+<ul><li>D-683 : surface sombre dans les deux modes. D-684 : pastille d'une ligne, 560 px au plus. D-685 : carte de 440 px, texte jamais coupé. D-689 : flux de la voix (7 barres).</li>
+<li>Le libellé d'une activité est contrôlé par l'app (40 caractères au plus) : refusé, jamais coupé.</li></ul>
+<h2>À décider</h2><p>Rien : Q1 à Q3 tranchées selon la recommandation, par délégation.</p>
+
+<h2>Avant / après</h2>
+<table><tr><th>Composant</th><th>Ce qui change</th><th>Nature</th><th>Décisions</th></tr>
+<tr><td>FloatingPill</td><td>Avant : cinq états d'échange (écoute, saisie, réflexion, fait, demande). Après : un sixième, <code>activity</code>, avec signe par genre, avancement, « +n » des activités et clic qui déplie.</td><td>Nouvelle option (état), facultative</td><td>D-690</td></tr>
+<tr><td>FloatingActivityList</td><td>Avant : rien. Après : liste dépliée sur la surface de la carte, une rangée par activité, durée, avancement, actions, défilement au-delà de 360 px, Échap replie.</td><td>Nouveau composant</td><td>D-691</td></tr>
+<tr><td>Tokens, messages</td><td><code>--float-activities-max</code> ; cinq messages dans les cinq langues.</td><td>Ajout</td><td>D-690, D-691</td></tr></table>
+<p>Rendu vérifié dans les stories <code>Activite</code>, <code>ActiviteAvancement</code>, <code>ActiviteGenres</code>, <code>ListeActivites</code>, <code>ListeLongue</code> (tests d'interaction au vert) et dans Alfred (pastille avec le faux cœur).</p>
+</main>
+<script>
+const r=document.documentElement;
+document.getElementById('theme').onclick=e=>{const on=r.dataset.theme!=='dark';r.dataset.theme=on?'dark':'light';e.target.setAttribute('aria-pressed',on)};
+const toggle=()=>{const l=document.getElementById('list');l.hidden=!l.hidden;document.getElementById('open').setAttribute('aria-pressed',!l.hidden)};
+document.getElementById('open').onclick=toggle;document.getElementById('expand').onclick=toggle;
+</script>
+</body></html>

@@ -2,6 +2,13 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [3.14.0] — 2026-12-20
+
+### Ajouté
+- `FloatingPill`, état `activity` (D-690) : une activité en arrière-plan de l'assistant (écouter, lire, écrire, chercher, attendre, travailler). Signe par genre (flux du son avec niveaux ou qui ondule, icône qui bat, roue), libellé court jamais coupé, avancement « 42 % », « +n » annoncé « n autres activités en cours » ; `onExpand` rend la pastille cliquable pour déplier la liste.
+- `FloatingActivityList` (D-691) : liste dépliée des activités en cours, sur la surface de la carte (440 px). En-tête (avatar, nom, « n activités en cours », Replier) ; une rangée par activité : signe, libellé, précision et durée (« Depuis 12 min »), barre d'avancement, 2 actions au plus ; défile au-delà de 360 px ; Échap replie.
+- Types `FloatingActivity`, `FloatingActivityKind`, `FloatingActivityListProps` ; token `--float-activities-max` ; messages `floatingActivitiesMore`, `floatingActivitiesShow`, `floatingActivitiesCount`, `floatingActivitiesCollapse`, `floatingActivityElapsed`, dans les cinq langues.
+
 ## [3.13.0] — 2026-12-19
 
 ### Ajouté

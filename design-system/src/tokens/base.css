@@ -87,6 +87,7 @@
   --radius-float: 20px;          /* carte flottante ; la pastille compacte est en --radius-full */
   --float-pill-max: 560px;       /* largeur maximale de la pastille compacte */
   --float-card-w: 440px;         /* largeur de la carte de question */
+  --float-activities-max: 360px; /* hauteur maximale de la liste des activités, défilante au-delà */
   /* Passage repris d'une source (D-686), surligné : jamais pour une recherche (Highlight, D-518). */
   --mark-bg: #fff1c2;
   --mark-fg: #1a1a1a;

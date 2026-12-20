@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "3.13.0";
+export const SOCLE_VERSION = "3.14.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -397,13 +397,16 @@ export { BackgroundTasks } from "./components/BackgroundTasks/BackgroundTasks";
 export type { BackgroundTask, BackgroundTaskKind, BackgroundTasksProps, FinishedBackgroundTask } from "./components/BackgroundTasks/BackgroundTasks";
 export { ChoicePrompt } from "./components/ChoicePrompt/ChoicePrompt";
 export type { ChoicePromptProps, ChoiceOption, ChoicePromptAnswer, ChoicePromptDetails } from "./components/ChoicePrompt/ChoicePrompt";
-export { FloatingPill, FloatingCard } from "./components/FloatingPill/FloatingPill";
+export { FloatingPill, FloatingCard, FloatingActivityList } from "./components/FloatingPill/FloatingPill";
 export type {
   FloatingPillProps,
   FloatingPillState,
   FloatingCardProps,
   FloatingCardItem,
   FloatingCardChoice,
+  FloatingActivity,
+  FloatingActivityKind,
+  FloatingActivityListProps,
   FloatingAction,
   FloatingUndo,
 } from "./components/FloatingPill/FloatingPill";

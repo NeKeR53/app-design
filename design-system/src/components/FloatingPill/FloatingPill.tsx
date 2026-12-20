@@ -5,6 +5,8 @@
  *   contenu ; Button, Badge, Avatar et Spinner y restent ceux du socle.
  * - FloatingPill (D-684) : capsule d'une ligne, cinq états (écoute, saisie, réflexion, fait, demande).
  * - FloatingCard (D-685) : la carte de question, qui grandit vers le haut depuis le bas de la fenêtre.
+ * - Activités en arrière-plan (D-690, D-691) : état `activity` de la pastille (l'activité principale et « +n ») et
+ *   FloatingActivityList, la liste dépliée de toutes les activités avec leurs actions.
  */
 import {
   type CSSProperties,
@@ -19,13 +21,14 @@ import {
 } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { ListBox, ListBoxItem } from "react-aria-components/ListBox";
-import { Check, X } from "../../icons";
+import { BookOpen, Check, ChevronDown, Clock, Pencil, Search, X } from "../../icons";
 import { cx, insetFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { Avatar } from "../Avatar/Avatar";
 import { Badge, type StatusTone } from "../Badge/Badge";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
+import { ProgressBar } from "../ProgressBar/ProgressBar";
 import { Spinner } from "../Spinner/Spinner";
 
 /** Une action de la pastille ou de la carte : un bouton à texte. */
@@ -81,7 +84,37 @@ export type FloatingPillState =
       actions: readonly FloatingAction[];
       /** Indice en `--fg-2` après les boutons : « ou dites « envoie » ». */
       hint?: string;
+    }
+  | {
+      kind: "activity";
+      /** L'activité principale, montrée seule (D-690). */
+      activity: FloatingActivity;
+      /** Autres activités en cours : « +n », annoncé « n autres activités en cours ». */
+      others?: number;
+      /** Clic sur la pastille : l'app déplie la liste (`FloatingActivityList`). Sans elle, la pastille ne se clique pas. */
+      onExpand?: () => void;
     };
+
+/** Genre d'une activité : il choisit le signe et son animation (D-690). */
+export type FloatingActivityKind = "listening" | "reading" | "writing" | "searching" | "waiting" | "working";
+
+/** Une activité en arrière-plan de l'assistant (D-690) : écouter, lire, écrire, chercher, attendre, travailler. */
+export interface FloatingActivity {
+  id: string;
+  kind: FloatingActivityKind;
+  /** Libellé court, 40 caractères au plus, contrôlé par l'app : jamais coupé. « J'écoute la réunion ». */
+  label: string;
+  /** Précision de la liste dépliée, 70 caractères au plus : « Point d'équipe · 3 voix ». */
+  detail?: string;
+  /** Avancement de 0 à 1 ; sans lui, rien n'est montré. */
+  progress?: number;
+  /** Niveaux récents du son (genre `listening`), de 0 à 1 ; sans eux, les barres ondulent. */
+  levels?: readonly number[];
+  /** Début, en millisecondes depuis l'époque : « Depuis 12 min » dans la liste. */
+  startedAt?: number;
+  /** Actions de la liste dépliée, 2 au plus : « Arrêter », « Ouvrir ». */
+  actions?: readonly FloatingAction[];
+}
 
 /** Annulation d'une action déjà faite (D-688). L'app tient le minuteur qui la rend définitive ; la pastille décompte. */
 export interface FloatingUndo {
@@ -228,6 +261,54 @@ function TypingField({ state }: { state: Extract<FloatingPillState, { kind: "typ
   );
 }
 
+const KIND_ICONS = { reading: BookOpen, writing: Pencil, searching: Search, waiting: Clock } as const;
+
+/** Signe d'une activité (D-690) : flux du son pour l'écoute, icône qui bat pour lire, écrire, chercher, attendre, roue sinon. */
+function ActivitySign({ activity }: { activity: FloatingActivity }) {
+  if (activity.kind === "listening") return <VoiceLevels levels={activity.levels} />;
+  if (activity.kind === "working") return <Spinner size="sm" decorative />;
+  const Icon = KIND_ICONS[activity.kind];
+  return (
+    <span aria-hidden="true" className="socle-pulse grid size-5 shrink-0 place-items-center text-fg">
+      <Icon size={16} />
+    </span>
+  );
+}
+
+/** « 42 % » : avancement ramené entre 0 et 1, chiffres tabulaires. */
+const percent = (progress: number) => `${Math.round(Math.min(1, Math.max(0, progress)) * 100)} %`;
+
+/** Contenu de l'état `activity` : signe, libellé, avancement ; un bouton qui déplie la liste si l'app le veut. */
+function ActivityContent({ state }: { state: Extract<FloatingPillState, { kind: "activity" }> }) {
+  const m = useMessages();
+  const { activity } = state;
+  const content = (
+    <>
+      <ActivitySign activity={activity} />
+      <span className="min-w-0 whitespace-nowrap">{activity.label}</span>
+      {activity.progress !== undefined && <span className="shrink-0 text-fg-2 tabular-nums">{percent(activity.progress)}</span>}
+    </>
+  );
+  if (!state.onExpand) {
+    return (
+      <span role="status" className="flex min-w-0 items-center gap-2 pe-1">
+        {content}
+      </span>
+    );
+  }
+  return (
+    <RACButton
+      onPress={state.onExpand}
+      aria-expanded={false}
+      aria-label={`${activity.label} · ${m.floatingActivitiesShow}`}
+      className={cx("socle-btn -my-1 flex min-h-8 min-w-0 cursor-default items-center gap-2 rounded-full bg-transparent px-1.5 text-md text-fg data-hovered:bg-hover", insetFocusRing)}
+    >
+      {content}
+      <ChevronDown size={14} className="shrink-0 rotate-180 text-fg-2" />
+    </RACButton>
+  );
+}
+
 function FloatingPillView({ name, avatarSrc, state, pending = 0, onAction, onDismiss }: FloatingPillProps) {
   const m = useMessages();
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -281,8 +362,24 @@ function FloatingPillView({ name, avatarSrc, state, pending = 0, onAction, onDis
           {state.hint && <span className="shrink-0 text-sm whitespace-nowrap text-fg-2">{state.hint}</span>}
         </>
       )}
-      <PendingCount n={pending} />
+      {state.kind === "activity" && <ActivityContent state={state} />}
+      {state.kind === "activity" ? <MoreActivities n={state.others ?? 0} /> : <PendingCount n={pending} />}
     </section>
+  );
+}
+
+/** « +2 » des autres activités : même place que le compteur des questions, autre nom (D-690). */
+function MoreActivities({ n }: { n: number }) {
+  const m = useMessages();
+  if (n <= 0) return null;
+  return (
+    <span
+      role="img"
+      aria-label={m.floatingActivitiesMore(n)}
+      className="absolute -top-2 end-3 rounded-full border border-solid border-line bg-field px-1.5 text-xs leading-[18px] font-semibold text-fg tabular-nums"
+    >
+      +{n}
+    </span>
   );
 }
 
@@ -483,14 +580,109 @@ function FloatingCardView({
   );
 }
 
-/** Pastille compacte flottante : écoute, saisie, réflexion, fait, demande (D-684). Spec : FloatingPill.spec.md. */
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+export interface FloatingActivityListProps {
+  /** Nom de l'agent ou de l'app : en-tête, initiales de l'avatar. */
+  name: string;
+  avatarSrc?: string;
+  /** Les activités en cours, la principale d'abord. */
+  activities: readonly FloatingActivity[];
+  /** Clic sur une action d'une activité. */
+  onAction?: (activityId: string, actionId: string) => void;
+  /** « Replier » et Échap : l'app revient à la pastille compacte. */
+  onClose?: () => void;
+}
+
+/** Minutes écoulées depuis `startedAt`, rafraîchies toutes les 30 s. */
+function useMinutesSince(startedAt: number | undefined): number | null {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (startedAt === undefined) return;
+    const id = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, [startedAt]);
+  return startedAt === undefined ? null : Math.max(0, Math.floor((now - startedAt) / 60_000));
+}
+
+function ActivityRow({ activity, onAction }: { activity: FloatingActivity; onAction?: ((activityId: string, actionId: string) => void) | undefined }) {
+  const m = useMessages();
+  const minutes = useMinutesSince(activity.startedAt);
+  const second = [activity.detail, minutes === null ? undefined : m.floatingActivityElapsed(minutes)].filter(Boolean).join(" · ");
+  return (
+    <li data-activity={activity.kind} className="flex items-center gap-2.5 rounded-lg bg-surface-side px-2.5 py-2">
+      <span className="grid w-7 shrink-0 place-items-center">
+        <ActivitySign activity={activity} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="font-semibold [overflow-wrap:anywhere]">{activity.label}</span>
+        {second && <span className="text-sm text-fg-2 [overflow-wrap:anywhere]">{second}</span>}
+        {activity.progress !== undefined && (
+          <ProgressBar label={activity.label} value={Math.round(Math.min(1, Math.max(0, activity.progress)) * 100)} hideLabel tone="running" />
+        )}
+      </span>
+      {activity.actions && activity.actions.length > 0 && (
+        <span className="flex shrink-0 items-center gap-1.5">
+          <Actions actions={activity.actions} onAction={(id) => onAction?.(activity.id, id)} />
+        </span>
+      )}
+    </li>
+  );
+}
+
+function FloatingActivityListView({ name, avatarSrc, activities, onAction, onClose }: FloatingActivityListProps) {
+  const m = useMessages();
+  const titleId = useId();
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key !== "Escape" || !onClose) return;
+    e.preventDefault();
+    e.stopPropagation();
+    onClose();
+  };
+  return (
+    <section
+      aria-labelledby={titleId}
+      data-socle-scheme="dark"
+      onKeyDown={onKeyDown}
+      className={cx(surface, "flex w-[var(--float-card-w)] max-w-full flex-col gap-2.5 rounded-float p-3 text-md")}
+    >
+      <header className="flex min-h-6 items-center gap-2">
+        <Avatar name={name} size="sm" {...(avatarSrc ? { src: avatarSrc } : {})} />
+        <span className="shrink-0 font-semibold">{name}</span>
+        <span className="min-w-0 text-fg-2">
+          <span aria-hidden="true">· </span>
+          <span id={titleId}>{m.floatingActivitiesCount(activities.length)}</span>
+        </span>
+        {onClose && (
+          <span className="ms-auto -me-1 shrink-0">
+            <IconButton icon={<ChevronDown />} label={m.floatingActivitiesCollapse} onPress={onClose} tooltipPlacement="top" />
+          </span>
+        )}
+      </header>
+      <ul aria-labelledby={titleId} className="m-0 flex max-h-[var(--float-activities-max)] list-none flex-col gap-1.5 overflow-y-auto p-0">
+        {activities.map((activity) => (
+          <ActivityRow key={activity.id} activity={activity} onAction={onAction} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Pastille compacte flottante : écoute, saisie, réflexion, fait, demande, activité (D-684, D-690). Spec : FloatingPill.spec.md. */
 export const FloatingPill: MemoExoticComponent<(props: FloatingPillProps) => ReactNode> = memo(FloatingPillView);
 /** Carte de question flottante : question, éléments numérotés ou choix courts, actions (D-685). Spec : FloatingPill.spec.md. */
 export const FloatingCard: MemoExoticComponent<(props: FloatingCardProps) => ReactNode> = memo(FloatingCardView);
+/** Liste dépliée des activités en arrière-plan, avec leurs actions (D-691). Spec : FloatingPill.spec.md. */
+export const FloatingActivityList: MemoExoticComponent<(props: FloatingActivityListProps) => ReactNode> = memo(FloatingActivityListView);
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 FloatingPill.displayName = "FloatingPill";
 FloatingCard.displayName = "FloatingCard";
+FloatingActivityList.displayName = "FloatingActivityList";
+ActivitySign.displayName = "ActivitySign";
+ActivityContent.displayName = "ActivityContent";
+ActivityRow.displayName = "ActivityRow";
+MoreActivities.displayName = "MoreActivities";
 PendingCount.displayName = "PendingCount";
 VoiceLevels.displayName = "VoiceLevels";
 Transcript.displayName = "Transcript";
