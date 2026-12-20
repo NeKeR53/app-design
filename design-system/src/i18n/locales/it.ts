@@ -605,7 +605,6 @@ export const italianMessages: SocleMessages = {
 			: `Mostra altre ${n} immagini di ${g}`,
 	transcriptLabel: "Conversazione",
 	transcriptNewMessages: "Nuovi messaggi",
-	transcriptShowEarlier: "Mostra i messaggi precedenti",
 	chatPageDropHere: "Trascina i file per allegarli",
 	sourcesLabel: "Fonti",
 	sourceName: (n, t, d) => `Fonte ${n}: ${t}${d ? `, ${d}` : ""}`,

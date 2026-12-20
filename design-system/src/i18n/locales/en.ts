@@ -554,7 +554,6 @@ export const englishMessages: SocleMessages = {
 		n === 1 ? `View 1 more image from ${g}` : `View ${n} more images from ${g}`,
 	transcriptLabel: "Conversation",
 	transcriptNewMessages: "New messages",
-	transcriptShowEarlier: "Show earlier messages",
 	chatPageDropHere: "Drop files to attach them",
 	sourcesLabel: "Sources",
 	sourceName: (n, t, d) => `Source ${n}: ${t}${d ? `, ${d}` : ""}`,

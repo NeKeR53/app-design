@@ -584,7 +584,6 @@ export interface SocleMessages {
   /* ChatTranscript, ChatMessage, MessageActions (D-375) */
   transcriptLabel: string;
   transcriptNewMessages: string;
-  transcriptShowEarlier: string;
   /* ChatPage (D-382) */
   chatPageDropHere: string;
   /* SourceList (D-411) */
@@ -1324,7 +1323,6 @@ export const frenchMessages: SocleMessages = {
   imageMoreLabel: (n, g) => (n > 1 ? `Voir ${n} autres images de ${g}` : `Voir 1 autre image de ${g}`),
   transcriptLabel: "Conversation",
   transcriptNewMessages: "Nouveaux messages",
-  transcriptShowEarlier: "Afficher les messages précédents",
   chatPageDropHere: "Déposez les fichiers pour les joindre",
   sourcesLabel: "Sources",
   sourceName: (n, t, d) => `Source ${n} : ${t}${d ? `, ${d}` : ""}`,

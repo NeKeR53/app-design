@@ -1,12 +1,14 @@
 /*
- * Relevé d'une conversation avec un agent. Spec : ChatTranscript.spec.md. Décision : D-375.
+ * Relevé d'une conversation avec un agent. Spec : ChatTranscript.spec.md. Décisions : D-375, D-697.
  * Comportement repris du relevé des apps de référence : colonne de 760 px, collé en bas à moins de 100 px,
  * recollé à chaque envoi ; « Nouveaux messages » et l'annonce de fin de réponse sont nouveaux (Chat-v1, Q10 A).
+ * Relevé virtualisé comme celui de T3 Code (D-697) : tout le fil est donné, seuls les éléments à l'écran et à ses
+ * abords sont montés, le dernier l'est toujours. Les hauteurs mesurées sont gardées par conversation ; un élément qui
+ * change de hauteur au-dessus de la lecture est compensé, la lecture ne saute pas.
  */
-import { Children, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Children, isValidElement, useContext, useLayoutEffect, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Focusable } from "react-aria-components/Focusable";
-import { Button } from "../Button/Button";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { ArrowDown } from "../../icons";
 import { ChatScrollbarContext } from "../../lib/chatScrollbar";
@@ -14,7 +16,11 @@ import { buttonReset, cx, focusRing, nativeInsetFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 
 export interface ChatTranscriptProps {
-  /** Messages et travail de l'agent : `ChatMessage`, `ActivityGroup`, `WorkStatus`, `WorkSummary`. */
+  /**
+   * Messages et travail de l'agent : `ChatMessage`, `ActivityGroup`, `WorkStatus`, `WorkSummary`. Tout le fil, du
+   * premier au dernier élément : chaque enfant direct est un élément du relevé, avec une `key` stable. Seuls ceux à
+   * l'écran et à ses abords sont montés ; le dernier l'est toujours (D-697).
+   */
   children?: ReactNode;
   /** Nom de la zone défilante, lu par le lecteur d'écran. Défaut : « Conversation » (i18n). */
   label?: string;
@@ -23,7 +29,7 @@ export interface ChatTranscriptProps {
   /**
    * Identifiant de la conversation affichée. La position de lecture lui est attachée : en quittant puis en rouvrant
    * la conversation (autre page, autre conversation), on la retrouve telle quelle ; en bas, le suivi continue et les
-   * messages arrivés entre-temps sont déjà à l'écran (D-397).
+   * messages arrivés entre-temps sont déjà à l'écran (D-397). Les hauteurs mesurées lui sont aussi attachées (D-697).
    */
   scrollKey?: string;
   /**
@@ -33,18 +39,20 @@ export interface ChatTranscriptProps {
   announce?: string;
   /** Contenu d'une conversation vide, en général un `EmptyState`. */
   empty?: ReactNode;
-  /** Des messages plus anciens existent : un bouton « Afficher les messages précédents » s'affiche en haut. */
-  hasEarlier?: boolean;
-  /** Charge les messages plus anciens ; la position de lecture est gardée. */
-  onShowEarlier?: () => void;
   /** Ligne de contexte en tête du relevé, au-dessus du premier message : « Depuis Notes · 24/11/2026 09:03 » (D-382). */
   context?: string;
   /** Détail de la ligne de contexte, montré en info-bulle au survol et au focus (le modèle utilisé). */
   contextDetail?: string;
 }
 
+/** Position de lecture : en bas (suivi), ou l'élément en tête de lecture et l'écart à son haut (D-397, D-697). */
+type Position = { pinned: boolean; key: string | undefined; offset: number; top: number };
 /** Position de lecture de chaque conversation (`scrollKey`), gardée le temps de la session (D-397). */
-const positions = new Map<string, { pinned: boolean; top: number }>();
+const positions = new Map<string, Position>();
+/** Hauteurs mesurées des éléments de chaque conversation (`scrollKey`), les plus récemment ouvertes d'abord (D-697). */
+const measures = new Map<string, Map<string, number>>();
+/** Conversations dont les hauteurs restent en mémoire. */
+const KEPT_MEASURES = 50;
 
 /** Délai pendant lequel un défilement suit un geste de l'utilisateur (molette, doigt, clavier, barre de défilement). */
 const USER_INPUT_MS = 400;
@@ -60,186 +68,521 @@ export function stickDistance(visibleHeight: number): number {
   return Math.max(STICK_DISTANCE, visibleHeight / 3);
 }
 
-export function ChatTranscript({ children, label, followKey, scrollKey, announce, empty, hasEarlier = false, onShowEarlier, context, contextDetail }: ChatTranscriptProps) {
-  const m = useMessages();
-  const scroller = useRef<HTMLElement>(null);
-  const column = useRef<HTMLDivElement>(null);
-  /** Dans une `ChatPage` : la largeur de la barre de défilement, pour aligner le pied sur la colonne (D-647). */
-  const reportScrollbar = useContext(ChatScrollbarContext);
+/** Hauteur supposée d'un élément jamais mesuré, tant qu'aucun élément de la conversation ne l'a été. */
+const ESTIMATED_HEIGHT = 160;
+/** Marge montée au-dessus et au-dessous de l'écran : une hauteur visible, 600 px au moins (D-697). */
+const OVERSCAN = 600;
+
+/**
+ * Éléments montés : de `start` à `end` compris, plus le dernier. `estimate` : hauteur supposée des éléments jamais
+ * mesurés. Elle ne change qu'avec les éléments montés, et seulement en bas : sinon le haut des éléments montés
+ * bougerait d'un rendu à l'autre (D-697).
+ */
+type Range = { start: number; end: number; estimate: number };
+/** Élément en tête de lecture et son haut, dans le contenu de la zone : il ne bouge pas quand une hauteur change. */
+type Anchor = { key: string; top: number };
+/** Éléments montés, et le moteur qui les a choisis : ceux d'une conversation quittée ne valent plus. */
+type RangeState = { owner: TranscriptEngine | null; range: Range };
+
+function measuresOf(scrollKey: string | undefined): Map<string, number> {
+  if (!scrollKey) return new Map();
+  const kept = measures.get(scrollKey) ?? new Map<string, number>();
+  measures.delete(scrollKey);
+  measures.set(scrollKey, kept);
+  if (measures.size > KEPT_MEASURES) measures.delete(measures.keys().next().value as string);
+  return kept;
+}
+
+/** Hauteur moyenne des éléments mesurés, arrondie ; `ESTIMATED_HEIGHT` si aucun ne l'est. */
+function averageHeight(keys: readonly string[], heights: ReadonlyMap<string, number>): number {
+  let sum = 0;
+  let count = 0;
+  for (const key of keys) {
+    const height = heights.get(key);
+    if (height !== undefined) {
+      sum += height;
+      count += 1;
+    }
+  }
+  return count ? Math.round(sum / count) : ESTIMATED_HEIGHT;
+}
+
+/** Haut de chaque élément dans la liste (et la hauteur totale en dernier) : hauteur mesurée, sinon `estimate`. */
+function offsetsOf(keys: readonly string[], heights: ReadonlyMap<string, number>, estimate: number): Float64Array {
+  const offsets = new Float64Array(keys.length + 1);
+  for (let i = 0; i < keys.length; i++) offsets[i + 1] = offsetAt(offsets, i) + (heights.get(keys[i] as string) ?? estimate);
+  return offsets;
+}
+
+/** Haut de l'élément `i` (la hauteur totale pour `i` = nombre d'éléments). */
+function offsetAt(offsets: Float64Array, i: number): number {
+  return offsets[i] ?? 0;
+}
+
+/** Dernier élément dont le haut est au-dessus de `y`. */
+function indexAt(offsets: Float64Array, count: number, y: number): number {
+  let low = 0;
+  let high = count - 1;
+  while (low < high) {
+    const mid = (low + high + 1) >> 1;
+    if (offsetAt(offsets, mid) <= y) low = mid;
+    else high = mid - 1;
+  }
+  return low;
+}
+
+function rangeBetween(offsets: Float64Array, count: number, top: number, bottom: number, estimate: number): Range {
+  return { start: indexAt(offsets, count, top), end: indexAt(offsets, count, bottom), estimate };
+}
+
+/** Éléments à monter avant toute mesure de la zone : autour de la position gardée, sinon la fin du fil. */
+function openingRange(keys: readonly string[], heights: ReadonlyMap<string, number>, saved: Position | undefined): Range {
+  const count = keys.length;
+  const estimate = averageHeight(keys, heights);
+  if (!count) return { start: 0, end: -1, estimate };
+  const offsets = offsetsOf(keys, heights, estimate);
+  const screen = typeof window === "undefined" ? 800 : window.innerHeight;
+  const at = saved && !saved.pinned && saved.key ? keys.indexOf(saved.key) : -1;
+  if (at >= 0) return rangeBetween(offsets, count, offsetAt(offsets, at) - screen, offsetAt(offsets, at) + 2 * screen, estimate);
+  return rangeBetween(offsets, count, offsetAt(offsets, count) - 2 * screen, offsetAt(offsets, count), estimate);
+}
+
+/**
+ * Défilement, suivi du bas, position gardée et éléments montés d'un relevé. Un seul objet par conversation affichée :
+ * il lit le DOM dans les effets et les gestionnaires d'événements, jamais pendant le rendu.
+ */
+class TranscriptEngine {
+  scroller: HTMLElement | null = null;
+  list: HTMLElement | null = null;
+  keys: readonly string[] = [];
+  reportScrollbar: ((width: number) => void) | null = null;
   /** L'utilisateur est en bas : le relevé suit le contenu. */
-  const pinned = useRef(true);
+  pinned = true;
   /**
    * Dernière position connue de la zone. Seul un défilement vers le haut décroche le suivi : un événement de
    * défilement lu après une croissance du contenu (le nôtre, différé d'une image) ne veut pas dire que l'utilisateur
    * est remonté (D-389).
    */
-  const lastTop = useRef(0);
-  /** Distance au bas à garder pendant l'ajout des messages plus anciens. */
-  const keepFromBottom = useRef<number | null>(null);
-  const [unseen, setUnseen] = useState(false);
-  const isEmpty = Children.toArray(children).length === 0;
+  lastTop = 0;
   /**
    * Instant du dernier geste de l'utilisateur sur la zone, et bouton de souris enfoncé (barre de défilement). Seul un
    * défilement qui suit un geste peut décrocher le suivi : ceux que le navigateur fait seul (contenu qui se charge,
    * panneau qui s'ouvre, largeur qui change) ne le décrochent jamais (D-397).
    */
-  const lastInput = useRef(0);
-  const pointerDown = useRef(false);
-  const byUser = () => pointerDown.current || performance.now() - lastInput.current < USER_INPUT_MS;
+  lastInput = 0;
+  pointerDown = false;
+  private anchor: Anchor | null = null;
+  private readonly items = new Map<string, HTMLElement>();
+  private observer: ResizeObserver | null = null;
+  private previous: { count: number; last: string | undefined } | null = null;
+  /** `followKey` du dernier envoi vu ; `undefined` avant le premier rendu (`seen` à faux). */
+  private followSeen = false;
+  private followKey: string | number | undefined;
 
-  const remember = useCallback(() => {
-    const el = scroller.current;
-    if (scrollKey && el) positions.set(scrollKey, { pinned: pinned.current, top: el.scrollTop });
-  }, [scrollKey]);
+  private setRange: (state: RangeState) => void = () => {};
+  private setUnseen: (unseen: boolean) => void = () => {};
 
-  const toBottom = useCallback(() => {
-    const el = scroller.current;
+  constructor(
+    readonly scrollKey: string | undefined,
+    readonly heights: Map<string, number>,
+    public range: Range,
+  ) {}
+
+  private byUser() {
+    return this.pointerDown || performance.now() - this.lastInput < USER_INPUT_MS;
+  }
+
+  /** Haut d'un élément dans le contenu de la zone, quelle que soit la position de défilement. */
+  private topOf(item: HTMLElement, scrollerTop: number) {
+    return item.getBoundingClientRect().top - scrollerTop + (this.scroller?.scrollTop ?? 0);
+  }
+
+  private toBottom() {
+    const el = this.scroller;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
-    lastTop.current = el.scrollTop;
-  }, []);
+    this.lastTop = el.scrollTop;
+  }
 
-  // Ouverture d'une conversation : la position gardée pour elle, sinon le bas (D-397).
-  const opened = useRef<string | undefined>(undefined);
-  useLayoutEffect(() => {
-    const el = scroller.current;
-    const saved = scrollKey ? positions.get(scrollKey) : undefined;
-    opened.current = scrollKey;
-    if (el && saved && !saved.pinned) {
-      pinned.current = false;
-      el.scrollTop = saved.top;
-      lastTop.current = el.scrollTop;
-    } else {
-      pinned.current = true;
-      toBottom();
+  /** Élément en tête de lecture : le premier qui commence à l'écran, sinon celui qui couvre le haut de l'écran. */
+  private captureAnchor() {
+    const el = this.scroller;
+    const list = this.list;
+    if (!el || !list) return;
+    const scrollerTop = el.getBoundingClientRect().top;
+    const viewTop = el.scrollTop;
+    const viewBottom = viewTop + el.clientHeight;
+    let chosen: Anchor | null = null;
+    for (const child of list.children) {
+      const key = (child as HTMLElement).dataset.transcriptItem;
+      if (key === undefined) continue;
+      const top = this.topOf(child as HTMLElement, scrollerTop);
+      if (top + (child as HTMLElement).offsetHeight <= viewTop) continue;
+      if (top < viewTop) {
+        chosen = { key, top };
+        continue;
+      }
+      if (top < viewBottom) chosen = { key, top };
+      break;
     }
-    setUnseen(false);
-  }, [scrollKey, toBottom]);
+    this.anchor = chosen;
+  }
 
-  // Envoi de l'utilisateur : retour en bas, même s'il avait remonté. Pas à l'ouverture : la position gardée prime.
-  const firstFollow = useRef(true);
-  useLayoutEffect(() => {
-    if (firstFollow.current) {
-      firstFollow.current = false;
+  /** Après un changement de hauteur ou d'éléments montés : en bas si l'on suit, sinon l'élément lu reste en place. */
+  private settle() {
+    const el = this.scroller;
+    if (!el) return;
+    if (this.pinned) {
+      this.toBottom();
       return;
     }
-    pinned.current = true;
-    setUnseen(false);
-    toBottom();
-    remember();
-  }, [followKey, toBottom, remember]);
+    const anchor = this.anchor;
+    const item = anchor && this.items.get(anchor.key);
+    if (!anchor || !item) {
+      this.anchor = null;
+      return;
+    }
+    const top = this.topOf(item, el.getBoundingClientRect().top);
+    const shift = top - anchor.top;
+    if (Math.abs(shift) > 0.5) {
+      el.scrollTop += shift;
+      this.lastTop = el.scrollTop;
+    }
+    this.anchor = { key: anchor.key, top };
+    this.remember();
+  }
 
-  // En quittant la conversation (autre page, autre conversation), sa position est gardée.
-  useLayoutEffect(() => () => remember(), [remember]);
+  /** Monte les éléments de l'écran et de ses abords. */
+  private updateRange() {
+    const el = this.scroller;
+    const list = this.list;
+    const count = this.keys.length;
+    // Zone cachée ou pas encore dessinée : les éléments montés ne changent pas.
+    if (!el || !list || !count || !el.clientHeight) return;
+    const current = this.range;
+    const over = Math.max(OVERSCAN, el.clientHeight);
+    // En bas, l'estimation suit la moyenne mesurée : le suivi recolle au bas quoi qu'il arrive au-dessus. Remonté,
+    // elle reste celle du dernier rendu.
+    const drifted = Math.abs(averageHeight(this.keys, this.heights) - current.estimate) > current.estimate / 20;
+    if (this.pinned && drifted) {
+      const estimate = averageHeight(this.keys, this.heights);
+      const offsets = offsetsOf(this.keys, this.heights, estimate);
+      const total = offsetAt(offsets, count);
+      this.commitRange(rangeBetween(offsets, count, total - el.clientHeight - over, total, estimate));
+      return;
+    }
+    const offsets = offsetsOf(this.keys, this.heights, current.estimate);
+    const valid = current.start <= current.end && current.end < count;
+    // Le haut de l'écran dans la liste, recalé sur le premier élément monté : le modèle et le DOM restent d'accord.
+    // Pas de recalage sur un élément sans hauteur (pas encore dessiné) : sa position ne dit rien.
+    const first = valid ? this.items.get(this.keys[current.start] as string) : undefined;
+    const shift = first?.offsetHeight ? this.topOf(first, el.getBoundingClientRect().top) - list.offsetTop - offsetAt(offsets, current.start) : 0;
+    const viewTop = el.scrollTop - list.offsetTop - shift;
+    const viewBottom = viewTop + el.clientHeight;
+    // Les éléments montés couvrent encore une demi-marge : rien à changer.
+    if (
+      valid &&
+      offsetAt(offsets, current.start) <= Math.max(0, viewTop - over / 2) &&
+      offsetAt(offsets, current.end + 1) >= Math.min(offsetAt(offsets, count), viewBottom + over / 2)
+    )
+      return;
+    this.commitRange(rangeBetween(offsets, count, viewTop - over, viewBottom + over, current.estimate));
+  }
 
-  // Tout changement de hauteur (fragment de réponse, outil, image chargée) : suivre si l'on est en bas,
-  // sinon signaler le nouveau contenu.
-  useLayoutEffect(() => {
-    const el = scroller.current;
-    const col = column.current;
-    if (!el || !col) return;
-    let last = col.offsetHeight;
-    const observer = new ResizeObserver(() => {
-      reportScrollbar?.(el.offsetWidth - el.clientWidth);
-      const height = col.offsetHeight;
-      const grew = height > last;
-      last = height;
-      if (keepFromBottom.current !== null) {
-        if (!grew) return;
-        el.scrollTop = el.scrollHeight - keepFromBottom.current;
-        lastTop.current = el.scrollTop;
-        keepFromBottom.current = null;
-        return;
-      }
-      if (pinned.current) toBottom();
-      else if (grew) setUnseen(true);
+  private commitRange(next: Range) {
+    const current = this.range;
+    if (next.start === current.start && next.end === current.end && next.estimate === current.estimate) return;
+    this.range = next;
+    this.setRange({ owner: this, range: next });
+  }
+
+  private remember() {
+    const el = this.scroller;
+    if (!this.scrollKey || !el) return;
+    const anchor = this.anchor && this.items.has(this.anchor.key) ? this.anchor : null;
+    positions.set(this.scrollKey, {
+      pinned: this.pinned,
+      key: anchor?.key,
+      offset: anchor ? el.scrollTop - anchor.top : 0,
+      top: el.scrollTop,
     });
-    observer.observe(col);
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      reportScrollbar?.(0);
-    };
-  }, [toBottom, reportScrollbar]);
+  }
 
-  const onScroll = () => {
-    const el = scroller.current;
+  private ensureObserver() {
+    if (!this.observer && typeof ResizeObserver !== "undefined") this.observer = new ResizeObserver(this.onResize);
+    return this.observer;
+  }
+
+  /** Référence de chaque élément monté : mesuré tant qu'il est à l'écran ou à ses abords. */
+  readonly observe = (item: HTMLDivElement) => {
+    const key = item.dataset.transcriptItem as string;
+    this.items.set(key, item);
+    this.ensureObserver()?.observe(item);
+    return () => {
+      this.observer?.unobserve(item);
+      if (this.items.get(key) === item) this.items.delete(key);
+    };
+  };
+
+  /** Ouverture d'une conversation : la position gardée pour elle, sinon le bas (D-397). */
+  mount() {
+    const el = this.scroller;
+    if (!el) return undefined;
+    const saved = this.scrollKey ? positions.get(this.scrollKey) : undefined;
+    if (saved && !saved.pinned) {
+      this.pinned = false;
+      const item = saved.key ? this.items.get(saved.key) : undefined;
+      const top = item ? this.topOf(item, el.getBoundingClientRect().top) : undefined;
+      el.scrollTop = top === undefined ? saved.top : top + saved.offset;
+      this.lastTop = el.scrollTop;
+      if (item && top !== undefined) this.anchor = { key: saved.key as string, top };
+      else this.captureAnchor();
+    } else {
+      this.pinned = true;
+      this.toBottom();
+    }
+    this.setUnseen(false);
+    const observer = this.ensureObserver();
+    observer?.observe(el);
+    for (const item of this.items.values()) observer?.observe(item);
+    // La position est gardée à chaque défilement et à chaque hauteur compensée : en quittant la conversation (autre
+    // page, autre conversation), elle est déjà à jour. La relire ici lirait la zone déjà passée à une autre.
+    return () => {
+      observer?.disconnect();
+      this.observer = null;
+      this.reportScrollbar?.(0);
+    };
+  }
+
+  /** Envoi de l'utilisateur : retour en bas, même s'il avait remonté. Pas à l'ouverture : la position gardée prime. */
+  follow(key: string | number | undefined) {
+    // Comparé à la valeur vue : un effet rejoué sans changement (React en mode strict) n'est pas un envoi.
+    if (this.followSeen && Object.is(key, this.followKey)) return;
+    const first = !this.followSeen;
+    this.followSeen = true;
+    this.followKey = key;
+    if (first) return;
+    this.pinned = true;
+    this.setUnseen(false);
+    this.toBottom();
+    this.remember();
+  }
+
+  /** Après chaque rendu : nouvel élément signalé si l'on a remonté, lecture gardée, éléments montés à jour. */
+  afterRender() {
+    const count = this.keys.length;
+    const last = this.keys[count - 1];
+    const previous = this.previous;
+    this.previous = { count, last };
+    if (previous && count > previous.count && last !== previous.last && !this.pinned) this.setUnseen(true);
+    this.settle();
+    if (!this.pinned && !this.anchor) this.captureAnchor();
+    this.updateRange();
+  }
+
+  /**
+   * Tout changement de hauteur (fragment de réponse, outil, image chargée, groupe déplié, largeur) : suivre si l'on
+   * est en bas, sinon garder l'élément lu en place et signaler ce qui grandit à la fin du fil.
+   */
+  private readonly onResize = (entries: ResizeObserverEntry[]) => {
+    const el = this.scroller;
     if (!el) return;
-    const movedUp = el.scrollTop < lastTop.current - 1;
-    lastTop.current = el.scrollTop;
+    const last = this.keys[this.keys.length - 1];
+    let changed = false;
+    let lastGrew = false;
+    for (const entry of entries) {
+      if (entry.target === el) {
+        changed = true;
+        this.reportScrollbar?.(el.offsetWidth - el.clientWidth);
+        continue;
+      }
+      const key = (entry.target as HTMLElement).dataset.transcriptItem;
+      if (key === undefined) continue;
+      const height = entry.borderBoxSize?.[0]?.blockSize ?? (entry.target as HTMLElement).getBoundingClientRect().height;
+      const before = this.heights.get(key);
+      if (before !== undefined && Math.abs(before - height) < 0.5) continue;
+      this.heights.set(key, height);
+      changed = true;
+      if (key === last && before !== undefined && height > before) lastGrew = true;
+    }
+    if (!changed) return;
+    this.settle();
+    if (lastGrew && !this.pinned) this.setUnseen(true);
+    // Rendu à la tâche suivante : monter des éléments pendant la boucle du ResizeObserver la ferait déborder.
+    this.updateRange();
+  };
+
+  readonly onScroll = () => {
+    const el = this.scroller;
+    if (!el) return;
+    const movedUp = el.scrollTop < this.lastTop - 1;
+    this.lastTop = el.scrollTop;
     if (el.scrollHeight - el.scrollTop - el.clientHeight < stickDistance(el.clientHeight)) {
       // Revenu en bas (ou resté en bas) : le suivi reprend.
-      pinned.current = true;
-      setUnseen(false);
-    } else if (movedUp && byUser()) {
+      this.pinned = true;
+      this.setUnseen(false);
+    } else if (movedUp && this.byUser()) {
       // Remonté par l'utilisateur : le relevé reste sur ce qu'il lit. Un défilement fait par le navigateur seul
       // (contenu qui se charge ou se replie, panneau qui s'ouvre) ne décroche pas le suivi (D-397).
-      pinned.current = false;
-    } else if (pinned.current) {
+      this.pinned = false;
+    } else if (this.pinned) {
       // Le navigateur a déplacé la vue alors qu'on suivait : on revient en bas.
-      toBottom();
+      this.toBottom();
     }
-    remember();
-  };
-  const markInput = () => {
-    lastInput.current = performance.now();
+    this.captureAnchor();
+    this.updateRange();
+    this.remember();
   };
 
-  const showNew = () => {
-    pinned.current = true;
-    setUnseen(false);
-    toBottom();
+  readonly markInput = () => {
+    this.lastInput = performance.now();
+  };
+
+  /** Un clic ou une touche dans un élément (groupe qui se déplie) : cet élément reste en place, pas celui du dessus. */
+  private anchorOn(target: EventTarget) {
+    const el = this.scroller;
+    if (this.pinned || !el || !(target instanceof Element)) return;
+    const item = target.closest<HTMLElement>("[data-transcript-item]");
+    const key = item?.dataset.transcriptItem;
+    if (item && key !== undefined && this.items.get(key) === item) this.anchor = { key, top: this.topOf(item, el.getBoundingClientRect().top) };
+  }
+
+  readonly onPointerDown = (event: PointerEvent) => {
+    this.pointerDown = true;
+    this.markInput();
+    this.anchorOn(event.target);
+  };
+
+  readonly onPointerUp = () => {
+    this.pointerDown = false;
+    this.markInput();
+  };
+
+  readonly onPointerCancel = () => {
+    this.pointerDown = false;
+  };
+
+  readonly onKeyDown = (event: KeyboardEvent) => {
+    this.markInput();
+    this.anchorOn(event.target);
+  };
+
+  readonly showNew = () => {
+    this.pinned = true;
+    this.setUnseen(false);
+    this.toBottom();
+    this.updateRange();
     // Le bouton disparaît : le focus reste dans la conversation.
-    scroller.current?.focus({ preventScroll: true });
+    this.scroller?.focus({ preventScroll: true });
   };
 
-  const showEarlier = () => {
-    const el = scroller.current;
-    if (el) keepFromBottom.current = el.scrollHeight - el.scrollTop;
-    onShowEarlier?.();
+  readonly setScroller = (el: HTMLElement | null) => {
+    this.scroller = el;
   };
+
+  readonly setList = (el: HTMLDivElement | null) => {
+    this.list = el;
+  };
+
+  /** Fil, rapport de la barre de défilement et états React du dernier rendu. */
+  update(
+    keys: readonly string[],
+    reportScrollbar: ((width: number) => void) | null,
+    setRange: (state: RangeState) => void,
+    setUnseen: (unseen: boolean) => void,
+  ) {
+    this.keys = keys;
+    this.reportScrollbar = reportScrollbar;
+    this.setRange = setRange;
+    this.setUnseen = setUnseen;
+  }
+
+  handlers() {
+    const { observe, setScroller, setList, onScroll, markInput, onKeyDown, onPointerDown, onPointerUp, onPointerCancel, showNew } = this;
+    return { observe, setScroller, setList, onScroll, markInput, onKeyDown, onPointerDown, onPointerUp, onPointerCancel, showNew };
+  }
+}
+
+/** Relevé d'une conversation : son moteur, ses hauteurs, ses éléments montés à l'ouverture et ses gestionnaires. */
+function openView(scrollKey: string | undefined, keys: readonly string[]) {
+  const heights = measuresOf(scrollKey);
+  const opening = openingRange(keys, heights, scrollKey ? positions.get(scrollKey) : undefined);
+  const engine = new TranscriptEngine(scrollKey, heights, opening);
+  return { scrollKey, engine, heights, opening, ...engine.handlers() };
+}
+
+const NO_RANGE: RangeState = { owner: null, range: { start: 0, end: -1, estimate: ESTIMATED_HEIGHT } };
+
+export function ChatTranscript({ children, label, followKey, scrollKey, announce, empty, context, contextDetail }: ChatTranscriptProps) {
+  const m = useMessages();
+  /** Dans une `ChatPage` : la largeur de la barre de défilement, pour aligner le pied sur la colonne (D-647). */
+  const reportScrollbar = useContext(ChatScrollbarContext);
+  const nodes = Children.toArray(children);
+  const keys = nodes.map((node, i) => (isValidElement(node) && node.key !== null ? String(node.key) : `#${i}`));
+  const count = keys.length;
+  const isEmpty = count === 0;
+  const [opened, setOpened] = useState(() => openView(scrollKey, keys));
+  const [rangeState, setRangeState] = useState(NO_RANGE);
+  const [unseen, setUnseen] = useState(false);
+  // Une autre conversation : son moteur, sa position gardée et ses hauteurs, sans remonter la zone (D-397, D-697).
+  let view = opened;
+  if (opened.scrollKey !== scrollKey) {
+    view = openView(scrollKey, keys);
+    setOpened(view);
+    setUnseen(false);
+  }
+  const { engine, heights, observe, setScroller, setList, onScroll, markInput, onKeyDown, onPointerDown, onPointerUp, onPointerCancel, showNew } = view;
+  const range = rangeState.owner === engine ? rangeState.range : view.opening;
+
+  useLayoutEffect(() => engine.update(keys, reportScrollbar ?? null, setRangeState, setUnseen));
+  useLayoutEffect(() => engine.mount(), [engine]);
+  useLayoutEffect(() => engine.follow(followKey), [engine, followKey]);
+  useLayoutEffect(() => engine.afterRender());
+
+  const offsets = offsetsOf(keys, heights, range.estimate);
+  const start = Math.max(0, Math.min(range.start, count - 1));
+  const end = Math.max(start, Math.min(range.end, count - 1));
+  const item = (i: number) => (
+    <div key={keys[i]} ref={observe} data-transcript-item={keys[i]} className="flow-root">
+      {nodes[i]}
+    </div>
+  );
+  const shown: ReactNode[] = [];
+  if (!isEmpty) {
+    shown.push(<div key="~avant" aria-hidden="true" style={{ height: offsetAt(offsets, start) }} />);
+    for (let i = start; i <= end; i++) shown.push(item(i));
+    if (end < count - 1) {
+      shown.push(<div key="~entre" aria-hidden="true" style={{ height: offsetAt(offsets, count - 1) - offsetAt(offsets, end + 1) }} />);
+      shown.push(item(count - 1));
+    }
+  }
 
   return (
     <div className="relative flex h-full min-h-0 flex-col font-sans text-fg">
       <section
-        ref={scroller}
+        ref={setScroller}
         aria-label={label ?? m.transcriptLabel}
         // Zone défilante : atteinte au clavier pour défiler avec les flèches.
         tabIndex={0}
         onScroll={onScroll}
         onWheel={markInput}
         onTouchMove={markInput}
-        onKeyDown={markInput}
-        onPointerDown={() => {
-          pointerDown.current = true;
-          markInput();
-        }}
-        onPointerUp={() => {
-          pointerDown.current = false;
-          markInput();
-        }}
-        onPointerCancel={() => {
-          pointerDown.current = false;
-        }}
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
         data-transcript=""
         className={cx(
           // relative : la zone qui défile est le bloc de référence des éléments en position absolue du relevé (textes
           // pour lecteur d’écran, `sr-only`). Sans cela, ils se placent hors d’elle et allongent la page entière, qui
-          // défile alors avec la saisie (D-387).
+          // défile alors avec la saisie (D-387). L'ancrage du navigateur est coupé : seul le relevé décide (D-697).
           "socle-focus-scroll relative min-h-0 flex-1 overflow-auto overscroll-contain px-4 pt-3 pb-4 [overflow-anchor:none]",
           nativeInsetFocusRing,
         )}
       >
-        <div ref={column} className={cx("mx-auto max-w-[760px] [overflow-wrap:anywhere]", isEmpty && "flex min-h-full flex-col justify-center")}>
+        <div className={cx("mx-auto max-w-[760px] [overflow-wrap:anywhere]", isEmpty && "flex min-h-full flex-col justify-center")}>
           {context && !isEmpty && <ContextLine text={context} detail={contextDetail} />}
-          {hasEarlier && onShowEarlier && (
-            <div className="flex justify-center pb-2">
-              <Button size="sm" variant="subtle" onPress={showEarlier}>
-                {m.transcriptShowEarlier}
-              </Button>
-            </div>
-          )}
-          {isEmpty ? empty : children}
+          {isEmpty ? empty : <div ref={setList}>{shown}</div>}
         </div>
       </section>
       {unseen && (

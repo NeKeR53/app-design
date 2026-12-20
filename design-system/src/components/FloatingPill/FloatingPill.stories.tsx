@@ -335,7 +335,7 @@ export const CarteTextePrepare: StoryObj<typeof FloatingCard> = {
 /** Texte préparé sans étiquette : le groupe prend le nom « Texte préparé ». */
 export const CarteTextePrepareSansEtiquette: StoryObj<typeof FloatingCard> = {
   ...CarteTextePrepare,
-  args: (({ bodyLabel: _label, ...rest }) => rest)(CarteTextePrepare.args ?? {}),
+  args: Object.fromEntries(Object.entries(CarteTextePrepare.args ?? {}).filter(([key]) => key !== "bodyLabel")),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole("group", { name: "Texte préparé" })).toBeInTheDocument();

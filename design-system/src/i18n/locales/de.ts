@@ -625,7 +625,6 @@ export const germanMessages: SocleMessages = {
 	/* ChatTranscript */
 	transcriptLabel: "Unterhaltung",
 	transcriptNewMessages: "Neue Nachrichten",
-	transcriptShowEarlier: "Frühere Nachrichten anzeigen",
 	chatPageDropHere: "Dateien ablegen, um sie anzuhängen",
 	sourcesLabel: "Quellen",
 	sourceName: (n, t, d) => `Quelle ${n}: ${t}${d ? `, ${d}` : ""}`,

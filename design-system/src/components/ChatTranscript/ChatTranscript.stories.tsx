@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { StrictMode, useState } from "react";
 import { flushSync } from "react-dom";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChatTranscript } from "./ChatTranscript";
@@ -136,11 +136,10 @@ export const Vide: Story = {
 };
 
 /** Relevé de démonstration : « Ajouter du texte » prolonge la réponse, « Envoyer » change `followKey`. */
-function Streaming({ onEarlier, height = "h-[420px]" }: { onEarlier?: () => void; height?: string }) {
+function Streaming({ height = "h-[420px]" }: { height?: string }) {
   const [chunks, setChunks] = useState(1);
   const [blocks, setBlocks] = useState(0);
   const [sent, setSent] = useState(0);
-  const [earlier, setEarlier] = useState(false);
   return (
     <div className={`flex ${height} flex-col bg-surface`}>
       <div className="flex gap-2 p-2">
@@ -155,19 +154,11 @@ function Streaming({ onEarlier, height = "h-[420px]" }: { onEarlier?: () => void
           Ajouter un grand bloc
         </button>
       </div>
-      <ChatTranscript
-        followKey={sent}
-        hasEarlier={!earlier}
-        onShowEarlier={() => {
-          onEarlier?.();
-          setEarlier(true);
-        }}
-      >
-        {earlier && [1, 2, 3].map((n) => <Exchange key={`old-${n}`} n={n} />)}
+      <ChatTranscript followKey={sent}>
         {[4, 5, 6].map((n) => (
           <Exchange key={n} n={n} />
         ))}
-        <ChatMessage role="assistant">
+        <ChatMessage key="en-cours" role="assistant">
           {Array.from({ length: chunks }, (_, i) => (
             <p key={i} className="m-0 mb-3">
               Fragment {i + 1} de la réponse en cours, assez long pour occuper plusieurs lignes dans la colonne de la conversation.
@@ -295,22 +286,6 @@ export const ZoneDeReprise: Story = {
     // … et un envoi le ramène en bas.
     await userEvent.click(c.getByRole("button", { name: "Envoyer" }));
     await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
-  },
-};
-
-/** « Afficher les messages précédents » : les anciens messages s'ajoutent en haut, la lecture ne saute pas. */
-export const MessagesPrecedents: Story = {
-  render: () => <Streaming />,
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    const scroller = c.getByRole("region", { name: "Conversation" });
-    userScroll(scroller, 0);
-    const target = c.getByText(/^Question 4 :/);
-    const before = target.getBoundingClientRect().top;
-    await userEvent.click(c.getByRole("button", { name: "Afficher les messages précédents" }));
-    await expect(c.getByText(/^Question 1 :/)).toBeInTheDocument();
-    await waitFor(() => expect(Math.abs(target.getBoundingClientRect().top - before)).toBeLessThan(60));
-    await expect(c.queryByRole("button", { name: "Nouveaux messages" })).toBeNull();
   },
 };
 
@@ -460,5 +435,285 @@ export const LargeurEtNavigateur: Story = {
     await expect(c.queryByRole("button", { name: "Nouveaux messages" })).toBeNull();
     await userEvent.click(c.getByRole("button", { name: "Largeur" }));
     await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+  },
+};
+
+/* ---------- Relevé virtualisé (D-697) ---------- */
+
+/** Attend `n` images dessinées. */
+function frames(n: number) {
+  return new Promise<void>((resolve) => {
+    let left = n;
+    const next = () => (--left <= 0 ? resolve() : requestAnimationFrame(next));
+    requestAnimationFrame(next);
+  });
+}
+
+/** Premier message dont le haut est dans la zone visible. */
+function firstVisible(scroller: HTMLElement): HTMLElement | undefined {
+  const top = scroller.getBoundingClientRect().top;
+  const bottom = top + scroller.clientHeight;
+  return [...scroller.querySelectorAll<HTMLElement>("article")].find((a) => {
+    const r = a.getBoundingClientRect();
+    return r.top >= top && r.top < bottom;
+  });
+}
+
+const PARAGRAPH = "Une réponse d'agent assez longue pour tenir sur plusieurs lignes de la colonne, avec des détails à lire.";
+
+/** Un fil de `count` échanges, de hauteurs variées : questions, réponses de 1 à 6 paragraphes, outils. */
+function longThread(count: number, grown?: number, prefix = "") {
+  return Array.from({ length: count }, (_, i) => [
+    <ChatMessage key={`${prefix}q${i}`} role="user">{`Question ${i + 1} : que fait l'étape ${i + 1} ?`}</ChatMessage>,
+    i % 9 === 4 ? (
+      <ActivityGroup key={`${prefix}a${i}`} items={[{ id: `${i}`, kind: "command", verb: "Exécuté", object: `npm test -- ${i}` }]} />
+    ) : null,
+    <ChatMessage key={`${prefix}r${i}`} role="assistant">
+      {Array.from({ length: 1 + (i % 6) }, (_, p) => (
+        <p key={p} className="m-0 mb-3">{`Réponse ${i + 1}, paragraphe ${p + 1}. ${PARAGRAPH}`}</p>
+      ))}
+      {grown === i && <div className="mb-3 h-[400px] rounded-md bg-surface-side p-3">Bloc chargé plus tard</div>}
+    </ChatMessage>,
+  ]);
+}
+
+function LongThread({ count, scrollKey, height = "h-[600px]" }: { count: number; scrollKey?: string; height?: string }) {
+  const [shown, setShown] = useState(true);
+  const [chunks, setChunks] = useState(1);
+  const [grown, setGrown] = useState<number | undefined>(undefined);
+  return (
+    <div className={`flex ${height} flex-col bg-surface`}>
+      <div className="flex gap-2 p-2">
+        <button type="button" onClick={() => setShown((v) => !v)}>Basculer</button>
+        <button type="button" onClick={() => setChunks((n) => n + 1)}>Ajouter du texte</button>
+        <button type="button" onClick={() => setGrown(19)}>Agrandir plus haut</button>
+      </div>
+      {shown ? (
+        <ChatTranscript {...(scrollKey ? { scrollKey } : {})}>
+          {longThread(count, grown)}
+          <ChatMessage key="en-cours" role="assistant">
+            {Array.from({ length: chunks }, (_, i) => (
+              <p key={i} className="m-0 mb-3">{`Fragment ${i + 1} de la réponse en cours. ${PARAGRAPH}`}</p>
+            ))}
+          </ChatMessage>
+        </ChatTranscript>
+      ) : (
+        <p>Autre page</p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Tout le fil est donné, seuls l'écran et ses abords sont montés (D-697) : 500 échanges s'ouvrent en bas avec quelques
+ * dizaines d'éléments montés ; le début s'atteint en défilant, sans bouton.
+ */
+export const LongueConversation: Story = {
+  render: () => <LongThread count={500} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const scroller = c.getByRole("region", { name: "Conversation" });
+    await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+    await expect(c.getByText(/^Fragment 1 de la réponse en cours/)).toBeVisible();
+    await expect(scroller.querySelectorAll("article").length).toBeLessThan(60);
+    await expect(c.queryByText(/^Question 1 :/)).toBeNull();
+    // Début, comme la touche Début : le premier échange est monté.
+    userScroll(scroller, 0);
+    await waitFor(() => expect(c.getByText(/^Question 1 :/)).toBeVisible());
+    await expect(scroller.querySelectorAll("article").length).toBeLessThan(60);
+    await expect(c.queryByText(/^Question 500 :/)).toBeNull();
+    // Le dernier élément reste monté.
+    await expect(c.getByText(/^Fragment 1 de la réponse en cours/)).toBeInTheDocument();
+  },
+};
+
+/**
+ * En remontant d'un écran à la fois, les éléments montés au-dessus ne poussent pas ce qu'on lit : leur hauteur réelle
+ * remplace l'estimation sans que la lecture saute (D-697).
+ */
+export const RemonterSansSaut: Story = {
+  render: () => <LongThread count={60} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const scroller = c.getByRole("region", { name: "Conversation" });
+    await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+    for (let step = 0; step < 200 && scroller.scrollTop > 0; step++) {
+      // Le message lu descend exactement de la distance défilée, une fois les éléments du dessus montés et mesurés.
+      const read = firstVisible(scroller)!;
+      const before = read.getBoundingClientRect().top;
+      const from = scroller.scrollTop;
+      userScroll(scroller, Math.max(0, from - scroller.clientHeight * 0.9));
+      const moved = from - scroller.scrollTop;
+      await frames(3);
+      await expect(Math.abs(read.getBoundingClientRect().top - (before + moved))).toBeLessThan(1.5);
+    }
+    await expect(scroller.scrollTop).toBe(0);
+    await expect(c.getByText(/^Question 1 :/)).toBeVisible();
+  },
+};
+
+/**
+ * Remonté au milieu du fil : la réponse en cours grandit en bas et un message plus haut grandit (image chargée) ; ce
+ * qu'on lit ne bouge pas, « Nouveaux messages » apparaît pour la réponse (D-697).
+ */
+export const HauteurQuiChange: Story = {
+  render: () => <LongThread count={60} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const scroller = c.getByRole("region", { name: "Conversation" });
+    await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+    // Remonté jusqu'à la réponse 21, placée en haut de l'écran : la réponse 20 est au-dessus, montée.
+    let target: HTMLElement | null = null;
+    for (let i = 0; i < 100 && !(target = c.queryByText(/^Réponse 21, paragraphe 1\./)); i++) {
+      userScroll(scroller, Math.max(0, scroller.scrollTop - scroller.clientHeight * 0.9));
+      await frames(2);
+    }
+    const article = target!.closest("article")!;
+    userScroll(scroller, scroller.scrollTop + article.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 10);
+    await frames(2);
+    const read = firstVisible(scroller)!;
+    const before = read.getBoundingClientRect().top;
+    // La réponse en cours grandit en bas : la lecture reste en place, « Nouveaux messages » apparaît.
+    await userEvent.click(c.getByRole("button", { name: "Ajouter du texte" }));
+    await c.findByRole("button", { name: "Nouveaux messages" });
+    await frames(2);
+    await expect(Math.abs(read.getBoundingClientRect().top - before)).toBeLessThan(1.5);
+    // La réponse 20, au-dessus de l'écran, grandit de 400 px : la lecture reste en place.
+    const above = c.getByText(/^Réponse 20, paragraphe 1\./);
+    await expect(above.getBoundingClientRect().bottom).toBeLessThan(scroller.getBoundingClientRect().top);
+    await userEvent.click(c.getByRole("button", { name: "Agrandir plus haut" }));
+    await c.findByText("Bloc chargé plus tard");
+    await frames(2);
+    await expect(Math.abs(read.getBoundingClientRect().top - before)).toBeLessThan(1.5);
+  },
+};
+
+/** Un bloc déplié dans un élément dont le haut a défilé : le bouton reste sous le pointeur (D-697). */
+export const GroupeDeplie: Story = {
+  render: () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <div className="flex h-[400px] flex-col bg-surface">
+        <ChatTranscript>
+          {longThread(3)}
+          <ChatMessage key="long" role="assistant">
+            {Array.from({ length: 8 }, (_, p) => (
+              <p key={p} className="m-0 mb-3">{`Long paragraphe ${p + 1}. ${PARAGRAPH}`}</p>
+            ))}
+            <button type="button" onClick={() => setOpen((v) => !v)}>
+              Déplier
+            </button>
+            {open && <div className="mt-3 h-[300px] rounded-md bg-surface-side p-3">Détail déplié</div>}
+          </ChatMessage>
+          {longThread(4, undefined, "fin-")}
+        </ChatTranscript>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const scroller = c.getByRole("region", { name: "Conversation" });
+    await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+    const toggle = c.getByRole("button", { name: "Déplier" });
+    // Le bouton près du haut de l'écran, le haut de son message au-dessus.
+    userScroll(scroller, scroller.scrollTop + toggle.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 40);
+    await frames(2);
+    const before = toggle.getBoundingClientRect().top;
+    await userEvent.click(toggle);
+    await c.findByText("Détail déplié");
+    await frames(2);
+    await expect(Math.abs(toggle.getBoundingClientRect().top - before)).toBeLessThan(1.5);
+  },
+};
+
+/** 500 échanges : remonté au milieu, on quitte, on revient : le même message au même endroit (D-397, D-697). */
+export const RetourDansUnLongFil: Story = {
+  render: () => <LongThread count={500} scrollKey="long-retour" />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    let scroller = c.getByRole("region", { name: "Conversation" });
+    await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+    userScroll(scroller, scroller.scrollTop / 2);
+    await frames(3);
+    userScroll(scroller, scroller.scrollTop - 100);
+    await frames(3);
+    const read = firstVisible(scroller)!;
+    const text = read.textContent;
+    const before = read.getBoundingClientRect().top;
+    await userEvent.click(c.getByRole("button", { name: "Basculer" }));
+    await userEvent.click(c.getByRole("button", { name: "Basculer" }));
+    scroller = await c.findByRole("region", { name: "Conversation" });
+    await frames(3);
+    const again = [...scroller.querySelectorAll("article")].find((a) => a.textContent === text)!;
+    await expect(again).toBeDefined();
+    await expect(Math.abs(again.getBoundingClientRect().top - before)).toBeLessThan(1.5);
+  },
+};
+
+/**
+ * En mode strict, React rejoue les effets au montage : ce rejeu n'est pas un envoi. Remonté, on quitte, on revient :
+ * même message, même endroit (D-397, D-697).
+ */
+export const RetourEnModeStrict: Story = {
+  render: () => (
+    <StrictMode>
+      <LongThread count={200} scrollKey="long-strict" />
+    </StrictMode>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    let scroller = c.getByRole("region", { name: "Conversation" });
+    await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+    userScroll(scroller, scroller.scrollTop / 2);
+    await frames(3);
+    const read = firstVisible(scroller)!;
+    const text = read.textContent;
+    const before = read.getBoundingClientRect().top;
+    await userEvent.click(c.getByRole("button", { name: "Basculer" }));
+    await userEvent.click(c.getByRole("button", { name: "Basculer" }));
+    scroller = await c.findByRole("region", { name: "Conversation" });
+    await frames(3);
+    await expect(fromBottom(scroller)).toBeGreaterThan(100);
+    const again = [...scroller.querySelectorAll("article")].find((a) => a.textContent === text);
+    await expect(again).toBeDefined();
+    await expect(Math.abs(again!.getBoundingClientRect().top - before)).toBeLessThan(1.5);
+  },
+};
+
+/** Deux conversations dans le même relevé, sans le démonter : chacune garde sa position (D-397, D-697). */
+export const ChangerDeConversation: Story = {
+  render: () => {
+    const [id, setId] = useState("a");
+    return (
+      <div className="flex h-[500px] flex-col bg-surface">
+        <button type="button" onClick={() => setId((v) => (v === "a" ? "b" : "a"))}>
+          Changer
+        </button>
+        <ChatTranscript scrollKey={`changer-${id}`}>{longThread(id === "a" ? 120 : 30, undefined, id)}</ChatTranscript>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const scroller = c.getByRole("region", { name: "Conversation" });
+    await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+    userScroll(scroller, scroller.scrollTop / 2);
+    await frames(3);
+    const read = firstVisible(scroller)!;
+    const text = read.textContent;
+    const before = read.getBoundingClientRect().top;
+    // L'autre conversation s'ouvre en bas, dans la même zone.
+    await userEvent.click(c.getByRole("button", { name: "Changer" }));
+    await frames(3);
+    await expect(c.getByRole("region", { name: "Conversation" })).toBe(scroller);
+    await expect(c.getByText(/^Question 30 :/)).toBeInTheDocument();
+    await expect(fromBottom(scroller)).toBeLessThan(2);
+    // Retour : le même message, au même endroit.
+    await userEvent.click(c.getByRole("button", { name: "Changer" }));
+    await frames(3);
+    const again = [...scroller.querySelectorAll("article")].find((a) => a.textContent === text);
+    await expect(again).toBeDefined();
+    await expect(Math.abs(again!.getBoundingClientRect().top - before)).toBeLessThan(1.5);
+    await expect(c.queryByRole("button", { name: "Nouveaux messages" })).toBeNull();
   },
 };

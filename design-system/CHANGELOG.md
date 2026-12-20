@@ -2,6 +2,24 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [4.0.0] — 2026-12-20
+
+### Modifié (majeur)
+- `ChatTranscript` est virtualisé (D-697) : il reçoit tout le fil et ne monte que les éléments de l'écran et de ses abords, plus le dernier. Une hauteur qui change au-dessus de la lecture (élément monté puis mesuré, image chargée, groupe déplié) ne la déplace pas. Suivi du bas, « Nouveaux messages ↓ », `followKey`, `scrollKey`, `announce`, `context`, `empty` et clavier inchangés.
+- `scrollKey` garde aussi les hauteurs mesurées de la conversation ; changer de `scrollKey` reprend la position et les hauteurs de l'autre conversation, dans la même zone, sans la remonter.
+
+### Corrigé
+- `ChatTranscript` : en mode strict de React, le rejeu des effets au montage passait pour un envoi (`followKey`) ; une conversation rouverte repartait du bas au lieu de sa position gardée (D-697).
+
+### Retiré
+- `ChatTranscript` : `hasEarlier` et `onShowEarlier`. Message `transcriptShowEarlier` dans les cinq langues.
+
+### Migration
+- Donner tout le fil à `ChatTranscript`, sans tranche ni chargement par paquets : retirer `hasEarlier`, `onShowEarlier` et le code qui les alimentait.
+- Chaque élément du fil est un enfant direct, avec une `key` stable : aplatir les tableaux, sortir les fournisseurs (`ImageViewerScope`, `ErrorBoundary`, contextes) autour de `ChatTranscript`. Un `Fragment` reste un seul élément.
+- Deux bulles de l'utilisateur qui se suivent sont séparées de 44 px au lieu de 28 (marges gardées dans chaque élément).
+- Avec `ImageViewerScope`, ← → parcourent les images des éléments montés.
+
 ## [3.19.0] — 2026-12-20
 
 ### Ajouté

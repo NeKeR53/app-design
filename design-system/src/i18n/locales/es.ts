@@ -593,7 +593,6 @@ export const spanishMessages: SocleMessages = {
 		n === 1 ? `Ver 1 imagen más de ${g}` : `Ver ${n} imágenes más de ${g}`,
 	transcriptLabel: "Conversación",
 	transcriptNewMessages: "Mensajes nuevos",
-	transcriptShowEarlier: "Mostrar los mensajes anteriores",
 	chatPageDropHere: "Suelta los archivos para adjuntarlos",
 	sourcesLabel: "Fuentes",
 	sourceName: (n, t, d) => `Fuente ${n}: ${t}${d ? `, ${d}` : ""}`,
