@@ -5496,3 +5496,16 @@
 - Raison : l'utilisateur veut le rendu d'Inter partout, Windows compris (Segoe UI y faisait daté), et une liste de tâches sans signe superflu : la liste dit déjà que ce sont des tâches de fond.
 - Options écartées : Inter chargée depuis le réseau ; Inter seulement sur Windows ; une autre icône d'agent (robot, cloche, nœud papillon, chauve-souris).
 - Validation : docs/validation/components/BackgroundTasks-v4.html
+
+## D-720 — Présentation : une suite, un élément en grand
+- Date : 2026-12-22
+- Portée : PreviewOverlay (`sheets`, `arrangement="present"`). Version mineure 7.10.0. `row` et `stack` ne changent pas.
+- Décision :
+  - Un élément en grand, au centre, aussi grand que la place le permet. Une image seule se montre nue, entière ; un contenu à lire garde la feuille habituelle.
+  - En haut, la bande des vignettes numérotées dit qu'il y en a d'autres ; 13 au plus, elle glisse avec celle de devant. Sous la bande, l'étiquette : « 4 / 10 », le nom, la petite ligne.
+  - Aucun bouton. Flèches gauche et droite, Début, Fin, un numéro puis Entrée ; Échap et le clic sur le fond ferment. Un clic sur une vignette la met devant.
+  - Pas de boucle : au bout, on y reste ; l'app le dit.
+  - La pastille de l'app en haut (`clearEdge="top"`) : la bande passe en bas.
+- Raison : Alexandre (2026-12-22) : « si Alfred montre 10 photos, ou un PowerPoint, ça ne rentre pas » ; variante A de la maquette : « ok pour A ».
+- Options écartées : la planche puis le zoom (variante B : deux écrans, deux Échap) ; un carrousel en boucle (on perd le début et la fin) ; des numéros sans vignette (on ne voit pas ce qui suit).
+- Validation : docs/validation/components/PreviewOverlay-v2-presentation.html, validée par l'utilisateur (variante A). Stories `Presentation`, `PresentationLongue`.

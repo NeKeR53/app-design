@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.10.0] — 2026-12-22
+
+### Ajouté
+- `PreviewOverlay` : `arrangement="present"`, une suite à parcourir (photos, diapositives, courriels). Un élément en grand ; une bande de vignettes numérotées ; l'étiquette « 4 / 10 » et le nom. Flèches, Début, Fin, un numéro puis Entrée ; pas de boucle. Une image seule se montre nue. `PreviewSheet.thumbnail`, vignette plus légère (D-720).
+
 ## [7.9.0] — 2026-12-21
 
 ### Modifié

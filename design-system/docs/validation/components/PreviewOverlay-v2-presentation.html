@@ -1,0 +1,174 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Mode présentation — maquette</title>
+<style>
+/* Tokens de socle-ui (repris de la maquette v3, rendu validé AP-90) */
+:root{--accent:#1d4ed8;--fg:#1a1a1a;--fg-2:#5c5c5c;--line:#e4e4e4;--raised:#fff;
+ --shadow:0 12px 32px rgb(0 0 0/.14),0 2em 5em rgb(10 14 28/.3);
+ --a:#7d9dda;--bg:color-mix(in oklab,var(--a) 22%,#262932);--ln:color-mix(in oklab,var(--a) 40%,#ffffff30);--t2:#c3c8d6;
+ --bord-pastille:118px; /* place gardée à la pastille (clearEdge) */
+ --haut:24px}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}
+body{font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--fg)}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:1em;height:1em;flex:none}
+
+/* Bureau, derrière */
+#bureau{position:absolute;inset:0;background:linear-gradient(135deg,#456a95,#86a4c2 48%,#cbb594)}
+.win{position:absolute;background:#fff;border-radius:10px;box-shadow:0 18px 50px #0b142455;overflow:hidden}
+.win .b{height:38px;background:#ececef;border-bottom:1px solid #d8d8dc}
+.win p{margin:14px 22px;height:12px;border-radius:6px;background:#e3e5ea}
+.w1{left:4%;top:7%;width:62%;height:80%}.w2{right:4%;top:13%;width:33%;height:66%}
+#voile{position:absolute;inset:0;z-index:10;backdrop-filter:blur(22px) saturate(1.15);background:#1a22343d}
+
+/* ---- Mode présentation ---- */
+#scene{position:absolute;inset:0;z-index:11}
+.cap{display:inline-flex;align-items:center;gap:10px;height:30px;padding:0 14px;border-radius:15px;background:var(--bg);border:1px solid var(--ln);color:#f4f5f8;font-size:13px;white-space:nowrap}
+.cap b{font-weight:650;font-variant-numeric:tabular-nums}.cap .d{color:var(--t2)}
+.el{display:block;border-radius:14px;box-shadow:var(--shadow);overflow:hidden;background:#fff}
+
+/* Variante A : un élément en grand, la bande des numéros en haut */
+.A .bande{position:absolute;top:var(--haut);left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:8px}
+.A .v{display:flex;flex-direction:column;align-items:center;gap:4px;color:#1d2433;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.62}
+.A .v .m{border-radius:6px;overflow:hidden;box-shadow:0 2px 8px #0b142440;outline:1px solid #ffffff80}
+.A .v.on{opacity:1}.A .v.on .m{outline:2px solid #fff;outline-offset:2px;box-shadow:0 4px 14px #0b142466}
+.A .v.loin{opacity:.35}
+.A .etiq{position:absolute;top:calc(var(--haut) + var(--hb) + 12px);left:50%;transform:translateX(-50%)}
+.A .zone{position:absolute;left:64px;right:64px;top:calc(var(--haut) + var(--hb) + 54px);bottom:var(--bord-pastille);display:grid;place-items:center}
+.A .zone .el{max-width:100%;max-height:100%}
+
+/* Variante B : la planche, puis un élément en grand */
+.B .etiq{position:absolute;top:var(--haut);left:50%;transform:translateX(-50%)}
+.B .planche{position:absolute;left:6vw;right:6vw;top:calc(var(--haut) + 54px);bottom:var(--bord-pastille);display:grid;grid-template-columns:repeat(5,1fr);gap:2.2vh 1.6vw;align-content:center}
+.B .t{position:relative;display:flex;flex-direction:column;gap:6px}
+.B .t .m{border-radius:10px;overflow:hidden;box-shadow:0 6px 18px #0b142440;aspect-ratio:var(--r)}
+.B .t .m>*{width:100%;height:100%;object-fit:cover;display:block}
+.B .t .n{position:absolute;left:-9px;top:-9px;z-index:1;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--bg);color:#fff;font-size:12px;font-weight:650;display:grid;place-items:center;border:1px solid var(--ln)}
+.B .t .l{color:#1d2433;font-size:13px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.B .t.on .m{outline:3px solid #fff;outline-offset:3px}
+.B .zoom{position:absolute;left:0;right:0;top:calc(var(--haut) + 54px);bottom:var(--bord-pastille);display:grid;place-items:center}
+.B .zoom .el{max-width:calc(100% - 30vw);max-height:100%;position:relative;z-index:2}
+.B .cote{position:absolute;top:50%;transform:translateY(-50%);opacity:.6;z-index:1;width:18vw;height:48vh;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
+.B .cote.g{left:-8vw}.B .cote.d{right:-8vw}
+.B .cote>*{width:100%;height:100%;display:grid;place-items:center}.B .cote .slide{width:100%;height:auto}
+
+/* Photos et diapositives */
+svg.ph{display:block;width:100%;height:100%}
+.slide{container-type:inline-size;aspect-ratio:16/9;background:#fff;color:#14213d;position:relative;font-family:-apple-system,"Segoe UI",sans-serif}
+.slide .s{position:absolute;inset:0;padding:6cqw 7cqw}
+.slide h2{font-size:4.6cqw;margin:0 0 3cqw;font-weight:700;letter-spacing:-.02em}
+.slide li{font-size:2.6cqw;margin:1.4cqw 0;line-height:1.3}.slide ul{margin:0;padding-left:3cqw}
+.slide .pied{position:absolute;left:7cqw;right:7cqw;bottom:3.2cqw;display:flex;justify-content:space-between;font-size:1.5cqw;color:#7a8396}
+.slide .ban{position:absolute;inset:0 0 auto;height:1.6cqw;background:#e4572e}
+.slide.titre .s{display:flex;flex-direction:column;justify-content:center;background:linear-gradient(120deg,#14213d,#26447a);color:#fff}
+.slide.titre h2{font-size:7cqw}.slide.titre p{font-size:2.8cqw;margin:0;color:#c9d6ee}
+.barres{display:flex;align-items:flex-end;gap:4cqw;height:22cqw;margin-top:2cqw;padding:0 2cqw;border-bottom:.2cqw solid #c9ced8}
+.barres div{flex:1;background:#26447a;border-radius:.6cqw .6cqw 0 0;position:relative}.barres div.x{background:#e4572e}
+.barres span{position:absolute;bottom:-3.4cqw;left:0;right:0;text-align:center;font-size:1.8cqw;color:#5c6577}
+.barres em{position:absolute;top:-3.2cqw;left:0;right:0;text-align:center;font-size:1.9cqw;font-style:normal;font-weight:650;color:#14213d}
+
+/* Pastille (rendu validé FloatingPill-v9-fine) */
+#pastille{position:absolute;z-index:20;left:50%;bottom:24px;transform:translateX(-50%);width:min(560px,100vw - 32px);display:flex;flex-direction:column;align-items:center;gap:8px;color:#f4f5f8}
+.p{height:40px;border-radius:20px;background:var(--bg);border:1px solid var(--ln);display:flex;align-items:center;gap:9px;padding:0 8px;min-width:280px}
+.av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:#111}
+.w{flex:1;display:flex;gap:3px;align-items:center;justify-content:center;height:20px}.w i{width:3px;height:3px;border-radius:3px;background:#ffffff70}
+.w.v i{background:var(--a);height:var(--h)}
+.c{border-radius:16px;background:var(--bg);border:1px solid var(--ln);padding:8px 12px}
+</style></head><body>
+<div id="bureau"><div class="win w1"><div class="b"></div><p></p><p style="width:70%"></p><p></p><p style="width:55%"></p><p></p><p style="width:80%"></p></div><div class="win w2"><div class="b"></div><p></p><p style="width:60%"></p><p></p></div></div>
+<div id="voile"></div>
+<div id="scene"></div>
+<div id="pastille"></div>
+<script>
+const $=s=>document.querySelector(s);
+const bell='<svg class="i" viewBox="0 0 24 24"><path d="M3 20h18M20 17a8 8 0 1 0-16 0zM12 9V5M10 5h4"/></svg>';
+
+/* ---- 10 photos (paysages dessinés : aucune vraie photo) ---- */
+const PH=[
+ ['Le chalet au matin','sam. 9:12',['#9cc3e8','#f6e3c4'],'#5d7a8c','#3e5a4a',0,3/2],
+ ['Boris au sommet','sam. 11:40',['#7fb2e5','#d9ecf7'],'#8d9aa8','#5b6b5a',1,3/2],
+ ['Le lac de Roy','sam. 13:05',['#a6cdee','#e9f3fa'],'#6f8aa0','#2f6f8f',2,3/2],
+ ['Pique-nique','sam. 13:30',['#b9d8f0','#fdf1d8'],'#7e9a6c','#4f7b3c',0,3/2],
+ ['Boris et Inès au lac','sam. 15:22',['#8fbfe8','#f8dcb8'],'#6d8296','#2a6c8c',3,3/2],
+ ['La cascade','sam. 16:48',['#cfe3ef','#eef4f6'],'#5a6e62','#3c5f4f',4,2/3],
+ ['Coucher de soleil','sam. 19:57',['#f29a6b','#fbd38d'],'#6a4c63','#3d2f4a',5,3/2],
+ ['Le feu de camp','sam. 21:30',['#1c2541','#3a506b'],'#2b3150','#1b1f33',6,3/2],
+ ['Brume sur la vallée','dim. 7:45',['#d7dde6','#f2f2ee'],'#a9b3bf','#7d8b84',0,3/2],
+ ['Le retour','dim. 17:10',['#9ec5e6','#f4e5cf'],'#7b8fa3','#556b52',2,3/2]];
+function photo([t,,sky,far,near,k,r],id){
+ const W=r>1?600:400,H=r>1?400:600;let g=`<defs><linearGradient id="s${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#s${id})"/>`;
+ const sun=k==5?`<circle cx="${W*.62}" cy="${H*.56}" r="${W*.09}" fill="#fff2c4" opacity=".95"/>`:k==6?`<circle cx="${W*.8}" cy="${H*.18}" r="16" fill="#f4f1de"/>`+Array.from({length:30},(_,i)=>`<circle cx="${(i*97)%W}" cy="${(i*53)%(H*.5)}" r="1.4" fill="#fff" opacity=".7"/>`).join(''):`<circle cx="${W*.78}" cy="${H*.2}" r="${W*.05}" fill="#fff8e1" opacity=".9"/>`;
+ g+=sun;
+ g+=`<path d="M0 ${H*.62} L${W*.18} ${H*.36} L${W*.32} ${H*.5} L${W*.5} ${H*.28} L${W*.7} ${H*.52} L${W*.86} ${H*.38} L${W} ${H*.55} V${H} H0Z" fill="${far}"/>`;
+ if(k!=5&&k!=6)g+=`<path d="M${W*.42} ${H*.33} L${W*.5} ${H*.28} L${W*.57} ${H*.34} L${W*.52} ${H*.33} L${W*.48} ${H*.36}Z" fill="#fff" opacity=".85"/>`;
+ if(k==2||k==3)g+=`<rect y="${H*.66}" width="${W}" height="${H*.34}" fill="${near}" opacity=".9"/><path d="M0 ${H*.7} H${W}" stroke="#ffffff70" stroke-width="2"/>`;
+ else if(k==4)g+=`<path d="M${W*.4} ${H*.25} C${W*.42} ${H*.5} ${W*.38} ${H*.7} ${W*.46} ${H}" stroke="#eaf6ff" stroke-width="${W*.12}" fill="none" opacity=".9"/><path d="M0 ${H*.8} Q${W*.5} ${H*.7} ${W} ${H*.82} V${H} H0Z" fill="${near}"/>`;
+ else g+=`<path d="M0 ${H*.78} Q${W*.3} ${H*.66} ${W*.6} ${H*.76} T${W} ${H*.72} V${H} H0Z" fill="${near}"/>`;
+ for(let i=0;i<7;i++){const x=(i*W/6.3+((id*37)%40)),y=H*(.8+(i%3)*.04);g+=`<path d="M${x} ${y} l12 -46 l12 46z" fill="#24402f" opacity=".85"/>`}
+ if(k==0)g+=`<path d="M${W*.2} ${H*.78} v-40 l40 -30 l40 30 v40z" fill="#7a4e32"/><path d="M${W*.2-8} ${H*.78-38} l48 -36 l48 36" stroke="#4a2e1c" stroke-width="8" fill="none"/>`;
+ if(k==1||k==3)g+=`<g fill="#1d2433"><circle cx="${W*.5}" cy="${H*.29}" r="5"/><rect x="${W*.5-4}" y="${H*.29+5}" width="8" height="18" rx="3"/></g>`;
+ if(k==3)g+=`<g fill="#1d2433"><circle cx="${W*.3}" cy="${H*.6}" r="6"/><rect x="${W*.3-5}" y="${H*.6+6}" width="10" height="22" rx="3"/><circle cx="${W*.36}" cy="${H*.61}" r="5.5"/><rect x="${W*.36-4.5}" y="${H*.61+5.5}" width="9" height="20" rx="3"/></g>`;
+ if(k==6)g+=`<path d="M${W*.48} ${H*.86} q12 -50 24 0z" fill="#f7a440"/><path d="M${W*.5} ${H*.86} q7 -28 14 0z" fill="#ffd166"/>`;
+ return `<svg class="ph" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${t}">${g}</svg>`}
+
+/* ---- 12 diapositives d'un PowerPoint (rendues en images par Alfred) ---- */
+const SL=[
+ ['titre','Bilan 2026','Atelier Nord · comité du 8 janvier'],
+ ['l','Sommaire',['L’année en chiffres','Chiffre d’affaires par trimestre','Projets livrés','Clients','Équipe','2027 : priorités']],
+ ['l','L’année en chiffres',['42 projets livrés, 6 de plus qu’en 2025','Chiffre d’affaires : 1,84 M€ (+12 %)','Marge : 21 %','Délai moyen de livraison : 38 jours']],
+ ['b','Chiffre d’affaires par trimestre',[['T1',38,'412 k€'],['T2',46,'486 k€'],['T3',36,'398 k€'],['T4',52,'544 k€',1]]],
+ ['l','Projets livrés',['Portail client, Atelier Nord','Marché public, Mairie de Lormont','Recette API, Quai Sept','Site vitrine, Garnier Bois']],
+ ['l','Clients',['3 nouveaux clients','Taux de renouvellement : 88 %','Satisfaction : 4,6 / 5']],
+ ['l','Équipe',['14 personnes, 2 arrivées','Formation : 6 jours par personne']],
+ ['l','Ce qui a moins bien marché',['Recette API livrée avec 3 semaines de retard','Deux devis refaits faute de cahier des charges']],
+ ['l','2027 : priorités',['Devis en ligne pour tous les clients','Délai moyen sous 30 jours','Ouvrir une agence à Bordeaux']],
+ ['l','Budget 2027',['Chiffre d’affaires visé : 2,1 M€','Investissement : 180 k€']],
+ ['l','Calendrier',['Janvier : devis en ligne','Avril : agence de Bordeaux','Septembre : bilan d’étape']],
+ ['titre','Merci','Questions ?']];
+function slide([k,t,x],i,n=SL.length){
+ const pied=`<div class="pied"><span>Atelier Nord · Bilan 2026</span><span>${i+1}</span></div>`;
+ if(k=='titre')return `<div class="slide titre el-in"><div class="s"><h2>${t}</h2><p>${x}</p></div></div>`;
+ if(k=='b')return `<div class="slide el-in"><div class="ban"></div><div class="s"><h2>${t}</h2><div class="barres">${x.map(([q,h,v,o])=>`<div class="${o?'x':''}" style="height:${h*1.8}%"><em>${v}</em><span>${q}</span></div>`).join('')}</div></div>${pied}</div>`;
+ return `<div class="slide el-in"><div class="ban"></div><div class="s"><h2>${t}</h2><ul>${x.map(l=>`<li>${l}</li>`).join('')}</ul></div>${pied}</div>`}
+
+/* ---- Pastille ---- */
+const H=[7,12,18,10,15,8,19,13,17,9,14,6];
+const onde=(v,n=9)=>`<span class="w ${v}">${H.slice(0,n).map(h=>`<i style="--h:${h}px"></i>`).join('')}</span>`;
+const pastille=(dit,rep)=>`${rep?`<div class="c">${rep}</div>`:''}${dit?`<div class="c">${dit}</div>`:''}<div class="p"><span class="av">${bell}</span>${onde(dit?'v':'',dit?12:9)}<span style="width:24px"></span></div>`;
+
+/* ---- Variante A ---- */
+function bandeA(items,cur,thumb,tw,th){
+ // 10 au plus de chaque côté de l'élément courant ; au-delà, la bande glisse.
+ const from=Math.max(0,Math.min(cur-6,items.length-13)),to=Math.min(items.length,from+13);
+ return `<div class="bande">${items.slice(from,to).map((it,j)=>{const i=from+j;return `<div class="v ${i==cur?'on':''} ${(i==from&&from>0)||(i==to-1&&to<items.length)?'loin':''}"><div class="m" style="width:${tw}px;height:${th}px">${thumb(it,i)}</div>${i+1}</div>`}).join('')}</div>`}
+function A(kind,cur){
+ const ph=kind=='photos',items=ph?PH:SL,n=items.length;
+ const tw=ph?54:64,th=ph?36:36;
+ const thumb=ph?(it,i)=>photo(it,'t'+i):(it,i)=>slide(it,i);
+ const it=items[cur];
+ const el=ph?`<div class="el" style="aspect-ratio:${it[6]};height:100%;max-width:100%">${photo(it,'g')}</div>`:`<div class="el" style="width:min(100%,(100vh - 24px - 54px - 54px - 118px)*16/9)">${slide(it,cur)}</div>`;
+ const titre=ph?`${it[0]} <span class="d">${it[1]}</span>`:`${'Bilan 2026.pptx'} <span class="d">${it[1]}</span>`;
+ return `<div class="A" style="--hb:${th+18}px"><div>${bandeA(items,cur,thumb,tw,th)}</div><div class="etiq cap"><b>${cur+1} / ${n}</b>${titre}</div><div class="zone">${el}</div></div>`}
+
+/* ---- Variante B ---- */
+function Bplanche(kind,cur){
+ const ph=kind=='photos',items=ph?PH:SL,n=items.length;
+ const tiles=items.map((it,i)=>`<div class="t ${i==cur?'on':''}" style="--r:${ph?'3/2':'16/9'}"><div class="m">${ph?photo(it,'b'+i):slide(it,i)}</div><span class="n">${i+1}</span>${ph?`<span class="l">${it[0]}</span>`:''}</div>`).join('');
+ const cols=ph?5:4;
+ return `<div class="B"><div class="etiq cap"><b>${n} ${ph?'photos':'diapositives'}</b><span class="d">${ph?'Week-end au lac de Roy':'Bilan 2026.pptx'}</span></div><div class="planche" style="grid-template-columns:repeat(${cols},1fr)">${tiles}</div></div>`}
+function Bzoom(kind,cur){
+ const ph=kind=='photos',items=ph?PH:SL,n=items.length;const it=items[cur];
+ const one=(it,i,id)=>ph?`<div class="el" style="aspect-ratio:${it[6]};height:${id=='g'?'100%':'60vh'}">${photo(it,id)}</div>`:`<div class="el" style="width:${id=='g'?'min(100%,(100vh - 24px - 54px - 118px)*16/9)':'44vw'}">${slide(it,i)}</div>`;
+ const peek=(it,i,id)=>ph?photo(it,id):`<div>${slide(it,i)}</div>`;const prev=cur>0?`<div class="cote g">${peek(items[cur-1],cur-1,'p')}</div>`:'',next=cur<n-1?`<div class="cote d">${peek(items[cur+1],cur+1,'n')}</div>`:'';
+ return `<div class="B"><div class="etiq cap"><b>${cur+1} / ${n}</b>${ph?it[0]:'Bilan 2026.pptx'} <span class="d">${ph?it[1]:it[1]}</span></div><div class="zoom">${prev}${one(it,cur,'g')}${next}</div></div>`}
+
+const SC={
+ 'a-photos':()=>[A('photos',4),'La photo de Boris et Inès'],
+ 'a-photos-repos':()=>[A('photos',3),''],
+ 'a-pptx':()=>[A('pptx',3),'La slide 4'],
+ 'a-fin':()=>[A('pptx',11),'','C’était la dernière. Je ferme ?'],
+ 'b-planche':()=>[Bplanche('photos',4),''],
+ 'b-zoom':()=>[Bzoom('photos',4),'La 5'],
+ 'b-pptx':()=>[Bplanche('pptx',3),''],
+ 'b-pptx-zoom':()=>[Bzoom('pptx',3),'La slide 4']};
+function aller(k){const [h,d,rp]=SC[k]();$('#scene').innerHTML=h;$('#pastille').innerHTML=pastille(d,rp)}
+aller(location.hash.slice(1)||'a-photos');
+addEventListener('hashchange',()=>aller(location.hash.slice(1)));
+</script></body></html>

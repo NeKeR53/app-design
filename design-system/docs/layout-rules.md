@@ -191,6 +191,7 @@ Une app qui parle à l'utilisateur sans sa grande fenêtre (assistant, dictée, 
 | Poser une question avec des éléments ou des choix | La même place ; la carte grandit vers le haut | `FloatingCard` |
 | Montrer un contenu avant d'agir | Calque plein écran, feuille centrée, pastille en bas | `PreviewOverlay` |
 | Montrer un ou plusieurs contenus à lire, sans bouton | Calque plein écran, une feuille par contenu ; la pastille de l'app reste par-dessus (D-718) | `PreviewOverlay` avec `sheets` |
+| Montrer une suite à parcourir (photos, diapositives, plus de contenus que l'écran n'en tient côte à côte) | Un élément en grand, la bande des numéros, « 4 / 10 » (D-720) | `PreviewOverlay` avec `sheets` et `arrangement="present"` |
 | Montrer un travail en arrière-plan | Deux étages de 400 px : un avatar par agent en haut, l'activité de l'assistant en bas ; elle monte en haut quand on parle à l'assistant (D-707). Un clic sur un avatar montre ses tâches (D-709) | `FloatingAgents`, `FloatingPill`, `FloatingTasks` |
 
 - Une seule question à la fois ; les suivantes attendent, comptées par « +n » sur la pastille ou la carte.
