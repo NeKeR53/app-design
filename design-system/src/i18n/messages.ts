@@ -261,6 +261,7 @@ export interface SocleMessages {
   shortcutRecording: string;
   shortcutHint: string;
   shortcutNeedsModifier: (key: string) => string;
+  shortcutNeedsGlobalModifier: (key: string, alt: string) => string;
   shortcutUsedBy: (name: string) => string;
   shortcutReset: (label: string) => string;
   shortcutChange: (label: string) => string;
@@ -1038,6 +1039,7 @@ export const frenchMessages: SocleMessages = {
   shortcutRecording: "Appuyez sur les touches…",
   shortcutHint: "Échap annule, Retour arrière retire le raccourci.",
   shortcutNeedsModifier: (key) => `Ajoutez ${key}, ou prenez une touche de fonction (F1 à F12).`,
+  shortcutNeedsGlobalModifier: (key, alt) => `Ajoutez ${key} ou ${alt}, ou prenez une touche de fonction (F1 à F12).`,
   shortcutUsedBy: (name) => `Déjà pris par « ${name} ». Choisissez d'autres touches.`,
   shortcutReset: (label) => `Rétablir le raccourci par défaut de ${label}`,
   shortcutChange: (label) => `Changer le raccourci : ${label}`,

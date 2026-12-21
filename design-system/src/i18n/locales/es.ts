@@ -249,6 +249,8 @@ export const spanishMessages: SocleMessages = {
 	shortcutNone: "Ninguno",
 	shortcutRecording: "Pulsa las teclas…",
 	shortcutHint: "Esc cancela, Retroceso quita el atajo.",
+	shortcutNeedsGlobalModifier: (key, alt) =>
+		`Añada ${key} o ${alt}, o use una tecla de función (F1 a F12).`,
 	shortcutNeedsModifier: (key) =>
 		`Añade ${key} o usa una tecla de función (F1 a F12).`,
 	shortcutUsedBy: (name) => `Ya lo usa «${name}». Elige otras teclas.`,

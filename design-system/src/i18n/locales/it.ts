@@ -255,6 +255,8 @@ export const italianMessages: SocleMessages = {
 	shortcutNone: "Nessuna",
 	shortcutRecording: "Premi i tasti…",
 	shortcutHint: "Esc annulla, Backspace rimuove la scorciatoia.",
+	shortcutNeedsGlobalModifier: (key, alt) =>
+		`Aggiunga ${key} o ${alt}, oppure usi un tasto funzione (da F1 a F12).`,
 	shortcutNeedsModifier: (key) =>
 		`Aggiungi ${key}, oppure usa un tasto funzione (da F1 a F12).`,
 	shortcutUsedBy: (name) => `Già in uso per «${name}». Scegli altri tasti.`,

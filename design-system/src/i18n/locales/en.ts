@@ -230,6 +230,8 @@ export const englishMessages: SocleMessages = {
 	shortcutNone: "None",
 	shortcutRecording: "Press the keys…",
 	shortcutHint: "Esc cancels, Backspace removes the shortcut.",
+	shortcutNeedsGlobalModifier: (key, alt) =>
+		`Add ${key} or ${alt}, or use a function key (F1 to F12).`,
 	shortcutNeedsModifier: (key) =>
 		`Add ${key}, or use a function key (F1 to F12).`,
 	shortcutUsedBy: (name) => `Already used by “${name}”. Choose other keys.`,

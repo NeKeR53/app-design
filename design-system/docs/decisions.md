@@ -5288,3 +5288,15 @@
 - Options écartées : la mémoire dans chaque app (le Markdown est à socle-ui, et le partage entre instances demande des composants communs) ; garder `flow-root` et retirer à la main l'écart de deux marges voisines (mesure de chaque marge, juste pour les seuls composants connus) ; un `memo` au niveau du relevé (un élément démonté perd son rendu).
 - Complément 4.1.2 : une liste sans hauteur (zone cachée, pas encore dessinée ou sans mise en page : onglet masqué, jsdom) ne mesure rien. En 4.1.1, ses positions nulles donnaient des pas de 0 : sous jsdom, l'estimation tombait à 0 et tout le fil se montait (tests de OneApp, 1 000 messages pour 500 échanges). Story `ZoneCachee`.
 - Validation : par délégation de l'utilisateur (« Go », 20 décembre 2026). Stories `BlocDejaLu`, `EcartsEntreElements`, `MoletteContinue` ; `RemonterSansSaut`, `HauteurQuiChange`, `RetourDansUnLongFil`, `ChangerDeConversation` inchangées.
+
+## D-700 — SettingsPage : saisir un raccourci global
+- Date : 2026-12-21
+- Portée : SettingsPage (ligne `shortcut`), `isUsableShortcut`, `shortcutFromEvent`. Complète D-463. Version mineure 4.2.0.
+- Décision :
+  - `isGlobal: true` marque un raccourci que le système prend hors de l'app. Alt y suffit comme modificateur, en plus de Mod, Ctrl et des touches de fonction. Maj seule reste refusée : elle gênerait la frappe. Le refus nomme les deux touches (« Ajoutez Ctrl ou Alt… »).
+  - `onRecordingChange(isRecording)` dit le début et la fin de la saisie, démontage compris. L'app suspend alors ses raccourcis globaux.
+  - Sur macOS, ⌥ Espace donne une espace insécable : la touche se lit par son code, « Space ».
+  - Sans ces options, rien ne change : dans l'app, Alt seul reste refusé.
+- Raison : Alt+Espace est une combinaison courante pour un assistant. Elle pouvait être la valeur par défaut, mais pas être saisie. Un raccourci global déjà actif est pris par le système avant la page : il s'exécutait pendant la saisie.
+- Options écartées : accepter Alt partout (Alt et une lettre écrivent un caractère sur macOS) ; un nouveau type de ligne (même contrôle, une règle de plus) ; laisser l'app suspendre ses raccourcis tant que les Réglages sont ouverts (l'assistant ne répondrait plus).
+- Validation : docs/validation/components/SettingsPage-v8.html (par délégation de l'utilisateur). Story `RaccourciGlobal`.

@@ -1,0 +1,15 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SettingsPage v8 : raccourci global</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--fg:light-dark(#1f1f1f,#eee);--fg3:light-dark(#616161,#adadad);--line:light-dark(#ddd,#3a3a3a);--accent:light-dark(#0f6cbd,#62abf5);--danger:light-dark(#b10e1c,#f1707b)}body{font:14px/1.5 system-ui;background:var(--bg);color:var(--fg);max-width:1000px;margin:32px auto;padding:0 16px}.b{border:1px solid var(--line);border-radius:99px;padding:2px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}.row{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;justify-content:space-between;gap:12px;align-items:center}.k{border:1px solid var(--accent);border-radius:99px;padding:4px 12px;color:var(--fg3);white-space:nowrap}.ok{border-color:var(--line);color:var(--fg)}small{display:block;color:var(--fg3)}small.no{color:var(--danger)}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}</style>
+<h1>SettingsPage : saisir un raccourci global</h1><p><span class="b">VALIDÉ le 2026-12-21, par délégation de l'utilisateur</span></p>
+<div class="cols">
+<section><h2>Actuellement</h2><p>L'utilisateur presse ⌥ Espace.</p><div class="row"><div>Assistant<small class="no">Ajoutez ⌘, ou prenez une touche de fonction (F1 à F12).</small></div><span class="k">Appuyez sur les touches…</span></div></section>
+<section><h2>Proposition</h2><p>Même geste, avec <code>isGlobal</code>.</p><div class="row"><div>Assistant</div><span class="k ok">⌥SPACE</span></div></section>
+</div>
+<h2>Déjà décidé</h2><p>D-463 : un clic, puis les touches. D-204 : enregistré tout de suite. Aucun de ces points ne change.</p>
+<h2>À décider</h2><p>Rien : le changement n'a pas d'option de rendu. Les choix écartés sont dans D-700.</p>
+<h2>Avant / après</h2><table><tr><th>Cas</th><th>Avant</th><th>Après</th></tr>
+<tr><td>Alt et une touche, <code>isGlobal</code></td><td>Refusé</td><td>Enregistré</td></tr>
+<tr><td>Alt et une touche, sans l'option</td><td>Refusé</td><td>Refusé (inchangé)</td></tr>
+<tr><td>Maj et une lettre</td><td>Refusé</td><td>Refusé, le message nomme ⌘ et ⌥</td></tr>
+<tr><td>Raccourci global déjà actif, pressé pendant la saisie</td><td>Le système l'exécute</td><td>L'app est prévenue par <code>onRecordingChange</code> et le suspend</td></tr></table>
+<p>Composant : <code>SettingsPage</code>, ligne <code>shortcut</code>. Deux options facultatives. Story <code>RaccourciGlobal</code>. Décision D-700.</p></html>

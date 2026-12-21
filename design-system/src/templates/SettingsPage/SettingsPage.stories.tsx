@@ -886,6 +886,81 @@ export const RaccourciClavier: Story = {
   },
 };
 
+/* ---------- 4.2.0 : raccourci global (D-700) ---------- */
+
+function GlobalShortcutBox({ onChange, onRecordingChange }: { onChange: (v: string | null) => void; onRecordingChange: (on: boolean) => void }) {
+  const [value, setValue] = useState<string | null>("Mod+Shift+K");
+  return (
+    <Box height={320}>
+      <SettingsPage
+        selectedId="keys"
+        groups={[
+          {
+            id: "main",
+            categories: [
+              {
+                id: "keys",
+                label: "Raccourcis",
+                icon: <Key />,
+                sections: [
+                  {
+                    id: "global",
+                    title: "Partout sur l'ordinateur",
+                    settings: [
+                      {
+                        type: "shortcut",
+                        id: "assistant",
+                        label: "Assistant",
+                        value,
+                        defaultValue: "Alt+Space",
+                        isGlobal: true,
+                        onRecordingChange,
+                        onChange: (v) => {
+                          onChange(v);
+                          setValue(v);
+                        },
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ]}
+      />
+    </Box>
+  );
+}
+
+/** Raccourci pris hors de l'app : Alt suffit ; l'app sait quand la saisie commence et finit (D-700). */
+export const RaccourciGlobal: Story = {
+  render: (args) => (
+    <SocleProvider platform="macos">
+      <GlobalShortcutBox {...(args as unknown as { onChange: () => void; onRecordingChange: () => void })} />
+    </SocleProvider>
+  ),
+  args: { onChange: fn(), onRecordingChange: fn() } as never,
+  play: async ({ canvasElement, args }) => {
+    const h = args as unknown as Record<string, ReturnType<typeof fn>>;
+    const c = within(canvasElement);
+    const button = () => c.getByRole("button", { name: /Changer le raccourci : Assistant/ });
+    await userEvent.click(button());
+    await waitFor(() => expect(h.onRecordingChange?.mock.calls).toEqual([[true]]));
+    // Maj seule gênerait la frappe.
+    press({ key: "G", code: "KeyG", shiftKey: true });
+    await expect(await c.findByText(/Ajoutez ⌘ ou ⌥/)).toBeVisible();
+    await expect(h.onChange).not.toHaveBeenCalled();
+    // ⌥ Espace : macOS donne une espace insécable.
+    press({ key: "\u00a0", code: "Space", altKey: true });
+    await expect(h.onChange).toHaveBeenLastCalledWith("Alt+Space");
+    await waitFor(() => expect(h.onRecordingChange?.mock.calls).toEqual([[true], [false]]));
+    await userEvent.click(button());
+    press({ key: "Escape", code: "Escape" });
+    await waitFor(() => expect(h.onRecordingChange).toHaveBeenLastCalledWith(false));
+    await expect(h.onChange).toHaveBeenCalledTimes(1);
+  },
+};
+
 /* ---------- 2.16.0 : sections avancées (D-643) ---------- */
 
 /** Une rubrique dont une partie des sections est avancée : l'essentiel d'abord, le reste sous « Avancé ». */

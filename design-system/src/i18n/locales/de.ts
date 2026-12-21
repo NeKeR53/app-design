@@ -259,6 +259,8 @@ export const germanMessages: SocleMessages = {
 	shortcutNone: "Keine",
 	shortcutRecording: "Tasten drücken…",
 	shortcutHint: "Esc bricht ab, die Rücktaste entfernt die Tastenkombination.",
+	shortcutNeedsGlobalModifier: (key, alt) =>
+		`Fügen Sie ${key} oder ${alt} hinzu oder nehmen Sie eine Funktionstaste (F1 bis F12).`,
 	shortcutNeedsModifier: (key) =>
 		`Fügen Sie ${key} hinzu oder verwenden Sie eine Funktionstaste (F1 bis F12).`,
 	shortcutUsedBy: (name) =>

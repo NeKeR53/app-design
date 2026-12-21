@@ -2,6 +2,15 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [4.2.0] — 2026-12-21
+
+### Ajouté
+- `SettingsPage`, ligne `shortcut` : `isGlobal`, pour un raccourci pris par le système hors de l'app ; Alt y suffit comme modificateur (« Alt+Space »). `onRecordingChange`, facultatif, dit quand la saisie commence et finit : l'app rend alors ses raccourcis globaux au système, sinon la combinaison pressée s'exécuterait au lieu d'être lue (D-700). Story `RaccourciGlobal`.
+- `isUsableShortcut` : second argument `isGlobal`, facultatif. Message `shortcutNeedsGlobalModifier` dans les cinq langues.
+
+### Corrigé
+- `shortcutFromEvent` : ⌥ Espace sur macOS (espace insécable) se lit « Alt+Space » (D-700).
+
 ## [4.1.2] — 2026-12-20
 
 ### Corrigé

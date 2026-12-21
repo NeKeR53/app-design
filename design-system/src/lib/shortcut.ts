@@ -29,6 +29,8 @@ const MODIFIERS = new Set(["Meta", "Control", "Alt", "Shift", "AltGraph", "CapsL
 function keyName({ key, code, altKey }: ShortcutKeys): string | null {
   if (MODIFIERS.has(key)) return null;
   if (/^[a-z]$/i.test(key)) return key.toUpperCase();
+  // Option+Espace donne une espace insécable sur macOS (D-700).
+  if (code === "Space") return "Space";
   // Option change la lettre sur macOS, et Maj le chiffre ou le signe : la touche elle-même.
   const physical = /^(?:Key([A-Z])|Digit(\d))$/.exec(code);
   if (physical?.[2]) return physical[2];
@@ -64,10 +66,13 @@ function normalizeShortcut(shortcut: string): string {
   return [...["Mod", "Ctrl", "Alt", "Shift"].filter((m) => parts.includes(m)), key.length === 1 ? key.toUpperCase() : key].join("+");
 }
 
-/** Un raccourci qui ne gêne pas la frappe : avec Mod ou Ctrl, ou une touche de fonction. */
-export function isUsableShortcut(shortcut: string): boolean {
+/**
+ * Un raccourci qui ne gêne pas la frappe : avec Mod ou Ctrl, ou une touche de fonction. `isGlobal` : pris par le
+ * système hors de l'app (D-700), Alt suffit aussi (« Alt+Space »).
+ */
+export function isUsableShortcut(shortcut: string, isGlobal = false): boolean {
   const parts = shortcut.split("+");
-  return parts.includes("Mod") || parts.includes("Ctrl") || /^F\d{1,2}$/.test(parts.at(-1) ?? "");
+  return (isGlobal && parts.includes("Alt")) || parts.includes("Mod") || parts.includes("Ctrl") || /^F\d{1,2}$/.test(parts.at(-1) ?? "");
 }
 
 /** Valeur de l'attribut aria-keyshortcuts : « Meta+K » ou « Control+K ». */

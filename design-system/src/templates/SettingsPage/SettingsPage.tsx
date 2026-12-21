@@ -187,6 +187,10 @@ export interface ShortcutSetting extends SettingBase {
   onChange: Apply<string | null>;
   /** Nom de l'action qui utilise déjà ce raccourci, ou rien ; il n'est alors pas pris. */
   usedBy?: (shortcut: string) => string | null | undefined;
+  /** Raccourci pris par le système, hors de l'app : Alt suffit comme modificateur (« Alt+Space », D-700). */
+  isGlobal?: boolean;
+  /** La saisie commence ou finit : l'app rend ses raccourcis globaux au système, le temps de lire les touches (D-700). */
+  onRecordingChange?: (isRecording: boolean) => void;
 }
 
 /** Une ligne de réglage ; le type choisit le contrôle (D-200). */
@@ -811,6 +815,7 @@ function ShortcutRow({ setting, narrow }: { setting: ShortcutSetting; narrow: bo
   // Pendant la saisie, aucune touche ne va plus loin : ni raccourci de l'app, ni fermeture de la modale.
   useEffect(() => {
     if (!recording) return;
+    latest.current.setting.onRecordingChange?.(true);
     const swallow = (e: globalThis.KeyboardEvent) => {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -830,7 +835,11 @@ function ShortcutRow({ setting, narrow }: { setting: ShortcutSetting; narrow: bo
       }
       const pressed = shortcutFromEvent(e, isMac);
       if (!pressed) return;
-      if (!isUsableShortcut(pressed)) return setProblem(m.shortcutNeedsModifier(formatShortcut("Mod", isMac, m)));
+      if (!isUsableShortcut(pressed, row.isGlobal)) {
+        const mod = formatShortcut("Mod", isMac, m);
+        const alt = formatShortcut("Alt", isMac, m);
+        return setProblem(row.isGlobal ? m.shortcutNeedsGlobalModifier(mod, alt) : m.shortcutNeedsModifier(mod));
+      }
       const other = pressed === current ? null : row.usedBy?.(pressed);
       if (other) return setProblem(m.shortcutUsedBy(other));
       stop();
@@ -841,6 +850,7 @@ function ShortcutRow({ setting, narrow }: { setting: ShortcutSetting; narrow: bo
     return () => {
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("keyup", swallow, true);
+      latest.current.setting.onRecordingChange?.(false);
     };
   }, [recording, isMac, m]);
 
