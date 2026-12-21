@@ -211,7 +211,7 @@ export interface FloatingTasksProps {
 export interface FloatingPillProps {
   /** Nom de l'agent ou de l'app : nom accessible de la pastille et initiales de l'avatar. */
   name: string;
-  /** Image de l'avatar, 24 px. */
+  /** Image de l'avatar, 32 px. */
   avatarSrc?: string;
   state: FloatingPillState;
   /** Questions en attente derrière celle-ci : « +2 » à droite, dans la ligne. */
@@ -506,16 +506,16 @@ function FloatingPillView({ name, avatarSrc, state, pending = 0, onAction, onDis
       data-socle-scheme="dark"
       data-state={state.kind}
       onKeyDown={onKeyDown}
-      className={cx(surface, "flex min-h-10 gap-2.5 px-2 py-[7px] text-md", state.kind === "activity" ? "items-center" : "items-start")}
+      className={cx(surface, "flex min-h-12 gap-2.5 px-2 py-[7px] text-md", state.kind === "activity" ? "items-center" : "items-start")}
     >
       <Avatar
         name={name}
-        size="sm"
+        size="md"
         {...(avatarSrc ? { src: avatarSrc } : {})}
         {...(state.icon ? { icon: state.icon } : {})}
         {...(state.hue !== undefined ? { hue: state.hue } : {})}
       />
-      <div className="flex min-h-6 min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+      <div className="flex min-h-8 min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
         <PillContent state={state} onAction={onAction} />
       </div>
       <PendingCount n={pending} />
@@ -529,7 +529,7 @@ function FloatingAgentsView({ agents, onSelect, selectedId }: FloatingAgentsProp
   if (agents.length === 0) return null;
   return (
     <section aria-label={m.floatingAgents} data-socle-scheme="dark" className={cx(surface, "px-1 py-[3px]")}>
-      <ul className="m-0 flex max-h-[108px] list-none flex-wrap items-center gap-2.5 overflow-y-auto p-1">
+      <ul className="m-0 flex max-h-[124px] list-none flex-wrap items-center gap-2.5 overflow-y-auto p-1">
         {agents.map((agent) => (
           <li key={agent.id} className="flex">
             <AgentFace agent={agent} onSelect={onSelect} isSelected={agent.id === selectedId} />
@@ -544,13 +544,13 @@ function AgentFace({ agent, onSelect, isSelected }: { agent: FloatingAgent; onSe
   const m = useMessages();
   const name = agent.isWorking ? m.floatingAgentWorks(agent.name) : agent.name;
   const face = agent.sign ? (
-    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-field px-1">
+    <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-field px-1.5">
       <ActivitySign activity={{ id: agent.id, kind: agent.sign, label: agent.name, ...(agent.levels ? { levels: agent.levels } : {}) }} />
     </span>
   ) : (
     <Avatar
       name={agent.name}
-      size="sm"
+      size="md"
       {...(agent.avatarSrc ? { src: agent.avatarSrc } : {})}
       {...(agent.icon ? { icon: agent.icon } : {})}
       {...(agent.hue !== undefined ? { hue: agent.hue } : {})}
@@ -558,7 +558,7 @@ function AgentFace({ agent, onSelect, isSelected }: { agent: FloatingAgent; onSe
   );
   const content = (
     <>
-      <span aria-hidden="true" className="flex">
+      <span aria-hidden="true" className={cx("flex", !agent.isWorking && !isSelected && "opacity-55")}>
         {face}
       </span>
       {agent.isWorking && !agent.sign && (
@@ -566,8 +566,8 @@ function AgentFace({ agent, onSelect, isSelected }: { agent: FloatingAgent; onSe
       )}
     </>
   );
-  // L'agent choisi garde un liseré plein : l'anneau qui tourne dit autre chose.
-  const layout = cx("relative inline-flex rounded-full", isSelected && "outline-2 -outline-offset-2 outline-solid outline-fg");
+  // L'agent choisi est inversé, clair sur sombre (styles.css) : l'anneau qui tourne dit autre chose.
+  const layout = cx("relative inline-flex rounded-full", isSelected && "socle-agent-chosen forced-colors:outline-2 forced-colors:outline-solid");
   if (!onSelect)
     return (
       <span role="img" aria-label={name} title={agent.name} className={layout}>

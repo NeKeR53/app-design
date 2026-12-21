@@ -508,7 +508,7 @@ export const AgentsEnHaut: StoryObj<typeof FloatingAgents> = {
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     const top = c.getByRole("region", { name: "Agents" });
-    await expect(top.getBoundingClientRect().height).toBeLessThan(48);
+    await expect(top.getBoundingClientRect().height).toBeLessThanOrEqual(48);
     await expect(top.querySelectorAll(".socle-spin")).toHaveLength(1);
     await expect(within(top).getByRole("button", { name: "Veille" })).toBeInTheDocument();
     const builder = within(top).getByRole("button", { name: "Builder, au travail" });

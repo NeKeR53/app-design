@@ -13,12 +13,12 @@ Ne pas l'utiliser pour :
 ## Anatomie
 Surface commune (D-683) : **400 px de large (`--float-w`), dans tous les états et à tous les étages** (D-709), rayon `--radius-float` (20 px), main au survol (`grab`) : l'app déplace la fenêtre ; fond `--float-bg` (sombre, 94 % d'opacité), bord `--line`, sans ombre (D-705), entrée par fondu et montée de 8 px (`--dur-base`). **Sombre dans les deux modes** : la surface pose une portée sombre (`data-socle-scheme="dark"`) ; Button, Badge, Avatar, IconButton et Spinner y prennent leurs couleurs du mode sombre, avec l'accent de l'app.
 
-`FloatingPill` : 40 px de haut au moins, marges 7 × 8 px, écart 10 px. Le texte va à la ligne ; les boutons passent dessous quand ils ne tiennent plus à côté (D-709).
-1. Avatar de 24 px (obligatoire) : image ou initiales du nom.
+`FloatingPill` : 48 px de haut au moins, marges 7 × 8 px, écart 10 px. Le texte va à la ligne ; les boutons passent dessous quand ils ne tiennent plus à côté (D-709).
+1. Avatar de 32 px (obligatoire) : image, icône ou initiales du nom (D-710).
 2. Contenu de l'état (voir Variantes).
 3. Compteur « +n » (facultatif) : dernier de la ligne, `--fs-xs`, fond `--field` ; jamais posé sur le bord (D-704).
 
-`FloatingAgents` (D-707, D-709) : posée 8 px au-dessus de la surface du bas ; avatars de 24 px, écart 10 px ; elle passe à la ligne, puis défile au-delà de 108 px. Agent au travail : anneau de 2 px à l'`--accent` qui tourne, 3 px autour de l'avatar. Agent choisi : liseré `--fg`. Le nom est l'info-bulle et le nom accessible.
+`FloatingAgents` (D-707, D-709) : posée 8 px au-dessus de la surface du bas ; avatars de 32 px, écart 10 px ; elle passe à la ligne, puis défile au-delà de 124 px. Agent au travail : anneau de 2 px à l'`--accent` qui tourne, 3 px autour de l'avatar. Agent libre : avatar à 55 % d'opacité. Agent choisi : avatar inversé, fond `--fg`, icône `--surface` (D-710). Le nom est l'info-bulle et le nom accessible.
 
 `FloatingTasks` (D-709) : marges 12 px, écart 10 px. En-tête : avatar, nom en `--fw-semibold`, « Ouvrir » et « Fermer ». Une ligne par tâche, `--surface-side`, rayon `--radius-lg` : titre `--fw-semibold`, puis « En attente », précision et durée en `--fs-sm` `--fg-2` ; actions en boutons ronds. Au-delà de 260 px, la liste défile.
 
@@ -116,7 +116,7 @@ Tous les états : `icon?`, `hue?`, l'avatar de celui qui parle ou travaille (D-7
 | `isDisabled` | `boolean` | `false` | Réponse impossible pour l'instant. |
 
 ## Exclus
-- Pas de couleur claire : la surface reste sombre dans les deux modes (D-683). Pas de thème d'organisation ni de couleur teintée dans la portée sombre ; l'accent de l'app, si.
+- Pas de couleur claire : la surface reste sombre dans les deux modes (D-683). Pas de thème d'organisation ni de surface teintée dans la portée sombre ; l'accent de l'app et la teinte des avatars, si (D-710).
 - Pas de coupe de texte (« … ») dans la carte : le texte va à la ligne (D-685). La transcription en direct est la seule exception : au-delà de cinq lignes, la fin reste visible (D-709).
 - Pas d'ombre portée : la fenêtre, ajustée au contenu, la couperait en un fond flou sous la surface (D-705).
 - Pas de flou CSS (`backdrop-filter`) : la fenêtre transparente prend l'effet du système si l'app le veut.

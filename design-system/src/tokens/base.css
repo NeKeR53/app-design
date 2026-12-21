@@ -365,7 +365,8 @@
 /*
  * Portée sombre (D-683) : les rôles dérivés sont calculés là où ils sont déclarés ; hérités de :root, ils garderaient
  * les valeurs claires. On les redéclare donc dans la portée. Elle reste neutre : le thème d'organisation et la couleur
- * teintée ne s'y appliquent pas ; l'accent de l'app, si, dans sa valeur sombre (SocleProvider).
+ * teintée ne s'y appliquent pas ; l'accent de l'app, si, dans sa valeur sombre (SocleProvider), et la teinte des avatars
+ * aussi : sans elle, leur disque prend la couleur de la surface et disparaît (D-710).
  */
 [data-socle-scheme="dark"] {
   --running: #a78bfa;
@@ -389,8 +390,8 @@
   --step-current: color-mix(in oklab, var(--accent) 9%, var(--surface-group));
   --row-selected: var(--selected);
   --bubble: var(--surface-side);
-  --avatar-tint: 0%;
-  --avatar-ink: 0%;
+  --avatar-tint: 30%;
+  --avatar-ink: 55%;
   color: var(--fg);
 }
 

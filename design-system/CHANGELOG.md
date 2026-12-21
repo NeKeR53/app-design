@@ -4,6 +4,12 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.1.1] — 2026-12-21
+
+### Corrigé
+- Portée sombre : le disque d'un avatar à icône prenait la couleur de la surface et ne se voyait pas ; il garde sa teinte (D-710).
+- `FloatingPill`, `FloatingAgents` : avatars de 32 px, agent libre atténué, agent choisi inversé, comme dans la maquette validée (D-710).
+
 ## [7.1.0] — 2026-12-21
 
 ### Cassé (composants expérimentaux)

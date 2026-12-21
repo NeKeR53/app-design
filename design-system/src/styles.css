@@ -488,6 +488,11 @@
   background-color: color-mix(in oklab, var(--hue) var(--avatar-tint), var(--surface));
   color: color-mix(in oklab, var(--hue) var(--avatar-ink), var(--fg));
 }
+/* Agent choisi dans la pastille (D-710) : clair sur sombre, avec ou sans la couleur teintée. */
+:root .socle-agent-chosen .socle-avatar.socle-avatar {
+  background-color: var(--fg);
+  color: var(--surface);
+}
 /*
  * Tuile d'icône des Réglages (D-676) : neutre, fond de champ et icône secondaire ; teintée, fond de la teinte et icône
  * blanche. En sombre, la teinte est assombrie (--tile-mix) pour garder l'icône lisible.

@@ -5399,3 +5399,13 @@
 - Raison : Alexandre (2026-12-21) : la largeur doit être fixe, le texte dicté doit s'afficher au fur et à mesure, la pastille doit se déplacer en la prenant, et un clic sur l'avatar d'un agent doit montrer ses tâches en cours.
 - Options écartées : un seul bloc (grossit à chaque agent) ; une seule ligne avec les agents à droite (moins de place pour le texte).
 - Validation : docs/validation/components/FloatingPill-v7.html, option A choisie par l'utilisateur. Stories `LargeurFixe`, `TachesDUnAgent`, `AgentsEnHaut`, `TranscriptionLongue`, `AvecHeure`.
+
+## D-710 — Pastille : avatars visibles, comme dans la maquette validée
+- Date : 2026-12-21
+- Portée : FloatingPill, FloatingAgents, portée sombre. Précise D-683 et D-709. Version corrective 7.1.1.
+- Décision :
+  - Les avatars des deux étages ont 32 px. Les deux étages ont 48 px de haut.
+  - La portée sombre garde la teinte des avatars. Les surfaces y restent neutres.
+  - Un agent libre est à 55 % d'opacité. L'agent choisi est inversé, clair sur sombre.
+- Raison : Alexandre (2026-12-21) ne voyait pas les avatars des agents. Avec la couleur teintée, leur disque avait la couleur de la surface.
+- Validation : docs/validation/components/FloatingPill-v7.html, option A.
