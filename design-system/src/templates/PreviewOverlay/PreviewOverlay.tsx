@@ -3,24 +3,22 @@
  * Le fond reste transparent : le flou de ce qui est derrière vient de l'effet natif de la fenêtre (vibrancy sous
  * macOS, Acrylic sous Windows), jamais d'un filtre CSS. Une feuille centrée montre le contenu ; la pastille d'action
  * (FloatingPill) se pose en bas. Avec `image` (une maquette, une capture), la feuille s'élargit et la montre en entier
- * (D-712).
+ * (D-712). Avec `sheets`, plusieurs contenus sans bouton, côte à côte ou en pile (D-718).
  */
-import { type KeyboardEvent, type MemoExoticComponent, type ReactNode, memo, useId, useState } from "react";
-import { Button } from "../../components/Button/Button";
-import type { ImageSource } from "../../components/ImageThumbnail/ImageThumbnail";
-import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
-import { ImageOff } from "../../icons";
+import { type KeyboardEvent, type MemoExoticComponent, type ReactNode, memo, useId } from "react";
 import { cx } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
+import { PreviewSheets, type PreviewSheetsProps } from "./PreviewSheets";
+import { type PreviewOverlayImage, SheetImage } from "./SheetImage";
+
+export type { PreviewSheet, PreviewSheetsProps } from "./PreviewSheets";
+export type { PreviewOverlayImage } from "./SheetImage";
 
 /** Un champ d'en-tête de la feuille : « À », « Objet ». */
 export interface PreviewOverlayField {
   label: string;
   value: ReactNode;
 }
-
-/** L'image montrée : sans `src`, l'app la lit encore ; `status: "error"` et `onRetry` disent un échec. */
-export type PreviewOverlayImage = Omit<ImageSource, "caption">;
 
 export interface PreviewOverlayProps {
   /** Nom du contenu montré : nom accessible de la feuille (« Réponse à Paul »). */
@@ -37,52 +35,6 @@ export interface PreviewOverlayProps {
   pill?: ReactNode;
   /** Échap, quand le focus est dans le calque. */
   onDismiss?: () => void;
-}
-
-/** L'image à la largeur de la feuille, jamais agrandie au-delà de sa taille : chargement, image, ou échec. */
-function SheetImage({ src, alt, status, onRetry }: PreviewOverlayImage) {
-  const m = useMessages();
-  const [failedSrc, setFailedSrc] = useState<string>();
-  const [attempt, setAttempt] = useState(0);
-  const failed = status === "error" || (!!src && failedSrc === src);
-  if (failed) {
-    const retry = () => {
-      setFailedSrc(undefined);
-      setAttempt((value) => value + 1);
-      onRetry?.();
-    };
-    return (
-      <div data-image-state="error" className="flex flex-col items-center gap-1.5 px-4 py-8 text-center text-fg-2">
-        <ImageOff aria-hidden />
-        <span>{m.imageUnavailable}</span>
-        {(status !== "error" || onRetry) && (
-          <Button size="sm" aria-label={m.imageRetry(alt)} onPress={retry}>
-            {m.retry}
-          </Button>
-        )}
-      </div>
-    );
-  }
-  if (!src || status === "loading")
-    return (
-      <div data-image-state="loading" className="aspect-[16/10] w-full [&>div]:size-full">
-        <SkeletonGroup label={m.imageLoading(alt)}>
-          <Skeleton shape="rect" width="100%" height="100%" />
-        </SkeletonGroup>
-      </div>
-    );
-  return (
-    <img
-      key={`${src}:${attempt}`}
-      src={src}
-      alt={alt}
-      decoding="async"
-      referrerPolicy="no-referrer"
-      onError={() => setFailedSrc(src)}
-      data-image-state="ready"
-      className="mx-auto block h-auto max-w-full"
-    />
-  );
 }
 
 function PreviewOverlayView({ label, fields, image, children, sources, pill, onDismiss }: PreviewOverlayProps) {
@@ -135,6 +87,10 @@ function PreviewOverlayView({ label, fields, image, children, sources, pill, onD
   );
 }
 
-/** Calque d'aperçu plein écran pour fenêtre transparente : feuille centrée, pastille d'action en bas (D-687). */
-export const PreviewOverlay: MemoExoticComponent<(props: PreviewOverlayProps) => ReactNode> = memo(PreviewOverlayView);
+function PreviewOverlayRoot(props: PreviewOverlayProps | PreviewSheetsProps) {
+  return "sheets" in props ? <PreviewSheets {...props} /> : <PreviewOverlayView {...props} />;
+}
+
+/** Calque d'aperçu plein écran pour fenêtre transparente : une feuille et sa pastille d'action (D-687), ou des feuilles à lire, sans bouton (D-718). */
+export const PreviewOverlay: MemoExoticComponent<(props: PreviewOverlayProps | PreviewSheetsProps) => ReactNode> = memo(PreviewOverlayRoot);
 PreviewOverlay.displayName = "PreviewOverlay";

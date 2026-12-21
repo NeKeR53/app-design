@@ -5475,3 +5475,16 @@
 - Décision : `isFailed` pose un anneau rouge fixe (`--danger`) autour de l'agent ; son nom accessible dit « en échec ». Pendant un nouvel essai, l'anneau qui tourne passe devant. L'avatar de l'assistant ne le porte pas.
 - Raison : Alexandre (2026-12-21) : « l'icône en mode erreur ». Entre l'agent et l'assistant, ou l'agent seul : « Agent seulement ». L'anneau reste le seul signe de la pastille (D-713).
 - Validation : docs/validation/components/FloatingPill-v10-echec.html.
+
+## D-718 — Contenus au centre : un contenu, une feuille, aucun bouton
+- Date : 2026-12-21
+- Portée : PreviewOverlay (`sheets`). Version mineure 7.8.0. La feuille seule avec sa pastille (D-687) ne change pas.
+- Décision :
+  - Un seul cadre pour tout contenu : une petite ligne, un titre, le contenu. Un courriel et sa réponse sont deux feuilles.
+  - Aucun bouton dans une feuille. L'utilisateur dit ou écrit quoi faire ; la pastille de l'app reste nette, par-dessus le calque.
+  - À voir ensemble : côte à côte, 2 au plus, 3 à partir de 1 920 px de large. À parcourir : une devant, les autres derrière.
+  - Au-delà du maximum, la suivante dépasse derrière la dernière ; les flèches ou l'app la font venir.
+  - Le texte suit la taille de l'écran : il se lit d'un coup d'œil. Les tailles de l'échelle sont redéfinies dans la feuille.
+- Raison : Alexandre (2026-12-21) : « arrête de me mettre des boutons d'action dans les choses que tu vas me montrer » ; « je veux un affichage hyper générique, donc pourquoi mail et réponse dans la même fenêtre » ; sur le nombre et le rendu : « ça me va », « tu peux coder ce rendu ».
+- Options écartées : trois feuilles sur un portable (420 px, trop étroit) ; quatre sur deux rangées (moitié moins de hauteur) ; un gabarit séparé (même calque, même fenêtre).
+- Validation : docs/validation/components/PreviewOverlay-v1-feuilles.html, validée par l'utilisateur. Stories `UneFeuille`, `DeuxFeuilles`, `TroisFeuilles`, `Pile`.

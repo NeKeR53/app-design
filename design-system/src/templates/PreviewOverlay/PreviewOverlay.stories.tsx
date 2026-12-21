@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { FloatingPill } from "../../components/FloatingPill/FloatingPill";
 import { Mark } from "../../components/Mark/Mark";
 import { Stack } from "../../components/Stack/Stack";
 import { Text } from "../../components/Text/Text";
-import { PreviewOverlay } from "./PreviewOverlay";
+import { PreviewOverlay, type PreviewSheet, type PreviewSheetsProps } from "./PreviewOverlay";
 
 /**
  * Dans l'app, la fenêtre est transparente et le système floute ce qui est derrière. Ici, un fond de bureau factice
@@ -172,5 +173,108 @@ export const MaquetteEnEchec: Story = {
     await userEvent.click(c.getByRole("button", { name: /Réessayer/ }));
     await expect(relire).toHaveBeenCalledOnce();
     await expect(c.getByRole("button", { name: "Valider" })).toBeEnabled();
+  },
+};
+
+const MAIL: PreviewSheet = {
+  id: "mail",
+  caption: "Claire Fournier, aujourd'hui à 16:52",
+  title: "Devis 2026-118 : deux points avant signature",
+  children: (
+    <Stack gap={12}>
+      <Text>Bonjour,</Text>
+      <Text>Merci pour le devis reçu hier. Le montant nous convient et nous voulons signer avant vendredi. Il reste deux points à régler.</Text>
+      <Text>La formation compte une seule journée. Nous sommes douze : pouvez-vous en prévoir deux, par groupes de six ?</Text>
+      <Text>Bonne fin de journée,</Text>
+      <Text>Claire Fournier</Text>
+    </Stack>
+  ),
+};
+const REPONSE: PreviewSheet = {
+  id: "reponse",
+  caption: "Votre réponse à Claire Fournier, pas encore envoyée",
+  title: "Re : Devis 2026-118 : deux points avant signature",
+  children: (
+    <Stack gap={12}>
+      <Text>Bonjour Claire,</Text>
+      <Text>C'est d'accord pour les deux points. Je vous envoie le devis corrigé demain avant midi.</Text>
+      <Text>Bonne soirée,</Text>
+      <Text>Alexandre</Text>
+    </Stack>
+  ),
+};
+const AGENDA: PreviewSheet = { id: "agenda", caption: "Votre calendrier", title: "Mardi 22 décembre", children: <Text>9:00 Point d'équipe</Text> };
+const TICKETS: PreviewSheet[] = ["PORT-214", "PORT-187", "PORT-221"].map((id) => ({
+  id,
+  caption: `Ticket ${id}`,
+  title: `Export du devis ${id}`,
+  children: <Text>Attendu : le tableau continue sur la page suivante.</Text>,
+}));
+
+const fermer = fn();
+
+/** Plein écran, comme dans l'app : la feuille de devant est tenue ici. */
+function Feuilles({ frontId, ...props }: PreviewSheetsProps) {
+  const [front, setFront] = useState(frontId);
+  return <PreviewOverlay {...props} {...(front ? { frontId: front } : {})} onBrowse={setFront} onDismiss={fermer} />;
+}
+
+const front = (canvas: HTMLElement) => canvas.querySelectorAll('[data-place="front"]');
+
+/** Un contenu : une feuille au centre, une petite ligne, un titre, le texte. Aucun bouton. Échap ferme, sans clic avant. */
+export const UneFeuille: Story = {
+  render: () => <Feuilles sheets={[MAIL]} />,
+  play: async ({ canvasElement }) => {
+    fermer.mockClear();
+    const c = within(canvasElement);
+    await expect(c.getByRole("article", { name: MAIL.title })).toBeInTheDocument();
+    await expect(c.getByRole("heading", { name: MAIL.title })).toBeInTheDocument();
+    await expect(c.queryByRole("button")).toBeNull();
+    // Le fond reste transparent : le flou vient de la fenêtre.
+    await expect(getComputedStyle(canvasElement.querySelector(".socle-sheets") as HTMLElement).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    await userEvent.keyboard("{Escape}");
+    await expect(fermer).toHaveBeenCalledOnce();
+  },
+};
+
+/** À voir ensemble : deux feuilles côte à côte, même haut et même hauteur ; la place de la pastille reste libre. */
+export const DeuxFeuilles: Story = {
+  render: () => <Feuilles sheets={[MAIL, REPONSE]} arrangement="row" />,
+  play: async ({ canvasElement }) => {
+    const [a, b] = Array.from(front(canvasElement)).map((sheet) => sheet.getBoundingClientRect());
+    if (!a || !b) throw new Error("Deux feuilles attendues");
+    await expect(b.left).toBeGreaterThan(a.right);
+    await expect(Math.abs(a.width - b.width)).toBeLessThan(1);
+    await waitFor(() => expect(within(canvasElement).queryByRole("button")).toBeNull());
+  },
+};
+
+/** Trois contenus : trois feuilles sur un grand écran ; sinon deux, et la troisième dépasse derrière. Flèche droite : elle vient. */
+export const TroisFeuilles: Story = {
+  render: () => <Feuilles sheets={[MAIL, REPONSE, AGENDA]} arrangement="row" />,
+  play: async ({ canvasElement }) => {
+    const large = window.matchMedia("(min-width: 1920px)").matches;
+    await expect(front(canvasElement)).toHaveLength(large ? 3 : 2);
+    if (large) return;
+    await expect(within(canvasElement).queryByRole("article", { name: "Mardi 22 décembre" })).toBeNull();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(within(canvasElement).getByRole("article", { name: "Mardi 22 décembre" })).toBeInTheDocument();
+  },
+};
+
+/** À parcourir : une devant, les autres derrière, leur texte caché. Flèches ou clic sur celle de derrière. */
+export const Pile: Story = {
+  render: () => <Feuilles sheets={TICKETS} />,
+  play: async ({ canvasElement }) => {
+    fermer.mockClear();
+    const shown = () => front(canvasElement)[0]?.getAttribute("aria-label");
+    await expect(shown()).toBe("Export du devis PORT-214");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(shown()).toBe("Export du devis PORT-187");
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(shown()).toBe("Export du devis PORT-214");
+    await userEvent.click(canvasElement.querySelector('[data-place="after"]') as HTMLElement);
+    await expect(shown()).toBe("Export du devis PORT-187");
+    await expect(fermer).not.toHaveBeenCalled();
   },
 };

@@ -1,6 +1,6 @@
 # PreviewOverlay (calque d'aperçu)
 Statut : validé (2026-12-19) — Version : depuis 3.13.0
-Validation : docs/validation/components/FloatingPill-v1.html, Q5 (par délégation de l'utilisateur, 2026-12-19)
+Validation : docs/validation/components/FloatingPill-v1.html, Q5 (par délégation de l'utilisateur, 2026-12-19) ; feuilles : docs/validation/components/PreviewOverlay-v1-feuilles.html (2026-12-21)
 
 ## Rôle
 Montrer un contenu préparé avant d'agir (un courriel, un texte, un ticket), en plein écran, par-dessus tout ce que fait l'utilisateur, dans une fenêtre transparente sans bordure (D-687). Le système floute ce qui est derrière ; une feuille centrée montre le contenu ; la pastille d'action se pose en bas.
@@ -18,7 +18,12 @@ Ne pas l'utiliser pour :
 3. Pastille (`pill`, facultative) : en bas au centre, 16 px du bord, à la largeur de la feuille de texte : ses boutons restent sur une ligne (D-715) ; un `FloatingPill` à l'état `ask`.
 
 ## Variantes
-Aucune.
+- **Une feuille et sa pastille d'action** (défaut) : l'anatomie ci-dessus.
+- **Des feuilles à lire** (`sheets`, D-718), sans bouton ni pastille : l'app garde sa propre pastille, dans une fenêtre posée par-dessus. Chaque feuille a le même cadre : petite ligne (`caption`), titre, image facultative, contenu, sources ; rayon 16 px.
+  - `stack` (défaut) : 60 % de la largeur, 70 % de la hauteur au plus ; la précédente et la suivante dépassent derrière, réduites, leur texte caché.
+  - `row` : côte à côte, même haut et même hauteur. 2 au plus (44 % chacune), 3 dès 1 920 px (30 %). En trop : la suivante dépasse derrière la dernière.
+  - Le texte suit l'écran : 13 px au moins, 16 px sur 1 440 × 900, 24 px sur 2 560 × 1 440 ; ses composants (`Text`, `Markdown`) aussi.
+  - 118 px restent libres au bord de la pastille (`clearEdge`).
 
 ## Options
 | Option | Type | Défaut | Description |
@@ -31,7 +36,19 @@ Aucune.
 | `pill` | `ReactNode` | aucune | La pastille d'action (`FloatingPill`). |
 | `onDismiss` | `() => void` | aucune | Échap, quand le focus est dans le calque. |
 
+Avec `sheets`, à la place des options ci-dessus :
+
+| Option | Type | Défaut | Description |
+|---|---|---|---|
+| `sheets` | `{ id, title, caption?, image?, children?, sources? }[]` | — (obligatoire) | Un contenu par feuille. |
+| `frontId` | `string` | la première | La feuille de devant ; en `row` avec trop de feuilles, la première montrée. |
+| `arrangement` | `"stack" \| "row"` | `"stack"` | À parcourir, ou à voir ensemble. |
+| `clearEdge` | `"top" \| "bottom"` | `"bottom"` | Le bord où l'app garde sa pastille. |
+| `onBrowse` | `(id) => void` | aucune | La feuille à mettre devant : flèches, clic derrière. |
+| `onDismiss` | `() => void` | aucune | Échap, clic sur le fond. |
+
 ## Exclus
+- Pas de bouton dans une feuille de `sheets` : l'action se dit ou s'écrit (D-718).
 - Pas de fond ni de flou CSS : le flou vient de l'effet natif de la fenêtre (macOS : vibrancy ; Windows : Acrylic), réglé par l'app.
 - Pas de barre de titre, pas de bouton de fermeture dans la feuille : les actions sont dans la pastille, Échap ferme.
 - Pas de `className`.
@@ -53,6 +70,10 @@ Aucune.
 | Contenu long : le corps défile, la pastille reste dans la fenêtre | verrouillé | `ContenuLong` |
 | Image : feuille large, image entière en largeur, pastille dans la fenêtre | verrouillé | `Maquette` |
 | Image en lecture ou en échec : actions présentes, « Réessayer » | verrouillé | `MaquetteEnLecture`, `MaquetteEnEchec` |
+| Feuilles : aucun bouton, fond transparent, Échap sans clic avant | verrouillé | `UneFeuille` |
+| `row` : même haut, même largeur, sans recouvrement | verrouillé | `DeuxFeuilles` |
+| `row` : 2 ou 3 selon l'écran ; en trop, la flèche fait venir la suivante | verrouillé | `TroisFeuilles` |
+| `stack` : flèches et clic derrière changent celle de devant ; un clic derrière ne ferme pas | verrouillé | `Pile` |
 
 ## Contenu
 Le contenu tel qu'il partira. Les passages repris d'une source sont dans `Mark` ; leurs sources sont listées dans le pied.
@@ -61,10 +82,11 @@ Le contenu tel qu'il partira. Les passages repris d'une source sont dans `Mark` 
 Identique en web et en desktop.
 
 ## Clavier
+Avec `sheets` : le calque prend le focus à l'ouverture ; gauche et droite parcourent, haut, bas et Page défilent la feuille de devant, Échap ferme.
 Échap appelle `onDismiss`. Tab va de la feuille (son corps s'il défile) aux actions de la pastille.
 
 ## Accessibilité
-Feuille : `article` nommé par `label`, décrit par les sources. L'image porte son texte de remplacement (`alt`). Champs : liste de définitions (`dl`).
+Feuille : `article` nommé par `label` (ou `title`), décrit par les sources. Avec `sheets`, chaque feuille dit son rang ; celles de derrière sont cachées aux lecteurs d'écran, leur texte aussi. L'image porte son texte de remplacement (`alt`). Champs : liste de définitions (`dl`).
 
 ## Taille d'écran
 Toute la fenêtre ; feuille réduite à la largeur moins 32 px sous 592 px (1 232 px avec une image).
@@ -79,7 +101,7 @@ Fenêtre plein écran sur l'écran actif, transparente, sans bordure, toujours a
 `FloatingPill` en bas ; `Text`, `Mark`, `Markdown` dans le corps.
 
 ## Décisions
-D-712, D-687, D-686, D-683
+D-718, D-712, D-687, D-686, D-683
 
 ## Questions ouvertes
 Aucune.

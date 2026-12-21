@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contenu au centre de l’écran</title>
+<style>
+/* ---- Les seuls réglages de taille : des parts d’écran ---- */
+:root{
+  --part-l:64vw;            /* largeur de la feuille : 64 % de l’écran */
+  --part-h:70vh;            /* hauteur de la feuille : 70 % de l’écran */
+  --zone-pastille:112px;    /* pastille + avatars : jamais recouverts */
+  --texte:calc(9px + .66vh);/* 15 px à 900 de haut, 18,5 px à 1440 */
+  --lecture:40em;           /* environ 80 signes par ligne */
+}
+/* Tokens de socle-ui */
+:root{--accent:#1d4ed8;--accent-text:#1d4ed8;--fg:#1a1a1a;--fg-2:#5c5c5c;--line:#e4e4e4;--line-strong:#cfcfcf;--raised:#fff;--side:color-mix(in oklab,var(--accent) 6%,#f4f4f4);--sel:color-mix(in oklab,var(--accent) 11%,#fff);--shadow:0 12px 32px rgb(0 0 0/.14),0 2em 5em rgb(10 14 28/.3);
+ --a:#7d9dda;--bg:color-mix(in oklab,var(--a) 22%,#262932);--ln:color-mix(in oklab,var(--a) 40%,#ffffff30);--t2:#c3c8d6}
+:root[data-theme=sombre]{--accent:#5b8def;--accent-text:#7da4f2;--fg:#ececec;--fg-2:#ababab;--line:#3a3a3a;--line-strong:#4a4a4a;--raised:#262626;--side:color-mix(in oklab,var(--accent) 10%,#202020);--sel:color-mix(in oklab,var(--accent) 24%,#262626)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}
+body{font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#1a1a1a}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:1em;height:1em;flex:none}
+[hidden]{display:none!important}
+
+/* ---- Le bureau, derrière ---- */
+#bureau{position:absolute;inset:0;background:linear-gradient(135deg,#456a95,#86a4c2 48%,#cbb594)}
+.menu{position:absolute;z-index:9;inset:0 0 auto;height:26px;display:flex;align-items:center;gap:16px;padding:0 14px;background:#ffffff8c;font-size:13px}
+.menu b{font-weight:650}.menu .fin{margin-left:auto}
+.win{position:absolute;background:#fff;border-radius:10px;box-shadow:0 18px 50px #0b142455;overflow:hidden;display:flex;flex-direction:column}
+.barre{height:38px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;background:#ececef;border-bottom:1px solid #d8d8dc;font-weight:600}
+.barre i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.barre i:nth-child(2){background:#febc2e}.barre i:nth-child(3){background:#28c840;margin-right:10px}
+.w1{left:4%;top:7%;width:62%;height:80%}.w2{right:4%;top:13%;width:33%;height:66%}
+.w1 table{border-collapse:collapse;width:100%;font-size:14px}.w1 td,.w1 th{border-bottom:1px solid #e6e6ea;border-right:1px solid #eeeef1;padding:8px 14px;text-align:left;white-space:nowrap}.w1 th{background:#f6f6f8;color:#555}.w1 .ko{color:#b42318;font-weight:600}.w1 .ok{color:#1f7a3d}.w1 .n{text-align:right;font-variant-numeric:tabular-nums}
+.w2 div.t{padding:26px 30px;font-size:15px;line-height:1.65}.w2 h2{font-size:23px;margin:0 0 10px}
+.visio{left:9%;top:8%;width:82%;height:76%;background:#15171c;color:#fff}.visio .barre{background:#23262d;border-color:#000}
+.visio .g{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}.visio .g div{border-radius:10px;display:grid;place-items:center;position:relative;font-size:34px;font-weight:600}.visio .g span{position:absolute;left:12px;bottom:10px;font-size:13px;font-weight:500}
+.visio .cmd{height:58px;display:flex;justify-content:center;align-items:center;gap:12px}.visio .cmd span{padding:8px 16px;border-radius:18px;background:#343842}.visio .cmd span:last-child{background:#c62f2f}
+
+/* ---- Le flou : tout l’écran, sous la pastille ---- */
+#voile{position:absolute;inset:0;z-index:10;backdrop-filter:blur(22px) saturate(1.15);background:#1a22343d;animation:fondu .18s}
+@keyframes fondu{from{opacity:0}}@keyframes monte{from{opacity:0;transform:translate(-50%,calc(-50% + 12px))}}
+
+/* ---- La feuille ---- */
+#feuille{position:absolute;z-index:11;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--part-l);height:min(var(--part-h),100vh - 2*var(--zone-pastille));
+ font-size:var(--texte);line-height:1.55;background:var(--raised);color:var(--fg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;display:flex;animation:monte .18s;container-type:size}
+.aside,.liste{--line:color-mix(in oklab,var(--fg) 13%,transparent)}
+.col{min-width:0;display:flex;flex-direction:column;height:100%}
+.main{flex:58}.aside{flex:42;background:var(--side);border-left:1px solid var(--line)}
+.liste{flex:35;background:var(--side);border-right:1px solid var(--line)}.lire{flex:65}
+.outils{flex:none;display:flex;gap:.55em;align-items:center;padding:.8em 1.2em;border-bottom:1px solid var(--line)}
+.outils .pousse{margin-left:auto}
+.btn{font-size:.9em;font-weight:550;height:2.35em;padding:0 .95em;border-radius:.55em;border:1px solid var(--line-strong);background:var(--raised);color:var(--fg);display:inline-flex;align-items:center;gap:.5em;white-space:nowrap}
+.btn:hover{background:var(--side)}.btn.pri{background:var(--fg);color:var(--raised);border-color:var(--fg)}.btn.pri:hover{opacity:.88}.btn.nu{border-color:transparent;background:none}.btn kbd{font:inherit;font-weight:400;color:var(--fg-2)}
+.corps{flex:1;overflow:auto;padding:1.5em 1.8em 1.6em}
+.lecture{max-width:var(--lecture)}
+.objet{font-size:1.35em;line-height:1.25;font-weight:650;letter-spacing:-.01em;margin:0 0 .65em;text-wrap:balance}
+.exp{display:flex;gap:.75em;align-items:baseline;flex-wrap:wrap;padding-bottom:1em;margin-bottom:1.1em;border-bottom:1px solid var(--line)}
+.exp b{font-weight:600}.s{color:var(--fg-2);font-size:.88em}.exp .h{margin-left:auto}
+.txt p{margin:0 0 .85em}.txt p:last-child{margin:0}.txt ul{margin:0 0 .85em;padding-left:1.2em}
+.aside .corps{padding:1.2em 1.3em;display:flex;flex-direction:column;gap:1.3em}
+.pj{border:1px solid var(--line-strong);border-radius:.6em;overflow:hidden;background:var(--raised);display:flex;flex-direction:column;flex:0 1 auto;width:100%;text-align:left;padding:0}
+.pj .nom{padding:.6em .85em;display:flex;gap:.6em;align-items:center;border-top:1px solid var(--line)}.pj .nom .s{margin-left:auto}
+.doc{background:#fff;color:#222;padding:1.2em 1.4em;font-size:.76em;line-height:1.5}.doc b{font-size:1.15em}.doc table{width:100%;border-collapse:collapse;margin-top:.7em}.doc td{padding:.32em 0;border-bottom:1px solid #e8e8e8}.doc td:last-child{text-align:right;font-variant-numeric:tabular-nums}.doc tr:last-child td{font-weight:650;border:0}
+.fil h4{margin:0 0 .5em;font-size:.88em;font-weight:600;color:var(--fg-2)}.fil div{padding:.6em 0;border-top:1px solid var(--line);font-size:.92em}.fil p{margin:.1em 0 0}
+.aside textarea{flex:1;min-height:8em;width:100%;resize:none;border:1px solid var(--line-strong);border-radius:.6em;background:var(--raised);padding:.9em 1em;line-height:1.55}
+.rang{display:flex;gap:.55em}
+.ligne{display:grid;grid-template-columns:1fr auto;gap:0 .8em;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:.8em 1.1em;line-height:1.4}
+.ligne span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ligne .o{grid-column:1/-1;font-size:.92em;color:var(--fg-2)}.ligne.lu b{font-weight:450}
+.ligne:hover{background:#7f7f7f14}.ligne[aria-current=true]{background:var(--sel)}.ligne[aria-current=true] .o{color:var(--fg)}
+.tete{flex:none;padding:.8em 1.1em;height:calc(2.115em + 1.6em + 1px);display:flex;align-items:center;font-weight:600;border-bottom:1px solid var(--line)}
+.piece{display:inline-flex;gap:.55em;align-items:center;margin-top:1.1em;border:1px solid var(--line-strong);border-radius:.6em;padding:.45em .8em;background:var(--raised);font-size:.92em}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.35em 1.2em;margin:0 0 1.1em;padding-bottom:1.1em;border-bottom:1px solid var(--line)}dt{color:var(--fg-2)}dd{margin:0}
+@container (max-width:660px){.aside{display:none}.aside.rep{display:flex;flex:60}}
+
+
+/* ==== v2 : on regarde, sans bouton. Un cadre unique pour tout contenu. ==== */
+:root{--part-l:60vw;--part-h:70vh;--texte:calc(4px + .45vw + .6vh);--lecture:44em}
+.capture *,.capture *::after{animation:none!important;transition:none!important}
+#file{position:absolute;z-index:11;inset:0 0 118px;font-size:var(--texte);line-height:1.6;overflow:hidden}
+.vue{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--part-l);max-height:var(--part-h);z-index:3;background:var(--raised);color:var(--fg);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:auto;padding:2.2em 0 2.4em;outline:0;transition:transform .32s cubic-bezier(.2,.7,.2,1),opacity .32s}
+.vue.apres,.vue.avant{z-index:2;overflow:hidden;cursor:pointer;opacity:.7}.vue>*{transition:opacity .2s}.vue.apres>*,.vue.avant>*{opacity:0}
+.vue.apres{transform:translate(calc(-50% + 22vw),-50%) scale(.8)}.vue.avant{transform:translate(calc(-50% - 22vw),-50%) scale(.8)}
+.vue.loin{z-index:1;opacity:0;transform:translate(-50%,-50%) scale(.6);pointer-events:none}
+.vue>*{width:min(var(--lecture),100% - 5em);margin-inline:auto}
+.vue .haut{color:var(--fg-2);font-size:.85em;margin-bottom:.5em;width:min(calc(var(--lecture)/.85),100% - 5em)}
+.vue h1{font-size:1.5em;line-height:1.25;font-weight:650;letter-spacing:-.012em;margin-block:0 .8em;text-wrap:balance;width:min(calc(var(--lecture)/1.5),100% - 5em)}
+.vue .txt h2{font-size:1em;font-weight:650;margin:1.2em 0 .3em}
+.vue table{border-collapse:collapse}.vue td{padding:.55em 0;border-bottom:1px solid var(--line);vertical-align:top}.vue tr:last-child td{border:0}.vue td:first-child{width:7.5em;color:var(--fg-2);font-variant-numeric:tabular-nums}.vue td:last-child{text-align:right;color:var(--fg-2)}
+
+#file.cote{display:flex;gap:2vw;align-content:center;flex-wrap:wrap;justify-content:center}
+#file.cote .vue{position:static;transform:none;width:44vw;opacity:1;cursor:auto}#file.cote .vue{padding-inline:2.6em;align-self:stretch;max-height:none;box-shadow:0 8px 24px rgb(0 0 0/.18)}#file.cote .vue>*{opacity:1;width:auto;margin-inline:0}
+#file.trois{gap:1.5vw}#file.trois .vue{width:30vw}#file.cote table{width:100%}#file.cote td:last-child{white-space:nowrap;padding-left:1em}#file.cote td:first-child{width:4.5em}
+/* ---- La pastille (rendu validé, FloatingPill-v9-fine) ---- */
+#pastille{position:absolute;z-index:20;left:50%;bottom:24px;transform:translateX(-50%);width:min(560px,100vw - 32px);display:flex;flex-direction:column;align-items:center;gap:8px;color:#f4f5f8;font-size:13px;pointer-events:none}
+#pastille>*{pointer-events:auto}
+.bas{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%}
+.p{height:40px;border-radius:20px;background:var(--bg);border:1px solid var(--ln);display:flex;align-items:center;gap:9px;padding:0 8px;min-width:280px;max-width:100%;white-space:nowrap}
+.g{flex:1;min-width:0}.d{color:var(--t2);font-size:12px}
+.av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative;background:var(--a);color:#111;border:0;padding:0;font-size:13px}
+.top{display:flex;gap:10px;margin-left:6px}
+.top .av{width:28px;height:28px;background:color-mix(in oklab,var(--a) 40%,#353945);color:#fff;border:1px solid var(--ln)}.top .av.off{background:#5d6470}
+.top .av.dit{width:auto;border-radius:14px;display:flex;align-items:center;gap:7px;padding:0 11px 0 7px;background:var(--a);color:#0e1422;font-weight:600}
+.top .av.ko{background:#5d6470}.top .ko::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #f0625a}.cur{display:inline-block;width:2px;height:1.1em;margin-left:2px;vertical-align:-.2em;background:var(--a)}
+.run::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #0b0d1366;border-top-color:#dfe8fb;border-right-color:#dfe8fb;animation:t 1.1s linear infinite}@keyframes t{to{transform:rotate(1turn)}}
+.ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--t2);background:none;border:0;padding:0;font-size:13px}.ic:hover{background:#ffffff1f}.ic.st{background:#ffffff1f;color:#fff;font-size:9px}.ic.env{background:var(--a);color:#0e1422;width:26px;height:26px;margin-right:-1px}
+.w{display:flex;gap:3px;align-items:center;height:20px;justify-content:center;border:0;background:none;padding:0;color:inherit}.w i{width:3px;height:3px;border-radius:3px;background:#ffffff70}
+.w.v i{background:var(--a);height:var(--h);animation:voix .7s ease-in-out infinite alternate;animation-delay:calc(var(--n)*-.13s)}@keyframes voix{from{transform:scaleY(.45)}to{transform:scaleY(1.1)}}
+.sep{width:1px;height:18px;background:var(--ln)}
+.p input{border:0;background:none;outline:0;padding:0;min-width:200px;max-width:100%;field-sizing:content;color:#f4f5f8}.p input::placeholder{color:var(--t2)}
+.c{width:100%;border-radius:16px;background:var(--bg);border:1px solid var(--ln);padding:8px 8px 9px 12px;display:flex;gap:8px;align-items:flex-start}.c>.g{padding-top:2px}.c.court{width:auto;max-width:100%}
+.lien{border:1px solid #ffffff2e;background:#ffffff14;border-radius:8px;height:26px;padding:0 10px;color:#fff;font-size:12px;font-weight:550;white-space:nowrap}.lien:hover{background:#ffffff2e}
+.taches{display:block;padding:8px 12px 4px;max-height:calc(100vh - 160px);overflow:auto}
+.taches header{display:flex;align-items:center;gap:8px;padding-bottom:7px}.taches header b{font-weight:600}.taches header .ic:first-of-type{margin-left:auto}
+.ta{border-top:1px solid #ffffff1a;padding:9px 0}.tl{display:flex;align-items:center;gap:10px}.tl .g{line-height:1.35}
+.plan{list-style:none;margin:8px 0 2px;padding:0;color:var(--t2)}.plan li{display:flex;gap:8px;align-items:center;padding:2px 0}.plan svg{font-size:13px}.plan .now{color:#fff;font-weight:600}.plan .fait svg{color:var(--a)}
+.wk{margin:8px 0 0 5px;padding-left:15px;border-left:1px solid var(--ln)}.wk .tl{padding:5px 0}
+
+/* ---- Commandes de la maquette (absentes des captures) ---- */
+#scenes{display:flex;gap:4px}#scenes button{border:0;background:none;border-radius:5px;padding:2px 8px;white-space:nowrap;color:#1a1a1a}#scenes button[aria-pressed=true]{background:#1a1a1a;color:#fff}
+.maq .menu{z-index:30;background:#fffffff0;overflow-x:auto}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important}}
+</style></head><body>
+<div id="bureau"></div>
+<div class="menu" id="menu"></div>
+<div id="calque"></div>
+<div id="pastille"></div>
+<script>
+const I={mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',tic:'<path d="M2 9a3 3 0 0 1 0 6v3h20v-3a3 3 0 0 1 0-6V6H2z"/>',bell:'<path d="M3 20h18M20 17a8 8 0 1 0-16 0zM12 9V5M10 5h4"/>',stop:'<rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor"/>',open:'<path d="M7 17 17 7M8 7h9v9"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',build:'<path d="m15 12-8.4 8.4a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.9-1.9A2 2 0 0 1 19 8.2V7l-2.3-2.3A6 6 0 0 0 12.500 3L9 3l.9.8A6.200 6.200 0 0 1 12 8.400V10l2 2h1.200a2 2 0 0 1 1.400.600l1.900 1.900"/>',rep:'<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',arch:'<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>',env:'<path d="M12 19V5M5 12l7-7 7 7"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6"/>',ok:'<path d="M20 6 9 17l-5-5"/>',now:'<path d="m9 6 6 6-6 6"/>',vide:'<circle cx="12" cy="12" r="6"/>',doc:'<path d="M12 5v14M5 12h14"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/>'};
+const v=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const $=s=>document.querySelector(s);
+
+/* Données fictives */
+const MAILS=[
+{de:'Claire Fournier',ad:'claire.fournier@atelier-nord.example',h:'16:52',o:'Devis 2026-118 : deux points avant signature',pj:'Devis-2026-118.pdf',t:`<p>Bonjour,</p><p>Merci pour le devis reçu hier. Le montant nous convient et nous voulons signer avant vendredi. Il reste deux points à régler :</p><ul><li>La formation compte une seule journée. Nous sommes douze : pouvez-vous en prévoir deux, par groupes de six ?</li><li>La livraison est notée au 9 février. Notre inventaire tombe la même semaine. Le 16 février nous irait mieux.</li></ul><p>Si vous êtes d’accord, envoyez-moi une version corrigée. Je la fais signer jeudi matin par Marc, qui part ensuite en congé jusqu’au 4 janvier.</p><p>Bonne fin de journée,<br>Claire Fournier</p>`},
+{de:'Karim Benali',ad:'karim@quai-sept.example',h:'16:40',o:'Accès au serveur de recette',t:`<p>Bonjour,</p><p>L’accès au serveur de recette est ouvert depuis ce matin. Votre compte est actif jusqu’au 31 janvier.</p><p>Pouvez-vous me confirmer que la connexion passe ? Je lance les essais avec l’équipe demain à 10 h.</p><p>Merci,<br>Karim</p>`},
+{de:'Mairie de Lormont',ad:'marches@lormont.example',h:'15:18',o:'Réunion du 7 janvier : ordre du jour',t:`<p>Madame, Monsieur,</p><p>La réunion de lancement aura lieu le 7 janvier à 14 h, salle des Tilleuls.</p><p>Merci de nous envoyer votre présentation avant le 5 janvier.</p><p>Le service des marchés</p>`},
+{de:'Inès Moreau',ad:'ines.moreau@atelier-nord.example',h:'14:05',lu:1,o:'Photos du nouvel accueil',t:`<p>Bonjour,</p><p>Les photos de l’accueil sont prêtes. Je vous laisse choisir les trois que vous préférez pour le site.</p><p>Inès</p>`},
+{de:'Paul Garnier',ad:'paul@garnier-bois.example',h:'11:32',lu:1,o:'Facture de novembre réglée',t:`<p>Bonjour,</p><p>La facture de novembre est réglée par virement ce matin. Vous la verrez sur votre compte demain.</p><p>Paul Garnier</p>`}];
+
+let S={},sel=0;
+const vue=(haut,titre,corps)=>({haut,titre,corps});
+const deMail=m=>vue(`${m.de}, aujourd’hui à ${m.h}`,m.o,`<div class="txt">${m.t}</div>`);
+const BROUILLON=vue('Votre réponse à Claire Fournier, pas encore envoyée','Re : Devis 2026-118 : deux points avant signature','<div class="txt"><p>Bonjour Claire,</p><p>C’est d’accord pour les deux points : deux journées de formation, par groupes de six, et une livraison le 16 février.</p><p>Je vous envoie le devis corrigé demain avant midi. Marc pourra le signer jeudi matin.</p><p>Bonne soirée,<br>Alexandre</p></div>');
+const AGENDA=vue('Votre calendrier','Mardi 22 décembre','<table><tr><td>9:00</td><td>Point d’équipe</td><td>30 min</td></tr><tr><td>10:00</td><td>Recette de l’API avec Karim Benali</td><td>1 h</td></tr><tr><td>12:30</td><td>Déjeuner avec Paul Garnier</td><td>1 h 30</td></tr><tr><td>15:00</td><td>Présentation pour la mairie de Lormont</td><td>1 h</td></tr><tr><td>17:00</td><td>Appel avec Claire Fournier</td><td>30 min</td></tr></table>');
+const PLAN=vue('Plan proposé par Builder','Exporter un devis en PDF','<div class="txt"><p>Un clic sur un devis donne un PDF prêt à envoyer.</p><h2>Ce qui change</h2><ul><li>La page Devis sait créer le PDF, avec le logo et les conditions.</li><li>Un tableau long continue sur la page suivante.</li><li>Le fichier se range dans le dossier du client.</li></ul><h2>Ce qui ne change pas</h2><p>Les devis déjà envoyés et leur numéro.</p></div>');
+const tk=(n,e,t,c)=>vue(`Ticket ${n}, ${e}`,t,`<div class="txt">${c}</div>`);
+const TICKETS=[tk('PORT-214','en retard de 3 jours','L’export PDF coupe la dernière ligne du devis','<p>Un devis de plus de 22 lignes perd sa dernière ligne dans le PDF. Le total reste juste.</p><p>Pour le voir :</p><ul><li>Ouvrir le devis 2026-104, qui compte 24 lignes.</li><li>L’exporter en PDF.</li><li>Regarder le bas de la première page.</li></ul><p>Attendu : le tableau continue sur la page suivante.</p>'),tk('PORT-187','à faire cette semaine','Exporter plusieurs devis en une fois','<p>Le service commercial envoie une dizaine de devis chaque vendredi. Il les exporte un par un.</p><p>Attendu : choisir plusieurs devis, puis recevoir un seul dossier avec tous les PDF.</p>'),tk('PORT-221','nouveau','Le logo manque sur la deuxième page','<p>Le logo du client paraît sur la première page seulement.</p><p>Attendu : le même en-tête sur toutes les pages.</p>')];
+const CONTENU={mail:()=>[deMail(MAILS[0])],pile:()=>TICKETS,mails:()=>MAILS.map(deMail),brouillon:()=>[deMail(MAILS[0]),BROUILLON],libre:()=>[deMail(MAILS[0]),AGENDA],trois:()=>[deMail(MAILS[0]),BROUILLON,AGENDA],agenda:()=>[AGENDA],plan:()=>[PLAN]};
+const place=(i,n)=>{let p=((i-sel)%n+n)%n;return p==0?'':p==1?'apres':p==n-1?'avant':'loin'};
+function empile(k){const l=CONTENU[k]();if(S.cote)return `<div id="voile"></div><div id="file" class="cote ${l.length>2?'trois':''}">${l.map(d=>`<article class="vue" tabindex="0"><div class="haut">${d.haut}</div><h1>${d.titre}</h1>${d.corps}</article>`).join('')}</div>`;return `<div id="voile"></div><div id="file">${l.map((d,i)=>`<article class="vue ${place(i,l.length)}" data-i="${i}" tabindex="0"><div class="haut">${d.haut}</div><h1>${d.titre}</h1>${d.corps}</article>`).join('')}</div>`}
+function tourne(d){const v=[...document.querySelectorAll('#file .vue')],n=v.length;if(n<2)return;sel=((sel+d)%n+n)%n;v.forEach((e,i)=>e.className='vue '+place(i,n))}
+
+/* La pastille */
+const H=[7,12,18,10,15,8,19,13,17,9,14,6];
+const onde=(c,n=9)=>`<button class="w ${c} g" data-s="clavier" aria-label="Écrire à Alfred">${H.slice(0,n).map((h,i)=>`<i style="--h:${h}px;--n:${i*1.7}"></i>`).join('')}</button>`;
+const alfred=`<span class="av" title="Alfred">${v('bell')}</span>`;
+const repos=`<div class="p">${alfred}${onde('')}<span style="width:24px"></span></div>`;
+const vocal=`<div class="p">${alfred}${onde('v',12)}<button class="ic env" data-s="simple" aria-label="Envoyer">${v('env')}</button></div>`;
+const continu=`<div class="p">${alfred}${onde('v',12)}<button class="lien" data-s="repos">Arrêter</button></div>`;
+const clavier=`<div class="p">${alfred}<span class="g"><input aria-label="Écrire à Alfred" placeholder="Écrivez à Alfred" value="${'Demande à Mails de relancer Karim pour la recette'}"></span><button class="ic env" data-s="simple" aria-label="Envoyer">${v('env')}</button></div>`;
+const soustache=`<div class="p">${alfred}${onde('',5)}<span class="sep"></span><span>Je prépare votre réunion de demain <span class="d">2 min</span></span><button class="ic st" data-s="taches-seules" aria-label="Arrêter">${v('stop')}</button></div>`;
+const agents=(l)=>`<div class="top">${l.map(([i,n,c,t])=>`<button class="av ${c}" data-ag="${i}" title="${n}" aria-label="${n}${t?' : '+t:''}">${v(i)}${t?`<span>${t}</span>`:''}</button>`).join('')}</div>`;
+const A={calme:[['mail','Mails','off'],['build','Builder','run'],['tic','Tickets','off']],appel:[['mail','Mails','dit','1 mail'],['build','Builder','run'],['tic','Tickets','off']],panne:[['mail','Mails','ko'],['build','Builder','run'],['tic','Tickets','off']],deux:[['mail','Mails','run'],['build','Builder','run'],['tic','Tickets','off']]};
+const plan=(f,n,r)=>`<ul class="plan">${f.map(x=>`<li class="fait">${v('ok')}${x}</li>`).join('')}<li class="now">${v('now')}${n}</li>${r.map(x=>`<li>${v('vide')}${x}</li>`).join('')}</ul>`;
+const arr='<button class="lien" data-stop>Arrêter</button>';
+const tl=(t,d,b=arr)=>`<div class="tl"><span class="g">${t}<br><span class="d">${d}</span></span>${b}</div>`;
+const carte=(n,h,x)=>`<section class="c taches" aria-label="Tâches de ${n}"><header><b>${n}</b><span class="d">${h}</span><button class="ic" title="Ouvrir son fil" aria-label="Ouvrir son fil">${v('open')}</button><button class="ic" data-ferme aria-label="Fermer">${v('x')}</button></header>${x}</section>`;
+const T={
+ build:()=>carte('Builder','Claude Code',`<div class="ta">${tl('Ajouter l’export PDF à la page Devis','Étape 3 sur 5, depuis 6 min')}${plan(['Lire la page Devis','Choisir le format avec vous'],'Écrire l’export',['Vérifier sur trois devis','Vous montrer le résultat'])}<div class="wk">${tl('Worker « Mise en page »','Étape 2 sur 3 : place le tableau et les totaux')}${tl('Worker « Essais »','Étape 1 sur 2 : prépare trois devis d’essai')}</div></div><div class="ta">${tl('Corriger le tri par date','En attente')}</div>`),
+ mail:()=>carte('Mails','Codex',`<div class="ta">${tl('Relancer Karim pour la recette','Étape 1 sur 2, depuis 20 s')}${plan([],'Relire vos échanges avec Karim',['Préparer la relance'])}</div>`),
+ tic:()=>carte('Tickets','OpenCode','<div class="ta d">Aucune tâche en cours. La dernière s’est finie à 15:40.</div>')};
+
+const dit=t=>`<div class="c"><span class="g">${t}</span></div>`;
+const taper=t=>clavier.replace(/value="[^"]*"/,`value="${t}"`);
+const SC={
+ mail:['Un contenu',{c:'mail',a:'calme',b:repos}],
+ pile:['Plusieurs tickets',{c:'pile',a:'calme',b:repos}],
+ suite:['« Suivant »',{c:'pile',a:'calme',b:vocal,x:dit('Suivant'),n:1}],
+ mails:['Plusieurs mails',{c:'mails',a:'calme',b:repos}],
+ voix:['Répondre à la voix',{c:'mail',a:'calme',b:vocal,x:dit('Réponds-lui que c’est d’accord pour les deux points, et que j’envoie le devis demain')}],
+ ecrit:['Répondre au clavier',{c:'mail',a:'calme',b:taper('Réponds que c’est d’accord pour les deux')}],
+ trois:['Trois contenus',{c:'trois',cote:1,a:'calme',b:vocal,x:dit('Montre-moi aussi ma journée de demain')}],
+ libre:['Mail et calendrier',{c:'libre',cote:1,a:'calme',b:vocal,x:dit('Montre-moi aussi ma journée de demain')}],
+ brouillon:['Mail et réponse',{c:'brouillon',cote:1,a:'calme',b:vocal,x:dit('Envoie')}],
+ agenda:['Un calendrier',{c:'agenda',a:'calme',b:repos}],
+ plan:['Un plan',{c:'plan',a:'calme',b:repos}]};
+
+/* Bureau */
+const L=[['Portail client','Atelier Nord','9 février','5 950 €','À signer'],['Site vitrine','Garnier Bois','20 janvier','3 400 €','Signé'],['Recette API','Quai Sept','31 janvier','7 200 €','En retard'],['Marché public','Mairie de Lormont','7 janvier','18 500 €','Signé'],['Refonte accueil','Atelier Nord','2 mars','2 100 €','À signer'],['Formation équipe','Quai Sept','12 mars','1 800 €','Signé'],['Reprise clients','Garnier Bois','18 mars','1 250 €','À signer'],['Maintenance','Mairie de Lormont','1 avril','4 600 €','Signé']];
+const bureau=vi=>vi?`<div class="win visio"><div class="barre"><i></i><i></i><i></i>Point d’équipe, 24:16</div><div class="g">${[['KB','Karim','#34506f'],['IM','Inès','#5b4a3a'],['CF','Claire','#3c5a48'],['Vous','Vous','#4a4560']].map(([a,b,c])=>`<div style="background:${c}">${a}${a==b?'':`<span>${b}</span>`}</div>`).join('')}</div><div class="cmd"><span>Micro</span><span>Caméra</span><span>Partager</span><span>Quitter</span></div></div>`
+:`<div class="win w1"><div class="barre"><i></i><i></i><i></i>Suivi des projets</div><table><tr><th>Projet</th><th>Client</th><th>Livraison</th><th>Montant</th><th>État</th></tr>${[...L,...L,...L,...L,...L].map((r,i)=>`<tr>${r.map((c,j)=>`<td class="${j==3?'n':''} ${c=='En retard'?'ko':c=='Signé'?'ok':''}">${j==0&&i>7?c+' '+(1+(i>>3)):c}</td>`).join('')}</tr>`).join('')}</table></div><div class="win w2"><div class="barre"><i></i><i></i><i></i>Notes</div><div class="t"><h2>Semaine du 21 décembre</h2><p>Finir la recette de l’API avec Karim.</p><p>Envoyer la présentation à la mairie avant le 5 janvier.</p><p>Choisir trois photos pour le nouvel accueil.</p><p>Préparer la réunion de lancement : planning, équipe, points ouverts.</p></div></div>`;
+
+const capture=location.search.includes('capture');
+if(location.search.includes('sombre'))document.documentElement.dataset.theme='sombre';
+document.body.classList.toggle('maq',!capture);document.body.classList.toggle('capture',capture);
+let scene;
+function pastille(){$('#pastille').innerHTML=(S.t?T[S.t]():S.x||'')+`<div class="bas">${agents(A[S.a])}${S.b}</div>`}
+function calque(){$('#calque').innerHTML=S.c?empile(S.c):''}
+function aller(k,garde){scene=k;S={...SC[k][1]};if(!garde)sel=S.n||0;$('#bureau').innerHTML=bureau(S.visio);calque();pastille();
+ $('#menu').innerHTML=capture?'<b>Tableur</b><span>Fichier</span><span>Édition</span><span>Présentation</span><span>Fenêtre</span><span class="fin">lun. 21 déc. 16:54</span>':`<b>Maquette</b><span id="scenes">${Object.entries(SC).map(([i,[n]])=>`<button data-s="${i}" aria-pressed="${i==k}">${n}</button>`).join('')}</span><button class="fin btn nu" data-theme style="font-size:13px;height:22px;color:#1a1a1a">Clair ou sombre</button><span id="mes"></span>`;
+ if(location.hash!='#'+k)history.replaceState(0,'','#'+k);const i=$('.p input');if(i&&!capture){i.focus();i.setSelectionRange(999,999)}mesure()}
+function mesure(){const m=$('#mes');if(m)m.textContent=`${innerWidth} × ${innerHeight}`}
+function dire(t){S={a:S.a,b:repos,x:`<div class="c court"><span class="g">${t}</span><button class="lien" data-s="${scene}">Annuler</button></div>`};calque();pastille()}
+addEventListener('click',e=>{const q=e.target.closest('.avant,.apres');if(q){tourne(q.matches('.apres')?1:-1);return}if(e.target.id=='voile'){S.c=0;calque();return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('theme'in d){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='sombre'?'':'sombre'}
+ else if(d.s=='taches-seules'){S.b=repos;pastille()}
+ else if(d.s)aller(d.s);
+ else if(d.m){sel=+d.m;calque()}
+ else if(d.ag){if(d.ag=='mail'&&S.a=='appel'){S.c='mail';S.a='calme';calque();pastille()}else{S.t=S.t==d.ag?0:d.ag;pastille()}}
+ else if('ferme'in d){S.t=0;S.x='';pastille()}
+ else if('stop'in d)(b.closest('.wk .tl')||b.closest('.ta')).remove();
+ else if(d.a=='fermer'){S.c=0;calque()}
+ else if(d.a=='repondre'){S.c='reponse';calque();$('textarea')?.focus()}
+ else if(d.a=='retour'){S.c='mail';calque()}
+ else if(d.a=='envoyer')dire('Réponse envoyée à Claire.');
+ else if(d.a=='archiver')dire('Mail archivé.');
+ else if(d.a=='creer')dire('Ticket créé.')});
+addEventListener('keydown',e=>{if(e.key=='Escape'){if(S.t||S.x){S.t=0;S.x='';pastille()}else if(S.c){S.c=0;calque()}}
+ if(S.c&&!e.target.matches('input')&&/Arrow(Left|Right)/.test(e.key)){tourne(e.key=='ArrowRight'?1:-1)}
+ if(e.key=='Enter'&&e.target.matches('.p input'))aller('simple')});
+addEventListener('resize',mesure);addEventListener('hashchange',()=>SC[location.hash.slice(1)]&&aller(location.hash.slice(1)));
+aller(SC[location.hash.slice(1)]?location.hash.slice(1):'mail');
+</script></body></html>

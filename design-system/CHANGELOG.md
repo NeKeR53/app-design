@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.8.0] — 2026-12-21
+
+### Ajouté
+- `PreviewOverlay` : `sheets`, plusieurs contenus à lire, dans le même cadre et sans bouton. `arrangement="row"` les pose côte à côte (2 au plus, 3 sur un grand écran) ; `stack` en montre une, les autres derrière. `frontId`, `onBrowse`, `clearEdge` (D-718).
+
 ## [7.7.0] — 2026-12-21
 
 ### Ajouté
