@@ -2,6 +2,20 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [5.0.0] — 2026-12-21
+
+### Cassé
+- `FloatingPill`, état `activity` : `activities` (toutes, une ligne chacune) et `onActivityAction` remplacent `activity`, `others` et `onExpand` (D-704).
+- `FloatingActivityList` est retirée : la pastille montre déjà tout.
+- Migration : `state={{ kind: "activity", activities, onActivityAction }}` à la place des deux composants ; retirer l'état replié ou déplié de l'app. La fenêtre qui porte la pastille doit accepter 880 px de large, plus ses marges.
+
+### Ajouté
+- `FloatingPill` : `agents`, avatars des autres agents au travail, dans la ligne (D-704).
+
+### Modifié
+- `FloatingPill` : 880 px au plus (560). `FloatingCard` : 640 px (440) ; actions à droite d'une question seule, indice de voix dans l'en-tête (D-704).
+- Compteur « +n » dans la ligne ; marges égales ; numéro d'un élément centré (D-704).
+
 ## [4.4.0] — 2026-12-21
 
 ### Ajouté

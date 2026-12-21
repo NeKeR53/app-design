@@ -714,10 +714,8 @@ export const italianMessages: SocleMessages = {
 	floatingChoices: "Scelte proposte",
 	floatingVoiceHint: "Rispondi a voce",
 	floatingClose: "Chiudi",
-	floatingActivitiesMore: (n) => `${num(n)} ${n === 1 ? "altra attività" : "altre attività"} in corso`,
-	floatingActivitiesShow: "Mostra le attività in corso",
+	floatingAgents: "Agenti al lavoro",
 	floatingActivitiesCount: (n) => `${num(n)} attività in corso`,
-	floatingActivitiesCollapse: "Comprimi",
 	floatingActivityElapsed: (minutes) =>
 		minutes < 1 ? "Proprio ora" : minutes < 60 ? `Da ${num(minutes)} min` : `Da ${num(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, "0")}`,
 	markSource: (source) => `ripreso da: ${source}`,

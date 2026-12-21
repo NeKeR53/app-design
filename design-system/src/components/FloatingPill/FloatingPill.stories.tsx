@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { type FloatingActivity, FloatingActivityList, FloatingCard, FloatingPill } from "./FloatingPill";
+import { type FloatingActivity, FloatingCard, FloatingPill, type FloatingPillState } from "./FloatingPill";
 
 /** Fond de bureau factice : la pastille vit dans une fenêtre transparente, posée sur n'importe quoi. */
 const desk = (Story: () => React.ReactNode) => (
@@ -66,7 +66,7 @@ export const TranscriptionLongue: Story = {
   play: async ({ canvasElement }) => {
     const pill = within(canvasElement).getByRole("region", { name: "Alfred" });
     await waitFor(() => expect(pill.querySelector("[data-overflow]")).not.toBeNull());
-    await expect(pill.getBoundingClientRect().width).toBeLessThanOrEqual(561);
+    await expect(pill.getBoundingClientRect().width).toBeLessThanOrEqual(881);
   },
 };
 
@@ -411,7 +411,7 @@ export const CarteTexteLong: StoryObj<typeof FloatingCard> = {
   },
 };
 
-/* Activités en arrière-plan (D-690, D-691) --------------------------------------------------------------------------- */
+/* Activités en arrière-plan (D-690, D-704) --------------------------------------------------------------------------- */
 
 const meeting: FloatingActivity = {
   id: "meeting",
@@ -439,94 +439,135 @@ const waiting: FloatingActivity = {
   actions: [{ id: "stop", label: "Arrêter" }],
 };
 
-/** Activité : le flux du son suit les niveaux, « +2 » nomme les autres activités ; un clic déplie la liste. */
+/** Une activité (D-704) : tout est sur une ligne, sans rien à déplier : signe, libellé, précision, durée, actions. */
 export const Activite: Story = {
-  args: { state: { kind: "activity", activity: meeting, others: 2, onExpand: fn() } },
+  args: { state: { kind: "activity", activities: [meeting], onActivityAction: fn() } },
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     const pill = c.getByRole("region", { name: "Alfred" });
     await expect(pill).toHaveAttribute("data-state", "activity");
     await expect(c.getByRole("img", { name: "Écoute en cours" })).toBeInTheDocument();
-    await expect(c.getByRole("img", { name: "2 autres activités en cours" })).toBeInTheDocument();
     await expect(pill.querySelectorAll(".socle-voice-bar")).toHaveLength(7);
-    const expand = c.getByRole("button", { name: /J'écoute la réunion · Voir les activités en cours/ });
-    await expect(expand).toHaveAttribute("aria-expanded", "false");
-    await userEvent.click(expand);
-    const state = args.state as { onExpand: () => void };
-    await expect(state.onExpand).toHaveBeenCalledTimes(1);
+    await expect(c.getByText("Point d'équipe · micro et son du système · Depuis 12 min")).toBeInTheDocument();
+    await expect(pill.querySelector("[aria-expanded]")).toBeNull();
+    const box = pill.getBoundingClientRect();
+    await expect(box.height).toBeLessThan(45);
+    await expect(box.width).toBeLessThanOrEqual(881);
+    // Tout est centré sur le milieu de la pastille, au pixel près.
+    for (const el of [...pill.querySelectorAll(".socle-avatar, .socle-voice-bar, button"), c.getByText("J'écoute la réunion")]) {
+      const r = el.getBoundingClientRect();
+      await expect(Math.abs((r.top + r.bottom) / 2 - (box.top + box.bottom) / 2)).toBeLessThanOrEqual(1);
+    }
+    await userEvent.click(c.getByRole("button", { name: "Arrêter" }));
+    await expect((args.state as Extract<FloatingPillState, { kind: "activity" }>).onActivityAction).toHaveBeenCalledWith("meeting", "stop");
   },
 };
 
-/** Activité avec avancement et sans liste : « 42 % », l'icône bat ; la pastille ne se clique pas. */
+/** Activité avec avancement, sans action : barre et « 42 % ». */
 export const ActiviteAvancement: Story = {
-  args: { state: { kind: "activity", activity: { ...reading, id: "solo" } } },
+  args: { state: { kind: "activity", activities: [{ id: "solo", kind: "reading", label: "Je lis vos mails non lus", progress: 0.42 }] } },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getByRole("status")).toHaveTextContent("Je lis vos mails non lus42 %");
+    await expect(c.getByText("42 %")).toBeInTheDocument();
+    await expect(c.getByRole("progressbar", { name: "Je lis vos mails non lus" })).toHaveAttribute("aria-valuenow", "42");
     await expect(c.queryByRole("button")).toBeNull();
     await expect(canvasElement.querySelector(".socle-pulse")).not.toBeNull();
-    await expect(c.queryByRole("img", { name: /autres activités/ })).toBeNull();
   },
 };
 
-/** Chaque genre a son signe : flux du son, livre, crayon, loupe, horloge, roue. */
+/** Chaque genre a son signe : flux du son, livre, crayon, loupe, horloge, roue ; les libellés restent alignés. */
 export const ActiviteGenres: Story = {
-  render: (args) => (
-    <div className="flex flex-col items-center gap-3">
-      {(["listening", "reading", "writing", "searching", "waiting", "working"] as const).map((kind) => (
-        <FloatingPill key={kind} {...args} state={{ kind: "activity", activity: { id: kind, kind, label: `Genre ${kind}` } }} />
-      ))}
-    </div>
-  ),
+  args: {
+    state: {
+      kind: "activity",
+      activities: (["listening", "reading", "writing", "searching", "waiting", "working"] as const).map((kind) => ({ id: kind, kind, label: `Genre ${kind}` })),
+    },
+  },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getAllByRole("region", { name: "Alfred" })).toHaveLength(6);
+    await expect(c.getAllByRole("listitem")).toHaveLength(6);
     await expect(canvasElement.querySelectorAll(".socle-voice-bar[data-idle]")).toHaveLength(7);
     await expect(canvasElement.querySelectorAll(".socle-pulse")).toHaveLength(4);
+    const lefts = c.getAllByText(/^Genre /).map((el) => Math.round(el.getBoundingClientRect().left));
+    await expect(new Set(lefts).size).toBe(1);
   },
 };
 
-/** Liste dépliée : chaque activité avec son signe, sa précision, sa durée, son avancement et ses actions ; Échap replie. */
-export const ListeActivites: StoryObj<typeof FloatingActivityList> = {
-  render: (args) => <FloatingActivityList {...args} />,
-  args: { name: "Alfred", activities: [meeting, reading, waiting], onAction: fn(), onClose: fn() },
+/** Plusieurs activités (D-704) : toutes visibles, une ligne chacune, colonnes alignées ; Échap appelle `onDismiss`. */
+export const ActivitesPlusieurs: Story = {
+  args: { state: { kind: "activity", activities: [meeting, reading, waiting], onActivityAction: fn() } },
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     const list = c.getByRole("list", { name: "3 activités en cours" });
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(3);
-    await expect(c.getByText("Point d'équipe · micro et son du système · Depuis 12 min")).toBeInTheDocument();
+    const rows = within(list).getAllByRole("listitem");
+    await expect(rows).toHaveLength(3);
+    for (const row of rows) await expect(row.getBoundingClientRect().height).toBeLessThan(33);
     await expect(c.getByText("Jenkins · alfred-release · Depuis 1 h 15")).toBeInTheDocument();
     await expect(c.getByText("À l'instant")).toBeInTheDocument();
-    await expect(c.getByRole("progressbar", { name: "Je lis vos mails non lus" })).toHaveAttribute("aria-valuenow", "42");
-    await userEvent.click(within(within(list).getAllByRole("listitem")[1] as HTMLElement).getByRole("button", { name: "Arrêter" }));
-    await expect(args.onAction).toHaveBeenLastCalledWith("mails", "stop");
-    await userEvent.click(c.getByRole("button", { name: "Replier" }));
-    await expect(args.onClose).toHaveBeenCalledTimes(1);
-    within(list).getAllByRole("button")[0]?.focus();
+    await userEvent.click(within(rows[1] as HTMLElement).getByRole("button", { name: "Arrêter" }));
+    await expect((args.state as Extract<FloatingPillState, { kind: "activity" }>).onActivityAction).toHaveBeenLastCalledWith("mails", "stop");
     await userEvent.keyboard("{Escape}");
-    await expect(args.onClose).toHaveBeenCalledTimes(2);
+    await expect(args.onDismiss).toHaveBeenCalledOnce();
   },
 };
 
-/** Beaucoup d'activités : la liste défile au-delà de 360 px ; les libellés vont à la ligne, jamais coupés. */
-export const ListeLongue: StoryObj<typeof FloatingActivityList> = {
-  render: (args) => <FloatingActivityList {...args} />,
+/** Beaucoup d'activités : elles défilent au-delà de 360 px. */
+export const ActivitesNombreuses: Story = {
   args: {
-    name: "Alfred",
-    activities: Array.from({ length: 8 }, (_, i) => ({ ...waiting, id: `a${i}`, label: `Je surveille la file numéro ${i + 1} du support` })),
-    onAction: fn(),
+    state: {
+      kind: "activity",
+      activities: Array.from({ length: 16 }, (_, i) => ({ ...waiting, id: `a${i}`, label: `Je surveille la file numéro ${i + 1} du support` })),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const list = within(canvasElement).getByRole("list");
+    await expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(361);
+    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+  },
+};
+
+/** Agents au travail (D-704) : leurs avatars dans la ligne, après le principal. */
+export const AgentsAuTravail: Story = {
+  args: {
+    agents: [{ id: "b", name: "Builder" }, { id: "v", name: "Veille" }],
+    state: { kind: "thinking", label: "Alfred réfléchit…" },
   },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const list = c.getByRole("list");
-    await expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(361);
-    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
-    await expect(c.queryByRole("button", { name: "Replier" })).toBeNull();
+    const group = c.getByRole("group", { name: "Agents au travail" });
+    await expect(within(group).getAllByRole("img")).toHaveLength(2);
+    await expect(c.getByRole("region", { name: "Alfred" }).getBoundingClientRect().height).toBeLessThan(45);
+  },
+};
+
+/** Question seule : les actions tiennent à droite de la question (D-704). */
+export const CarteCourte: StoryObj<typeof FloatingCard> = {
+  render: (args) => <FloatingCard {...args} />,
+  args: {
+    name: "Alfred",
+    context: "Accord demandé",
+    question: "J'envoie la réponse à Paul ?",
+    actions: [
+      { id: "allow", label: "Autoriser", isPrimary: true },
+      { id: "deny", label: "Refuser" },
+      { id: "see", label: "Voir" },
+    ],
+    onAction: fn(),
+    onClose: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    const q = c.getByText("J'envoie la réponse à Paul ?").getBoundingClientRect();
+    const b = c.getByRole("button", { name: "Autoriser" }).getBoundingClientRect();
+    await expect(Math.abs((q.top + q.bottom) / 2 - (b.top + b.bottom) / 2)).toBeLessThanOrEqual(1);
+    await userEvent.click(c.getByRole("button", { name: "Voir" }));
+    await expect(args.onAction).toHaveBeenLastCalledWith("see");
   },
 };
 
 /**
- * Fenêtre plus étroite que la surface (D-701) : pastille, carte et liste gardent leur largeur. Une fenêtre qui suit la
+ * Fenêtre plus étroite que la surface (D-701) : pastille et carte gardent leur largeur. Une fenêtre qui suit la
  * taille de son contenu lit donc la bonne mesure et s'élargit ; comprimées, elles la garderaient étroite.
  */
 export const FenetreEtroite: Story = {
@@ -541,15 +582,15 @@ export const FenetreEtroite: Story = {
           { id: "c", label: "France Musique" },
         ]}
       />
-      <FloatingActivityList name="Alfred" activities={[meeting]} />
+      <FloatingPill name="Alfred" state={{ kind: "activity", activities: [meeting] }} />
       <FloatingPill name="Alfred" state={{ kind: "ask", message: "J'ai trouvé trois stations, laquelle voulez-vous ?", actions: [{ id: "open", label: "Ouvrir" }] }} />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const box = canvasElement.querySelector("[data-test=fenetre]")!;
-    const [card, list, pill] = [...box.children].map((e) => e.getBoundingClientRect());
-    await expect(card!.width).toBe(440);
-    await expect(list!.width).toBe(440);
+    const [card, activity, pill] = [...box.children].map((e) => e.getBoundingClientRect());
+    await expect(card!.width).toBe(640);
+    await expect(activity!.height).toBeLessThan(45);
     await expect(pill!.width).toBeGreaterThan(400);
     await expect(pill!.height).toBeLessThan(45);
   },

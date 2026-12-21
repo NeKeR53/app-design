@@ -5333,3 +5333,15 @@
 - Raison : Alexandre (2026-12-21), sur le panneau d'agent d'Alfred : « pas de saveur, pas de couleur », pas de panneau de type détail, l'accent présent, et les indicateurs de couleur supprimés.
 - Options écartées : un `Drawer` avec un en-tête coloré (il garde ses lignes libellé et valeur) ; un en-tête seulement teinté (trop pâle avec un accent gris ou bleu) ; un dégradé (exclu par les principes) ; tout sur une seule colonne (douze sections à faire défiler).
 - Validation : docs/validation/components/ProfilePanel-v1.html (par délégation de l'utilisateur). Stories `ParDefaut`, `LigneDepliable`, `ActionInactive`.
+
+## D-704 — Pastille : tout visible, plus large que haute
+- Date : 2026-12-21
+- Portée : FloatingPill, FloatingCard. Remplace D-691 (liste dépliée) et la version compacte de D-690 ; modifie les mesures de D-684, D-685 et D-701. Version majeure 5.0.0.
+- Décision :
+  - L'état `activity` montre toutes les activités, une ligne chacune : signe, libellé, précision, durée, avancement, actions. `FloatingActivityList`, `onExpand` et `others` disparaissent.
+  - La pastille fait 880 px au plus (560), la carte 640 px (440).
+  - Le compteur « +n » et les agents au travail (`agents`) sont dans la ligne, centrés avec le reste.
+  - Dans la carte, l'indice de voix va dans l'en-tête ; les actions d'une question seule vont à droite de la question. Le numéro d'un élément est centré.
+- Raison : Alexandre (2026-12-21) : « je veux une pastille qui par défaut affiche toutes les infos », sans replier ni déplier, plus en longueur qu'en hauteur ; et tout n'était pas centré (compteur posé sur le bord, marges inégales, numéro en haut).
+- Options écartées : garder le dépli en option (deux formes pour la même chose) ; les activités côte à côte (dépasse l'écran dès la troisième).
+- Validation : docs/validation/components/FloatingPill-v5.html (par délégation de l'utilisateur). Stories `Activite`, `ActivitesPlusieurs`, `AgentsAuTravail`, `CarteCourte`.
