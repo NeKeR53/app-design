@@ -5378,3 +5378,11 @@
 - Raison : Alexandre (2026-12-21) : « pas sur toute une ligne, les agents en cours pastille en haut » ; puis, sur la maquette : « si je lui parle ça va masquer l'activité en cours ».
 - Options écartées : une vignette par agent, côte à côte (trop large dès trois agents) ; un seul bloc (grossit à chaque agent) ; la ligne large de D-704.
 - Validation : docs/validation/components/FloatingPill-v6.html, option A choisie par l'utilisateur. Stories `AgentsEnHaut`, `ActivitePendantLaParole`, `Activite`, `CarteChoix`.
+
+## D-708 — Pastille et ProfilePanel expérimentaux
+- Date : 2026-12-21
+- Portée : FloatingPill, FloatingAgents, FloatingCard, ProfilePanel.
+- Décision : ces quatre composants sont marqués « expérimental » (règle 6 du skill design). Exception unique : la mention se pose normalement à la création.
+- Raison : ils changent encore souvent, et seul Alfred les utilise (OneApp et Argos vérifiés le 2026-12-21).
+- Options écartées : les garder stables (une version majeure à chaque retour visuel).
+- Validation : sans page, aucun changement visuel ; accord de l'utilisateur le 2026-12-21.

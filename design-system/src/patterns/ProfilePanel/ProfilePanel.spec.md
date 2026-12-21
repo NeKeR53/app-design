@@ -1,5 +1,6 @@
 # ProfilePanel
 Statut : validé (2026-12-21) — Version : depuis 4.4.0 ; condensé depuis 6.0.0
+Stabilité : expérimental (D-708)
 Validation : docs/validation/components/ProfilePanel-v2.html (demande d'Alexandre, par délégation de l'utilisateur), D-706.
 
 ## Rôle
@@ -79,7 +80,7 @@ Slot `detail` d'AppShell, ou zone `right` d'un `Workspace`.
 `Button`, `Tooltip` (raison d'une action inactive).
 
 ## Décisions
-D-005, D-337, D-568, D-648, D-703, D-706
+D-005, D-337, D-568, D-648, D-703, D-706, D-708
 
 ## Questions ouvertes
 Aucune.

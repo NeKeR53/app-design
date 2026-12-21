@@ -1,5 +1,6 @@
 # FloatingPill, FloatingAgents et FloatingCard
 Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0 ; conversation à la voix depuis 3.17.0 ; texte préparé de la carte depuis 3.18.0 ; activités sans dépli depuis 5.0.0 ; deux étages depuis 7.0.0
+Stabilité : expérimental (D-708)
 Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités, FloatingPill-v3.html pour la conversation à la voix, FloatingPill-v4.html pour le texte préparé, FloatingPill-v5.html pour la ligne large (remplacée), FloatingPill-v6.html pour les deux étages (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
 
 ## Rôle
@@ -189,7 +190,7 @@ En bas au centre de l'écran actif, dans une fenêtre à part, transparente, san
 `Avatar`, `Badge`, `Button`, `IconButton`, `Spinner` du socle ; `ListBox` et `Button` de React Aria.
 
 ## Décisions
-D-683, D-684, D-685, D-688, D-689, D-690, D-694, D-695, D-701, D-704, D-705, D-707
+D-683, D-684, D-685, D-688, D-689, D-690, D-694, D-695, D-701, D-704, D-705, D-707, D-708
 
 ## Questions ouvertes
 Aucune.
