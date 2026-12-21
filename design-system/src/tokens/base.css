@@ -83,8 +83,9 @@
 
   /* Surface flottante (D-683) : pastille et carte posées sur le bureau, sombres dans les deux modes, comme l'info-bulle. */
   --float-bg: #2c2f3a;           /* teinté de l'accent dans la portée sombre, plus bas (D-714) */
-  --radius-float: 22px;          /* pastille, étages et carte flottants */
-  --float-w: 400px;              /* largeur fixe de la pastille, de ses étages et de la carte (D-709) */
+  --radius-float: 20px;          /* barre flottante de 40 px (D-716) */
+  --float-bar-w: 280px;          /* barre au repos (D-716) */
+  --float-w: 560px;              /* texte à lire : réponse, carte, tâches ; largeur au plus de la barre (D-716) */
   --float-line-2: rgb(255 255 255 / 0.1); /* trait entre deux tâches */
   --float-btn: rgb(255 255 255 / 0.14);   /* bouton rond, case de touche */
   --float-btn-hover: rgb(255 255 255 / 0.24);
@@ -400,14 +401,13 @@
   --bubble: var(--surface-side);
   --avatar-tint: 30%;
   --avatar-ink: 55%;
-  /* Pastille (D-714) : l'accent de l'app teinte la surface, l'avatar, le contour et le halo. */
-  --float-bg: color-mix(in oklab, var(--accent) 26%, #2c2f3a);
-  --float-line: color-mix(in oklab, var(--accent) 55%, rgb(255 255 255 / 0.25));
+  /* Pastille (D-714) : l'accent de l'app teinte la surface, l'avatar, et le contour. */
+  --float-bg: color-mix(in oklab, var(--accent) 22%, #262932);
+  --float-line: color-mix(in oklab, var(--accent) 40%, rgb(255 255 255 / 0.19));
   --float-face: var(--accent);
   --float-face-fg: var(--accent-fg);
-  --float-face-agent: color-mix(in oklab, var(--accent) 45%, #3b3f4c);
+  --float-face-agent: color-mix(in oklab, var(--accent) 40%, #353945);
   --float-ring: color-mix(in oklab, var(--accent) 45%, #ffffff);
-  --float-halo: 0 0 14px color-mix(in oklab, var(--accent) 45%, transparent), 0 2px 8px rgb(0 0 0 / 0.25);
   color: var(--fg);
 }
 

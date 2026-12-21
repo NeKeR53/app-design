@@ -1,0 +1,43 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Pastille fine</title><style>
+*{box-sizing:border-box}body{margin:0;font:13px/1.4 var(--font-sans,system-ui);color:var(--foreground)}
+h3{font-size:14px;margin:20px 0 4px}p{margin:0 0 8px;color:var(--muted-foreground)}
+.scr{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#5b7fa6,#8fa9c4 45%,#c9b79c)}
+.win{position:absolute;inset:8% 12% 16%;background:#f7f7f5;border-radius:6px;opacity:.9}
+.z{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:24px;gap:8px}
+.desk{border-radius:12px;padding:20px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(135deg,#5b7fa6,#8fa9c4 45%,#c9b79c)}
+.desk,.z{--a:#7d9dda;--bg:color-mix(in oklab,var(--a) 22%,#262932);--ln:color-mix(in oklab,var(--a) 40%,#ffffff30);--t2:#c3c8d6;color:#f4f5f8;font-size:13px}
+.p{height:40px;border-radius:20px;background:var(--bg);border:1px solid var(--ln);display:flex;align-items:center;gap:9px;padding:0 8px;max-width:100%;white-space:nowrap}
+.c{width:560px;max-width:100%;border-radius:16px;background:var(--bg);border:1px solid var(--ln);padding:8px 8px 9px 12px;display:flex;gap:8px;align-items:flex-start}
+.c .g{padding-top:2px}.g{flex:1;min-width:0}.d{color:var(--t2);font-size:12px}.b{font-weight:600}
+.av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative;background:var(--a);color:#111}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:13px;height:13px;flex:none}
+.top{display:flex;gap:10px}.top .av{width:28px;height:28px;background:color-mix(in oklab,var(--a) 40%,#353945);color:#fff;border:1px solid var(--ln)}.top .off{background:#5d6470;opacity:.85}
+.run::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #0b0d1340;border-top-color:#dfe8fb;border-right-color:#dfe8fb;animation:t 1.1s linear infinite}@keyframes t{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.run::after{animation:none}}
+.ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--t2)}.ic.s{background:#ffffff1f;color:#fff}.ic.s svg{width:9px;height:9px}
+.w{display:flex;gap:3px;align-items:center;height:18px;justify-content:center}.w i{width:3px;border-radius:3px;background:var(--a)}.w.r i{height:3px!important;background:#ffffff70}
+.sep{width:1px;height:18px;background:var(--ln)}.t{display:flex;gap:8px;padding-top:4px}
+</style></head><body>
+<h3>Sur votre écran, à l’échelle</h3><p>Au repos, puis avec une réponse. L’ancienne barre est en pointillés.</p>
+<div class="scr"><div class="win"></div><div class="z" id="z1"></div></div><div style="height:8px"></div>
+<div class="scr"><div class="win"></div><div class="z" id="z2"></div></div>
+<div id="o"></div>
+<script>
+const P={mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',tic:'<path d="M2 9a3 3 0 0 1 0 6v3h20v-3a3 3 0 0 1 0-6V6H2z"/>',bell:'<path d="M3 20h18M20 17a8 8 0 1 0-16 0zM12 9V5M10 5h4"/>',mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',stop:'<rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor"/>',open:'<path d="M7 17 17 7M8 7h9v9"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>'};
+const v=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`,ic=k=>`<span class="ic ${k=='stop'?'s':''}">${v(k)}</span>`;
+const w=(r='')=>`<span class="w ${r}">${[6,11,16,9,13,7,10,14,6].map(h=>`<i style="height:${h}px"></i>`).join('')}</span>`;
+const al=(c='')=>`<span class="av ${c}">${v('bell')}</span>`,ag=m=>`<div class="top"><span class="av ${m?'run':'off'}">${v('mail')}</span><span class="av off">${v('tic')}</span></div>`;
+const pill=(h,s='')=>`<div class="p" style="${s}">${h}</div>`,rest=pill(al()+`<span class="g">${w('r')}</span><span style="width:24px"></span>`,'width:280px');
+const card=h=>`<div class="c">${h}</div>`,ans=card(`<span class="g">Deux mails attendent une réponse : Paul pour le devis, Martin pour son contrat.</span>${ic('open')}${ic('x')}`);
+const act=pill(al()+w('r')+`<span class="sep"></span>${v('mic')}<span>J’écoute la réunion <span class="d">12 min</span></span>${ic('stop')}`);
+const rows=[['Au repos','40 px de haut, 280 px de large au repos (Handy : 172 ; plus large à la demande de l’utilisateur). Plus de phrase : des points discrets.',rest],
+['Mails travaille','De petits avatars au-dessus, un anneau fin.',ag(1)+rest],
+['Vous parlez','La barre garde sa taille. Vos mots s’écrivent au-dessus, sur 560 px au plus.',card('<span class="g">Demande à Mails de lire mes dix derniers mails et dis-moi lesquels attendent une réponse</span>')+pill(al()+`<span class="g">${w()}</span><span style="width:24px"></span>`,'width:280px')],
+['Alfred réfléchit','',ag(0)+pill(al('run')+'<span class="d">Alfred réfléchit…</span>','width:280px')],
+['La réponse','Elle grandit vers le haut avec le texte.',ans+ag(0)+rest],
+['Vous cliquez sur Mails','',card(`<span class="g"><span class="b">Mails</span><span class="t"><span class="g">Lire les 10 derniers mails</span><span class="d">6 sur 10</span></span><span class="t"><span class="g">Retrouver le contrat de Martin</span><span class="d">En cours</span></span></span>${ic('open')}`)+ag(1)+rest],
+['Une réunion s’enregistre','La barre s’allonge à droite, juste de quoi le dire.',act]];
+o.innerHTML=rows.map(([h,p,b])=>`<h3>${h}</h3>${p?`<p>${p}</p>`:''}<div class="desk">${b}</div>`).join('');
+const old='<div style="position:absolute;bottom:24px;width:960px;height:50px;border:2px dashed #ffffffb0;border-radius:22px"></div>';
+z1.innerHTML=old+ag(1)+rest;z2.innerHTML=ans+ag(0)+rest;
+const f=()=>document.querySelectorAll('.z').forEach(z=>z.style.transform=`scale(${z.parentNode.clientWidth/1920})`);f();new ResizeObserver(f).observe(document.body);
+</script></body></html>

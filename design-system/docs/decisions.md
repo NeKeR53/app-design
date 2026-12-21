@@ -5457,3 +5457,14 @@
 - Portée : PreviewOverlay, token `--overlay-sheet-w`. Modifie D-687 (560 px). Version corrective 7.5.1.
 - Décision : la feuille de texte fait 720 px au plus, et la pastille d'action prend sa largeur, dans la limite de l'écran.
 - Raison : Alexandre (2026-12-21) : « c'est condensé sur plusieurs lignes, mais utilise bien la largeur ». À 400 px, les boutons passaient sous la question.
+
+## D-716 — Pastille fine
+- Date : 2026-12-21
+- Portée : FloatingPill, FloatingAnswer (nouveau), FloatingAgents, FloatingTasks, FloatingCard, FloatingWindow, tokens `--float-*`. Remplace la largeur unique (D-709, D-713), le halo (D-714) et la moitié d'écran (D-715). Version mineure 7.6.0.
+- Décision :
+  - Barre de 40 px de haut, 280 px de large au repos. Elle s'allonge avec son contenu, 560 px au plus.
+  - Au repos, des points discrets. Les mots de l'utilisateur et la réponse se lisent au-dessus, sans avatar.
+  - Avatars de 24 et 28 px, anneau de 2 px, boutons de 24 px sans fond sauf l'action attendue. Pas de halo.
+  - `align` : posée près d'un bord de l'écran, la barre ne bouge pas quand une réponse s'ouvre.
+- Raison : Alexandre (2026-12-21) : « trop large », « trop haute », « regarde comment est faite celle d'Handy, plus fine et délicate ». Puis, sur le rendu à 172 et 392 px : « plus large mais même hauteur oui ».
+- Validation : docs/validation/components/FloatingPill-v9-fine.html.

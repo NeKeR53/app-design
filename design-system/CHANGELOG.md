@@ -4,6 +4,15 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.6.0] — 2026-12-21
+
+### Ajouté
+- `FloatingAnswer` : une réponse courte au-dessus de la barre, ou la dictée en direct. `FloatingCard` : `hasFace`. `FloatingWindow` : `align` (D-716).
+
+### Modifié (composants expérimentaux)
+- `FloatingPill` : 40 px de haut, 280 px de large au repos, 560 px au plus. Au repos, des points à la place de la phrase, qui devient le nom accessible (D-716).
+- `FloatingAgents` : avatars de 28 px, anneau fin. `FloatingTasks`, `FloatingCard` : 560 px. Plus de halo (D-716).
+
 ## [7.5.1] — 2026-12-21
 
 ### Corrigé

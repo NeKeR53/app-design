@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Clock, ExternalArrow, Pencil, Square } from "../../icons";
-import { type FloatingActivity, FloatingAgents, FloatingCard, FloatingPill, FloatingTasks, FloatingWindow } from "./FloatingPill";
+import { type FloatingActivity, FloatingAgents, FloatingAnswer, FloatingCard, FloatingPill, FloatingTasks, FloatingWindow } from "./FloatingPill";
 
 /** Fond de bureau factice : la pastille vit dans une fenêtre transparente, posée sur n'importe quoi. */
 const desk = (Story: () => React.ReactNode) => (
@@ -38,8 +38,8 @@ export const Ecoute: Story = {
     await expect(c.getByText("⌥ Espace")).toBeInTheDocument();
     // Barre la plus haute pour le niveau 0,9 : 4 + 0,9 × 14 px.
     const bars = pill.querySelectorAll(".socle-voice-bar");
-    await expect(bars).toHaveLength(7);
-    await expect(Number.parseFloat(getComputedStyle(bars[2] as Element).height)).toBeCloseTo(16.6, 1);
+    await expect(bars).toHaveLength(9);
+    await expect(Number.parseFloat(getComputedStyle(bars[4] as Element).height)).toBeCloseTo(16.6, 1);
   },
 };
 
@@ -49,7 +49,7 @@ export const EcouteEnAttente: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByText("Je vous écoute…")).toBeInTheDocument();
-    await expect(canvasElement.querySelectorAll(".socle-voice-bar[data-idle]")).toHaveLength(7);
+    await expect(canvasElement.querySelectorAll(".socle-voice-bar[data-idle]")).toHaveLength(9);
   },
 };
 
@@ -68,7 +68,7 @@ export const TranscriptionLongue: Story = {
     const c = within(canvasElement);
     const pill = c.getByRole("region", { name: "Alfred" });
     await waitFor(() => expect(pill.querySelector("[data-overflow]")).not.toBeNull());
-    await expect(pill.getBoundingClientRect().width).toBe(400);
+    await expect(pill.getBoundingClientRect().width).toBe(560);
     // La fin du texte est dans la fenêtre du texte.
     const box = pill.querySelector("[aria-live]")!;
     const text = box.firstElementChild!;
@@ -76,24 +76,43 @@ export const TranscriptionLongue: Story = {
   },
 };
 
-/** Largeur fixe : 400 px dans tous les états et à tous les étages (D-709). */
-export const LargeurFixe: Story = {
+/** Barre fine (D-716) : 40 px de haut sur une ligne, 280 px au repos, 560 px au plus ; un texte à lire prend 560 px. */
+export const Finesse: Story = {
   render: () => (
     <div className="flex flex-col items-center gap-2" data-test="surfaces">
-      <FloatingAgents agents={[{ id: "a", name: "Mails" }]} />
+      <FloatingPill name="Alfred" state={{ kind: "idle", message: "Je vous écoute dès que vous parlez" }} />
+      <FloatingPill name="Alfred" state={{ kind: "listening", levels: [0.3, 0.7, 0.4] }} />
       <FloatingPill name="Alfred" state={{ kind: "thinking" }} />
-      <FloatingPill name="Alfred" state={{ kind: "listening", transcript: "Oui" }} />
-      <FloatingPill name="Alfred" state={{ kind: "done", message: "Fait" }} />
-      <FloatingPill name="Alfred" state={{ kind: "ask", message: "Mails en a lu six sur dix. Deux attendent une réponse : Paul et Martin.", actions: [{ id: "o", label: "Ouvrir" }, { id: "s", label: "Arrêter la voix" }] }} />
+      <FloatingAnswer name="Réponse" message="Fait" isDone />
+      <FloatingAnswer name="Réponse" message="Mails en a lu six sur dix. Deux attendent une réponse : Paul pour le devis du portail, et Martin pour son contrat de maintenance." actions={[{ id: "o", label: "Ouvrir", icon: <ExternalArrow /> }]} />
+      <FloatingAnswer name="Dictée" message="Oui" isLive />
       <FloatingTasks name="Mails" tasks={[]} />
-      <FloatingCard name="Alfred" question="On y va ?" />
+      <FloatingCard name="Alfred" question="On y va ?" hasFace={false} />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const box = canvasElement.querySelector("[data-test=surfaces]")!;
-    for (const el of [...box.children]) await expect(el.getBoundingClientRect().width).toBe(400);
-    for (const el of [...box.querySelectorAll("[role=status], button")]) await expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth + 1);
+    const sizes = [...box.children].map((el) => el.getBoundingClientRect());
+    for (const size of sizes.slice(0, 4)) await expect([size.width, size.height]).toEqual([280, 40]);
+    for (const size of sizes.slice(4)) await expect(size.width).toBe(560);
+    await expect(sizes[4]!.height).toBeGreaterThan(40);
+    await expect(within(canvasElement).getByRole("status", { name: "Je vous écoute dès que vous parlez" })).toBeInTheDocument();
     await expect(within(canvasElement).getByText("Aucune tâche en cours")).toBeInTheDocument();
+  },
+};
+
+/** Annuler une action faite, « Fermer » par Échap (D-716). */
+export const ReponseAvecAnnuler: StoryObj<typeof FloatingAnswer> = {
+  args: { name: "Réponse", message: "Envoyé à Paul", isDone: true, undo: { onUndo: fn(), expiresAt: Date.now() + 600_000 }, actions: [{ id: "close", label: "Fermer", icon: <ExternalArrow /> }], onAction: fn(), onDismiss: fn() },
+  render: (args) => <FloatingAnswer {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Annuler" }));
+    await expect(args.undo!.onUndo).toHaveBeenCalled();
+    await userEvent.click(c.getByRole("button", { name: "Fermer" }));
+    await expect(args.onAction).toHaveBeenCalledWith("close");
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onDismiss).toHaveBeenCalled();
   },
 };
 
@@ -191,7 +210,7 @@ export const Parle: Story = {
 export const ParleEnAttente: Story = {
   args: { state: { kind: "speaking" } },
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll(".socle-voice-bar[data-idle]")).toHaveLength(7);
+    await expect(canvasElement.querySelectorAll(".socle-voice-bar[data-idle]")).toHaveLength(9);
   },
 };
 
@@ -264,8 +283,8 @@ export const ToujoursSombre: Story = {
     const style = getComputedStyle(pill);
     await expect(style.getPropertyValue("--surface").trim()).toBe("#181818");
     await expect(style.colorScheme).toBe("dark");
-    // Halo court, qui tient dans la marge de la fenêtre : elle ne le coupe pas (D-714).
-    await expect(style.boxShadow).not.toBe("none");
+    // Ni ombre ni halo : la barre reste fine (D-716).
+    await expect(style.boxShadow).toBe("none");
     // Le bouton principal s'inverse sur le fond sombre : fond clair, texte sombre.
     const go = getComputedStyle(c.getByRole("button", { name: "Lancer" }));
     await expect(go.backgroundColor).toBe("rgb(236, 236, 236)");
@@ -487,7 +506,7 @@ export const Activite: Story = {
     await expect(pill).toHaveAttribute("data-state", "activity");
     await expect(c.getByText("Point d'équipe · Depuis 12 min")).toBeInTheDocument();
     const box = pill.getBoundingClientRect();
-    await expect(box.width).toBe(400);
+    await expect(box.width).toBeLessThanOrEqual(560);
     await expect(box.height).toBeLessThan(60);
     for (const el of [...pill.querySelectorAll(".socle-avatar, .socle-voice-bar, button, [role=status]")]) {
       const b = el.getBoundingClientRect();
@@ -516,7 +535,7 @@ export const ActiviteGenres: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getAllByRole("listitem")).toHaveLength(5);
-    await expect(canvasElement.querySelectorAll(".socle-voice-bar[data-idle]")).toHaveLength(7);
+    await expect(canvasElement.querySelectorAll(".socle-voice-bar[data-idle]")).toHaveLength(9);
     await expect(canvasElement.querySelectorAll(".socle-pulse")).toHaveLength(4);
   },
 };
@@ -538,7 +557,7 @@ export const AgentsEnHaut: StoryObj<typeof FloatingAgents> = {
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     const top = c.getByRole("region", { name: "Agents" });
-    await expect(top.getBoundingClientRect().height).toBe(46);
+    await expect(top.getBoundingClientRect().height).toBe(36);
     await expect(top.querySelectorAll(".socle-float-ring")).toHaveLength(1);
     // L'anneau qui tourne ne fait pas défiler la rangée : sous Windows, une barre de défilement paraissait (D-713).
     for (const el of [top, ...top.querySelectorAll("*")]) await expect(["auto", "scroll"]).not.toContain(getComputedStyle(el).overflowY);
@@ -652,15 +671,15 @@ export const FenetreEtroite: Story = {
   play: async ({ canvasElement }) => {
     const box = canvasElement.querySelector("[data-test=fenetre]")!;
     const [card, activity, pill] = [...box.children].map((e) => e.getBoundingClientRect());
-    await expect(card!.width).toBe(400);
+    await expect(card!.width).toBe(560);
     await expect(activity!.height).toBeLessThan(60);
-    await expect(pill!.width).toBe(400);
+    await expect(pill!.width).toBeGreaterThan(280);
   },
 };
 
 const stack = (
   <>
-    <FloatingPill name="Réponse" state={{ kind: "ask", message: "Mails en a lu 6 sur 10. Deux attendent une réponse : Paul et Martin.", actions: [{ id: "stop", label: "Arrêter la voix", icon: <Square /> }] }} />
+    <FloatingAnswer name="Réponse" message="Mails en a lu 6 sur 10. Deux attendent une réponse : Paul et Martin." actions={[{ id: "stop", label: "Arrêter la voix", icon: <Square />, isPrimary: true }]} />
     <FloatingAgents agents={others} />
     <FloatingPill name="Alfred" state={{ kind: "idle", message: "Je vous écoute dès que vous parlez" }} />
   </>
@@ -673,7 +692,7 @@ export const FenetreVersLeHaut: Story = {
     const c = within(canvasElement);
     const [answer, agents, bar] = ["Réponse", "Agents", "Alfred"].map((name) => c.getByRole("region", { name }).getBoundingClientRect());
     await waitFor(() => expect(c.getByRole("region", { name: "Réponse" }).getBoundingClientRect().bottom).toBeLessThan(agents!.top));
-    await expect(answer!.width).toBe(bar!.width);
+    await expect(answer!.width).toBeGreaterThan(bar!.width);
     await expect(agents!.bottom).toBeLessThan(bar!.top);
     await waitFor(() => expect(Math.round(c.getByRole("region", { name: "Alfred" }).getBoundingClientRect().bottom)).toBe(window.innerHeight - 16));
   },
@@ -685,7 +704,7 @@ const stopIt = { id: "stop", label: "Arrêter", icon: <Square /> };
 export const ActiviteDansLaBarre: Story = {
   args: { onBackgroundAction: fn(), onFace: fn() },
   render: (args) => (
-    <FloatingWindow width={720}>
+    <FloatingWindow>
       <FloatingPill {...args} name="Alfred" state={{ kind: "idle", message: "Je vous écoute dès que vous parlez" }} background={{ ...meeting, actions: [stopIt] }} />
     </FloatingWindow>
   ),
@@ -693,8 +712,9 @@ export const ActiviteDansLaBarre: Story = {
     const c = within(canvasElement);
     const side = c.getByRole("group", { name: meeting.label });
     await expect(side).toHaveTextContent(meeting.label);
-    // Une seule ligne de texte au repos : la largeur sert.
-    await expect(c.getByRole("status").getBoundingClientRect().height).toBeLessThan(24);
+    // Une seule ligne : la barre s'allonge, elle ne grossit pas.
+    await expect(side).toHaveTextContent("12 min");
+    await expect(c.getByRole("region", { name: "Alfred" }).getBoundingClientRect().height).toBe(40);
     await userEvent.click(within(side).getByRole("button", { name: "Arrêter" }));
     await expect(args.onBackgroundAction).toHaveBeenCalledWith("stop");
     await userEvent.click(c.getByRole("button", { name: /Alfred/ }));
@@ -705,7 +725,7 @@ export const ActiviteDansLaBarre: Story = {
 /** Pendant la dictée, l'activité garde son signe, sa durée et « Arrêter » ; son libellé laisse la place au texte. */
 export const ActivitePendantLaDictee: Story = {
   render: () => (
-    <FloatingWindow width={720}>
+    <FloatingWindow>
       <FloatingPill name="Alfred" state={{ kind: "listening", transcript: "Note que Martin veut le devis avant vendredi" }} background={{ ...meeting, actions: [stopIt] }} />
     </FloatingWindow>
   ),
@@ -716,12 +736,14 @@ export const ActivitePendantLaDictee: Story = {
   },
 };
 
-/** Écran large : tous les étages prennent la même largeur (D-713). */
-export const FenetreLarge: Story = {
-  render: () => <FloatingWindow width={640}>{stack}</FloatingWindow>,
+/** Posée près du bord droit : la réponse s'ouvre vers la gauche, la barre ne bouge pas (D-716). */
+export const FenetreAuBord: Story = {
+  render: () => <FloatingWindow align="end">{stack}</FloatingWindow>,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    for (const name of ["Réponse", "Agents", "Alfred"]) await expect(c.getByRole("region", { name }).getBoundingClientRect().width).toBe(640);
+    const [answer, bar] = ["Réponse", "Alfred"].map((name) => c.getByRole("region", { name }).getBoundingClientRect());
+    await expect(answer!.right).toBe(bar!.right);
+    await expect(Math.round(bar!.right)).toBe(document.documentElement.clientWidth - 16);
   },
 };
 

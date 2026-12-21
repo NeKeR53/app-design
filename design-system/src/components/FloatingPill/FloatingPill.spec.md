@@ -1,7 +1,7 @@
-# FloatingPill, FloatingAgents, FloatingTasks, FloatingCard et FloatingWindow
-Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0 ; conversation à la voix depuis 3.17.0 ; texte préparé de la carte depuis 3.18.0 ; activités sans dépli depuis 5.0.0 ; deux étages depuis 7.0.0 ; largeur fixe, avatars et tâches depuis 7.1.0 ; réponse longue depuis 7.2.0 ; cotes de la maquette et fenêtre depuis 7.4.0
+# FloatingPill, FloatingAnswer, FloatingAgents, FloatingTasks, FloatingCard et FloatingWindow
+Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0 ; conversation à la voix depuis 3.17.0 ; texte préparé de la carte depuis 3.18.0 ; activités sans dépli depuis 5.0.0 ; deux étages depuis 7.0.0 ; largeur fixe, avatars et tâches depuis 7.1.0 ; réponse longue depuis 7.2.0 ; cotes de la maquette et fenêtre depuis 7.4.0 ; pastille fine et `FloatingAnswer` depuis 7.6.0
 Stabilité : expérimental (D-708)
-Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités, FloatingPill-v3.html pour la conversation à la voix, FloatingPill-v4.html pour le texte préparé, FloatingPill-v5.html pour la ligne large (remplacée), FloatingPill-v6.html pour les deux étages, FloatingPill-v7.html pour la largeur fixe, les avatars et les tâches (option A choisie par l'utilisateur), FloatingPill-v7-maquette.html pour la maquette exacte, qui fait foi (D-713) (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
+Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités, FloatingPill-v3.html pour la conversation à la voix, FloatingPill-v4.html pour le texte préparé, FloatingPill-v5.html pour la ligne large (remplacée), FloatingPill-v6.html pour les deux étages, FloatingPill-v7.html pour la largeur fixe, les avatars et les tâches (option A choisie par l'utilisateur), FloatingPill-v7-maquette.html pour la maquette exacte, remplacée ; FloatingPill-v9-fine.html fait foi (D-716) (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
 
 ## Rôle
 Un assistant parle à l'utilisateur **hors de la fenêtre de l'app** : une pastille posée au bas de l'écran, dans une fenêtre transparente sans bordure, toujours au premier plan (D-684). `FloatingPill` est la capsule d'une ligne : écoute, saisie, réflexion, parole, fait, demande. Pendant une conversation à la voix qui dure, l'écoute, la réflexion et la parole portent leurs actions (« Terminer ») (D-694). `FloatingCard` est la carte de question qui sort de la pastille et grandit vers le haut (D-685) ; elle peut porter un texte préparé sous la question, une réponse à dire par exemple (D-695). L'état `activity` montre une activité en arrière-plan sur deux lignes courtes, avec ses actions (D-690, D-707). `FloatingAgents` est l'étage du haut : un avatar par agent, avec un anneau qui tourne quand il travaille (D-709). Quand l'utilisateur parle à l'assistant, l'activité de l'assistant y monte : rien n'est jamais masqué (D-707). `FloatingTasks` montre les tâches en cours d'un agent, au clic sur son avatar (D-709).
@@ -11,22 +11,26 @@ Ne pas l'utiliser pour :
 - un aperçu de contenu avant d'agir : le gabarit `PreviewOverlay`, qui pose la pastille sous une feuille (D-687).
 
 ## Anatomie
-Surface commune (D-683) : **400 px de large (`--float-w`), ou la `width` de `FloatingWindow`, la même dans tous les états et à tous les étages** (D-709, D-713), rayon `--radius-float` (22 px), main au survol (`grab`) : l'app déplace la fenêtre ; fond `--float-bg` et bord `--float-line` teintés de l'accent, halo court `--float-halo` qui tient dans la marge de 16 px (D-714), entrée par fondu et montée de 8 px (`--dur-base`). **Sombre dans les deux modes** : la surface pose une portée sombre (`data-socle-scheme="dark"`) ; Button, Badge, Avatar, IconButton y prennent leurs couleurs du mode sombre, avec l'accent de l'app.
+Surface commune (D-683) : fond `--float-bg` et bord `--float-line` teintés de l'accent (D-714), sans halo ni ombre (D-716), main au survol (`grab`) : l'app déplace la fenêtre ; entrée par fondu et montée de 8 px (`--dur-base`). **Sombre dans les deux modes** : la surface pose une portée sombre (`data-socle-scheme="dark"`) ; Button, Badge, Avatar, IconButton y prennent leurs couleurs du mode sombre, avec l'accent de l'app.
 
-`FloatingWindow` (D-713) : le contenu de la fenêtre. La barre où l'on parle est au bord fixe et ne bouge pas ; réponse, tâches et agents s'empilent à côté, écart 8 px, marges 16 px. `grows="up"` : la barre en bas. `grows="down"` : la barre en haut, ordre inversé. `width` : la largeur de tous les étages, choisie par l'app d'après l'écran, la moitié en pratique. Elle ne change pas pendant un échange. Rien ne défile.
+Largeurs (D-716) : la barre est aussi large que son contenu, de `--float-bar-w` (280 px) à `--float-w` (560 px). Une réponse courte de même. La dictée, les tâches et la carte prennent `--float-w`, ou la `width` de `FloatingWindow` sur un petit écran.
 
-`FloatingPill` : marges 10 × 12 px, écart 10 px, 52 px de haut sur une ligne. Le texte va à la ligne ; les boutons passent dessous quand ils ne tiennent plus à côté (D-709).
-1. Avatar de 30 px à l'accent, `--float-face` (obligatoire) : image, icône ou initiales du nom (D-713).
+`FloatingWindow` (D-713) : le contenu de la fenêtre. La barre où l'on parle est au bord fixe et ne bouge pas ; réponse, tâches et agents s'empilent à côté, écart 8 px, marges 16 px. `grows="up"` : la barre en bas. `grows="down"` : la barre en haut, ordre inversé. `align` : `start` ou `end` près d'un bord de l'écran, pour que la barre garde sa place (D-716). Rien ne défile.
+
+`FloatingPill` : 40 px de haut sur une ligne, marges 7 × 8 px, écart 10 px, rayon `--radius-float` (20 px). Un texte va à la ligne ; les boutons restent à sa droite.
+1. Avatar de 24 px à l'accent, `--float-face` (obligatoire) : image, icône ou initiales du nom (D-713).
 2. Contenu de l'état (voir Variantes).
-3. Activité en arrière-plan (`background`, facultative, D-714) : après un trait, le signe, le libellé, la durée et « Arrêter ». Pendant un échange, sans le libellé.
+3. Activité en arrière-plan (`background`, facultative, D-714) : après un trait, sur une ligne : le signe, le libellé, où il en est et « Arrêter ». Pendant un échange, sans le libellé.
 4. Compteur « +n » (facultatif) : dernier de la ligne, `--fs-xs`, fond `--field` ; jamais posé sur le bord (D-704).
 
-`FloatingAgents` (D-707, D-709, D-714) : 8 px au-dessus de la surface du bas, sans barre ni fond : les avatars de 36 px (`--float-face-agent`, contour et halo) flottent au centre, écart 14 px. La rangée passe à la ligne et ne défile jamais. Agent au travail : anneau de 3 px `--float-ring` sur sa piste `--float-ring-track`, qui tourne en 1,1 s. Agent libre : désaturé. Agent choisi : avatar inversé (D-710). Le nom est l'info-bulle et le nom accessible.
+`FloatingAnswer` (D-716) : 40 px de haut sur une ligne, rayon 16 px, sans avatar : la barre dit déjà qui parle. Message, coche si c'est fait, compteur, « Annuler », actions à icône. `isLive` : les mots de l'utilisateur, cinq lignes au plus, la fin reste visible.
 
-`FloatingTasks` (D-709) : marges 10 × 12 px. En-tête : nom en `--fw-semibold` et « Ouvrir », bouton rond. Une ligne par tâche, trait `--float-line-2` entre deux : état (« En cours », « En attente ») dans une colonne de 62 px, titre, puis précision en `--float-fs-2` `--fg-2` ; actions en boutons ronds, au survol et au focus de la ligne (D-713). Au-delà de 260 px, la liste défile.
+`FloatingAgents` (D-707, D-709, D-714) : 8 px au-dessus de la barre, sans barre ni fond : les avatars de 28 px (`--float-face-agent`, contour) flottent au centre, écart 10 px. La rangée passe à la ligne et ne défile jamais. Agent au travail : anneau de 2 px `--float-ring` sur sa piste `--float-ring-track`, qui tourne en 1,1 s. Agent libre : désaturé. Agent choisi : avatar inversé (D-710). Le nom est l'info-bulle et le nom accessible.
 
-`FloatingCard` : marges 10 × 12 px, écart 10 px.
-1. En-tête (obligatoire) : avatar 30 px (il dit qui parle), contexte en `--fs-sm` `--fg-2`, question dessous, compteur « +n », actions à icône et « Fermer » à droite, en boutons ronds (D-707, D-713).
+`FloatingTasks` (D-709) : marges 8 × 12 px, rayon 16 px. En-tête : nom en `--fw-semibold` et « Ouvrir », bouton rond. Une ligne par tâche, trait `--float-line-2` entre deux : état (« En cours », « En attente ») dans une colonne de 62 px, titre, puis précision en `--float-fs-2` `--fg-2` ; actions en boutons ronds, au survol et au focus de la ligne (D-713). Au-delà de 260 px, la liste défile.
+
+`FloatingCard` : marges 8 × 12 px, écart 8 px, rayon 16 px.
+1. En-tête (obligatoire) : avatar 24 px (il dit qui parle ; `hasFace={false}` le retire, D-716), contexte en `--fs-sm` `--fg-2`, question dessous, compteur « +n », actions à icône et « Fermer » à droite, en boutons ronds (D-707, D-713).
 2. Question (obligatoire) : `--fs-md`, `--fw-semibold`, interligne 1,4.
    Texte préparé (`body`, facultatif, D-695) : sans fond ni cadre, aligné sous la question (D-713) ; étiquette facultative en `--fs-sm` `--fg-2` (« Réponse préparée ») ; texte `--fs-md`, interligne 1,4, va à la ligne.
    Réponse longue (`content`, facultatif, D-711) : même place, contenu mis en forme (`Markdown`) ; 320 px de haut au plus, puis il défile (souris, clavier) ; le texte se sélectionne. À la place de `body`.
@@ -37,19 +41,19 @@ Surface commune (D-683) : **400 px de large (`--float-w`), ou la `width` de `Flo
 ## Variantes
 | État (`state.kind`) | Contenu |
 |---|---|
-| `idle` | L'assistant attend : une phrase en `--fw-semibold`. Jamais le travail des agents (D-713). |
-| `listening` | Flux de la voix (7 barres, D-689), transcription en direct qui va à la ligne (cinq lignes au plus ; au-delà, la fin reste visible et le début s'efface), raccourci maintenu dans une case `kbd`, actions facultatives (D-694). Sans transcription : `placeholder` en `--fg-2`. |
+| `idle` | L'assistant attend : neuf points en `--fg-3`, au milieu ; la phrase est leur nom accessible et leur info-bulle (D-716). Jamais le travail des agents (D-713). |
+| `listening` | Flux de la voix (9 barres, D-689), seul au milieu si l'app montre les mots dans `FloatingAnswer` ; sinon transcription en direct qui va à la ligne (cinq lignes au plus ; au-delà, la fin reste visible et le début s'efface), raccourci maintenu dans une case `kbd`, actions facultatives (D-694). Sans transcription : `placeholder` en `--fg-2`. |
 | `typing` | Champ sans cadre qui prend le focus ; Entrée envoie. |
 | `thinking` | Anneau autour de l'avatar et libellé en `--fg-2` (« Réflexion en cours… » par défaut). Jamais de roue à part (D-713). |
-| `speaking` | Flux de la voix de l'assistant (7 barres à l'`--accent`, D-694), ce qu'il dit (va à la ligne, jamais coupé), actions. |
+| `speaking` | Flux de la voix de l'assistant (9 barres à l'`--accent`, D-694), ce qu'il dit (va à la ligne, jamais coupé), actions. |
 | `done` | Message, coche `--success`, « Annuler · 5 s » tant que le délai court (D-688). |
 | `ask` | Message, boutons d'action (3 au plus), indice en `--fg-2`. |
-| `activity` | Signe du genre ; libellé en `--fw-semibold` ; dessous, précision, avancement et durée en `--fs-sm` `--fg-2` (« 12 sur 40 · 30 % · Depuis 5 min ») ; actions à droite (2 au plus), en boutons ronds de 28 px si elles ont une icône. |
+| `activity` | Signe du genre ; libellé en `--fw-semibold` ; dessous, précision, avancement et durée en `--fs-sm` `--fg-2` (« 12 sur 40 · 30 % · Depuis 5 min ») ; actions à droite (2 au plus), en boutons ronds de 24 px si elles ont une icône. |
 
 Signe d'une activité (`FloatingActivityKind`, D-690) :
 | Genre | Signe |
 |---|---|
-| `listening` | Flux du son (7 barres, D-689) : suit `levels`, ondule sans eux. |
+| `listening` | Flux du son (9 barres, D-689) : suit `levels`, ondule sans eux. |
 | `reading` | Livre (`BookOpen`) qui bat. |
 | `writing` | Crayon (`Pencil`) qui bat. |
 | `searching` | Loupe (`Search`) qui bat. |
