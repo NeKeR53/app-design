@@ -712,10 +712,8 @@ export const italianMessages: SocleMessages = {
 	floatingPending: (n) => `${n} ${n === 1 ? "altra domanda" : "altre domande"} in attesa`,
 	floatingItems: "Elementi proposti",
 	floatingChoices: "Scelte proposte",
-	floatingVoiceHint: "Rispondi a voce",
 	floatingClose: "Chiudi",
 	floatingAgents: "Agenti al lavoro",
-	floatingActivitiesCount: (n) => `${num(n)} attività in corso`,
 	floatingActivityElapsed: (minutes) =>
 		minutes < 1 ? "Proprio ora" : minutes < 60 ? `Da ${num(minutes)} min` : `Da ${num(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, "0")}`,
 	markSource: (source) => `ripreso da: ${source}`,

@@ -736,10 +736,8 @@ export const germanMessages: SocleMessages = {
 	floatingPending: (n) => `${n} weitere ${n === 1 ? "Frage wartet" : "Fragen warten"}`,
 	floatingItems: "Vorgeschlagene Einträge",
 	floatingChoices: "Vorgeschlagene Optionen",
-	floatingVoiceHint: "Per Sprache antworten",
 	floatingClose: "Schließen",
 	floatingAgents: "Agenten bei der Arbeit",
-	floatingActivitiesCount: (n) => `${num(n)} ${n === 1 ? "Aktivität läuft" : "Aktivitäten laufen"}`,
 	floatingActivityElapsed: (minutes) =>
 		minutes < 1 ? "Gerade eben" : minutes < 60 ? `Seit ${num(minutes)} Min.` : `Seit ${num(Math.floor(minutes / 60))} Std. ${String(minutes % 60).padStart(2, "0")}`,
 	markSource: (source) => `übernommen aus: ${source}`,

@@ -5353,3 +5353,16 @@
 - Raison : Alexandre (2026-12-21) : « sous la pastille y a un petit fond flou, à supprimer ». La fenêtre suit la taille du contenu : elle coupait l'ombre (12 px de décalage, 32 px de flou) à 16 px.
 - Options écartées : agrandir la fenêtre pour toute l'ombre (une zone transparente plus grande prend les clics de l'app dessous) ; une ombre plus courte (le fond flou reste).
 - Validation : demande directe de l'utilisateur. Story `ToujoursSombre`.
+
+## D-707 — Pastille à deux étages, rien de masqué
+- Date : 2026-12-21
+- Portée : FloatingPill, FloatingAgents (nouveau), FloatingCard. Remplace D-704 (lignes larges). Version majeure 7.0.0. Retire `--float-shadow` (D-705) et `--float-activities-max`.
+- Décision :
+  - En haut, `FloatingAgents` : les autres agents et activités, un mot chacun. En bas, la surface de l'assistant.
+  - L'état `activity` montre une seule activité, sur deux lignes courtes, actions en icônes.
+  - Quand l'utilisateur parle à l'assistant, l'activité de l'assistant monte dans la pastille du haut, avec son signe. Rien n'est masqué.
+  - Un clic en haut montre l'activité et ses actions.
+  - Pastilles : 480 px au plus. Carte : 380 px, question à côté de l'avatar, quatre choix sur deux rangées, plus d'indice de voix par défaut.
+- Raison : Alexandre (2026-12-21) : « pas sur toute une ligne, les agents en cours pastille en haut » ; puis, sur la maquette : « si je lui parle ça va masquer l'activité en cours ».
+- Options écartées : une vignette par agent, côte à côte (trop large dès trois agents) ; un seul bloc (grossit à chaque agent) ; la ligne large de D-704.
+- Validation : docs/validation/components/FloatingPill-v6.html, option A choisie par l'utilisateur. Stories `AgentsEnHaut`, `ActivitePendantLaParole`, `Activite`, `CarteChoix`.

@@ -181,7 +181,7 @@ Une page qui ne ressemble à aucune recette suit les gabarits et la règle « Vu
 - Une ligne montre un seul état (`Badge`), le plus grave : `danger`, `warning`, `pending`, `info`, `success`, `neutral`. Le détail va dans la description ou dans la fiche ; une version va dans `code`.
 - Une section qui attend garde sa place : voir « Attente et relecture » (D-426, D-453).
 
-## Hors de la fenêtre de l'app (D-683 à D-687, D-690, D-704)
+## Hors de la fenêtre de l'app (D-683 à D-687, D-690, D-707)
 
 Une app qui parle à l'utilisateur sans sa grande fenêtre (assistant, dictée, agent) utilise deux fenêtres à part, transparentes, sans bordure, toujours au premier plan.
 
@@ -190,11 +190,11 @@ Une app qui parle à l'utilisateur sans sa grande fenêtre (assistant, dictée, 
 | Écouter, réfléchir, confirmer, demander une action | Pastille en bas au centre de l'écran actif | `FloatingPill` |
 | Poser une question avec des éléments ou des choix | La même place ; la carte grandit vers le haut | `FloatingCard` |
 | Montrer un contenu avant d'agir | Calque plein écran, feuille centrée, pastille en bas | `PreviewOverlay` |
-| Montrer un travail en arrière-plan | Pastille, état `activity` : tout est visible, une ligne large par activité, rien à déplier (D-704) | `FloatingPill` |
+| Montrer un travail en arrière-plan | Deux étages : les autres agents en haut, l'activité de l'assistant en bas ; elle monte en haut quand on parle à l'assistant (D-707) | `FloatingAgents`, `FloatingPill` |
 
 - Une seule question à la fois ; les suivantes attendent, comptées par « +n » sur la pastille ou la carte.
 - Le texte d'une carte n'est jamais coupé : l'app refuse un texte trop long et le fait reformuler ; le détail va dans le calque.
-- Une question, la dictée ou une réponse passent devant l'activité ; l'activité revient ensuite. La pastille d'activité ne prend pas le focus.
+- Une question, la dictée ou une réponse prennent la place du bas ; l'activité monte dans la pastille du haut, puis redescend. Rien n'est masqué (D-707). La pastille d'activité ne prend pas le focus.
 - Le flou derrière le calque vient de l'effet natif de la fenêtre, jamais d'un filtre CSS.
 - Une action qui s'annule garde « Annuler » quelques secondes dans la pastille (`done`) ; une action irréversible attend un accord explicite (`ask`).
 

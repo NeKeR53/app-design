@@ -2,6 +2,20 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [7.0.0] — 2026-12-21
+
+### Cassé
+- `FloatingPill`, état `activity` : une seule `activity`, avec `icon` et `hue` facultatifs ; ses actions passent par `onAction`. `activities`, `onActivityAction` et l'option `agents` sont retirés (D-707).
+- `FloatingCard` : `voiceHint` n'a plus de valeur par défaut et n'accepte plus `false`. Le nom n'est plus écrit : l'avatar le dit.
+- Tokens `--float-shadow` et `--float-activities-max` retirés.
+- Migration : l'activité principale dans `FloatingPill`, les autres et les agents dans `FloatingAgents` au-dessus. Pendant un échange, mettre aussi l'activité principale dans `FloatingAgents`.
+
+### Ajouté
+- `FloatingAgents` : pastille du haut (D-707). `FloatingAction` : `icon`, bouton rond.
+
+### Modifié
+- Pastille : 480 px au plus (880). Carte : 380 px (640), question à côté de l'avatar, quatre choix sur deux rangées (D-707).
+
 ## [5.0.1] — 2026-12-21
 
 ### Corrigé

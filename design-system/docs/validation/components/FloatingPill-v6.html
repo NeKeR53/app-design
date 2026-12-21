@@ -1,0 +1,46 @@
+<!doctype html><html lang="fr"><head><title>FloatingPill : deux étages</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8"><style>
+*{box-sizing:border-box}html,body{margin:0}:root{color-scheme:dark;--foreground:#eee;--background:#111;--border:#444;--muted-foreground:#aaa}body{font:13px/1.35 system-ui;background:#111;color:#eee;max-width:760px;margin:24px auto;padding:0 16px}
+.bar{display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap}
+.bar button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--foreground);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--foreground);color:var(--background)}
+h2{font-size:15px;margin:20px 0 2px}p{margin:0 0 8px;color:var(--muted-foreground)}
+.desk{border-radius:12px;padding:22px 12px 16px;min-height:210px;background:linear-gradient(135deg,#5b7fa6,#8fa9c4 45%,#c9b79c);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;color:#ececec}
+.s{background:#141414f2;border:1px solid #ffffff1c;box-shadow:0 10px 26px #0006;max-width:100%}
+.pill{border-radius:99px}.card{border-radius:20px}
+.r{display:flex;align-items:center;gap:8px}.w{flex-wrap:wrap}
+.av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;flex:none}
+.al{background:#3a3a3a}.bu{background:#5b3f86}.ve{background:#1f6157}.sm{width:20px;height:20px;font-size:9px}
+.d{color:#a9a9a9;font-size:12px}.b{font-weight:600}
+.ic{width:26px;height:26px;border-radius:50%;background:#333;display:grid;place-items:center;flex:none}
+.ic svg{width:11px;height:11px;fill:#eee}
+.wave{display:flex;gap:2px;align-items:center;height:18px;flex:none}.wave i{width:3px;border-radius:3px;background:#eee}
+.pr{height:3px;border-radius:3px;background:#3a3a3a;overflow:hidden}.pr i{display:block;height:100%;background:#a78bfa}
+.sep{width:1px;height:16px;background:#ffffff26}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ch span{background:#262626;border-radius:10px;padding:9px 12px;text-align:center}
+.tile{width:196px;padding:10px 12px;border-radius:16px;display:flex;flex-direction:column;gap:7px}
+.q{width:340px;padding:12px;display:flex;flex-direction:column;gap:10px}.sp{flex:1}
+</style></head><body><h1>FloatingPill : deux étages</h1><p>VALIDÉ le 2026-12-21 : option A, choisie par l'utilisateur. Ajout demandé : l'activité d'Alfred monte en haut quand on lui parle (story ActivitePendantLaParole). Décision D-707.</p>
+<div class="bar" role="group" aria-label="Situation"><button data-k="3">3 agents au travail</button><button data-k="1">Alfred seul</button><button data-k="q">Alfred pose une question</button></div>
+<h2>A. Agents en haut, Alfred en bas (retenue)</h2><p>Une petite pastille en haut pour les autres agents. Dessous, Alfred, sur deux lignes courtes.</p><div class="desk" id="A"></div>
+<h2>B. Une vignette par agent</h2><p>Côte à côte. Chaque agent a son bloc, avec sa tâche et son avancement.</p><div class="desk" id="B"></div>
+<h2>C. Un seul bloc</h2><p>Les agents en haut du bloc, Alfred dedans. Une seule forme à l’écran.</p><div class="desk" id="C"></div>
+<script>
+const stop='<span class="ic" title="Arrêter"><svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="1.5"/></svg></span>',open_='<span class="ic" title="Ouvrir"><svg viewBox="0 0 10 10"><path d="M2 1h7v7H7.4V3.8L2.2 9 1 7.8 6.2 2.6H2z"/></svg></span>';
+const wave='<span class="wave">'+[6,11,16,9,13,7,10].map(h=>`<i style="height:${h}px"></i>`).join('')+'</span>';
+const av=(l,c,s='')=>`<span class="av ${c} ${s}">${l}</span>`;
+const pr=v=>`<div class="pr"><i style="width:${v}%"></i></div>`;
+const agents=`<span class="r">${av('B','bu','sm')}<span><span class="b">Builder</span> <span class="d">page Builds · 2/3</span></span></span><span class="sep"></span><span class="r">${av('V','ve','sm')}<span><span class="b">Veille</span> <span class="d">tickets · 30 %</span></span></span>`;
+const me=`${av('A','al')}${wave}<span class="sp"><div class="b">J’écoute la réunion</div><div class="d">Point d’équipe · 12 min</div></span>${stop}${open_}`;
+const q=`<div class="r">${av('A','al')}<span class="b sp">Quelle station de radio ?</span><span class="d">✕</span></div><div class="ch"><span>France Inter</span><span>France Info</span><span>RTL</span><span>Autre station</span></div>`;
+const tile=(a,n,t,d,v)=>`<div class="s tile"><div class="r">${a}<span class="b sp">${n}</span>${stop}${open_}</div><div><div>${t}</div><div class="d">${d}</div></div>${v?pr(v):''}</div>`;
+const mine=tile(av('A','al'),'Alfred','J’écoute la réunion','Point d’équipe · 12 min'),bu=tile(av('B','bu'),'Builder','J’écris la page Builds','Étape 2 sur 3 · 4 min',66),ve=tile(av('V','ve'),'Veille','Je lis les tickets','12 sur 40 · 5 min',30);
+const top_=`<div class="s pill r w" style="padding:5px 14px 5px 6px;gap:10px;border-radius:18px">${agents}</div>`;
+const alf=`<div class="s card r" style="padding:9px 12px;width:330px;gap:10px;border-radius:26px">${me}</div>`;
+const card=`<div class="s card q">${q}</div>`;
+const box=(h,b)=>`<div class="s card" style="width:380px;overflow:hidden">${h?`<div class="r w" style="padding:8px 12px;gap:10px;background:#ffffff0d">${agents}</div>`:''}<div style="padding:12px">${b}</div></div>`;
+const V={3:[top_+alf,`<div class="r w" style="justify-content:center;align-items:stretch">${bu}${mine}${ve}</div>`,box(1,`<div class="r" style="gap:10px">${me}</div>`)],
+1:[alf,mine,box(0,`<div class="r" style="gap:10px">${me}</div>`)],
+q:[top_+card,`<div class="r w" style="justify-content:center;align-items:flex-end">${bu}${card.replace('s card q"','s card q" style="width:270px"')}${ve}</div>`,box(1,`<div style="display:grid;gap:10px">${q}</div>`)]};
+function set(k){['A','B','C'].forEach((x,i)=>document.getElementById(x).innerHTML=V[k][i]);document.querySelectorAll('.bar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>set(b.dataset.k));set('3');
+</script></body></html>

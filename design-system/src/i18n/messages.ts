@@ -706,13 +706,10 @@ export interface SocleMessages {
   floatingPending: (n: number) => string;
   floatingItems: string;
   floatingChoices: string;
-  floatingVoiceHint: string;
   floatingClose: string;
   /* Activités en arrière-plan (D-690, D-691) */
-  /** Groupe des avatars d'agents (D-704). */
+  /** Nom de la pastille du haut (D-707). */
   floatingAgents: string;
-  /** Nom de la liste : « 3 activités en cours ». */
-  floatingActivitiesCount: (n: number) => string;
   /** Durée d'une activité : « Depuis 12 min ». */
   floatingActivityElapsed: (minutes: number) => string;
   /* Mark (D-686) */
@@ -1413,10 +1410,8 @@ export const frenchMessages: SocleMessages = {
   floatingPending: (n) => `${num(n)} autre${s(n)} question${s(n)} en attente`,
   floatingItems: "Éléments proposés",
   floatingChoices: "Choix proposés",
-  floatingVoiceHint: "Répondre à la voix",
   floatingClose: "Fermer",
   floatingAgents: "Agents au travail",
-  floatingActivitiesCount: (n) => `${num(n)} activité${s(n)} en cours`,
   floatingActivityElapsed: (minutes) =>
     minutes < 1 ? "À l'instant" : minutes < 60 ? `Depuis ${num(minutes)} min` : `Depuis ${num(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, "0")}`,
   markSource: (source) => `repris de : ${source}`,

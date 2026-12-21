@@ -9,9 +9,8 @@
  * - Largeur propre (D-701) : pastille et carte ne se compriment jamais à la largeur de leur fenêtre ; une fenêtre
  *   qui suit la taille du contenu le mesure donc toujours juste.
  * - FloatingCard (D-685) : la carte de question, qui grandit vers le haut depuis le bas de la fenêtre.
- * - Activités en arrière-plan (D-690, D-704) : état `activity`, toutes les activités, une ligne large chacune, avec leur
- *   précision, leur durée, leur avancement et leurs actions. Rien à déplier.
- * - Plus large que haute (D-704) : 880 px au plus ; compteur et agents au travail dans la ligne, centrés avec le reste.
+ * - Activités en arrière-plan (D-690, D-707) : état `activity`, une activité sur deux lignes courtes, avec ses actions.
+ * - FloatingAgents (D-707) : la petite pastille du haut, tout ce qui tourne et que la surface du bas ne montre pas.
  */
 import {
   type CSSProperties,
@@ -34,7 +33,6 @@ import { Avatar } from "../Avatar/Avatar";
 import { Badge, type StatusTone } from "../Badge/Badge";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
-import { ProgressBar } from "../ProgressBar/ProgressBar";
 import { Spinner } from "../Spinner/Spinner";
 
 /** Une action de la pastille ou de la carte : un bouton à texte. */
@@ -45,6 +43,8 @@ export interface FloatingAction {
   /** L'action attendue : bouton principal. Une seule par rangée. */
   isPrimary?: boolean;
   isDisabled?: boolean;
+  /** Icône à la place du texte (D-707) : bouton rond, `label` devient son nom et son info-bulle. */
+  icon?: ReactNode;
 }
 
 /** Ce que montre la pastille compacte (D-684). */
@@ -81,7 +81,7 @@ export type FloatingPillState =
     }
   | {
       kind: "speaking";
-      /** Ce que l'assistant dit, sur une ligne au plus de 880 px : il va à la ligne, jamais coupé. */
+      /** Ce que l'assistant dit, sur 480 px au plus : il va à la ligne, jamais coupé. */
       message?: string;
       /** Niveaux récents de sa voix, de 0 à 1 ; sans eux, les barres ondulent. */
       levels?: readonly number[];
@@ -106,10 +106,11 @@ export type FloatingPillState =
     }
   | {
       kind: "activity";
-      /** Toutes les activités en cours, la principale d'abord : une ligne chacune, sans rien à déplier (D-704). */
-      activities: readonly FloatingActivity[];
-      /** Clic sur une action d'une activité. */
-      onActivityAction?: (activityId: string, actionId: string) => void;
+      /** L'activité montrée, avec ses actions (`activity.actions`). Les autres vont dans `FloatingAgents` (D-707). */
+      activity: FloatingActivity;
+      /** Avatar de l'agent qui la mène, s'il n'est pas `name` : icône et teinte. */
+      icon?: ReactNode;
+      hue?: Hue;
     };
 
 /** Genre d'une activité : il choisit le signe et son animation (D-690). */
@@ -121,7 +122,7 @@ export interface FloatingActivity {
   kind: FloatingActivityKind;
   /** Libellé court, 40 caractères au plus, contrôlé par l'app : jamais coupé. « J'écoute la réunion ». */
   label: string;
-  /** Précision après le libellé, 70 caractères au plus : « Point d'équipe · 3 voix ». */
+  /** Précision sous le libellé, 70 caractères au plus : « Point d'équipe · 3 voix ». */
   detail?: string;
   /** Avancement de 0 à 1 ; sans lui, rien n'est montré. */
   progress?: number;
@@ -129,7 +130,7 @@ export interface FloatingActivity {
   levels?: readonly number[];
   /** Début, en millisecondes depuis l'époque : « Depuis 12 min ». */
   startedAt?: number;
-  /** Actions à droite de la ligne, 2 au plus : « Arrêter », « Ouvrir ». */
+  /** Actions à droite, 2 au plus : « Arrêter », « Ouvrir ». */
   actions?: readonly FloatingAction[];
 }
 
@@ -142,14 +143,32 @@ export interface FloatingUndo {
   label?: string;
 }
 
-/** Agent au travail, montré après l'avatar principal (D-704). */
+/** Un élément de la pastille du haut (D-707) : un agent au travail, ou une activité de l'assistant. */
 export interface FloatingAgent {
   id: string;
+  /** Nom de l'agent, ou libellé de l'activité, 40 caractères au plus. */
   name: string;
+  /** Ce qu'il fait, en `--fg-2`, 40 caractères au plus : « 2/3 · Écrire la page ». */
+  note?: string;
   avatarSrc?: string;
   /** Icône à la place des initiales, comme `Avatar`. */
   icon?: ReactNode;
   hue?: Hue;
+  /** Signe d'activité à la place de l'avatar : une activité de l'assistant lui-même. */
+  sign?: FloatingActivityKind;
+  /** Niveaux du son, avec `sign="listening"`. */
+  levels?: readonly number[];
+  /** Rien à montrer dessous : l'élément ne se clique pas, même avec `onSelect`. */
+  isStatic?: boolean;
+}
+
+export interface FloatingAgentsProps {
+  /** Du plus important au moins important. Vide : rien ne s'affiche. */
+  agents: readonly FloatingAgent[];
+  /** Clic sur un élément : l'app montre son activité et ses actions. Sans elle, rien ne se clique. */
+  onSelect?: (id: string) => void;
+  /** Élément dont l'activité est montrée dessous. */
+  selectedId?: string | null;
 }
 
 export interface FloatingPillProps {
@@ -158,11 +177,9 @@ export interface FloatingPillProps {
   /** Image de l'avatar, 24 px. */
   avatarSrc?: string;
   state: FloatingPillState;
-  /** Autres agents au travail : leurs avatars dans la ligne, après le principal (D-704). */
-  agents?: readonly FloatingAgent[];
   /** Questions en attente derrière celle-ci : « +2 » à droite, dans la ligne. */
   pending?: number;
-  /** Clic sur une action : état `ask`, ou actions de `listening`, `thinking` et `speaking` (D-694). */
+  /** Clic sur une action : états `ask` et `activity`, ou actions de `listening`, `thinking` et `speaking` (D-694). */
   onAction?: (id: string) => void;
   /** Échap, quand le focus est dans la pastille. */
   onDismiss?: () => void;
@@ -258,11 +275,24 @@ function UndoButton({ undo }: { undo: FloatingUndo }) {
 function Actions({ actions, onAction }: { actions: readonly FloatingAction[]; onAction?: ((id: string) => void) | undefined }) {
   return (
     <>
-      {actions.map((a) => (
-        <Button key={a.id} size="sm" variant={a.isPrimary ? "primary" : "secondary"} isDisabled={a.isDisabled ?? false} onPress={() => onAction?.(a.id)}>
-          {a.label}
-        </Button>
-      ))}
+      {actions.map((a) =>
+        a.icon ? (
+          <span key={a.id} title={a.label} className="inline-flex shrink-0">
+            <RACButton
+              aria-label={a.label}
+              isDisabled={a.isDisabled ?? false}
+              onPress={() => onAction?.(a.id)}
+              className={cx("socle-btn grid size-7 cursor-default place-items-center rounded-full bg-field text-fg data-hovered:bg-hover data-pressed:bg-selected data-disabled:opacity-40 [&>svg]:size-3.5", insetFocusRing)}
+            >
+              {a.icon}
+            </RACButton>
+          </span>
+        ) : (
+          <Button key={a.id} size="sm" variant={a.isPrimary ? "primary" : "secondary"} isDisabled={a.isDisabled ?? false} onPress={() => onAction?.(a.id)}>
+            {a.label}
+          </Button>
+        ),
+      )}
     </>
   );
 }
@@ -328,85 +358,44 @@ function useMinutesSince(startedAt: number | undefined): number | null {
   return startedAt === undefined ? null : Math.max(0, Math.floor((now - startedAt) / 60_000));
 }
 
-/** Une activité sur une ligne ; ses colonnes sont celles de la liste (`subgrid`), alignées d'une ligne à l'autre. */
-function ActivityLine({ activity, onAction }: { activity: FloatingActivity; onAction?: ((activityId: string, actionId: string) => void) | undefined }) {
+/** Contenu de l'état `activity` (D-707) : signe, libellé, puis précision, durée et avancement dessous ; actions à droite. */
+function ActivityContent({ activity, onAction }: { activity: FloatingActivity; onAction?: ((id: string) => void) | undefined }) {
   const m = useMessages();
   const minutes = useMinutesSince(activity.startedAt);
-  const second = [activity.detail, minutes === null ? undefined : m.floatingActivityElapsed(minutes)].filter(Boolean).join(" · ");
+  const second = [
+    activity.detail,
+    activity.progress === undefined ? undefined : `${percent(activity.progress)} %`,
+    minutes === null ? undefined : m.floatingActivityElapsed(minutes),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
-    <li data-activity={activity.kind} className="col-span-full grid min-h-(--btn-h-sm) grid-cols-subgrid items-center">
-      <span className="grid place-items-center">
-        <ActivitySign activity={activity} />
+    <>
+      <ActivitySign activity={activity} />
+      <span role="status" className="flex min-w-0 flex-1 flex-col leading-[1.35]">
+        <span className="font-semibold [overflow-wrap:anywhere]">{activity.label}</span>
+        {second && <span className="text-sm text-fg-2 [overflow-wrap:anywhere]">{second}</span>}
       </span>
-      <span className="ps-2.5 whitespace-nowrap">{activity.label}</span>
-      <span className={cx("min-w-0 text-sm text-fg-2 [overflow-wrap:anywhere]", second && "ps-2.5")}>{second}</span>
-      <span className={cx("flex items-center gap-2", activity.progress !== undefined && "ps-3")}>
-        {activity.progress !== undefined && (
-          <>
-            <span className="w-16">
-              <ProgressBar label={activity.label} value={percent(activity.progress)} hideLabel tone="running" />
-            </span>
-            <span aria-hidden="true" className="text-sm text-fg-2 tabular-nums">
-              {percent(activity.progress)} %
-            </span>
-          </>
-        )}
-      </span>
-      <span className={cx("flex items-center justify-end gap-1.5", Boolean(activity.actions?.length) && "ps-3")}>
-        {activity.actions && <Actions actions={activity.actions.slice(0, 2)} onAction={(id) => onAction?.(activity.id, id)} />}
-      </span>
-    </li>
+      {activity.actions && activity.actions.length > 0 && (
+        <span className="flex shrink-0 items-center gap-1.5 ps-2">
+          <Actions actions={activity.actions.slice(0, 2)} onAction={onAction} />
+        </span>
+      )}
+    </>
   );
 }
-
-/** Contenu de l'état `activity` (D-704) : toutes les activités, une ligne chacune. */
-function ActivityContent({ state }: { state: Extract<FloatingPillState, { kind: "activity" }> }) {
-  const m = useMessages();
-  return (
-    <ul
-      aria-label={m.floatingActivitiesCount(state.activities.length)}
-      className="m-0 grid max-h-[var(--float-activities-max)] min-w-0 list-none grid-cols-[auto_auto_1fr_auto_auto] gap-y-1.5 overflow-y-auto p-0"
-    >
-      {state.activities.map((activity) => (
-        <ActivityLine key={activity.id} activity={activity} onAction={state.onActivityAction} />
-      ))}
-    </ul>
-  );
-}
-
-/** Avatars des autres agents au travail (D-704). */
-function Agents({ agents }: { agents: readonly FloatingAgent[] }) {
-  const m = useMessages();
-  if (agents.length === 0) return null;
-  return (
-    <span role="group" aria-label={m.floatingAgents} className="-ms-1 flex shrink-0 items-center gap-1.5">
-      {agents.map((agent) => (
-        <Avatar
-          key={agent.id}
-          name={agent.name}
-          size="sm"
-          {...(agent.avatarSrc ? { src: agent.avatarSrc } : {})}
-          {...(agent.icon ? { icon: agent.icon } : {})}
-          {...(agent.hue !== undefined ? { hue: agent.hue } : {})}
-        />
-      ))}
-    </span>
-  );
-}
-
-const NO_AGENTS: readonly FloatingAgent[] = [];
 
 /** Vrai quand la ligne finit par un texte : il s'écarte plus du bord arrondi qu'un bouton. */
 function endsWithText(state: FloatingPillState, pending: number): boolean {
   if (pending > 0) return false;
   if (state.kind === "ask") return state.actions.length === 0 || Boolean(state.hint);
   if (state.kind === "done") return !state.undo;
-  if (state.kind === "activity") return !state.activities.some((activity) => activity.actions?.length);
+  if (state.kind === "activity") return !state.activity.actions?.length;
   if (state.kind === "typing") return true;
   return !state.actions?.length;
 }
 
-function FloatingPillView({ name, avatarSrc, state, agents = NO_AGENTS, pending = 0, onAction, onDismiss }: FloatingPillProps) {
+function FloatingPillView({ name, avatarSrc, state, pending = 0, onAction, onDismiss }: FloatingPillProps) {
   const m = useMessages();
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== "Escape" || !onDismiss) return;
@@ -423,13 +412,19 @@ function FloatingPillView({ name, avatarSrc, state, agents = NO_AGENTS, pending 
       className={cx(
         surface,
         "inline-flex min-h-10 w-max max-w-[var(--float-pill-max)] shrink-0 items-center gap-2.5 py-1.5 ps-2 text-md",
-        // Plusieurs lignes : 20 px, le même arrondi qu'une capsule de 40 px (D-704).
-        state.kind === "activity" ? "rounded-float" : "rounded-full",
+        // Texte sur deux lignes : le rayon reste celui d'une capsule, sans mordre sur le contenu (D-707).
+        "rounded-[26px]",
+        state.kind === "activity" && "min-w-[300px]",
         endsWithText(state, pending) ? "pe-3.5" : "pe-2",
       )}
     >
-      <Avatar name={name} size="sm" {...(avatarSrc ? { src: avatarSrc } : {})} />
-      <Agents agents={agents} />
+      <Avatar
+        name={name}
+        size="sm"
+        {...(avatarSrc ? { src: avatarSrc } : {})}
+        {...(state.kind === "activity" && state.icon ? { icon: state.icon } : {})}
+        {...(state.kind === "activity" && state.hue !== undefined ? { hue: state.hue } : {})}
+      />
       {state.kind === "listening" && (
         <>
           <VoiceLevels levels={state.levels} />
@@ -479,9 +474,61 @@ function FloatingPillView({ name, avatarSrc, state, agents = NO_AGENTS, pending 
           {state.hint && <span className="shrink-0 text-sm whitespace-nowrap text-fg-2">{state.hint}</span>}
         </>
       )}
-      {state.kind === "activity" && <ActivityContent state={state} />}
+      {state.kind === "activity" && <ActivityContent activity={state.activity} onAction={onAction} />}
       <PendingCount n={pending} />
     </section>
+  );
+}
+
+/** Pastille du haut (D-707) : chaque agent ou activité en un mot, à la suite ; elle passe à la ligne au-delà de 480 px. */
+function FloatingAgentsView({ agents, onSelect, selectedId }: FloatingAgentsProps) {
+  const m = useMessages();
+  if (agents.length === 0) return null;
+  return (
+    <section aria-label={m.floatingAgents} data-socle-scheme="dark" className={cx(surface, "w-max max-w-[var(--float-pill-max)] shrink-0 rounded-[17px] p-1 text-sm")}>
+      <ul className="m-0 flex max-h-[108px] list-none flex-wrap items-center justify-center gap-1 overflow-y-auto p-0">
+        {agents.map((agent) => (
+          <li key={agent.id} className="min-w-0">
+            <AgentChip agent={agent} onSelect={onSelect} isSelected={agent.id === selectedId} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function AgentChip({ agent, onSelect, isSelected }: { agent: FloatingAgent; onSelect?: ((id: string) => void) | undefined; isSelected: boolean }) {
+  const content = (
+    <>
+      {agent.sign ? (
+        <ActivitySign activity={{ id: agent.id, kind: agent.sign, label: agent.name, ...(agent.levels ? { levels: agent.levels } : {}) }} />
+      ) : (
+        <span aria-hidden="true" className="inline-flex shrink-0">
+          <Avatar
+            name={agent.name}
+            size="sm"
+            {...(agent.avatarSrc ? { src: agent.avatarSrc } : {})}
+            {...(agent.icon ? { icon: agent.icon } : {})}
+            {...(agent.hue !== undefined ? { hue: agent.hue } : {})}
+          />
+        </span>
+      )}
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        <span className="font-semibold">{agent.name}</span>
+        {agent.note && <span className="text-fg-2"> {agent.note}</span>}
+      </span>
+    </>
+  );
+  const layout = cx("flex min-h-6 min-w-0 items-center gap-2 rounded-full pe-2.5 text-start", agent.sign ? "ps-2" : "ps-0");
+  if (!onSelect || agent.isStatic) return <span className={layout}>{content}</span>;
+  return (
+    <RACButton
+      onPress={() => onSelect(agent.id)}
+      aria-pressed={isSelected}
+      className={cx("socle-btn cursor-default bg-transparent text-sm text-fg data-hovered:bg-hover", isSelected && "bg-selected", layout, insetFocusRing)}
+    >
+      {content}
+    </RACButton>
   );
 }
 
@@ -508,7 +555,7 @@ export interface FloatingCardProps {
   /** Nom de l'agent : en-tête, initiales de l'avatar. */
   name: string;
   avatarSrc?: string;
-  /** Contexte après le nom, en `--fg-2` : « 2 nouveaux tickets ». */
+  /** Contexte au-dessus de la question, en `--fg-2` : « Accord demandé ». */
   context?: string;
   /** La question, 120 caractères au plus. */
   question: string;
@@ -532,8 +579,8 @@ export interface FloatingCardProps {
   /** Rangée d'actions, 3 au plus. */
   actions?: readonly FloatingAction[];
   onAction?: (id: string) => void;
-  /** Indice à droite de l'en-tête. Défaut : « Répondre à la voix » (i18n) ; `false` le retire. */
-  voiceHint?: string | false;
+  /** Indice à gauche des actions : « ou dites « envoie » ». Sans lui, rien (D-707). */
+  voiceHint?: string;
   /** Questions en attente derrière celle-ci : « +2 ». */
   pending?: number;
   /** Bouton « Fermer » de l'en-tête et Échap. */
@@ -542,7 +589,7 @@ export interface FloatingCardProps {
   isDisabled?: boolean;
 }
 
-const COLS: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" };
+const COLS: Record<number, string> = { 1: "grid-cols-1", 3: "grid-cols-3" };
 
 function FloatingCardView({
   name,
@@ -566,11 +613,8 @@ function FloatingCardView({
   const m = useMessages();
   const questionId = useId();
   const bodyId = useId();
-  const hint = voiceHint === false ? null : (voiceHint ?? m.floatingVoiceHint);
   const list = items ?? [];
   const opts = choices ?? [];
-  // Ni élément, ni choix, ni texte : les actions tiennent à droite de la question (D-704).
-  const isShort = !body && list.length === 0 && opts.length === 0;
   const buttons = actions && actions.length > 0 && <Actions actions={isDisabled ? actions.map((a) => ({ ...a, isDisabled: true })) : actions} onAction={onAction} />;
 
   // Touches 1 à 9 : l'élément ou le choix de ce numéro, quand le focus est dans la carte.
@@ -600,31 +644,20 @@ function FloatingCardView({
       onKeyDownCapture={onKeyDown}
       className={cx(surface, "flex w-[var(--float-card-w)] shrink-0 flex-col gap-2.5 rounded-float p-3 text-md")}
     >
-      <header className="flex min-h-6 items-center gap-2">
+      {/* L'avatar dit qui parle ; la question est sur la même ligne (D-707). */}
+      <header className="flex items-start gap-2.5">
         <Avatar name={name} size="sm" {...(avatarSrc ? { src: avatarSrc } : {})} />
-        <span className="shrink-0 font-semibold">{name}</span>
-        {context && <span className="min-w-0 text-fg-2">· {context}</span>}
-        <span className="ms-auto flex shrink-0 items-center gap-2">
-          {hint && (
-            <span className="flex items-center gap-1.5 text-sm text-fg-2">
-              <VoiceLevels still />
-              {hint}
-            </span>
-          )}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          {context && <span className="text-sm leading-6 text-fg-2">{context}</span>}
+          <p id={questionId} className={cx("m-0 leading-[1.4] font-semibold [overflow-wrap:anywhere]", !context && "pt-0.5")}>
+            {question}
+          </p>
+        </div>
+        <span className="flex h-6 shrink-0 items-center gap-1.5">
           <PendingCount n={pending} />
+          {onClose && <IconButton icon={<X />} label={m.floatingClose} onPress={onClose} tooltipPlacement="top" />}
         </span>
-        {onClose && (
-          <span className="-me-1 shrink-0">
-            <IconButton icon={<X />} label={m.floatingClose} onPress={onClose} tooltipPlacement="top" />
-          </span>
-        )}
       </header>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-        <p id={questionId} className="m-0 min-w-0 flex-[1_1_280px] text-lg leading-[1.4] [overflow-wrap:anywhere]">
-          {question}
-        </p>
-        {isShort && buttons && <div className="ms-auto flex shrink-0 items-center gap-1.5">{buttons}</div>}
-      </div>
       {body && (
         <div
           role="group"
@@ -687,7 +720,7 @@ function FloatingCardView({
         </ListBox>
       )}
       {list.length === 0 && opts.length > 0 && (
-        <div role="group" aria-label={m.floatingChoices} className={cx("grid gap-1.5", COLS[opts.length] ?? "grid-cols-4")}>
+        <div role="group" aria-label={m.floatingChoices} className={cx("grid gap-1.5", COLS[opts.length] ?? "grid-cols-2")}>
           {opts.map((choice, index) => (
             <RACButton
               key={choice.id}
@@ -706,13 +739,25 @@ function FloatingCardView({
           ))}
         </div>
       )}
-      {!isShort && buttons && <footer className="flex flex-wrap items-center justify-end gap-1.5">{buttons}</footer>}
+      {(buttons || voiceHint) && (
+        <footer className="flex flex-wrap items-center justify-end gap-1.5">
+          {voiceHint && (
+            <span className="me-auto flex items-center gap-1.5 text-sm text-fg-2">
+              <VoiceLevels still />
+              {voiceHint}
+            </span>
+          )}
+          {buttons}
+        </footer>
+      )}
     </section>
   );
 }
 
 /** Pastille flottante : écoute, saisie, réflexion, fait, demande, activité (D-684, D-690). Spec : FloatingPill.spec.md. */
 export const FloatingPill: MemoExoticComponent<(props: FloatingPillProps) => ReactNode> = memo(FloatingPillView);
+/** Pastille du haut : les agents et les activités que le bas ne montre pas (D-707). Spec : FloatingPill.spec.md. */
+export const FloatingAgents: MemoExoticComponent<(props: FloatingAgentsProps) => ReactNode> = memo(FloatingAgentsView);
 /** Carte de question flottante : question, éléments numérotés ou choix courts, actions (D-685). Spec : FloatingPill.spec.md. */
 export const FloatingCard: MemoExoticComponent<(props: FloatingCardProps) => ReactNode> = memo(FloatingCardView);
 
@@ -721,8 +766,8 @@ FloatingPill.displayName = "FloatingPill";
 FloatingCard.displayName = "FloatingCard";
 ActivitySign.displayName = "ActivitySign";
 ActivityContent.displayName = "ActivityContent";
-ActivityLine.displayName = "ActivityLine";
-Agents.displayName = "Agents";
+FloatingAgents.displayName = "FloatingAgents";
+AgentChip.displayName = "AgentChip";
 PendingCount.displayName = "PendingCount";
 VoiceLevels.displayName = "VoiceLevels";
 Transcript.displayName = "Transcript";
