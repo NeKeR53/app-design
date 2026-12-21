@@ -90,6 +90,8 @@
   --mark-fg: #1a1a1a;
   /* Feuille du calque d'aperçu (D-687). */
   --overlay-sheet-w: 560px;
+  /* Feuille du calque avec une image à juger (D-712). */
+  --overlay-sheet-wide-w: 1200px;
 
   /* Thème d'organisation (D-337) : rôles dédiés, égaux par défaut aux rôles génériques (rendu neutre inchangé). */
   --side-bg: var(--surface-side);        /* fond de la sidebar */

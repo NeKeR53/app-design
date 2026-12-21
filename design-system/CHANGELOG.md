@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.3.0] — 2026-12-21
+
+### Ajouté
+- `PreviewOverlay` : `image`, une maquette ou une capture à juger dans une feuille de 1 200 px au plus, avec chargement et « Réessayer » ; `children` devient facultatif avec elle. Token `--overlay-sheet-wide-w` (D-712).
+
 ## [7.2.0] — 2026-12-21
 
 ### Ajouté

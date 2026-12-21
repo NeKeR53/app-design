@@ -5417,3 +5417,11 @@
 - Raison : Alexandre (2026-12-21) demande ses dix derniers mails à la pastille et veut la réponse dans la pastille, pas un renvoi vers la conversation.
 - Options écartées : allonger `body` (300 caractères, texte simple) ; ouvrir le calque « Montre-moi » (il couvre tout l'écran).
 - Validation : story `CarteReponseLongue`, choix délégué par l'utilisateur.
+
+## D-712 — Calque d'aperçu : une maquette se juge en grand
+- Date : 2026-12-21
+- Portée : PreviewOverlay (`image`), token `--overlay-sheet-wide-w`. Précise D-687. Version mineure 7.3.0.
+- Décision : avec `image`, la feuille passe de 560 à 1 200 px au plus. L'image prend toute la largeur, sans être agrandie au-delà de sa taille. Plus haute que l'écran, elle défile. Pendant la lecture ou en cas d'échec, la pastille et ses actions restent là.
+- Raison : Alexandre (2026-12-21) valide les maquettes de pages dans la pastille ; une page de 1 280 px ne se lit pas dans 560 px.
+- Options écartées : `ImageThumbnail` dans la feuille de 560 px (une vignette de 360 px, un clic de plus) ; un gabarit séparé (même calque, mêmes actions).
+- Validation : stories `Maquette`, `MaquetteEnLecture`, `MaquetteEnEchec`, choix délégué par l'utilisateur.

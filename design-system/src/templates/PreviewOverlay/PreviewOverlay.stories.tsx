@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { FloatingPill } from "../../components/FloatingPill/FloatingPill";
 import { Mark } from "../../components/Mark/Mark";
 import { Stack } from "../../components/Stack/Stack";
@@ -113,5 +113,64 @@ export const ContenuLong: Story = {
     const pill = c.getByRole("region", { name: "Alfred" });
     const frame = canvasElement.querySelector(".fixed") as HTMLElement;
     await expect(pill.getBoundingClientRect().bottom).toBeLessThanOrEqual(frame.getBoundingClientRect().bottom);
+  },
+};
+
+/** Page factice de 1 280 × 800 px, plus grande que la feuille. */
+const MAQUETTE = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800"><rect width="1280" height="800" fill="#f6f7f9"/><rect width="220" height="800" fill="#e6e9ee"/><rect x="252" y="32" width="320" height="28" rx="6" fill="#c9d0da"/><rect x="252" y="92" width="996" height="676" rx="8" fill="#ffffff" stroke="#d5dae2"/></svg>',
+)}`;
+
+const valider = (
+  <FloatingPill
+    name="Alfred"
+    state={{ kind: "ask", message: "Valider ?", actions: [{ id: "ok", label: "Valider", isPrimary: true }, { id: "edit", label: "Modifier" }] }}
+  />
+);
+
+/** Maquette à juger : la feuille s'élargit, l'image y tient en entier dans sa largeur (D-712). */
+export const Maquette: Story = {
+  args: { label: "Maquette : Builds", fields: [], sources: { items: [] }, image: { src: MAQUETTE, alt: "Maquette de la page Builds" } },
+  render: (args) => (
+    <PreviewOverlay {...args} pill={valider}>
+      <Text>Une liste des builds, le journal à droite.</Text>
+    </PreviewOverlay>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const img = await c.findByRole("img", { name: "Maquette de la page Builds" });
+    const sheet = c.getByRole("article", { name: "Maquette : Builds" });
+    await expect(sheet.getBoundingClientRect().width).toBeGreaterThan(560);
+    await waitFor(() => expect(img.getBoundingClientRect().width).toBeGreaterThan(560));
+    await expect(img.getBoundingClientRect().width).toBeLessThanOrEqual(sheet.getBoundingClientRect().width);
+    const frame = canvasElement.querySelector(".fixed") as HTMLElement;
+    const pill = c.getByRole("region", { name: "Alfred" });
+    await expect(pill.getBoundingClientRect().bottom).toBeLessThanOrEqual(frame.getBoundingClientRect().bottom);
+  },
+};
+
+/** L'app lit encore l'image : les actions sont déjà là. */
+export const MaquetteEnLecture: Story = {
+  args: { label: "Maquette : Builds", fields: [], sources: { items: [] }, image: { alt: "Maquette", status: "loading" } },
+  render: (args) => <PreviewOverlay {...args} pill={valider} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(canvasElement.querySelector('[data-image-state="loading"]')).not.toBeNull();
+    await expect(c.getByRole("button", { name: "Valider" })).toBeEnabled();
+  },
+};
+
+const relire = fn();
+
+/** Lecture en échec : dite dans la feuille, avec « Réessayer ». */
+export const MaquetteEnEchec: Story = {
+  args: { label: "Maquette : Builds", fields: [], sources: { items: [] }, image: { alt: "Maquette", status: "error", onRetry: relire } },
+  render: (args) => <PreviewOverlay {...args} pill={valider} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    relire.mockClear();
+    await userEvent.click(c.getByRole("button", { name: /Réessayer/ }));
+    await expect(relire).toHaveBeenCalledOnce();
+    await expect(c.getByRole("button", { name: "Valider" })).toBeEnabled();
   },
 };
