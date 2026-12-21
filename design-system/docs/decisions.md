@@ -5320,3 +5320,16 @@
 - Raison : Alexandre (2026-12-21) : le panneau de gauche est trop étroit ; d'une rubrique à l'autre, le contenu se décale. Deux causes : la barre de défilement (17 px sous Windows) déplaçait le centre des rubriques longues, et une rubrique pleine partait du bord gauche.
 - Options écartées : garder 620 px et y mettre les rubriques pleines (leurs tableaux seraient coupés) ; tout aligner à gauche (revient sur le choix des îlots centrés).
 - Validation : docs/validation/components/SettingsPage-v9.html (par délégation de l'utilisateur). Stories `MemeColonne`, `RubriquePleine`.
+
+## D-703 — ProfilePanel : panneau d'un interlocuteur, à l'accent
+- Date : 2026-12-21
+- Portée : nouveau pattern `ProfilePanel` ; `layout-rules.md` (usage `detail` d'un interlocuteur) ; `principles.md` (aplat d'accent). Version mineure 4.4.0. `Drawer` ne change pas.
+- Décision :
+  - Un agent ou une personne ne se montre pas dans un `Drawer`. Son panneau a un en-tête plein de `--accent` : icône, nom, mission, jauge.
+  - Le reste est en vues. Une seule est montée ; le choix est mémorisé.
+  - Les sections ont un titre en `--accent-text`. Leur contenu : lignes à icône teintée, chiffres en grand, noms sur fond teinté.
+  - Aucun point ni pastille d'état. L'état se dit en mots ; seul le texte d'un échec est en `--danger`.
+  - Sur l'accent, le texte est en `--accent-fg` plein. Les boutons inversent la paire ou prennent un trait : le contraste reste celui de la paire.
+- Raison : Alexandre (2026-12-21), sur le panneau d'agent d'Alfred : « pas de saveur, pas de couleur », pas de panneau de type détail, l'accent présent, et les indicateurs de couleur supprimés.
+- Options écartées : un `Drawer` avec un en-tête coloré (il garde ses lignes libellé et valeur) ; un en-tête seulement teinté (trop pâle avec un accent gris ou bleu) ; un dégradé (exclu par les principes) ; tout sur une seule colonne (douze sections à faire défiler).
+- Validation : docs/validation/components/ProfilePanel-v1.html (par délégation de l'utilisateur). Stories `ParDefaut`, `LigneDepliable`, `ActionInactive`.
