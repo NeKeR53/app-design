@@ -2,6 +2,15 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [6.0.0] — 2026-12-21
+
+### Cassé
+- `ProfilePanel` devient un condensé sobre, ponctué d'accent (D-706). `views` est retiré : les blocs passent en enfants. `gauge.action`, `ProfilePanel.Chips`, `Section` `meta` et `action`, `ProfileItem` `icon` et `isHighlighted` sont retirés.
+- Migration : la vue principale devient des `ProfilePanel.Section` en enfants ; les autres vues, des lignes de `ProfilePanel.More` ; `isHighlighted` devient `isPending`. Seul Alfred l'utilisait.
+
+### Ajouté
+- `ProfilePanel` : `status`, anneau de jauge ; `ProfilePanel.Schedule` (rendez-vous, l'heure à l'accent), `ProfilePanel.More` (le reste, une ligne par sujet) ; `progress` sur une ligne (D-706).
+
 ## [5.0.0] — 2026-12-21
 
 ### Cassé

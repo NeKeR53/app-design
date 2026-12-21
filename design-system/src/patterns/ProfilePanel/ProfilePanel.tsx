@@ -1,14 +1,12 @@
 /*
- * Panneau de profil : un agent, une personne ou un robot, avec son accent, son activité et ses vues.
- * Spec : ProfilePanel.spec.md. Décision : D-703.
+ * Panneau de profil : le condensé d'un agent, d'une personne ou d'un robot. Sobre, ponctué d'accent.
+ * Spec : ProfilePanel.spec.md. Décisions : D-703, D-706.
  */
 import { memo, useId, useState, type MemoExoticComponent, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components/Button";
 import { Meter } from "react-aria-components/Meter";
 import { Button } from "../../components/Button/Button";
-import { TabPanel, Tabs } from "../../components/Tabs/Tabs";
-import { Tooltip } from "../../components/Tooltip/Tooltip";
-import { ChevronDown } from "../../icons";
+import { ChevronRight } from "../../icons";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { useStoredState } from "../../provider/SocleProvider";
 
@@ -24,256 +22,200 @@ export interface ProfileGauge {
   label: string;
   /** Remplissage, de 0 à 100. */
   value: number;
-  /** Valeur en mots : « 12 tours sur 40 ». */
+  /** Valeur en mots, lue et montrée en info-bulle : « 12 tours, pleine à 30 % ». */
   valueText: string;
-  action?: ProfileAction;
-}
-
-export interface ProfileView {
-  id: string;
-  label: string;
-  /** Créé seulement quand la vue est affichée, si l'app passe un élément de composant. */
-  content: ReactNode;
 }
 
 export interface ProfilePanelProps {
   name: string;
-  /** Icône de l'identité : dans la tuile, et en grand dans le fond de l'en-tête. */
+  /** Icône de l'identité, au centre de l'anneau. */
   icon: ReactNode;
-  /** Une ligne sous le nom : « Claude Code · Sonnet ». */
+  /** État en mots, à l'accent : « Au travail ». */
+  status?: string;
+  /** Suite de la ligne d'état, neutre : « Claude Code · Sonnet ». */
   caption?: string;
+  /** Mission, sous l'identité. */
   description?: string;
-  action?: ProfileAction;
+  /** Anneau autour de l'icône. Sans jauge, l'anneau reste neutre. */
   gauge?: ProfileGauge;
-  /** Vues du panneau, deux à quatre. La vue choisie est mémorisée, d'un profil à l'autre. */
-  views: ReadonlyArray<ProfileView>;
+  action?: ProfileAction;
+  /** Blocs du condensé : `ProfilePanel.Section`, puis `ProfilePanel.More`. */
+  children?: ReactNode;
 }
 
-/** Contrôle posé sur l'accent : `solid`, couleurs inversées ; `outline`, trait. Contraste : la paire accent / accent-fg. */
-function AccentButton({ action, look }: { action: ProfileAction; look: "solid" | "outline" }) {
-  const reasonId = useId();
-  const reason = action.disabledReason;
-  const button = (
-    <AriaButton
-      className={cx(
-        buttonReset,
-        "inline-flex h-(--btn-h-sm) min-h-(--target-min) shrink-0 cursor-default items-center rounded-full px-2.5 text-sm font-medium whitespace-nowrap",
-        focusRing,
-        "outline-accent-fg data-focus-visible:outline-offset-2",
-        look === "solid" ? "bg-accent-fg text-accent" : "border border-solid border-accent-fg text-accent-fg",
-        reason ? "opacity-60" : "data-hovered:opacity-85",
-      )}
-      {...(reason ? { "aria-disabled": true, "aria-describedby": reasonId } : { onPress: action.onPress })}
-    >
-      {action.label}
-    </AriaButton>
-  );
-  if (!reason) return button;
-  return (
+const RADIUS = 25;
+const LENGTH = 2 * Math.PI * RADIUS;
+
+/** Anneau de 56 px : piste neutre, arc à l'accent, icône au centre. */
+function Ring({ icon, gauge }: { icon: ReactNode; gauge: ProfileGauge | undefined }) {
+  const value = Math.min(100, Math.max(0, gauge?.value ?? 0));
+  const drawing = (
     <>
-      <Tooltip content={reason} placement="top">
-        {button}
-      </Tooltip>
-      <span id={reasonId} hidden>
-        {reason}
+      <svg aria-hidden viewBox="0 0 56 56" className="absolute inset-0 size-full -rotate-90 fill-none">
+        <circle cx="28" cy="28" r={RADIUS} strokeWidth="3" className="stroke-line" />
+        {value > 0 ? (
+          <circle
+            cx="28"
+            cy="28"
+            r={RADIUS}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray={`${(LENGTH * value) / 100} ${LENGTH}`}
+            className="stroke-accent transition-[stroke-dasharray] duration-(--dur-slow) ease-standard forced-colors:stroke-[Highlight]"
+          />
+        ) : null}
+      </svg>
+      <span aria-hidden className="relative inline-grid place-items-center text-accent-text [&_svg]:size-6">
+        {icon}
       </span>
     </>
   );
+  const box = "relative inline-grid size-14 shrink-0 place-items-center";
+  if (!gauge) return <span className={box}>{drawing}</span>;
+  return (
+    <span title={`${gauge.label} : ${gauge.valueText}`} className="inline-flex shrink-0">
+      <Meter aria-label={gauge.label} value={value} valueLabel={gauge.valueText} className={box}>
+        {drawing}
+      </Meter>
+    </span>
+  );
 }
 
-function Gauge({ gauge }: { gauge: ProfileGauge }) {
-  const id = useId();
-  const value = Math.min(100, Math.max(0, gauge.value));
+function ProfilePanelView({ name, icon, status, caption, description, gauge, action, children }: ProfilePanelProps) {
+  const titleId = useId();
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-col">
-          <span id={id} className="text-sm font-semibold">
-            {gauge.label}
-          </span>
-          <span aria-hidden className="text-sm tabular-nums">
-            {gauge.valueText}
-          </span>
+    <div className="socle-profile flex min-w-0 flex-col gap-7 px-5 pt-6 pb-5 font-sans text-md text-fg">
+      <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <Ring icon={icon} gauge={gauge} />
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <h2 id={titleId} className="m-0 text-xl leading-tight font-semibold wrap-anywhere">
+              {name}
+            </h2>
+            {status || caption ? (
+              <p className="m-0 text-sm text-fg-2 wrap-anywhere">
+                {status ? <span className="font-medium text-accent-text">{status}</span> : null}
+                {status && caption ? " · " : null}
+                {caption}
+              </p>
+            ) : null}
+          </div>
+          {action ? <Act action={action} variant="subtle" /> : null}
         </div>
-        {gauge.action ? <AccentButton action={gauge.action} look="outline" /> : null}
-      </div>
-      <Meter
-        aria-labelledby={id}
-        value={value}
-        valueLabel={gauge.valueText}
-        className="relative block h-1.5 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--accent-fg)_28%,transparent)] forced-colors:border forced-colors:border-solid"
-      >
-        <span
-          className="absolute inset-y-0 left-0 rounded-full bg-accent-fg transition-[width] duration-(--dur-slow) ease-standard forced-colors:bg-[Highlight]"
-          style={{ width: `${value}%` }}
-        />
-      </Meter>
+        {description ? <p className="m-0 text-md leading-relaxed text-pretty wrap-anywhere">{description}</p> : null}
+      </section>
+      {children}
     </div>
   );
 }
 
-function ProfilePanelView({ name, icon, caption, description, action, gauge, views }: ProfilePanelProps) {
-  const titleId = useId();
-  const tabsId = useId();
-  const [stored, setStored] = useStoredState<string>("profile:view", "");
-  const view = views.find(({ id }) => id === stored) ?? views[0];
+function Act({ action, variant, subject }: { action: ProfileAction; variant: "primary" | "secondary" | "subtle"; subject?: string }) {
   return (
-    <div className="socle-profile min-w-0 font-sans text-md text-fg">
-      <section
-        aria-labelledby={titleId}
-        className="relative flex flex-col gap-4 overflow-hidden bg-accent p-4 text-accent-fg forced-colors:border-0 forced-colors:border-b forced-colors:border-solid"
-      >
-        <span aria-hidden className="pointer-events-none absolute top-10 -right-9 opacity-12 [&_svg]:size-36 [&_svg]:stroke-1">
-          {icon}
-        </span>
-        <div className="relative flex items-start justify-between gap-2">
-          <span aria-hidden className="inline-grid size-11 shrink-0 place-items-center rounded-lg bg-accent-fg text-accent [&_svg]:size-6">
-            {icon}
-          </span>
-          {action ? <AccentButton action={action} look="solid" /> : null}
-        </div>
-        <div className="relative flex min-w-0 flex-col gap-1">
-          <h2 id={titleId} className="m-0 text-2xl leading-tight font-semibold wrap-anywhere">
-            {name}
-          </h2>
-          {caption ? <p className="m-0 text-sm wrap-anywhere">{caption}</p> : null}
-          {description ? <p className="m-0 pt-1.5 text-md text-pretty wrap-anywhere">{description}</p> : null}
-        </div>
-        {gauge ? (
-          <div className="relative">
-            <Gauge gauge={gauge} />
-          </div>
-        ) : null}
-      </section>
-      {view ? (
-        <>
-          <div className="px-3 pt-1">
-            <Tabs
-              id={tabsId}
-              placement="content"
-              pageTitle={name}
-              items={views.map(({ id, label }) => ({ id, label }))}
-              selectedId={view.id}
-              onSelectionChange={setStored}
-            />
-          </div>
-          <TabPanel tabs={tabsId} className="flex flex-col gap-6 px-4 py-5">
-            {view.content}
-          </TabPanel>
-        </>
-      ) : null}
-    </div>
+    <Button
+      size="sm"
+      variant={variant}
+      onPress={action.onPress}
+      {...(subject ? { "aria-label": `${action.label} : ${subject}` } : {})}
+      {...(action.disabledReason ? { disabledReason: action.disabledReason } : {})}
+    >
+      {action.label}
+    </Button>
   );
 }
 
 export interface ProfileSectionProps {
   title: string;
-  /** Précision courte à droite du titre, en mots ou en chiffres : « 2 sur 5 ». */
-  meta?: string;
-  action?: ProfileAction;
   children: ReactNode;
 }
 
-function Section({ title, meta, action, children }: ProfileSectionProps) {
+function Section({ title, children }: ProfileSectionProps) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-2.5">
-      <div className="flex min-h-6 items-center justify-between gap-2">
-        <h3 id={id} className="m-0 min-w-0 text-md font-semibold text-accent-text">
-          {title}
-        </h3>
-        {meta ? <span className="min-w-0 text-end text-sm text-fg-2 tabular-nums">{meta}</span> : null}
-        {action ? (
-          <Button
-            size="sm"
-            onPress={action.onPress}
-            {...(action.disabledReason ? { disabledReason: action.disabledReason } : {})}
-          >
-            {action.label}
-          </Button>
-        ) : null}
-      </div>
+    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-3">
+      <h3 id={id} className="m-0 text-md font-semibold">
+        {title}
+      </h3>
       {children}
     </section>
   );
 }
 
+/** Bouton qui déplie une ligne : tout le contenu de la ligne, puis un chevron. */
+function Disclosure({ isOpen, onToggle, panelId, children }: { isOpen: boolean; onToggle: () => void; panelId: string; children: ReactNode }) {
+  return (
+    <AriaButton
+      aria-expanded={isOpen}
+      {...(isOpen ? { "aria-controls": panelId } : {})}
+      onPress={onToggle}
+      className={cx(buttonReset, "group flex w-full min-w-0 items-start gap-2 rounded-sm text-start text-md text-fg", focusRing)}
+    >
+      {children}
+      <ChevronRight
+        size={14}
+        className={cx(
+          "mt-0.5 shrink-0 text-fg-3 transition-transform duration-(--dur-fast) ease-standard group-data-hovered:text-accent-text",
+          isOpen && "rotate-90",
+        )}
+      />
+    </AriaButton>
+  );
+}
+
 export interface ProfileItem {
   id: string;
-  icon: ReactNode;
   title: string;
-  /** État ou date, en mots, sous le titre. */
+  /** Précision ou état, en mots, sous le titre. */
   meta?: string;
   description?: ReactNode;
   /** Échec, en mots, dans la couleur du texte d'erreur. */
   error?: string;
+  /** Avancement, de 0 à 100 : trait fin à l'accent sous la ligne ; `meta` le dit en mots. */
+  progress?: number;
   action?: ProfileAction;
+  /** Demande l'utilisateur : son action est la principale. */
+  isPending?: boolean;
   /** Suite de la ligne, créée au dépli. */
   details?: ReactNode;
-  /** Demande l'utilisateur : fond teinté de l'accent. */
-  isHighlighted?: boolean;
 }
 
 function ItemRow({ item }: { item: ProfileItem }) {
-  const [open, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(false);
   const panelId = useId();
   const head = (
-    <>
-      <span
-        aria-hidden
-        className="inline-grid size-7 shrink-0 place-items-center rounded-md bg-[color-mix(in_oklab,var(--accent)_13%,var(--surface))] text-accent-text [&_svg]:size-4"
-      >
-        {item.icon}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="font-medium text-fg wrap-anywhere">{item.title}</span>
-        {item.meta ? <span className="text-sm text-fg-2 wrap-anywhere">{item.meta}</span> : null}
-      </span>
-    </>
+    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="font-medium wrap-anywhere">{item.title}</span>
+      {item.meta ? <span className="text-sm text-fg-2 wrap-anywhere">{item.meta}</span> : null}
+    </span>
   );
-  const body = item.description || item.error || item.action || (item.details && open);
   return (
-    <li
-      data-highlighted={item.isHighlighted || undefined}
-      className={cx(
-        "flex min-w-0 flex-col gap-1.5",
-        item.isHighlighted &&
-          "rounded-lg bg-[color-mix(in_oklab,var(--accent)_10%,var(--surface))] p-2.5 forced-colors:border forced-colors:border-solid",
+    <li className="flex min-w-0 flex-col gap-1.5">
+      <div className="flex min-w-0 items-start gap-3">
+        {item.details ? (
+          <div className="min-w-0 flex-1">
+            <Disclosure isOpen={isOpen} onToggle={() => setOpen(!isOpen)} panelId={panelId}>
+              {head}
+            </Disclosure>
+          </div>
+        ) : (
+          head
+        )}
+        {item.action ? (
+          <Act action={item.action} variant={item.isPending ? "primary" : "secondary"} subject={item.title} />
+        ) : null}
+      </div>
+      {item.progress === undefined ? null : (
+        <span aria-hidden className="block h-0.5 overflow-hidden rounded-full bg-line">
+          <span
+            className="block h-full rounded-full bg-accent transition-[width] duration-(--dur-slow) ease-standard"
+            style={{ width: `${Math.min(100, Math.max(0, item.progress))}%` }}
+          />
+        </span>
       )}
-    >
-      {item.details ? (
-        <AriaButton
-          aria-expanded={open}
-          {...(open ? { "aria-controls": panelId } : {})}
-          onPress={() => setOpen(!open)}
-          className={cx(buttonReset, "flex w-full min-w-0 items-start gap-2.5 rounded-md text-start text-md", focusRing)}
-        >
-          {head}
-          <ChevronDown size={14} className={cx("mt-1 shrink-0 text-fg-2", !open && "-rotate-90")} />
-        </AriaButton>
-      ) : (
-        <div className="flex min-w-0 items-start gap-2.5">{head}</div>
-      )}
-      {body ? (
-        <div className="flex min-w-0 flex-col items-start gap-1.5 ps-9.5 text-sm text-fg-2">
-          {item.description ? <div className="min-w-0 wrap-anywhere">{item.description}</div> : null}
-          {item.error ? <p className="m-0 text-danger wrap-anywhere">{item.error}</p> : null}
-          {item.details && open ? (
-            <div id={panelId} className="min-w-0 wrap-anywhere">
-              {item.details}
-            </div>
-          ) : null}
-          {item.action ? (
-            <Button
-              size="sm"
-              variant={item.isHighlighted ? "primary" : "secondary"}
-              aria-label={`${item.action.label} : ${item.title}`}
-              onPress={item.action.onPress}
-              {...(item.action.disabledReason ? { disabledReason: item.action.disabledReason } : {})}
-            >
-              {item.action.label}
-            </Button>
-          ) : null}
+      {item.description ? <div className="min-w-0 text-sm text-fg-2 wrap-anywhere">{item.description}</div> : null}
+      {item.error ? <p className="m-0 text-sm text-danger wrap-anywhere">{item.error}</p> : null}
+      {item.details && isOpen ? (
+        <div id={panelId} className="min-w-0 pt-1">
+          {item.details}
         </div>
       ) : null}
     </li>
@@ -282,10 +224,124 @@ function ItemRow({ item }: { item: ProfileItem }) {
 
 function Items({ items }: { items: ReadonlyArray<ProfileItem> }) {
   return (
-    <ul className="m-0 flex list-none flex-col gap-3 p-0">
+    <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
       {items.map((item) => (
         <ItemRow key={item.id} item={item} />
       ))}
+    </ul>
+  );
+}
+
+export interface ProfileScheduleItem {
+  id: string;
+  /** Heure du prochain passage : « 18:00 ». Sans heure, un tiret. */
+  time?: string;
+  title: string;
+  /** Jour, rythme ou état, en mots, à droite du nom : « demain ». */
+  meta?: string;
+  error?: string;
+  details?: ReactNode;
+}
+
+function ScheduleRow({ item }: { item: ProfileScheduleItem }) {
+  const [isOpen, setOpen] = useState(false);
+  const panelId = useId();
+  const body = (
+    <>
+      <span className={cx("w-11 shrink-0 font-semibold tabular-nums", item.time ? "text-accent-text" : "text-fg-3")}>
+        {item.time ?? <span aria-hidden>–</span>}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+          <span className="font-medium wrap-anywhere">{item.title}</span>
+          {item.meta ? <span className="text-sm text-fg-2 wrap-anywhere">{item.meta}</span> : null}
+        </span>
+        {item.error ? <span className="text-sm text-danger wrap-anywhere">{item.error}</span> : null}
+      </span>
+    </>
+  );
+  return (
+    <li className="flex min-w-0 flex-col gap-1.5">
+      {item.details ? (
+        <Disclosure isOpen={isOpen} onToggle={() => setOpen(!isOpen)} panelId={panelId}>
+          {body}
+        </Disclosure>
+      ) : (
+        <div className="flex min-w-0 items-start gap-2">{body}</div>
+      )}
+      {item.details && isOpen ? (
+        <div id={panelId} className="min-w-0 ps-13">
+          {item.details}
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+/** Rendez-vous : l'heure à l'accent, dans sa colonne ; le nom et le rythme à droite. */
+function Schedule({ items }: { items: ReadonlyArray<ProfileScheduleItem> }) {
+  return (
+    <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
+      {items.map((item) => (
+        <ScheduleRow key={item.id} item={item} />
+      ))}
+    </ul>
+  );
+}
+
+export interface ProfileMoreItem {
+  /** Identifiant stable : il mémorise le dépli. */
+  id: string;
+  label: string;
+  /** Résumé à droite : « 14 notes ». */
+  meta?: string;
+  /** Le résumé dit une panne : couleur du texte d'erreur. */
+  isError?: boolean;
+  /** Contenu, créé au dépli. */
+  content: ReactNode;
+  isDefaultOpen?: boolean;
+}
+
+function MoreRow({ item, isOpen, onToggle }: { item: ProfileMoreItem; isOpen: boolean; onToggle: () => void }) {
+  const panelId = useId();
+  return (
+    <li className="min-w-0">
+      <AriaButton
+        aria-expanded={isOpen}
+        {...(isOpen ? { "aria-controls": panelId } : {})}
+        onPress={onToggle}
+        className={cx(buttonReset, "group flex min-h-8 w-full min-w-0 items-center gap-2 text-start text-md text-fg", focusRing)}
+      >
+        <span className="min-w-0 flex-1 truncate group-data-hovered:text-accent-text">{item.label}</span>
+        {item.meta ? (
+          <span className={cx("max-w-[60%] truncate text-sm tabular-nums", item.isError ? "text-danger" : "text-fg-2")}>{item.meta}</span>
+        ) : null}
+        <ChevronRight
+          size={14}
+          className={cx(
+            "shrink-0 text-fg-3 transition-transform duration-(--dur-fast) ease-standard group-data-hovered:text-accent-text",
+            isOpen && "rotate-90",
+          )}
+        />
+      </AriaButton>
+      {isOpen ? (
+        <div id={panelId} role="region" aria-label={item.label} className="flex min-w-0 flex-col gap-3 pt-1 pb-3">
+          {item.content}
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+/** Le reste, une ligne chacun : fermé, seul son résumé se lit. Le dépli est mémorisé d'un profil à l'autre. */
+function More({ label, items }: { label: string; items: ReadonlyArray<ProfileMoreItem> }) {
+  const [open, setOpen] = useStoredState<Record<string, boolean>>("profile:open", {});
+  return (
+    <ul aria-label={label} className="m-0 flex list-none flex-col border-0 border-t border-solid border-line p-0 pt-3">
+      {items.map((item) => {
+        const isOpen = open[item.id] ?? item.isDefaultOpen ?? false;
+        return <MoreRow key={item.id} item={item} isOpen={isOpen} onToggle={() => setOpen({ ...open, [item.id]: !isOpen })} />;
+      })}
     </ul>
   );
 }
@@ -297,45 +353,32 @@ export interface ProfileStat {
   label: string;
 }
 
-/** Chiffres en grand, dans l'accent, sur deux colonnes. */
+/** Chiffres sur deux colonnes. */
 function Stats({ items }: { items: ReadonlyArray<ProfileStat> }) {
   return (
-    <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-4 rounded-lg bg-[color-mix(in_oklab,var(--accent)_8%,var(--surface))] p-3.5 forced-colors:border forced-colors:border-solid">
+    <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-3">
       {items.map(({ id, value, label }) => (
-        <div key={id} className="flex min-w-0 flex-col-reverse justify-end gap-0.5">
+        <div key={id} className="flex min-w-0 flex-col-reverse justify-end">
           <dt className="text-sm text-fg-2">{label}</dt>
-          <dd className="m-0 text-2xl leading-tight font-semibold text-accent-text tabular-nums">{value}</dd>
+          <dd className="m-0 text-xl leading-tight font-semibold tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-/** Noms courts sur fond teinté : skills, capacités. */
-function Chips({ label, items }: { label: string; items: ReadonlyArray<string> }) {
-  return (
-    <ul aria-label={label} className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-      {items.map((item) => (
-        <li
-          key={item}
-          className="max-w-full rounded-full bg-[color-mix(in_oklab,var(--accent)_10%,var(--surface))] px-2.5 py-0.5 text-sm text-fg wrap-anywhere forced-colors:border forced-colors:border-solid"
-        >
-          {item}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 const ProfilePanelMemo: MemoExoticComponent<(props: ProfilePanelProps) => ReactNode> = memo(ProfilePanelView);
 
 /** Sous React.memo (D-572), avec ses blocs. */
-export const ProfilePanel = Object.assign(ProfilePanelMemo, { Section, Items, Stats, Chips });
+export const ProfilePanel = Object.assign(ProfilePanelMemo, { Section, Items, Schedule, More, Stats });
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 ProfilePanel.displayName = "ProfilePanel";
 Section.displayName = "ProfilePanel.Section";
 Items.displayName = "ProfilePanel.Items";
 ItemRow.displayName = "ProfilePanel.ItemRow";
+Schedule.displayName = "ProfilePanel.Schedule";
+ScheduleRow.displayName = "ProfilePanel.ScheduleRow";
+More.displayName = "ProfilePanel.More";
+MoreRow.displayName = "ProfilePanel.MoreRow";
 Stats.displayName = "ProfilePanel.Stats";
-Chips.displayName = "ProfilePanel.Chips";

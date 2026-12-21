@@ -5345,3 +5345,15 @@
 - Raison : Alexandre (2026-12-21) : « je veux une pastille qui par défaut affiche toutes les infos », sans replier ni déplier, plus en longueur qu'en hauteur ; et tout n'était pas centré (compteur posé sur le bord, marges inégales, numéro en haut).
 - Options écartées : garder le dépli en option (deux formes pour la même chose) ; les activités côte à côte (dépasse l'écran dès la troisième).
 - Validation : docs/validation/components/FloatingPill-v5.html (par délégation de l'utilisateur). Stories `Activite`, `ActivitesPlusieurs`, `AgentsAuTravail`, `CarteCourte`.
+
+## D-706 — ProfilePanel : un condensé sobre, ponctué d'accent
+- Date : 2026-12-21
+- Portée : `ProfilePanel`. Remplace la forme de D-703 (aplat d'accent, vues, icônes teintées) et retire l'aplat d'accent de `principles.md`. Version majeure 6.0.0.
+- Décision :
+  - Une seule colonne, sans onglets : identité et mission, travaux en cours, rendez-vous, puis le reste, une ligne par sujet, à déplier.
+  - Fond neutre. L'accent ponctue : arc de l'anneau, icône, état, heures, avancement, action attendue.
+  - La jauge est l'anneau autour de l'icône. Une automatisation se lit par son heure, dans sa colonne.
+  - Un sujet fermé ne monte pas son contenu ; son dépli est mémorisé.
+- Raison : Alexandre (2026-12-21) a trouvé la forme de D-703 moche. Il veut « un header de l'agent, les travaux en cours, les automatisations, la mission, un condensé », « sobre mais ponctué de couleur ».
+- Options écartées : trois maquettes montrées, dont un fil de la journée (mêle passé et futur), une grande phrase de l'agent (dépend de son texte) et des cartes sur fond teinté (trop coloré) ; garder les onglets (cachent les automatisations ou la mission).
+- Validation : docs/validation/components/ProfilePanel-v2.html (par délégation de l'utilisateur). Stories `ParDefaut`, `LigneDepliable`, `Reste`.
