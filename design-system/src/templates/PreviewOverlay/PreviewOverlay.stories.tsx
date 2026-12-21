@@ -5,483 +5,349 @@ import { FloatingPill } from "../../components/FloatingPill/FloatingPill";
 import { Mark } from "../../components/Mark/Mark";
 import { Stack } from "../../components/Stack/Stack";
 import { Text } from "../../components/Text/Text";
-import {
-	PreviewOverlay,
-	type PreviewSheet,
-	type PreviewSheetsProps,
-} from "./PreviewOverlay";
+import { PreviewOverlay, type PreviewSheet, type PreviewSheetsProps } from "./PreviewOverlay";
 
 /**
  * Dans l'app, la fenêtre est transparente et le système floute ce qui est derrière. Ici, un fond de bureau factice
  * passe sous le calque, flouté par la story seulement (le gabarit n'en pose aucun).
  */
 const meta: Meta<typeof PreviewOverlay> = {
-	title: "Templates/PreviewOverlay",
-	component: PreviewOverlay,
-	parameters: { layout: "fullscreen" },
-	decorators: [
-		(Story) => (
-			<div className="relative h-[640px] overflow-hidden bg-[linear-gradient(135deg,#5b7fa6,#8fa9c4_45%,#c9b79c)]">
-				<div className="absolute inset-0 backdrop-blur-md" />
-				<div className="absolute inset-0 [transform:translateZ(0)]">
-					{Story()}
-				</div>
-			</div>
-		),
-	],
-	args: {
-		label: "Réponse à Paul",
-		fields: [
-			{ label: "À", value: "Paul Martin" },
-			{ label: "Objet", value: "Re: Livraison du lot 3" },
-		],
-		sources: {
-			label: "Repris de la mémoire",
-			items: ["compte rendu du 17 déc.", "ticket PRJ-412"],
-		},
-		onDismiss: fn(),
-	},
-	render: (args) => (
-		<PreviewOverlay
-			{...args}
-			pill={
-				<FloatingPill
-					name="Alfred"
-					state={{
-						kind: "ask",
-						message: "Je l'envoie ?",
-						actions: [
-							{ id: "send", label: "Envoyer", isPrimary: true },
-							{ id: "edit", label: "Modifier" },
-							{ id: "cancel", label: "Annuler" },
-						],
-						hint: "ou dites « envoie »",
-					}}
-				/>
-			}
-		>
-			<Stack gap={12}>
-				<Text>Bonjour Paul,</Text>
-				<Text>
-					La livraison du lot 3 glisse à{" "}
-					<Mark source="compte rendu du 17 déc.">mardi 23</Mark>. Les tests de
-					recette ont révélé{" "}
-					<Mark source="ticket PRJ-412">un défaut sur l'export</Mark>, corrigé
-					hier.
-				</Text>
-				<Text>Je te confirme l'heure mardi matin.</Text>
-				<Text>Alexandre</Text>
-			</Stack>
-		</PreviewOverlay>
-	),
+  title: "Templates/PreviewOverlay",
+  component: PreviewOverlay,
+  parameters: { layout: "fullscreen" },
+  decorators: [
+    (Story) => (
+      <div className="relative h-[640px] overflow-hidden bg-[linear-gradient(135deg,#5b7fa6,#8fa9c4_45%,#c9b79c)]">
+        <div className="absolute inset-0 backdrop-blur-md" />
+        <div className="absolute inset-0 [transform:translateZ(0)]">{Story()}</div>
+      </div>
+    ),
+  ],
+  args: {
+    label: "Réponse à Paul",
+    fields: [
+      { label: "À", value: "Paul Martin" },
+      { label: "Objet", value: "Re: Livraison du lot 3" },
+    ],
+    sources: { label: "Repris de la mémoire", items: ["compte rendu du 17 déc.", "ticket PRJ-412"] },
+    onDismiss: fn(),
+  },
+  render: (args) => (
+    <PreviewOverlay
+      {...args}
+      pill={
+        <FloatingPill
+          name="Alfred"
+          state={{
+            kind: "ask",
+            message: "Je l'envoie ?",
+            actions: [
+              { id: "send", label: "Envoyer", isPrimary: true },
+              { id: "edit", label: "Modifier" },
+              { id: "cancel", label: "Annuler" },
+            ],
+            hint: "ou dites « envoie »",
+          }}
+        />
+      }
+    >
+      <Stack gap={12}>
+        <Text>Bonjour Paul,</Text>
+        <Text>
+          La livraison du lot 3 glisse à <Mark source="compte rendu du 17 déc.">mardi 23</Mark>. Les tests de recette ont révélé{" "}
+          <Mark source="ticket PRJ-412">un défaut sur l'export</Mark>, corrigé hier.
+        </Text>
+        <Text>Je te confirme l'heure mardi matin.</Text>
+        <Text>Alexandre</Text>
+      </Stack>
+    </PreviewOverlay>
+  ),
 };
 export default meta;
 type Story = StoryObj<typeof PreviewOverlay>;
 
 /** Courriel préparé : champs, corps avec passages repris, sources en pied ; la pastille d'action en bas. */
 export const Courriel: Story = {
-	play: async ({ canvasElement, args }) => {
-		const c = within(canvasElement);
-		const sheet = c.getByRole("article", { name: "Réponse à Paul" });
-		await expect(sheet).toHaveAccessibleDescription(
-			"Repris de la mémoire : compte rendu du 17 déc. · ticket PRJ-412",
-		);
-		await expect(within(sheet).getByText("Objet")).toBeInTheDocument();
-		await expect(sheet.querySelectorAll("mark")).toHaveLength(2);
-		// Le fond du calque reste transparent : le flou vient de la fenêtre.
-		const overlay = sheet.closest(".fixed") as HTMLElement;
-		await expect(getComputedStyle(overlay).backgroundColor).toBe(
-			"rgba(0, 0, 0, 0)",
-		);
-		// La pastille est sous la feuille, centrée.
-		const pill = c.getByRole("region", { name: "Alfred" });
-		await expect(pill.getBoundingClientRect().top).toBeGreaterThan(
-			sheet.getBoundingClientRect().bottom,
-		);
-		await userEvent.click(c.getByRole("button", { name: "Modifier" }));
-		await userEvent.keyboard("{Escape}");
-		await expect(args.onDismiss).toHaveBeenCalledOnce();
-	},
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    const sheet = c.getByRole("article", { name: "Réponse à Paul" });
+    await expect(sheet).toHaveAccessibleDescription("Repris de la mémoire : compte rendu du 17 déc. · ticket PRJ-412");
+    await expect(within(sheet).getByText("Objet")).toBeInTheDocument();
+    await expect(sheet.querySelectorAll("mark")).toHaveLength(2);
+    // Le fond du calque reste transparent : le flou vient de la fenêtre.
+    const overlay = sheet.closest(".fixed") as HTMLElement;
+    await expect(getComputedStyle(overlay).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    // La pastille est sous la feuille, centrée.
+    const pill = c.getByRole("region", { name: "Alfred" });
+    await expect(pill.getBoundingClientRect().top).toBeGreaterThan(sheet.getBoundingClientRect().bottom);
+    await userEvent.click(c.getByRole("button", { name: "Modifier" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onDismiss).toHaveBeenCalledOnce();
+  },
 };
 
 /** Sans champs ni sources : la feuille montre le corps seul. */
 export const TexteSeul: Story = {
-	args: { label: "Résumé", fields: [], sources: { items: [] } },
-	play: async ({ canvasElement }) => {
-		const sheet = within(canvasElement).getByRole("article", {
-			name: "Résumé",
-		});
-		await expect(sheet.querySelector("dl")).toBeNull();
-		await expect(sheet).not.toHaveAttribute("aria-describedby");
-	},
+  args: { label: "Résumé", fields: [], sources: { items: [] } },
+  play: async ({ canvasElement }) => {
+    const sheet = within(canvasElement).getByRole("article", { name: "Résumé" });
+    await expect(sheet.querySelector("dl")).toBeNull();
+    await expect(sheet).not.toHaveAttribute("aria-describedby");
+  },
 };
 
 /** Contenu long : la feuille tient dans l'écran, son corps défile ; la pastille reste visible. */
 export const ContenuLong: Story = {
-	args: { label: "Compte rendu" },
-	render: (args) => (
-		<PreviewOverlay
-			{...args}
-			pill={
-				<FloatingPill
-					name="Alfred"
-					state={{
-						kind: "ask",
-						message: "Je l'envoie ?",
-						actions: [{ id: "send", label: "Envoyer", isPrimary: true }],
-					}}
-				/>
-			}
-		>
-			<Stack gap={12}>
-				{Array.from({ length: 30 }, (_, i) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: paragraphes factices.
-					<Text key={i}>
-						Paragraphe {i + 1} du compte rendu, assez long pour remplir la
-						feuille et la faire défiler.
-					</Text>
-				))}
-			</Stack>
-		</PreviewOverlay>
-	),
-	play: async ({ canvasElement }) => {
-		const c = within(canvasElement);
-		const pill = c.getByRole("region", { name: "Alfred" });
-		const frame = canvasElement.querySelector(".fixed") as HTMLElement;
-		await expect(pill.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-			frame.getBoundingClientRect().bottom,
-		);
-	},
+  args: { label: "Compte rendu" },
+  render: (args) => (
+    <PreviewOverlay {...args} pill={<FloatingPill name="Alfred" state={{ kind: "ask", message: "Je l'envoie ?", actions: [{ id: "send", label: "Envoyer", isPrimary: true }] }} />}>
+      <Stack gap={12}>
+        {Array.from({ length: 30 }, (_, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: paragraphes factices.
+          <Text key={i}>Paragraphe {i + 1} du compte rendu, assez long pour remplir la feuille et la faire défiler.</Text>
+        ))}
+      </Stack>
+    </PreviewOverlay>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const pill = c.getByRole("region", { name: "Alfred" });
+    const frame = canvasElement.querySelector(".fixed") as HTMLElement;
+    await expect(pill.getBoundingClientRect().bottom).toBeLessThanOrEqual(frame.getBoundingClientRect().bottom);
+  },
 };
 
 /** Page factice de 1 280 × 800 px, plus grande que la feuille. */
 const MAQUETTE = `data:image/svg+xml,${encodeURIComponent(
-	'<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800"><rect width="1280" height="800" fill="#f6f7f9"/><rect width="220" height="800" fill="#e6e9ee"/><rect x="252" y="32" width="320" height="28" rx="6" fill="#c9d0da"/><rect x="252" y="92" width="996" height="676" rx="8" fill="#ffffff" stroke="#d5dae2"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800"><rect width="1280" height="800" fill="#f6f7f9"/><rect width="220" height="800" fill="#e6e9ee"/><rect x="252" y="32" width="320" height="28" rx="6" fill="#c9d0da"/><rect x="252" y="92" width="996" height="676" rx="8" fill="#ffffff" stroke="#d5dae2"/></svg>',
 )}`;
 
 const valider = (
-	<FloatingPill
-		name="Alfred"
-		state={{
-			kind: "ask",
-			message: "Valider ?",
-			actions: [
-				{ id: "ok", label: "Valider", isPrimary: true },
-				{ id: "edit", label: "Modifier" },
-			],
-		}}
-	/>
+  <FloatingPill
+    name="Alfred"
+    state={{ kind: "ask", message: "Valider ?", actions: [{ id: "ok", label: "Valider", isPrimary: true }, { id: "edit", label: "Modifier" }] }}
+  />
 );
 
 /** Maquette à juger : la feuille s'élargit, l'image y tient en entier dans sa largeur (D-712). */
 export const Maquette: Story = {
-	args: {
-		label: "Maquette : Builds",
-		fields: [],
-		sources: { items: [] },
-		image: { src: MAQUETTE, alt: "Maquette de la page Builds" },
-	},
-	render: (args) => (
-		<PreviewOverlay {...args} pill={valider}>
-			<Text>Une liste des builds, le journal à droite.</Text>
-		</PreviewOverlay>
-	),
-	play: async ({ canvasElement }) => {
-		const c = within(canvasElement);
-		const img = await c.findByRole("img", {
-			name: "Maquette de la page Builds",
-		});
-		const sheet = c.getByRole("article", { name: "Maquette : Builds" });
-		await expect(sheet.getBoundingClientRect().width).toBeGreaterThan(720);
-		await waitFor(() =>
-			expect(img.getBoundingClientRect().width).toBeGreaterThan(720),
-		);
-		await expect(img.getBoundingClientRect().width).toBeLessThanOrEqual(
-			sheet.getBoundingClientRect().width,
-		);
-		const frame = canvasElement.querySelector(".fixed") as HTMLElement;
-		const pill = c.getByRole("region", { name: "Alfred" });
-		await expect(pill.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-			frame.getBoundingClientRect().bottom,
-		);
-	},
+  args: { label: "Maquette : Builds", fields: [], sources: { items: [] }, image: { src: MAQUETTE, alt: "Maquette de la page Builds" } },
+  render: (args) => (
+    <PreviewOverlay {...args} pill={valider}>
+      <Text>Une liste des builds, le journal à droite.</Text>
+    </PreviewOverlay>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const img = await c.findByRole("img", { name: "Maquette de la page Builds" });
+    const sheet = c.getByRole("article", { name: "Maquette : Builds" });
+    await expect(sheet.getBoundingClientRect().width).toBeGreaterThan(720);
+    await waitFor(() => expect(img.getBoundingClientRect().width).toBeGreaterThan(720));
+    await expect(img.getBoundingClientRect().width).toBeLessThanOrEqual(sheet.getBoundingClientRect().width);
+    const frame = canvasElement.querySelector(".fixed") as HTMLElement;
+    const pill = c.getByRole("region", { name: "Alfred" });
+    await expect(pill.getBoundingClientRect().bottom).toBeLessThanOrEqual(frame.getBoundingClientRect().bottom);
+  },
 };
 
 /** L'app lit encore l'image : les actions sont déjà là. */
 export const MaquetteEnLecture: Story = {
-	args: {
-		label: "Maquette : Builds",
-		fields: [],
-		sources: { items: [] },
-		image: { alt: "Maquette", status: "loading" },
-	},
-	render: (args) => <PreviewOverlay {...args} pill={valider} />,
-	play: async ({ canvasElement }) => {
-		const c = within(canvasElement);
-		await expect(
-			canvasElement.querySelector('[data-image-state="loading"]'),
-		).not.toBeNull();
-		await expect(c.getByRole("button", { name: "Valider" })).toBeEnabled();
-	},
+  args: { label: "Maquette : Builds", fields: [], sources: { items: [] }, image: { alt: "Maquette", status: "loading" } },
+  render: (args) => <PreviewOverlay {...args} pill={valider} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(canvasElement.querySelector('[data-image-state="loading"]')).not.toBeNull();
+    await expect(c.getByRole("button", { name: "Valider" })).toBeEnabled();
+  },
 };
 
 const relire = fn();
 
 /** Lecture en échec : dite dans la feuille, avec « Réessayer ». */
 export const MaquetteEnEchec: Story = {
-	args: {
-		label: "Maquette : Builds",
-		fields: [],
-		sources: { items: [] },
-		image: { alt: "Maquette", status: "error", onRetry: relire },
-	},
-	render: (args) => <PreviewOverlay {...args} pill={valider} />,
-	play: async ({ canvasElement }) => {
-		const c = within(canvasElement);
-		relire.mockClear();
-		await userEvent.click(c.getByRole("button", { name: /Réessayer/ }));
-		await expect(relire).toHaveBeenCalledOnce();
-		await expect(c.getByRole("button", { name: "Valider" })).toBeEnabled();
-	},
+  args: { label: "Maquette : Builds", fields: [], sources: { items: [] }, image: { alt: "Maquette", status: "error", onRetry: relire } },
+  render: (args) => <PreviewOverlay {...args} pill={valider} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    relire.mockClear();
+    await userEvent.click(c.getByRole("button", { name: /Réessayer/ }));
+    await expect(relire).toHaveBeenCalledOnce();
+    await expect(c.getByRole("button", { name: "Valider" })).toBeEnabled();
+  },
 };
 
 const MAIL: PreviewSheet = {
-	id: "mail",
-	caption: "Claire Fournier, aujourd'hui à 16:52",
-	title: "Devis 2026-118 : deux points avant signature",
-	children: (
-		<Stack gap={12}>
-			<Text>Bonjour,</Text>
-			<Text>
-				Merci pour le devis reçu hier. Le montant nous convient et nous voulons
-				signer avant vendredi. Il reste deux points à régler.
-			</Text>
-			<Text>
-				La formation compte une seule journée. Nous sommes douze : pouvez-vous
-				en prévoir deux, par groupes de six ?
-			</Text>
-			<Text>Bonne fin de journée,</Text>
-			<Text>Claire Fournier</Text>
-		</Stack>
-	),
+  id: "mail",
+  caption: "Claire Fournier, aujourd'hui à 16:52",
+  title: "Devis 2026-118 : deux points avant signature",
+  children: (
+    <Stack gap={12}>
+      <Text>Bonjour,</Text>
+      <Text>Merci pour le devis reçu hier. Le montant nous convient et nous voulons signer avant vendredi. Il reste deux points à régler.</Text>
+      <Text>La formation compte une seule journée. Nous sommes douze : pouvez-vous en prévoir deux, par groupes de six ?</Text>
+      <Text>Bonne fin de journée,</Text>
+      <Text>Claire Fournier</Text>
+    </Stack>
+  ),
 };
 const REPONSE: PreviewSheet = {
-	id: "reponse",
-	caption: "Votre réponse à Claire Fournier, pas encore envoyée",
-	title: "Re : Devis 2026-118 : deux points avant signature",
-	children: (
-		<Stack gap={12}>
-			<Text>Bonjour Claire,</Text>
-			<Text>
-				C'est d'accord pour les deux points. Je vous envoie le devis corrigé
-				demain avant midi.
-			</Text>
-			<Text>Bonne soirée,</Text>
-			<Text>Alexandre</Text>
-		</Stack>
-	),
+  id: "reponse",
+  caption: "Votre réponse à Claire Fournier, pas encore envoyée",
+  title: "Re : Devis 2026-118 : deux points avant signature",
+  children: (
+    <Stack gap={12}>
+      <Text>Bonjour Claire,</Text>
+      <Text>C'est d'accord pour les deux points. Je vous envoie le devis corrigé demain avant midi.</Text>
+      <Text>Bonne soirée,</Text>
+      <Text>Alexandre</Text>
+    </Stack>
+  ),
 };
-const AGENDA: PreviewSheet = {
-	id: "agenda",
-	caption: "Votre calendrier",
-	title: "Mardi 22 décembre",
-	children: <Text>9:00 Point d'équipe</Text>,
-};
-const TICKETS: PreviewSheet[] = ["PORT-214", "PORT-187", "PORT-221"].map(
-	(id) => ({
-		id,
-		caption: `Ticket ${id}`,
-		title: `Export du devis ${id}`,
-		children: <Text>Attendu : le tableau continue sur la page suivante.</Text>,
-	}),
-);
+const AGENDA: PreviewSheet = { id: "agenda", caption: "Votre calendrier", title: "Mardi 22 décembre", children: <Text>9:00 Point d'équipe</Text> };
+const TICKETS: PreviewSheet[] = ["PORT-214", "PORT-187", "PORT-221"].map((id) => ({
+  id,
+  caption: `Ticket ${id}`,
+  title: `Export du devis ${id}`,
+  children: <Text>Attendu : le tableau continue sur la page suivante.</Text>,
+}));
 
 const fermer = fn();
 
 /** Plein écran, comme dans l'app : la feuille de devant est tenue ici. */
 function Feuilles({ frontId, ...props }: PreviewSheetsProps) {
-	const [front, setFront] = useState(frontId);
-	return (
-		<PreviewOverlay
-			{...props}
-			{...(front ? { frontId: front } : {})}
-			onBrowse={setFront}
-			onDismiss={fermer}
-		/>
-	);
+  const [front, setFront] = useState(frontId);
+  return <PreviewOverlay {...props} {...(front ? { frontId: front } : {})} onBrowse={setFront} onDismiss={fermer} />;
 }
 
-const front = (canvas: HTMLElement) =>
-	canvas.querySelectorAll('[data-place="front"]');
+const front = (canvas: HTMLElement) => canvas.querySelectorAll('[data-place="front"]');
 
 /** Un contenu : une feuille au centre, une petite ligne, un titre, le texte. Aucun bouton. Échap ferme, sans clic avant. */
 export const UneFeuille: Story = {
-	render: () => <Feuilles sheets={[MAIL]} />,
-	play: async ({ canvasElement }) => {
-		fermer.mockClear();
-		const c = within(canvasElement);
-		await expect(
-			c.getByRole("article", { name: MAIL.title }),
-		).toBeInTheDocument();
-		await expect(
-			c.getByRole("heading", { name: MAIL.title }),
-		).toBeInTheDocument();
-		await expect(c.queryByRole("button")).toBeNull();
-		// Le fond reste transparent : le flou vient de la fenêtre.
-		await expect(
-			getComputedStyle(
-				canvasElement.querySelector(".socle-sheets") as HTMLElement,
-			).backgroundColor,
-		).toBe("rgba(0, 0, 0, 0)");
-		await userEvent.keyboard("{Escape}");
-		await expect(fermer).toHaveBeenCalledOnce();
-	},
+  render: () => <Feuilles sheets={[MAIL]} />,
+  play: async ({ canvasElement }) => {
+    fermer.mockClear();
+    const c = within(canvasElement);
+    await expect(c.getByRole("article", { name: MAIL.title })).toBeInTheDocument();
+    await expect(c.getByRole("heading", { name: MAIL.title })).toBeInTheDocument();
+    await expect(c.queryByRole("button")).toBeNull();
+    // Le fond reste transparent : le flou vient de la fenêtre.
+    await expect(getComputedStyle(canvasElement.querySelector(".socle-sheets") as HTMLElement).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    await userEvent.keyboard("{Escape}");
+    await expect(fermer).toHaveBeenCalledOnce();
+  },
 };
 
 /** À voir ensemble : deux feuilles côte à côte, même haut et même hauteur ; la place de la pastille reste libre. */
 export const DeuxFeuilles: Story = {
-	render: () => <Feuilles sheets={[MAIL, REPONSE]} arrangement="row" />,
-	play: async ({ canvasElement }) => {
-		const [a, b] = Array.from(front(canvasElement)).map((sheet) =>
-			sheet.getBoundingClientRect(),
-		);
-		if (!a || !b) throw new Error("Deux feuilles attendues");
-		await expect(b.left).toBeGreaterThan(a.right);
-		await expect(Math.abs(a.width - b.width)).toBeLessThan(1);
-		await waitFor(() =>
-			expect(within(canvasElement).queryByRole("button")).toBeNull(),
-		);
-	},
+  render: () => <Feuilles sheets={[MAIL, REPONSE]} arrangement="row" />,
+  play: async ({ canvasElement }) => {
+    const [a, b] = Array.from(front(canvasElement)).map((sheet) => sheet.getBoundingClientRect());
+    if (!a || !b) throw new Error("Deux feuilles attendues");
+    await expect(b.left).toBeGreaterThan(a.right);
+    await expect(Math.abs(a.width - b.width)).toBeLessThan(1);
+    await waitFor(() => expect(within(canvasElement).queryByRole("button")).toBeNull());
+  },
 };
 
 /** Trois contenus : trois feuilles sur un grand écran ; sinon deux, et la troisième dépasse derrière. Flèche droite : elle vient. */
 export const TroisFeuilles: Story = {
-	render: () => <Feuilles sheets={[MAIL, REPONSE, AGENDA]} arrangement="row" />,
-	play: async ({ canvasElement }) => {
-		const large = window.matchMedia("(min-width: 1920px)").matches;
-		await expect(front(canvasElement)).toHaveLength(large ? 3 : 2);
-		if (large) return;
-		await expect(
-			within(canvasElement).queryByRole("article", {
-				name: "Mardi 22 décembre",
-			}),
-		).toBeNull();
-		await userEvent.keyboard("{ArrowRight}");
-		await expect(
-			within(canvasElement).getByRole("article", { name: "Mardi 22 décembre" }),
-		).toBeInTheDocument();
-	},
+  render: () => <Feuilles sheets={[MAIL, REPONSE, AGENDA]} arrangement="row" />,
+  play: async ({ canvasElement }) => {
+    const large = window.matchMedia("(min-width: 1920px)").matches;
+    await expect(front(canvasElement)).toHaveLength(large ? 3 : 2);
+    if (large) return;
+    await expect(within(canvasElement).queryByRole("article", { name: "Mardi 22 décembre" })).toBeNull();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(within(canvasElement).getByRole("article", { name: "Mardi 22 décembre" })).toBeInTheDocument();
+  },
 };
 
 /** À parcourir : une devant, les autres derrière, leur texte caché. Flèches ou clic sur celle de derrière. */
 export const Pile: Story = {
-	render: () => <Feuilles sheets={TICKETS} />,
-	play: async ({ canvasElement }) => {
-		fermer.mockClear();
-		const shown = () => front(canvasElement)[0]?.getAttribute("aria-label");
-		await expect(shown()).toBe("Export du devis PORT-214");
-		await userEvent.keyboard("{ArrowRight}");
-		await expect(shown()).toBe("Export du devis PORT-187");
-		await userEvent.keyboard("{ArrowLeft}");
-		await expect(shown()).toBe("Export du devis PORT-214");
-		await userEvent.click(
-			canvasElement.querySelector('[data-place="after"]') as HTMLElement,
-		);
-		await expect(shown()).toBe("Export du devis PORT-187");
-		await expect(fermer).not.toHaveBeenCalled();
-	},
+  render: () => <Feuilles sheets={TICKETS} />,
+  play: async ({ canvasElement }) => {
+    fermer.mockClear();
+    const shown = () => front(canvasElement)[0]?.getAttribute("aria-label");
+    await expect(shown()).toBe("Export du devis PORT-214");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(shown()).toBe("Export du devis PORT-187");
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(shown()).toBe("Export du devis PORT-214");
+    await userEvent.click(canvasElement.querySelector('[data-place="after"]') as HTMLElement);
+    await expect(shown()).toBe("Export du devis PORT-187");
+    await expect(fermer).not.toHaveBeenCalled();
+  },
 };
 
 /** Une photo dessinée, en image en ligne : aucun fichier ni réseau. */
 function photo(index: number, portrait = false): string {
-	const [w, h] = portrait ? [400, 600] : [600, 400];
-	const skies = ["#9cc3e8", "#7fb2e5", "#f29a6b", "#1c2541", "#d7dde6"];
-	const sky = skies[index % skies.length];
-	const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${sky}"/><path d="M0 ${h * 0.62} L${w * 0.2} ${h * 0.35} L${w * 0.45} ${h * 0.55} L${w * 0.7} ${h * 0.3} L${w} ${h * 0.58} V${h} H0Z" fill="#5d7a8c"/><path d="M0 ${h * 0.8} Q${w / 2} ${h * 0.68} ${w} ${h * 0.78} V${h} H0Z" fill="#3e5a4a"/><text x="24" y="56" font-size="40" font-family="sans-serif" fill="#fff">${index + 1}</text></svg>`;
-	return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  const [w, h] = portrait ? [400, 600] : [600, 400];
+  const skies = ["#9cc3e8", "#7fb2e5", "#f29a6b", "#1c2541", "#d7dde6"];
+  const sky = skies[index % skies.length];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${sky}"/><path d="M0 ${h * 0.62} L${w * 0.2} ${h * 0.35} L${w * 0.45} ${h * 0.55} L${w * 0.7} ${h * 0.3} L${w} ${h * 0.58} V${h} H0Z" fill="#5d7a8c"/><path d="M0 ${h * 0.8} Q${w / 2} ${h * 0.68} ${w} ${h * 0.78} V${h} H0Z" fill="#3e5a4a"/><text x="24" y="56" font-size="40" font-family="sans-serif" fill="#fff">${index + 1}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 const ALBUM: PreviewSheet[] = [
-	"Le chalet au matin",
-	"Boris au sommet",
-	"Le lac de Roy",
-	"Pique-nique",
-	"Boris et Inès au lac",
-	"La cascade",
-	"Coucher de soleil",
-	"Le feu de camp",
-	"Brume sur la vallée",
-	"Le retour",
+  "Le chalet au matin",
+  "Boris au sommet",
+  "Le lac de Roy",
+  "Pique-nique",
+  "Boris et Inès au lac",
+  "La cascade",
+  "Coucher de soleil",
+  "Le feu de camp",
+  "Brume sur la vallée",
+  "Le retour",
 ].map((title, index) => ({
-	id: `photo-${index + 1}`,
-	title,
-	caption: index < 8 ? "samedi" : "dimanche",
-	image: { alt: title, src: photo(index, index === 5) },
+  id: `photo-${index + 1}`,
+  title,
+  caption: index < 8 ? "samedi" : "dimanche",
+  image: { alt: title, src: photo(index, index === 5) },
 }));
 
-const label = (canvas: HTMLElement) =>
-	canvas.querySelector(".socle-present-label b")?.textContent;
+const label = (canvas: HTMLElement) => canvas.querySelector(".socle-present-label b")?.textContent;
 
 /** Une suite : un élément en grand, la bande des numéros en haut, « 4 / 10 ». Flèches, Début et Fin, un numéro puis Entrée ; pas de boucle. */
 export const Presentation: Story = {
-	render: () => <Feuilles sheets={ALBUM} arrangement="present" />,
-	play: async ({ canvasElement }) => {
-		fermer.mockClear();
-		const c = within(canvasElement);
-		await expect(label(canvasElement)).toBe("1 / 10");
-		await expect(
-			c.getByRole("figure", { name: "Le chalet au matin" }),
-		).toBeInTheDocument();
-		await expect(c.queryByRole("button")).toBeNull();
-		await expect(
-			canvasElement.querySelectorAll(".socle-present-thumb"),
-		).toHaveLength(10);
-		await userEvent.keyboard("{ArrowRight}");
-		await expect(label(canvasElement)).toBe("2 / 10");
-		await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
-		await expect(label(canvasElement)).toBe("1 / 10");
-		await userEvent.keyboard("{End}{ArrowRight}");
-		await expect(label(canvasElement)).toBe("10 / 10");
-		await userEvent.keyboard("5{Enter}");
-		await expect(
-			c.getByRole("figure", { name: "Boris et Inès au lac" }),
-		).toBeInTheDocument();
-		await userEvent.click(
-			canvasElement.querySelectorAll(".socle-present-thumb")[1] as HTMLElement,
-		);
-		await expect(label(canvasElement)).toBe("2 / 10");
-		await expect(fermer).not.toHaveBeenCalled();
-		await userEvent.keyboard("{Escape}");
-		await expect(fermer).toHaveBeenCalledOnce();
-	},
+  render: () => <Feuilles sheets={ALBUM} arrangement="present" />,
+  play: async ({ canvasElement }) => {
+    fermer.mockClear();
+    const c = within(canvasElement);
+    await expect(label(canvasElement)).toBe("1 / 10");
+    await expect(c.getByRole("figure", { name: "Le chalet au matin" })).toBeInTheDocument();
+    await expect(c.queryByRole("button")).toBeNull();
+    await expect(canvasElement.querySelectorAll(".socle-present-thumb")).toHaveLength(10);
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(label(canvasElement)).toBe("2 / 10");
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+    await expect(label(canvasElement)).toBe("1 / 10");
+    await userEvent.keyboard("{End}{ArrowRight}");
+    await expect(label(canvasElement)).toBe("10 / 10");
+    await userEvent.keyboard("5{Enter}");
+    await expect(c.getByRole("figure", { name: "Boris et Inès au lac" })).toBeInTheDocument();
+    await userEvent.click(canvasElement.querySelectorAll(".socle-present-thumb")[1] as HTMLElement);
+    await expect(label(canvasElement)).toBe("2 / 10");
+    await expect(fermer).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    await expect(fermer).toHaveBeenCalledOnce();
+  },
 };
 
 /** Une longue suite de contenus à lire : la feuille habituelle en grand ; la bande garde 13 vignettes autour de celle de devant. */
 export const PresentationLongue: Story = {
-	render: () => (
-		<Feuilles
-			sheets={Array.from(
-				{ length: 30 },
-				(_, index) =>
-					({
-						...TICKETS[index % 3],
-						id: `t${index}`,
-						title: `Ticket ${index + 1}`,
-					}) as PreviewSheet,
-			)}
-			arrangement="present"
-			frontId="t20"
-		/>
-	),
-	play: async ({ canvasElement }) => {
-		await expect(label(canvasElement)).toBe("21 / 30");
-		await expect(
-			canvasElement.querySelectorAll(".socle-present-thumb"),
-		).toHaveLength(13);
-		await expect(
-			within(canvasElement).getByRole("article", { name: "Ticket 21" }),
-		).toBeInTheDocument();
-		await userEvent.keyboard("{Home}");
-		await expect(label(canvasElement)).toBe("1 / 30");
-	},
+  render: () => (
+    <Feuilles
+      sheets={Array.from({ length: 30 }, (_, index) => ({ ...TICKETS[index % 3], id: `t${index}`, title: `Ticket ${index + 1}` }) as PreviewSheet)}
+      arrangement="present"
+      frontId="t20"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(label(canvasElement)).toBe("21 / 30");
+    await expect(canvasElement.querySelectorAll(".socle-present-thumb")).toHaveLength(13);
+    await expect(within(canvasElement).getByRole("article", { name: "Ticket 21" })).toBeInTheDocument();
+    await userEvent.keyboard("{Home}");
+    await expect(label(canvasElement)).toBe("1 / 30");
+  },
 };
