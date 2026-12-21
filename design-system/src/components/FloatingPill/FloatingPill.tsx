@@ -2,11 +2,12 @@
  * Pastille et carte flottantes : un assistant qui parle à l'utilisateur hors de la fenêtre de l'app, dans une fenêtre
  * transparente sans bordure posée au bas de l'écran. Spec : FloatingPill.spec.md. Décisions : D-683 à D-689.
  * - Surface sombre dans les deux modes (D-683) : `data-socle-scheme="dark"` applique les tokens du mode sombre au
- *   contenu ; Button, Badge, Avatar et Spinner y restent ceux du socle.
+ *   contenu ; Button, Badge et Avatar y restent ceux du socle.
  * - FloatingPill (D-684) : capsule d'une ligne, cinq états (écoute, saisie, réflexion, fait, demande).
  * - Conversation à la voix (D-694) : état `speaking` (l'assistant parle, flux de sa voix à l'accent) et actions
  *   facultatives pendant l'écoute et la réflexion (« Terminer »).
- * - Largeur fixe (D-709) : 400 px pour toutes les surfaces et dans tous les états, sans jamais se comprimer à la largeur
+ * - Largeur fixe (D-709, D-713) : la même pour toutes les surfaces et dans tous les états, 400 px ou celle que
+ *   `FloatingWindow` donne d'après l'écran, sans jamais se comprimer à la largeur
  *   de leur fenêtre (D-701). Le texte va à la ligne : rien ne saute de côté pendant qu'on parle.
  * - Prise à la souris (D-709) : la surface montre la main ; l'app déplace la fenêtre.
  * - FloatingCard (D-685) : la carte de question, qui grandit vers le haut depuis le bas de la fenêtre.
@@ -19,6 +20,7 @@ import {
   type KeyboardEvent,
   type MemoExoticComponent,
   type ReactNode,
+  type Ref,
   memo,
   useEffect,
   useId,
@@ -29,13 +31,10 @@ import { Button as RACButton } from "react-aria-components/Button";
 import { ListBox, ListBoxItem } from "react-aria-components/ListBox";
 import { BookOpen, Check, Clock, ExternalArrow, Pencil, Search, X } from "../../icons";
 import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
-import type { Hue } from "../../lib/hue";
 import { useMessages } from "../../provider/SocleProvider";
 import { Avatar } from "../Avatar/Avatar";
 import { Badge, type StatusTone } from "../Badge/Badge";
 import { Button } from "../Button/Button";
-import { IconButton } from "../IconButton/IconButton";
-import { Spinner } from "../Spinner/Spinner";
 
 /** Une action de la pastille ou de la carte : un bouton à texte. */
 export interface FloatingAction {
@@ -49,10 +48,9 @@ export interface FloatingAction {
   icon?: ReactNode;
 }
 
-/** Avatar de celui qui parle ou travaille : icône et teinte, dans tous les états (D-709). */
+/** Avatar de celui qui parle ou travaille : son icône, dans tous les états (D-709). Couleur fixe (D-713). */
 export interface FloatingFace {
   icon?: ReactNode;
-  hue?: Hue;
 }
 
 /** Ce que montre la pastille compacte (D-684). */
@@ -60,6 +58,11 @@ export type FloatingPillState = FloatingFace & FloatingPillContent;
 
 /** Contenu d'un état. */
 export type FloatingPillContent =
+  | {
+      kind: "idle";
+      /** L'assistant attend : « Je vous écoute dès que vous parlez » (D-713). Jamais le travail des agents : leur avatar le dit. */
+      message: string;
+    }
   | {
       kind: "listening";
       /** Niveaux récents du micro, de 0 à 1, du plus ancien au plus récent (7 au plus servent). Sans niveaux : les barres ondulent. */
@@ -156,14 +159,13 @@ export interface FloatingAgent {
   id: string;
   /** Nom de l'agent, ou libellé de l'activité, 40 caractères au plus : nom accessible et info-bulle. */
   name: string;
-  /** Il travaille : un anneau à l'accent tourne autour de l'avatar. */
+  /** Il travaille : un anneau (`--running`) tourne autour de l'avatar. */
   isWorking?: boolean;
   avatarSrc?: string;
   /** Icône à la place des initiales, comme `Avatar` : le métier de l'agent. */
   icon?: ReactNode;
-  hue?: Hue;
   /** Signe d'activité à la place de l'avatar : une activité de l'assistant lui-même. */
-  sign?: FloatingActivityKind;
+  sign?: Exclude<FloatingActivityKind, "working">;
   /** Niveaux du son, avec `sign="listening"`. */
   levels?: readonly number[];
 }
@@ -184,36 +186,33 @@ export interface FloatingTask {
   title: string;
   /** Où il en est : « Mail 6 sur 10 ». */
   detail?: string;
-  /** Début, en millisecondes depuis l'époque : « Depuis 3 min ». */
-  startedAt?: number;
   /** Pas encore commencée : « En attente » à la place de « En cours ». */
   isWaiting?: boolean;
-  /** Actions au bout de la ligne, 2 au plus, avec icône : « Arrêter ». */
+  /** Actions au survol et au focus de la ligne, 2 au plus, avec icône : « Arrêter » (D-713). */
   actions?: readonly FloatingAction[];
 }
 
 export interface FloatingTasksProps {
   /** Nom de l'agent. */
   name: string;
-  avatarSrc?: string;
-  icon?: ReactNode;
-  hue?: Hue;
   /** Vide : « Aucune tâche en cours ». */
   tasks: readonly FloatingTask[];
   /** « Ouvrir » dans l'en-tête : la conversation de l'agent. */
   onOpen?: () => void;
   /** Clic sur l'action d'une tâche. */
   onAction?: (taskId: string, actionId: string) => void;
-  /** « Fermer » et Échap. */
+  /** Échap. Un second clic sur l'avatar de l'agent ferme aussi : l'app le tient (D-713). */
   onClose?: () => void;
 }
 
 export interface FloatingPillProps {
   /** Nom de l'agent ou de l'app : nom accessible de la pastille et initiales de l'avatar. */
   name: string;
-  /** Image de l'avatar, 32 px. */
+  /** Image de l'avatar, 30 px. */
   avatarSrc?: string;
   state: FloatingPillState;
+  /** L'assistant travaille : un anneau tourne autour de son avatar. Défaut : pendant `thinking` et une activité `working` (D-713). */
+  isWorking?: boolean;
   /** Questions en attente derrière celle-ci : « +2 » à droite, dans la ligne. */
   pending?: number;
   /** Clic sur une action : états `ask` et `activity`, ou actions de `listening`, `thinking` et `speaking` (D-694). */
@@ -224,7 +223,7 @@ export interface FloatingPillProps {
 
 /** Surface commune : sombre dans les deux modes (D-683), sans ombre (D-705), entrée par le bas (D-014), 400 px, la main au survol (D-709). */
 const surface =
-  "socle-box socle-toast-in relative isolate w-[var(--float-w)] shrink-0 cursor-grab rounded-float select-none border border-solid border-line bg-float-bg font-sans text-fg forced-colors:border-[CanvasText] forced-colors:bg-[Canvas]";
+  "socle-box socle-toast-in relative isolate w-[var(--float-w)] shrink-0 cursor-grab rounded-float select-none border border-solid border-(--float-line) bg-float-bg font-sans text-fg forced-colors:border-[CanvasText] forced-colors:bg-[Canvas]";
 
 /** Compteur « +2 », dans la ligne, centré avec le reste (D-704). */
 function PendingCount({ n }: { n: number }) {
@@ -241,6 +240,25 @@ function PendingCount({ n }: { n: number }) {
   );
 }
 
+/** Anneau autour d'un avatar : son propriétaire travaille. Le seul signe de travail de la pastille (D-713). */
+function Ring() {
+  return (
+    <span
+      aria-hidden="true"
+      className="socle-float-ring pointer-events-none absolute -inset-[3px] rounded-full border-2 border-solid border-transparent border-e-running border-t-running forced-colors:border-t-[Highlight]"
+    />
+  );
+}
+
+/** Avatar de la maquette validée (D-713) : 30 px, gris pour l'assistant, bleu ardoise pour un agent. */
+function Face({ name, avatarSrc, icon, isAgent = false }: { name: string; avatarSrc?: string | undefined; icon?: ReactNode; isAgent?: boolean }) {
+  return (
+    <span data-agent={isAgent || undefined} className="socle-float-face inline-flex shrink-0">
+      <Avatar name={name} {...(avatarSrc ? { src: avatarSrc } : {})} {...(icon ? { icon } : {})} />
+    </span>
+  );
+}
+
 const BARS = 7;
 
 /** Flux de la voix (D-689) : barres qui suivent les niveaux donnés, ou qui ondulent sans niveaux. */
@@ -248,7 +266,7 @@ function VoiceLevels({ levels, still = false, speaking = false }: { levels?: rea
   const m = useMessages();
   const recent = levels ? levels.slice(-BARS) : null;
   return (
-    <span role={still ? undefined : "img"} aria-label={still ? undefined : speaking ? m.floatingSpeaking : m.floatingListening} aria-hidden={still || undefined} className="flex h-5 shrink-0 items-center gap-[3px]">
+    <span role={still ? undefined : "img"} aria-label={still ? undefined : speaking ? m.floatingSpeaking : m.floatingListening} aria-hidden={still || undefined} className="flex h-[18px] shrink-0 items-center gap-[2px]">
       {Array.from({ length: still ? 3 : BARS }, (_, i) => {
         const level = still ? [0.15, 0.4, 0.1][i] : recent ? (recent[i - (BARS - recent.length)] ?? 0) : 0;
         const style = { "--socle-level": Math.min(1, Math.max(0, level ?? 0)).toFixed(2), animationDelay: `${(i * 0.13) % 0.4}s` } as CSSProperties;
@@ -267,7 +285,7 @@ function VoiceLevels({ levels, still = false, speaking = false }: { levels?: rea
 }
 
 /** Texte d'un état : il va à la ligne à côté des boutons, qui passent dessous s'ils ne tiennent plus (D-709). */
-const stateText = "min-w-0 flex-1 basis-[200px] py-[3px] leading-[1.4] [overflow-wrap:anywhere]";
+const stateText = "min-w-0 flex-1 basis-[200px] py-[5px] leading-[1.4] [overflow-wrap:anywhere]";
 
 /** Transcription : elle va à la ligne ; au-delà de cinq lignes, la fin reste visible et le début s'efface (D-709). */
 function Transcript({ text, placeholder }: { text?: string | undefined; placeholder?: string | undefined }) {
@@ -324,7 +342,7 @@ function Actions({ actions, onAction }: { actions: readonly FloatingAction[]; on
               aria-label={a.label}
               isDisabled={a.isDisabled ?? false}
               onPress={() => onAction?.(a.id)}
-              className={cx("socle-btn grid size-7 cursor-default place-items-center rounded-full bg-field text-fg data-hovered:bg-hover data-pressed:bg-selected data-disabled:opacity-40 [&>svg]:size-3.5", insetFocusRing)}
+              className={cx("socle-btn grid size-7 cursor-default place-items-center rounded-full bg-line text-fg data-hovered:bg-selected data-pressed:bg-selected data-disabled:opacity-40 [&>svg]:size-[13px]", insetFocusRing)}
             >
               {a.icon}
             </RACButton>
@@ -367,17 +385,18 @@ function TypingField({ state }: { state: Extract<FloatingPillState, { kind: "typ
         const text = state.value.trim();
         if (text) state.onSubmit(text);
       }}
-      className="min-w-0 flex-1 cursor-text border-0 bg-transparent p-0 py-[3px] select-text font-sans text-md text-fg outline-none placeholder:text-fg-3"
+      className="min-w-0 flex-1 cursor-text border-0 bg-transparent p-0 py-[5px] select-text font-sans text-md text-fg outline-none placeholder:text-fg-3"
     />
   );
 }
 
+/** Le travail n'a pas de signe à lui : l'anneau autour de l'avatar le dit (D-713). */
 const KIND_ICONS = { reading: BookOpen, writing: Pencil, searching: Search, waiting: Clock } as const;
 
-/** Signe d'une activité (D-690) : flux du son pour l'écoute, icône qui bat pour lire, écrire, chercher, attendre, roue sinon. */
+/** Signe d'une activité (D-690) : flux du son pour l'écoute, icône qui bat pour lire, écrire, chercher, attendre. */
 function ActivitySign({ activity }: { activity: FloatingActivity }) {
   if (activity.kind === "listening") return <VoiceLevels levels={activity.levels} />;
-  if (activity.kind === "working") return <Spinner size="sm" decorative />;
+  if (activity.kind === "working") return null;
   const Icon = KIND_ICONS[activity.kind];
   return (
     <span aria-hidden="true" className="socle-pulse grid size-5 shrink-0 place-items-center text-fg">
@@ -414,9 +433,9 @@ function ActivityContent({ activity, onAction }: { activity: FloatingActivity; o
   return (
     <>
       <ActivitySign activity={activity} />
-      <span role="status" className="flex min-w-0 flex-1 basis-[180px] flex-col leading-[1.35]">
+      <span role="status" className="flex min-w-0 flex-1 basis-[180px] flex-col leading-[1.4]">
         <span className="font-semibold [overflow-wrap:anywhere]">{activity.label}</span>
-        {second && <span className="text-sm text-fg-2 [overflow-wrap:anywhere]">{second}</span>}
+        {second && <span className="text-[length:var(--float-fs-2)] text-fg-2 [overflow-wrap:anywhere]">{second}</span>}
       </span>
       {activity.actions && activity.actions.length > 0 && (
         <span className="ms-auto flex shrink-0 items-center gap-1.5">
@@ -431,6 +450,12 @@ function ActivityContent({ activity, onAction }: { activity: FloatingActivity; o
 function PillContent({ state, onAction }: { state: FloatingPillContent; onAction?: ((id: string) => void) | undefined }) {
   const m = useMessages();
   switch (state.kind) {
+    case "idle":
+      return (
+        <span role="status" className="min-w-0 flex-1 leading-[1.4] font-semibold [overflow-wrap:anywhere]">
+          {state.message}
+        </span>
+      );
     case "listening":
       return (
         <>
@@ -448,7 +473,6 @@ function PillContent({ state, onAction }: { state: FloatingPillContent; onAction
       return (
         <>
           <span role="status" className="flex min-w-0 flex-1 basis-[200px] items-center gap-2 text-fg-2">
-            <Spinner size="sm" decorative />
             <span className={stateText}>{state.label ?? m.floatingThinking}</span>
           </span>
           <PillActions actions={state.actions} onAction={onAction} />
@@ -468,7 +492,7 @@ function PillContent({ state, onAction }: { state: FloatingPillContent; onAction
       return (
         <>
           <span role="status" className="flex min-w-0 flex-1 basis-[200px] items-center gap-1.5">
-            <span className="min-w-0 py-[3px] leading-[1.4] [overflow-wrap:anywhere]">{state.message}</span>
+            <span className="min-w-0 py-[5px] leading-[1.4] [overflow-wrap:anywhere]">{state.message}</span>
             <Check size={16} className="shrink-0 text-success" />
           </span>
           {state.undo && <UndoButton undo={state.undo} />}
@@ -480,7 +504,7 @@ function PillContent({ state, onAction }: { state: FloatingPillContent; onAction
           <span role="status" className={stateText}>
             {state.message}
           </span>
-          {state.hint && <span className="shrink-0 text-sm text-fg-2">{state.hint}</span>}
+          {state.hint && <span className="shrink-0 text-[length:var(--float-fs-2)] text-fg-2">{state.hint}</span>}
           {state.actions.length > 0 && (
             <span className="ms-auto flex shrink-0 items-center gap-1.5">
               <Actions actions={state.actions} onAction={onAction} />
@@ -493,7 +517,8 @@ function PillContent({ state, onAction }: { state: FloatingPillContent; onAction
   }
 }
 
-function FloatingPillView({ name, avatarSrc, state, pending = 0, onAction, onDismiss }: FloatingPillProps) {
+function FloatingPillView({ name, avatarSrc, state, isWorking, pending = 0, onAction, onDismiss }: FloatingPillProps) {
+  const works = isWorking ?? (state.kind === "thinking" || (state.kind === "activity" && state.activity.kind === "working"));
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== "Escape" || !onDismiss) return;
     e.preventDefault();
@@ -505,17 +530,15 @@ function FloatingPillView({ name, avatarSrc, state, pending = 0, onAction, onDis
       aria-label={name}
       data-socle-scheme="dark"
       data-state={state.kind}
+      data-working={works || undefined}
       onKeyDown={onKeyDown}
-      className={cx(surface, "flex min-h-12 gap-2.5 px-2 py-[7px] text-md", state.kind === "activity" ? "items-center" : "items-start")}
+      className={cx(surface, "flex gap-2.5 px-3 py-2.5 text-md", state.kind === "activity" || state.kind === "idle" ? "items-center" : "items-start")}
     >
-      <Avatar
-        name={name}
-        size="md"
-        {...(avatarSrc ? { src: avatarSrc } : {})}
-        {...(state.icon ? { icon: state.icon } : {})}
-        {...(state.hue !== undefined ? { hue: state.hue } : {})}
-      />
-      <div className="flex min-h-8 min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+      <span className="relative flex shrink-0">
+        <Face name={name} avatarSrc={avatarSrc} icon={state.icon} />
+        {works && <Ring />}
+      </span>
+      <div className="flex min-h-[30px] min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
         <PillContent state={state} onAction={onAction} />
       </div>
       <PendingCount n={pending} />
@@ -528,8 +551,8 @@ function FloatingAgentsView({ agents, onSelect, selectedId }: FloatingAgentsProp
   const m = useMessages();
   if (agents.length === 0) return null;
   return (
-    <section aria-label={m.floatingAgents} data-socle-scheme="dark" className={cx(surface, "px-1 py-[3px]")}>
-      <ul className="m-0 flex max-h-[124px] list-none flex-wrap items-center gap-2.5 overflow-y-auto p-1">
+    <section aria-label={m.floatingAgents} data-socle-scheme="dark" className={cx(surface, "px-3 py-2")}>
+      <ul className="m-0 flex list-none flex-wrap items-center gap-3 p-0">
         {agents.map((agent) => (
           <li key={agent.id} className="flex">
             <AgentFace agent={agent} onSelect={onSelect} isSelected={agent.id === selectedId} />
@@ -544,26 +567,18 @@ function AgentFace({ agent, onSelect, isSelected }: { agent: FloatingAgent; onSe
   const m = useMessages();
   const name = agent.isWorking ? m.floatingAgentWorks(agent.name) : agent.name;
   const face = agent.sign ? (
-    <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-field px-1.5">
+    <span className="flex h-[30px] min-w-[30px] items-center justify-center rounded-full bg-line px-1.5">
       <ActivitySign activity={{ id: agent.id, kind: agent.sign, label: agent.name, ...(agent.levels ? { levels: agent.levels } : {}) }} />
     </span>
   ) : (
-    <Avatar
-      name={agent.name}
-      size="md"
-      {...(agent.avatarSrc ? { src: agent.avatarSrc } : {})}
-      {...(agent.icon ? { icon: agent.icon } : {})}
-      {...(agent.hue !== undefined ? { hue: agent.hue } : {})}
-    />
+    <Face name={agent.name} avatarSrc={agent.avatarSrc} icon={agent.icon} isAgent />
   );
   const content = (
     <>
       <span aria-hidden="true" className={cx("flex", !agent.isWorking && !isSelected && "opacity-55")}>
         {face}
       </span>
-      {agent.isWorking && !agent.sign && (
-        <span aria-hidden="true" className="socle-spin pointer-events-none absolute -inset-[3px] rounded-full border-2 border-solid border-transparent border-e-accent border-t-accent forced-colors:border-t-[Highlight]" />
-      )}
+      {agent.isWorking && !agent.sign && <Ring />}
     </>
   );
   // L'agent choisi est inversé, clair sur sombre (styles.css) : l'anneau qui tourne dit autre chose.
@@ -583,19 +598,18 @@ function AgentFace({ agent, onSelect, isSelected }: { agent: FloatingAgent; onSe
   );
 }
 
-/** Une ligne de `FloatingTasks` : ce que l'agent fait, où il en est, depuis quand. */
+/** Une ligne de `FloatingTasks` (D-713) : l'état à gauche, ce que l'agent fait et où il en est à droite. */
 function TaskRow({ task, onAction }: { task: FloatingTask; onAction?: ((taskId: string, actionId: string) => void) | undefined }) {
   const m = useMessages();
-  const minutes = useMinutesSince(task.startedAt);
-  const second = [task.isWaiting ? m.floatingTaskWaiting : undefined, task.detail, minutes === null ? undefined : m.floatingActivityElapsed(minutes)].filter(Boolean).join(" · ");
   return (
-    <li className="flex items-center gap-2.5 rounded-lg bg-surface-side px-2.5 py-2">
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-[1.35]">
-        <span className="font-semibold [overflow-wrap:anywhere]">{task.title}</span>
-        {second && <span className="text-sm text-fg-2 [overflow-wrap:anywhere]">{second}</span>}
+    <li className="socle-float-task relative flex items-start gap-2 border-0 border-t border-solid border-(--float-line-2) py-[5px] leading-[1.4] first:border-t-0">
+      <span className="w-[62px] shrink-0 text-[length:var(--float-fs-2)] text-fg-2">{task.isWaiting ? m.floatingTaskWaiting : m.floatingTaskRunning}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="[overflow-wrap:anywhere]">{task.title}</span>
+        {task.detail && <span className="text-[length:var(--float-fs-2)] text-fg-2 [overflow-wrap:anywhere]">{task.detail}</span>}
       </span>
       {task.actions && task.actions.length > 0 && (
-        <span className="flex shrink-0 items-center gap-1.5">
+        <span className="socle-float-task-actions absolute end-0 top-1 flex items-center gap-1.5">
           <Actions actions={task.actions.slice(0, 2)} onAction={(id) => onAction?.(task.id, id)} />
         </span>
       )}
@@ -603,8 +617,8 @@ function TaskRow({ task, onAction }: { task: FloatingTask; onAction?: ((taskId: 
   );
 }
 
-/** Tâches en cours d'un agent (D-709) : au clic sur son avatar, au-dessus de l'étage des agents. */
-function FloatingTasksView({ name, avatarSrc, icon, hue, tasks, onOpen, onAction, onClose }: FloatingTasksProps) {
+/** Tâches en cours d'un agent (D-709, D-713) : au clic sur son avatar, au-dessus de l'étage des agents. */
+function FloatingTasksView({ name, tasks, onOpen, onAction, onClose }: FloatingTasksProps) {
   const m = useMessages();
   return (
     <section
@@ -616,18 +630,16 @@ function FloatingTasksView({ name, avatarSrc, icon, hue, tasks, onOpen, onAction
         e.stopPropagation();
         onClose();
       }}
-      className={cx(surface, "flex flex-col gap-2.5 p-3 text-md")}
+      className={cx(surface, "px-3 py-2.5 text-md")}
     >
-      <header className="flex items-center gap-2.5">
-        <Avatar name={name} size="sm" {...(avatarSrc ? { src: avatarSrc } : {})} {...(icon ? { icon } : {})} {...(hue !== undefined ? { hue } : {})} />
-        <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{name}</span>
-        {onOpen && <IconButton icon={<ExternalArrow />} label={m.floatingOpenAgent(name)} onPress={onOpen} tooltipPlacement="top" />}
-        {onClose && <IconButton icon={<X />} label={m.floatingClose} onPress={onClose} tooltipPlacement="top" />}
+      <header className="mb-1 flex items-center gap-2.5">
+        <span className="min-w-0 flex-1 leading-[1.4] font-semibold [overflow-wrap:anywhere]">{name}</span>
+        {onOpen && <Actions actions={[{ id: "open", label: m.floatingOpenAgent(name), icon: <ExternalArrow /> }]} onAction={onOpen} />}
       </header>
       {tasks.length === 0 ? (
-        <p className="m-0 text-sm text-fg-2">{m.floatingNoTask}</p>
+        <p className="m-0 text-[length:var(--float-fs-2)] leading-[1.4] text-fg-2">{m.floatingNoTask}</p>
       ) : (
-        <ul className="m-0 flex max-h-[260px] list-none flex-col gap-1.5 overflow-y-auto p-0">
+        <ul className="socle-float-scroll m-0 flex max-h-[260px] list-none flex-col overflow-y-auto p-0">
           {tasks.map((task) => (
             <TaskRow key={task.id} task={task} onAction={onAction} />
           ))}
@@ -660,9 +672,8 @@ export interface FloatingCardProps {
   /** Nom de l'agent : en-tête, initiales de l'avatar. */
   name: string;
   avatarSrc?: string;
-  /** Icône à la place des initiales, et teinte de l'avatar : le métier de l'agent qui parle (D-709). */
+  /** Icône à la place des initiales : le métier de l'agent qui parle (D-709). */
   icon?: ReactNode;
-  hue?: Hue;
   /** Contexte au-dessus de la question, en `--fg-2` : « Accord demandé ». */
   context?: string;
   /** La question, 120 caractères au plus. */
@@ -708,7 +719,6 @@ function FloatingCardView({
   name,
   avatarSrc,
   icon,
-  hue,
   context,
   question,
   body,
@@ -731,7 +741,11 @@ function FloatingCardView({
   const bodyId = useId();
   const list = items ?? [];
   const opts = choices ?? [];
-  const buttons = actions && actions.length > 0 && <Actions actions={isDisabled ? actions.map((a) => ({ ...a, isDisabled: true })) : actions} onAction={onAction} />;
+  const enabled = (actions ?? []).map((a) => (isDisabled ? { ...a, isDisabled: true } : a));
+  // Une action à icône va dans l'en-tête, à côté de « Fermer » ; une action à texte, sous le contenu (D-713).
+  const icons = enabled.filter((a) => a.icon);
+  const texts = enabled.filter((a) => !a.icon);
+  const buttons = texts.length > 0 && <Actions actions={texts} onAction={onAction} />;
 
   // Touches 1 à 9 : l'élément ou le choix de ce numéro, quand le focus est dans la carte.
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -758,20 +772,21 @@ function FloatingCardView({
       aria-labelledby={questionId}
       data-socle-scheme="dark"
       onKeyDownCapture={onKeyDown}
-      className={cx(surface, "flex flex-col gap-2.5 p-3 text-md")}
+      className={cx(surface, "flex flex-col gap-2.5 px-3 py-2.5 text-md")}
     >
       {/* L'avatar dit qui parle ; la question est sur la même ligne (D-707). */}
       <header className="flex items-start gap-2.5">
-        <Avatar name={name} size="sm" {...(avatarSrc ? { src: avatarSrc } : {})} {...(icon ? { icon } : {})} {...(hue !== undefined ? { hue } : {})} />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          {context && <span className="text-sm leading-6 text-fg-2">{context}</span>}
-          <p id={questionId} className={cx("m-0 leading-[1.4] font-semibold [overflow-wrap:anywhere]", !context && "pt-0.5")}>
+        <Face name={name} avatarSrc={avatarSrc} icon={icon} />
+        <div className="flex min-h-[30px] min-w-0 flex-1 flex-col justify-center">
+          {context && <span className="text-sm leading-[1.4] text-fg-2">{context}</span>}
+          <p id={questionId} className="m-0 leading-[1.4] font-semibold [overflow-wrap:anywhere]">
             {question}
           </p>
         </div>
-        <span className="flex h-6 shrink-0 items-center gap-1.5">
+        <span className="flex h-[30px] shrink-0 items-center gap-1.5">
           <PendingCount n={pending} />
-          {onClose && <IconButton icon={<X />} label={m.floatingClose} onPress={onClose} tooltipPlacement="top" />}
+          <Actions actions={icons} onAction={onAction} />
+          {onClose && <Actions actions={[{ id: "close", label: m.floatingClose, icon: <X /> }]} onAction={onClose} />}
         </span>
       </header>
       {body && (
@@ -779,14 +794,14 @@ function FloatingCardView({
           role="group"
           aria-labelledby={bodyLabel ? bodyId : undefined}
           aria-label={bodyLabel ? undefined : m.floatingBody}
-          className="flex flex-col gap-1 rounded-lg bg-surface-side px-2.5 py-2"
+          className="-mt-1.5 flex flex-col gap-1 ps-10"
         >
           {bodyLabel && (
-            <span id={bodyId} className="text-sm text-fg-2">
+            <span id={bodyId} className="text-[length:var(--float-fs-2)] text-fg-2">
               {bodyLabel}
             </span>
           )}
-          <p className="m-0 leading-[1.45] [overflow-wrap:anywhere]">{body}</p>
+          <p className="m-0 leading-[1.4] [overflow-wrap:anywhere]">{body}</p>
         </div>
       )}
       {content && (
@@ -795,7 +810,7 @@ function FloatingCardView({
           aria-label={m.floatingBody}
           // Le défilement se fait aussi au clavier.
           tabIndex={0}
-          className={cx("max-h-[320px] cursor-text overflow-y-auto rounded-lg bg-surface-side px-2.5 py-2 select-text [overflow-wrap:anywhere]", insetFocusRing)}
+          className={cx("socle-float-scroll -mt-1.5 ms-10 max-h-[320px] cursor-text overflow-y-auto rounded-sm select-text [overflow-wrap:anywhere]", insetFocusRing)}
         >
           {content}
         </div>
@@ -824,7 +839,7 @@ function FloatingCardView({
                 if (el && index < 9) el.setAttribute("aria-keyshortcuts", String(index + 1));
               }}
               className={cx(
-                "flex cursor-default items-center gap-2.5 rounded-lg border border-solid border-transparent bg-surface-side px-2.5 py-2 text-start text-fg",
+                "flex cursor-default items-center gap-2.5 rounded-lg border border-solid border-transparent bg-surface-raised px-2.5 py-2 text-start text-fg",
                 "data-hovered:bg-hover data-selected:border-accent data-selected:shadow-[inset_0_0_0_1px_var(--accent)] data-disabled:opacity-40",
                 "forced-colors:data-selected:border-[Highlight]",
                 insetFocusRing,
@@ -835,7 +850,7 @@ function FloatingCardView({
               </kbd>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="font-semibold [overflow-wrap:anywhere]">{item.title}</span>
-                {item.detail && <span className="text-sm text-fg-2 [overflow-wrap:anywhere]">{item.detail}</span>}
+                {item.detail && <span className="text-[length:var(--float-fs-2)] text-fg-2 [overflow-wrap:anywhere]">{item.detail}</span>}
               </span>
               {item.status && (
                 <span className="shrink-0 self-center">
@@ -855,7 +870,7 @@ function FloatingCardView({
               onPress={() => onChoose?.(choice.id)}
               aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
               className={cx(
-                "socle-btn flex min-h-12 cursor-default flex-col items-center justify-center gap-0.5 rounded-lg bg-surface-side px-1.5 py-2 text-center text-md text-fg",
+                "socle-btn flex cursor-default flex-col items-center justify-center gap-0.5 rounded-[10px] bg-surface-raised p-2 text-center text-md text-fg",
                 "data-hovered:bg-hover data-pressed:bg-selected data-disabled:opacity-40",
                 insetFocusRing,
               )}
@@ -869,7 +884,7 @@ function FloatingCardView({
       {(buttons || voiceHint) && (
         <footer className="flex flex-wrap items-center justify-end gap-1.5">
           {voiceHint && (
-            <span className="me-auto flex items-center gap-1.5 text-sm text-fg-2">
+            <span className="me-auto flex items-center gap-1.5 text-[length:var(--float-fs-2)] text-fg-2">
               <VoiceLevels still />
               {voiceHint}
             </span>
@@ -881,6 +896,38 @@ function FloatingCardView({
   );
 }
 
+export interface FloatingWindowProps {
+  /**
+   * Sens où la fenêtre grandit (D-713). `up` : la barre où l'on parle est en bas et ne bouge pas, le reste s'empile
+   * au-dessus. `down`, pour une pastille posée en haut de l'écran : la même pile, renversée.
+   */
+  grows?: "up" | "down";
+  /** Largeur de toutes les surfaces, en pixels : l'app la choisit d'après l'écran (400 à 720). Défaut : 400. */
+  width?: number;
+  /** De la surface la plus éloignée à la barre où l'on parle, en dernier : réponse, tâches, agents, barre. */
+  children?: ReactNode;
+  /** La pile, marges comprises : l'app mesure sa hauteur pour ajuster la fenêtre. */
+  rootRef?: Ref<HTMLDivElement>;
+  "data-test"?: string;
+}
+
+/** Contenu d'une fenêtre flottante (D-713) : accroché au bord fixe, jamais de barre de défilement. */
+function FloatingWindowView({ grows = "up", width, children, rootRef, "data-test": dataTest }: FloatingWindowProps) {
+  return (
+    <div
+      data-grows={grows}
+      {...(width ? { style: { "--float-w": `${width}px` } as CSSProperties } : {})}
+      className={cx("fixed inset-0 flex flex-col overflow-hidden", grows === "up" ? "justify-end" : "justify-start")}
+    >
+      <div ref={rootRef} data-test={dataTest} className={cx("flex shrink-0 items-center gap-2 p-4", grows === "up" ? "flex-col" : "flex-col-reverse")}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Fenêtre de la pastille : la barre où l'on parle garde sa place, les réponses s'empilent à côté (D-713). */
+export const FloatingWindow: MemoExoticComponent<(props: FloatingWindowProps) => ReactNode> = memo(FloatingWindowView);
 /** Pastille flottante : écoute, saisie, réflexion, fait, demande, activité (D-684, D-690). Spec : FloatingPill.spec.md. */
 export const FloatingPill: MemoExoticComponent<(props: FloatingPillProps) => ReactNode> = memo(FloatingPillView);
 /** Étage du haut : un avatar par agent, l'anneau dit qu'il travaille (D-707, D-709). Spec : FloatingPill.spec.md. */
@@ -893,9 +940,12 @@ export const FloatingCard: MemoExoticComponent<(props: FloatingCardProps) => Rea
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 FloatingPill.displayName = "FloatingPill";
 FloatingCard.displayName = "FloatingCard";
+FloatingWindow.displayName = "FloatingWindow";
 ActivitySign.displayName = "ActivitySign";
 ActivityContent.displayName = "ActivityContent";
 FloatingAgents.displayName = "FloatingAgents";
+Face.displayName = "Face";
+Ring.displayName = "Ring";
 AgentFace.displayName = "AgentFace";
 FloatingTasks.displayName = "FloatingTasks";
 TaskRow.displayName = "TaskRow";

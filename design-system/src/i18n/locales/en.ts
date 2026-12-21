@@ -662,6 +662,7 @@ export const englishMessages: SocleMessages = {
 	floatingAgents: "Agents",
 	floatingAgentWorks: (name) => `${name}, at work`,
 	floatingTasksOf: (name) => `Tasks of ${name}`,
+	floatingTaskRunning: "Running",
 	floatingTaskWaiting: "Waiting",
 	floatingNoTask: "No task in progress",
 	floatingOpenAgent: (name) => `Open the thread of ${name}`,

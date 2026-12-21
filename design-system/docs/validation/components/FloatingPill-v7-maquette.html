@@ -1,0 +1,68 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Alfred et ses agents</title><style>
+*{box-sizing:border-box}body{margin:0;font:13px/1.4 var(--font-sans,system-ui);color:var(--foreground)}
+h2{font-size:16px;margin:26px 0 4px}h2:first-child{margin-top:0}h3{font-size:13px;margin:0 0 6px}p{margin:0 0 10px;color:var(--muted-foreground)}
+.bar{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.bar button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:inherit;cursor:pointer}.bar button[aria-pressed=true]{background:var(--foreground);color:var(--background)}
+.opt{margin-bottom:16px}.desk{border-radius:12px;padding:16px 10px;min-height:236px;background:linear-gradient(135deg,#5b7fa6,#8fa9c4 45%,#c9b79c);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;color:#ececec}
+.s{background:#141414f2;border:1px solid #ffffff1f;width:400px;max-width:100%;border-radius:22px;cursor:grab}
+.r{display:flex;align-items:center;gap:10px}.g{flex:1;min-width:0}.d{color:#a9a9a9;font-size:12px}.b{font-weight:600}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:#34404d;color:#eee;border:0;padding:0;position:relative}
+button.av{cursor:pointer}.av svg,.ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.al{background:#3a3a3a}.run::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid transparent;border-top-color:#a78bfa;border-right-color:#a78bfa;animation:t 1.1s linear infinite}@keyframes t{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.run::after{animation:none}}
+.sel{background:#eee;color:#111}.off{opacity:.55}
+.ic{width:28px;height:28px;border-radius:50%;background:#333;display:grid;place-items:center;flex:none;color:#eee}.ic svg{width:13px;height:13px}
+.wave{display:flex;gap:2px;align-items:center;height:18px;flex:none}.wave i{width:3px;border-radius:3px;background:#eee}
+.t{display:flex;gap:8px;padding:5px 0;align-items:flex-start}.t+.t{border-top:1px solid #ffffff14}.st{width:62px;flex:none;color:#a9a9a9;font-size:12px}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.ch span{background:#262626;border-radius:10px;padding:8px;text-align:center}
+.win{border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--card)}
+.msg{margin:0 0 14px}.from{font-size:12px;color:var(--muted-foreground);margin-bottom:3px}.bub{background:var(--muted);border-radius:10px;padding:9px 12px}
+.work{border:1px solid var(--border);border-radius:10px;padding:4px 12px;margin-top:8px}.work .l{display:flex;gap:10px;padding:7px 0}.work .l+.l{border-top:1px solid var(--border)}.work .l span:last-child{margin-left:auto;color:var(--muted-foreground);white-space:nowrap}
+.f{display:grid;grid-template-columns:130px 1fr;gap:10px 16px;align-items:start}.f>b{font-weight:500;padding-top:5px;color:var(--muted-foreground)}
+.c{display:flex;flex-wrap:wrap;gap:6px}.c span{border:1px solid var(--border);border-radius:7px;padding:4px 9px}.c .a{border-style:dashed;color:var(--muted-foreground)}
+.sq{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);display:grid;place-items:center}.sq svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sq.on{border-color:var(--foreground);background:var(--muted)}
+@media(max-width:500px){.f{grid-template-columns:1fr;gap:3px}.f>b{padding-top:8px}}
+</style></head><body>
+<h2>1. La pastille</h2><p>Largeur fixe de 400 px dans tous les états. On la prend n’importe où pour la déplacer. Un anneau tourne : l’agent travaille. Cliquez sur un avatar.</p>
+<div class="bar" id="bar"></div>
+<div class="opt"><h3>A. Deux étages de même largeur (recommandée)</h3><div class="desk" id="A"></div></div>
+<div class="opt"><h3>B. Un seul bloc</h3><div class="desk" id="B"></div></div>
+<div class="opt"><h3>C. Une seule ligne, les agents à droite</h3><div class="desk" id="C"></div></div>
+<h2>2. Le fil d’un agent</h2><p>Un seul fil. Vos demandes, celles d’Alfred et les automatisations y arrivent, avec le travail en direct.</p>
+<div class="win"><div class="r" style="margin-bottom:14px"><span class="sq" id="mi"></span><b>Mails</b><span style="margin-left:auto;color:var(--muted-foreground)">2 tâches en cours</span></div>
+<div class="msg"><div class="from">Automatisation « Nouveau mail » · 9 h 02</div><div class="bub">Mail de Paul : devis du portail. Brouillon préparé, il attend votre relecture.</div></div>
+<div class="msg"><div class="from">Alfred, pour vous · 9 h 14</div><div class="bub">Lire les 10 derniers mails et dire lesquels demandent une réponse.</div>
+<div class="work"><div class="l"><span><b>Lire les 10 derniers mails</b><br>Mail 6 sur 10 : « Facture de décembre »</span><span>En cours</span></div></div></div>
+<div class="msg" style="margin:0"><div class="from">Vous · 9 h 15</div><div class="bub">Retrouve aussi le contrat de Martin.</div>
+<div class="work"><div class="l"><span><b>Retrouver le contrat de Martin</b><br>Sous-agent de Mails : recherche dans les pièces jointes</span><span>En cours</span></div></div></div></div>
+<h2>3. La fiche d’un agent</h2><p>Alfred la remplit avec vous. Vous pouvez la changer à la main. Sans limite ajoutée, l’agent peut tout faire.</p>
+<div class="win f"><b>Nom</b><div style="padding-top:5px">Mails</div><b>Icône</b><div class="c" id="ico"></div>
+<b>Mission</b><div style="padding-top:5px">Trie les mails et prépare les réponses.</div>
+<b>Skills</b><div class="c"><span>gog ✕</span><span>draft-emails ✕</span><span class="a">+ Ajouter</span></div>
+<b>Accès à Alfred</b><div class="c"><span>Voix ✕</span><span>Réunions ✕</span><span>Données ✕</span><span>Partage Git ✕</span><span class="a">+ Ajouter</span></div>
+<b>Dossiers</b><div class="c"><span>Son dossier</span><span>Contrats ✕</span><span class="a">+ Ajouter</span></div>
+<b>Automatisations</b><div class="c"><span>Nouveau mail ✕</span><span class="a">+ Ajouter</span></div>
+<b>Limites</b><div class="c"><span>Demander avant d’envoyer ✕</span><span class="a">+ Ajouter une limite</span></div>
+<b>Modèle</b><div style="padding-top:5px">Celui d’Alfred</div></div>
+<script>
+const P={mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',ham:'<path d="m15 12-9 9-3-3 9-9M17 15l4-4-7-7-4 2 7 9z"/>',tic:'<path d="M2 9a3 3 0 0 1 0 6v3h20v-3a3 3 0 0 1 0-6V6H2z"/>',bell:'<path d="M3 20h18M20 17a8 8 0 1 0-16 0zM12 9V5M10 5h4"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/>',fil:'<path d="M14 2H6v20h12V6zM14 2v4h4"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',stop:'<rect x="5" y="5" width="14" height="14" rx="2"/>',open:'<path d="M7 17 17 7M8 7h9v9"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+document.getElementById('mi').innerHTML=svg('mail');document.getElementById('ico').innerHTML=['mail','tic','cal','fil','eye','bell'].map((k,i)=>`<span class="sq ${i?'':'on'}" style="padding:0">${svg(k)}</span>`).join('');
+const T={mail:['Mails',[['En cours','Lire les 10 derniers mails','Mail 6 sur 10'],['En cours','Retrouver le contrat de Martin','Sous-agent'],['En attente','Classer les factures','']]],ham:['Builder',[['En cours','Écrire la page Builds','Étape 2 sur 3']]],tic:['Jira',[]]};
+let k='repos',who=null;const S={repos:'Au repos',parle:'Je parle',rep:'Alfred répond',q:'Alfred demande'};
+const wave='<span class="wave">'+[6,11,16,9,13,7,10].map(h=>`<i style="height:${h}px"></i>`).join('')+'</span>';
+const avs=()=>Object.keys(T).map(a=>`<button class="av ${T[a][1].length?'run':'off'} ${who===a?'sel':''}" data-a="${a}" aria-label="${T[a][0]}">${svg(a)}</button>`).join('');
+const al=`<span class="av al">${svg('bell')}</span>`;
+const body=()=>({repos:`<div class="r">${al}<div class="g"><div class="b">Je vous écoute dès que vous parlez</div><div class="d">2 agents travaillent</div></div></div>`,
+parle:`<div class="r" style="align-items:flex-start">${al}<div class="g" style="padding-top:5px">Demande à Mails de lire mes dix derniers mails et dis-moi lesquels attendent une réponse</div><span style="padding-top:6px">${wave}</span></div>`,
+rep:`<div class="r" style="align-items:flex-start">${al}<div class="g" style="padding-top:5px">Mails en a lu 6 sur 10. Deux attendent une réponse : Paul et Martin.</div><span class="ic">${svg('stop')}</span></div>`,
+q:`<div class="r">${al}<div class="g b">Mails doit-il envoyer seul ses réponses ?</div></div><div class="ch"><span>Oui</span><span>Me demander</span></div>`})[k];
+const tasks=()=>{if(!who)return'';const[n,l]=T[who];return `<div class="r" style="margin-bottom:4px"><span class="b g">${n}</span><span class="ic" title="Ouvrir le fil">${svg('open')}</span></div>`+(l.length?l.map(t=>`<div class="t"><span class="st">${t[0]}</span><span class="g">${t[1]}${t[2]?`<br><span class="d">${t[2]}</span>`:''}</span></div>`).join(''):'<div class="d">Aucune tâche en cours.</div>')};
+const box=(h,p='10px 12px')=>`<div class="s" style="padding:${p}">${h}</div>`;
+function draw(){document.getElementById('bar').innerHTML=Object.keys(S).map(x=>`<button data-k="${x}" aria-pressed="${x===k}">${S[x]}</button>`).join('');
+const d=tasks();
+A.innerHTML=(d?box(d):'')+box(`<div class="r" style="gap:12px">${avs()}</div>`,'8px 12px')+box(body());
+B.innerHTML=box((d?d+'<div style="border-top:1px solid #ffffff1f;margin:8px 0"></div>':'')+`<div class="r" style="gap:12px;padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid #ffffff1f">${avs()}</div>`+body());
+C.innerHTML=(d?box(d):'')+box(`<div class="r" style="align-items:flex-start"><div class="g">${body()}</div><div class="r" style="gap:8px">${avs()}</div></div>`)}
+const A=document.getElementById('A'),B=document.getElementById('B'),C=document.getElementById('C');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]'),a=e.target.closest('[data-a]');if(b)k=b.dataset.k;else if(a)who=who===a.dataset.a?null:a.dataset.a;else return;draw()});
+who='mail';k='parle';draw();
+</script></body></html>

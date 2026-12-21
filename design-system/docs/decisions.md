@@ -5425,3 +5425,17 @@
 - Raison : Alexandre (2026-12-21) valide les maquettes de pages dans la pastille ; une page de 1 280 px ne se lit pas dans 560 px.
 - Options écartées : `ImageThumbnail` dans la feuille de 560 px (une vignette de 360 px, un clic de plus) ; un gabarit séparé (même calque, mêmes actions).
 - Validation : stories `Maquette`, `MaquetteEnLecture`, `MaquetteEnEchec`, choix délégué par l'utilisateur.
+
+## D-713 — Pastille : la maquette validée fait foi, au pixel ; la barre du bas ne sert qu'à parler
+- Date : 2026-12-21
+- Portée : FloatingPill, FloatingAgents, FloatingTasks, FloatingCard, FloatingWindow (nouveau), tokens `--float-*`, `--radius-float`. Modifie D-709, D-710 et D-711. Version mineure 7.4.0 (composants expérimentaux).
+- Décision :
+  - Les cotes, les couleurs et les traits sont ceux de la maquette choisie, gardée en entier dans docs/validation. Une page de validation garde la maquette, pas seulement sa description.
+  - La barre où l'on parle est au bord fixe de la fenêtre. Réponses, questions, comptes rendus et tâches s'empilent de l'autre côté. En haut de l'écran, l'ordre s'inverse.
+  - Elle ne dit jamais qui travaille : l'avatar et son anneau le disent, un clic montre les tâches.
+  - Un seul signe de travail : l'anneau autour de l'avatar, pour l'assistant comme pour un agent. Aucune roue ailleurs.
+  - La largeur suit l'écran : un tiers, entre 400 et 720 px, la même pour tous les étages. La maquette est dessinée à 400 px ; seule la largeur s'en écarte, à la demande de l'utilisateur.
+  - Rien ne défile, sauf une vraie longue liste ou réponse, avec une barre fine et sombre.
+- Raison : Alexandre (2026-12-21) : « quand je valide une maquette, avoir exactement le rendu » ; « la barre du bas ne sert qu'à discuter » ; « si je mets la pastille en haut, il faut inverser l'ordre ». Le rendu avait dérivé de la maquette, et l'anneau qui tourne ouvrait une barre de défilement sous Windows, invisible sur Mac.
+- Options écartées : garder la teinte des avatars (couleur différente de la maquette) ; masquer la barre de défilement (le débordement resterait).
+- Validation : docs/validation/components/FloatingPill-v7-maquette.html, option A ; demandes de l'utilisateur du 2026-12-21. Stories `FenetreVersLeHaut`, `FenetreVersLeBas`, `AgentsEnHaut`, `TachesDUnAgent`.

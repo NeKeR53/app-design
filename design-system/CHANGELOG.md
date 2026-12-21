@@ -4,6 +4,19 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.4.0] — 2026-12-21
+
+### Cassé (composants expérimentaux)
+- `FloatingPill`, `FloatingAgents`, `FloatingTasks`, `FloatingCard` : `hue` retiré ; `FloatingTasks` : `icon`, `avatarSrc` et `tasks[].startedAt` retirés (D-713). Migration : supprimer ces options.
+
+### Ajouté
+- `FloatingWindow` : la barre où l'on parle garde sa place, les réponses s'empilent au-dessus, ou dessous quand la pastille est en haut de l'écran ; `width` élargit tous les étages d'après l'écran (D-713).
+- `FloatingPill` : état `idle` ; `isWorking`, l'anneau autour de l'avatar de l'assistant, à la place de toute roue (D-713). `FloatingCard` : une action à icône va dans l'en-tête (D-713).
+
+### Corrigé
+- `FloatingAgents` : une barre de défilement paraissait sous Windows, à cause de l'anneau qui tourne (D-713).
+- Cotes, couleurs et traits de la maquette validée : avatars de 30 px, marges, rayon de 22 px, anneau `--running`, tâches sans cadre, texte d'une carte sans cadre (D-713).
+
 ## [7.3.0] — 2026-12-21
 
 ### Ajouté

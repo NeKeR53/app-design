@@ -714,6 +714,7 @@ export interface SocleMessages {
   floatingAgentWorks: (name: string) => string;
   /** Nom de la carte des tâches : « Tâches de Mails » (D-709). */
   floatingTasksOf: (name: string) => string;
+  floatingTaskRunning: string;
   floatingTaskWaiting: string;
   floatingNoTask: string;
   floatingOpenAgent: (name: string) => string;
@@ -1421,6 +1422,7 @@ export const frenchMessages: SocleMessages = {
   floatingAgents: "Agents",
   floatingAgentWorks: (name) => `${name}, au travail`,
   floatingTasksOf: (name) => `Tâches de ${name}`,
+  floatingTaskRunning: "En cours",
   floatingTaskWaiting: "En attente",
   floatingNoTask: "Aucune tâche en cours",
   floatingOpenAgent: (name) => `Ouvrir le fil de ${name}`,
