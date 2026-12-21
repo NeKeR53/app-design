@@ -10,7 +10,7 @@ Ne pas l'utiliser pour :
 - un aperçu de contenu avant d'agir : le gabarit `PreviewOverlay`, qui pose la pastille sous une feuille (D-687).
 
 ## Anatomie
-Surface commune (D-683) : fond `--float-bg` (sombre, 94 % d'opacité), bord `--line`, ombre `--float-shadow`, entrée par fondu et montée de 8 px (`--dur-base`). **Sombre dans les deux modes** : la surface pose une portée sombre (`data-socle-scheme="dark"`) ; Button, Badge, Avatar, IconButton et Spinner y prennent leurs couleurs du mode sombre, avec l'accent de l'app.
+Surface commune (D-683) : fond `--float-bg` (sombre, 94 % d'opacité), bord `--line`, sans ombre (D-705), entrée par fondu et montée de 8 px (`--dur-base`). **Sombre dans les deux modes** : la surface pose une portée sombre (`data-socle-scheme="dark"`) ; Button, Badge, Avatar, IconButton et Spinner y prennent leurs couleurs du mode sombre, avec l'accent de l'app.
 
 `FloatingPill` : capsule `--radius-full`, 40 px de haut au moins, 880 px au plus (`--float-pill-max`), marge 8 px à gauche, 8 px à droite après un bouton et 14 px après un texte, écart 10 px. Tout le contenu est centré sur la hauteur (D-704).
 1. Avatar de 24 px (obligatoire) : image ou initiales du nom.
@@ -96,6 +96,7 @@ Signe d'une activité (`FloatingActivityKind`, D-690) :
 ## Exclus
 - Pas de couleur claire : la surface reste sombre dans les deux modes (D-683). Pas de thème d'organisation ni de couleur teintée dans la portée sombre ; l'accent de l'app, si.
 - Pas de coupe de texte (« … ») dans la carte : le texte va à la ligne (D-685). La transcription en direct est la seule exception : la fin reste visible (D-684).
+- Pas d'ombre portée : la fenêtre, ajustée au contenu, la couperait en un fond flou sous la surface (D-705).
 - Pas de flou CSS (`backdrop-filter`) : la fenêtre transparente prend l'effet du système si l'app le veut.
 - Pas de choix multiple, pas de champ libre dans la carte : « Répondre à la voix » ou la saisie de la pastille.
 - Pas de minuteur qui valide une action : l'app le tient (D-688).
@@ -129,7 +130,7 @@ Signe d'une activité (`FloatingActivityKind`, D-690) :
 | Délai écoulé : « Annuler » disparaît | verrouillé | `AnnulerExpire` |
 | Demande : actions, indice ; Échap : `onDismiss` | réglable par l'app | `Demande` |
 | « +n » nommé « n autres questions en attente » | réglable par l'app (`pending`) | `EnAttente` |
-| Sombre dans les deux modes : tokens du mode sombre dans la surface, bouton principal inversé (D-683) | verrouillé | `ToujoursSombre` |
+| Sombre dans les deux modes : tokens du mode sombre dans la surface, bouton principal inversé (D-683) ; aucune ombre (D-705) | verrouillé | `ToujoursSombre` |
 | Carte : élément choisi, clic sur un élément : `onSelect` ; actions ; indice ; compteur | réglable par l'app | `Carte` |
 | Touches 1 à 9 quand le focus est dans la carte ; Échap et « Fermer » : `onClose` | verrouillé | `CarteClavier` |
 | Choix courts : une rangée de 4 ; clic ou touche : `onChoose` ; `voiceHint={false}` | réglable par l'app | `CarteChoix` |
@@ -181,7 +182,7 @@ En bas au centre de l'écran actif, dans une fenêtre à part, transparente, san
 `Avatar`, `Badge`, `Button`, `IconButton`, `ProgressBar`, `Spinner` du socle ; `ListBox` et `Button` de React Aria.
 
 ## Décisions
-D-683, D-684, D-685, D-688, D-689, D-690, D-694, D-695, D-701, D-704
+D-683, D-684, D-685, D-688, D-689, D-690, D-694, D-695, D-701, D-704, D-705
 
 ## Questions ouvertes
 Aucune.

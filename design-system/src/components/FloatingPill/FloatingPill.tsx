@@ -168,9 +168,9 @@ export interface FloatingPillProps {
   onDismiss?: () => void;
 }
 
-/** Surface commune : sombre dans les deux modes (D-683), ombre flottante, entrée par le bas (D-014). */
+/** Surface commune : sombre dans les deux modes (D-683), sans ombre (D-705), entrée par le bas (D-014). */
 const surface =
-  "socle-box socle-toast-in relative isolate border border-solid border-line bg-float-bg font-sans text-fg shadow-float forced-colors:border-[CanvasText] forced-colors:bg-[Canvas]";
+  "socle-box socle-toast-in relative isolate border border-solid border-line bg-float-bg font-sans text-fg forced-colors:border-[CanvasText] forced-colors:bg-[Canvas]";
 
 /** Compteur « +2 », dans la ligne, centré avec le reste (D-704). */
 function PendingCount({ n }: { n: number }) {

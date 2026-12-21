@@ -7,9 +7,18 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 ### Cassé
 - `ProfilePanel` devient un condensé sobre, ponctué d'accent (D-706). `views` est retiré : les blocs passent en enfants. `gauge.action`, `ProfilePanel.Chips`, `Section` `meta` et `action`, `ProfileItem` `icon` et `isHighlighted` sont retirés.
 - Migration : la vue principale devient des `ProfilePanel.Section` en enfants ; les autres vues, des lignes de `ProfilePanel.More` ; `isHighlighted` devient `isPending`. Seul Alfred l'utilisait.
+- `--float-shadow` et `shadow-float` sont retirés, comme annoncé en 5.0.1 (D-705) : plus aucun usage.
 
 ### Ajouté
 - `ProfilePanel` : `status`, anneau de jauge ; `ProfilePanel.Schedule` (rendez-vous, l'heure à l'accent), `ProfilePanel.More` (le reste, une ligne par sujet) ; `progress` sur une ligne (D-706).
+
+## [5.0.1] — 2026-12-21
+
+### Corrigé
+- `FloatingPill`, `FloatingCard` : plus d'ombre portée. Coupée par la fenêtre transparente, elle formait un fond flou sous la pastille (D-705).
+
+### Déprécié
+- `--float-shadow` et `shadow-float` : plus utilisés, retirés à la prochaine version majeure.
 
 ## [5.0.0] — 2026-12-21
 

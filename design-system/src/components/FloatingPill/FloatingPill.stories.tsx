@@ -236,6 +236,8 @@ export const ToujoursSombre: Story = {
     const style = getComputedStyle(pill);
     await expect(style.getPropertyValue("--surface").trim()).toBe("#181818");
     await expect(style.colorScheme).toBe("dark");
+    // Aucune ombre : la fenêtre transparente la couperait en un fond flou (D-705).
+    await expect(style.boxShadow).toBe("none");
     // Le bouton principal s'inverse sur le fond sombre : fond clair, texte sombre.
     const go = getComputedStyle(c.getByRole("button", { name: "Lancer" }));
     await expect(go.backgroundColor).toBe("rgb(236, 236, 236)");
