@@ -7,7 +7,7 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 ### Cassé
 - `FloatingPill`, état `activity` : une seule `activity`, avec `icon` et `hue` facultatifs ; ses actions passent par `onAction`. `activities`, `onActivityAction` et l'option `agents` sont retirés (D-707).
 - `FloatingCard` : `voiceHint` n'a plus de valeur par défaut et n'accepte plus `false`. Le nom n'est plus écrit : l'avatar le dit.
-- Tokens `--float-shadow` et `--float-activities-max` retirés.
+- Token `--float-activities-max` retiré.
 - Migration : l'activité principale dans `FloatingPill`, les autres et les agents dans `FloatingAgents` au-dessus. Pendant un échange, mettre aussi l'activité principale dans `FloatingAgents`.
 
 ### Ajouté
@@ -15,6 +15,16 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ### Modifié
 - Pastille : 480 px au plus (880). Carte : 380 px (640), question à côté de l'avatar, quatre choix sur deux rangées (D-707).
+
+## [6.0.0] — 2026-12-21
+
+### Cassé
+- `ProfilePanel` devient un condensé sobre, ponctué d'accent (D-706). `views` est retiré : les blocs passent en enfants. `gauge.action`, `ProfilePanel.Chips`, `Section` `meta` et `action`, `ProfileItem` `icon` et `isHighlighted` sont retirés.
+- Migration : la vue principale devient des `ProfilePanel.Section` en enfants ; les autres vues, des lignes de `ProfilePanel.More` ; `isHighlighted` devient `isPending`. Seul Alfred l'utilisait.
+- `--float-shadow` et `shadow-float` sont retirés, comme annoncé en 5.0.1 (D-705) : plus aucun usage.
+
+### Ajouté
+- `ProfilePanel` : `status`, anneau de jauge ; `ProfilePanel.Schedule` (rendez-vous, l'heure à l'accent), `ProfilePanel.More` (le reste, une ligne par sujet) ; `progress` sur une ligne (D-706).
 
 ## [5.0.1] — 2026-12-21
 

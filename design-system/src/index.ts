@@ -56,7 +56,7 @@ export { Drawer, PropertyRow } from "./patterns/Drawer/Drawer";
 export type { DrawerProps, DrawerSectionProps, PropertyRowProps, PropertyAction } from "./patterns/Drawer/Drawer";
 export type { DrawerComposedProps, DrawerDeclarativeProps, DetailHeader, DetailSection, DetailField, SectionSummary, SectionIndicator, DrawerForm } from "./patterns/Drawer/Drawer";
 export { ProfilePanel } from "./patterns/ProfilePanel/ProfilePanel";
-export type { ProfilePanelProps, ProfileView, ProfileAction, ProfileGauge, ProfileSectionProps, ProfileItem, ProfileStat } from "./patterns/ProfilePanel/ProfilePanel";
+export type { ProfilePanelProps, ProfileAction, ProfileGauge, ProfileSectionProps, ProfileItem, ProfileScheduleItem, ProfileMoreItem, ProfileStat } from "./patterns/ProfilePanel/ProfilePanel";
 export { Table } from "./components/Table/Table";
 export type { TableProps, TableColumn, TableRowAction, TableCellMenu, TableCellSwitch, TableCellAction, TableCellIconAction, TableCellTone } from "./components/Table/Table";
 export { DataGrid } from "./components/DataGrid/DataGrid";

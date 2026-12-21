@@ -55,7 +55,7 @@ Le panneau de droite (`detail` d'AppShell, ou zone `right` d'un `Workspace`) ser
 | `preview` | Il veut voir à côté le rendu de ce que la page produit ou édite | `ArtifactPreview`, `DocumentViewer`, `Markdown` |
 | `activity` | Il suit ce qui arrive à l'objet : historique, commentaires, journal | `EventTimeline`, `List`, `LogViewer` |
 
-L'usage `detail` d'un **interlocuteur** (un agent, une personne) prend `ProfilePanel`, pas `Drawer` : en-tête à l'accent, puis des vues (D-703).
+L'usage `detail` d'un **interlocuteur** (un agent, une personne) prend `ProfilePanel`, pas `Drawer` : identité et mission, travaux, rendez-vous, puis le reste en lignes (D-706).
 
 Rien ne sert à côté du contenu (une page de lecture, un formulaire) : pas de panneau. Une page a un panneau au plus.
 

@@ -5354,9 +5354,21 @@
 - Options écartées : agrandir la fenêtre pour toute l'ombre (une zone transparente plus grande prend les clics de l'app dessous) ; une ombre plus courte (le fond flou reste).
 - Validation : demande directe de l'utilisateur. Story `ToujoursSombre`.
 
+## D-706 — ProfilePanel : un condensé sobre, ponctué d'accent
+- Date : 2026-12-21
+- Portée : `ProfilePanel`. Remplace la forme de D-703 (aplat d'accent, vues, icônes teintées) et retire l'aplat d'accent de `principles.md`. Version majeure 6.0.0.
+- Décision :
+  - Une seule colonne, sans onglets : identité et mission, travaux en cours, rendez-vous, puis le reste, une ligne par sujet, à déplier.
+  - Fond neutre. L'accent ponctue : arc de l'anneau, icône, état, heures, avancement, action attendue.
+  - La jauge est l'anneau autour de l'icône. Une automatisation se lit par son heure, dans sa colonne.
+  - Un sujet fermé ne monte pas son contenu ; son dépli est mémorisé.
+- Raison : Alexandre (2026-12-21) a trouvé la forme de D-703 moche. Il veut « un header de l'agent, les travaux en cours, les automatisations, la mission, un condensé », « sobre mais ponctué de couleur ».
+- Options écartées : trois maquettes montrées, dont un fil de la journée (mêle passé et futur), une grande phrase de l'agent (dépend de son texte) et des cartes sur fond teinté (trop coloré) ; garder les onglets (cachent les automatisations ou la mission).
+- Validation : docs/validation/components/ProfilePanel-v2.html (par délégation de l'utilisateur). Stories `ParDefaut`, `LigneDepliable`, `Reste`.
+
 ## D-707 — Pastille à deux étages, rien de masqué
 - Date : 2026-12-21
-- Portée : FloatingPill, FloatingAgents (nouveau), FloatingCard. Remplace D-704 (lignes larges). Version majeure 7.0.0. Retire `--float-shadow` (D-705) et `--float-activities-max`.
+- Portée : FloatingPill, FloatingAgents (nouveau), FloatingCard. Remplace D-704 (lignes larges). Version majeure 7.0.0. Retire `--float-activities-max`.
 - Décision :
   - En haut, `FloatingAgents` : les autres agents et activités, un mot chacun. En bas, la surface de l'assistant.
   - L'état `activity` montre une seule activité, sur deux lignes courtes, actions en icônes.

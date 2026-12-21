@@ -4,7 +4,6 @@ import { Copy } from "../../../.storybook/story-icons";
 import { ProfilePanel } from "./ProfilePanel";
 
 const onCard = fn();
-const onRenew = fn();
 const onSee = fn();
 
 const meta: Meta<typeof ProfilePanel> = {
@@ -13,90 +12,65 @@ const meta: Meta<typeof ProfilePanel> = {
   parameters: { layout: "padded" },
   decorators: [(S) => <div className="w-[272px] border border-solid border-line">{S()}</div>],
   beforeEach: () => {
-    for (const k of Object.keys(localStorage)) if (k.includes("profile:view")) localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage)) if (k.includes("profile:open")) localStorage.removeItem(k);
   },
 };
 export default meta;
 type Story = StoryObj<typeof ProfilePanel>;
 
-const Demo = ({ pending }: { pending?: boolean }) => (
+const Demo = () => (
   <ProfilePanel
     name="Camille"
     icon={<Copy />}
-    caption="Assistant · modèle rapide"
+    status="Au travail"
+    caption="Assistant"
     description="Trie les demandes et prépare les réponses."
+    gauge={{ label: "Session", value: 30, valueText: "12 tours, pleine à 30 %" }}
     action={{ label: "Fiche", onPress: onCard }}
-    gauge={{
-      label: "Session",
-      value: 30,
-      valueText: "12 tours sur 40",
-      action: { label: "Recommencer", onPress: onRenew, ...(pending ? { disabledReason: "Déjà demandé" } : {}) },
-    }}
-    views={[
-      {
-        id: "now",
-        label: "En cours",
-        content: (
-          <>
-            <ProfilePanel.Section title="Maintenant">
-              <ProfilePanel.Items
-                items={[
-                  { id: "q", icon: <Copy />, title: "Une question attend", meta: "Dans le fil", isHighlighted: true, action: { label: "Voir", onPress: onSee } },
-                  { id: "a", icon: <Copy />, title: "Relevé du matin", meta: "Échec · 8 h 00", error: "Le service n'a pas répondu.", details: "Tous les jours à 8 h" },
-                ]}
-              />
-            </ProfilePanel.Section>
-            <ProfilePanel.Section title="Sept derniers jours" meta="1 erreur">
-              <ProfilePanel.Stats
-                items={[
-                  { id: "t", value: "46", label: "Tours" },
-                  { id: "w", value: "2 h 10", label: "Travail" },
-                ]}
-              />
-            </ProfilePanel.Section>
-          </>
-        ),
-      },
-      {
-        id: "profile",
-        label: "Profil",
-        content: (
-          <ProfilePanel.Section title="Accès">
-            <ProfilePanel.Chips label="Outils" items={["Courrier", "Agenda", "Documents"]} />
-          </ProfilePanel.Section>
-        ),
-      },
-    ]}
-  />
+  >
+    <ProfilePanel.Section title="Travaux en cours">
+      <ProfilePanel.Items
+        items={[
+          { id: "q", title: "Une question attend", meta: "Dans le fil", isPending: true, action: { label: "Voir", onPress: onSee } },
+          { id: "p", title: "Classer par urgence", meta: "Étape 2 sur 3", progress: 33, details: "Les trois étapes" },
+        ]}
+      />
+    </ProfilePanel.Section>
+    <ProfilePanel.Section title="Automatisations">
+      <ProfilePanel.Schedule
+        items={[
+          { id: "m", time: "8:00", title: "Relevé du matin", meta: "demain", error: "Le service n'a pas répondu.", details: "Chaque jour à 8 h" },
+          { id: "e", title: "À l'arrivée d'un courriel", meta: "Pas encore lancé" },
+        ]}
+      />
+    </ProfilePanel.Section>
+    <ProfilePanel.More
+      label="Plus sur Camille"
+      items={[
+        { id: "notes", label: "Carnet", meta: "14 notes", content: "Dernière note" },
+        { id: "week", label: "Sept derniers jours", meta: "Non lu", isError: true, content: <ProfilePanel.Stats items={[{ id: "t", value: "46", label: "Tours" }]} /> },
+      ]}
+    />
+  </ProfilePanel>
 );
 
-/** En-tête plein de l'accent, vues, sections. La vue choisie est gardée ; seule la vue affichée est montée. */
+/** Condensé : identité et mission, travaux, rendez-vous, puis le reste en lignes. */
 export const ParDefaut: Story = {
   render: () => <Demo />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const hero = c.getByRole("region", { name: "Camille" });
-    const probe = document.createElement("i");
-    probe.style.color = "var(--accent)";
-    canvasElement.append(probe);
-    await expect(getComputedStyle(hero).backgroundColor).toBe(getComputedStyle(probe).color);
-    probe.remove();
+    await expect(within(hero).getByRole("meter", { name: "Session" })).toHaveAttribute("aria-valuetext", "12 tours, pleine à 30 %");
     await userEvent.click(within(hero).getByRole("button", { name: "Fiche" }));
     await expect(onCard).toHaveBeenCalled();
-    await userEvent.click(within(hero).getByRole("button", { name: "Recommencer" }));
-    await expect(onRenew).toHaveBeenCalled();
-    await expect(within(hero).getByRole("meter", { name: "Session" })).toHaveAttribute("aria-valuetext", "12 tours sur 40");
     await userEvent.click(c.getByRole("button", { name: "Voir : Une question attend" }));
     await expect(onSee).toHaveBeenCalled();
-    await userEvent.click(c.getByRole("tab", { name: "Profil" }));
-    await expect(c.getByRole("tabpanel", { name: "Profil" })).toBeVisible();
-    await expect(c.getByRole("list", { name: "Outils" })).toBeVisible();
-    await expect(c.queryByText("Maintenant")).toBeNull();
-    await userEvent.click(c.getByRole("tab", { name: "En cours" }));
+    const panel = canvasElement.querySelector(".socle-profile")!;
+    await expect(panel.scrollWidth).toBe(panel.clientWidth);
   },
 };
 
-/** Une ligne à détails se déplie sur place ; l'échec reste lisible repliée. */
+/** Lignes à détails : dépliées sur place ; l'échec se lit sans déplier. */
 export const LigneDepliable: Story = {
   render: () => <Demo />,
   play: async ({ canvasElement }) => {
@@ -105,19 +79,18 @@ export const LigneDepliable: Story = {
     await expect(row).toHaveAttribute("aria-expanded", "false");
     await expect(c.getByText("Le service n'a pas répondu.")).toBeVisible();
     await userEvent.click(row);
-    await expect(row).toHaveAttribute("aria-expanded", "true");
-    await expect(c.getByText("Tous les jours à 8 h")).toBeVisible();
+    await expect(c.getByText("Chaque jour à 8 h")).toBeVisible();
   },
 };
 
-/** Action de la jauge inactive : elle garde le focus et dit sa raison. */
-export const ActionInactive: Story = {
-  render: () => <Demo pending />,
+/** Le reste : fermé, le contenu n'est pas monté ; le dépli est mémorisé. */
+export const Reste: Story = {
+  render: () => <Demo />,
   play: async ({ canvasElement }) => {
-    onRenew.mockClear();
-    const button = within(canvasElement).getByRole("button", { name: "Recommencer" });
-    await expect(button).toHaveAccessibleDescription("Déjà demandé");
-    await userEvent.click(button);
-    await expect(onRenew).not.toHaveBeenCalled();
+    const c = within(canvasElement);
+    await expect(c.queryByText("Dernière note")).toBeNull();
+    await userEvent.click(c.getByRole("button", { name: /Carnet/ }));
+    await expect(c.getByRole("region", { name: "Carnet" })).toHaveTextContent("Dernière note");
+    await expect(Object.keys(localStorage).some((k) => k.includes("profile:open"))).toBe(true);
   },
 };
