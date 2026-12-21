@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [5.0.1] — 2026-12-21
+
+### Corrigé
+- `FloatingPill`, `FloatingCard` : plus d'ombre portée. Coupée par la fenêtre transparente, elle formait un fond flou sous la pastille (D-705).
+
+### Déprécié
+- `--float-shadow` et `shadow-float` : plus utilisés, retirés à la prochaine version majeure.
+
 ## [5.0.0] — 2026-12-21
 
 ### Cassé

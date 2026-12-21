@@ -83,7 +83,7 @@
 
   /* Surface flottante (D-683) : pastille et carte posées sur le bureau, sombres dans les deux modes, comme l'info-bulle. */
   --float-bg: rgb(20 20 20 / 0.94);
-  --float-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
+  --float-shadow: 0 12px 32px rgb(0 0 0 / 0.4); /* plus utilisée par la pastille ni la carte (D-705) ; à retirer en 6.0.0 */
   --radius-float: 20px;          /* carte flottante ; la pastille compacte est en --radius-full */
   --float-pill-max: 880px;       /* largeur maximale de la pastille */
   --float-card-w: 640px;         /* largeur de la carte de question */

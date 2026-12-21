@@ -5345,3 +5345,11 @@
 - Raison : Alexandre (2026-12-21) : « je veux une pastille qui par défaut affiche toutes les infos », sans replier ni déplier, plus en longueur qu'en hauteur ; et tout n'était pas centré (compteur posé sur le bord, marges inégales, numéro en haut).
 - Options écartées : garder le dépli en option (deux formes pour la même chose) ; les activités côte à côte (dépasse l'écran dès la troisième).
 - Validation : docs/validation/components/FloatingPill-v5.html (par délégation de l'utilisateur). Stories `Activite`, `ActivitesPlusieurs`, `AgentsAuTravail`, `CarteCourte`.
+
+## D-705 — Pastille et carte flottantes sans ombre
+- Date : 2026-12-21
+- Portée : FloatingPill, FloatingCard. Modifie D-683 (ombre). Version corrective 5.0.1.
+- Décision : la surface flottante n'a plus d'ombre portée. Son fond sombre et son bord `--line` la détachent du bureau. `--float-shadow` reste défini jusqu'à la prochaine version majeure.
+- Raison : Alexandre (2026-12-21) : « sous la pastille y a un petit fond flou, à supprimer ». La fenêtre suit la taille du contenu : elle coupait l'ombre (12 px de décalage, 32 px de flou) à 16 px.
+- Options écartées : agrandir la fenêtre pour toute l'ombre (une zone transparente plus grande prend les clics de l'app dessous) ; une ombre plus courte (le fond flou reste).
+- Validation : demande directe de l'utilisateur. Story `ToujoursSombre`.
