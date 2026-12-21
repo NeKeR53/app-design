@@ -5488,3 +5488,11 @@
 - Raison : Alexandre (2026-12-21) : « arrête de me mettre des boutons d'action dans les choses que tu vas me montrer » ; « je veux un affichage hyper générique, donc pourquoi mail et réponse dans la même fenêtre » ; sur le nombre et le rendu : « ça me va », « tu peux coder ce rendu ».
 - Options écartées : trois feuilles sur un portable (420 px, trop étroit) ; quatre sur deux rangées (moitié moins de hauteur) ; un gabarit séparé (même calque, même fenêtre).
 - Validation : docs/validation/components/PreviewOverlay-v1-feuilles.html, validée par l'utilisateur. Stories `UneFeuille`, `DeuxFeuilles`, `TroisFeuilles`, `Pile`.
+
+## D-719 — Police Inter embarquée ; tâches de fond sans icône
+- Date : 2026-12-21
+- Portée : tokens, BackgroundTasks, ThemeEditor
+- Décision : `--font-sans` commence par « Inter Variable », embarquée dans `styles.css` (variable 100 à 900, latin et latin étendu, `fonts/`) : le même texte sur macOS et Windows, sans réseau. Le choix de police par défaut du `ThemeEditor` s'appelle « Par défaut ». `BackgroundTasks` ne montre plus d'icône de type : une ligne = libellé, durée, arrêt ; `kind` reste accepté, sans effet visible.
+- Raison : l'utilisateur veut le rendu d'Inter partout, Windows compris (Segoe UI y faisait daté), et une liste de tâches sans signe superflu : la liste dit déjà que ce sont des tâches de fond.
+- Options écartées : Inter chargée depuis le réseau ; Inter seulement sur Windows ; une autre icône d'agent (robot, cloche, nœud papillon, chauve-souris).
+- Validation : docs/validation/components/BackgroundTasks-v4.html

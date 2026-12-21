@@ -737,7 +737,7 @@ export const spanishMessages: SocleMessages = {
 	themeSideFg: "Texto del menú",
 	themeShape: "Forma y texto",
 	themeFont: "Fuente",
-	themeFontSystem: "Sistema",
+	themeFontSystem: "Predeterminada",
 	themeFontMono: "Monoespaciada",
 	themeHeadingWeight: "Grosor de los títulos",
 	themeWeightMedium: "Media",

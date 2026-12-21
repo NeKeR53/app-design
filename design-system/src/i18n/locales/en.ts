@@ -695,7 +695,7 @@ export const englishMessages: SocleMessages = {
 	themeSideFg: "Menu text",
 	themeShape: "Shape and text",
 	themeFont: "Font",
-	themeFontSystem: "System",
+	themeFontSystem: "Default",
 	themeFontMono: "Monospace",
 	themeHeadingWeight: "Heading weight",
 	themeWeightMedium: "Medium",

@@ -749,7 +749,7 @@ export const italianMessages: SocleMessages = {
 	themeSideFg: "Testo del menu",
 	themeShape: "Forma e testo",
 	themeFont: "Carattere",
-	themeFontSystem: "Sistema",
+	themeFontSystem: "Predefinito",
 	themeFontMono: "Monospaziato",
 	themeHeadingWeight: "Spessore dei titoli",
 	themeWeightMedium: "Medio",

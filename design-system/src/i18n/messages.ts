@@ -1455,7 +1455,7 @@ export const frenchMessages: SocleMessages = {
   themeSideFg: "Texte du menu",
   themeShape: "Forme et texte",
   themeFont: "Police",
-  themeFontSystem: "Système",
+  themeFontSystem: "Par défaut",
   themeFontMono: "Chasse fixe",
   themeHeadingWeight: "Graisse des titres",
   themeWeightMedium: "Moyenne",

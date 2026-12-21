@@ -1,6 +1,6 @@
 {
   "name": "socle-ui",
-  "version": "7.8.0",
+  "version": "7.9.0",
   "description": "Socle — design system React partagé par les apps web et desktop (Tauri).",
   "private": true,
   "type": "module",
@@ -51,7 +51,7 @@
     "build:ai": "node scripts/build-ai-docs.js",
     "build:biome": "node scripts/build-biome.js",
     "publish:local": "npm run build && npx yalc push --private --update && node scripts/notify-apps.js",
-    "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify && tailwindcss -i src/base.css -o dist/base.css --minify && node scripts/build-theme.js",
+    "build:css": "node -e \"require('node:fs').cpSync('src/fonts','dist/fonts',{recursive:true})\" && tailwindcss -i src/styles.css -o dist/styles.css --minify && tailwindcss -i src/base.css -o dist/base.css --minify && node scripts/build-theme.js",
     "build-storybook": "storybook build -o storybook-static",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",

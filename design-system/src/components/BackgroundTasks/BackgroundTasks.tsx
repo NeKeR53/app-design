@@ -1,12 +1,12 @@
 /*
  * Tâches de fond d'un agent ou d'un processus. Spec : BackgroundTasks.spec.md. Décisions : D-401, D-472, D-473.
- * Une ligne par tâche en cours (icône du type, libellé coupé, durée qui avance, bouton d'arrêt toujours visible),
+ * Une ligne par tâche en cours (libellé coupé, durée qui avance, bouton d'arrêt toujours visible), sans icône (D-719),
  * avec, si l'app les fournit, son étape en cours et son déroulé au dépli. Puis une ligne de résumé des tâches finies,
  * les échecs en `--danger` ; avec `history`, elle se déplie sur la liste des tâches finies.
  */
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { Button } from "react-aria-components/Button";
-import { Bot, ChevronDown, SquareTerminal, Square, Wrench } from "../../icons";
+import { ChevronDown, Square } from "../../icons";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { TruncatedText } from "../../lib/truncated";
 import { useMessages } from "../../provider/SocleProvider";
@@ -20,7 +20,7 @@ export interface BackgroundTask {
   id: string;
   /** Libellé : la commande, la description du sous-agent. Coupé sur une ligne, texte complet en info-bulle. */
   title: string;
-  /** Type, qui choisit l'icône : `command` (terminal), `agent` (robot), `other` (outil). Défaut : `other`. */
+  /** Type de la tâche : `command`, `agent`, `other`. Défaut : `other`. Sans effet visible depuis D-719 (plus d'icône). */
   kind?: BackgroundTaskKind;
   /** Début de la tâche (horodatage en ms ou date) : sert à la durée, mise à jour chaque seconde. */
   startedAt: number | Date;
@@ -59,8 +59,6 @@ export interface BackgroundTasksProps {
   label?: string;
 }
 
-const ICONS = { command: SquareTerminal, agent: Bot, other: Wrench } as const;
-
 function useNow(active: boolean) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -84,13 +82,11 @@ function TaskLine({
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const Icon = ICONS[task.kind ?? "other"];
   const step = "step" in task ? task.step : undefined;
   const openTask = task.onOpen;
   const expandable = !openTask && task.detail !== undefined && task.detail !== null && task.detail !== false;
   const title = (
     <>
-      <Icon size={16} className="shrink-0 text-fg-2" />
       <span className="flex min-w-0 flex-1 flex-col">
         <TruncatedText text={task.title} textClass="min-w-0 truncate" />
         {step ? <span className="min-w-0 truncate text-sm text-fg-3">{step}</span> : null}
@@ -135,7 +131,7 @@ function TaskLine({
         {end}
       </div>
       {expandable && open ? (
-        <div id={panelId} role="group" aria-label={task.title} className="flex min-w-0 flex-col gap-2 ps-6 pb-2">
+        <div id={panelId} role="group" aria-label={task.title} className="flex min-w-0 flex-col gap-2 pb-2">
           {task.detail}
         </div>
       ) : null}

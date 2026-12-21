@@ -157,7 +157,7 @@
   --primary-mix: var(--surface);         /* couleur mêlée au bouton principal survolé ou pressé (D-467) */
 
   /* ---------- Typographie ---------- */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; /* Inter embarquée, même rendu sur macOS et Windows (D-719) */
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
   --fw-regular: 400;
   --fw-medium: 500;

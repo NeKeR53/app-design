@@ -4,6 +4,12 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.9.0] — 2026-12-21
+
+### Modifié
+- Police : Inter Variable, embarquée dans `styles.css` (`dist/fonts/`, licence SIL OFL 1.1), en tête de `--font-sans`. Le même texte sur macOS et Windows, sans réseau. `ThemeEditor` : le choix de police par défaut s'appelle « Par défaut » (D-719).
+- `BackgroundTasks` : plus d'icône de type sur la ligne ; `kind` reste accepté, sans effet visible. Le déroulé s'aligne sur le bord de la ligne (D-719).
+
 ## [7.8.0] — 2026-12-21
 
 ### Ajouté

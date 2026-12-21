@@ -774,7 +774,7 @@ export const germanMessages: SocleMessages = {
 	themeSideFg: "Menütext",
 	themeShape: "Form und Text",
 	themeFont: "Schriftart",
-	themeFontSystem: "System",
+	themeFontSystem: "Standard",
 	themeFontMono: "Festbreite",
 	themeHeadingWeight: "Stärke der Überschriften",
 	themeWeightMedium: "Mittel",

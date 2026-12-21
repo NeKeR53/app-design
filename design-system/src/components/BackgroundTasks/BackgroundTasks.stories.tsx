@@ -36,6 +36,8 @@ export const EnCours: Story = {
     await waitFor(() => expect(two.textContent).not.toBe(first), { timeout: 2500 });
     // Sans onStop, pas de bouton.
     await expect(c.getAllByRole("button")).toHaveLength(2);
+    // Une ligne sans icône (D-719) : les seules icônes sont celles des deux boutons d'arrêt.
+    await expect(canvasElement.querySelectorAll("li svg")).toHaveLength(2);
   },
 };
 
