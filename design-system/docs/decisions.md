@@ -5409,3 +5409,11 @@
   - Un agent libre est à 55 % d'opacité. L'agent choisi est inversé, clair sur sombre.
 - Raison : Alexandre (2026-12-21) ne voyait pas les avatars des agents. Avec la couleur teintée, leur disque avait la couleur de la surface.
 - Validation : docs/validation/components/FloatingPill-v7.html, option A.
+
+## D-711 — Carte de la pastille : une réponse longue se lit sur place
+- Date : 2026-12-21
+- Portée : FloatingCard (`content`). Précise D-685 et D-695. Version mineure 7.2.0.
+- Décision : `content` porte une réponse mise en forme (liste, tableau). Au-delà de 320 px, elle défile dans la carte. Son texte se sélectionne.
+- Raison : Alexandre (2026-12-21) demande ses dix derniers mails à la pastille et veut la réponse dans la pastille, pas un renvoi vers la conversation.
+- Options écartées : allonger `body` (300 caractères, texte simple) ; ouvrir le calque « Montre-moi » (il couvre tout l'écran).
+- Validation : story `CarteReponseLongue`, choix délégué par l'utilisateur.

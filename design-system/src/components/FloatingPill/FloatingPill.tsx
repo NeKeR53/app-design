@@ -672,6 +672,11 @@ export interface FloatingCardProps {
    * jamais coupé. Se combine avec `items` ou `choices`, mais sert d'ordinaire seul, avec les actions.
    */
   body?: string;
+  /**
+   * Réponse longue mise en forme (D-711) : `Markdown`, une liste, un tableau. Au-delà de 320 px, elle défile dans la
+   * carte ; son texte se sélectionne. À la place de `body`.
+   */
+  content?: ReactNode;
   /** Petite étiquette au-dessus du texte préparé, en `--fg-2` : « Réponse préparée ». Sans `body`, ignorée. */
   bodyLabel?: string;
   /** Éléments numérotés, 4 au plus. Exclusif avec `choices`. */
@@ -707,6 +712,7 @@ function FloatingCardView({
   context,
   question,
   body,
+  content,
   bodyLabel,
   items,
   selectedId,
@@ -781,6 +787,17 @@ function FloatingCardView({
             </span>
           )}
           <p className="m-0 leading-[1.45] [overflow-wrap:anywhere]">{body}</p>
+        </div>
+      )}
+      {content && (
+        <div
+          role="group"
+          aria-label={m.floatingBody}
+          // Le défilement se fait aussi au clavier.
+          tabIndex={0}
+          className={cx("max-h-[320px] cursor-text overflow-y-auto rounded-lg bg-surface-side px-2.5 py-2 select-text [overflow-wrap:anywhere]", insetFocusRing)}
+        >
+          {content}
         </div>
       )}
       {list.length > 0 && (

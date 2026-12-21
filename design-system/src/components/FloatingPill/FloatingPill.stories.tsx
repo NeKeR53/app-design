@@ -400,6 +400,35 @@ export const CarteChoix: StoryObj<typeof FloatingCard> = {
   },
 };
 
+/** Réponse longue (D-711) : mise en forme, elle défile dans la carte au-delà de 320 px. */
+export const CarteReponseLongue: StoryObj<typeof FloatingCard> = {
+  render: (args) => <FloatingCard {...args} />,
+  args: {
+    name: "Alfred",
+    question: "Lis mes 10 derniers mails",
+    content: (
+      <ol className="m-0 flex flex-col gap-2 ps-5">
+        {Array.from({ length: 10 }, (_, index) => (
+          <li key={index}>Expéditeur {index + 1} : un objet assez long pour aller à la ligne dans la carte de la pastille.</li>
+        ))}
+      </ol>
+    ),
+    actions: [{ id: "open", label: "Ouvrir" }],
+    onAction: fn(),
+    onClose: fn(),
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const text = c.getByRole("group", { name: "Texte préparé" });
+    await expect(text.clientHeight).toBeLessThanOrEqual(320);
+    await expect(text.scrollHeight).toBeGreaterThan(text.clientHeight);
+    await expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
+    text.focus();
+    await expect(text).toHaveFocus();
+    await waitFor(() => expect(c.getByRole("button", { name: "Ouvrir" })).toBeVisible());
+  },
+};
+
 /** Inactive : ni clic, ni touche ne répondent. */
 export const CarteInactive: StoryObj<typeof FloatingCard> = {
   ...Carte,

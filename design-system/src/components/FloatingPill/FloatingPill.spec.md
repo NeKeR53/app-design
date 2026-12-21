@@ -1,5 +1,5 @@
 # FloatingPill, FloatingAgents, FloatingTasks et FloatingCard
-Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0 ; conversation à la voix depuis 3.17.0 ; texte préparé de la carte depuis 3.18.0 ; activités sans dépli depuis 5.0.0 ; deux étages depuis 7.0.0 ; largeur fixe, avatars et tâches depuis 7.1.0
+Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0 ; conversation à la voix depuis 3.17.0 ; texte préparé de la carte depuis 3.18.0 ; activités sans dépli depuis 5.0.0 ; deux étages depuis 7.0.0 ; largeur fixe, avatars et tâches depuis 7.1.0 ; réponse longue depuis 7.2.0
 Stabilité : expérimental (D-708)
 Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités, FloatingPill-v3.html pour la conversation à la voix, FloatingPill-v4.html pour le texte préparé, FloatingPill-v5.html pour la ligne large (remplacée), FloatingPill-v6.html pour les deux étages, FloatingPill-v7.html pour la largeur fixe, les avatars et les tâches (option A choisie par l'utilisateur) (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
 
@@ -26,6 +26,7 @@ Surface commune (D-683) : **400 px de large (`--float-w`), dans tous les états 
 1. En-tête (obligatoire) : avatar 24 px (il dit qui parle), contexte en `--fs-sm` `--fg-2`, question dessous, compteur « +n » et « Fermer » à droite (D-707).
 2. Question (obligatoire) : `--fs-md`, `--fw-semibold`, interligne 1,4.
    Texte préparé (`body`, facultatif, D-695) : bloc `--surface-side`, rayon `--radius-lg`, marges 8 × 10 px ; étiquette facultative en `--fs-sm` `--fg-2` (« Réponse préparée ») ; texte `--fs-md`, interligne 1,45, va à la ligne.
+   Réponse longue (`content`, facultatif, D-711) : même bloc, contenu mis en forme (`Markdown`) ; 320 px de haut au plus, puis il défile (souris, clavier) ; le texte se sélectionne. À la place de `body`.
 3. Éléments numérotés (`items`) : rangées `--surface-side`, rayon `--radius-lg`, marges 8 × 10 px ; numéro dans une case de 20 px `--field`, centré sur la hauteur ; titre `--fw-semibold`, détail `--fs-sm` `--fg-2` ; étiquette d'état à droite (`Badge`). Élément choisi : bord et liseré `--accent`.
    — ou choix courts (`choices`) : grille de deux colonnes (trois pour trois choix), cases `--surface-side` rayon `--radius-lg`, libellé centré, sous-libellé `--fs-xs` `--fg-2`.
 4. Actions (facultatives) : boutons `sm`, le principal en `primary` (monochrome inversé, D-102), alignés à droite sous le contenu ; indice `voiceHint` à gauche, en `--fg-2`, avec trois barres figées.
@@ -102,6 +103,7 @@ Tous les états : `icon?`, `hue?`, l'avatar de celui qui parle ou travaille (D-7
 | `context` | `string` | aucun | Après le nom : « 2 nouveaux tickets ». |
 | `question` | `string` | — (obligatoire) | La question. |
 | `body` | `string` | aucun | Texte préparé sous la question, 300 caractères au plus (D-695). |
+| `content` | `ReactNode` | aucun | Réponse longue mise en forme, qui défile au-delà de 320 px (D-711). |
 | `bodyLabel` | `string` | aucune | Étiquette du texte préparé ; sans elle, le groupe se nomme « Texte préparé ». |
 | `items` | `FloatingCardItem[]` | aucun | `{ id, title, detail?, status?: { label, tone? }, isDisabled? }`. Exclusif avec `choices`. |
 | `selectedId` | `string \| null` | aucun | Élément choisi (à la voix ou au clic), tenu par l'app. |

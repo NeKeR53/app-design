@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.2.0] — 2026-12-21
+
+### Ajouté
+- `FloatingCard` : `content`, une réponse longue mise en forme qui défile dans la carte (D-711).
+
 ## [7.1.1] — 2026-12-21
 
 ### Corrigé
