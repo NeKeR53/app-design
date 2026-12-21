@@ -10,7 +10,7 @@ Ne pas l'utiliser pour :
 - le bilan d'un tour de l'agent de la conversation : prendre `WorkSummary`.
 
 ## Anatomie
-1. Ligne (obligatoire) : 28 px au moins, `--fs-sm` en `--fg-2`, robot de 15 px (pas d'accent, D-001). « Retour de **nom** · statut · durée · outils » ; le statut en graisse 500 et dans son ton.
+1. Ligne (obligatoire) : 28 px au moins, `--fs-sm` en `--fg-2`, robot de 15 px (pas d'accent, D-001). « Retour de **nom** · statut · durée · outils » ; le statut en graisse 500 et dans son ton ; l'heure de fin (`time`) au bout, en `--fg-3` (D-709).
 2. Panneau (déplié) : cadre `--line`, sans fond, rayon `--radius-md`, marges 10 × 12 px, aligné sur le texte (23 px) (D-449), espaces de 8 px, dans cet ordre :
    - Bilan (`summary`) : `--fs-md`, interligne 1,5, riche.
    - Questions (`questions`) : « Questions à résoudre » en graisse 500, liste numérotée ; à qui la question s'adresse au-dessus, en `--fg-2`.
@@ -45,6 +45,8 @@ Ne pas l'utiliser pour :
 | `onOpenAgent` | `() => void` | aucun | « Ouvrir l'agent ». |
 | `onResume` | `() => void` | aucun | « Reprendre » : l'agent repart là où il s'est arrêté. |
 | `resumeNote` | `string` | aucune | Ce que fait la reprise, à côté du bouton. |
+| `time` | `string` | aucune | Heure de fin, déjà écrite par l'app (D-709). |
+| `dateTime` | `string` | aucune | Date lisible par la machine (`<time dateTime>`). |
 | `defaultExpanded` | `boolean` | `false` | Déplié au premier affichage. |
 
 `AgentReportBatch`
@@ -71,6 +73,7 @@ Ne pas l'utiliser pour :
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
 | Quatre statuts, en mot et en ton ; durée et outils sur la ligne | verrouillé | `Statuts` |
+| Heure de fin au bout de la ligne (D-709) | réglable par l'app (`time`) | `AvecHeure` |
 | Lot : une ligne par agent, liste nommée, sans cadre | verrouillé | `Statuts` |
 | Clic, Entrée ou Espace déplient : bilan, questions, commits et PR, pièces, modifications, actions | réglable par l'app (options du panneau) | `Deplie` |
 | « Reprendre » porte sa note dans son nom | réglable par l'app (`onResume`, `resumeNote`) | `Deplie` |
@@ -106,7 +109,7 @@ Dans `ChatTranscript`, là où l'agent reçoit les comptes rendus. Plusieurs com
 `AgentRow` interne, `Button` de Socle, `Link`, icônes internes `Bot`, `GitCommit`, `GitPullRequest`, `ChevronDown`.
 
 ## Décisions
-D-001, D-447, D-449
+D-001, D-447, D-449, D-709
 
 ## Questions ouvertes
 Aucune.

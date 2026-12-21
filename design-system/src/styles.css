@@ -577,12 +577,9 @@
     .socle-voice-bar { transition: none; }
     .socle-voice-bar[data-idle] { animation: none; height: 8px; }
   }
-  /* Transcription en direct : la fin reste visible, le début s'efface à gauche (D-684). */
+  /* Transcription en direct : au-delà de cinq lignes, la fin reste visible, le début s'efface en haut (D-709). */
   .socle-transcript {
-    mask-image: linear-gradient(to right, transparent, #000 24px);
-  }
-  .socle-transcript:dir(rtl) {
-    mask-image: linear-gradient(to left, transparent, #000 24px);
+    mask-image: linear-gradient(to bottom, transparent, #000 24px);
   }
 }
 

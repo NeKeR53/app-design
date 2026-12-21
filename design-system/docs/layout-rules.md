@@ -190,7 +190,7 @@ Une app qui parle à l'utilisateur sans sa grande fenêtre (assistant, dictée, 
 | Écouter, réfléchir, confirmer, demander une action | Pastille en bas au centre de l'écran actif | `FloatingPill` |
 | Poser une question avec des éléments ou des choix | La même place ; la carte grandit vers le haut | `FloatingCard` |
 | Montrer un contenu avant d'agir | Calque plein écran, feuille centrée, pastille en bas | `PreviewOverlay` |
-| Montrer un travail en arrière-plan | Deux étages : les autres agents en haut, l'activité de l'assistant en bas ; elle monte en haut quand on parle à l'assistant (D-707) | `FloatingAgents`, `FloatingPill` |
+| Montrer un travail en arrière-plan | Deux étages de 400 px : un avatar par agent en haut, l'activité de l'assistant en bas ; elle monte en haut quand on parle à l'assistant (D-707). Un clic sur un avatar montre ses tâches (D-709) | `FloatingAgents`, `FloatingPill`, `FloatingTasks` |
 
 - Une seule question à la fois ; les suivantes attendent, comptées par « +n » sur la pastille ou la carte.
 - Le texte d'une carte n'est jamais coupé : l'app refuse un texte trop long et le fait reformuler ; le détail va dans le calque.
@@ -208,5 +208,5 @@ Une app qui parle à l'utilisateur sans sa grande fenêtre (assistant, dictée, 
 - Une page composée courte (deux lignes de blocs au plus) ne laisse pas la moitié de l'écran vide : un bloc pleine largeur utile dessous (les derniers événements, les dernières exécutions), jamais des blocs étirés ou des graphiques grossis pour remplir (D-438).
 - Une info-bulle se place du côté où il y a de la place ; elle n'est jamais coupée par un bord.
 - Une ombre est réservée à ce qui flotte ; le reste se sépare par des traits.
-- Rayons (D-040) : 8 px pour un contrôle (bouton, bouton-icône, onglet, élément de sidebar ou de menu, champ, info-bulle) ; 4 px pour un petit contrôle placé dans un autre (× d'un onglet, case à cocher) ; 12 px pour un conteneur (carte, menu flottant, modale). Aucun autre rayon ; ni un thème ni une app ne les change (D-654). Seule exception, hors de la fenêtre de l'app : la pastille flottante est une capsule (`--radius-full`) et sa carte de question a 20 px (`--radius-float`, D-685).
+- Rayons (D-040) : 8 px pour un contrôle (bouton, bouton-icône, onglet, élément de sidebar ou de menu, champ, info-bulle) ; 4 px pour un petit contrôle placé dans un autre (× d'un onglet, case à cocher) ; 12 px pour un conteneur (carte, menu flottant, modale). Aucun autre rayon ; ni un thème ni une app ne les change (D-654). Seule exception, hors de la fenêtre de l'app : les surfaces flottantes ont 20 px (`--radius-float`, D-685, D-709).
 - Champs (D-130, D-133) : libellé au-dessus, aide ou erreur en dessous ; la largeur du champ annonce la longueur attendue (`xs` à `lg`), sinon toute la colonne.

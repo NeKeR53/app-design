@@ -710,6 +710,13 @@ export interface SocleMessages {
   /* Activités en arrière-plan (D-690, D-691) */
   /** Nom de la pastille du haut (D-707). */
   floatingAgents: string;
+  /** Avatar d'un agent qui travaille : « Mails, au travail » (D-709). */
+  floatingAgentWorks: (name: string) => string;
+  /** Nom de la carte des tâches : « Tâches de Mails » (D-709). */
+  floatingTasksOf: (name: string) => string;
+  floatingTaskWaiting: string;
+  floatingNoTask: string;
+  floatingOpenAgent: (name: string) => string;
   /** Durée d'une activité : « Depuis 12 min ». */
   floatingActivityElapsed: (minutes: number) => string;
   /* Mark (D-686) */
@@ -1411,7 +1418,12 @@ export const frenchMessages: SocleMessages = {
   floatingItems: "Éléments proposés",
   floatingChoices: "Choix proposés",
   floatingClose: "Fermer",
-  floatingAgents: "Agents au travail",
+  floatingAgents: "Agents",
+  floatingAgentWorks: (name) => `${name}, au travail`,
+  floatingTasksOf: (name) => `Tâches de ${name}`,
+  floatingTaskWaiting: "En attente",
+  floatingNoTask: "Aucune tâche en cours",
+  floatingOpenAgent: (name) => `Ouvrir le fil de ${name}`,
   floatingActivityElapsed: (minutes) =>
     minutes < 1 ? "À l'instant" : minutes < 60 ? `Depuis ${num(minutes)} min` : `Depuis ${num(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, "0")}`,
   markSource: (source) => `repris de : ${source}`,

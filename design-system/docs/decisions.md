@@ -5386,3 +5386,16 @@
 - Raison : ils changent encore souvent, et seul Alfred les utilise (OneApp et Argos vérifiés le 2026-12-21).
 - Options écartées : les garder stables (une version majeure à chaque retour visuel).
 - Validation : sans page, aucun changement visuel ; accord de l'utilisateur le 2026-12-21.
+
+## D-709 — Pastille : 400 px fixes, un avatar par agent, ses tâches au clic
+- Date : 2026-12-21
+- Portée : FloatingPill, FloatingAgents, FloatingTasks (nouveau), FloatingCard, AgentReport (`time`). Modifie D-684 (transcription sur une ligne) et D-707 (un mot par agent, 480 et 380 px). Version mineure 7.1.0 (composants expérimentaux).
+- Décision :
+  - Toutes les surfaces ont 400 px de large, dans tous les états (`--float-w`). Le texte va à la ligne, la surface grandit vers le haut.
+  - La transcription en direct se lit en entier jusqu'à cinq lignes ; au-delà, la fin reste visible.
+  - L'étage du haut montre un avatar par agent. Un anneau tourne autour de celui qui travaille. Un clic montre ses tâches (`FloatingTasks`).
+  - La surface montre la main : l'app déplace la fenêtre.
+  - `AgentReport` porte l'heure de fin, comme `AgentMessage`.
+- Raison : Alexandre (2026-12-21) : la largeur doit être fixe, le texte dicté doit s'afficher au fur et à mesure, la pastille doit se déplacer en la prenant, et un clic sur l'avatar d'un agent doit montrer ses tâches en cours.
+- Options écartées : un seul bloc (grossit à chaque agent) ; une seule ligne avec les agents à droite (moins de place pour le texte).
+- Validation : docs/validation/components/FloatingPill-v7.html, option A choisie par l'utilisateur. Stories `LargeurFixe`, `TachesDUnAgent`, `AgentsEnHaut`, `TranscriptionLongue`, `AvecHeure`.

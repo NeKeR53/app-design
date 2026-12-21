@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { ExternalArrow, Square } from "../../icons";
-import { type FloatingActivity, FloatingAgents, FloatingCard, FloatingPill } from "./FloatingPill";
+import { Clock, ExternalArrow, Pencil, Square } from "../../icons";
+import { type FloatingActivity, FloatingAgents, FloatingCard, FloatingPill, FloatingTasks } from "./FloatingPill";
 
 /** Fond de bureau factice : la pastille vit dans une fenêtre transparente, posée sur n'importe quoi. */
 const desk = (Story: () => React.ReactNode) => (
@@ -53,21 +53,47 @@ export const EcouteEnAttente: Story = {
   },
 };
 
-/** Transcription longue : une ligne, la fin reste visible, le début s'efface. */
+/** Transcription longue : elle va à la ligne, la largeur ne bouge pas ; au-delà de cinq lignes, la fin reste visible. */
 export const TranscriptionLongue: Story = {
   args: {
     state: {
       kind: "listening",
       levels: [0.3, 0.5],
       transcript:
-        "Prépare une réponse à Paul pour lui dire que la livraison du lot 3 glisse à mardi parce que la recette a trouvé un défaut sur l'export",
+        "Prépare une réponse à Paul pour lui dire que la livraison du lot 3 glisse à mardi parce que la recette a trouvé un défaut sur l'export. Dis-lui aussi que Léa reprend les essais demain matin, que le rapport part ce soir, et que je l'appelle jeudi à dix heures pour faire le point avec toute l'équipe avant la réunion du comité de la semaine prochaine",
       shortcut: "⌥ Espace",
     },
   },
   play: async ({ canvasElement }) => {
-    const pill = within(canvasElement).getByRole("region", { name: "Alfred" });
+    const c = within(canvasElement);
+    const pill = c.getByRole("region", { name: "Alfred" });
     await waitFor(() => expect(pill.querySelector("[data-overflow]")).not.toBeNull());
-    await expect(pill.getBoundingClientRect().width).toBeLessThanOrEqual(481);
+    await expect(pill.getBoundingClientRect().width).toBe(400);
+    // La fin du texte est dans la fenêtre du texte.
+    const box = pill.querySelector("[aria-live]")!;
+    const text = box.firstElementChild!;
+    await expect(Math.abs(text.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
+  },
+};
+
+/** Largeur fixe : 400 px dans tous les états et à tous les étages (D-709). */
+export const LargeurFixe: Story = {
+  render: () => (
+    <div className="flex flex-col items-center gap-2" data-test="surfaces">
+      <FloatingAgents agents={[{ id: "a", name: "Mails" }]} />
+      <FloatingPill name="Alfred" state={{ kind: "thinking" }} />
+      <FloatingPill name="Alfred" state={{ kind: "listening", transcript: "Oui" }} />
+      <FloatingPill name="Alfred" state={{ kind: "done", message: "Fait" }} />
+      <FloatingPill name="Alfred" state={{ kind: "ask", message: "Mails en a lu six sur dix. Deux attendent une réponse : Paul et Martin.", actions: [{ id: "o", label: "Ouvrir" }, { id: "s", label: "Arrêter la voix" }] }} />
+      <FloatingTasks name="Mails" tasks={[]} />
+      <FloatingCard name="Alfred" question="On y va ?" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = canvasElement.querySelector("[data-test=surfaces]")!;
+    for (const el of [...box.children]) await expect(el.getBoundingClientRect().width).toBe(400);
+    for (const el of [...box.querySelectorAll("[role=status], button")]) await expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth + 1);
+    await expect(within(canvasElement).getByText("Aucune tâche en cours")).toBeInTheDocument();
   },
 };
 
@@ -431,7 +457,7 @@ export const Activite: Story = {
     await expect(pill).toHaveAttribute("data-state", "activity");
     await expect(c.getByText("Point d'équipe · Depuis 12 min")).toBeInTheDocument();
     const box = pill.getBoundingClientRect();
-    await expect(box.width).toBeLessThanOrEqual(481);
+    await expect(box.width).toBe(400);
     await expect(box.height).toBeLessThan(56);
     for (const el of [...pill.querySelectorAll(".socle-avatar, .socle-voice-bar, button, [role=status]")]) {
       const b = el.getBoundingClientRect();
@@ -466,11 +492,11 @@ export const ActiviteGenres: Story = {
 };
 
 const others = [
-  { id: "builder", name: "Builder", note: "2/3 · Écrire la page" },
-  { id: "veille", name: "Veille", note: "30 %" },
+  { id: "builder", name: "Builder", icon: <Pencil />, isWorking: true },
+  { id: "veille", name: "Veille", icon: <Clock /> },
 ];
 
-/** Agents en haut, activité de l'assistant en bas (D-707) ; un clic en haut appelle `onSelect`. */
+/** Agents en haut, un avatar chacun ; l'anneau tourne autour de celui qui travaille ; un clic appelle `onSelect` (D-709). */
 export const AgentsEnHaut: StoryObj<typeof FloatingAgents> = {
   args: { agents: others, onSelect: fn(), selectedId: null },
   render: (args) => (
@@ -481,12 +507,47 @@ export const AgentsEnHaut: StoryObj<typeof FloatingAgents> = {
   ),
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
-    const top = c.getByRole("region", { name: "Agents au travail" });
-    await expect(top.getBoundingClientRect().height).toBeLessThan(40);
-    const builder = within(top).getByRole("button", { name: /Builder/ });
+    const top = c.getByRole("region", { name: "Agents" });
+    await expect(top.getBoundingClientRect().height).toBeLessThan(48);
+    await expect(top.querySelectorAll(".socle-spin")).toHaveLength(1);
+    await expect(within(top).getByRole("button", { name: "Veille" })).toBeInTheDocument();
+    const builder = within(top).getByRole("button", { name: "Builder, au travail" });
     await expect(builder).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(builder);
     await expect(args.onSelect).toHaveBeenCalledWith("builder");
+  },
+};
+
+/** Tâches d'un agent, au clic sur son avatar : ce qu'il fait, où il en est, « Ouvrir » et « Fermer » (D-709). */
+export const TachesDUnAgent: StoryObj<typeof FloatingTasks> = {
+  args: {
+    name: "Mails",
+    icon: <Pencil />,
+    tasks: [
+      { id: "t1", title: "Lire les 10 derniers mails", detail: "Mail 6 sur 10", startedAt: Date.now() - 3 * 60_000, actions: [{ id: "stop", label: "Arrêter", icon: <Square /> }] },
+      { id: "t2", title: "Classer les factures", isWaiting: true },
+    ],
+    onOpen: fn(),
+    onAction: fn(),
+    onClose: fn(),
+  },
+  render: (args) => (
+    <div className="flex flex-col items-center gap-2">
+      <FloatingTasks {...args} />
+      <FloatingAgents agents={others} selectedId="builder" onSelect={() => {}} />
+    </div>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    const card = within(c.getByRole("region", { name: "Tâches de Mails" }));
+    await expect(card.getByText("Mail 6 sur 10 · Depuis 3 min")).toBeInTheDocument();
+    await expect(card.getByText("En attente")).toBeInTheDocument();
+    await userEvent.click(card.getByRole("button", { name: "Arrêter" }));
+    await expect(args.onAction).toHaveBeenCalledWith("t1", "stop");
+    await userEvent.click(card.getByRole("button", { name: "Ouvrir le fil de Mails" }));
+    await expect(args.onOpen).toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onClose).toHaveBeenCalled();
   },
 };
 
@@ -499,10 +560,9 @@ export const ActivitePendantLaParole: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const top = within(canvasElement).getByRole("region", { name: "Agents au travail" });
-    await expect(within(top).getByText("J'écoute la réunion")).toBeInTheDocument();
+    const top = within(canvasElement).getByRole("region", { name: "Agents" });
+    await expect(within(top).getByRole("img", { name: "J'écoute la réunion" })).toBeInTheDocument();
     await expect(within(top).queryByRole("button")).toBeNull();
-    await expect(top.getBoundingClientRect().width).toBeLessThanOrEqual(481);
   },
 };
 
@@ -560,9 +620,8 @@ export const FenetreEtroite: Story = {
   play: async ({ canvasElement }) => {
     const box = canvasElement.querySelector("[data-test=fenetre]")!;
     const [card, activity, pill] = [...box.children].map((e) => e.getBoundingClientRect());
-    await expect(card!.width).toBe(380);
+    await expect(card!.width).toBe(400);
     await expect(activity!.height).toBeLessThan(56);
-    await expect(pill!.width).toBeGreaterThan(400);
-    await expect(pill!.height).toBeLessThan(45);
+    await expect(pill!.width).toBe(400);
   },
 };

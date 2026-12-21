@@ -83,9 +83,8 @@
 
   /* Surface flottante (D-683) : pastille et carte posées sur le bureau, sombres dans les deux modes, comme l'info-bulle. */
   --float-bg: rgb(20 20 20 / 0.94);
-  --radius-float: 20px;          /* carte flottante ; la pastille compacte est en --radius-full */
-  --float-pill-max: 480px;       /* largeur maximale de la pastille */
-  --float-card-w: 380px;         /* largeur de la carte de question */
+  --radius-float: 20px;          /* pastille, étages et carte flottants */
+  --float-w: 400px;              /* largeur fixe de la pastille, de ses étages et de la carte (D-709) */
   /* Passage repris d'une source (D-686), surligné : jamais pour une recherche (Highlight, D-518). */
   --mark-bg: #fff1c2;
   --mark-fg: #1a1a1a;

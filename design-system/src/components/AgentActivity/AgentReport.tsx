@@ -60,6 +60,10 @@ export interface AgentReportProps {
   onResume?: () => void;
   /** Ce que fait la reprise, à côté du bouton et lu avec son nom : « Il repart là où il s'est arrêté. » */
   resumeNote?: string;
+  /** Heure de fin, déjà écrite par l'app, au bout de la ligne (D-709) ; comme `AgentMessage`. */
+  time?: string;
+  /** Date lisible par la machine, pour `<time dateTime>`. */
+  dateTime?: string;
   /** Déplié au premier affichage. Défaut : `false`. */
   defaultExpanded?: boolean;
 }
@@ -85,6 +89,8 @@ export function AgentReport({
   onOpenAgent,
   onResume,
   resumeNote,
+  time,
+  dateTime,
   defaultExpanded = false,
 }: AgentReportProps) {
   const m = useMessages();
@@ -98,7 +104,7 @@ export function AgentReport({
     durationMs !== undefined ? m.workDuration(Math.round(durationMs / 1000)) : "",
     toolCount !== undefined ? m.agentReportTools(toolCount) : "",
   ].filter(Boolean);
-  const title = [`${m.agentReportFrom} ${agent}`, statusLabel, ...figures].join(" · ");
+  const title = [`${m.agentReportFrom} ${agent}`, statusLabel, ...figures, ...(time ? [time] : [])].join(" · ");
   const hasDeliveries = Boolean(commits?.length || pullRequests?.length);
   const body =
     summary || questions?.length || hasDeliveries || artifacts || changes || onOpenAgent || onResume ? (
@@ -175,6 +181,7 @@ export function AgentReport({
       data={{ "data-agent-report": status }}
       title={title}
       defaultOpen={defaultExpanded}
+      meta={time ? dateTime ? <time dateTime={dateTime}>{time}</time> : time : undefined}
       label={
         <>
           {m.agentReportFrom} <span className={agentName}>{agent}</span> · <span className={cx("font-medium", tones[status])}>{statusLabel}</span>

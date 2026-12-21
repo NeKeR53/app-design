@@ -46,6 +46,16 @@ export const Statuts: Story = {
   },
 };
 
+/** Heure de fin au bout de la ligne, comme un message entre agents (D-709). */
+export const AvecHeure: Story = {
+  args: { time: "09:02", dateTime: "2026-12-21T09:02:00.000Z", summary: "Terminé." },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByText("09:02").tagName).toBe("TIME");
+    await expect(c.getByRole("button")).toHaveTextContent("Retour de Agent API · Réussi · 1 min 5 s · 4 outils09:02");
+  },
+};
+
 const openAgent = fn();
 const resume = fn();
 const openPr = fn();

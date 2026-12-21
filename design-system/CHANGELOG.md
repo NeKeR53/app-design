@@ -4,7 +4,20 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.1.0] — 2026-12-21
+
+### Cassé (composants expérimentaux)
+- `FloatingAgents` : un avatar par agent, sans texte. `note` et `isStatic` sont retirés ; `isWorking` montre l'anneau (D-709).
+- Tokens `--float-pill-max` et `--float-card-w` remplacés par `--float-w` (400 px).
+- Migration : `note` va dans `FloatingTasks` (`tasks[].detail`) ; `isStatic` devient l'absence de `onSelect`. La fenêtre qui porte la pastille a 400 px de contenu, plus ses marges.
+
+### Ajouté
+- `FloatingTasks` : les tâches en cours d'un agent, avec « Ouvrir », « Fermer » et leurs actions (D-709).
+- `FloatingPill` : `icon` et `hue` dans tous les états. `FloatingCard` : `icon` et `hue` (D-709).
+- `AgentReport` : `time` et `dateTime` (D-709).
+
 ### Modifié
+- `FloatingPill`, `FloatingCard`, `FloatingAgents` : 400 px dans tous les états ; le texte et la transcription vont à la ligne ; la main au survol (D-709).
 - `FloatingPill`, `FloatingAgents`, `FloatingCard` et `ProfilePanel` sont marqués « expérimental » (D-708) : un changement qui casse seulement ces composants est une version mineure, avec une note de migration. Leur code ne change pas.
 
 ## [7.0.0] — 2026-12-21
