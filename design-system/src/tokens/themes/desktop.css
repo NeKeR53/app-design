@@ -21,10 +21,10 @@
   --dlg-pad: 16px;        /* marge intérieure d'une modale (Modal) */
   --icon-btn: 24px;       /* bouton-icône (D-035) */
   --btn-h-sm: round(calc(24px * var(--text-scale, 1)), 1px);       /* bouton à texte, taille sm (D-101) */
-  --settings-nav-w: 200px; /* navigation de SettingsPage (D-201) */
+  --settings-nav-w: 248px; /* navigation de SettingsPage (D-201, D-702) */
   --settings-pad: 24px;   /* marge du contenu de SettingsPage (D-207) */
   --setting-py: 10px;     /* marge verticale d'une ligne de réglage (D-203) */
-  --settings-column: 620px; /* colonne du contenu d'une rubrique, marges comprises (D-673) */
+  --settings-column: 760px; /* colonne du contenu de toute rubrique, marges comprises (D-673, D-702) */
   --settings-column-wide: 960px; /* colonne d'une rubrique large, à tableau (D-681) */
   --island-px: 14px;      /* marge intérieure d'un groupe de lignes (D-674) */
   --tile-md: 30px;        /* tuile d'icône d'une ligne (D-676) */

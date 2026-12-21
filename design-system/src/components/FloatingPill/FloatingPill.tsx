@@ -6,6 +6,8 @@
  * - FloatingPill (D-684) : capsule d'une ligne, cinq états (écoute, saisie, réflexion, fait, demande).
  * - Conversation à la voix (D-694) : état `speaking` (l'assistant parle, flux de sa voix à l'accent) et actions
  *   facultatives pendant l'écoute et la réflexion (« Terminer »).
+ * - Largeur propre (D-701) : pastille, carte et liste ne se compriment jamais à la largeur de leur fenêtre ; une fenêtre
+ *   qui suit la taille du contenu le mesure donc toujours juste.
  * - FloatingCard (D-685) : la carte de question, qui grandit vers le haut depuis le bas de la fenêtre.
  * - Activités en arrière-plan (D-690, D-691) : état `activity` de la pastille (l'activité principale et « +n ») et
  *   FloatingActivityList, la liste dépliée de toutes les activités avec leurs actions.
@@ -348,7 +350,7 @@ function FloatingPillView({ name, avatarSrc, state, pending = 0, onAction, onDis
       data-socle-scheme="dark"
       data-state={state.kind}
       onKeyDown={onKeyDown}
-      className={cx(surface, "inline-flex min-h-10 max-w-[var(--float-pill-max)] items-center gap-2.5 rounded-full py-1.5 ps-1.5 pe-2 text-md")}
+      className={cx(surface, "inline-flex min-h-10 w-max max-w-[var(--float-pill-max)] shrink-0 items-center gap-2.5 rounded-full py-1.5 ps-1.5 pe-2 text-md")}
     >
       <Avatar name={name} size="sm" {...(avatarSrc ? { src: avatarSrc } : {})} />
       {state.kind === "listening" && (
@@ -529,7 +531,7 @@ function FloatingCardView({
       aria-labelledby={questionId}
       data-socle-scheme="dark"
       onKeyDownCapture={onKeyDown}
-      className={cx(surface, "flex w-[var(--float-card-w)] max-w-full flex-col gap-2.5 rounded-float p-3 text-md")}
+      className={cx(surface, "flex w-[var(--float-card-w)] shrink-0 flex-col gap-2.5 rounded-float p-3 text-md")}
     >
       <header className="flex min-h-6 items-center gap-2">
         <Avatar name={name} size="sm" {...(avatarSrc ? { src: avatarSrc } : {})} />
@@ -706,7 +708,7 @@ function FloatingActivityListView({ name, avatarSrc, activities, onAction, onClo
       aria-labelledby={titleId}
       data-socle-scheme="dark"
       onKeyDown={onKeyDown}
-      className={cx(surface, "flex w-[var(--float-card-w)] max-w-full flex-col gap-2.5 rounded-float p-3 text-md")}
+      className={cx(surface, "flex w-[var(--float-card-w)] shrink-0 flex-col gap-2.5 rounded-float p-3 text-md")}
     >
       <header className="flex min-h-6 items-center gap-2">
         <Avatar name={name} size="sm" {...(avatarSrc ? { src: avatarSrc } : {})} />

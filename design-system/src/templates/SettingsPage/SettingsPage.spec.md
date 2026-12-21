@@ -19,7 +19,7 @@ Ne pas l'utiliser pour :
 - un choix ponctuel dans une modale : prendre `Modal` avec des champs.
 
 ## Anatomie
-1. Navigation (`nav`, obligatoire), à gauche, `--surface-side`, 220 px en web, 200 px en desktop (D-201) :
+1. Navigation (`nav`, obligatoire), à gauche, `--surface-side`, 264 px en web, 248 px en desktop (D-201, D-702) :
    1. recherche (`SearchInput`, nom « Rechercher dans les réglages ») (D-202) ;
    2. groupes, séparés par un trait ; titre de groupe facultatif ;
    3. rubriques : icône (obligatoire) et libellé, `aria-current="page"` sur la rubrique courante ;
@@ -136,6 +136,7 @@ Aucune variante visuelle : toutes les apps ont les îlots (D-673). Le conteneur 
 - `statusColumn` : les lignes `item` de la section partagent trois colonnes (texte, état, actions) ; l'état s'aligne à gauche dans sa colonne, les actions à droite. Une ligne sans étiquette garde sa cellule vide. Plus d'une étiquette : seule la première s'affiche, avec un avertissement en développement (D-454, D-456).
 - Sections `advanced` (D-643) : rangées, dans leur ordre, sous un repli « Avancé » (`Accordion`) placé après les autres sections. Replié par défaut ; ouvert ou fermé, l'état est mémorisé par rubrique (`id` de l'Accordion : `settings-advanced:<rubrique>`). Les sections repliées ne sont créées qu'à l'ouverture. Une rubrique sans section `advanced` n'a pas de repli. Story `SectionsAvancees`, `SansSectionAvancee`.
 - Îlots (D-673) : la colonne du contenu est centrée et bornée ; sur une large fenêtre, le fond en retrait l'entoure. Une section sans ligne n'a pas de groupe : son titre, sa description puis son contenu.
+- Même colonne partout (D-702) : rubrique en îlots ou pleine, courte ou longue, la colonne a la même largeur et le même centre ; la place de la barre de défilement est réservée. Seule une rubrique `wide` s'élargit. L'app garde `SettingsPage` monté d'une rubrique à l'autre : la navigation garde alors sa position de défilement. Story `MemeColonne`.
 - Parcours (`step`, `progress`, D-677) : l'app calcule l'état de chaque étape et la progression ; le gabarit ne déduit rien. Une étape dont l'app ne connaît pas l'état ne s'affiche pas.
 - Rubrique pleine (`content`, D-644) : le contenu occupe toute la zone, sans titre de rubrique visible (le `h2` reste pour les lecteurs d'écran ; en étroit, il est affiché avec le retour aux rubriques). Les sections de la rubrique sont ignorées. La recherche de la navigation la trouve par son libellé et ses mots-clés. Une `ListPage` y prend la marge des autres rubriques (`--settings-pad`, 16 px en étroit) : son titre tombe à la place du titre d'une rubrique, sa barre d'outils, son tableau et son pied gardent la marge ; rien ne touche les bords (D-671). Story `RubriquePleine`.
 - Un `Table` ou une `List` dans le contenu d'une section garde la marge de la rubrique, aligné sur le titre de la section ; `joined` est sans effet (D-671). Stories `TableauDansUneSection`, `TableauDansUneSectionEtroite`.
@@ -154,9 +155,9 @@ Aucune variante visuelle : toutes les apps ont les îlots (D-673). Le conteneur 
 ## Densité
 | | Web | Desktop |
 |---|---|---|
-| Navigation | 220 px | 200 px |
+| Navigation | 264 px | 248 px |
 | Marge du contenu | 28 px | 24 px |
-| Colonne du contenu (`--settings-column`, marges comprises) | 660 px | 620 px |
+| Colonne du contenu (`--settings-column`, marges comprises) | 800 px | 760 px |
 | Marge d'un groupe (`--island-px`) | 16 px | 14 px |
 | Tuile d'une ligne / de l'en-tête (`--tile-md`, `--tile-lg`) | 32 / 60 px | 30 / 56 px |
 | Marge verticale d'une ligne | 12 px | 10 px |

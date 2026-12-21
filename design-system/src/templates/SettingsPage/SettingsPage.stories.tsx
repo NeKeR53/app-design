@@ -1138,14 +1138,61 @@ export const RubriquePleine: Story = {
     await expect(visible.map((e) => e.textContent)).toEqual(["Modules"]);
     // La liste prend toute la hauteur de la zone.
     await expect(region.getBoundingClientRect().height).toBeGreaterThan(400);
-    // La marge de la rubrique (D-671) : le titre et le tableau ne touchent pas les bords.
-    const zone = region.getBoundingClientRect();
+    // La marge de la rubrique (D-671), dans la colonne commune (D-702) : le titre et le tableau ne touchent pas ses bords.
+    const zone = region.querySelector(":scope > div")!.getBoundingClientRect();
     const title = within(region).getByRole("heading", { name: "Modules", level: 1 }).getBoundingClientRect();
     await expect(Math.round(title.left - zone.left)).toBe(Math.round(pad));
     // Le tableau s'aligne sur le titre, avec la même marge à droite.
     const table = within(region).getByRole("grid").closest<HTMLElement>("[data-edge-content]")!.getBoundingClientRect();
     await expect(Math.round(table.left)).toBe(Math.round(title.left));
     await expect(Math.round(zone.right - table.right)).toBe(Math.round(title.left - zone.left));
+  },
+};
+
+/**
+ * Changer de rubrique ne décale rien (D-702) : une rubrique courte, une longue qui défile et une rubrique pleine ont la
+ * même colonne, au même centre ; la navigation garde sa position de défilement.
+ */
+export const MemeColonne: Story = {
+  render: () => (
+    <Box height={420}>
+      <SettingsPage
+        groups={[
+          {
+            id: "g",
+            categories: [
+              { id: "short", label: "Courte", icon: null, sections: [{ id: "s", settings: [{ type: "info", id: "i", label: "Version", value: "1" }] }] },
+              {
+                id: "long",
+                label: "Longue",
+                icon: null,
+                sections: [{ id: "s", settings: Array.from({ length: 30 }, (_, i) => ({ type: "info" as const, id: `i${i}`, label: `Ligne ${i + 1}`, value: "1" })) }],
+              },
+              { id: "full", label: "Pleine", icon: null, sections: [], content: <p>Contenu plein</p> },
+              ...Array.from({ length: 20 }, (_, i) => ({ id: `r${i}`, label: `Rubrique ${i + 1}`, icon: null, sections: [] })),
+            ],
+          },
+        ]}
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const nav = c.getByRole("navigation");
+    const column = async (label: string) => {
+      await userEvent.click(within(nav).getByRole("button", { name: label }));
+      const box = (await c.findByRole("region", { name: label })).querySelector(":scope > div")!.getBoundingClientRect();
+      return [Math.round(box.left), Math.round(box.right)];
+    };
+    const short = await column("Courte");
+    await expect(await column("Longue")).toEqual(short);
+    await expect(await column("Pleine")).toEqual(short);
+    nav.scrollTop = 200;
+    await expect(nav.scrollTop).toBeGreaterThan(0);
+    const before = nav.scrollTop;
+    await userEvent.click(within(nav).getByRole("button", { name: "Rubrique 12" }));
+    await c.findByRole("region", { name: "Rubrique 12" });
+    await expect(nav.scrollTop).toBe(before);
   },
 };
 
@@ -1350,7 +1397,7 @@ export const Ilots: Story = {
     const column = region.firstElementChild as HTMLElement;
     const max = Number.parseFloat(getComputedStyle(column).maxWidth);
     await expect(column.getBoundingClientRect().width).toBeLessThanOrEqual(max);
-    await expect(max).toBeLessThanOrEqual(660);
+    await expect(max).toBeLessThanOrEqual(800);
     // Tuile teintée de l'en-tête, et d'un élément (D-676).
     const tiles = region.querySelectorAll(".socle-tile[data-hue]");
     await expect(tiles.length).toBe(3);

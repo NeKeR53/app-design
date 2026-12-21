@@ -5300,3 +5300,23 @@
 - Raison : Alt+Espace est une combinaison courante pour un assistant. Elle pouvait être la valeur par défaut, mais pas être saisie. Un raccourci global déjà actif est pris par le système avant la page : il s'exécutait pendant la saisie.
 - Options écartées : accepter Alt partout (Alt et une lettre écrivent un caractère sur macOS) ; un nouveau type de ligne (même contrôle, une règle de plus) ; laisser l'app suspendre ses raccourcis tant que les Réglages sont ouverts (l'assistant ne répondrait plus).
 - Validation : docs/validation/components/SettingsPage-v8.html (par délégation de l'utilisateur). Story `RaccourciGlobal`.
+
+## D-701 — Pastille et carte flottantes : largeur propre
+- Date : 2026-12-21
+- Portée : FloatingPill, FloatingCard, FloatingActivityList. Complète D-684, D-685 et D-691. Version mineure 4.3.0.
+- Décision : la pastille prend la largeur de son contenu, 560 px au plus ; la carte et la liste ont toujours 440 px. Aucune ne se comprime à la largeur de son parent.
+- Raison : la fenêtre de l'app suit la taille de la surface. Avec `max-w-full`, une carte ouverte après une petite pastille se comprimait à la largeur de la fenêtre, et la fenêtre mesurait cette largeur : elle restait étroite, les choix s'écrivaient lettre par lettre (vu sous Windows).
+- Options écartées : une fenêtre de largeur fixe (sa zone transparente prendrait les clics du bureau) ; une mesure à part dans chaque app (le même défaut reviendrait ailleurs).
+- Validation : docs/validation/components/FloatingPill-largeur-v1.html (par délégation de l'utilisateur). Story `FenetreEtroite`.
+
+## D-702 — SettingsPage : navigation plus large, une seule colonne
+- Date : 2026-12-21
+- Portée : SettingsPage. Modifie les mesures de D-201 et D-673, complète D-644 et D-671. Version mineure 4.3.0. Aucune option ne change.
+- Décision :
+  - Navigation : 264 px en web (220), 248 px en desktop (200).
+  - Colonne du contenu : 800 px en web (660), 760 px en desktop (620), la même pour les îlots et pour une rubrique pleine, au même centre.
+  - La place de la barre de défilement est toujours réservée (`scrollbar-gutter: stable`).
+  - `wide` garde sa colonne large.
+- Raison : Alexandre (2026-12-21) : le panneau de gauche est trop étroit ; d'une rubrique à l'autre, le contenu se décale. Deux causes : la barre de défilement (17 px sous Windows) déplaçait le centre des rubriques longues, et une rubrique pleine partait du bord gauche.
+- Options écartées : garder 620 px et y mettre les rubriques pleines (leurs tableaux seraient coupés) ; tout aligner à gauche (revient sur le choix des îlots centrés).
+- Validation : docs/validation/components/SettingsPage-v9.html (par délégation de l'utilisateur). Stories `MemeColonne`, `RubriquePleine`.

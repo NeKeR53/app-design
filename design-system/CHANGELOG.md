@@ -2,6 +2,14 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
 
+## [4.3.0] — 2026-12-21
+
+### Modifié
+- `SettingsPage` : navigation plus large (264 px en web, 248 px en desktop). Une seule colonne pour toutes les rubriques, îlots et rubriques pleines (800 px en web, 760 px en desktop), au même centre ; la place de la barre de défilement est réservée. Changer de rubrique ne décale plus rien (D-702). Story `MemeColonne`.
+
+### Corrigé
+- `FloatingPill`, `FloatingCard`, `FloatingActivityList` : leur largeur ne dépend plus de celle de la fenêtre. Une fenêtre qui suit la taille du contenu ne reste plus bloquée étroite, avec un texte écrit à la verticale (D-701). Story `FenetreEtroite`.
+
 ## [4.2.0] — 2026-12-21
 
 ### Ajouté

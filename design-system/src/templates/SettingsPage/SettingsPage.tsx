@@ -1315,7 +1315,7 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, footerLink
       {showContent && current?.content !== undefined && (
         // Rubrique pleine (D-644) : le contenu prend toute la zone ; le titre reste pour les lecteurs d'écran, et en
         // étroit pour le retour aux rubriques.
-        <section ref={contentRef} aria-labelledby={titleId} className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <section ref={contentRef} aria-labelledby={titleId} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden [scrollbar-gutter:stable]">
           <h2
             id={titleId}
             className={cx(
@@ -1327,15 +1327,16 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, footerLink
             {current.label}
           </h2>
           {/* La marge des autres rubriques (D-671) : une `ListPage` posée ici la prend pour son titre, sa barre d'outils
-              et sa liste ; rien ne touche les bords. */}
-          <div className={cx("flex min-h-0 min-w-0 flex-1 flex-col", narrow ? "[--settings-zone-pad:16px]" : "[--settings-zone-pad:var(--settings-pad)]")}>
+              et sa liste ; rien ne touche les bords. Même colonne centrée que les îlots (D-702) : changer de rubrique ne
+              décale rien, barre de défilement comprise. */}
+          <div className={cx("mx-auto flex min-h-0 w-full max-w-(--settings-column) min-w-0 flex-1 flex-col", narrow ? "[--settings-zone-pad:16px]" : "[--settings-zone-pad:var(--settings-pad)]")}>
             <SettingsZoneContext.Provider value={true}>{current.content}</SettingsZoneContext.Provider>
           </div>
         </section>
       )}
       {showContent && current && current.content === undefined && (
         // Rubrique en îlots (D-673) : fond en retrait, colonne centrée bornée, en-tête centré (D-675), groupes arrondis.
-        <section ref={contentRef} aria-labelledby={titleId} className="socle-focus-scroll min-h-0 min-w-0 flex-1 overflow-auto bg-surface-inset">
+        <section ref={contentRef} aria-labelledby={titleId} className="socle-focus-scroll min-h-0 min-w-0 flex-1 overflow-auto bg-surface-inset [scrollbar-gutter:stable]">
           <div
             className={cx(
               "mx-auto w-full pb-10",

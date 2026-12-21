@@ -183,7 +183,7 @@ Identique en web et en desktop : la pastille vit hors de l'app, sur le bureau.
 - « Annuler · n s » : nom accessible « Annuler », le décompte n'est pas annoncé à chaque seconde.
 
 ## Taille d'écran
-Pastille : 560 px au plus ; carte et liste des activités : 440 px, jamais plus large que sa fenêtre. La fenêtre de l'app suit la taille de la surface.
+Pastille : 560 px au plus ; carte et liste des activités : 440 px. Aucune ne se comprime à la largeur de sa fenêtre (D-701) : la fenêtre de l'app suit la taille de la surface, pas l'inverse. Story `FenetreEtroite`.
 
 ## Erreurs
 Sans objet : l'app dit une panne dans le message (`done` ou `ask`) et garde la question en attente.

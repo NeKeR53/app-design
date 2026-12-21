@@ -524,3 +524,33 @@ export const ListeLongue: StoryObj<typeof FloatingActivityList> = {
     await expect(c.queryByRole("button", { name: "Replier" })).toBeNull();
   },
 };
+
+/**
+ * Fenêtre plus étroite que la surface (D-701) : pastille, carte et liste gardent leur largeur. Une fenêtre qui suit la
+ * taille de son contenu lit donc la bonne mesure et s'élargit ; comprimées, elles la garderaient étroite.
+ */
+export const FenetreEtroite: Story = {
+  render: () => (
+    <div className="flex w-[160px] flex-col items-center gap-2" data-test="fenetre">
+      <FloatingCard
+        name="Alfred"
+        question="Quelle station de radio voulez-vous écouter ?"
+        choices={[
+          { id: "a", label: "France Inter" },
+          { id: "b", label: "FIP" },
+          { id: "c", label: "France Musique" },
+        ]}
+      />
+      <FloatingActivityList name="Alfred" activities={[meeting]} />
+      <FloatingPill name="Alfred" state={{ kind: "ask", message: "J'ai trouvé trois stations, laquelle voulez-vous ?", actions: [{ id: "open", label: "Ouvrir" }] }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = canvasElement.querySelector("[data-test=fenetre]")!;
+    const [card, list, pill] = [...box.children].map((e) => e.getBoundingClientRect());
+    await expect(card!.width).toBe(440);
+    await expect(list!.width).toBe(440);
+    await expect(pill!.width).toBeGreaterThan(400);
+    await expect(pill!.height).toBeLessThan(45);
+  },
+};
