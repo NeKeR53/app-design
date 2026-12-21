@@ -82,14 +82,15 @@
   --paper-link: #1d4ed8;
 
   /* Surface flottante (D-683) : pastille et carte posées sur le bureau, sombres dans les deux modes, comme l'info-bulle. */
-  --float-bg: rgb(20 20 20 / 0.94);
+  --float-bg: #2c2f3a;           /* teinté de l'accent dans la portée sombre, plus bas (D-714) */
   --radius-float: 22px;          /* pastille, étages et carte flottants */
   --float-w: 400px;              /* largeur fixe de la pastille, de ses étages et de la carte (D-709) */
-  --float-line: rgb(255 255 255 / 0.12);   /* contour des surfaces flottantes (D-713) */
-  --float-line-2: rgb(255 255 255 / 0.08); /* trait entre deux tâches */
+  --float-line-2: rgb(255 255 255 / 0.1); /* trait entre deux tâches */
+  --float-btn: rgb(255 255 255 / 0.14);   /* bouton rond, case de touche */
+  --float-btn-hover: rgb(255 255 255 / 0.24);
+  --float-item: rgb(255 255 255 / 0.08);  /* choix et éléments d'une carte */
+  --float-ring-track: rgb(11 13 19 / 0.4); /* piste de l'anneau : il se voit sur tout fond d'écran */
   --float-fs-2: calc(12px * var(--text-scale, 1)); /* second texte */
-  --float-face: #3a3a3a;         /* avatar de l'assistant */
-  --float-face-agent: #34404d;   /* avatar d'un agent */
   /* Passage repris d'une source (D-686), surligné : jamais pour une recherche (Highlight, D-518). */
   --mark-bg: #fff1c2;
   --mark-fg: #1a1a1a;
@@ -399,6 +400,14 @@
   --bubble: var(--surface-side);
   --avatar-tint: 30%;
   --avatar-ink: 55%;
+  /* Pastille (D-714) : l'accent de l'app teinte la surface, l'avatar, le contour et le halo. */
+  --float-bg: color-mix(in oklab, var(--accent) 26%, #2c2f3a);
+  --float-line: color-mix(in oklab, var(--accent) 55%, rgb(255 255 255 / 0.25));
+  --float-face: var(--accent);
+  --float-face-fg: var(--accent-fg);
+  --float-face-agent: color-mix(in oklab, var(--accent) 45%, #3b3f4c);
+  --float-ring: color-mix(in oklab, var(--accent) 45%, #ffffff);
+  --float-halo: 0 0 14px color-mix(in oklab, var(--accent) 45%, transparent), 0 2px 8px rgb(0 0 0 / 0.25);
   color: var(--fg);
 }
 

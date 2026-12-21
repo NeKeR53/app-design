@@ -5439,3 +5439,15 @@
 - Raison : Alexandre (2026-12-21) : « quand je valide une maquette, avoir exactement le rendu » ; « la barre du bas ne sert qu'à discuter » ; « si je mets la pastille en haut, il faut inverser l'ordre ». Le rendu avait dérivé de la maquette, et l'anneau qui tourne ouvrait une barre de défilement sous Windows, invisible sur Mac.
 - Options écartées : garder la teinte des avatars (couleur différente de la maquette) ; masquer la barre de défilement (le débordement resterait).
 - Validation : docs/validation/components/FloatingPill-v7-maquette.html, option A ; demandes de l'utilisateur du 2026-12-21. Stories `FenetreVersLeHaut`, `FenetreVersLeBas`, `AgentsEnHaut`, `TachesDUnAgent`.
+
+## D-714 — Pastille teintée de l'accent, agents sans barre, activité au bout de la barre
+- Date : 2026-12-21
+- Portée : FloatingPill, FloatingAgents, FloatingTasks, FloatingCard, tokens `--float-*`. Modifie D-683 (fond), D-705 (ombre) et D-713 (couleurs, activité). Version mineure 7.5.0.
+- Décision :
+  - Surface foncée teintée de l'accent de l'app, avatar de l'assistant à l'accent, halo court qui tient dans la marge de la fenêtre.
+  - Les avatars des agents flottent au-dessus, sans barre noire.
+  - Ce que l'assistant fait en arrière-plan prolonge sa barre à droite, avec « Arrêter ». Les autres agents gardent leur avatar.
+  - La largeur donnée par l'app utilise l'écran : un texte tient sur une ligne quand il le peut.
+- Raison : Alexandre (2026-12-21) : icônes « grises sur fond noir », « pas très lisible » ; « une couleur d'accentuation, tu la reprends pour la pastille » ; « prolonger la barre sur la droite » ; « utilise bien la largeur ».
+- Options écartées : flouter le bureau sous chaque surface (l'effet du système vaut pour toute la fenêtre, un rectangle) ; variante claire (montrée, non retenue).
+- Validation : docs/validation/components/FloatingPill-v8-rendu.html, « Teintée », validée par l'utilisateur. Stories `ActiviteDansLaBarre`, `ActivitePendantLaDictee`, `AgentsEnHaut`.

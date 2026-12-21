@@ -264,8 +264,8 @@ export const ToujoursSombre: Story = {
     const style = getComputedStyle(pill);
     await expect(style.getPropertyValue("--surface").trim()).toBe("#181818");
     await expect(style.colorScheme).toBe("dark");
-    // Aucune ombre : la fenêtre transparente la couperait en un fond flou (D-705).
-    await expect(style.boxShadow).toBe("none");
+    // Halo court, qui tient dans la marge de la fenêtre : elle ne le coupe pas (D-714).
+    await expect(style.boxShadow).not.toBe("none");
     // Le bouton principal s'inverse sur le fond sombre : fond clair, texte sombre.
     const go = getComputedStyle(c.getByRole("button", { name: "Lancer" }));
     await expect(go.backgroundColor).toBe("rgb(236, 236, 236)");
@@ -538,7 +538,7 @@ export const AgentsEnHaut: StoryObj<typeof FloatingAgents> = {
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     const top = c.getByRole("region", { name: "Agents" });
-    await expect(top.getBoundingClientRect().height).toBe(48);
+    await expect(top.getBoundingClientRect().height).toBe(46);
     await expect(top.querySelectorAll(".socle-float-ring")).toHaveLength(1);
     // L'anneau qui tourne ne fait pas défiler la rangée : sous Windows, une barre de défilement paraissait (D-713).
     for (const el of [top, ...top.querySelectorAll("*")]) await expect(["auto", "scroll"]).not.toContain(getComputedStyle(el).overflowY);
@@ -672,9 +672,47 @@ export const FenetreVersLeHaut: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const [answer, agents, bar] = ["Réponse", "Agents", "Alfred"].map((name) => c.getByRole("region", { name }).getBoundingClientRect());
-    await expect(answer!.bottom).toBeLessThan(agents!.top);
+    await waitFor(() => expect(c.getByRole("region", { name: "Réponse" }).getBoundingClientRect().bottom).toBeLessThan(agents!.top));
+    await expect(answer!.width).toBe(bar!.width);
     await expect(agents!.bottom).toBeLessThan(bar!.top);
     await waitFor(() => expect(Math.round(c.getByRole("region", { name: "Alfred" }).getBoundingClientRect().bottom)).toBe(window.innerHeight - 16));
+  },
+};
+
+const stopIt = { id: "stop", label: "Arrêter", icon: <Square /> };
+
+/** Réunion enregistrée : la barre se prolonge à droite ; l'avatar de l'assistant ouvre ses tâches (D-714). */
+export const ActiviteDansLaBarre: Story = {
+  args: { onBackgroundAction: fn(), onFace: fn() },
+  render: (args) => (
+    <FloatingWindow width={720}>
+      <FloatingPill {...args} name="Alfred" state={{ kind: "idle", message: "Je vous écoute dès que vous parlez" }} background={{ ...meeting, actions: [stopIt] }} />
+    </FloatingWindow>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    const side = c.getByRole("group", { name: meeting.label });
+    await expect(side).toHaveTextContent(meeting.label);
+    // Une seule ligne de texte au repos : la largeur sert.
+    await expect(c.getByRole("status").getBoundingClientRect().height).toBeLessThan(24);
+    await userEvent.click(within(side).getByRole("button", { name: "Arrêter" }));
+    await expect(args.onBackgroundAction).toHaveBeenCalledWith("stop");
+    await userEvent.click(c.getByRole("button", { name: /Alfred/ }));
+    await expect(args.onFace).toHaveBeenCalled();
+  },
+};
+
+/** Pendant la dictée, l'activité garde son signe, sa durée et « Arrêter » ; son libellé laisse la place au texte. */
+export const ActivitePendantLaDictee: Story = {
+  render: () => (
+    <FloatingWindow width={720}>
+      <FloatingPill name="Alfred" state={{ kind: "listening", transcript: "Note que Martin veut le devis avant vendredi" }} background={{ ...meeting, actions: [stopIt] }} />
+    </FloatingWindow>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.queryByText(meeting.label)).toBeNull();
+    await expect(c.getByRole("group", { name: meeting.label })).toBeInTheDocument();
   },
 };
 

@@ -488,13 +488,31 @@
   background-color: color-mix(in oklab, var(--hue) var(--avatar-tint), var(--surface));
   color: color-mix(in oklab, var(--hue) var(--avatar-ink), var(--fg));
 }
-/* Pastille (D-713) : cotes et couleurs de la maquette validée, avec ou sans la couleur teintée. */
+/* Pastille (D-713, D-714) : rendu validé, avec ou sans la couleur teintée. Le texte secondaire suit le fond plus clair. */
+.socle-float {
+  --fg: #f4f5f8;
+  --fg-2: #c8ccd8;
+  --fg-3: #aeb3c2;
+  --field: var(--float-btn);
+  color: var(--fg);
+}
+/* Halo court : il tient dans la marge de 16 px de la fenêtre, qui ne le coupe pas. */
+.socle-float-surface { box-shadow: var(--float-halo); }
 :root .socle-float-face .socle-avatar.socle-avatar {
   width: 30px;
   height: 30px;
   background-color: var(--float-face);
-  color: #eee;
+  color: var(--float-face-fg);
 }
+/* Agents posés sur le bureau : plus grands, cernés, avec leur propre halo. */
+:root .socle-float-agents .socle-float-face .socle-avatar.socle-avatar {
+  width: 36px;
+  height: 36px;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--float-line), var(--float-halo);
+}
+.socle-float-agents .socle-float-face .socle-avatar svg { width: 17px; height: 17px; }
+.socle-float-rested { filter: saturate(0.35); opacity: 0.85; }
 :root .socle-float-face[data-agent] .socle-avatar.socle-avatar {
   background-color: var(--float-face-agent);
 }
@@ -520,7 +538,7 @@
 /* Agent choisi dans la pastille (D-710) : clair sur sombre, avec ou sans la couleur teintée. */
 :root .socle-agent-chosen .socle-float-face .socle-avatar.socle-avatar {
   background-color: var(--fg);
-  color: var(--surface);
+  color: #1c1e24;
 }
 /*
  * Tuile d'icône des Réglages (D-676) : neutre, fond de champ et icône secondaire ; teintée, fond de la teinte et icône

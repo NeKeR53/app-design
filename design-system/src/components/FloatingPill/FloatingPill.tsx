@@ -29,7 +29,7 @@ import {
 } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { ListBox, ListBoxItem } from "react-aria-components/ListBox";
-import { BookOpen, Check, Clock, ExternalArrow, Pencil, Search, X } from "../../icons";
+import { BookOpen, Check, Clock, ExternalArrow, FileText, Mic, Pencil, Search, X } from "../../icons";
 import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { Avatar } from "../Avatar/Avatar";
@@ -213,6 +213,16 @@ export interface FloatingPillProps {
   state: FloatingPillState;
   /** L'assistant travaille : un anneau tourne autour de son avatar. Défaut : pendant `thinking` et une activité `working` (D-713). */
   isWorking?: boolean;
+  /**
+   * Ce que l'assistant fait en arrière-plan (D-714) : la barre se prolonge à droite, avec le genre, le libellé, la
+   * précision ou la durée, et ses actions. Pendant un échange, le libellé laisse la place : il reste en info-bulle.
+   */
+  background?: FloatingActivity;
+  onBackgroundAction?: (id: string) => void;
+  /** Clic sur l'avatar : l'app montre les tâches de l'assistant (`FloatingTasks`). Sans elle, il ne se clique pas. */
+  onFace?: () => void;
+  /** Les tâches de l'assistant sont montrées. */
+  isFaceSelected?: boolean;
   /** Questions en attente derrière celle-ci : « +2 » à droite, dans la ligne. */
   pending?: number;
   /** Clic sur une action : états `ask` et `activity`, ou actions de `listening`, `thinking` et `speaking` (D-694). */
@@ -221,9 +231,9 @@ export interface FloatingPillProps {
   onDismiss?: () => void;
 }
 
-/** Surface commune : sombre dans les deux modes (D-683), sans ombre (D-705), entrée par le bas (D-014), 400 px, la main au survol (D-709). */
+/** Surface commune : foncée et teintée de l'accent dans les deux modes (D-683, D-714), halo court, entrée par le bas (D-014), la main au survol (D-709). */
 const surface =
-  "socle-box socle-toast-in relative isolate w-[var(--float-w)] shrink-0 cursor-grab rounded-float select-none border border-solid border-(--float-line) bg-float-bg font-sans text-fg forced-colors:border-[CanvasText] forced-colors:bg-[Canvas]";
+  "socle-float socle-float-surface socle-box socle-toast-in relative isolate w-[var(--float-w)] shrink-0 cursor-grab rounded-float select-none border border-solid border-(--float-line) bg-float-bg font-sans text-fg forced-colors:border-[CanvasText] forced-colors:bg-[Canvas]";
 
 /** Compteur « +2 », dans la ligne, centré avec le reste (D-704). */
 function PendingCount({ n }: { n: number }) {
@@ -245,12 +255,12 @@ function Ring() {
   return (
     <span
       aria-hidden="true"
-      className="socle-float-ring pointer-events-none absolute -inset-[3px] rounded-full border-2 border-solid border-transparent border-e-running border-t-running forced-colors:border-t-[Highlight]"
+      className="socle-float-ring pointer-events-none absolute -inset-[5px] rounded-full border-3 border-solid border-(--float-ring-track) border-e-(--float-ring) border-t-(--float-ring) forced-colors:border-t-[Highlight]"
     />
   );
 }
 
-/** Avatar de la maquette validée (D-713) : 30 px, gris pour l'assistant, bleu ardoise pour un agent. */
+/** Avatar : l'accent pour l'assistant, une teinte de l'accent pour un agent (D-714). */
 function Face({ name, avatarSrc, icon, isAgent = false }: { name: string; avatarSrc?: string | undefined; icon?: ReactNode; isAgent?: boolean }) {
   return (
     <span data-agent={isAgent || undefined} className="socle-float-face inline-flex shrink-0">
@@ -342,7 +352,7 @@ function Actions({ actions, onAction }: { actions: readonly FloatingAction[]; on
               aria-label={a.label}
               isDisabled={a.isDisabled ?? false}
               onPress={() => onAction?.(a.id)}
-              className={cx("socle-btn grid size-7 cursor-default place-items-center rounded-full bg-line text-fg data-hovered:bg-selected data-pressed:bg-selected data-disabled:opacity-40 [&>svg]:size-[13px]", insetFocusRing)}
+              className={cx("socle-btn grid size-7 cursor-default place-items-center rounded-full bg-(--float-btn) text-fg data-hovered:bg-(--float-btn-hover) data-pressed:bg-(--float-btn-hover) data-disabled:opacity-40 [&>svg]:size-[13px]", insetFocusRing)}
             >
               {a.icon}
             </RACButton>
@@ -446,6 +456,26 @@ function ActivityContent({ activity, onAction }: { activity: FloatingActivity; o
   );
 }
 
+/** Ce que l'assistant fait en arrière-plan, au bout de la barre (D-714). */
+function Background({ activity, isShort, onAction }: { activity: FloatingActivity; isShort: boolean; onAction?: ((id: string) => void) | undefined }) {
+  const m = useMessages();
+  const minutes = useMinutesSince(activity.startedAt);
+  const elapsed = minutes === null ? undefined : m.floatingActivityElapsed(minutes);
+  const progress = activity.progress === undefined ? undefined : `${percent(activity.progress)} %`;
+  const second = isShort ? (elapsed ?? progress) : [activity.detail, progress, elapsed].filter(Boolean).join(" · ");
+  const Icon = activity.kind === "listening" ? Mic : activity.kind === "working" ? FileText : KIND_ICONS[activity.kind];
+  return (
+    <div role="group" aria-label={activity.label} title={activity.label} className="flex max-w-[50%] shrink-0 items-center gap-2 self-center border-0 border-s border-solid border-(--float-line) ps-2.5">
+      <Icon size={16} aria-hidden="true" className="shrink-0 text-accent" />
+      <span className="flex min-w-0 flex-col leading-[1.3]">
+        {!isShort && <span className="[overflow-wrap:anywhere]">{activity.label}</span>}
+        {second && <span className="text-[length:var(--float-fs-2)] text-fg-2 [overflow-wrap:anywhere]">{second}</span>}
+      </span>
+      {activity.actions && <Actions actions={activity.actions.slice(0, 2)} onAction={onAction} />}
+    </div>
+  );
+}
+
 /** Contenu de l'état, à droite de l'avatar : le texte prend la place, les actions passent dessous s'il en manque. */
 function PillContent({ state, onAction }: { state: FloatingPillContent; onAction?: ((id: string) => void) | undefined }) {
   const m = useMessages();
@@ -517,7 +547,8 @@ function PillContent({ state, onAction }: { state: FloatingPillContent; onAction
   }
 }
 
-function FloatingPillView({ name, avatarSrc, state, isWorking, pending = 0, onAction, onDismiss }: FloatingPillProps) {
+function FloatingPillView({ name, avatarSrc, state, isWorking, background, onBackgroundAction, onFace, isFaceSelected = false, pending = 0, onAction, onDismiss }: FloatingPillProps) {
+  const m = useMessages();
   const works = isWorking ?? (state.kind === "thinking" || (state.kind === "activity" && state.activity.kind === "working"));
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== "Escape" || !onDismiss) return;
@@ -534,25 +565,32 @@ function FloatingPillView({ name, avatarSrc, state, isWorking, pending = 0, onAc
       onKeyDown={onKeyDown}
       className={cx(surface, "flex gap-2.5 px-3 py-2.5 text-md", state.kind === "activity" || state.kind === "idle" ? "items-center" : "items-start")}
     >
-      <span className="relative flex shrink-0">
-        <Face name={name} avatarSrc={avatarSrc} icon={state.icon} />
+      <span className={cx("relative flex shrink-0 rounded-full", isFaceSelected && "socle-agent-chosen")}>
+        {onFace ? (
+          <RACButton aria-label={m.floatingTasksOf(name)} aria-pressed={isFaceSelected} onPress={onFace} className={cx(buttonReset, "inline-flex cursor-default rounded-full data-hovered:brightness-110", focusRing)}>
+            <Face name={name} avatarSrc={avatarSrc} icon={state.icon} />
+          </RACButton>
+        ) : (
+          <Face name={name} avatarSrc={avatarSrc} icon={state.icon} />
+        )}
         {works && <Ring />}
       </span>
       <div className="flex min-h-[30px] min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
         <PillContent state={state} onAction={onAction} />
       </div>
+      {background && <Background activity={background} isShort={state.kind !== "idle"} onAction={onBackgroundAction} />}
       <PendingCount n={pending} />
     </section>
   );
 }
 
-/** Étage du haut (D-709) : un avatar par agent ; un anneau tourne autour de celui qui travaille. */
+/** Étage du haut (D-709, D-714) : un avatar par agent, posé sur le bureau sans barre ; un anneau tourne autour de celui qui travaille. */
 function FloatingAgentsView({ agents, onSelect, selectedId }: FloatingAgentsProps) {
   const m = useMessages();
   if (agents.length === 0) return null;
   return (
-    <section aria-label={m.floatingAgents} data-socle-scheme="dark" className={cx(surface, "px-3 py-2")}>
-      <ul className="m-0 flex list-none flex-wrap items-center gap-3 p-0">
+    <section aria-label={m.floatingAgents} data-socle-scheme="dark" className="socle-float socle-float-agents w-[var(--float-w)] shrink-0 cursor-grab font-sans text-fg select-none">
+      <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-3.5 px-0 py-[5px]">
         {agents.map((agent) => (
           <li key={agent.id} className="flex">
             <AgentFace agent={agent} onSelect={onSelect} isSelected={agent.id === selectedId} />
@@ -567,7 +605,7 @@ function AgentFace({ agent, onSelect, isSelected }: { agent: FloatingAgent; onSe
   const m = useMessages();
   const name = agent.isWorking ? m.floatingAgentWorks(agent.name) : agent.name;
   const face = agent.sign ? (
-    <span className="flex h-[30px] min-w-[30px] items-center justify-center rounded-full bg-line px-1.5">
+    <span className="flex h-9 min-w-9 items-center justify-center rounded-full bg-(--float-face-agent) px-1.5">
       <ActivitySign activity={{ id: agent.id, kind: agent.sign, label: agent.name, ...(agent.levels ? { levels: agent.levels } : {}) }} />
     </span>
   ) : (
@@ -575,7 +613,7 @@ function AgentFace({ agent, onSelect, isSelected }: { agent: FloatingAgent; onSe
   );
   const content = (
     <>
-      <span aria-hidden="true" className={cx("flex", !agent.isWorking && !isSelected && "opacity-55")}>
+      <span aria-hidden="true" className={cx("flex", !agent.isWorking && !isSelected && "socle-float-rested")}>
         {face}
       </span>
       {agent.isWorking && !agent.sign && <Ring />}
@@ -839,8 +877,8 @@ function FloatingCardView({
                 if (el && index < 9) el.setAttribute("aria-keyshortcuts", String(index + 1));
               }}
               className={cx(
-                "flex cursor-default items-center gap-2.5 rounded-lg border border-solid border-transparent bg-surface-raised px-2.5 py-2 text-start text-fg",
-                "data-hovered:bg-hover data-selected:border-accent data-selected:shadow-[inset_0_0_0_1px_var(--accent)] data-disabled:opacity-40",
+                "flex cursor-default items-center gap-2.5 rounded-lg border border-solid border-transparent bg-(--float-item) px-2.5 py-2 text-start text-fg",
+                "data-hovered:bg-(--float-btn) data-selected:border-accent data-selected:shadow-[inset_0_0_0_1px_var(--accent)] data-disabled:opacity-40",
                 "forced-colors:data-selected:border-[Highlight]",
                 insetFocusRing,
               )}
@@ -870,8 +908,8 @@ function FloatingCardView({
               onPress={() => onChoose?.(choice.id)}
               aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
               className={cx(
-                "socle-btn flex cursor-default flex-col items-center justify-center gap-0.5 rounded-[10px] bg-surface-raised p-2 text-center text-md text-fg",
-                "data-hovered:bg-hover data-pressed:bg-selected data-disabled:opacity-40",
+                "socle-btn flex cursor-default flex-col items-center justify-center gap-0.5 rounded-[10px] bg-(--float-item) p-2 text-center text-md text-fg",
+                "data-hovered:bg-(--float-btn) data-pressed:bg-selected data-disabled:opacity-40",
                 insetFocusRing,
               )}
             >
@@ -946,6 +984,7 @@ ActivityContent.displayName = "ActivityContent";
 FloatingAgents.displayName = "FloatingAgents";
 Face.displayName = "Face";
 Ring.displayName = "Ring";
+Background.displayName = "Background";
 AgentFace.displayName = "AgentFace";
 FloatingTasks.displayName = "FloatingTasks";
 TaskRow.displayName = "TaskRow";

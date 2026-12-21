@@ -4,6 +4,14 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.5.0] — 2026-12-21
+
+### Ajouté
+- `FloatingPill` : `background`, ce que l'assistant fait en arrière-plan, au bout de la barre ; `onFace` et `isFaceSelected`, ses tâches au clic sur son avatar. Icône `Mic` (D-714).
+
+### Modifié (composants expérimentaux)
+- `FloatingAgents` : les avatars flottent, sans barre. `FloatingPill`, `FloatingTasks`, `FloatingCard` : surface teintée de l'accent, halo court (D-714).
+
 ## [7.4.0] — 2026-12-21
 
 ### Cassé (composants expérimentaux)

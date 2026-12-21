@@ -11,16 +11,17 @@ Ne pas l'utiliser pour :
 - un aperçu de contenu avant d'agir : le gabarit `PreviewOverlay`, qui pose la pastille sous une feuille (D-687).
 
 ## Anatomie
-Surface commune (D-683) : **400 px de large (`--float-w`), ou la `width` de `FloatingWindow`, la même dans tous les états et à tous les étages** (D-709, D-713), rayon `--radius-float` (22 px), main au survol (`grab`) : l'app déplace la fenêtre ; fond `--float-bg` (sombre, 94 % d'opacité), bord `--float-line`, sans ombre (D-705), entrée par fondu et montée de 8 px (`--dur-base`). **Sombre dans les deux modes** : la surface pose une portée sombre (`data-socle-scheme="dark"`) ; Button, Badge, Avatar, IconButton y prennent leurs couleurs du mode sombre, avec l'accent de l'app.
+Surface commune (D-683) : **400 px de large (`--float-w`), ou la `width` de `FloatingWindow`, la même dans tous les états et à tous les étages** (D-709, D-713), rayon `--radius-float` (22 px), main au survol (`grab`) : l'app déplace la fenêtre ; fond `--float-bg` et bord `--float-line` teintés de l'accent, halo court `--float-halo` qui tient dans la marge de 16 px (D-714), entrée par fondu et montée de 8 px (`--dur-base`). **Sombre dans les deux modes** : la surface pose une portée sombre (`data-socle-scheme="dark"`) ; Button, Badge, Avatar, IconButton y prennent leurs couleurs du mode sombre, avec l'accent de l'app.
 
-`FloatingWindow` (D-713) : le contenu de la fenêtre. La barre où l'on parle est au bord fixe et ne bouge pas ; réponse, tâches et agents s'empilent à côté, écart 8 px, marges 16 px. `grows="up"` : la barre en bas. `grows="down"` : la barre en haut, ordre inversé. `width` : la largeur de tous les étages, choisie par l'app d'après l'écran (400 à 720 px). Elle ne change pas pendant un échange. Rien ne défile.
+`FloatingWindow` (D-713) : le contenu de la fenêtre. La barre où l'on parle est au bord fixe et ne bouge pas ; réponse, tâches et agents s'empilent à côté, écart 8 px, marges 16 px. `grows="up"` : la barre en bas. `grows="down"` : la barre en haut, ordre inversé. `width` : la largeur de tous les étages, choisie par l'app d'après l'écran, la moitié en pratique. Elle ne change pas pendant un échange. Rien ne défile.
 
 `FloatingPill` : marges 10 × 12 px, écart 10 px, 52 px de haut sur une ligne. Le texte va à la ligne ; les boutons passent dessous quand ils ne tiennent plus à côté (D-709).
-1. Avatar de 30 px, `--float-face` (obligatoire) : image, icône ou initiales du nom (D-713).
+1. Avatar de 30 px à l'accent, `--float-face` (obligatoire) : image, icône ou initiales du nom (D-713).
 2. Contenu de l'état (voir Variantes).
-3. Compteur « +n » (facultatif) : dernier de la ligne, `--fs-xs`, fond `--field` ; jamais posé sur le bord (D-704).
+3. Activité en arrière-plan (`background`, facultative, D-714) : après un trait, le signe, le libellé, la durée et « Arrêter ». Pendant un échange, sans le libellé.
+4. Compteur « +n » (facultatif) : dernier de la ligne, `--fs-xs`, fond `--field` ; jamais posé sur le bord (D-704).
 
-`FloatingAgents` (D-707, D-709) : posée 8 px au-dessus de la surface du bas ; marges 8 × 12 px, avatars de 30 px `--float-face-agent`, écart 12 px ; elle passe à la ligne et ne défile jamais (D-713). Agent au travail : anneau de 2 px `--running` qui tourne en 1,1 s, 3 px autour de l'avatar. Agent libre : avatar à 55 % d'opacité. Agent choisi : avatar inversé, fond `--fg`, icône `--surface` (D-710). Le nom est l'info-bulle et le nom accessible.
+`FloatingAgents` (D-707, D-709, D-714) : 8 px au-dessus de la surface du bas, sans barre ni fond : les avatars de 36 px (`--float-face-agent`, contour et halo) flottent au centre, écart 14 px. La rangée passe à la ligne et ne défile jamais. Agent au travail : anneau de 3 px `--float-ring` sur sa piste `--float-ring-track`, qui tourne en 1,1 s. Agent libre : désaturé. Agent choisi : avatar inversé (D-710). Le nom est l'info-bulle et le nom accessible.
 
 `FloatingTasks` (D-709) : marges 10 × 12 px. En-tête : nom en `--fw-semibold` et « Ouvrir », bouton rond. Une ligne par tâche, trait `--float-line-2` entre deux : état (« En cours », « En attente ») dans une colonne de 62 px, titre, puis précision en `--float-fs-2` `--fg-2` ; actions en boutons ronds, au survol et au focus de la ligne (D-713). Au-delà de 260 px, la liste défile.
 
@@ -63,6 +64,10 @@ Signe d'une activité (`FloatingActivityKind`, D-690) :
 | `avatarSrc` | `string` | aucune | Image de l'avatar. |
 | `state` | `FloatingPillState` | — (obligatoire) | État (voir Variantes) et ses données. |
 | `pending` | `number` | `0` | Questions en attente : « +n ». |
+| `background` | `FloatingActivity` | aucune | Ce que l'assistant fait en arrière-plan, au bout de la barre (D-714). |
+| `onBackgroundAction` | `(id) => void` | aucune | Action de `background`. |
+| `onFace` | `() => void` | aucune | Clic sur l'avatar : l'app montre les tâches de l'assistant. |
+| `isFaceSelected` | `boolean` | `false` | Ces tâches sont montrées. |
 | `isWorking` | `boolean` | selon l'état | Anneau autour de l'avatar de l'assistant. Sans elle : pendant `thinking` et une activité `working`. |
 | `onAction` | `(id) => void` | aucune | Action des états `ask` et `activity`, ou de `listening`, `thinking` et `speaking` (D-694). |
 | `onDismiss` | `() => void` | aucune | Échap, quand le focus est dans la pastille. |
