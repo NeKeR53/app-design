@@ -703,6 +703,7 @@ export const spanishMessages: SocleMessages = {
 	floatingClose: "Cerrar",
 	floatingAgents: "Agentes",
 	floatingAgentWorks: (name) => `${name}, trabajando`,
+	floatingAgentFailed: (name) => `${name}, con error`,
 	floatingTasksOf: (name) => `Tareas de ${name}`,
 	floatingTaskRunning: "En curso",
 	floatingTaskWaiting: "En espera",

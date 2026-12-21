@@ -569,6 +569,32 @@ export const AgentsEnHaut: StoryObj<typeof FloatingAgents> = {
   },
 };
 
+/** Agent en échec : anneau rouge fixe, nommé ; pendant un nouvel essai, l'anneau qui tourne passe devant (D-717). */
+export const AgentEnEchec: StoryObj<typeof FloatingAgents> = {
+  args: {
+    agents: [
+      { id: "mails", name: "Mails", icon: <Pencil />, isFailed: true },
+      { id: "builder", name: "Builder", icon: <Pencil />, isWorking: true, isFailed: true },
+      { id: "veille", name: "Veille", icon: <Clock /> },
+    ],
+    onSelect: fn(),
+  },
+  render: (args) => (
+    <div className="flex flex-col items-center gap-2">
+      <FloatingAgents {...args} />
+      <FloatingPill name="Alfred" state={{ kind: "idle", message: "Je vous écoute" }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const failed = c.getByRole("button", { name: "Mails, en échec" });
+    await expect(failed.querySelectorAll(".socle-float-failed")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll(".socle-float-failed")).toHaveLength(1);
+    await expect(c.getByRole("button", { name: "Builder, au travail" }).querySelectorAll(".socle-float-ring")).toHaveLength(1);
+    await expect(c.getByRole("button", { name: "Veille" })).toBeInTheDocument();
+  },
+};
+
 /** Tâches d'un agent, au clic sur son avatar : ce qu'il fait, où il en est, « Ouvrir » et « Fermer » (D-709). */
 export const TachesDUnAgent: StoryObj<typeof FloatingTasks> = {
   args: {

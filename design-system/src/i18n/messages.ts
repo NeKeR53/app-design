@@ -712,6 +712,7 @@ export interface SocleMessages {
   floatingAgents: string;
   /** Avatar d'un agent qui travaille : « Mails, au travail » (D-709). */
   floatingAgentWorks: (name: string) => string;
+  floatingAgentFailed: (name: string) => string;
   /** Nom de la carte des tâches : « Tâches de Mails » (D-709). */
   floatingTasksOf: (name: string) => string;
   floatingTaskRunning: string;
@@ -1421,6 +1422,7 @@ export const frenchMessages: SocleMessages = {
   floatingClose: "Fermer",
   floatingAgents: "Agents",
   floatingAgentWorks: (name) => `${name}, au travail`,
+  floatingAgentFailed: (name) => `${name}, en échec`,
   floatingTasksOf: (name) => `Tâches de ${name}`,
   floatingTaskRunning: "En cours",
   floatingTaskWaiting: "En attente",

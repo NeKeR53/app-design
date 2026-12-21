@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.7.0] — 2026-12-21
+
+### Ajouté
+- `FloatingAgents` : `isFailed`, un anneau rouge fixe autour d'un agent qui n'a pas pu faire son travail (D-717).
+
 ## [7.6.0] — 2026-12-21
 
 ### Ajouté

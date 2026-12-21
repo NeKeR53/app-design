@@ -715,6 +715,7 @@ export const italianMessages: SocleMessages = {
 	floatingClose: "Chiudi",
 	floatingAgents: "Agenti",
 	floatingAgentWorks: (name) => `${name}, al lavoro`,
+	floatingAgentFailed: (name) => `${name}, non riuscito`,
 	floatingTasksOf: (name) => `Attività di ${name}`,
 	floatingTaskRunning: "In corso",
 	floatingTaskWaiting: "In attesa",

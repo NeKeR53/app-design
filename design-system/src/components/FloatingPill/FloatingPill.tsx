@@ -160,6 +160,8 @@ export interface FloatingAgent {
   name: string;
   /** Il travaille : un anneau (`--running`) tourne autour de l'avatar. */
   isWorking?: boolean;
+  /** Il n'a pas pu faire son travail : un anneau rouge fixe (D-717). `isWorking` passe devant : il réessaie. */
+  isFailed?: boolean;
   avatarSrc?: string;
   /** Icône à la place des initiales, comme `Avatar` : le métier de l'agent. */
   icon?: ReactNode;
@@ -279,6 +281,16 @@ function Ring() {
     <span
       aria-hidden="true"
       className="socle-float-ring pointer-events-none absolute -inset-1 rounded-full border-2 border-solid border-(--float-ring-track) border-e-(--float-ring) border-t-(--float-ring) forced-colors:border-t-[Highlight]"
+    />
+  );
+}
+
+/** Anneau fixe : l'agent n'a pas pu faire son travail (D-717). */
+function FailedRing() {
+  return (
+    <span
+      aria-hidden="true"
+      className="socle-float-failed pointer-events-none absolute -inset-1 rounded-full border-2 border-solid border-(--danger) forced-colors:border-dashed forced-colors:border-[CanvasText]"
     />
   );
 }
@@ -681,7 +693,8 @@ function FloatingAgentsView({ agents, onSelect, selectedId }: FloatingAgentsProp
 
 function AgentFace({ agent, onSelect, isSelected }: { agent: FloatingAgent; onSelect?: ((id: string) => void) | undefined; isSelected: boolean }) {
   const m = useMessages();
-  const name = agent.isWorking ? m.floatingAgentWorks(agent.name) : agent.name;
+  const isFailed = agent.isFailed === true && !agent.isWorking;
+  const name = agent.isWorking ? m.floatingAgentWorks(agent.name) : isFailed ? m.floatingAgentFailed(agent.name) : agent.name;
   const face = agent.sign ? (
     <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-(--float-face-agent) px-1.5">
       <ActivitySign activity={{ id: agent.id, kind: agent.sign, label: agent.name, ...(agent.levels ? { levels: agent.levels } : {}) }} />
@@ -691,10 +704,11 @@ function AgentFace({ agent, onSelect, isSelected }: { agent: FloatingAgent; onSe
   );
   const content = (
     <>
-      <span aria-hidden="true" className={cx("flex", !agent.isWorking && !isSelected && "socle-float-rested")}>
+      <span aria-hidden="true" className={cx("flex", !agent.isWorking && !isFailed && !isSelected && "socle-float-rested")}>
         {face}
       </span>
       {agent.isWorking && !agent.sign && <Ring />}
+      {isFailed && !agent.sign && <FailedRing />}
     </>
   );
   // L'agent choisi est inversé, clair sur sombre (styles.css) : l'anneau qui tourne dit autre chose.

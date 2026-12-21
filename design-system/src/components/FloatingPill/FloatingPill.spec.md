@@ -1,7 +1,7 @@
 # FloatingPill, FloatingAnswer, FloatingAgents, FloatingTasks, FloatingCard et FloatingWindow
-Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0 ; conversation à la voix depuis 3.17.0 ; texte préparé de la carte depuis 3.18.0 ; activités sans dépli depuis 5.0.0 ; deux étages depuis 7.0.0 ; largeur fixe, avatars et tâches depuis 7.1.0 ; réponse longue depuis 7.2.0 ; cotes de la maquette et fenêtre depuis 7.4.0 ; pastille fine et `FloatingAnswer` depuis 7.6.0
+Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0 ; conversation à la voix depuis 3.17.0 ; texte préparé de la carte depuis 3.18.0 ; activités sans dépli depuis 5.0.0 ; deux étages depuis 7.0.0 ; largeur fixe, avatars et tâches depuis 7.1.0 ; réponse longue depuis 7.2.0 ; cotes de la maquette et fenêtre depuis 7.4.0 ; pastille fine et `FloatingAnswer` depuis 7.6.0 ; agent en échec depuis 7.7.0
 Stabilité : expérimental (D-708)
-Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités, FloatingPill-v3.html pour la conversation à la voix, FloatingPill-v4.html pour le texte préparé, FloatingPill-v5.html pour la ligne large (remplacée), FloatingPill-v6.html pour les deux étages, FloatingPill-v7.html pour la largeur fixe, les avatars et les tâches (option A choisie par l'utilisateur), FloatingPill-v7-maquette.html pour la maquette exacte, remplacée ; FloatingPill-v9-fine.html fait foi (D-716) (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
+Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités, FloatingPill-v3.html pour la conversation à la voix, FloatingPill-v4.html pour le texte préparé, FloatingPill-v5.html pour la ligne large (remplacée), FloatingPill-v6.html pour les deux étages, FloatingPill-v7.html pour la largeur fixe, les avatars et les tâches (option A choisie par l'utilisateur), FloatingPill-v7-maquette.html pour la maquette exacte, remplacée ; FloatingPill-v9-fine.html fait foi (D-716), FloatingPill-v10-echec.html pour l'agent en échec (D-717) (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
 
 ## Rôle
 Un assistant parle à l'utilisateur **hors de la fenêtre de l'app** : une pastille posée au bas de l'écran, dans une fenêtre transparente sans bordure, toujours au premier plan (D-684). `FloatingPill` est la capsule d'une ligne : écoute, saisie, réflexion, parole, fait, demande. Pendant une conversation à la voix qui dure, l'écoute, la réflexion et la parole portent leurs actions (« Terminer ») (D-694). `FloatingCard` est la carte de question qui sort de la pastille et grandit vers le haut (D-685) ; elle peut porter un texte préparé sous la question, une réponse à dire par exemple (D-695). L'état `activity` montre une activité en arrière-plan sur deux lignes courtes, avec ses actions (D-690, D-707). `FloatingAgents` est l'étage du haut : un avatar par agent, avec un anneau qui tourne quand il travaille (D-709). Quand l'utilisateur parle à l'assistant, l'activité de l'assistant y monte : rien n'est jamais masqué (D-707). `FloatingTasks` montre les tâches en cours d'un agent, au clic sur son avatar (D-709).
@@ -25,7 +25,7 @@ Largeurs (D-716) : la barre est aussi large que son contenu, de `--float-bar-w` 
 
 `FloatingAnswer` (D-716) : 40 px de haut sur une ligne, rayon 16 px, sans avatar : la barre dit déjà qui parle. Message, coche si c'est fait, compteur, « Annuler », actions à icône. `isLive` : les mots de l'utilisateur, cinq lignes au plus, la fin reste visible.
 
-`FloatingAgents` (D-707, D-709, D-714) : 8 px au-dessus de la barre, sans barre ni fond : les avatars de 28 px (`--float-face-agent`, contour) flottent au centre, écart 10 px. La rangée passe à la ligne et ne défile jamais. Agent au travail : anneau de 2 px `--float-ring` sur sa piste `--float-ring-track`, qui tourne en 1,1 s. Agent libre : désaturé. Agent choisi : avatar inversé (D-710). Le nom est l'info-bulle et le nom accessible.
+`FloatingAgents` (D-707, D-709, D-714) : 8 px au-dessus de la barre, sans barre ni fond : les avatars de 28 px (`--float-face-agent`, contour) flottent au centre, écart 10 px. La rangée passe à la ligne et ne défile jamais. Agent au travail : anneau de 2 px `--float-ring` sur sa piste `--float-ring-track`, qui tourne en 1,1 s. Agent en échec : anneau rouge fixe (`--danger`), jamais sur l'assistant (D-717). Agent libre : désaturé. Agent choisi : avatar inversé (D-710). Le nom est l'info-bulle et le nom accessible.
 
 `FloatingTasks` (D-709) : marges 8 × 12 px, rayon 16 px. En-tête : nom en `--fw-semibold` et « Ouvrir », bouton rond. Une ligne par tâche, trait `--float-line-2` entre deux : état (« En cours », « En attente ») dans une colonne de 62 px, titre, puis précision en `--float-fs-2` `--fg-2` ; actions en boutons ronds, au survol et au focus de la ligne (D-713). Au-delà de 260 px, la liste défile.
 
@@ -92,7 +92,7 @@ Tous les états : `icon?`, l'avatar de celui qui parle ou travaille (D-709).
 `FloatingAgents`
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `agents` | `FloatingAgent[]` | — (obligatoire) | `{ id, name, isWorking?, avatarSrc?, icon?, sign?: FloatingActivityKind, levels? }`. Vide : rien ne s'affiche. |
+| `agents` | `FloatingAgent[]` | — (obligatoire) | `{ id, name, isWorking?, isFailed? (D-717 ; `isWorking` passe devant), avatarSrc?, icon?, sign?: FloatingActivityKind, levels? }`. Vide : rien ne s'affiche. |
 | `onSelect` | `(id) => void` | aucune | Clic : l'app montre les tâches de l'agent. Sans elle, l'élément ne se clique pas. |
 | `selectedId` | `string \| null` | aucun | Élément dont les tâches sont montrées. |
 
@@ -189,6 +189,7 @@ Tous les états : `icon?`, l'avatar de celui qui parle ou travaille (D-709).
 | Activité avec avancement, sans action | réglable par l'app | `ActiviteAvancement` |
 | Un signe par genre ; l'icône bat (`socle-pulse`) | verrouillé | `ActiviteGenres` |
 | Agents en haut, activité en bas ; anneau de celui qui travaille ; clic : `onSelect` | réglable par l'app | `AgentsEnHaut` |
+| Agent en échec : anneau rouge fixe, nommé ; au travail, l'anneau qui tourne passe devant (D-717) | réglable par l'app (`isFailed`) | `AgentEnEchec` |
 | Barre au bord fixe, réponses et agents au-dessus ; en haut de l'écran, ordre inversé (D-713) | réglable par l'app (`grows`) | `FenetreVersLeHaut`, `FenetreVersLeBas` |
 | Tâches d'un agent : état, précision, actions ; Échap : `onClose` (D-709) | réglable par l'app | `TachesDUnAgent` |
 | L'activité de l'assistant monte pendant qu'on lui parle | réglable par l'app | `ActivitePendantLaParole` |
@@ -216,7 +217,7 @@ Identique en web et en desktop : la pastille vit hors de l'app, sur le bureau.
 ## Accessibilité
 - Pastille : `region` nommée par `name` ; l'état est dans un `status` (annonce polie) ; flux de la voix : image nommée « Écoute en cours », ou « Réponse à voix haute » quand l'assistant parle (D-694) ; transcription en `aria-live="polite"`.
 - Carte : `region` nommée par la question ; texte préparé en `group` nommé par son étiquette (« Texte préparé » sans elle) ; éléments en `ListBox` à sélection simple ; chaque élément et chaque choix porte `aria-keyshortcuts` ; le numéro visible est caché aux lecteurs d'écran.
-- Pastille du haut : `region` nommée « Agents », une `list` ; chaque élément cliquable est un bouton nommé « *nom*, au travail » s'il travaille, `aria-pressed` si ses tâches sont montrées. Tâches : `region` nommée « Tâches de *nom* ». L'activité est un `status`.
+- Pastille du haut : `region` nommée « Agents », une `list` ; chaque élément cliquable est un bouton nommé « *nom*, au travail » s'il travaille, « *nom*, en échec » s'il a échoué, `aria-pressed` si ses tâches sont montrées. Tâches : `region` nommée « Tâches de *nom* ». L'activité est un `status`.
 - « Annuler · n s » : nom accessible « Annuler », le décompte n'est pas annoncé à chaque seconde.
 
 ## Taille d'écran

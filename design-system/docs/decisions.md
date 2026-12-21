@@ -5468,3 +5468,10 @@
   - `align` : posée près d'un bord de l'écran, la barre ne bouge pas quand une réponse s'ouvre.
 - Raison : Alexandre (2026-12-21) : « trop large », « trop haute », « regarde comment est faite celle d'Handy, plus fine et délicate ». Puis, sur le rendu à 172 et 392 px : « plus large mais même hauteur oui ».
 - Validation : docs/validation/components/FloatingPill-v9-fine.html.
+
+## D-717 — Agent en échec dans la pastille
+- Date : 2026-12-21
+- Portée : FloatingAgents. Version mineure 7.7.0.
+- Décision : `isFailed` pose un anneau rouge fixe (`--danger`) autour de l'agent ; son nom accessible dit « en échec ». Pendant un nouvel essai, l'anneau qui tourne passe devant. L'avatar de l'assistant ne le porte pas.
+- Raison : Alexandre (2026-12-21) : « l'icône en mode erreur ». Entre l'agent et l'assistant, ou l'agent seul : « Agent seulement ». L'anneau reste le seul signe de la pastille (D-713).
+- Validation : docs/validation/components/FloatingPill-v10-echec.html.
