@@ -1,6 +1,6 @@
 # Changelog — socle-ui
 
-Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration.
+Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
 ## [7.0.0] — 2026-12-21
 

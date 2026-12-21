@@ -1,5 +1,6 @@
 # <X>
 Statut : brouillon | validé (<date>) — Version : <depuis x.y.z>
+Stabilité : expérimental | stable (<date>)
 Validation : docs/validation/components/<X>-vN.html
 
 ## Rôle

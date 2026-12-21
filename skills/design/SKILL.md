@@ -33,7 +33,9 @@ Lis seulement les fichiers dont le mode courant a besoin.
 3. **Une question à la fois**, toujours avec ta recommandation et sa raison en une phrase. L'utilisateur répond par oui, par non ou par une variante.
 4. **Pas de code sans validation visuelle** (`references/validation.md`). Tout changement se montre sur une page : actuellement, puis la proposition, avec de quoi valider option par option ; la page finit par un avant / après qui résume ce qui a été fait. Un composant ne se code pas tant que sa spec a des questions ouvertes.
 5. **Chaque décision est écrite** dans `docs/decisions.md` (`references/decisions.md`) et dans la spec concernée, au moment où elle est prise.
-6. **Toute nouvelle option est facultative**, et le comportement par défaut ne change pas (version mineure). Un changement qui casse l'existant est une version majeure, avec une note de migration dans `CHANGELOG.md`, et demande l'accord explicite de l'utilisateur.
+6. **Toute nouvelle option est facultative**, et le comportement par défaut ne change pas (version mineure). Un changement qui casse l'existant est une version majeure, avec une note de migration dans `CHANGELOG.md`, et demande l'accord explicite de l'utilisateur. Seule exception : un composant expérimental.
+   - **Expérimental** : un composant ou un pattern nouveau, utilisé par une seule app au plus, porte la mention « expérimental » dans sa spec dès sa création. Un changement qui casse seulement ce composant est une version mineure. La note de migration et la validation visuelle (règle 4) restent obligatoires.
+   - **Fin** : il devient stable quand une deuxième app l'utilise, ou quand l'utilisateur le décide. Passe alors la mention à « stable (<date>) » et note-le dans `CHANGELOG.md`. Un composant stable ne redevient jamais expérimental.
 7. **Le design est générique.** Rien de métier dans le dépôt de référence. Un besoin métier se construit dans l'app en assemblant les composants existants.
 8. **Le placement suit `layout-rules.md`.** Si aucune règle ne couvre le cas, pose la question au lieu d'inventer, puis ajoute la règle.
 

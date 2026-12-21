@@ -37,7 +37,7 @@ La version installée se lit dans `node_modules/socle-ui/package.json` ; sa docu
 
 ## Versions
 
-- Semver : une option facultative nouvelle donne une version mineure ; un changement qui casse l'existant donne une version majeure, avec une note de migration dans `CHANGELOG.md`.
+- Semver : une option facultative nouvelle donne une version mineure ; un changement qui casse l'existant donne une version majeure, avec une note de migration dans `CHANGELOG.md`. Exception : casser un composant marqué « expérimental » dans sa spec donne une version mineure, avec la même note.
 - Chaque version publiée a son tag git `v<version>` (`v0.1.0`, `v0.2.0`…) sur `main`.
 - Pour une version : `version` dans `package.json`, `SOCLE_VERSION` dans `src/index.ts`, et l'entrée `## [Non publié]` du `CHANGELOG.md` renommée en `## [x.y.z] — AAAA-MM-JJ`. `npm run check` échoue si ces trois versions diffèrent.
 
