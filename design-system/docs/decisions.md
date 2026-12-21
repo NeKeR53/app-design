@@ -5451,3 +5451,9 @@
 - Raison : Alexandre (2026-12-21) : icônes « grises sur fond noir », « pas très lisible » ; « une couleur d'accentuation, tu la reprends pour la pastille » ; « prolonger la barre sur la droite » ; « utilise bien la largeur ».
 - Options écartées : flouter le bureau sous chaque surface (l'effet du système vaut pour toute la fenêtre, un rectangle) ; variante claire (montrée, non retenue).
 - Validation : docs/validation/components/FloatingPill-v8-rendu.html, « Teintée », validée par l'utilisateur. Stories `ActiviteDansLaBarre`, `ActivitePendantLaDictee`, `AgentsEnHaut`.
+
+## D-715 — Le calque d'aperçu utilise la largeur
+- Date : 2026-12-21
+- Portée : PreviewOverlay, token `--overlay-sheet-w`. Modifie D-687 (560 px). Version corrective 7.5.1.
+- Décision : la feuille de texte fait 720 px au plus, et la pastille d'action prend sa largeur, dans la limite de l'écran.
+- Raison : Alexandre (2026-12-21) : « c'est condensé sur plusieurs lignes, mais utilise bien la largeur ». À 400 px, les boutons passaient sous la question.

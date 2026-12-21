@@ -477,6 +477,11 @@
   }
 }
 
+/* Pastille d'un calque : la largeur de la feuille, sur une ligne (D-715). */
+.socle-overlay-pill {
+  --float-w: min(100vw - 2rem, var(--overlay-sheet-w));
+}
+
 /*
  * Couleur « teintée » (D-464 à D-469) : `SocleProvider color="tinted"`. Les surfaces sont dans tokens/tinted.css.
  * Hors couche : ces règles passent avant les utilitaires. Sans l'attribut, rien ne change.

@@ -940,7 +940,7 @@ export interface FloatingWindowProps {
    * au-dessus. `down`, pour une pastille posée en haut de l'écran : la même pile, renversée.
    */
   grows?: "up" | "down";
-  /** Largeur de toutes les surfaces, en pixels : l'app la choisit d'après l'écran (400 à 720). Défaut : 400. */
+  /** Largeur de toutes les surfaces, en pixels : l'app la choisit d'après l'écran, la moitié en pratique. Défaut : 400. */
   width?: number;
   /** De la surface la plus éloignée à la barre où l'on parle, en dernier : réponse, tâches, agents, barre. */
   children?: ReactNode;

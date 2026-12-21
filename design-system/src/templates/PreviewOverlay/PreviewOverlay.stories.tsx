@@ -140,8 +140,8 @@ export const Maquette: Story = {
     const c = within(canvasElement);
     const img = await c.findByRole("img", { name: "Maquette de la page Builds" });
     const sheet = c.getByRole("article", { name: "Maquette : Builds" });
-    await expect(sheet.getBoundingClientRect().width).toBeGreaterThan(560);
-    await waitFor(() => expect(img.getBoundingClientRect().width).toBeGreaterThan(560));
+    await expect(sheet.getBoundingClientRect().width).toBeGreaterThan(720);
+    await waitFor(() => expect(img.getBoundingClientRect().width).toBeGreaterThan(720));
     await expect(img.getBoundingClientRect().width).toBeLessThanOrEqual(sheet.getBoundingClientRect().width);
     const frame = canvasElement.querySelector(".fixed") as HTMLElement;
     const pill = c.getByRole("region", { name: "Alfred" });

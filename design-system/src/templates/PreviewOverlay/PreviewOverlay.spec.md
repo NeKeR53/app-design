@@ -10,12 +10,12 @@ Ne pas l'utiliser pour :
 
 ## Anatomie
 1. Calque (obligatoire) : toute la fenêtre, **fond transparent** ; marges 32 px en haut, 16 px sur les côtés et en bas.
-2. Feuille (obligatoire), centrée dans la place au-dessus de la pastille : 560 px au plus (`--overlay-sheet-w`), fond `--surface-raised`, bord `--line`, rayon `--radius-lg`, ombre `--shadow-lg`. Elle **suit le mode de l'app**.
+2. Feuille (obligatoire), centrée dans la place au-dessus de la pastille : 720 px au plus (`--overlay-sheet-w`), fond `--surface-raised`, bord `--line`, rayon `--radius-lg`, ombre `--shadow-lg`. Elle **suit le mode de l'app**.
    - Champs (`fields`, facultatifs) : une ligne chacun, libellé de 64 px en `--fg-2`, trait `--line` dessous.
    - Image (`image`, facultative) : la feuille passe à 1 200 px au plus (`--overlay-sheet-wide-w`) ; l'image prend sa largeur, sans marge, jamais agrandie au-delà de sa taille ; plus haute que l'écran, elle défile (D-712).
    - Corps (obligatoire sans image) : marges 12 × 16 px, interligne 1,5 ; il défile si la feuille dépasse l'écran.
    - Sources (`sources`, facultatives) : pied `--surface-side`, `--fs-sm` en `--fg-2` : « Repris de la mémoire : a · b ».
-3. Pastille (`pill`, facultative) : en bas au centre, 16 px du bord ; un `FloatingPill` à l'état `ask`.
+3. Pastille (`pill`, facultative) : en bas au centre, 16 px du bord, à la largeur de la feuille de texte : ses boutons restent sur une ligne (D-715) ; un `FloatingPill` à l'état `ask`.
 
 ## Variantes
 Aucune.

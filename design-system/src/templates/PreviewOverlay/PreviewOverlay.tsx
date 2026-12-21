@@ -130,7 +130,7 @@ function PreviewOverlayView({ label, fields, image, children, sources, pill, onD
           )}
         </article>
       </div>
-      {pill && <div className="flex max-w-full shrink-0 justify-center">{pill}</div>}
+      {pill && <div className="socle-overlay-pill flex max-w-full shrink-0 justify-center">{pill}</div>}
     </div>
   );
 }

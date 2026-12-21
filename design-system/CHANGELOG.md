@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.5.1] — 2026-12-21
+
+### Corrigé
+- `PreviewOverlay` : feuille de texte de 720 px, et pastille à la même largeur. La question, l'indice et les trois boutons tiennent sur une ligne (D-715).
+
 ## [7.5.0] — 2026-12-21
 
 ### Ajouté
