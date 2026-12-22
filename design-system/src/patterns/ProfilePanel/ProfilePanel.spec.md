@@ -4,7 +4,7 @@ Stabilité : expérimental (D-708)
 Validation : validé par l'utilisateur le 2026-12-22 (maquette), D-785.
 
 ## Rôle
-La fiche d'un interlocuteur : un agent, une personne, un robot. Elle dit qui il est et comment il travaille, et elle se règle là où elle se lit. Elle s'ouvre à la demande, par un bouton à côté du nom.
+La fiche d'un interlocuteur : un agent, une personne, un robot. Elle dit qui il est et comment il travaille, et elle se règle là où elle se lit. Elle s'ouvre à la demande, par le bouton de réglage à côté du nom dans la barre du haut (`pageSettings` d'AppShell, D-765).
 Ne pas l'utiliser pour :
 - ce qui tourne, ce qui arrive, ce qui est produit : prendre `ActivityPanel`, affiché d'office ;
 - les propriétés d'un élément (ticket, fichier, client) : prendre `Drawer` ;
@@ -12,15 +12,14 @@ Ne pas l'utiliser pour :
 
 ## Anatomie
 20 px entre deux blocs, aucun titre obligatoire.
-1. **Bouton** `ProfilePanel.Button` : dans la barre du haut, à côté du nom ; bascule nommée « Régler {nom} ».
-2. **Identité** : carré de 44 px (icône blanche sur `color`, ou avatar de l'app), nom en `--fs-xl`, état à l'accent.
-3. **Mission** : texte, modifiable sur place.
-4. **Couleur** : le nuancier de `ColorPicker`, sans libellé visible.
-5. **Heures** `ProfilePanel.Hours` : une échelle de 24 heures de 6 px, un repère carré de 12 px par heure ; dessous, « 8:00 Relever les mails », l'heure à l'accent.
-6. **Étiquettes** `ProfilePanel.Tags` : 27 px, icône et nom ; un clic ouvre le menu ; « + » en ajoute.
-7. **Règles** `ProfilePanel.Rules` : une par ligne, le long d'un trait pâle de 2 px ; « + » en ajoute.
-8. **Section** `ProfilePanel.Section` : contenu propre à l'app, sous un titre discret.
-9. **Jauge** (`gauge`) : barre de 6 px, valeur en mots, action facultative.
+1. **Identité** : carré de 44 px (icône blanche sur `color`, ou avatar de l'app), nom en `--fs-xl`, état à l'accent.
+2. **Mission** : texte, modifiable sur place.
+3. **Couleur** : le nuancier de `ColorPicker`, sans libellé visible.
+4. **Heures** `ProfilePanel.Hours` : une échelle de 24 heures de 6 px, un repère carré de 12 px par heure ; dessous, « 8:00 Relever les mails », l'heure à l'accent.
+5. **Étiquettes** `ProfilePanel.Tags` : 27 px, icône et nom ; un clic ouvre le menu ; « + » en ajoute.
+6. **Règles** `ProfilePanel.Rules` : une par ligne, le long d'un trait pâle de 2 px ; « + » en ajoute.
+7. **Section** `ProfilePanel.Section` : contenu propre à l'app, sous un titre discret.
+8. **Jauge** (`gauge`) : barre de 6 px, valeur en mots, action facultative.
 
 ## Variantes
 Aucune. Sans fonction de réglage, chaque bloc se lit seulement.
@@ -33,7 +32,6 @@ Aucune. Sans fonction de réglage, chaque bloc se lit seulement.
 | `description`, `onDescriptionChange` | `string`, `(text) => void \| Promise` | aucun | Mission ; avec la fonction, elle se modifie sur place. |
 | `color`, `onColorChange`, `colors` | `string`, `(hex) => void`, `ColorOption[]` | aucun ; nuancier de `ColorPicker` | Couleur de l'identité. |
 | `gauge` | `ProfileGauge` | aucune | `label`, `value` (0 à 100), `valueText`, `action`. |
-| `Button` : `name`, `isSelected`, `onChange` | `string`, `boolean`, `(selected) => void` | — (obligatoires) | Ouvre et ferme la fiche. |
 | `Hours` : `label`, `items`, `onTimeChange` | `string`, `ProfileHour[]`, `(id, "08:15") => void` | — ; sans fonction, lecture | `id`, `title`, `time` (« 08:00 »), `meta`, `error`, `isFixed`, `onOpen`. |
 | `Tags` : `label`, `items`, `addMenu`, `addLabel` | `string`, `ProfileTag[]`, `ReactNode`, `string` | — ; pas de « + » | `id`, `label`, `icon`, `menu` (`DropdownMenu.Item`). |
 | `Rules` : `label`, `rules`, `onChange` | `string`, `string[]`, `(rules) => void \| Promise` | — ; sans fonction, lecture | La liste entière est rendue à chaque changement. |
@@ -53,7 +51,7 @@ Aucune. Sans fonction de réglage, chaque bloc se lit seulement.
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
-| Le bouton à côté du nom ouvre et ferme la fiche | réglable par l'app | `ParDefaut` |
+| Régions, jauge et action nommées | verrouillé | `ParDefaut` |
 | Mission et couleur se règlent sur place | réglable par l'app (fonctions) | `MissionEtCouleur` |
 | Une heure se glisse au quart d'heure ; elle est donnée au relâché ; les lignes gardent leur place pendant le geste | verrouillé | `Heures` |
 | Une étiquette ouvre son menu ; « + » en ajoute | réglable par l'app (`menu`, `addMenu`) | `Etiquettes` |
@@ -86,7 +84,7 @@ De 280 px à la pleine largeur, sans défilement horizontal.
 `error` d'une heure ; une promesse rejetée par `onDescriptionChange` ou `Rules.onChange`.
 
 ## Placement
-Zone `right` d'un `Workspace`, en onglet à côté du suivi, ouverte par `ProfilePanel.Button`.
+Zone `right` d'un `Workspace`, en onglet à côté du suivi, ouverte par le bouton de réglage à côté du nom. Story `Patterns/Workspace` : `SuiviDUneConversation`.
 
 ## Composition
 `Button`, `ColorPicker`, `DropdownMenu`, `IconButton`, `InlineEdit`.

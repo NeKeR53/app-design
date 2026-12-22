@@ -685,7 +685,6 @@ export const germanMessages: SocleMessages = {
 	activityList: "Laufend und geplant",
 	activityFiles: "Erstellte Dateien",
 	activitySeeAll: "Alle anzeigen",
-	profileSettings: (n) => `${n} einstellen`,
 	profileMission: "Aufgabe",
 	profileColor: "Farbe",
 	profileHour: (t) => `Uhrzeit von ${t}`,

@@ -22,7 +22,6 @@ const HOURS: ProfileHour[] = [
 ];
 
 function Demo({ width = 400 }: { width?: number }) {
-  const [isOpen, setOpen] = useState(true);
   const [mission, setMission] = useState("Lit, trie et prépare les réponses à vos mails.");
   const [color, setColor] = useState("#2a78d6");
   const [hours, setHours] = useState(HOURS);
@@ -31,59 +30,53 @@ function Demo({ width = 400 }: { width?: number }) {
   const [rules, setRules] = useState(["N'envoie rien sans demander.", "Signe avec le prénom."]);
   return (
     <div style={{ width }} className="border border-solid border-line bg-surface">
-      <div className="flex h-10 items-center gap-1 border-0 border-b border-solid border-line px-4 font-semibold">
-        Mails
-        <ProfilePanel.Button name="Mails" isSelected={isOpen} onChange={setOpen} />
-      </div>
-      {isOpen ? (
-        <ProfilePanel
-          name="Mails"
-          icon={<Mail />}
-          status="Au travail"
-          description={mission}
-          onDescriptionChange={setMission}
-          color={color}
-          onColorChange={setColor}
-          gauge={{ label: "Session", value: 12, valueText: "12 tours, pleine à 12 %", action: { label: "Repartir à neuf", onPress: onReset } }}
-        >
-          <ProfilePanel.Hours
-            label="Automatisations"
-            items={hours}
-            onTimeChange={(id, time) => setHours((list) => list.map((hour) => (hour.id === id ? { ...hour, time } : hour)))}
-          />
-          <ProfilePanel.Tags
-            label="Modules et skills"
-            items={skills.map((label) => ({
-              id: label,
-              label,
-              icon: <Package />,
-              menu: <DropdownMenu.Item label="Retirer" onAction={() => setSkills((list) => list.filter((each) => each !== label))} />,
-            }))}
-            addLabel="Ajouter un module"
-            addMenu={<DropdownMenu.Item label="Devis" onAction={() => setSkills((list) => [...list, "Devis"])} />}
-          />
-          <ProfilePanel.Tags
-            label="Dossiers, accès et modèle"
-            items={[
-              { id: "folder", label: "Son dossier", icon: <Folder /> },
-              {
-                id: "access",
-                label: access,
-                icon: <Book />,
-                menu: ["Ne demande jamais", "Demande pour envoyer"].map((label) => (
-                  <DropdownMenu.Item key={label} label={label} onAction={() => setAccess(label)} />
-                )),
-              },
-            ]}
-          />
-          <ProfilePanel.Rules label="Règles" rules={rules} onChange={setRules} />
-        </ProfilePanel>
-      ) : null}
+      <ProfilePanel
+        name="Mails"
+        icon={<Mail />}
+        status="Au travail"
+        description={mission}
+        onDescriptionChange={setMission}
+        color={color}
+        onColorChange={setColor}
+        gauge={{ label: "Session", value: 12, valueText: "12 tours, pleine à 12 %", action: { label: "Repartir à neuf", onPress: onReset } }}
+      >
+        <ProfilePanel.Hours
+          label="Automatisations"
+          items={hours}
+          onTimeChange={(id, time) => setHours((list) => list.map((hour) => (hour.id === id ? { ...hour, time } : hour)))}
+        />
+        <ProfilePanel.Tags
+          label="Modules et skills"
+          items={skills.map((label) => ({
+            id: label,
+            label,
+            icon: <Package />,
+            menu: <DropdownMenu.Item label="Retirer" onAction={() => setSkills((list) => list.filter((each) => each !== label))} />,
+          }))}
+          addLabel="Ajouter un module"
+          addMenu={<DropdownMenu.Item label="Devis" onAction={() => setSkills((list) => [...list, "Devis"])} />}
+        />
+        <ProfilePanel.Tags
+          label="Dossiers, accès et modèle"
+          items={[
+            { id: "folder", label: "Son dossier", icon: <Folder /> },
+            {
+              id: "access",
+              label: access,
+              icon: <Book />,
+              menu: ["Ne demande jamais", "Demande pour envoyer"].map((label) => (
+                <DropdownMenu.Item key={label} label={label} onAction={() => setAccess(label)} />
+              )),
+            },
+          ]}
+        />
+        <ProfilePanel.Rules label="Règles" rules={rules} onChange={setRules} />
+      </ProfilePanel>
     </div>
   );
 }
 
-/** La fiche entière, réglable sur place. Le bouton à côté du nom l'ouvre et la ferme. */
+/** La fiche entière, réglable sur place. */
 export const ParDefaut: Story = {
   render: () => <Demo />,
   play: async ({ canvasElement }) => {
@@ -92,12 +85,6 @@ export const ParDefaut: Story = {
     await expect(c.getByRole("meter", { name: "Session" })).toHaveAttribute("aria-valuetext", "12 tours, pleine à 12 %");
     await userEvent.click(c.getByRole("button", { name: "Repartir à neuf" }));
     await expect(onReset).toHaveBeenCalledOnce();
-    const toggle = c.getByRole("button", { name: "Régler Mails" });
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(toggle);
-    await expect(c.queryByRole("region", { name: "Mails" })).not.toBeInTheDocument();
-    await userEvent.click(toggle);
-    await expect(c.getByRole("region", { name: "Mails" })).toBeVisible();
   },
 };
 

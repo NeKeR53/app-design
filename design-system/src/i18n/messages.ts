@@ -693,8 +693,6 @@ export interface SocleMessages {
   /** Mène aux automatisations que le suivi ne montre pas. */
   activitySeeAll: string;
   /* ProfilePanel (D-785) */
-  /** Bouton à côté du nom, qui ouvre la fiche. */
-  profileSettings: (name: string) => string;
   profileMission: string;
   profileColor: string;
   /** Nom d'un repère sur l'échelle des heures. */
@@ -1394,7 +1392,6 @@ export const frenchMessages: SocleMessages = {
   activityList: "En cours et à venir",
   activityFiles: "Fichiers produits",
   activitySeeAll: "Tout voir",
-  profileSettings: (n) => `Régler ${n}`,
   profileMission: "Mission",
   profileColor: "Couleur",
   profileHour: (t) => `Heure de ${t}`,

@@ -1,6 +1,6 @@
 /*
  * Fiche d'un agent, d'une personne ou d'un robot : elle se règle là où elle se lit. Elle s'ouvre par un bouton à côté du
- * nom (`ProfilePanel.Button`). Spec : ProfilePanel.spec.md. Décision : D-785.
+ * nom (`pageSettings` d'AppShell, D-765). Spec : ProfilePanel.spec.md. Décision : D-785.
  */
 import { memo, useId, useState, type KeyboardEvent, type MemoExoticComponent, type PointerEvent, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components/Button";
@@ -10,7 +10,7 @@ import { ColorPicker, type ColorOption } from "../../components/ColorPicker/Colo
 import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { InlineEdit } from "../../components/InlineEdit/InlineEdit";
-import { Plus, SlidersHorizontal } from "../../icons";
+import { Plus } from "../../icons";
 import { buttonReset, cx, focusRing, nativeFocusRing } from "../../lib/cx";
 import { usePointerDrag } from "../../lib/pointerDrag";
 import { TRACK } from "../../lib/track";
@@ -118,20 +118,6 @@ function ProfilePanelView({ name, icon, status, description, onDescriptionChange
       {gauge ? <Gauge gauge={gauge} /> : null}
     </section>
   );
-}
-
-export interface ProfileButtonProps {
-  /** Nom de l'agent ou de la personne : « Régler Mails ». */
-  name: string;
-  /** La fiche est affichée. */
-  isSelected: boolean;
-  onChange: (isSelected: boolean) => void;
-}
-
-/** Bouton qui ouvre et ferme la fiche, à côté du nom dans la barre du haut. */
-function SettingsButton({ name, isSelected, onChange }: ProfileButtonProps) {
-  const m = useMessages();
-  return <IconButton icon={<SlidersHorizontal />} label={m.profileSettings(name)} isSelected={isSelected} onChange={onChange} />;
 }
 
 export interface ProfileSectionProps {
@@ -407,11 +393,10 @@ function Rules({ label, rules, onChange }: ProfileRulesProps) {
 const ProfilePanelMemo: MemoExoticComponent<(props: ProfilePanelProps) => ReactNode> = memo(ProfilePanelView);
 
 /** Sous React.memo (D-572), avec ses blocs. */
-export const ProfilePanel = Object.assign(ProfilePanelMemo, { Button: SettingsButton, Section, Hours, Tags, Rules });
+export const ProfilePanel = Object.assign(ProfilePanelMemo, { Section, Hours, Tags, Rules });
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 ProfilePanel.displayName = "ProfilePanel";
-SettingsButton.displayName = "ProfilePanel.Button";
 Section.displayName = "ProfilePanel.Section";
 Hours.displayName = "ProfilePanel.Hours";
 HourMark.displayName = "ProfilePanel.HourMark";

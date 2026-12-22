@@ -58,7 +58,7 @@ export type { DrawerComposedProps, DrawerDeclarativeProps, DetailHeader, DetailS
 export { ActivityPanel } from "./patterns/ActivityPanel/ActivityPanel";
 export type { ActivityPanelProps, UpcomingRun } from "./patterns/ActivityPanel/ActivityPanel";
 export { ProfilePanel } from "./patterns/ProfilePanel/ProfilePanel";
-export type { ProfilePanelProps, ProfileAction, ProfileGauge, ProfileButtonProps, ProfileSectionProps, ProfileHoursProps, ProfileHour, ProfileTagsProps, ProfileTag, ProfileRulesProps } from "./patterns/ProfilePanel/ProfilePanel";
+export type { ProfilePanelProps, ProfileAction, ProfileGauge, ProfileSectionProps, ProfileHoursProps, ProfileHour, ProfileTagsProps, ProfileTag, ProfileRulesProps } from "./patterns/ProfilePanel/ProfilePanel";
 export { Table } from "./components/Table/Table";
 export type { TableProps, TableColumn, TableRowAction, TableCellMenu, TableCellSwitch, TableCellAction, TableCellIconAction, TableCellTone } from "./components/Table/Table";
 export { DataGrid } from "./components/DataGrid/DataGrid";

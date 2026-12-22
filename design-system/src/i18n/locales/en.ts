@@ -611,7 +611,6 @@ export const englishMessages: SocleMessages = {
 	activityList: "Running and upcoming",
 	activityFiles: "Files produced",
 	activitySeeAll: "See all",
-	profileSettings: (n) => `Configure ${n}`,
 	profileMission: "Mission",
 	profileColor: "Color",
 	profileHour: (t) => `Time of ${t}`,

@@ -664,7 +664,6 @@ export const italianMessages: SocleMessages = {
 	activityList: "In corso e in arrivo",
 	activityFiles: "File prodotti",
 	activitySeeAll: "Mostra tutto",
-	profileSettings: (n) => `Configura ${n}`,
 	profileMission: "Missione",
 	profileColor: "Colore",
 	profileHour: (t) => `Orario di ${t}`,

@@ -5644,10 +5644,10 @@
 - Date : 2026-12-22
 - Portée : ProfilePanel (expérimental, D-708). Version majeure 8.0.0.
 - Décision :
-  - La fiche s'ouvre par un bouton à côté du nom. Elle n'est plus affichée d'office.
+  - La fiche s'ouvre par le bouton de réglage à côté du nom (`pageSettings` d'AppShell, D-765). Elle n'est plus affichée d'office.
   - Tout se règle sur place : mission, couleur, heures sur une échelle de 24 heures, étiquettes (modules, dossiers, accès, modèle), règles. Pas de bouton « Enregistrer ».
   - Plus de ligne « sujet … valeur », plus de texte d'aide.
-  - `caption`, `action`, `Items`, `Schedule`, `More` et `Stats` sont retirés. `Button`, `Hours`, `Tags` et `Rules` arrivent. `Section` reste pour un contenu propre à l'app.
+  - `caption`, `action`, `Items`, `Schedule`, `More` et `Stats` sont retirés. `Hours`, `Tags` et `Rules` arrivent. `Section` reste pour un contenu propre à l'app.
   - `gauge` devient une barre fine en bas, avec son action.
 - Décision contredite : D-706 (condensé avec travaux, rendez-vous, anneau et sujets à déplier). Travaux et rendez-vous vont dans `ActivityPanel` (D-783).
 - Raison : on ouvre une fiche pour régler. Lire un condensé, puis chercher le réglage ailleurs, faisait deux trajets.

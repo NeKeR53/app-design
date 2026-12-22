@@ -17,6 +17,9 @@ import { ExternalArrow, MoreHorizontal } from "../../icons";
 import { ChatPage } from "../../templates/ChatPage/ChatPage";
 import { Page } from "../../templates/Page/Page";
 import { SearchInput } from "../../components/SearchInput/SearchInput";
+import { FileThumbnail } from "../../components/FileThumbnail/FileThumbnail";
+import { ActivityPanel } from "../ActivityPanel/ActivityPanel";
+import { ProfilePanel } from "../ProfilePanel/ProfilePanel";
 import { Drawer } from "../Drawer/Drawer";
 import { RecipeShell, resetStoredState } from "../../../.storybook/recipe-shell";
 import { Workspace, useWorkspace, type WorkspaceZoneProps } from "./Workspace";
@@ -448,5 +451,101 @@ export const DefilementDesZones: Story = {
       await expect(getComputedStyle(el).scrollbarGutter).toBe("auto");
       await expect(el.clientWidth).toBe(el.getBoundingClientRect().width);
     }
+  },
+};
+
+const FILES = [
+  { id: "sorting", name: "Tri de la semaine.xlsx" },
+  { id: "replies", name: "Réponses.docx" },
+];
+
+function SuiviDemo() {
+  const [tab, setTab] = useState("activity");
+  const [opened, setOpened] = useState<TabItem[]>([]);
+  const [startedAt] = useState(() => Date.now() - 62_000);
+  const show = (view: TabItem) => {
+    setOpened((list) => (list.some((each) => each.id === view.id) ? list : [...list, { ...view, closable: true }]));
+    setTab(view.id);
+  };
+  const files = FILES.map((file) => ({ ...file, isSelected: tab === file.id, onPress: () => show({ id: file.id, label: file.name }) }));
+  return (
+    <RecipeShell
+      page="presentations"
+      pageTitle="Mails"
+      actions={<IconButton icon={<MoreHorizontal />} label="Régler Mails" isSelected={tab === "profile"} onChange={() => show({ id: "profile", label: "Réglages" })} />}
+    >
+      <Workspace id="suivi">
+        <Workspace.Zone placement="center" label="Conversation">
+          <ChatPage layout="container" composer={<ChatComposer label="Message" placeholder="Demander à Mails" onSubmit={() => undefined} />}>
+            <ChatTranscript label="Conversation avec Mails">
+              <ChatMessage role="user">Prépare les réponses de la semaine.</ChatMessage>
+              <ChatMessage role="assistant">
+                <div className="flex items-start gap-5">
+                  <div className="min-w-0 flex-1">
+                    <Markdown>J'ai lu 42 mails et je les ai triés. Trois demandent une réponse.</Markdown>
+                  </div>
+                  <FileThumbnail size="sm" name={FILES[0]!.name} isSelected={tab === "sorting"} onPress={() => show({ id: "sorting", label: FILES[0]!.name })} />
+                </div>
+              </ChatMessage>
+            </ChatTranscript>
+          </ChatPage>
+        </Workspace.Zone>
+        <Workspace.Zone
+          placement="right"
+          label="Suivi"
+          tabs={[{ id: "activity", label: "Suivi" }, ...opened]}
+          selectedTab={tab}
+          onTabChange={setTab}
+          onTabClose={(id) => setOpened((list) => list.filter((view) => view.id !== id))}
+        >
+          {tab === "activity" ? (
+            <ActivityPanel
+              tasks={[{ id: "1", title: "Ranger les pièces jointes", startedAt, onStop: () => undefined }]}
+              upcoming={[
+                { id: "a", title: "Relever les mails", at: new Date(startedAt + 86_400_000).setHours(8, 0, 0, 0), onRun: () => undefined },
+                { id: "b", title: "Préparer demain", at: new Date(startedAt).setHours(23, 59, 0, 0), onRun: () => undefined },
+              ]}
+              files={files}
+            />
+          ) : tab === "profile" ? (
+            <ProfilePanel name="Mails" icon={<ExternalArrow />} status="Au travail" color="#2a78d6" description="Lit, trie et prépare les réponses à vos mails." />
+          ) : (
+            <p className="m-0 p-5 text-md">{FILES.find((file) => file.id === tab)?.name}</p>
+          )}
+        </Workspace.Zone>
+        <Workspace.Zone placement="bottom" label="Terminal">
+          <Output text={OUT.zsh!} />
+        </Workspace.Zone>
+      </Workspace>
+    </RecipeShell>
+  );
+}
+
+/** À côté d'une conversation : le suivi d'office, un fichier ouvert dans un onglet, la fiche à la demande (D-781 à D-785). */
+export const SuiviDUneConversation: Story = {
+  render: () => <SuiviDemo />,
+  play: async ({ canvasElement }) => {
+    const right = zone(canvasElement, "right")!;
+    const r = within(right);
+    await expect(right.getBoundingClientRect().width).toBe(400);
+    // Le bas est fermé ; le suivi, seul, n'a pas d'onglet.
+    await expect(zone(canvasElement, "bottom")).toBeNull();
+    await expect(r.queryByRole("tab")).not.toBeInTheDocument();
+    await expect(r.getByText("Ranger les pièces jointes")).toBeVisible();
+    // Un clic dans le fil ouvre le fichier à droite, dans un onglet.
+    await userEvent.click(within(zone(canvasElement, "center")!).getByRole("button", { name: "Tri de la semaine.xlsx" }));
+    await waitFor(() => expect(r.getAllByRole("tab")).toHaveLength(2));
+    await expect(r.getByRole("tab", { selected: true })).toHaveTextContent("Tri de la semaine.xlsx");
+    // La fiche s'ouvre à la demande.
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Régler Mails" }));
+    await waitFor(() => expect(r.getByRole("region", { name: "Mails" })).toBeInTheDocument());
+    // Tout fermé, le suivi revient, sans onglet.
+    r.getByRole("tab", { selected: true }).focus();
+    await userEvent.keyboard("{Delete}");
+    await waitFor(() => expect(r.getAllByRole("tab")).toHaveLength(2));
+    r.getByRole("tab", { selected: true }).focus();
+    await userEvent.keyboard("{Delete}");
+    await waitFor(() => expect(r.queryByRole("tab")).not.toBeInTheDocument());
+    await waitFor(() => expect(r.getByText("Ranger les pièces jointes")).toBeVisible());
   },
 };
