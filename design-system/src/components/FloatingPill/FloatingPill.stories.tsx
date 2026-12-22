@@ -844,6 +844,10 @@ export const FenetreVersLeHaut: Story = {
 const disc = (region: HTMLElement) => region.querySelector(".socle-avatar")!.getBoundingClientRect();
 const discLeft = (region: HTMLElement) => disc(region).left;
 
+/** Fin des entrées animées, pour mesurer des positions posées ; l'anneau qui tourne ne finit pas. */
+const settled = (element: HTMLElement) =>
+  Promise.all(element.getAnimations({ subtree: true }).filter((one) => one.effect?.getTiming().iterations !== Number.POSITIVE_INFINITY).map((one) => one.finished));
+
 /** Même disque, mêmes bords, même centre, 6 px entre la rangée et la barre ; dans la barre, 6 px autour du disque (D-727). */
 async function expectSameFace(agents: HTMLElement, bar: HTMLElement) {
   const [agent, assistant, box] = [disc(agents), disc(bar), bar.getBoundingClientRect()];
@@ -907,8 +911,7 @@ export const AgentsAlignesSurLAvatar: Story = {
     const agents = c.getAllByRole("region", { name: "Agents" });
     const bars = c.getAllByRole("region", { name: "Alfred" });
     await expect(agents).toHaveLength(docks.length);
-    // Après l'entrée animée des barres. La bulle de la voix coupée est fermée : elle ne sépare pas la rangée de la barre.
-    await waitFor(() => expect(bars.every((bar, i) => Math.abs(bar.getBoundingClientRect().top - agents[i]!.getBoundingClientRect().bottom - 6) < 0.1)).toBe(true));
+    await settled(canvasElement);
     for (const [i, row] of agents.entries()) await expectSameFace(row, bars[i]!);
   },
 };
@@ -928,7 +931,7 @@ export const AgentsAlignesVersLeBas: Story = {
     const [agents, bar] = ["Agents", "Alfred"].map((name) => c.getByRole("region", { name }));
     // Après l'entrée animée de la barre.
     await waitFor(() => expect(bar!.getBoundingClientRect().bottom).toBeLessThan(agents!.getBoundingClientRect().top));
-    await waitFor(() => expect(agents!.getBoundingClientRect().top - bar!.getBoundingClientRect().bottom).toBeCloseTo(6, 1));
+    await settled(canvasElement);
     await expectSameFace(agents!, bar!);
   },
 };
