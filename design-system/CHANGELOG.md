@@ -4,6 +4,14 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.15.0] — 2026-12-22
+
+### Ajouté
+- `Companion` : l'assistant près de l'heure. Le texte se déroule dans la barre du système, à côté de l'icône, ou au-dessus d'elle sans place. Écoute, saisie, phrase, demande avec son objet, agents sur une ligne, ou en arc sans place (D-728, D-730, D-732, D-733).
+- `Companion` : six gestes communs, Envoyer, Changer, Poser, Ranger, Lancer, Valider (`sheet`, `gesture`, D-731).
+- `Tuxedo` : le visage de l'assistant, un smoking en une couleur ; `isBarred` quand il se tait (D-729).
+- `COMPANION_GESTURE_MS`. Message `companionOpen`.
+
 ## [7.14.4] — 2026-12-22
 
 ### Corrigé

@@ -1,0 +1,864 @@
+/*
+ * Companion : l'assistant près de l'heure. Une icône du système, et autour d'elle, dans une fenêtre transparente, tout ce
+ * qu'il dit, demande et montre. Spec : Companion.spec.md. Décisions : D-728 à D-733.
+ * - La scène remplit la fenêtre ; l'app donne la place de l'icône (`place`). Rien ne se déplace à la main.
+ * - Une seule forme, la pastille, se déroule à gauche de l'icône dans la barre ; sans place, elle se pose à côté.
+ * - Six gestes communs : l'action en choisit un, elle n'apporte pas le sien.
+ * - Au repos, la scène est vide : `onRest` le dit, l'app cache la fenêtre.
+ */
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type MemoExoticComponent,
+  type ReactNode,
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { Button as RACButton } from "react-aria-components/Button";
+import { X } from "../../icons";
+import { cx } from "../../lib/cx";
+import type { Hue } from "../../lib/hue";
+import { useMessages } from "../../provider/SocleProvider";
+import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
+import { GESTURE_MS, playGesture } from "./gestures";
+import { type CompanionSheet, Sheet } from "./sheets";
+import { Tuxedo } from "./Tuxedo";
+
+/** Où est l'icône de l'assistant dans la fenêtre, en px CSS. L'app la lit au système. */
+export interface CompanionPlace {
+  /** `inline` : le texte se déroule dans la barre du système. `outside` : au-dessus d'elle, ou dessous. */
+  layout: "inline" | "outside";
+  /** Bord de l'écran qui porte la barre : bas (Windows) ou haut (macOS). */
+  side: "bottom" | "top";
+  /** Centre de l'icône. */
+  x: number;
+  y: number;
+  /** Distance du bord de la fenêtre au bord intérieur de la barre : 48 sous Windows, 0 sans barre. */
+  bar: number;
+  /** Place libre à gauche du centre de l'icône, dans la barre. */
+  room: number;
+  /** Largeur de la fenêtre. */
+  width: number;
+}
+
+/** Une action de la pastille : un bouton rond avec une icône, dont `label` est le nom. */
+export interface CompanionTool {
+  id: string;
+  label: string;
+  icon: ReactNode;
+}
+
+/** Une réponse, sous la bulle : un verbe. */
+export interface CompanionAnswer {
+  id: string;
+  label: string;
+  isPrimary?: boolean;
+  isDisabled?: boolean;
+}
+
+/** Un élément ou un choix à prendre, sur sa ligne. */
+export interface CompanionItem {
+  id: string;
+  title: string;
+  detail?: string;
+  /** État court, à droite : « En retard ». */
+  status?: string;
+  /** Numéro à dire : « le 2 ». */
+  number?: number;
+}
+
+/** Annulation d'une action déjà faite ; l'app tient le minuteur. */
+export interface CompanionUndo {
+  onUndo: () => void;
+  /** Fin du délai, en millisecondes depuis l'époque. */
+  expiresAt: number;
+}
+
+/** Un agent, et ce qu'il fait. */
+export interface CompanionAgent {
+  id: string;
+  name: string;
+  /** Suite de la phrase : « cherche le devis de Claire ». */
+  doing: string;
+  isWorking?: boolean;
+  /** Anneau rouge fixe : il n'a pas pu finir. */
+  isFailed?: boolean;
+  icon?: ReactNode;
+  /** Logo de marque, dans ses couleurs, sur un disque clair. */
+  logo?: string;
+  hue?: Hue;
+  /** Au survol de l'agent : « Arrêter ». Un seul. */
+  tool?: CompanionTool;
+}
+
+/** Ce que montre l'assistant. Rien au repos : l'icône du système suffit. */
+export type CompanionState =
+  | { kind: "rest" }
+  | {
+      kind: "listening";
+      /** Les mots de l'utilisateur, en direct. */
+      text: string;
+      placeholder?: string;
+      /** Force de la voix, de 0 à 1 ; sans elle, les vagues respirent. */
+      level?: number;
+      tools?: readonly CompanionTool[];
+    }
+  | {
+      kind: "typing";
+      value: string;
+      onChange: (value: string) => void;
+      /** Entrée : le texte, sans espaces autour. Rien si le champ est vide. */
+      onSubmit: (value: string) => void;
+      placeholder?: string;
+      label?: string;
+    }
+  | {
+      kind: "saying";
+      /** Change quand la phrase est nouvelle, même avec les mêmes mots. */
+      id?: string;
+      /** Une phrase courte, sans point. */
+      text: string;
+      /** Celui qui le dit, en gras devant la phrase, si ce n'est pas l'assistant. */
+      by?: string;
+      /** L'icône tinte : c'est nouveau. */
+      isNew?: boolean;
+      /** Le geste à jouer avant la phrase : le oui de l'utilisateur, ou la confirmation du service. */
+      gesture?: { id: string; sheet: CompanionSheet };
+      undo?: CompanionUndo;
+      tools?: readonly CompanionTool[];
+      /** Clic sur la phrase. */
+      onPress?: () => void;
+    }
+  | {
+      kind: "asking";
+      id: string;
+      /** Ce qui se passe : « Claire attend votre accord. » */
+      lead?: string;
+      /** « J'envoie cette réponse ? » Absente : un contenu à lire. */
+      question?: string;
+      /** Contenu long, dans la bulle ; il défile. */
+      content?: ReactNode;
+      /** L'objet qui dépasse de la bulle. Il choisit le geste. */
+      sheet?: CompanionSheet;
+      /** Clic sur l'objet : le voir en grand. */
+      onOpenSheet?: () => void;
+      items?: readonly CompanionItem[];
+      onItem?: (id: string) => void;
+      answers?: readonly CompanionAnswer[];
+      onAnswer?: (id: string) => void;
+      /** Bouton « Fermer » dans la bulle. */
+      onClose?: () => void;
+    }
+  | {
+      kind: "agents";
+      agents: readonly CompanionAgent[];
+      onAgent?: (id: string) => void;
+      onAgentTool?: (id: string, tool: string) => void;
+    };
+
+export interface CompanionArea {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface CompanionProps {
+  /** Nom de l'assistant : nom accessible. */
+  name: string;
+  place: CompanionPlace;
+  state: CompanionState;
+  /** Visage de l'assistant, en une couleur. Défaut : `Tuxedo`. */
+  face?: ReactNode;
+  /** Il travaille : l'anneau tourne autour de son visage, quand la pastille est ouverte. */
+  isWorking?: boolean;
+  /** Clic sur son visage. */
+  onFace?: () => void;
+  onTool?: (id: string) => void;
+  /** Échap. */
+  onDismiss?: () => void;
+  /** Zones où la souris agit, en px CSS. Ailleurs, l'app laisse passer les clics. */
+  onAreas?: (areas: readonly CompanionArea[]) => void;
+  /** La scène est vide : la dernière animation est finie. */
+  onRest?: () => void;
+  /** Rend l'état final, sans animation : captures et impressions. */
+  isStill?: boolean;
+}
+
+/** Largeur au plus d'une phrase dans la pastille. */
+const MAX_W = 420;
+/** Largeur au moins d'un champ ou d'une dictée, dans la barre et hors d'elle. */
+const FIELD_W = { inline: 320, outside: 420 } as const;
+/** Marge au bord de l'écran. */
+const EDGE = 12;
+const LEAVE_MS = { inline: 400, outside: 120 } as const;
+const CAPTION_MS = 2600;
+
+interface Metrics {
+  /** Hauteur de la pastille sur une ligne. */
+  h: number;
+  /** Disque de l'assistant. */
+  face: number;
+  font: number;
+  start: number;
+  end: number;
+  agent: number;
+  max: number;
+  min: number;
+}
+
+function metricsOf({ layout, side, room }: CompanionPlace): Metrics {
+  const top = side === "top";
+  if (layout === "outside") return { h: 44, face: 0, font: 16, start: 20, end: 20, agent: 38, max: MAX_W, min: FIELD_W.outside };
+  return {
+    h: top ? 26 : 36,
+    face: top ? 18 : 26,
+    font: top ? 13 : 14,
+    start: top ? 12 : 15,
+    end: 10,
+    agent: top ? 18 : 26,
+    max: Math.min(room, MAX_W),
+    min: Math.min(room, FIELD_W.inline),
+  };
+}
+
+/** Un bord posé sur un pixel de l'écran, même à 125 et 150 %. */
+const snap = (value: number) => {
+  const ratio = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+  return Math.round(value * ratio) / ratio;
+};
+
+const prefersStill = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Les mots arrivent l'un après l'autre. Un lecteur d'écran lit la phrase d'un coup. */
+function Words({ text, by }: { text: string; by?: string | undefined }) {
+  const words = [...(by ? by.split(" ") : []), ...text.split(" ")];
+  const strong = by ? by.split(" ").length : 0;
+  return (
+    <>
+      <VisuallyHidden>{by ? `${by} ${text}` : text}</VisuallyHidden>
+      <span aria-hidden="true">
+        {words.map((word, i) => (
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: mots d'une phrase, sans identité propre.
+            key={i}
+            className={cx("socle-cp-word", i < strong && "socle-cp-strong")}
+            style={{ animationDelay: `${(0.12 + Math.min(i, 12) * 0.07).toFixed(2)}s` }}
+          >
+            {i < words.length - 1 ? `${word} ` : word}
+          </span>
+        ))}
+      </span>
+    </>
+  );
+}
+
+const wave = (y: number, a: number) =>
+  `M0 ${y}C50 ${y - a} 50 ${y - a} 100 ${y}${Array.from({ length: 7 }, (_, i) => `S${150 + i * 100} ${i % 2 ? y - a : y + a} ${200 + i * 100} ${y}`).join("")}V40H0Z`;
+const WAVES = [wave(24, 9), wave(27, 7)];
+
+function Waves({ level }: { level?: number | undefined }) {
+  const style = level === undefined ? undefined : ({ "--cp-level": (0.5 + Math.min(1, Math.max(0, level)) * 0.9).toFixed(2) } as CSSProperties);
+  return (
+    <span aria-hidden="true" className="socle-cp-waves" style={style}>
+      {WAVES.map((d) => (
+        <svg key={d} viewBox="0 0 800 40" preserveAspectRatio="none" aria-hidden="true">
+          <path d={d} />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+const secondsLeft = (expiresAt: number) => Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+
+function Undo({ undo }: { undo: CompanionUndo }) {
+  const m = useMessages();
+  const [left, setLeft] = useState(() => secondsLeft(undo.expiresAt));
+  useEffect(() => {
+    const id = window.setInterval(() => setLeft(secondsLeft(undo.expiresAt)), 250);
+    return () => window.clearInterval(id);
+  }, [undo.expiresAt]);
+  if (left <= 0) return null;
+  return (
+    <RACButton className="socle-cp-link" aria-label={m.floatingUndo} onPress={undo.onUndo}>
+      {m.floatingUndoCountdown(m.floatingUndo, left)}
+    </RACButton>
+  );
+}
+
+function Tools({ tools, onTool, undo }: { tools?: readonly CompanionTool[] | undefined; onTool?: ((id: string) => void) | undefined; undo?: CompanionUndo | undefined }) {
+  if (!tools?.length && !undo) return null;
+  return (
+    <span className="socle-cp-tools">
+      {undo && <Undo undo={undo} />}
+      {tools?.map((tool) => (
+        <ToolButton key={tool.id} tool={tool} onPress={() => onTool?.(tool.id)} />
+      ))}
+    </span>
+  );
+}
+
+function ToolButton({ tool, onPress }: { tool: CompanionTool; onPress: () => void }) {
+  return (
+    <span title={tool.label} style={{ display: "inline-flex" }}>
+      <RACButton className="socle-cp-tool" aria-label={tool.label} onPress={onPress}>
+        {tool.icon}
+      </RACButton>
+    </span>
+  );
+}
+
+type Typing = Extract<CompanionState, { kind: "typing" }>;
+
+function Field({ state }: { state: Typing }) {
+  const m = useMessages();
+  const field = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => field.current?.focus({ preventScroll: true }), []);
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    const text = state.value.trim();
+    if (text) state.onSubmit(text);
+  };
+  return (
+    <span className="socle-cp-field">
+      <span aria-hidden="true">{state.value ? `${state.value}\u200b` : state.placeholder}</span>
+      <textarea
+        ref={field}
+        rows={1}
+        value={state.value}
+        placeholder={state.placeholder}
+        aria-label={state.label ?? m.floatingMessage}
+        onChange={(event) => state.onChange(event.currentTarget.value)}
+        onKeyDown={onKeyDown}
+      />
+    </span>
+  );
+}
+
+type PillState = Extract<CompanionState, { kind: "listening" | "typing" | "saying" | "agents" }>;
+
+/**
+ * La place des agents (D-732) : sur une ligne, dans la pastille, s'ils tiennent tous dans la barre ; sinon en arcs
+ * autour de l'icône. `w` : largeur de la pastille, sur une ligne.
+ */
+export function agentSpots(place: CompanionPlace, count: number): { isInline: boolean; d: number; w: number; spots: { x: number; y: number }[] } {
+  const { x, y, side, room, width } = place;
+  const { agent, h } = metricsOf(place);
+  const step = agent + 13;
+  // Le contour épouse les disques : le premier agent et le visage sont au centre des deux arrondis.
+  const w = count * step + h;
+  if (place.layout === "inline" && w - h / 2 <= room)
+    return { isInline: true, d: agent, w, spots: Array.from({ length: count }, (_, i) => ({ x: snap(x) - (count - i) * step, y })) };
+  const d = 38;
+  const dir = side === "top" ? 1 : -1;
+  const spots: { x: number; y: number }[] = [];
+  for (let ring = 0; spots.length < count && ring < 12; ring++) {
+    const r = 104 + ring * 54;
+    // Quatre agents au large sur le premier arc, comme la maquette ; au-delà, l'arc se remplit.
+    const left = count - spots.length;
+    const fits = Math.floor(((110 * Math.PI) / 180) * (r / (d + 14))) + 1;
+    const onRing = ring === 0 && left <= 4 ? 4 : fits;
+    for (let i = 0; i < onRing && spots.length < count; i++) {
+      const a = ((145 - (i * 110) / (onRing - 1)) * Math.PI) / 180;
+      const spot = { x: x + r * Math.cos(a), y: y + dir * (r * Math.sin(a) - 4) };
+      if (spot.x + d / 2 + 5 <= width - EDGE && spot.x - d / 2 - 5 >= EDGE) spots.push(spot);
+    }
+  }
+  return { isInline: false, d, w, spots };
+}
+
+function Pill({
+  name,
+  place,
+  state,
+  isLeaving,
+  isHidden,
+  face,
+  isWorking,
+  onFace,
+  onTool,
+}: {
+  name: string;
+  place: CompanionPlace;
+  state: PillState;
+  isLeaving: boolean;
+  isHidden: boolean;
+  face: ReactNode;
+  isWorking: boolean;
+  onFace?: (() => void) | undefined;
+  onTool?: ((id: string) => void) | undefined;
+}) {
+  const m = useMessages();
+  const pill = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLSpanElement>(null);
+  const text = useRef<HTMLSpanElement>(null);
+  const { layout, side, x, y, bar, width } = place;
+  const size = metricsOf(place);
+  const isField = state.kind === "listening" || state.kind === "typing";
+  const row = state.kind === "agents" ? state.agents.length : 0;
+  const isCollapsed = isLeaving && layout === "inline";
+
+  // La forme suit son contenu : elle se mesure après le rendu, puis se déroule en CSS.
+  useLayoutEffect(() => {
+    const shape = pill.current;
+    const inner = box.current;
+    const words = text.current;
+    if (!shape || !inner || !words) return;
+    const { h, min, max } = metricsOf(place);
+    const fit = () => {
+      let w: number;
+      let tall = h;
+      if (row) {
+        w = agentSpots(place, row).w;
+        delete shape.dataset.long;
+        words.style.width = "0";
+      } else {
+        delete shape.dataset.long;
+        words.style.width = "";
+        const natural = Math.ceil(inner.offsetWidth);
+        w = Math.max(natural, isField ? min : 0);
+        const others = natural - words.offsetWidth;
+        if (w > max) {
+          shape.dataset.long = "";
+          w = max;
+        }
+        words.style.width = `${Math.max(0, w - others)}px`;
+        tall = Math.max(h, inner.offsetHeight);
+      }
+      if (isCollapsed) {
+        w = h;
+        tall = h;
+      }
+      const left = layout === "inline" ? snap(x + h / 2) - w : Math.max(EDGE, Math.min(snap(x - w / 2), width - EDGE - w));
+      shape.style.width = `${w}px`;
+      shape.style.height = `${tall}px`;
+      shape.style.left = `${left}px`;
+      shape.style.transformOrigin = `${x - left}px ${side === "top" ? 0 : tall}px`;
+    };
+    fit();
+    const watcher = new ResizeObserver(fit);
+    watcher.observe(words.firstElementChild ?? words);
+    return () => watcher.disconnect();
+  }, [place, state, isField, row, isCollapsed, layout, side, x, width]);
+
+  const isInline = layout === "inline";
+  const edge = isInline ? (side === "top" ? { top: snap(y - size.h / 2) } : { bottom: `calc(100% - ${snap(y + size.h / 2)}px)` }) : side === "top" ? { top: bar + 8 } : { bottom: bar + 10 };
+  const line = (size.h - 20) / 2;
+  const tools = state.kind === "listening" || state.kind === "saying" ? state.tools : undefined;
+  const undo = state.kind === "saying" ? state.undo : undefined;
+  const press = state.kind === "saying" ? state.onPress : undefined;
+  return (
+    <div
+      ref={pill}
+      data-cp-area=""
+      data-hidden={isHidden || undefined}
+      data-leaving={isLeaving || undefined}
+      data-clickable={press ? "" : undefined}
+      className="socle-cp-pill"
+      style={{ ...edge, borderRadius: size.h / 2 }}
+    >
+      {state.kind === "listening" && <Waves level={state.level} />}
+      <span ref={box} className="socle-cp-box">
+        <span
+          ref={text}
+          className="socle-cp-text"
+          style={{ padding: row ? 0 : `${line}px ${tools?.length || undo ? size.end / 2 : size.end}px ${line}px ${size.start}px`, fontSize: size.font }}
+        >
+          {state.kind === "typing" ? (
+            <Field state={state} />
+          ) : state.kind === "listening" ? (
+            <span aria-live="polite" aria-label={state.text ? undefined : m.floatingListening} className={cx("socle-cp-line", !state.text && "socle-cp-soft")}>
+              {state.text || state.placeholder}
+            </span>
+          ) : state.kind === "saying" ? (
+            <span role="status" className="socle-cp-line" key={`${state.id ?? ""}${state.by ?? ""}${state.text}`}>
+              {press ? (
+                <RACButton className="socle-btn cursor-pointer text-start [white-space:inherit]" onPress={press}>
+                  <Words text={state.text} by={state.by} />
+                </RACButton>
+              ) : (
+                <Words text={state.text} by={state.by} />
+              )}
+            </span>
+          ) : null}
+        </span>
+        {(tools?.length || undo) && (
+          <span style={{ display: "flex", alignItems: "center", height: size.h, paddingInlineEnd: isInline ? 0 : 9 }}>
+            <Tools tools={tools} onTool={onTool} undo={undo} />
+          </span>
+        )}
+        {isInline && (
+          <RACButton
+            key={state.kind === "saying" && state.isNew ? `new-${state.id ?? state.text}` : "face"}
+            aria-label={name}
+            data-rings={(state.kind === "saying" && state.isNew) || undefined}
+            {...(onFace ? { onPress: onFace } : {})}
+            className={cx("socle-cp-face", isWorking && "socle-cp-works")}
+            style={{ width: size.face, height: size.face, margin: (size.h - size.face) / 2 }}
+          >
+            {face}
+          </RACButton>
+        )}
+      </span>
+    </div>
+  );
+}
+
+type Asking = Extract<CompanionState, { kind: "asking" }>;
+
+/** La demande : l'objet dépasse, la bulle, les réponses. Au oui, l'objet joue son geste. */
+function Ask({
+  place,
+  state,
+  gesture,
+  isStill,
+  onPlayed,
+}: {
+  place: CompanionPlace;
+  state: Asking | null;
+  /** Le geste à jouer, avec son objet : la demande s'efface. */
+  gesture: { id: string; sheet: CompanionSheet } | null;
+  isStill: boolean;
+  onPlayed: (id: string) => void;
+}) {
+  const m = useMessages();
+  const block = useRef<HTMLDivElement>(null);
+  const object = useRef<HTMLElement>(null);
+  const isWide = Boolean(state?.content);
+  const w = Math.min(isWide ? MAX_W : 344, place.width - 2 * EDGE);
+  const left = Math.max(EDGE, Math.min(snap(place.x - w / 2), place.width - EDGE - w));
+  const edge = place.side === "top" ? { top: place.bar + 14 } : { bottom: place.bar + 10 };
+  const sheet = gesture?.sheet ?? state?.sheet;
+  const gestureId = gesture?.id ?? null;
+  const { x, y } = place;
+
+  useEffect(() => {
+    if (!gestureId) return;
+    const target = object.current;
+    if (!target || isStill || prefersStill()) {
+      const id = window.setTimeout(() => onPlayed(gestureId), 0);
+      return () => window.clearTimeout(id);
+    }
+    return playGesture(target, { x, y }, () => onPlayed(gestureId));
+  }, [gestureId, isStill, onPlayed, x, y]);
+
+  const kind = sheet?.kind;
+  const paper = sheet && <Sheet sheet={sheet} />;
+  const items = state?.items;
+  const answers = state?.answers;
+  return (
+    <div
+      ref={block}
+      role={state ? "alertdialog" : undefined}
+      aria-label={state ? [state.lead, state.question].filter(Boolean).join(" ") || undefined : undefined}
+      aria-hidden={gesture ? true : undefined}
+      data-leaving={gesture ? "" : undefined}
+      data-wide={isWide || undefined}
+      className="socle-cp-ask"
+      style={{ left, ...edge }}
+    >
+      {paper &&
+        (state?.onOpenSheet ? (
+          <span title={m.companionOpen} style={{ display: "contents" }}>
+            <RACButton
+              ref={(node: HTMLButtonElement | null) => {
+                object.current = node;
+              }}
+              data-cp-area=""
+              data-kind={kind}
+              className="socle-cp-object"
+              aria-label={m.companionOpen}
+              onPress={state.onOpenSheet}
+            >
+              {paper}
+            </RACButton>
+          </span>
+        ) : (
+          <div
+            ref={(node) => {
+              object.current = node;
+            }}
+            data-kind={kind}
+            data-alone={state ? undefined : ""}
+            className="socle-cp-object"
+          >
+            {paper}
+          </div>
+        ))}
+      {state && (state.question || state.lead || state.content) && (
+        <div data-cp-area="" className="socle-cp-bubble">
+          {state.lead && <span className="socle-cp-lead">{state.lead}</span>}
+          {state.question}
+          {state.content && (
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: zone qui défile, lue au clavier.
+            <div className="socle-cp-content" tabIndex={0}>
+              {state.content}
+            </div>
+          )}
+          {state.onClose && (
+            <span className="socle-cp-close">
+              <ToolButton tool={{ id: "close", label: m.floatingClose, icon: <X size={14} /> }} onPress={state.onClose} />
+            </span>
+          )}
+        </div>
+      )}
+      {items && items.length > 0 && (
+        <div role="group" aria-label={m.floatingItems} data-cp-area="" data-stacked="" className="socle-cp-answers">
+          {items.map((item) => (
+            <RACButton key={item.id} className="socle-cp-answer socle-cp-item" onPress={() => state?.onItem?.(item.id)}>
+              {item.number !== undefined && <b>{item.number}</b>}
+              <span>
+                {item.title}
+                {item.detail && <small>{item.detail}</small>}
+              </span>
+              {item.status && <b>{item.status}</b>}
+            </RACButton>
+          ))}
+        </div>
+      )}
+      {answers && answers.length > 0 && (
+        <div data-cp-area="" className="socle-cp-answers">
+          {answers.map((answer) => (
+            <RACButton
+              key={answer.id}
+              data-primary={answer.isPrimary || undefined}
+              isDisabled={answer.isDisabled ?? false}
+              className="socle-cp-answer"
+              onPress={() => state?.onAnswer?.(answer.id)}
+            >
+              {answer.label}
+            </RACButton>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+type Agents = Extract<CompanionState, { kind: "agents" }>;
+
+/** Les agents, et la phrase de l'un d'eux : elle passe de l'un à l'autre, puis suit la souris et le clavier. */
+function AgentRow({ place, state }: { place: CompanionPlace; state: Agents }) {
+  const m = useMessages();
+  const { agents } = state;
+  const working = agents.filter((agent) => agent.isWorking);
+  const told = working.length > 0 ? working : agents.slice(0, 1);
+  const [turn, setTurn] = useState(0);
+  const [held, setHeld] = useState<string | null>(null);
+  const caption = useRef<HTMLDivElement>(null);
+  const turns = told.length;
+  const isHeld = held !== null;
+  useEffect(() => {
+    if (isHeld || turns < 2) return;
+    const id = window.setInterval(() => setTurn((now) => now + 1), CAPTION_MS);
+    return () => window.clearInterval(id);
+  }, [isHeld, turns]);
+  const { isInline, d, spots } = agentSpots(place, agents.length);
+  const said = agents.find((agent) => agent.id === held) ?? told[turn % Math.max(1, turns)];
+  const saidId = said?.id;
+  const index = agents.findIndex((agent) => agent.id === saidId);
+  const top = place.side === "top";
+  const spot = spots[index];
+  // En arcs, la phrase se pose au-delà du dernier disque.
+  const anchor = isInline ? spot : { x: place.x, y: top ? Math.max(...spots.map((s) => s.y)) : Math.min(...spots.map((s) => s.y)) };
+  const ax = anchor?.x ?? place.x;
+  const phrase = said ? `${said.name} ${said.doing}` : "";
+  const hasTool = Boolean(isHeld && said?.tool);
+  const { width } = place;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: la phrase et son bouton changent la largeur mesurée.
+  useLayoutEffect(() => {
+    const node = caption.current;
+    if (!node) return;
+    const fit = () => {
+      const left = Math.max(EDGE, Math.min(ax - node.offsetWidth / 2, width - EDGE - node.offsetWidth));
+      node.style.left = `${left}px`;
+      node.style.setProperty("--cp-tip", `${ax - left}px`);
+    };
+    fit();
+    const watcher = new ResizeObserver(fit);
+    watcher.observe(node);
+    return () => watcher.disconnect();
+  }, [ax, width, phrase, hasTool]);
+  return (
+    <div role="group" aria-label={m.floatingAgents} style={{ display: "contents" }}>
+      {agents.map((agent, i) => {
+        const at = spots[i];
+        if (!at) return null;
+        const label = agent.isFailed && !agent.isWorking ? m.floatingAgentFailed(agent.name) : agent.isWorking ? m.floatingAgentWorks(agent.name) : agent.name;
+        return (
+          <RACButton
+            key={agent.id}
+            aria-label={label}
+            data-cp-area=""
+            data-hue={agent.hue || undefined}
+            data-logo={agent.logo ? "" : undefined}
+            data-rested={!agent.isWorking || undefined}
+            data-speaks={agent.id === saidId || undefined}
+            data-free={isInline ? undefined : ""}
+            onHoverStart={() => setHeld(agent.id)}
+            onFocus={() => setHeld(agent.id)}
+            onPress={() => state.onAgent?.(agent.id)}
+            className={cx("socle-cp-agent", agent.isWorking ? "socle-cp-works" : agent.isFailed && "socle-cp-failed")}
+            style={
+              {
+                ...(agent.hue ? { "--hue": `var(--hue-${agent.hue})` } : {}),
+                left: snap(at.x - d / 2),
+                top: snap(at.y - d / 2),
+                width: d,
+                height: d,
+                "--fx": `${place.x - at.x}px`,
+                "--fy": `${place.y - at.y}px`,
+                animationDelay: `${((isInline ? agents.length - i - 1 : i) * 0.06).toFixed(2)}s`,
+              } as CSSProperties
+            }
+          >
+            {agent.logo ? <img src={agent.logo} alt="" draggable={false} /> : agent.icon}
+          </RACButton>
+        );
+      })}
+      {said && anchor && (
+        <div
+          ref={caption}
+          data-cp-area=""
+          data-pointed={isInline || undefined}
+          className="socle-cp-caption"
+          style={{ top: top ? anchor.y + d / 2 + 12 : anchor.y - d / 2 - 12 - 30 }}
+        >
+          <span>
+            <span className="socle-cp-strong">{said.name}</span> {said.doing}
+          </span>
+          {hasTool && said.tool && <ToolButton tool={said.tool} onPress={() => state.onAgentTool?.(said.id, said.tool?.id ?? "")} />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const isPill = (state: CompanionState): state is PillState =>
+  state.kind === "listening" || state.kind === "typing" || state.kind === "saying" || state.kind === "agents";
+
+function CompanionView({ name, place, state, face, isWorking = false, onFace, onTool, onDismiss, onAreas, onRest, isStill = false }: CompanionProps) {
+  const stage = useRef<HTMLElement>(null);
+  // Le geste déjà joué : sa phrase peut venir.
+  const [played, setPlayed] = useState<string | null>(null);
+  // La dernière phrase, tant qu'elle rentre dans l'icône ; la dernière demande, tant que son geste joue.
+  const [lastPill, setLastPill] = useState<PillState | null>(null);
+  const [lastAsk, setLastAsk] = useState<Asking | null>(null);
+  const [isGone, setGone] = useState(false);
+  const [seen, setSeen] = useState<CompanionState | null>(null);
+  if (seen !== state) {
+    setSeen(state);
+    if (isPill(state)) setLastPill(state);
+    if (state.kind === "asking") {
+      setLastAsk(state);
+      setPlayed(null);
+    }
+    if (isGone && state.kind !== "rest") setGone(false);
+  }
+  const gesture = state.kind === "saying" && state.gesture && state.gesture.id !== played ? state.gesture : null;
+  const shown = isPill(state) && !gesture ? state : null;
+  const agents = state.kind === "agents" ? state : null;
+  const isRow = agents ? agentSpots(place, agents.agents.length).isInline : true;
+  const pillOpen = Boolean(shown && isRow);
+  const asked = state.kind === "asking" ? state : gesture && lastAsk?.id === gesture.id ? lastAsk : null;
+
+  // Le texte rentre, puis la pastille se retire. L'icône du système reprend sa place.
+  const isRest = state.kind === "rest";
+  useEffect(() => {
+    if (!isRest) return;
+    const id = window.setTimeout(() => setGone(true), isStill || prefersStill() ? 0 : LEAVE_MS[place.layout]);
+    return () => window.clearTimeout(id);
+  }, [isRest, isStill, place.layout]);
+  useEffect(() => {
+    if (isRest && isGone) onRest?.();
+  }, [isRest, isGone, onRest]);
+
+  const onPlayed = useCallback((id: string) => setPlayed(id), []);
+
+  // Les zones où la souris agit : relues à chaque changement de forme, jamais pendant le rendu.
+  const told = useRef("");
+  const measure = useCallback(() => {
+    const root = stage.current;
+    if (!root || !onAreas) return;
+    const areas = [...root.querySelectorAll<HTMLElement>("[data-cp-area]")].flatMap((node) => {
+      if (node.dataset.hidden !== undefined || node.closest("[data-leaving]")) return [];
+      let x = 0;
+      let y = 0;
+      for (let at: HTMLElement | null = node; at && at !== root; at = at.offsetParent as HTMLElement | null) {
+        x += at.offsetLeft;
+        y += at.offsetTop;
+      }
+      return [{ x: Math.floor(x), y: Math.floor(y), width: Math.ceil(node.offsetWidth), height: Math.ceil(node.offsetHeight) }];
+    });
+    const key = JSON.stringify(areas);
+    if (key === told.current) return;
+    told.current = key;
+    onAreas(areas);
+  }, [onAreas]);
+  useEffect(() => {
+    const root = stage.current;
+    if (!root) return;
+    measure();
+    const watcher = new ResizeObserver(measure);
+    for (const node of root.querySelectorAll("[data-cp-area]")) watcher.observe(node);
+    return () => watcher.disconnect();
+  });
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && !event.nativeEvent.isComposing) onDismiss?.();
+  };
+  const mark = face ?? <Tuxedo />;
+  return (
+    <section
+      ref={stage}
+      aria-label={name}
+      data-layout={place.layout}
+      data-side={place.side}
+      data-state={state.kind}
+      data-still={isStill || undefined}
+      className="socle-cp"
+      onKeyDown={onKeyDown}
+      onTransitionEnd={measure}
+    >
+      {lastPill && !(isRest && isGone) && (
+        <Pill
+          name={name}
+          place={place}
+          state={shown && isRow ? shown : lastPill}
+          isLeaving={!pillOpen}
+          isHidden={!pillOpen && (place.layout === "outside" || isGone || !isRest || isStill)}
+          face={mark}
+          isWorking={isWorking}
+          onFace={onFace}
+          onTool={onTool}
+        />
+      )}
+      {(asked || gesture) && (
+        <Ask key={asked?.id ?? gesture?.id} place={place} state={asked} gesture={gesture} isStill={isStill} onPlayed={onPlayed} />
+      )}
+      {agents && <AgentRow place={place} state={agents} />}
+    </section>
+  );
+}
+
+/** L'assistant près de l'heure : il parle, demande et montre ses agents autour de son icône (D-728). Spec : Companion.spec.md. */
+export const Companion: MemoExoticComponent<(props: CompanionProps) => ReactNode> = memo(CompanionView);
+/** Durée des gestes, pour une app qui enchaîne : la phrase vient après. */
+export const COMPANION_GESTURE_MS = GESTURE_MS;
+
+Companion.displayName = "Companion";
+Pill.displayName = "Companion.Pill";
+Ask.displayName = "Companion.Ask";
+AgentRow.displayName = "Companion.AgentRow";
+Field.displayName = "Companion.Field";
+Words.displayName = "Companion.Words";
+Waves.displayName = "Companion.Waves";
+Undo.displayName = "Companion.Undo";
+Tools.displayName = "Companion.Tools";
+ToolButton.displayName = "Companion.ToolButton";

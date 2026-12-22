@@ -8,6 +8,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "./theme.css";
 @import "./conversation.css";
+@import "./components/Companion/companion.css";
 
 @source "./";
 @source not "./**/*.stories.tsx";

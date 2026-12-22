@@ -674,6 +674,7 @@ export const englishMessages: SocleMessages = {
 	floatingOpenAgent: (name) => `Open the thread of ${name}`,
 	floatingActivityElapsed: (minutes) =>
 		minutes < 1 ? "Just now" : minutes < 60 ? `For ${num(minutes)} min` : `For ${num(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, "0")}`,
+	companionOpen: "View larger",
 	markSource: (source) => `taken from: ${source}`,
 	overlaySources: "Sources",
 	overlaySourcesLine: (label, items) => `${label}: ${items}`,

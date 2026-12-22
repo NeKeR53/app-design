@@ -728,6 +728,8 @@ export interface SocleMessages {
   floatingOpenAgent: (name: string) => string;
   /** Durée d'une activité : « Depuis 12 min ». */
   floatingActivityElapsed: (minutes: number) => string;
+  /** Clic sur l'objet d'une demande : le voir en grand (Companion, D-730). */
+  companionOpen: string;
   /* Mark (D-686) */
   markSource: (source: string) => string;
   /* PreviewOverlay (D-687) */
@@ -1444,6 +1446,7 @@ export const frenchMessages: SocleMessages = {
   floatingOpenAgent: (name) => `Ouvrir le fil de ${name}`,
   floatingActivityElapsed: (minutes) =>
     minutes < 1 ? "À l'instant" : minutes < 60 ? `Depuis ${num(minutes)} min` : `Depuis ${num(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, "0")}`,
+  companionOpen: "Voir en grand",
   markSource: (source) => `repris de : ${source}`,
   overlaySources: "Sources",
   overlaySourcesLine: (label, items) => `${label} : ${items}`,

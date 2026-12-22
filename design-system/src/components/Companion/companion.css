@@ -1,0 +1,418 @@
+/*
+ * Companion (D-728 à D-733) : l'assistant près de l'heure. Cotes, courbes et durées de la maquette validée le
+ * 2026-12-22. Unités en px : la barre du système ne suit pas la taille du texte de l'app.
+ */
+:root {
+  --cp-bg: color-mix(in oklab, var(--accent) 4%, #fff);
+  --cp-line: color-mix(in oklab, var(--accent) 22%, #d3d6da);
+  --cp-fg: #1c1d20;
+  --cp-fg-2: #5a5f67;
+  --cp-track: color-mix(in oklab, var(--accent) 22%, #fff);
+  --cp-shadow: 0 8px 28px rgb(20 30 40 / 0.18), 0 1px 3px rgb(20 30 40 / 0.1);
+  --cp-paper: #fffdf8;
+  --cp-paper-fg: #26241f;
+  --cp-paper-fg-2: #726c5f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cp-bg: color-mix(in oklab, var(--accent) 15%, #25272d);
+    --cp-line: color-mix(in oklab, var(--accent) 34%, #3a3d45);
+    --cp-fg: #f2f4f5;
+    --cp-fg-2: #b3bcc1;
+    --cp-track: color-mix(in oklab, var(--accent) 30%, #25272d);
+    --cp-shadow: 0 10px 32px rgb(0 0 0 / 0.42);
+  }
+}
+:root[data-theme="dark"] {
+  --cp-bg: color-mix(in oklab, var(--accent) 15%, #25272d);
+  --cp-line: color-mix(in oklab, var(--accent) 34%, #3a3d45);
+  --cp-fg: #f2f4f5;
+  --cp-fg-2: #b3bcc1;
+  --cp-track: color-mix(in oklab, var(--accent) 30%, #25272d);
+  --cp-shadow: 0 10px 32px rgb(0 0 0 / 0.42);
+}
+
+/* ---------- Scène : toute la fenêtre transparente, les surfaces se posent autour de l'icône ---------- */
+.socle-cp {
+  --cp-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --cp-ease: cubic-bezier(0.22, 1, 0.3, 1);
+  --cp-from: 30px;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--cp-fg);
+  pointer-events: none;
+  user-select: none;
+}
+.socle-cp[data-side="top"] { --cp-from: -30px; }
+.socle-cp * { box-sizing: border-box; }
+.socle-cp :is(button, textarea, [data-cp-area]) { pointer-events: auto; }
+.socle-cp button { font-family: inherit; }
+.socle-cp :is(button, a)[data-focus-visible] { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- La pastille : une seule forme, qui se déroule ---------- */
+.socle-cp-pill {
+  position: absolute;
+  overflow: hidden;
+  background: var(--cp-bg);
+  box-shadow: 0 0 0 1px var(--cp-line);
+  transition: width 0.46s var(--cp-ease), height 0.3s var(--cp-ease), left 0.46s var(--cp-ease), opacity 0.2s, transform 0.4s var(--cp-ease);
+}
+.socle-cp[data-layout="outside"] .socle-cp-pill { box-shadow: 0 0 0 1px var(--cp-line), var(--cp-shadow); }
+.socle-cp-pill[data-hidden] { opacity: 0; visibility: hidden; transition: width 0.46s var(--cp-ease), height 0.3s var(--cp-ease), left 0.46s var(--cp-ease), opacity 0.2s, transform 0.4s var(--cp-ease), visibility 0s 0.4s; }
+.socle-cp-pill[data-hidden] * { pointer-events: none; }
+.socle-cp[data-layout="outside"] .socle-cp-pill[data-hidden] { transform: translateY(var(--cp-from)) scale(0.4); }
+.socle-cp-box { position: absolute; right: 0; bottom: 0; display: flex; align-items: flex-end; width: max-content; }
+.socle-cp[data-side="top"] .socle-cp-box { bottom: auto; top: 0; align-items: flex-start; }
+.socle-cp-text { position: relative; min-width: 0; white-space: nowrap; transition: transform 0.42s var(--cp-ease), opacity 0.3s; }
+.socle-cp-pill[data-long] .socle-cp-text { white-space: normal; overflow-wrap: anywhere; }
+.socle-cp-pill[data-leaving] .socle-cp-text { transform: translateX(70%) scale(0.7); opacity: 0; }
+.socle-cp-pill[data-clickable] { cursor: pointer; }
+.socle-cp-line { display: inline-block; vertical-align: top; }
+.socle-cp-pill[data-long] .socle-cp-line { max-width: 100%; }
+.socle-cp-word { display: inline-block; white-space: pre; animation: socle-cp-word 0.36s both var(--cp-ease); }
+.socle-cp-pill[data-long] .socle-cp-word { white-space: pre-wrap; }
+@keyframes socle-cp-word { from { opacity: 0; transform: translateY(7px); } }
+.socle-cp-soft { color: var(--cp-fg-2); }
+.socle-cp-strong { font-weight: 620; }
+
+/* L'assistant, dans la pastille : son visage sur un disque, à la place exacte de l'icône du système. */
+.socle-cp-face {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cp-fg);
+  color: var(--cp-bg);
+  cursor: pointer;
+}
+.socle-cp-face > svg { width: 62%; height: 62%; }
+.socle-cp-face[data-rings] > svg { transform-origin: 50% 80%; animation: socle-cp-ring 1s 0.15s both; }
+@keyframes socle-cp-ring {
+  0%, 100% { transform: none; }
+  20% { transform: rotate(-14deg); }
+  45% { transform: rotate(11deg); }
+  70% { transform: rotate(-6deg); }
+}
+/* Anneau de travail : la lumière tourne. */
+.socle-cp-works::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  padding: 2px;
+  border-radius: 50%;
+  background: conic-gradient(from 20deg, var(--cp-track) 0 55%, var(--accent) 78% 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: socle-spin 1.1s linear infinite;
+}
+.socle-cp-face.socle-cp-works::after, .socle-cp[data-side="top"][data-layout="inline"] .socle-cp-works::after { inset: -3.5px; }
+/* En arc, hors de la pastille : disques plus grands, anneau plus large. */
+.socle-cp-agent[data-free].socle-cp-works::after { inset: -5px; padding: 2.5px; }
+.socle-cp-failed::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--danger); }
+
+/* La voix : des vagues dans la pastille. */
+.socle-cp-waves { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 100%; transform: scaleY(var(--cp-level, 1)); transition: transform 0.12s linear; }
+.socle-cp-waves svg { position: absolute; left: 0; bottom: 0; width: 200%; height: 36px; animation: socle-cp-flow 2.6s linear infinite; }
+.socle-cp-waves svg + svg { animation-duration: 3.9s; animation-direction: reverse; }
+.socle-cp-waves path { fill: var(--accent); opacity: 0.17; transform-origin: 50% 100%; animation: socle-cp-breath 0.8s ease-in-out infinite alternate; }
+.socle-cp-waves svg + svg path { opacity: 0.12; animation-duration: 1.15s; }
+@keyframes socle-cp-flow { to { transform: translateX(-50%); } }
+@keyframes socle-cp-breath { from { transform: scaleY(0.55); } to { transform: scaleY(1.12); } }
+
+/* La saisie : un miroir donne la taille, le champ se pose dessus. */
+.socle-cp-field { display: grid; min-height: 20px; }
+.socle-cp-field > * { grid-area: 1 / 1; min-width: 0; font: inherit; letter-spacing: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.socle-cp-pill:not([data-long]) .socle-cp-field > * { white-space: pre; }
+.socle-cp-field > span { visibility: hidden; }
+.socle-cp-field > textarea {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  caret-color: var(--accent);
+  user-select: text;
+}
+.socle-cp-field > textarea::placeholder { color: var(--cp-fg-2); opacity: 1; }
+
+/* Actions dans la pastille : boutons ronds et « Annuler ». */
+.socle-cp-tools { display: flex; flex: none; align-items: center; gap: 4px; }
+.socle-cp-tool {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cp-fg-2);
+  cursor: pointer;
+}
+.socle-cp[data-side="top"][data-layout="inline"] .socle-cp-tool { width: 18px; height: 18px; }
+.socle-cp-tool > svg { width: 14px; height: 14px; }
+.socle-cp-tool[data-hovered] { background: color-mix(in oklab, var(--accent) 14%, transparent); color: var(--cp-fg); }
+.socle-cp-link { padding: 0 6px; border: 0; background: none; color: var(--accent-text); font-size: inherit; line-height: 20px; font-weight: 540; white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
+.socle-cp-link[data-hovered] { text-decoration: underline; }
+
+/* ---------- Il demande : l'objet dépasse, la phrase, vos réponses ---------- */
+.socle-cp-ask { position: absolute; display: flex; flex-direction: column; align-items: center; width: 344px; max-width: calc(100% - 24px); }
+.socle-cp-ask[data-wide] { width: 420px; }
+.socle-cp-ask > *, .socle-cp-ask .socle-cp-object { animation: socle-cp-out 0.5s both var(--cp-spring); }
+.socle-cp-ask .socle-cp-object { animation-delay: 0.14s; }
+.socle-cp-ask > .socle-cp-answers { animation-delay: 0.26s; }
+@keyframes socle-cp-out { from { opacity: 0; transform: translateY(var(--cp-from)) scale(0.8); } }
+.socle-cp-bubble {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 15px 20px 16px;
+  border-radius: 20px;
+  background: var(--cp-bg);
+  box-shadow: 0 0 0 1px var(--cp-line), var(--cp-shadow);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 520;
+  letter-spacing: -0.008em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.socle-cp-lead { display: block; color: var(--cp-fg-2); font-size: 15px; line-height: 22px; font-weight: 420; letter-spacing: 0; }
+.socle-cp-content {
+  max-height: 320px;
+  overflow: auto;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 420;
+  letter-spacing: 0;
+  text-align: start;
+  user-select: text;
+  scrollbar-width: thin;
+}
+.socle-cp-content:first-child { margin-top: 0; }
+.socle-cp-close { position: absolute; top: 8px; right: 8px; }
+.socle-cp-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 9px; }
+.socle-cp-answers[data-stacked] { flex-direction: column; align-self: stretch; }
+.socle-cp-answer {
+  height: 34px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 17px;
+  background: var(--cp-bg);
+  color: var(--cp-fg);
+  box-shadow: 0 0 0 1px var(--cp-line), 0 4px 12px rgb(20 30 40 / 0.14);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 540;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.25s var(--cp-spring);
+}
+.socle-cp-answer[data-hovered] { transform: translateY(-2px); }
+.socle-cp-answer[data-pressed] { transform: scale(0.93); }
+.socle-cp-answer[data-primary] { background: var(--accent); color: var(--accent-fg); box-shadow: 0 4px 12px rgb(20 30 40 / 0.2); }
+.socle-cp-answer[data-disabled] { cursor: default; opacity: 0.6; }
+.socle-cp-item { display: flex; align-items: center; gap: 10px; width: 100%; height: auto; min-height: 34px; padding: 7px 15px; text-align: start; white-space: normal; }
+.socle-cp-item > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.socle-cp-item small { display: block; color: var(--cp-fg-2); font-size: 12.5px; line-height: 17px; font-weight: 420; }
+.socle-cp-item > b { flex: none; color: var(--cp-fg-2); font-weight: 540; font-variant-numeric: tabular-nums; }
+
+/* L'objet */
+.socle-cp-object { position: relative; z-index: 1; margin-bottom: -18px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; transition: margin 0.25s var(--cp-ease); }
+button.socle-cp-object { cursor: pointer; }
+button.socle-cp-object[data-hovered] { margin-bottom: -6px; }
+.socle-cp-object[data-alone] { margin-bottom: 40px; }
+.socle-cp-paper {
+  position: relative;
+  display: block;
+  width: 276px;
+  padding: 15px 18px 26px;
+  border-radius: 5px;
+  background: var(--cp-paper);
+  color: var(--cp-paper-fg);
+  box-shadow: 0 0 0 1px rgb(60 50 30 / 0.13), 0 6px 18px rgb(30 25 15 / 0.17);
+  font-size: 13px;
+  line-height: 19px;
+  letter-spacing: 0;
+  transform: rotate(-2.2deg);
+}
+.socle-cp-paper > small { display: block; color: var(--cp-paper-fg-2); font-size: 12px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.socle-cp-paper[data-kind="send"] > small { padding-right: 38px; }
+.socle-cp-letter { display: -webkit-box; margin-top: 7px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; white-space: pre-line; overflow-wrap: anywhere; }
+.socle-cp-letter[data-stamped]::before { content: ""; float: right; width: 34px; height: 12px; }
+.socle-cp-stamp {
+  position: absolute;
+  right: 13px;
+  top: 12px;
+  width: 31px;
+  height: 37px;
+  padding: 3px;
+  background: radial-gradient(circle at 2.6px 2.6px, transparent 1.3px, #efe8d8 1.5px) -2.6px -2.6px / 5.2px 5.2px;
+  transform: rotate(4deg);
+}
+.socle-cp-stamp > i { display: grid; place-items: center; width: 100%; height: 100%; background: var(--cp-ink); color: #fff; }
+.socle-cp-stamp svg { width: 15px; height: 15px; }
+/* Le papier est clair dans les deux modes : l'accent y garde sa valeur claire (l'accent sombre est le clair mêlé à 35 % de blanc, D-029). */
+.socle-cp-paper, .socle-cp-folder { --cp-ink: var(--accent); }
+:root[data-theme="dark"] :is(.socle-cp-paper, .socle-cp-folder) { --cp-ink: color(from var(--accent) srgb calc((r - 0.35) / 0.65) calc((g - 0.35) / 0.65) calc((b - 0.35) / 0.65)); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.socle-cp-paper, .socle-cp-folder) { --cp-ink: color(from var(--accent) srgb calc((r - 0.35) / 0.65) calc((g - 0.35) / 0.65) calc((b - 0.35) / 0.65)); }
+}
+.socle-cp-change { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 5px; font-variant-numeric: tabular-nums; }
+.socle-cp-change > s { color: #857e70; font-size: 16px; text-decoration-thickness: 1.5px; text-decoration-color: var(--cp-ink); }
+.socle-cp-change > b { position: relative; margin-inline-start: auto; font-size: 28px; line-height: 34px; font-weight: 640; letter-spacing: -0.025em; white-space: nowrap; }
+.socle-cp-change[data-size="md"] > b { font-size: 20px; line-height: 28px; }
+.socle-cp-change[data-size="sm"] { display: block; }
+.socle-cp-change[data-size="sm"] > * { display: block; font-size: 15px; line-height: 21px; white-space: normal; overflow-wrap: anywhere; letter-spacing: 0; }
+.socle-cp-change > b > svg { position: absolute; left: -3px; right: -3px; bottom: -5px; width: calc(100% + 6px); height: 8px; fill: none; stroke: var(--cp-ink); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 140; animation: socle-cp-stroke 0.5s 0.95s both; }
+@keyframes socle-cp-stroke { from { stroke-dashoffset: 140; } }
+.socle-cp-change > b > [role="img"] { display: flex; }
+.socle-cp-change[data-size="sm"] > b > [role="img"] { display: block; }
+.socle-cp-digit { display: inline-block; height: 1lh; overflow: hidden; }
+.socle-cp-digit > i { display: block; font-style: normal; transform: translateY(calc(var(--n) * -10%)); animation: socle-cp-roll 0.9s 0.3s both var(--cp-ease); }
+.socle-cp-digit u { display: block; height: 1lh; text-decoration: none; }
+@keyframes socle-cp-roll { from { transform: translateY(calc(var(--v) * -10%)); } }
+.socle-cp-fly { position: absolute; right: 0; top: 0; pointer-events: none; opacity: 0; }
+
+.socle-cp-days { display: flex; gap: 5px; margin-top: 22px; }
+.socle-cp-days > span { position: relative; flex: 1; color: var(--cp-paper-fg-2); font-size: 11px; line-height: 14px; }
+.socle-cp-days i { position: relative; display: block; height: 24px; margin-top: 3px; border-radius: 5px; background: #f0ebdf; font-style: normal; }
+.socle-cp-days i[data-free] { background: none; box-shadow: inset 0 0 0 1.5px #b9b09c; }
+.socle-cp-days i[data-busy]::before { content: ""; position: absolute; inset: 3px 3px 12px; border-radius: 3px; background: #cfc7b4; }
+.socle-cp-slot {
+  position: absolute;
+  top: -21px;
+  left: 50%;
+  min-width: 44px;
+  height: 24px;
+  margin-left: -22px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--cp-ink);
+  color: #fff;
+  box-shadow: 0 4px 9px rgb(30 25 15 / 0.25);
+  font-size: 12px;
+  line-height: 24px;
+  font-weight: 560;
+  text-align: center;
+  white-space: nowrap;
+  animation: socle-cp-hover-slot 1s 0.6s ease-in-out infinite alternate;
+  transform: rotate(-7deg);
+}
+@keyframes socle-cp-hover-slot { from { transform: translateY(0) rotate(-7deg); } to { transform: translateY(-6px) rotate(-4deg); } }
+
+.socle-cp-folder { position: relative; display: block; width: 214px; height: 138px; clip-path: inset(-40px -40px 0 round 0 0 9px 9px); }
+.socle-cp-folder > * { position: absolute; display: block; }
+.socle-cp-folder-back { inset: 34px 0 0; border-radius: 9px; background: color-mix(in oklab, var(--cp-ink) 62%, #fff); }
+.socle-cp-folder-back::before { content: ""; position: absolute; left: 0; top: -9px; width: 76px; height: 20px; border-radius: 8px 8px 0 0; background: inherit; }
+.socle-cp-folder-page { left: 28px; top: 6px; width: 158px; height: 96px; border-radius: 4px; background: var(--cp-paper); box-shadow: 0 0 0 1px rgb(60 50 30 / 0.13), 0 2px 6px rgb(30 25 15 / 0.12); }
+.socle-cp-folder-page:nth-child(2) { margin-left: -9px; transform: rotate(-7deg); }
+.socle-cp-folder-page:nth-child(3) { margin-left: 10px; transform: rotate(5deg); }
+.socle-cp-folder-page:nth-child(4) { transform: rotate(-2deg); }
+.socle-cp-folder-page u { display: block; width: 60%; height: 5px; margin: 12px 14px 0; border-radius: 3px; background: #e4dece; }
+.socle-cp-folder-page u + u { width: 80%; margin-top: 7px; }
+.socle-cp-folder-front { inset: 58px 0 0; padding: 0 16px; border-radius: 9px; background: color-mix(in oklab, var(--cp-ink) 82%, #fff); color: #fff; font-size: 13px; line-height: 36px; font-weight: 560; transform-origin: 50% 100%; transform: perspective(400px) rotateX(-16deg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.socle-cp-steps { position: relative; display: flex; justify-content: space-between; margin-top: 19px; color: #4b473d; font-size: 12px; line-height: 16px; text-align: center; }
+.socle-cp-steps > span { position: relative; display: grid; justify-items: center; gap: 5px; width: 56px; overflow-wrap: anywhere; }
+.socle-cp-steps u { display: block; width: 18px; height: 18px; border-radius: 50%; background: #efe9db; }
+.socle-cp-steps u > i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--cp-ink); transform: scale(0); }
+.socle-cp-steps > .socle-cp-thread { position: absolute; left: 28px; right: 28px; top: 8px; display: block; justify-items: stretch; width: auto; height: 2.5px; background: #e4dece; }
+.socle-cp-steps > .socle-cp-thread > i { display: block; height: 100%; background: var(--cp-ink); transform: scaleX(0); transform-origin: 0 50%; }
+
+.socle-cp-paper[data-kind="confirm"] { min-height: 100px; padding-right: 84px; }
+.socle-cp-title { display: -webkit-box; margin-top: 7px; font-size: 14px; font-weight: 600; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+.socle-cp-check { position: absolute; right: 16px; top: 26px; width: 50px; height: 50px; fill: none; stroke: #b9b09c; stroke-width: 2; overflow: visible; }
+.socle-cp-check > path { stroke: var(--cp-ink); stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 48; stroke-dashoffset: 48; opacity: 0; }
+
+/* Vous dites oui : le geste joue, la phrase et les réponses s'effacent. */
+.socle-cp-ask[data-leaving] * { pointer-events: none !important; }
+.socle-cp-ask[data-leaving] > :is(.socle-cp-bubble, .socle-cp-answers) { animation: none; opacity: 0; transform: translateY(8px); transition: opacity 0.18s, transform 0.18s; }
+
+/* ---------- Les agents : sur une ligne dans la pastille, ou libres en arc, et une phrase ---------- */
+.socle-cp-agent {
+  --cp-hue: var(--hue, var(--cp-hue-default));
+  --cp-hue-default: #3d6b7d;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cp-hue);
+  color: #fff;
+  cursor: pointer;
+  animation: socle-cp-pop 0.5s both var(--cp-spring);
+  transition: scale 0.35s var(--cp-spring);
+}
+@keyframes socle-cp-pop { from { transform: translate(var(--fx), var(--fy)) scale(0.3); opacity: 0; } }
+/* La teinte pleine du mode clair, dans les deux modes (D-722). */
+.socle-cp-agent[data-hue] { --hue-steel: #3d6b7d; --hue-blue: #2563c4; --hue-violet: #7a45c2; --hue-pink: #b33c78; --hue-red: #c0392b; --hue-orange: #a65a12; --hue-green: #2e7a43; --hue-teal: #16786f; }
+.socle-cp-agent > :is(svg, img) { width: 52%; height: 52%; object-fit: contain; }
+.socle-cp-agent[data-rested] { background: color-mix(in oklab, var(--cp-hue) 17%, var(--cp-bg)); color: color-mix(in oklab, var(--cp-hue) 72%, var(--cp-fg)); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .socle-cp-agent[data-rested] { background: color-mix(in oklab, var(--cp-hue) 42%, var(--cp-bg)); color: color-mix(in oklab, var(--cp-hue) 25%, #fff); }
+}
+:root[data-theme="dark"] .socle-cp-agent[data-rested] { background: color-mix(in oklab, var(--cp-hue) 42%, var(--cp-bg)); color: color-mix(in oklab, var(--cp-hue) 25%, #fff); }
+.socle-cp-agent[data-logo] { background: var(--avatar-logo-bg); box-shadow: inset 0 0 0 1px var(--cp-line); }
+.socle-cp-agent[data-logo][data-rested] > img { opacity: 0.6; }
+.socle-cp-agent[data-free] { box-shadow: 0 5px 14px rgb(20 30 40 / 0.24); }
+.socle-cp-agent[data-free][data-speaks] { scale: 1.14; }
+.socle-cp-caption {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 15px;
+  background: var(--cp-bg);
+  box-shadow: 0 0 0 1px var(--cp-line), var(--cp-shadow);
+  font-size: 13px;
+  line-height: 30px;
+  white-space: nowrap;
+  transition: left 0.35s var(--cp-ease), top 0.35s var(--cp-ease);
+  animation: socle-cp-rise 0.3s both var(--cp-ease);
+}
+@keyframes socle-cp-rise { from { opacity: 0; transform: translateY(8px); } }
+.socle-cp-caption > span { overflow: hidden; text-overflow: ellipsis; }
+.socle-cp-caption .socle-cp-tool { width: 22px; height: 22px; margin-inline-end: -7px; }
+.socle-cp-caption[data-pointed]::after {
+  content: "";
+  position: absolute;
+  left: var(--cp-tip);
+  bottom: -4px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 0 0 3px 0;
+  background: inherit;
+  box-shadow: 1px 1px 0 var(--cp-line);
+  transform: rotate(45deg);
+}
+.socle-cp[data-side="top"] .socle-cp-caption[data-pointed]::after { bottom: auto; top: -4px; transform: rotate(225deg); }
+
+/* ---------- Moins d'animations : seul le texte apparaît ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .socle-cp *, .socle-cp *::before, .socle-cp *::after { animation: none !important; transition: none !important; }
+}
+.socle-cp[data-still] *, .socle-cp[data-still] *::before, .socle-cp[data-still] *::after { animation: none !important; transition: none !important; }
+@media (forced-colors: active) {
+  .socle-cp :is(.socle-cp-pill, .socle-cp-bubble, .socle-cp-answer, .socle-cp-caption, .socle-cp-paper) { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+  .socle-cp-face, .socle-cp-agent { forced-color-adjust: none; }
+}

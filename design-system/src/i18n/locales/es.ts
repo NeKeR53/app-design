@@ -716,6 +716,7 @@ export const spanishMessages: SocleMessages = {
 	floatingOpenAgent: (name) => `Abrir el hilo de ${name}`,
 	floatingActivityElapsed: (minutes) =>
 		minutes < 1 ? "Ahora mismo" : minutes < 60 ? `Desde hace ${num(minutes)} min` : `Desde hace ${num(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, "0")}`,
+	companionOpen: "Ver en grande",
 	markSource: (source) => `tomado de: ${source}`,
 	overlaySources: "Fuentes",
 	overlaySourcesLine: (label, items) => `${label}: ${items}`,

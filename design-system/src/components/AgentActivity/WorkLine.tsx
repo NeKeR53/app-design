@@ -2,7 +2,7 @@
  * Ligne de travail, interne : `ActivityGroup` et `WorkSummary`. Décision : D-741.
  * 28 px, pour 3 actions comme pour 70. En cours : neuf carrés et l'action. Fini : une icône et un nombre par sorte.
  */
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { Button } from "react-aria-components/Button";
 import { Bot, Brain, ChevronRight, CircleAlert, FileImage, FileText, Folder, FolderInput, Globe, Pencil, Search, SquareTerminal, Wrench } from "../../icons";
 import { buttonReset, cx, focusRing } from "../../lib/cx";

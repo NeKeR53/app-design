@@ -5576,6 +5576,7 @@
 - Options écartées : 24 px pour tous (la demande est « assez grosse ») ; 32 px, exact à 125 % mais l'anneau recouvre le bord ; une rangée qui défile (la spec l'interdit) ; un « +8 » (cache des agents).
 - Validation : principe validé par l'utilisateur ; planche avant / après et mesures en pixels dans le dépôt Alfred, output/pastille-alignee/. Stories `AgentsAlignesSurLAvatar`, `AgentsAlignesVersLeBas`, `BeaucoupDAgents`.
 
+<<<<<<< HEAD
 ## D-800 — Socle 8 : texte plus grand, coins plus carrés, lignes de 42 px
 - Date : 2026-12-22
 - Portée : tokens (`--fs-*`, `--lh`, `--radius-*`, `--list-row-h`, `--bar-h`, `--icon-btn`, `--side-w`, `--detail-w`, `--fw-medium`), Tailwind (`rounded-composer`). Version majeure 8.0.0.
@@ -5614,3 +5615,73 @@
 - Décision : dans la pastille, l'échelle de l'app prend les valeurs de la 7.14.4. Une nouvelle taille ou un nouveau rayon de l'app ne la touche pas.
 - Raison : les cotes de la pastille sont validées à part (D-713 à D-727) et une autre session y travaille.
 - Validation : 47 stories relevées avant et après, en web et en desktop, en clair et en sombre (141 vues, 5 505 éléments) : aucune taille, aucun style ne change.
+=======
+## D-728 — L'assistant vit près de l'heure : Companion
+- Date : 2026-12-22
+- Portée : Companion (nouveau), layout-rules. Version mineure 7.15.0. Les composants `Floating*` restent, sans changement.
+- Décision :
+  - Une seule icône, dans la barre du système. Une fenêtre transparente porte tout le reste. Au repos, elle est vide et cachée.
+  - Le texte se déroule dans la barre, à gauche de l'icône. Pas de place, ou le système refuse : il se pose au-dessus de la barre (dessous sous macOS). L'app choisit, l'utilisateur ne règle rien.
+  - La pastille ne se déplace plus à la main. Sa place vient de l'icône (`place`).
+  - L'écoute, la saisie et la parole sont une même forme. À l'envoi, les mots rentrent dans l'icône.
+  - Surfaces au thème et à l'accent de l'app, en clair et en sombre ; un objet reste du papier clair dans les deux.
+- Raison : demande de l'utilisateur (2026-12-22) : « une seule icône près de l'heure », rien de posé sur l'écran quand l'assistant n'a rien à dire.
+- Options écartées : changer les composants `Floating*` (une autre app les utilise) ; la pastille au bas de l'écran ; un réglage de place
+- Validation : maquette, film et décisions validés par l'utilisateur le 2026-12-22, avant le code ; docs/validation/components/Companion-v1.html.
+
+## D-729 — Un seul visage : le smoking, en une couleur
+- Date : 2026-12-22
+- Portée : Tuxedo (nouveau)
+- Décision :
+  - Un smoking noir et blanc, plein, sans dégradé ni couleur, lisible à 16 px. `currentColor` : le même dessin sur fond clair ou sombre.
+  - Un anneau : il tourne quand l'assistant travaille ; il est plein quand il a quelque chose à dire. `isBarred` : une barre, il se tait.
+- Raison : choix de l'utilisateur : une icône du système en une couleur, pour Windows et macOS.
+- Options écartées : la cloche ; l'or ; une tuile orange ; un visage par système
+- Validation : maquette, film et décisions validés par l'utilisateur le 2026-12-22, avant le code ; docs/validation/components/Companion-v1.html.
+
+## D-730 — Une demande : l'objet dépasse, les réponses sont dessous
+- Date : 2026-12-22
+- Portée : Companion (`asking`)
+- Décision :
+  - L'objet (lettre, montant, dossier) sort de la bulle ; 18 px restent dessous. Un clic le montre en grand.
+  - Deux lignes : ce qui se passe, puis la question. Les réponses sont hors du cadre, en pastilles.
+  - Un contenu long défile dans la bulle, 320 px au plus.
+- Raison : l'objet dit de quoi on parle avant le texte ; le cadre reste court.
+- Options écartées : une carte à en-tête ; des boutons dans le cadre ; un aperçu séparé de la question
+- Validation : maquette, film et décisions validés par l'utilisateur le 2026-12-22, avant le code ; docs/validation/components/Companion-v1.html.
+
+## D-731 — Six gestes communs
+- Date : 2026-12-22
+- Portée : Companion (`sheet`, `gesture`)
+- Décision :
+  - Envoyer, Changer, Poser, Ranger, Lancer, Valider. L'action choisit ; elle n'apporte jamais le sien. Valider sert pour tout le reste.
+  - Environ une seconde, au clic, sans attendre le service. Refusé : l'objet revient avec la raison. Irréversible : l'app attend la confirmation.
+  - « Changer » : la valeur part vers le haut et s'efface. La page ne connaît pas la place de la valeur dans le document.
+  - Mouvement réduit : la phrase seule.
+- Raison : un geste reconnu vaut une phrase ; six suffisent, un de plus se confondrait avec les autres.
+- Options écartées : une animation par module ; un geste après la réponse du service (l'attente se voit)
+- Validation : maquette, film et décisions validés par l'utilisateur le 2026-12-22, avant le code ; docs/validation/components/Companion-v1.html.
+
+## D-732 — Les agents sur une ligne dans la barre ; en arc sans place
+- Date : 2026-12-22
+- Portée : Companion (`agents`)
+- Décision :
+  - Les agents sont dans la pastille, à gauche du visage, sur une ligne horizontale. Une phrase dit ce que fait l'un d'eux.
+  - Le contour épouse les disques : le même écart à gauche, en haut et en bas du premier agent qu'autour du visage.
+  - La ligne ne tient pas dans la barre : des arcs autour de l'icône, 104 px puis 54 px de plus par arc. Tous restent visibles.
+  - « Arrêter » est à droite de la phrase, au survol ou au focus de l'agent.
+- Raison : demandes de l'utilisateur (2026-12-22), devant le rendu : les agents « dans la même barre, en horizontal » ; « il faut bien que le contour s'adapte », il était « décollé par rapport à la bordure » (15 px à gauche du premier agent, 5 px autour du visage) ; l'arc prévu reste permis quand la ligne n'a pas la place.
+- Options écartées : une deuxième pastille horizontale au-dessus de la barre ; une liste dans un carré ; un « +n » ; une ligne qui défile.
+- Validation : demandes précises de l'utilisateur ; stories `Agents`, `AgentsAuDessus`, `BeaucoupDAgents`.
+
+## D-733 — La souris passe à côté ; rien ne tourne au repos
+- Date : 2026-12-22
+- Portée : Companion (`onAreas`, `onRest`)
+- Décision :
+  - `Companion` donne les rectangles où la souris agit. L'app laisse passer les clics partout ailleurs.
+  - Au repos, aucun élément, aucune minuterie, aucune animation. `onRest` dit à l'app de cacher la fenêtre.
+  - Bords de la pastille et des disques posés sur un pixel à 100, 125 et 150 %.
+- Raison : la fenêtre couvre un coin de l'écran : elle ne doit gêner ni la souris ni la batterie.
+- Options écartées : une fenêtre redimensionnée à chaque phrase (elle clignote sous Windows)
+- Validation : stories `Repos`, `Phrase`, `Demande`, `BeaucoupDAgents`.
+>>>>>>> origin/main
