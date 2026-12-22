@@ -1,6 +1,6 @@
 /*
  * Cadre commun de toutes les apps. Spec : AppShell.spec.md.
- * Décisions : D-003, D-016 à D-021, D-025 à D-027, D-220 à D-222, D-240 à D-242, D-370, D-422, D-498 (D-250 à D-252 retirées par D-253).
+ * Décisions : D-003, D-016, D-018 à D-021, D-025 à D-027, D-220 à D-222, D-240 à D-242, D-370, D-422, D-498, D-760 à D-768 (D-250 à D-252 retirées par D-253).
  */
 import { Children, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode } from "react";
 import { Button } from "react-aria-components/Button";
@@ -9,11 +9,13 @@ import { Modal, ModalOverlay } from "react-aria-components/Modal";
 import { useMessages, useSocle, useStoredState } from "../../provider/SocleProvider";
 import { buttonReset, cx, focusRing, nativeFocusRing } from "../../lib/cx";
 import { hueStyle, type Hue } from "../../lib/hue";
-import { ChevronLeft, ChevronRight, ListDetail, Maximize, Minimize, MoreHorizontal, PanelLeft, X } from "../../icons";
+import { ChevronLeft, ChevronRight, ListDetail, Maximize, Minimize, MoreHorizontal, PanelLeft, Settings2, X } from "../../icons";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { Tabs, useTabPanelProps, type TabItem } from "../../components/Tabs/Tabs";
 import { HiddenNavIds, Sidebar, type SidebarItemProps, type SidebarProps } from "../Sidebar/Sidebar";
-import { PageBar, PageBarContext, usePageBarHost } from "./PageBar";
+import { SidebarHost } from "../Sidebar/sidebarHost";
+import { SearchButton } from "../Sidebar/SidebarSearch";
+import { PageBar, PageBarContext, usePageBarHost, type PageSettings } from "./PageBar";
 import { WindowButtons } from "./WindowButtons";
 import { ContentBand, ContentBody } from "./ContentArea";
 import { usePointerDrag } from "../../lib/pointerDrag";
@@ -29,11 +31,16 @@ export interface TabbarEntry {
 export interface AppShellProps {
   /** Nom de la page, dans la barre supérieure. Une page qui rend `AppShell.PageBar` le remplace (D-498). */
   pageTitle?: string;
-  /** Icône de la page, avant son nom (D-466). Sans elle, le nom seul. */
+  /**
+   * Icône de la page, avant son nom (D-466). Sans elle, le nom seul. Pour un agent, une personne ou un compte :
+   * `Sidebar.Mark`, le carré de son entrée dans la bande (D-764).
+   */
   pageIcon?: ReactNode;
   /** Teinte de `pageIcon` ; la même que l'entrée de la sidebar. Visible avec `SocleProvider color="tinted"`. */
   pageHue?: Hue;
-  /** Vues de la page en onglets (D-021). */
+  /** Réglages de l'objet affiché : un bouton à côté de son nom (D-765). */
+  pageSettings?: PageSettings;
+  /** Vues de la page en onglets, à partir de deux (D-021, D-767). */
   views?: TabItem[];
   activeView?: string;
   onViewChange?: (id: string) => void;
@@ -82,13 +89,17 @@ export interface AppShellProps {
   onDetailOpenChange?: (isOpen: boolean) => void;
   /** Entrées de la barre d'onglets mobile (4 au plus). Défaut : éléments `tabbar` de la sidebar, sinon les 4 premiers (D-003, D-019). */
   tabbar?: TabbarEntry[];
-  /** Affiche précédent/suivant. */
+  /** Affiche précédent/suivant, avant le nom de la page. Défaut : oui. */
   history?: boolean;
   /** Le gabarit de la page. */
   children: ReactNode;
 }
 
 const DETAIL_MIN = 240;
+/** Bande repliée : une colonne d'icônes (D-761). */
+const RAIL_W = 52;
+/** Barre du haut de 44 px à toutes les densités, et bande repliée (D-760, D-761). */
+const SHELL_SIZES = { "--bar-h": "round(calc(44px * var(--text-scale, 1)), 1px)", "--rail-w": `${RAIL_W}px` };
 /** Largeur de la sidebar tirée à la souris (D-624) : bornes en px. */
 const SIDE_MIN = 200;
 const SIDE_MAX = 480;
@@ -100,7 +111,6 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 function tabbables(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && el.getClientRects().length > 0);
 }
-const OVERLAY_CLOSE_DELAY = 250;
 
 /** Visible à l'écran (pas `display: none`, pas hors du DOM). */
 const isShown = (el: HTMLElement) => el.isConnected && el.getClientRects().length > 0;
@@ -160,6 +170,8 @@ export function AppShell(props: AppShellProps) {
   const pageHue = pb ? pb.hue : props.pageHue;
   const views = pb ? pb.views : props.views;
   const activeView = pb ? pb.activeView : props.activeView;
+  const pageSettings = pb ? pb.settings : props.pageSettings;
+  const onPageSettings = pb ? () => barHost.callbacks.current.onSettings?.() : props.pageSettings?.onPress;
   const onViewChange = pb ? (pb.views ? (id: string) => barHost.callbacks.current.onViewChange?.(id) : undefined) : props.onViewChange;
   const onViewClose = pb ? (pb.closableViews ? (id: string) => barHost.callbacks.current.onViewClose?.(id) : undefined) : props.onViewClose;
   const detail = pb ? (pb.hasDetail ? <div ref={slotRefs.detail} className="contents" /> : undefined) : props.detail;
@@ -174,7 +186,7 @@ export function AppShell(props: AppShellProps) {
   const isTablet = useMedia("(min-width: 641px) and (max-width: 1024px)");
   // Les vues (Tabs) et le contenu (main) sont reliés : rôle `tabpanel` sur main (Tabs.spec.md).
   const viewsId = useId();
-  const hasViews = Boolean(views && views.length > 0 && activeView && onViewChange);
+  const hasViews = Boolean(views && views.length > 1 && activeView && onViewChange);
   const panelProps = useTabPanelProps(hasViews ? viewsId : undefined);
   // Zones (D-350) : F6 et Maj+F6 passent de la barre à la sidebar, au contenu, au détail.
   const rootRef = useRef<HTMLDivElement>(null);
@@ -200,8 +212,6 @@ export function AppShell(props: AppShellProps) {
 
   // Sidebar dépliée par défaut, état mémorisé (D-016).
   const [collapsed, setCollapsed] = useStoredState("shell:sidebar-collapsed", false);
-  const [overlay, setOverlay] = useState(false);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Panneau de détail : colonne mémorisée sur bureau (D-018), largeur réglable (D-025).
   const [detailOpen, setDetailOpen] = useStoredState("shell:detail-open", true);
@@ -224,10 +234,7 @@ export function AppShell(props: AppShellProps) {
   const showDetail = Boolean(detail) && (floating ? detailFloat : columnOpen);
   const wide = detailExpandable && !floating && wideStored;
 
-  const toggleSidebar = () => {
-    setOverlay(false);
-    setCollapsed(!collapsed);
-  };
+  const toggleSidebar = () => setCollapsed(!collapsed);
   const toggleDetail = () => {
     const next = floating ? !detailFloat : !columnOpen;
     if (floating) setDetailFloat(next);
@@ -254,8 +261,7 @@ export function AppShell(props: AppShellProps) {
         e.preventDefault();
         toggleDetail();
       } else if (e.key === "Escape") {
-        if (overlay) setOverlay(false);
-        else if (floating && detailFloat) {
+        if (floating && detailFloat) {
           setDetailFloat(false);
           onDetailOpenChange?.(false);
         }
@@ -265,40 +271,6 @@ export function AppShell(props: AppShellProps) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  // Overlay de la sidebar repliée : au survol du bouton, fermeture 250 ms après la sortie (D-017).
-  // Tant que le focus clavier est dedans (menu « … » compris), il reste ouvert ;
-  // il se ferme quand le focus en sort et que la souris est dehors.
-  const overlayHover = useRef(false);
-  const overlayFocus = useRef(false);
-  const keyboardFocusInside = () => overlayFocus.current && Boolean(document.activeElement?.matches(":focus-visible"));
-  const enterOverlay = () => {
-    overlayHover.current = true;
-    clearTimeout(closeTimer.current);
-    if (collapsed && !isMobile) setOverlay(true);
-  };
-  const leaveOverlay = () => {
-    overlayHover.current = false;
-    clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => {
-      if (!keyboardFocusInside()) setOverlay(false);
-    }, OVERLAY_CLOSE_DELAY);
-  };
-  // Focus et blur React remontent aussi des portails : un menu ouvert depuis l'overlay compte comme dedans.
-  const focusOverlay = () => {
-    overlayFocus.current = true;
-  };
-  const blurOverlay = () => {
-    overlayFocus.current = false;
-    clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => {
-      if (!overlayHover.current && !keyboardFocusInside()) setOverlay(false);
-    }, 0);
-  };
-  useEffect(() => {
-    if (!overlay) overlayFocus.current = false;
-  }, [overlay]);
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
-
   // Barre d'onglets mobile : 4 entrées au plus, puis « Plus » (D-003, D-019).
   const nav = navItems(sidebar);
   const entries: TabbarEntry[] = (
@@ -306,7 +278,7 @@ export function AppShell(props: AppShellProps) {
   ).slice(0, 4);
   const hidden = new Set(entries.map((e) => e.id));
 
-  const sidebarVisible = !isMobile && !collapsed;
+  const sideSearch = sidebar.props.search;
   const winControls = platform === "windows";
   // Plein écran macOS : les boutons de fenêtre sont cachés, pas de place réservée ; la fenêtre
   // ne se déplace pas, la barre n'est plus une zone de déplacement (D-020).
@@ -318,16 +290,21 @@ export function AppShell(props: AppShellProps) {
   const dragRegion = platform === "web" || macFullscreen ? {} : { "data-tauri-drag-region": "deep" };
   const width = detailWidth ?? undefined;
   // Largeur de la sidebar choisie par l'utilisateur (D-624), mémorisée ; `null` : celle du thème (`--side-w`). Elle
-  // s'applique partout où la sidebar compte : colonne, haut de la barre au-dessus d'elle, overlay replié.
+  // s'applique à la colonne et au haut de la barre au-dessus d'elle. Repliée, la bande fait toujours 52 px (D-761).
   const [sideWidth, setSideWidth] = useStoredState<number | null>("shell:sidebar-width", null);
+  // Pendant le glisser de la poignée, la bande suit le pointeur, sans animation (D-761).
+  const [sizing, setSizing] = useState(false);
+  const bandWidth = cx("box-border shrink-0", collapsed ? "w-(--rail-w)" : "w-(--side-w)", !sizing && "transition-[width] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none");
+  // Mac : les boutons de fenêtre prennent plus de place que la bande repliée. Le bouton de repli reste après eux.
+  const macRail = macControls && collapsed;
 
   return (
     <PageBarContext.Provider value={barHost}>
     <div
       ref={rootRef}
       onFocus={rememberFocus}
-      style={sideWidth ? ({ "--side-w": `${sideWidth}px` } as CSSProperties) : undefined}
-      className="relative box-border grid h-dvh max-h-full grid-rows-[var(--bar-h)_minmax(0,1fr)] overflow-hidden bg-surface font-sans text-md text-fg max-tablet:grid-rows-[var(--bar-h)_minmax(0,1fr)_auto]"
+      style={{ ...SHELL_SIZES, ...(sideWidth ? { "--side-w": `${sideWidth}px` } : {}) } as CSSProperties}
+      className="relative [--side-w:244px] max-[1180px]:[--side-w:208px] box-border grid h-dvh max-h-full grid-rows-[var(--bar-h)_minmax(0,1fr)] overflow-hidden bg-surface font-sans text-md text-fg max-tablet:grid-rows-[var(--bar-h)_minmax(0,1fr)_auto]"
     >
       {/* Web : lien d'évitement, premier élément atteignable, visible au focus (WCAG 2.4.1, D-350).
           Hors de la grille (position absolue) pour ne pas décaler les rangées. */}
@@ -350,35 +327,49 @@ export function AppShell(props: AppShellProps) {
       )}
       {/* ---------- Barre supérieure ---------- */}
       <header data-socle-zone="bar" className="relative flex min-w-0 border-b border-line" {...dragRegion}>
-        <div
-          className={cx(
-            "flex shrink-0 items-center gap-0.5 px-2",
-            sidebarVisible && "socle-side box-border w-(--side-w) border-r border-line bg-surface-side",
-            macControls && "pl-[78px]",
-          )}
-        >
-          {!isMobile && (
-            <span onPointerEnter={enterOverlay} onPointerLeave={leaveOverlay}>
+        {!isMobile && (
+          <div
+            className={cx(
+              "flex items-center",
+              macRail ? "shrink-0 pr-1" : cx("socle-side overflow-hidden border-r border-line bg-surface-side pr-2", bandWidth),
+              macControls ? "pl-[78px]" : "pl-0",
+            )}
+          >
+            {/* Bouton de repli : son centre est à 26 px du bord, comme celui des icônes de la bande ; il ne bouge pas. */}
+            <span className={cx("grid shrink-0 place-items-center", !macControls && "w-[51px]")}>
               <IconButton icon={<PanelLeft />} label={collapsed ? m.expandSidebar : m.collapseSidebar} shortcut="Mod+B" onPress={toggleSidebar} />
             </span>
-          )}
-          {history && !isMobile && (
-            <>
-              {sidebarVisible && <span className="flex-1" />}
-              <IconButton icon={<ChevronLeft />} label={m.back} onPress={() => window.history.back()} />
-              <IconButton icon={<ChevronRight />} label={m.forward} onPress={() => window.history.forward()} />
-            </>
-          )}
-        </div>
+            {/* Recherche de l'app (D-760). Bande repliée : une icône en tête de la bande. */}
+            {sideSearch && !collapsed && (
+              <span className={cx("flex min-w-0 flex-1", macControls && "ml-1")}>
+                <SearchButton {...sideSearch} />
+              </span>
+            )}
+          </div>
+        )}
         {/* Windows : 138 px pour les boutons de fenêtre, plus l'écart de 8 px de la barre (`pr-2`) avant eux (D-459). */}
         <div className={cx("flex min-w-0 flex-1 items-center gap-2 pl-4 max-tablet:pl-2", winControls ? "pr-[146px]" : "pr-2")}>
+          {history && !isMobile && (
+            <span className="-ml-2 flex shrink-0 items-center gap-0.5">
+              <IconButton icon={<ChevronLeft />} label={m.back} onPress={() => window.history.back()} />
+              <IconButton icon={<ChevronRight />} label={m.forward} onPress={() => window.history.forward()} />
+            </span>
+          )}
           {pageIcon && (
-            <span aria-hidden {...hueStyle(pageHue)} className={cx("inline-grid size-4 shrink-0 place-items-center [&>svg]:size-4", pageHue && "socle-hue")}>
+            <span aria-hidden {...hueStyle(pageHue)} className={cx("inline-grid min-w-4 shrink-0 place-items-center [&>svg]:size-[17px]", pageHue && "socle-hue")}>
               {pageIcon}
             </span>
           )}
           <h1 className="m-0 max-w-[40%] shrink-0 truncate text-md font-heading">{pageTitle}</h1>
-          {views && views.length > 0 && activeView && onViewChange && (
+          {/* Réglages de l'objet nommé (D-765) : contre son nom, pas à l'autre bout de la barre. */}
+          {pageSettings && onPageSettings && (
+            <IconButton
+              icon={<Settings2 />}
+              label={pageSettings.label ?? m.pageSettings(pageTitle)}
+              {...(pageSettings.isOpen !== undefined ? { isSelected: pageSettings.isOpen, onChange: onPageSettings } : { onPress: onPageSettings })}
+            />
+          )}
+          {views && views.length > 1 && activeView && onViewChange && (
             <>
               <span aria-hidden className="h-4 w-px shrink-0 bg-line max-tablet:hidden" />
               <Tabs id={viewsId} pageTitle={pageTitle} items={views} selectedId={activeView} onSelectionChange={onViewChange} {...(onViewClose ? { onClose: onViewClose } : {})} />
@@ -408,22 +399,10 @@ export function AppShell(props: AppShellProps) {
       <div className="relative flex min-h-0 min-w-0">
         {/* Pas de repère `complementary` autour de la sidebar : son repère est la `navigation`
             nommée qu'elle contient (AppShell.spec.md, Accessibilité). */}
-        {sidebarVisible && (
-          <div data-socle-zone="side" className="socle-side relative box-border w-(--side-w) shrink-0 border-r border-line">
-            {sidebar}
-            <SideResizer width={sideWidth} onWidth={setSideWidth} />
-          </div>
-        )}
-        {overlay && collapsed && !isMobile && (
-          <div
-            data-socle-zone="side"
-            onPointerEnter={enterOverlay}
-            onPointerLeave={leaveOverlay}
-            onFocus={focusOverlay}
-            onBlur={blurOverlay}
-            className="socle-side absolute top-0 bottom-0 left-0 z-40 box-border w-(--side-w) border-r border-line shadow-lg"
-          >
-            {sidebar}
+        {!isMobile && (
+          <div data-socle-zone="side" data-collapsed={collapsed || undefined} className={cx("socle-side relative border-r border-line", bandWidth)}>
+            <SidebarHost.Provider value={collapsed ? "rail" : "bar"}>{sidebar}</SidebarHost.Provider>
+            {!collapsed && <SideResizer width={sideWidth} onWidth={setSideWidth} onDragging={setSizing} />}
           </div>
         )}
         {/* Panneau en colonne : le contenu garde au moins 360 px (D-241, D-402). */}
@@ -500,10 +479,11 @@ AppShell.PageBar = PageBar;
  * Bord droit de la sidebar, à tirer (D-624) : comme celui du panneau de détail (D-402). Glisser, flèches gauche et
  * droite par 16 px, double-clic : largeur du thème.
  */
-function SideResizer({ width, onWidth }: { width: number | null; onWidth: (w: number | null) => void }) {
+function SideResizer({ width, onWidth, onDragging }: { width: number | null; onWidth: (w: number | null) => void; onDragging: (dragging: boolean) => void }) {
   const m = useMessages();
   const ref = useRef<HTMLDivElement>(null);
   const { dragging, start } = usePointerDrag();
+  useEffect(() => onDragging(dragging), [dragging, onDragging]);
   const current = () => width ?? ref.current?.parentElement?.getBoundingClientRect().width ?? SIDE_MIN;
   const clamp = (w: number) => Math.round(Math.min(SIDE_MAX, Math.max(SIDE_MIN, w)));
   const startDrag = (e: ReactPointerEvent<HTMLDivElement>) => {

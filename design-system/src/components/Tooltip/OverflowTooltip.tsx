@@ -62,9 +62,10 @@ function useHoverTooltip(ref: RefObject<HTMLElement | null>, onlyIfCut: boolean,
     const el = ref.current;
     if (!el) return;
     install();
-    const host = onlyIfCut ? (el.closest<HTMLElement>(HOST) ?? el) : el;
-    // Bulle à côté : ancrée à la ligne entière (et non à sa cellule), pour s'ouvrir hors de la liste.
-    if (rowRef) rowRef.current = host.closest<HTMLElement>('[role="row"]') ?? host;
+    // Bulle à côté : la ligne entière (et non sa cellule) l'ouvre et lui sert d'ancre, pour qu'elle s'ouvre hors de la
+    // liste. C'est la ligne qui prend le focus clavier, et une bande repliée n'a pas de texte à survoler (D-761).
+    const host = onlyIfCut ? ((rowRef && el.closest<HTMLElement>('[role="row"]')) ?? el.closest<HTMLElement>(HOST) ?? el) : el;
+    if (rowRef) rowRef.current = host;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const allowed = () => !onlyIfCut || el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
     const entry: HostEntry = {

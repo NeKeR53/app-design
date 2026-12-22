@@ -21,6 +21,7 @@ export const italianMessages: SocleMessages = {
 	closeDetail: "Chiudi il dettaglio",
 	detailWidth: "Larghezza del pannello dei dettagli",
 	sidebarWidth: "Larghezza del menu",
+	pageSettings: (name) => `Impostazioni: ${name}`,
 	expandDetail: "Ingrandisci il pannello dei dettagli",
 	more: "Altro",
 	/* Workspace */
@@ -34,6 +35,7 @@ export const italianMessages: SocleMessages = {
 	restoreWindow: "Ripristina",
 	closeWindow: "Chiudi",
 	/* Sidebar */
+	search: "Cerca",
 	mainNavigation: "Navigazione principale",
 	expandItem: (l) => `Espandi ${l}`,
 	collapseItem: (l) => `Comprimi ${l}`,

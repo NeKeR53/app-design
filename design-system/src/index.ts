@@ -45,9 +45,11 @@ export { Tabs, TabPanel, useTabPanelProps } from "./components/Tabs/Tabs";
 export type { TabsProps, TabItem, TabPanelProps } from "./components/Tabs/Tabs";
 export { Sidebar, workspaceInitial } from "./patterns/Sidebar/Sidebar"; // workspaceInitial : déprécié en 1.1.0 (D-369)
 export type { SidebarProps, SidebarItemProps, SidebarTreeItemProps, SidebarSectionProps, SidebarAccountProps, SidebarAction, SidebarWorkspaceProps, SidebarWorkspaceEntry } from "./patterns/Sidebar/Sidebar";
+export type { SidebarMarkProps } from "./patterns/Sidebar/SidebarMark";
+export type { SidebarSearch } from "./patterns/Sidebar/SidebarSearch";
 export { AppShell } from "./patterns/AppShell/AppShell";
 export type { AppShellProps, TabbarEntry } from "./patterns/AppShell/AppShell";
-export type { PageBarProps } from "./patterns/AppShell/PageBar";
+export type { PageBarProps, PageSettings } from "./patterns/AppShell/PageBar";
 export { TopBarActionsProvider } from "./patterns/AppShell/TopBarActions";
 export type { TopBarActionsListener, TopBarActionsOptions, TopBarActionsProviderProps } from "./patterns/AppShell/TopBarActions";
 export { Workspace, useWorkspace } from "./patterns/Workspace/Workspace";
