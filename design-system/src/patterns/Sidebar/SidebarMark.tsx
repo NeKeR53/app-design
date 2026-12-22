@@ -19,8 +19,10 @@ export interface SidebarMarkProps {
   logo?: boolean;
 }
 
-/** Anneau de 1,5 px autour du carré : le milieu est découpé par un masque. L'arc tourne par `transform`, sans repeindre. */
-const RING =
+/** Anneau plein : une bordure, dont l'épaisseur reste égale sur les quatre côtés à toutes les densités d'écran. */
+const RING = "pointer-events-none absolute -inset-[3px] rounded-[7px] border-[1.5px] border-accent";
+/** Piste de l'arc, de 1,5 px : le milieu est découpé par un masque. L'arc tourne par `transform`, sans repeindre. */
+const TRACK =
   "pointer-events-none absolute -inset-[3px] overflow-hidden rounded-[7px] p-[1.5px] [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]";
 const ARC =
   "absolute -inset-1/2 animate-spin bg-[conic-gradient(color-mix(in_oklab,var(--accent)_24%,var(--surface))_0_55%,var(--accent)_82%_100%)] [animation-duration:1.2s] motion-reduce:animate-none";
@@ -44,7 +46,12 @@ function MarkView({ icon, hue, indicator, logo = false }: SidebarMarkProps) {
       >
         {icon}
       </span>
-      {indicator && <span className={RING}>{indicator === "activity" ? <span data-activity="" className={ARC} /> : <span className="absolute inset-0 bg-accent" />}</span>}
+      {indicator === "waiting" && <span className={RING} />}
+      {indicator === "activity" && (
+        <span className={TRACK}>
+          <span data-activity="" className={ARC} />
+        </span>
+      )}
     </span>
   );
 }
