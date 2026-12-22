@@ -55,6 +55,8 @@ export type { WorkspaceProps, WorkspaceZoneProps, WorkspacePlacement, WorkspaceC
 export { Drawer, PropertyRow } from "./patterns/Drawer/Drawer";
 export type { DrawerProps, DrawerSectionProps, PropertyRowProps, PropertyAction } from "./patterns/Drawer/Drawer";
 export type { DrawerComposedProps, DrawerDeclarativeProps, DetailHeader, DetailSection, DetailField, SectionSummary, SectionIndicator, DrawerForm } from "./patterns/Drawer/Drawer";
+export { ActivityPanel } from "./patterns/ActivityPanel/ActivityPanel";
+export type { ActivityPanelProps, UpcomingRun } from "./patterns/ActivityPanel/ActivityPanel";
 export { ProfilePanel } from "./patterns/ProfilePanel/ProfilePanel";
 export type { ProfilePanelProps, ProfileAction, ProfileGauge, ProfileSectionProps, ProfileItem, ProfileScheduleItem, ProfileMoreItem, ProfileStat } from "./patterns/ProfilePanel/ProfilePanel";
 export { Table } from "./components/Table/Table";

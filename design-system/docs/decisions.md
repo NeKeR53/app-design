@@ -5614,6 +5614,32 @@
 - Options écartées : une ligne avec icône, taille et date (retour au « libellé : valeur ») ; étendre `ImageThumbnail` (elle agrandit sur place, elle n'ouvre pas à droite) ; étendre `AttachmentChip` (une pièce avant l'envoi).
 - Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `Sortes`, `ADroiteDuTexte`, `Etats`, `Arrivee`.
 
+## D-783 — ActivityPanel : à droite d'une conversation, le suivi
+- Date : 2026-12-22
+- Portée : nouveau pattern `ActivityPanel` ; usage `activity` de la zone droite. Version majeure 8.0.0.
+- Décision :
+  - À droite d'une conversation se montre le suivi, pas la fiche.
+  - Il a une seule liste : les tâches en cours, puis les automatisations, de la plus proche à la plus lointaine. Dessous, les fichiers produits, en vignettes.
+  - Un assistant qui suit plusieurs agents montre les tâches de tous, avec leur icône, et trois automatisations au plus. Une automatisation en échec se montre toujours.
+  - Aucun titre de section, aucune ligne « sujet … valeur ».
+- Décision contredite : D-706 (l'interlocuteur prend `ProfilePanel` à droite) ; la fiche s'ouvre maintenant à la demande (D-785).
+- Raison : pendant une conversation, on veut savoir ce qui tourne, ce qui arrive et ce qui est prêt. On règle un agent rarement.
+- Options écartées : trois sections titrées ; un onglet par sujet ; `EventTimeline` (il raconte le passé).
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `UnAgent`, `PlusieursAgents`, `UnFichierArrive`, `Vide`.
+
+## D-784 — BackgroundTasks : un repère, ou l'icône de celui qui travaille
+- Date : 2026-12-22
+- Portée : BackgroundTasks, ActivityPanel. Version majeure 8.0.0.
+- Décision :
+  - Chaque tâche en cours porte un repère de 14 px, un anneau qui tourne. L'app peut le remplacer par `icon` : celui qui fait la tâche.
+  - Une tâche tient sur une ligne de 40 px : libellé, étape, durée, arrêt. L'étape passe après le libellé et se coupe d'abord.
+  - Une seule minuterie sert toutes les durées ; seul leur texte se redessine.
+  - Les tâches d'une conversation vont dans le suivi, plus dans la zone du bas.
+- Décision contredite : D-719 (aucune icône devant une tâche). Une icône revient, avec un autre sens : elle dit qui travaille, pas le type de la tâche. `kind` reste sans effet. D-472 est précisée (l'étape était sous le libellé).
+- Raison : dans le suivi, une tâche en cours et une automatisation à venir se suivent ; le repère les distingue. Un assistant mêle plusieurs agents ; sans icône, on ne sait pas qui fait quoi.
+- Options écartées : une icône par type ; un point de couleur ; une roue de chargement.
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `EnCours`, `AvecIcones`.
+
 ## D-787 — Mouvement d'une liste courte
 - Date : 2026-12-22
 - Portée : `src/lib/listMotion.ts` ; FileThumbnail, BackgroundTasks, ActivityPanel, ProfilePanel.

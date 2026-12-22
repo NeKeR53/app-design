@@ -283,6 +283,7 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { 
       aria-label={zone.label || undefined}
       data-socle-zone={`workspace-${zone.placement}`}
       data-workspace-zone={zone.placement}
+      {...(header ? { "data-zone-headed": "" } : {})}
       onKeyDown={onKeyDown}
       style={center ? undefined : style}
       className={cx(

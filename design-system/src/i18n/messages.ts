@@ -682,6 +682,27 @@ export interface SocleMessages {
   tasksFinished: (count: number) => string;
   /** Résumé : tâches en échec, en `--danger`. */
   tasksFailed: (count: number) => string;
+  /* ActivityPanel (D-783) */
+  /** Bouton qui lance une automatisation sans attendre son heure. */
+  activityRun: (title: string) => string;
+  /** Rien en cours, rien à venir, aucun fichier. */
+  activityEmpty: string;
+  /** Nom de la liste : tâches en cours, puis automatisations. */
+  activityList: string;
+  activityFiles: string;
+  /** Mène aux automatisations que le suivi ne montre pas. */
+  activitySeeAll: string;
+  /* ProfilePanel (D-785) */
+  /** Bouton à côté du nom, qui ouvre la fiche. */
+  profileSettings: (name: string) => string;
+  profileMission: string;
+  profileColor: string;
+  /** Nom d'un repère sur l'échelle des heures. */
+  profileHour: (title: string) => string;
+  profileAdd: string;
+  profileAddRule: string;
+  /** Nom d'une règle, d'après son rang. */
+  profileRule: (rank: number) => string;
   /* ChoicePrompt (D-377) */
   choiceQuestion: string;
   choicePermission: string;
@@ -1368,6 +1389,18 @@ export const frenchMessages: SocleMessages = {
   taskStopped: "Arrêtée",
   tasksFinished: (n) => `${n} terminée${s(n)}`,
   tasksFailed: (n) => `${n} en échec`,
+  activityRun: (t) => `Lancer maintenant : ${t}`,
+  activityEmpty: "Rien pour l'instant",
+  activityList: "En cours et à venir",
+  activityFiles: "Fichiers produits",
+  activitySeeAll: "Tout voir",
+  profileSettings: (n) => `Régler ${n}`,
+  profileMission: "Mission",
+  profileColor: "Couleur",
+  profileHour: (t) => `Heure de ${t}`,
+  profileAdd: "Ajouter",
+  profileAddRule: "Ajouter une règle",
+  profileRule: (n) => `Règle ${n}`,
   workTool: (name) => `Outil en cours : ${name}`,
   workWriting: "Rédaction en cours",
   workApproval: "Autorisation requise",

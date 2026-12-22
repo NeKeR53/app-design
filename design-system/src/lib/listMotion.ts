@@ -54,9 +54,12 @@ export function useListMotion(ref: RefObject<HTMLElement | null>, ids: readonly 
     const { items, places } = read(root);
     known.current = places;
     if (!before || prefersLessMotion()) return;
+    const own = new Set(key.split("\n"));
     for (const [id, el] of items) {
       const from = before.get(id);
       const to = places.get(id)!;
+      // Une liste posée dedans (des vignettes sous des lignes) suit le mouvement, et anime elle-même ses arrivées.
+      if (!from && !own.has(id)) continue;
       if (!from) el.animate([ENTER[enter], {}], { duration: enter === "drop" ? 460 : MOTION_MS, easing: MOTION_EASE });
       else if (from.x !== to.x || from.y !== to.y)
         el.animate([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, {}], { duration: MOTION_MS, easing: MOTION_EASE });

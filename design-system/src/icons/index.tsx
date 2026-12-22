@@ -89,6 +89,8 @@ export const ICON_NAMES = [
   "GitPullRequest",
   "VolumeX",
   "ArrowRight",
+  "Play",
+  "SlidersHorizontal",
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -503,3 +505,7 @@ export const VolumeX = icon(
   <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM22 9l-6 6M16 9l6 6" />,
   "VolumeX",
 );
+/** Lancer maintenant (D-783). */
+export const Play = icon(<path d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z" />, "Play");
+/** Régler une fiche sur place (D-785). */
+export const SlidersHorizontal = icon(<path d="M20 7h-9M14 17H5M17 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6M7 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6" />, "SlidersHorizontal");
