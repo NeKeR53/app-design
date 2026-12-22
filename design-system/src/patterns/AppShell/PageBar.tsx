@@ -9,6 +9,16 @@ import { createPortal } from "react-dom";
 import type { Hue } from "../../lib/hue";
 import type { TabItem } from "../../components/Tabs/Tabs";
 
+/** Réglages de l'objet affiché (un agent, une page), à côté de son nom (D-765). */
+export interface PageSettings {
+  /** Ouvre ou ferme les réglages : panneau, fenêtre ou page, au choix de l'app. */
+  onPress: () => void;
+  /** Nom du bouton et info-bulle. Défaut : « Réglages : {nom} ». */
+  label?: string;
+  /** Les réglages sont affichés : le bouton est marqué. */
+  isOpen?: boolean;
+}
+
 export interface PageBarProps {
   /** Nom de la page, dans la barre supérieure. Remplace `pageTitle` d'AppShell. */
   title: string;
@@ -21,6 +31,8 @@ export interface PageBarProps {
   activeView?: string;
   onViewChange?: (id: string) => void;
   onViewClose?: (id: string) => void;
+  /** Réglages de l'objet affiché : un bouton à côté de son nom (D-765). */
+  settings?: PageSettings;
   /** Actions de la page : `ActionBar zone="topbar"` (D-222). Rendues avant celles d'AppShell. */
   actions?: ReactNode;
   /** Contenu du panneau de détail de la page ; sans lui, ni colonne ni bouton (D-018). */
@@ -41,6 +53,7 @@ export interface PageBarState {
   views: TabItem[] | undefined;
   activeView: string | undefined;
   closableViews: boolean;
+  settings: { label: string | undefined; isOpen: boolean | undefined } | undefined;
   hasDetail: boolean;
   detailWidth: "default" | "form" | undefined;
   detailExpandable: boolean | undefined;
@@ -51,6 +64,7 @@ export interface PageBarState {
 export interface PageBarCallbacks {
   onViewChange?: (id: string) => void;
   onViewClose?: (id: string) => void;
+  onSettings?: () => void;
   onDetailOpenChange?: (isOpen: boolean) => void;
 }
 
@@ -90,11 +104,11 @@ export function usePageBarHost(zones: HTMLElement | null = null) {
 }
 
 /** La page remplit la barre du haut d'AppShell (D-498). Hors d'AppShell, ne rend rien. */
-export function PageBar({ title, icon, hue, views, activeView, onViewChange, onViewClose, actions, detail, detailWidth, detailExpandable, isDetailOpen, onDetailOpenChange, contentFrame }: PageBarProps) {
+export function PageBar({ title, icon, hue, views, activeView, onViewChange, onViewClose, settings, actions, detail, detailWidth, detailExpandable, isDetailOpen, onDetailOpenChange, contentFrame }: PageBarProps) {
   const host = useContext(PageBarContext);
   // Les rappels changent à chaque rendu : ils passent par une référence, sans redessiner la barre.
   useLayoutEffect(() => {
-    if (host) host.callbacks.current = { ...(onViewChange ? { onViewChange } : {}), ...(onViewClose ? { onViewClose } : {}), ...(onDetailOpenChange ? { onDetailOpenChange } : {}) };
+    if (host) host.callbacks.current = { ...(onViewChange ? { onViewChange } : {}), ...(onViewClose ? { onViewClose } : {}), ...(settings ? { onSettings: settings.onPress } : {}), ...(onDetailOpenChange ? { onDetailOpenChange } : {}) };
   });
   const state: PageBarState = {
     title,
@@ -103,6 +117,7 @@ export function PageBar({ title, icon, hue, views, activeView, onViewChange, onV
     views: views?.map((v) => ({ ...v })),
     activeView,
     closableViews: Boolean(onViewClose),
+    settings: settings ? { label: settings.label, isOpen: settings.isOpen } : undefined,
     hasDetail: Boolean(detail),
     detailWidth,
     detailExpandable,

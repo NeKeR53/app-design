@@ -20,6 +20,7 @@ export const germanMessages: SocleMessages = {
 	closeDetail: "Details schließen",
 	detailWidth: "Breite des Detailbereichs",
 	sidebarWidth: "Breite des Menüs",
+	pageSettings: (name) => `Einstellungen: ${name}`,
 	expandDetail: "Detailbereich vergrößern",
 	more: "Mehr",
 	/* Workspace */
@@ -33,6 +34,7 @@ export const germanMessages: SocleMessages = {
 	restoreWindow: "Wiederherstellen",
 	closeWindow: "Schließen",
 	/* Sidebar */
+	search: "Suchen",
 	mainNavigation: "Hauptnavigation",
 	expandItem: (l) => `${l} erweitern`,
 	collapseItem: (l) => `${l} reduzieren`,

@@ -10,7 +10,7 @@
 ### Inspiration
 - **Référence principale** : l'application desktop Claude. On reprend sa structure et son comportement :
   - un AppShell à trois colonnes (sidebar, contenu, panneau de détail) ;
-  - une sidebar repliable, qui revient en overlay au survol ;
+  - une sidebar repliable en colonne d'icônes (D-761) ;
   - des sections repliables, avec des éléments imbriqués sur deux lignes ;
   - un en-tête minimaliste ;
   - des réglages dans un espace à part, avec recherche, groupes et lignes pleine largeur ;
@@ -57,7 +57,7 @@
 - **Les deux modes** sont pris en charge. Par défaut, l'app suit le système, avec un choix manuel dans les réglages (D-005).
 
 ### Formats
-- **Bureau et tablette** : sidebar repliable, qui revient en overlay au survol.
+- **Bureau et tablette** : sidebar repliable en colonne d'icônes de 52 px (D-761).
 - **Mobile** : barre d'onglets en bas avec « Plus », qui ouvre le menu complet dans une feuille (D-003).
 
 ### Clavier et souris

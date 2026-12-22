@@ -226,8 +226,8 @@ export const SousPagesDeplieesParDefaut: Story = {
   },
 };
 
-/** Une action épinglée du titre de section reste visible au repos et ouvre son menu de choix (D-625). */
-export const ActionEpinglee: Story = {
+/** Les actions du titre de section sont visibles au repos ; l'une ouvre un menu de choix (D-625, D-763). */
+export const ActionsDuTitre: Story = {
   render: () => (
     <div className="h-[420px] w-(--side-w)">
       <Sidebar selectedId="a0" onSelectionChange={() => {}} account={<Sidebar.Account name="Camille Martin" onSettings={() => {}} />}>
@@ -239,7 +239,6 @@ export const ActionEpinglee: Story = {
             {
               icon: <MoreHorizontal />,
               label: "Trier et regrouper",
-              pinned: true,
               menu: (
                 <DropdownMenu.Section selectionMode="single" selectedKeys={["recent"]}>
                   <DropdownMenu.Item id="product" label="Regrouper par produit" />
@@ -258,9 +257,8 @@ export const ActionEpinglee: Story = {
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    // Au repos : l'action épinglée est là, l'autre attend le survol.
     await expect(c.getByRole("button", { name: "Trier et regrouper" })).toBeVisible();
-    await expect(c.queryByRole("button", { name: "Nouvelle session" })).toBeNull();
+    await expect(c.getByRole("button", { name: "Nouvelle session" })).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Trier et regrouper" }));
     await waitFor(() => expect(body().getByRole("menuitemradio", { name: "Trier par activité récente" })).toHaveAttribute("aria-checked", "true"));
     await userEvent.keyboard("{Escape}");
@@ -320,7 +318,7 @@ export const EtatEnTete: Story = {
     // L'icône tombe dans la colonne des icônes d'un élément.
     const ref = c.getByRole("row", { name: /^Élément de référence/ }).querySelector("svg")!.getBoundingClientRect();
     const icon = c.getByRole("img", { name: "Conversation" }).getBoundingClientRect();
-    await expect(Math.round(icon.left)).toBe(Math.round(ref.left));
+    await expect(Math.abs(icon.left + icon.width / 2 - ref.left - ref.width / 2)).toBeLessThanOrEqual(1);
     await expect(c.getByRole("img", { name: "Arrêté" }).className).toContain("text-danger");
   },
 };
@@ -390,7 +388,7 @@ export const HauteurStable: Story = {
 };
 
 /**
- * Écart entre les lignes (D-395) : le fond de survol d'une ligne ne touche ni le fond ni l'anneau de focus
+ * Écart entre les lignes (D-395, D-760) : le fond de survol d'une ligne ne touche ni le fond ni l'anneau de focus
  * de la ligne sélectionnée juste au-dessus ; l'info-bulle d'un titre coupé s'ouvre à droite de la ligne,
  * sans couvrir les lignes voisines.
  */
@@ -419,13 +417,6 @@ export const EcartEntreLignes: Story = {
     const first = c.getByRole("row", { name: /^Vérification/ });
     const second = c.getByRole("row", { name: /^Cartes de builds/ });
     const title = within(second).getByText(/^Cartes de builds/);
-    // Fond d'une ligne : sa boîte moins l'écart transparent du haut et du bas.
-    const fill = (el: Element) => {
-      const r = el.getBoundingClientRect();
-      const st = getComputedStyle(el);
-      return { top: r.top + parseFloat(st.borderTopWidth), bottom: r.bottom - parseFloat(st.borderBottomWidth) };
-    };
-    await expect(getComputedStyle(first).backgroundClip).toBe("padding-box");
     // Info-bulle du titre coupé : à droite de la ligne, pas sur la ligne suivante.
     await userEvent.hover(title);
     const tip = await waitFor(() => body().getByRole("tooltip"), { timeout: 2000 });
@@ -439,10 +430,10 @@ export const EcartEntreLignes: Story = {
     await waitFor(() => expect(first).toHaveAttribute("data-focus-visible", "true"));
     await userEvent.hover(second);
     await waitFor(() => expect(second).toHaveAttribute("data-hovered", "true"));
-    // 4 px entre les deux fonds ; l'anneau (2 px), posé sur le bord du fond, ne déborde pas dans l'écart.
-    await expect(fill(second).top - fill(first).bottom).toBeGreaterThanOrEqual(4);
+    // 1 px entre les deux fonds (D-760) ; l'anneau est tracé dans la ligne, il ne touche pas la suivante.
+    await expect(Math.round(second.getBoundingClientRect().top - first.getBoundingClientRect().bottom)).toBe(1);
     const st = getComputedStyle(first);
-    await expect(parseFloat(st.outlineWidth) + parseFloat(st.outlineOffset)).toBeLessThanOrEqual(-parseFloat(st.borderBottomWidth));
+    await expect(parseFloat(st.outlineWidth) + parseFloat(st.outlineOffset)).toBeLessThanOrEqual(0);
   },
 };
 
@@ -512,7 +503,7 @@ export const PointsDeMemeTaille: Story = {
 
 const created = fn();
 
-/** « + » sur le titre d'une section : au survol seulement, il ne replie pas la section (D-392). */
+/** « + » sur le titre d'une section : visible au repos, il ne replie pas la section (D-763). */
 export const ActionDeSection: Story = {
   render: () => (
     <div className="h-[240px] w-(--side-w)">
@@ -526,9 +517,7 @@ export const ActionDeSection: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const header = c.getByRole("row", { name: /^Conversations/ });
-    await expect(within(header).queryByRole("button", { name: "Nouvelle conversation" })).toBeNull();
-    await userEvent.hover(header);
-    const plus = await waitFor(() => within(header).getByRole("button", { name: "Nouvelle conversation" }));
+    const plus = within(header).getByRole("button", { name: "Nouvelle conversation" });
     await expect(plus).toBeVisible();
     await userEvent.click(plus);
     await expect(created).toHaveBeenCalled();

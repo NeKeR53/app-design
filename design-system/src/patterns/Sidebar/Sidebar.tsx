@@ -1,9 +1,9 @@
 /*
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
- * licence Apache 2.0. Spec : Sidebar.spec.md (v1 et v2 ; pied : D-230 à D-232).
+ * licence Apache 2.0. Spec : Sidebar.spec.md (pied : D-230 à D-232 ; bande ouverte ou repliée : D-760 à D-767).
  */
 import { RowActions } from "../../lib/rowActivity";
-import { Children, cloneElement, createContext, isValidElement, memo, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject, type SyntheticEvent } from "react";
+import { Children, cloneElement, createContext, isValidElement, memo, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { Button, Tree, TreeItem, TreeItemContent } from "react-aria-components/Tree";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
@@ -14,9 +14,13 @@ import { Spinner } from "../../components/Spinner/Spinner";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { DropdownMenu, useRowMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { Tooltip } from "../../components/Tooltip/Tooltip";
-import { Avatar, type AvatarProps } from "../../components/Avatar/Avatar";
+import type { AvatarProps } from "../../components/Avatar/Avatar";
 import { HintTooltip, OverflowTooltip } from "../../components/Tooltip/OverflowTooltip";
 import { InlineEdit } from "../../components/InlineEdit/InlineEdit";
+import { SidebarHost } from "./sidebarHost";
+import { SidebarMark } from "./SidebarMark";
+import { SearchButton, type SidebarSearch } from "./SidebarSearch";
+import { useSlidingSelection } from "./slidingSelection";
 
 /* ---------- Types ---------- */
 export interface SidebarAction {
@@ -26,8 +30,8 @@ export interface SidebarAction {
   /** Si fourni, l'action ouvre ce menu (`DropdownMenu.Item`…), par exemple pour « … ». */
   menu?: ReactNode;
   /**
-   * Toujours visible, pas seulement au survol (D-625). Pour une action du titre de section qui montre un réglage de la
-   * liste, comme un filtre ou un tri. Les autres actions de la ligne restent au survol.
+   * Toujours visible, pas seulement au survol (D-625), sur la ligne d'un élément ou d'une section d'entité. Sans effet
+   * sur le titre d'une section : ses actions sont toujours visibles (D-763).
    */
   pinned?: boolean;
 }
@@ -39,10 +43,20 @@ export interface SidebarItemProps {
   /** Teinte de l'icône, propre à la section (D-466). Visible avec `SocleProvider color="tinted"`. */
   hue?: Hue;
   label: string;
-  /** Compteur gris ; « 99+ » au-delà de 99 (D-044). Exclu avec `indicator`. */
+  /**
+   * Carré d'identité de 20 px autour de l'icône (D-764) : l'élément est un agent, une personne ou un compte, pas une
+   * page. `hue` donne sa couleur ; sans elle, le carré est à l'encre du texte. `logo` : l'icône est un logo de marque,
+   * sur fond clair.
+   */
+  tile?: "hue" | "logo";
+  /** Ce qui attend l'utilisateur, en couleur d'accent ; « 99+ » au-delà de 99 (D-044, D-766). */
   count?: number;
-  /** Indicateur permanent (D-055). Exclu avec `count`. */
-  indicator?: "external" | "locked" | "activity";
+  /**
+   * Indicateur permanent (D-055, D-764). `activity` : au travail ; `waiting` : attend l'utilisateur. Avec `tile`, ces
+   * deux états sont un anneau autour du carré, et `count` reste affiché ; sans `tile`, un point à droite, à la place de
+   * `count`.
+   */
+  indicator?: "external" | "locked" | "activity" | "waiting";
   /** Deux actions au plus, au survol (D-053, D-054). */
   actions?: SidebarAction[];
   /** L'élément va dans la barre d'onglets mobile (D-003, D-019). Lu par AppShell. */
@@ -111,11 +125,17 @@ export interface SidebarTreeItemProps {
 export interface SidebarSectionProps {
   id: string;
   title: string;
-  /** Éléments affichés avant « Afficher plus (n) » (D-045). */
+  /** Éléments affichés avant « Afficher plus (n) » (D-045). Défaut : 5 ; aucune limite avec `placement="bottom"`. */
   limit?: number;
   /**
-   * Actions du titre de la section, à droite : boutons-icônes de 22 px, deux au plus, par exemple « + » pour créer un
-   * élément de la section. Visibles au survol, au focus clavier et menu ouvert, comme celles d'un élément (D-386, D-392).
+   * `bottom` : section calée en bas de la bande, au-dessus du pied, sous un filet (D-763). Pour les agents. Elle prend
+   * la moitié de la hauteur au plus, puis défile seule ; son titre et ses actions restent en place.
+   */
+  placement?: "bottom";
+  /**
+   * Actions du titre de la section, à droite : boutons-icônes, deux au plus, par exemple « + » pour créer un élément.
+   * Toujours visibles (D-763). Bande repliée, elles prennent la place du titre. Sur une section d'entité : au survol, au
+   * focus clavier et menu ouvert, comme celles d'un élément.
    */
   actions?: SidebarAction[];
   /** @deprecated Sans effet depuis 2.6.0 : toute section qui déborde défile seule (D-623). */
@@ -140,7 +160,7 @@ export interface SidebarAccountProps {
   name: string;
   /** Plan ou rôle, en gris. */
   detail?: string;
-  /** Initiales ou image. Défaut : initiales du nom. */
+  /** Lettre ou image, dans un carré de 20 px. Défaut : première lettre du nom. */
   avatar?: ReactNode;
   onSettings: () => void;
   /** Entrées du menu du compte (D-046). Sans entrée : simple étiquette. */
@@ -170,6 +190,11 @@ export interface SidebarProps {
   /** Page courante. */
   selectedId: string;
   onSelectionChange: (id: string) => void;
+  /**
+   * Recherche de l'app (D-760). AppShell la place à côté du bouton de repli ; bande repliée, une icône en tête. L'app
+   * ouvre sa palette de commandes dans `onPress` et écoute elle-même le raccourci.
+   */
+  search?: SidebarSearch;
   /** Pied : compte et réglages. */
   account: ReactElement<SidebarAccountProps>;
   /** Entrées fixes du bas, au-dessus du compte : des `Sidebar.Item`, 3 au plus (D-230). */
@@ -223,8 +248,11 @@ function useCurrentPageRef(id: string) {
 }
 
 /* ---------- Sidebar ---------- */
-export function Sidebar({ selectedId, onSelectionChange, account, footer, workspace, children }: SidebarProps) {
+export function Sidebar({ selectedId, onSelectionChange, search, account, footer, workspace, children }: SidebarProps) {
   const m = useMessages();
+  const host = useContext(SidebarHost);
+  // Bande repliée (D-761) : les mêmes lignes, sans leur texte.
+  const rail = host === "rail";
   // Clic droit, appui long sur tactile, Maj+F10 ou touche Menu : menu « … » de l'élément (D-007, D-053).
   const { rowMenuProps, onKey: onRowMenuKey } = useRowMenu();
   // Ce que l'utilisateur a déplié ou replié est mémorisé (D-007, D-043, D-056) ;
@@ -232,8 +260,10 @@ export function Sidebar({ selectedId, onSelectionChange, account, footer, worksp
   const [open, setOpen] = useStoredState<Record<string, boolean>>("sidebar:open", {});
   const [more, setMore] = useStoredState<Record<string, boolean>>("sidebar:show-all", {});
 
-  const { sections, ancestors, expandable, preferred } = useMemo(() => {
+  const { sections, entities, ancestors, expandable, preferred, ids } = useMemo(() => {
     const sections = new Set<string>();
+    const entities = new Set<string>();
+    const ids: string[] = [];
     const expandable = new Set<string>();
     // Éléments ouverts dépliés par l'app (`defaultExpanded`, D-420), relus à chaque rendu, jamais mémorisés.
     const preferred = new Set<string>();
@@ -241,19 +271,24 @@ export function Sidebar({ selectedId, onSelectionChange, account, footer, worksp
     walk([children, footer], (el, parents) => {
       const id = el.props.id;
       if (!id) return;
-      if ((el.type as { [SECTION_MARK]?: boolean })[SECTION_MARK]) sections.add(id);
+      ids.push(id);
+      if ((el.type as { [SECTION_MARK]?: boolean })[SECTION_MARK]) {
+        sections.add(id);
+        if ((el.props as { avatar?: unknown }).avatar) entities.add(id);
+      }
       else if (el.props.children && typeof el.props.children !== "string") expandable.add(id);
       if (el.props.defaultExpanded) preferred.add(id);
       if (id === selectedId) ancestors = parents;
     });
-    return { sections, ancestors, expandable, preferred };
+    return { sections, entities, ancestors, expandable, preferred, ids: ids.join("\u0001") };
   }, [children, footer, selectedId]);
 
   const byDefault = (id: string) => sections.has(id) || ancestors.includes(id) || preferred.has(id);
   const isExpanded = (id: string) => open[id] ?? byDefault(id);
+  // Bande repliée : le titre d'une section n'est plus là pour la déplier, ses éléments restent donc visibles (D-761).
   const expandedKeys = useMemo(
-    () => new Set<Key>([...sections, ...expandable].filter((id) => open[id] ?? (sections.has(id) || ancestors.includes(id) || preferred.has(id)))),
-    [sections, expandable, open, ancestors, preferred],
+    () => new Set<Key>([...sections, ...expandable].filter((id) => (rail && sections.has(id) && !entities.has(id)) || (open[id] ?? (sections.has(id) || ancestors.includes(id) || preferred.has(id))))),
+    [sections, entities, expandable, open, ancestors, preferred, rail],
   );
 
   // Contexte stable tant que la sélection, ce qui est déplié et la forme du menu ne changent pas (D-693) : un nouveau
@@ -284,7 +319,7 @@ export function Sidebar({ selectedId, onSelectionChange, account, footer, worksp
     if (key === undefined) return;
     const id = String(key);
     // Lignes techniques : titre de section, « Afficher plus », ligne résumé.
-    if (sections.has(id)) return ctx.toggle(id);
+    if (sections.has(id)) return rail && !entities.has(id) ? undefined : ctx.toggle(id);
     if (id.endsWith("::more")) return ctx.setShowAll(id.slice(0, -6), !ctx.showAll(id.slice(0, -6)));
     if (id.endsWith("::summary")) return ctx.toggle(id.slice(0, -9));
     // Un clic sur l'élément sélectionné ne fait rien (D-039).
@@ -304,6 +339,7 @@ export function Sidebar({ selectedId, onSelectionChange, account, footer, worksp
     onExpandedChange: (keys: Set<Key>) => {
       const next = { ...open };
       for (const id of [...sections, ...expandable]) {
+        if (rail && sections.has(id) && !entities.has(id)) continue;
         const now = keys.has(id);
         if (now !== isExpanded(id)) next[id] = now;
       }
@@ -317,10 +353,16 @@ export function Sidebar({ selectedId, onSelectionChange, account, footer, worksp
   // sans élément ne coûte pas un arbre de plus.
   type Group = { section: boolean; entity?: boolean; title?: string | undefined; nodes: ReactNode[] };
   const groups: Group[] = [];
+  // Sections calées en bas (D-763) : les agents.
+  const bottom: Group[] = [];
   for (const child of Children.toArray(children)) {
     const isSection = isValidElement<AnyProps>(child) && Boolean((child.type as { [SECTION_MARK]?: boolean })[SECTION_MARK]);
     const entity = isSection && Boolean((child as ReactElement<{ avatar?: unknown }>).props.avatar);
     const title = isSection ? (child as ReactElement<AnyProps>).props.title : undefined;
+    if (isSection && (child as ReactElement<SidebarSectionProps>).props.placement === "bottom") {
+      bottom.push({ section: true, title, nodes: [child] });
+      continue;
+    }
     const last = groups[groups.length - 1];
     if (entity && last?.entity) {
       last.nodes.push(child);
@@ -336,31 +378,56 @@ export function Sidebar({ selectedId, onSelectionChange, account, footer, worksp
     if (isValidElement<AnyProps>(c) && !(c.props.id && hidden.has(c.props.id))) hasFooter = true;
   });
 
+  const navRef = useRef<HTMLElement>(null);
+  const glideRef = useRef<HTMLSpanElement>(null);
+  useSlidingSelection(navRef, glideRef, selectedId, ids);
+  const scroller = cx("overflow-auto px-2 outline-none", rail ? "[scrollbar-width:none]" : "[scrollbar-width:thin]");
+
   return (
     <SidebarCtx.Provider value={ctx}>
       <nav
+        ref={navRef}
         aria-label={m.mainNavigation}
-        className="socle-side flex h-full min-h-0 flex-col bg-surface-side font-sans text-md text-fg"
+        data-sidebar-rail={rail || undefined}
+        style={NAV_SIZES}
+        className="socle-side relative isolate flex h-full min-h-0 flex-col bg-surface-side font-sans text-md text-fg"
         {...rowMenuProps}
         onKeyDownCapture={(e) => onRowMenuKey(e)}
       >
-        <div className="flex min-h-0 flex-1 flex-col pt-1.5 pb-1.5">
+        {/* Fond prêté pendant un changement de page : il glisse d'une ligne à l'autre, sous les lignes (D-762). */}
+        <span ref={glideRef} aria-hidden data-sidebar-glide="" className="pointer-events-none absolute top-0 left-0 -z-10 rounded-md bg-selected opacity-0" />
+        {search && host !== "bar" && (
+          <div className="flex shrink-0 px-2 pt-2">
+            <SearchButton {...search} iconOnly={rail} />
+          </div>
+        )}
+        <div className="flex min-h-[60px] flex-1 flex-col pt-1 pb-1.5">
           {groups.map((group, index) =>
             group.section ? (
               // Une section : à sa hauteur, elle rétrécit au besoin et défile en elle-même.
-              <Tree key={index} {...treeProps} aria-label={group.title ?? m.mainNavigation} data-sidebar-section="" className="min-h-0 shrink overflow-auto px-1.5 outline-none [scrollbar-width:thin]">
+              <Tree key={index} {...treeProps} aria-label={group.title ?? m.mainNavigation} data-sidebar-section="" className={cx("min-h-0 shrink", scroller)}>
                 {group.nodes}
               </Tree>
             ) : (
-              // Entrées hors section : en place ; elles ne défilent elles-mêmes qu'au-delà de la moitié du menu.
-              <Tree key={index} {...treeProps} aria-label={m.mainNavigation} data-sidebar-fixed="" className="max-h-[50%] shrink-0 overflow-auto px-1.5 outline-none">
+              // Entrées hors section : seules, elles ont toute la hauteur ; suivies d'une section, elles restent en place
+              // et ne défilent elles-mêmes qu'au-delà de la moitié de cette zone.
+              <Tree key={index} {...treeProps} aria-label={m.mainNavigation} data-sidebar-fixed="" className={cx(groups.length > 1 ? "max-h-[50%] shrink-0" : "min-h-0 shrink", scroller)}>
                 {group.nodes}
               </Tree>
             ),
           )}
         </div>
+        {bottom.length > 0 && (
+          <div className="flex max-h-[52%] min-h-0 shrink-0 flex-col border-t border-line pt-1.5 pb-2">
+            {bottom.map((group, index) => (
+              <Tree key={index} {...treeProps} aria-label={group.title ?? m.mainNavigation} data-sidebar-section="" className={cx("min-h-0 shrink", scroller)}>
+                {group.nodes}
+              </Tree>
+            ))}
+          </div>
+        )}
         {/* Pied (D-232) : entrées fixes, espace de travail, compte ; un seul trait au-dessus. */}
-        <div className="flex flex-col gap-0.5 border-t border-line px-1.5 py-2">
+        <div className="flex shrink-0 flex-col border-t border-line px-2 py-1.5">
           {hasFooter && (
             <Tree {...treeProps} aria-label={m.footerNavigation} className="outline-none">
               {footer}
@@ -374,22 +441,67 @@ export function Sidebar({ selectedId, onSelectionChange, account, footer, worksp
   );
 }
 
+/** Ligne de 32 px dans la bande, à toutes les densités (D-760) ; elle suit la taille du texte. */
+const NAV_SIZES = { "--row-h": "round(calc(32px * var(--text-scale, 1)), 1px)" } as CSSProperties;
+
 /* ---------- Lignes ---------- */
 const rowBase = cx(
   // socle-nav-item : barre de l'entrée active si le thème le demande (navIndicator « bar », D-337).
-  "socle-nav-item group relative flex cursor-default items-center rounded-md text-fg outline-none select-none",
+  "socle-nav-item group relative mb-px flex cursor-default items-center rounded-md px-2 font-[470] text-fg outline-none select-none",
   "data-hovered:bg-hover data-hovered:text-fg",
-  // Sélection : fond fixe au survol (D-039).
-  "data-selected:bg-selected data-selected:text-fg data-selected:data-hovered:bg-selected",
+  // Sélection : fond fixe au survol (D-039). Il se retire (`--nav-selected`) pendant que le fond prêté glisse (D-762).
+  "data-selected:bg-(--nav-selected,var(--selected)) data-selected:font-[560] data-selected:text-fg data-selected:data-hovered:bg-(--nav-selected,var(--selected))",
   // Texte de l'entrée active : --side-selected-fg (D-337), repris par tout ce qui est en --fg dans la ligne.
   "data-selected:[--fg:var(--side-selected-fg)]",
-  // Écart entre deux lignes (D-395) : 2 px transparents en haut et en bas, dans la hauteur de la ligne ;
-  // le fond s'arrête au bord intérieur. Deux fonds voisins (survol, sélection) restent séparés de 4 px.
-  "border-y-2 border-transparent bg-clip-padding",
-  // Anneau de focus posé sur le bord du fond, dans la ligne : il ne touche jamais la ligne voisine (D-395).
+  // Anneau de focus posé dans la ligne : il ne touche jamais la ligne voisine (D-395).
   // Pas `focusRing` suivi d'un décalage : son `-outline-offset-1` l'emporterait.
-  "outline-focus data-focus-visible:outline-1 data-focus-visible:outline-solid data-focus-visible:-outline-offset-4",
+  "outline-focus data-focus-visible:outline-1 data-focus-visible:outline-solid data-focus-visible:-outline-offset-2",
 );
+
+/** Colonne des icônes : 20 px. Son centre est à 26 px du bord de la bande, ouverte ou repliée : rien ne saute (D-761). */
+const LEAD = "inline-grid w-5 shrink-0 place-items-center [&>svg]:size-[17px]";
+
+/** Bande repliée, élément sans icône : la première lettre de son nom, dans un carré. */
+function Letter({ text }: { text: string }) {
+  return (
+    <span aria-hidden className="inline-grid size-5 place-items-center rounded-sm bg-selected text-xs font-semibold text-fg-2">
+      {workspaceInitial(text)}
+    </span>
+  );
+}
+
+/** Bande repliée : compteur dans le coin de l'icône. */
+function CornerCount({ children }: { children: ReactNode }) {
+  return (
+    <span className="pointer-events-none absolute top-0 right-0 box-border grid h-4 min-w-4 place-items-center rounded-[5px] bg-accent px-1 text-[10px] leading-none font-semibold text-accent-fg tabular-nums">{children}</span>
+  );
+}
+
+/** Bande repliée : point ou petite icône d'état dans le coin de l'icône. */
+function CornerSign({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <span role="img" aria-label={label} className="pointer-events-none absolute top-1 right-1 grid place-items-center text-fg-2 [&>svg]:size-2.5">
+      {children}
+    </span>
+  );
+}
+
+/** Menu de la ligne : le dernier de ses deux boutons qui en ouvre un (en général « … »). */
+const rowMenuOf = (actions: SidebarAction[] | undefined) => actions?.slice(0, 2).reverse().find((a) => a.menu);
+
+/**
+ * Bande repliée : le menu « … » de la ligne reste au clic droit, à l'appui long et à Maj+F10. Son bouton n'est visible
+ * qu'au focus clavier ; il n'y a pas la place pour les autres actions (D-761).
+ */
+function CornerMenu({ label, menu }: { label: string; menu: ReactNode }) {
+  return (
+    <RowActions className="pointer-events-none absolute inset-y-0 right-0 flex items-center rounded-sm bg-surface-side opacity-0 focus-within:opacity-100">
+      <DropdownMenu label={label} placement="bottom start" trigger={<SmallAction action={{ icon: <MoreHorizontal />, label }} rowMenu />}>
+        {menu}
+      </DropdownMenu>
+    </RowActions>
+  );
+}
 
 /**
  * Trait et coude qui relient un enfant à son parent (D-042).
@@ -397,12 +509,12 @@ const rowBase = cx(
  * `Depth.Provider` posé par `withDepth`. Seule la ligne (`Item`, `TwoLine`) lit le contexte, au bon endroit (D-420).
  */
 function Connector({ depth, last }: { depth: number; last: boolean }) {
-  // Le trait couvre aussi l'écart transparent des lignes (D-395) : il reste continu d'un enfant à l'autre.
+  // Le trait couvre aussi le pixel qui sépare deux lignes : il reste continu d'un enfant à l'autre.
   if (depth === 0) return null;
   return (
-    <span aria-hidden className="pointer-events-none absolute -top-0.5 left-4 h-[calc(100%+4px)] w-3">
+    <span aria-hidden className="pointer-events-none absolute top-0 left-[18px] h-[calc(100%+1px)] w-3">
       {last ? (
-        <span className="absolute top-0 left-0 h-1/2 w-2 rounded-bl-[8px] border-b border-l border-tree-line" />
+        <span className="absolute top-0 left-0 h-1/2 w-2 rounded-bl-[6px] border-b border-l border-tree-line" />
       ) : (
         <>
           <span className="absolute top-0 left-0 h-full border-l border-tree-line" />
@@ -422,19 +534,23 @@ function withDepth(children: ReactNode, depth: number) {
   ));
 }
 
-/** Visibles aussi tant que leur menu est ouvert : il reste ancré à son bouton (appui long, Maj+F10). */
-function Actions({ actions }: { actions: SidebarAction[] }) {
+/**
+ * Au survol, au focus, et tant que leur menu est ouvert : il reste ancré à son bouton (appui long, Maj+F10).
+ * `always` : actions du titre d'une section, toujours visibles, plus grandes (D-763).
+ */
+function Actions({ actions, always = false }: { actions: SidebarAction[]; always?: boolean }) {
   const shown = actions.slice(0, 2);
   // Le dernier menu (en général « … ») s'ouvre aussi au clic droit, à l'appui long et à Maj+F10.
   const rowMenu = shown.map((a) => Boolean(a.menu)).lastIndexOf(true);
   const render = (a: SidebarAction) =>
     a.menu ? (
-      <DropdownMenu key={a.label} label={a.label} placement="bottom end" trigger={<SmallAction action={a} rowMenu={shown.indexOf(a) === rowMenu} />}>
+      <DropdownMenu key={a.label} label={a.label} placement="bottom end" trigger={<SmallAction action={a} rowMenu={shown.indexOf(a) === rowMenu} large={always} />}>
         {a.menu}
       </DropdownMenu>
     ) : (
-      <SmallAction key={a.label} action={a} />
+      <SmallAction key={a.label} action={a} large={always} />
     );
+  if (always) return <>{shown.map(render)}</>;
   const hover = shown.filter((a) => !a.pinned);
   const pinned = shown.filter((a) => a.pinned);
   return (
@@ -448,17 +564,20 @@ function Actions({ actions }: { actions: SidebarAction[] }) {
   );
 }
 
-/** Action imbriquée : 22 px, rayon 4 px (D-040, D-053). `shortcut` : raccourci que Socle gère lui-même (F2, D-489). */
-function SmallAction({ action, rowMenu, shortcut }: { action: SidebarAction; rowMenu?: boolean; shortcut?: string }) {
+/**
+ * Action imbriquée : 22 px, rayon 4 px (D-040, D-053) ; `large` : 28 px, pour le titre d'une section (D-763).
+ * `shortcut` : raccourci que Socle gère lui-même (F2, D-489).
+ */
+function SmallAction({ action, rowMenu, shortcut, large = false }: { action: SidebarAction; rowMenu?: boolean; shortcut?: string; large?: boolean }) {
   return (
     <Tooltip content={action.label} {...(shortcut ? { shortcut } : {})}>
       <Button
         aria-label={action.label}
         {...(rowMenu ? { "data-row-menu": "" } : {})}
         {...(action.onPress ? { onPress: action.onPress } : {})}
-        className={cx(buttonReset, "inline-grid size-[22px] place-items-center rounded-sm text-fg-2 data-hovered:bg-selected data-hovered:text-fg", focusRing)}
+        className={cx(buttonReset, "inline-grid shrink-0 place-items-center text-fg-2 data-hovered:bg-selected data-hovered:text-fg", large ? "size-7 rounded-md" : "size-[22px] rounded-sm", focusRing)}
       >
-        <span className="inline-grid size-3.5 place-items-center [&>svg]:size-3.5">{action.icon}</span>
+        <span className={cx("inline-grid place-items-center", large ? "size-4 [&>svg]:size-4" : "size-3.5 [&>svg]:size-3.5")}>{action.icon}</span>
       </Button>
     </Tooltip>
   );
@@ -469,6 +588,8 @@ const INDICATORS = {
   locked: { icon: <Lock size={14} />, label: "readOnly" },
   // Point gris qui pulse (D-395) : le vert se lisait comme « terminé ». Fixe si le système réduit les animations.
   activity: { icon: <span data-activity="" className="size-2 rounded-full bg-side-fg-3 animate-pulse motion-reduce:animate-none" />, label: "activity" },
+  // Attend l'utilisateur, sur un élément sans carré d'identité (D-764).
+  waiting: { icon: <span className="size-2 rounded-full bg-accent" />, label: "toDo" },
 } as const;
 
 /* ---------- Sidebar.Item ---------- */
@@ -476,10 +597,11 @@ const INDICATORS = {
  * Contenu d'une ligne, mémorisé (D-479) : React Aria rend à nouveau toutes les lignes quand la sélection change ;
  * une ligne dont les propriétés ne changent pas garde alors son icône, son libellé, ses info-bulles et ses actions.
  */
-const ItemBody = memo(function ItemBody({ depth, last, hue, icon, label, hasKids, isExpanded, indicator, count, actions }: {
+const ItemBody = memo(function ItemBody({ depth, last, hue, tile, icon, label, hasKids, isExpanded, indicator, count, actions }: {
   depth: number;
   last: boolean;
   hue: SidebarItemProps["hue"];
+  tile: SidebarItemProps["tile"];
   icon: ReactNode;
   label: string;
   hasKids: boolean;
@@ -489,12 +611,33 @@ const ItemBody = memo(function ItemBody({ depth, last, hue, icon, label, hasKids
   actions: SidebarItemProps["actions"];
 }) {
   const m = useMessages();
-  const ind = indicator ? { icon: INDICATORS[indicator].icon, label: m[INDICATORS[indicator].label] } : null;
+  const rail = useContext(SidebarHost) === "rail";
+  // Avec un carré d'identité, « au travail » et « attend » sont son anneau : rien à droite (D-764).
+  const ring = tile && (indicator === "activity" || indicator === "waiting") ? indicator : undefined;
+  const ind = indicator && !ring ? { icon: INDICATORS[indicator].icon, label: m[INDICATORS[indicator].label] } : null;
+  const countText = count === undefined || ind ? null : count > 99 ? "99+" : count;
+  const lead = tile ? (
+    <SidebarMark icon={icon} logo={tile === "logo"} {...(hue ? { hue } : {})} {...(ring ? { indicator: ring } : {})} />
+  ) : (
+    <span {...hueStyle(hue)} className={cx(LEAD, hue && "socle-hue")}>{rail && !icon ? <Letter text={label} /> : icon}</span>
+  );
+  if (rail) {
+    const menu = rowMenuOf(actions);
+    return (
+      <>
+        {lead}
+        <OverflowTooltip text={label} textClass="sr-only" beside />
+        {ind && <CornerSign label={ind.label}>{ind.icon}</CornerSign>}
+        {countText !== null && <CornerCount>{countText}</CornerCount>}
+        {menu && <CornerMenu label={menu.label} menu={menu.menu} />}
+      </>
+    );
+  }
   return (
     <>
       <Connector depth={depth} last={last} />
-      {depth === 0 && <span {...hueStyle(hue)} className={cx("mr-2 inline-grid w-4 shrink-0 place-items-center", hue && "socle-hue")}>{icon}</span>}
-      <OverflowTooltip text={label} beside />
+      {depth === 0 && lead}
+      <OverflowTooltip text={label} textClass={cx("min-w-0 truncate", depth === 0 && "ml-[9px]")} beside />
       {hasKids && (
         <Button slot="chevron" aria-label={isExpanded ? m.collapseItem(label) : m.expandItem(label)} className={cx(buttonReset, "ml-1 inline-grid size-4 place-items-center rounded-sm text-fg-3 data-hovered:bg-selected")}>
           <ChevronRight size={12} className={cx("shrink-0", isExpanded && "rotate-90")} />
@@ -502,13 +645,14 @@ const ItemBody = memo(function ItemBody({ depth, last, hue, icon, label, hasKids
       )}
       <span className="flex-1" />
       {ind && (
-        <HintTooltip label={ind.label} frameClass="mx-1 inline-grid place-items-center text-fg-3 group-data-selected:text-fg-2">
+        <HintTooltip label={ind.label} frameClass="ml-1 inline-grid w-[18px] shrink-0 place-items-center text-fg-3 group-data-selected:text-fg-2">
           {ind.icon}
         </HintTooltip>
       )}
-      {count !== undefined && !ind && (
-        <span className={cx("px-1 text-sm text-fg-3 tabular-nums group-data-selected:text-fg-2", Boolean(actions?.length) && "group-data-focus-visible:hidden group-data-hovered:hidden group-data-menu-open:hidden")}>
-          {count > 99 ? "99+" : count}
+      {countText !== null && (
+        // Un compteur dit ce qui attend l'utilisateur : couleur d'accent, le seul nombre de la bande (D-766).
+        <span className={cx("ml-1 min-w-[18px] shrink-0 text-center text-sm font-semibold text-accent-text tabular-nums", Boolean(actions?.length) && "group-data-focus-visible:hidden group-data-hovered:hidden group-data-menu-open:hidden")}>
+          {countText}
         </span>
       )}
       {actions?.length ? <Actions actions={actions} /> : null}
@@ -516,17 +660,18 @@ const ItemBody = memo(function ItemBody({ depth, last, hue, icon, label, hasKids
   );
 });
 
-function Item({ id, icon, hue, label, count, indicator, actions, children }: SidebarItemProps) {
+function Item({ id, icon, hue, tile, label, count, indicator, actions, children }: SidebarItemProps) {
   const { depth, last } = useContext(Depth);
+  const rail = useContext(SidebarHost) === "rail";
   const hidden = useContext(HiddenNavIds);
   const currentRef = useCurrentPageRef(id);
   if (hidden.has(id)) return null;
   const hasKids = Boolean(children);
   return (
-    <TreeItem ref={currentRef} id={id} textValue={label} className={cx(rowBase, "h-(--row-h)", depth > 0 ? "pl-8" : "pl-2", "pr-1")}>
+    <TreeItem ref={currentRef} id={id} textValue={label} className={cx(rowBase, "h-(--row-h)", depth > 0 && !rail && "pl-[37px]")}>
       <TreeItemContent>
         {({ isExpanded }) => (
-          <ItemBody depth={depth} last={last} hue={hue} icon={icon} label={label} hasKids={hasKids} isExpanded={isExpanded} indicator={indicator} count={count} actions={actions} />
+          <ItemBody depth={depth} last={last} hue={hue} tile={tile} icon={icon} label={label} hasKids={hasKids} isExpanded={isExpanded} indicator={indicator} count={count} actions={actions} />
         )}
       </TreeItemContent>
       {hasKids && withDepth(children, depth + 1)}
@@ -578,17 +723,40 @@ const TwoLineBody = memo(function TwoLineBody({
   focusBack: RefObject<HTMLElement | null>;
 }) {
   const m = useMessages();
+  const rail = useContext(SidebarHost) === "rail";
   const rename = onRename ? { icon: <Pencil />, label: m.renameItem(title), onPress: () => setRenaming(true) } : null;
   // Deux boutons au plus : « Renommer » compte parmi eux, avant les actions rapides (D-053, D-381, D-489).
   const quick = quickActions?.slice(0, (actions ? 1 : 2) - (rename ? 1 : 0)) ?? [];
   const hasButtons = Boolean(actions || rename || quick.length);
   // Icône d'état en tête (D-628), seulement en ligne compacte.
   const lead = compact && state ? <StateIcon state={state} /> : null;
+  if (rail) {
+    return (
+      <>
+        {lead ?? (
+          <span className={LEAD}>
+            <Letter text={title} />
+          </span>
+        )}
+        <OverflowTooltip text={title} textClass="sr-only" beside />
+        {lead ? null : status === "warning" ? (
+          <CornerSign label={m.toDo}><span className="size-2 rounded-full bg-warning" /></CornerSign>
+        ) : status === "success" ? (
+          <CornerSign label={m.succeeded}><span className="size-2 rounded-full bg-success" /></CornerSign>
+        ) : unread ? (
+          <CornerSign label={m.unread}><span className="size-2 rounded-full bg-highlight" /></CornerSign>
+        ) : indicator ? (
+          <CornerSign label={m[INDICATORS[indicator].label]}>{INDICATORS[indicator].icon}</CornerSign>
+        ) : null}
+        {actions && <CornerMenu label={m.actionsOn(title)} menu={actions} />}
+      </>
+    );
+  }
   return (
       <>
         <Connector depth={depth} last={last} />
         {lead}
-        <span className="flex min-w-0 flex-1 flex-col">
+        <span className={cx("flex min-w-0 flex-1 flex-col", lead && "ml-[9px]")}>
           {/* Ligne du titre : hauteur fixe d'une ligne de texte (h-lh). Ni le « … » de 22 px,
               ni l'icône d'état ne la font grandir, au survol, au focus ou à la sélection (D-368). */}
           {renaming && onRename ? (
@@ -707,7 +875,7 @@ function StateIcon({ state }: { state: NonNullable<SidebarTreeItemProps["state"]
             ? [m.activityStopped, "text-danger", <CircleAlert key="e" size={16} />]
             : [m.conversation, "text-fg-2", <MessageCircle key="i" size={16} />];
   return (
-    <span role="img" aria-label={label} data-state={state} className={cx("mr-2 inline-grid size-4 shrink-0 place-items-center [--spinner-fg:var(--running)]", tone)}>
+    <span role="img" aria-label={label} data-state={state} className={cx("inline-grid h-4 w-5 shrink-0 place-items-center [--spinner-fg:var(--running)]", tone)}>
       {glyph}
     </span>
   );
@@ -717,16 +885,18 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
   const m = useMessages();
   const { depth, last } = useContext(Depth);
   const ctx = useSidebar();
+  const rail = useContext(SidebarHost) === "rail";
   const currentRef = useCurrentPageRef(id);
   const kids = Children.toArray(children).filter(isValidElement) as ReactElement<SidebarTreeItemProps>[];
   const unreadKids = kids.filter((k) => k.props.unread).length;
-  const showSummary = kids.length > 0 && !ctx.isExpanded(id);
+  const showSummary = kids.length > 0 && !ctx.isExpanded(id) && !rail;
   // Renommage sur place (D-489) : F2 sur la ligne ou le bouton « Renommer ».
   const [renaming, setRenaming] = useState(false);
   // Ligne à qui rendre le focus après Entrée ou Échap ; lue dans le DOM au moment de fermer le champ.
   const focusBack = useRef<HTMLElement | null>(null);
   const editorRef = useRef<HTMLSpanElement>(null);
-  const canRename = Boolean(onRename);
+  // Bande repliée : pas de place pour un champ (D-761).
+  const canRename = Boolean(onRename) && !rail;
   const canRenameRef = useRef(canRename);
   canRenameRef.current = canRename;
   const rowRef = (el: HTMLDivElement | null) => {
@@ -758,7 +928,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
     row.focus();
   }, [renaming]);
   const row = (
-    <TreeItem ref={rowRef} id={id} textValue={title} className={cx(rowBase, compact ? "h-(--row-h)" : "box-border min-h-(--row2-h) py-1", depth > 0 ? "pl-8" : "pl-2", "pr-2")}>
+    <TreeItem ref={rowRef} id={id} textValue={title} className={cx(rowBase, compact || rail ? "h-(--row-h)" : "box-border min-h-(--row2-h) py-1", depth > 0 && !rail && "pl-[37px]")}>
       <TreeItemContent>
         {({ isExpanded }) => (
           <TwoLineBody
@@ -794,7 +964,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
   return (
     <>
       {row}
-      <TreeItem id={`${id}::summary`} textValue={label} className={cx(rowBase, "h-6 pl-8 text-sm text-fg-3")}>
+      <TreeItem id={`${id}::summary`} textValue={label} className={cx(rowBase, "h-6 pl-[37px] text-sm text-fg-3")}>
         <TreeItemContent>
           <Connector depth={depth + 1} last />
           {label}
@@ -810,67 +980,101 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
 }
 
 /* ---------- Sidebar.Section ---------- */
-function Section({ id, title, limit = 5, actions, avatar, count, countLabel, indicator, children }: SidebarSectionProps) {
+function Section({ id, title, placement, limit = placement === "bottom" ? Infinity : 5, actions, avatar, count, countLabel, indicator, children }: SidebarSectionProps) {
   const m = useMessages();
   const ctx = useSidebar();
+  const rail = useContext(SidebarHost) === "rail";
   const list = Children.toArray(children).filter(isValidElement);
   // L'élément sélectionné reste toujours visible (D-045).
   const all = ctx.showAll(id) || list.slice(limit).some((c) => ctx.containsSelected(c));
   const shown = all ? list : list.slice(0, limit);
   const rest = list.length - limit;
+  const more = ctx.showAll(id) ? m.showLess : m.showMoreCount(rest);
   const countText = count === undefined ? null : count > 99 ? "99+" : String(count);
+  // L'avatar de la sidebar a le fond `--selected` (D-169).
+  const face = avatar ? (
+    <span aria-hidden className="contents [--avatar-bg:var(--selected)]">
+      {cloneElement(avatar, { size: "sm" })}
+    </span>
+  ) : null;
+  const menu = avatar && rail ? rowMenuOf(actions) : undefined;
   return (
     <TreeItem
       id={id}
       textValue={title}
       data-entity={avatar ? "" : undefined}
       className={cx(
-        "group flex cursor-default items-center rounded-md px-2 outline-none",
-        // Hauteur et écart d'une ligne d'élément (D-368, D-395) : bordures transparentes de 2 px, fond rogné dedans.
-        avatar ? "mt-1 h-(--row-h) gap-2 border-y-2 border-transparent bg-clip-padding text-fg data-hovered:bg-hover" : "mt-2.5 h-7 text-sm text-fg-3 data-hovered:text-fg-2",
+        "group flex shrink-0 cursor-default items-center rounded-md",
+        // Section d'entité : une ligne d'élément (D-368).
+        avatar
+          ? "relative mt-1 mb-px h-(--row-h) gap-2 px-2 text-fg data-hovered:bg-hover"
+          : // Titre : ses actions restent en place quand la liste défile dessous (D-763).
+            cx("sticky top-0 z-10 bg-surface-side text-sm font-[540] text-fg-2", placement !== "bottom" && "mt-2", rail ? "min-h-2.5 flex-col justify-center" : "h-[30px] pr-[3px] pl-2"),
         focusRing,
       )}
     >
       <TreeItemContent>
-        {({ isExpanded }) => (
-          <>
-            {avatar ? (
-              // L'avatar de la sidebar a le fond `--selected` (D-169), comme celui du compte.
-              <span aria-hidden className="contents [--avatar-bg:var(--selected)]">
-                {cloneElement(avatar, { size: "sm" })}
-              </span>
-            ) : null}
-            <span className={cx("flex min-w-0 items-center gap-1", avatar && "font-medium")}>
-              {avatar ? <OverflowTooltip text={title} beside /> : title}
-              {/* Une section d'entité vide n'a rien à replier : pas de chevron (D-693). */}
-              {avatar && list.length === 0 ? null : <ChevronDown size={12} className={cx("shrink-0 text-fg-3", !isExpanded && "-rotate-90")} />}
-            </span>
-            {avatar || actions?.length ? <span className="flex-1" /> : null}
-            {avatar && indicator ? (
-              <HintTooltip label={m.activity} frameClass="mx-1 inline-grid place-items-center text-fg-3">
-                {INDICATORS.activity.icon}
-              </HintTooltip>
-            ) : null}
-            {avatar && countText && !indicator ? (
-              // Comme celui d'un élément : les actions du survol prennent sa place (D-053).
-              <HintTooltip
-                label={countLabel ?? countText}
-                frameClass={cx(
-                  "px-1 text-sm text-fg-3 tabular-nums",
-                  Boolean(actions?.length) && "group-data-focus-visible:hidden group-data-hovered:hidden group-data-menu-open:hidden",
+        {({ isExpanded }) =>
+          rail ? (
+            // Bande repliée (D-761) : l'avatar de l'entité ; sinon les actions du titre, ou un filet entre deux groupes.
+            <>
+              {face && <span className="-mx-0.5 inline-flex">{face}</span>}
+              {avatar ? <OverflowTooltip text={title} textClass="sr-only" beside /> : <span className="sr-only">{title}</span>}
+              {avatar && indicator ? <CornerSign label={m.activity}>{INDICATORS.activity.icon}</CornerSign> : null}
+              {avatar && countText && !indicator ? <CornerCount>{countText}</CornerCount> : null}
+              {menu && <CornerMenu label={menu.label} menu={menu.menu} />}
+              {avatar ? null : actions?.length ? <Actions actions={actions} always /> : placement === "bottom" ? null : <span aria-hidden className="h-px w-5 bg-line" />}
+            </>
+          ) : (
+            <>
+              {face}
+              <span className={cx("flex min-w-0 items-center gap-1", avatar && "font-medium")}>
+                {avatar ? <OverflowTooltip text={title} beside /> : <span className="min-w-0 truncate">{title}</span>}
+                {/* Une section d'entité vide n'a rien à replier : pas de chevron (D-693). Sur un titre déplié, il
+                    n'apparaît qu'au survol et au focus : la liste se voit, elle n'a pas besoin d'un signe (D-763). */}
+                {avatar && list.length === 0 ? null : (
+                  <ChevronDown
+                    size={12}
+                    className={cx("shrink-0 text-fg-3", !isExpanded && "-rotate-90", !avatar && isExpanded && "opacity-0 group-data-focus-visible:opacity-100 group-data-hovered:opacity-100")}
+                  />
                 )}
-              >
-                {countText}
-              </HintTooltip>
-            ) : null}
-            {actions?.length ? <Actions actions={actions} /> : null}
-          </>
-        )}
+              </span>
+              <span className="flex-1" />
+              {avatar && indicator ? (
+                <HintTooltip label={m.activity} frameClass="mx-1 inline-grid place-items-center text-fg-3">
+                  {INDICATORS.activity.icon}
+                </HintTooltip>
+              ) : null}
+              {avatar && countText && !indicator ? (
+                // Comme celui d'un élément : les actions du survol prennent sa place (D-053).
+                <HintTooltip
+                  label={countLabel ?? countText}
+                  frameClass={cx(
+                    "min-w-[18px] text-center text-sm font-semibold text-accent-text tabular-nums",
+                    Boolean(actions?.length) && "group-data-focus-visible:hidden group-data-hovered:hidden group-data-menu-open:hidden",
+                  )}
+                >
+                  {countText}
+                </HintTooltip>
+              ) : null}
+              {actions?.length ? <Actions actions={actions} always={!avatar} /> : null}
+            </>
+          )
+        }
       </TreeItemContent>
       {withDepth(shown, 0)}
       {rest > 0 && !list.slice(limit).some((c) => ctx.containsSelected(c)) && (
-        <TreeItem id={`${id}::more`} textValue={ctx.showAll(id) ? m.showLess : m.showMoreCount(rest)} className={cx(rowBase, "h-7 px-2 text-sm text-fg-3")}>
-          <TreeItemContent>{ctx.showAll(id) ? m.showLess : m.showMoreCount(rest)}</TreeItemContent>
+        <TreeItem id={`${id}::more`} textValue={more} className={cx(rowBase, "h-7 text-sm text-fg-3")}>
+          <TreeItemContent>
+            {rail ? (
+              <>
+                <span className={LEAD}><MoreHorizontal /></span>
+                <OverflowTooltip text={more} textClass="sr-only" beside />
+              </>
+            ) : (
+              more
+            )}
+          </TreeItemContent>
         </TreeItem>
       )}
     </TreeItem>
@@ -881,41 +1085,47 @@ function Section({ id, title, limit = 5, actions, avatar, count, countLabel, ind
 /* ---------- Sidebar.Account ---------- */
 function Account({ name, detail, avatar, onSettings, menu }: SidebarAccountProps) {
   const m = useMessages();
-  const who = (
+  const rail = useContext(SidebarHost) === "rail";
+  // Un carré, comme les agents (D-764) : la lettre du nom, ou l'image de l'app.
+  const face = (
+    <span aria-hidden={avatar ? undefined : true} className="inline-grid size-5 shrink-0 place-items-center overflow-hidden rounded-sm bg-selected text-xs font-semibold text-fg [&>img]:size-full [&>img]:object-cover">
+      {avatar ?? workspaceInitial(name)}
+    </span>
+  );
+  const settings = <IconButton icon={<Settings />} label={m.settings} shortcut="Mod+," onPress={onSettings} tooltipPlacement={rail ? "end" : "top"} />;
+  const who = rail ? (
     <>
-      {avatar ? (
-        <span className="inline-grid size-6 shrink-0 place-items-center overflow-hidden rounded-full bg-selected text-xs font-semibold text-fg">{avatar}</span>
-      ) : (
-        <span aria-hidden className="contents [--avatar-bg:var(--selected)]">
-          <Avatar name={name} size="sm" />
-        </span>
-      )}
-      <span className="min-w-0 truncate text-fg">{name}</span>
-      {detail && <span className="shrink-0 text-sm text-fg-3">· {detail}</span>}
+      {face}
+      <OverflowTooltip text={name} textClass="sr-only" beside />
+    </>
+  ) : (
+    <>
+      {face}
+      <span className="ml-[9px] min-w-0 truncate text-fg">{name}</span>
+      {detail && <span className="ml-1 shrink-0 text-sm text-fg-3">· {detail}</span>}
     </>
   );
+  const row = cx("box-border flex h-(--row-h) min-w-0 cursor-default items-center px-2 font-[470]", rail ? "w-full" : "flex-1");
   return (
-    <div className="flex items-center gap-1">
+    <div className={cx("flex", rail ? "flex-col" : "items-center gap-1")}>
       {menu ? (
         <DropdownMenu
           label={m.account}
           placement="top start"
           trigger={
-            <Button className={cx(buttonReset, "flex h-(--row-h) min-w-0 flex-1 cursor-default items-center gap-1 rounded-md px-1 text-left data-hovered:bg-hover", focusRing)}>
+            <Button className={cx(buttonReset, row, "rounded-md text-left data-hovered:bg-hover", focusRing)}>
               {who}
-              <ChevronsUpDown size={12} className="shrink-0 text-fg-3" />
+              {!rail && <ChevronsUpDown size={12} className="ml-1 shrink-0 text-fg-3" />}
             </Button>
           }
         >
           {menu}
         </DropdownMenu>
-      ) : (
-        <span className="flex h-(--row-h) min-w-0 flex-1 items-center gap-1 px-1">{who}</span>
+      ) : rail ? null : (
+        <span className={row}>{who}</span>
       )}
-      {/* Case de 24 px : la roue tombe sur la colonne de droite du pied dans les deux densités (bouton de 24 ou 28 px) (D-394). */}
-      <span className="flex w-6 shrink-0 justify-center">
-        <IconButton icon={<Settings />} label={m.settings} shortcut="Mod+," onPress={onSettings} tooltipPlacement="top" />
-      </span>
+      {/* La roue tombe sur la colonne de droite de la bande (compteurs, « + ») dans les deux densités (D-394). */}
+      <span className={cx("flex shrink-0 justify-center", rail ? "h-(--row-h) items-center" : "mr-[3px] w-7")}>{settings}</span>
     </div>
   );
 }
@@ -932,22 +1142,23 @@ export function workspaceInitial(name: string): string {
 
 function Workspace({ workspaces, currentId, onChange, actions, isDisabled, icon }: SidebarWorkspaceProps) {
   const m = useMessages();
+  const rail = useContext(SidebarHost) === "rail";
   const current = workspaces.find((w) => w.id === currentId) ?? workspaces[0];
   if (!current) return null;
-  // Une icône de dossier, dans une case de 24 px comme l'avatar du compte : les trois lignes du pied s'alignent
+  // Une icône de dossier, dans la colonne des icônes : les trois lignes du pied s'alignent
   // (entrée fixe : icône, espace : icône, compte : avatar). Jamais d'avatar pour l'espace (D-369, D-379).
   const who = (
     <>
-      <span aria-hidden className="inline-grid size-6 shrink-0 place-items-center text-fg-2 [&>svg]:size-4">
+      <span aria-hidden className={cx(LEAD, "text-fg-2")}>
         {icon ?? <Folder />}
       </span>
-      <OverflowTooltip text={current.name} />
+      <OverflowTooltip text={current.name} textClass={rail ? "sr-only" : "ml-[9px] min-w-0 truncate"} beside={rail} />
     </>
   );
   // Un seul espace et aucune action : simple étiquette (comme le compte, D-046).
   if (workspaces.length < 2 && !actions) {
     return (
-      <span className="flex h-(--row-h) min-w-0 items-center gap-1 px-1 text-fg">
+      <span className="flex h-(--row-h) min-w-0 items-center px-2 font-[470] text-fg">
         <span className="sr-only">{m.workspaceLabel}</span>
         {who}
       </span>
@@ -963,17 +1174,18 @@ function Workspace({ workspaces, currentId, onChange, actions, isDisabled, icon 
           {...(isDisabled ? { isDisabled } : {})}
           className={cx(
             buttonReset,
-            "flex h-(--row-h) w-full min-w-0 cursor-default items-center gap-1 rounded-md px-1 text-left text-fg data-disabled:opacity-40 data-hovered:bg-hover data-pressed:bg-hover",
+            "flex h-(--row-h) w-full min-w-0 cursor-default items-center rounded-md px-2 text-left font-[470] text-fg data-disabled:opacity-40 data-hovered:bg-hover data-pressed:bg-hover",
             focusRing,
           )}
         >
           {who}
-          <span className="flex-1" />
-          {/* Case de 16 px : le chevron tombe sur la colonne de droite du pied, celle du point « En cours » et de la roue
-              des réglages (D-394). */}
-          <span aria-hidden className="inline-grid w-4 shrink-0 place-items-center text-fg-3">
-            <ChevronsUpDown size={12} />
-          </span>
+          {!rail && <span className="flex-1" />}
+          {/* Le chevron tombe sur la colonne de droite de la bande, celle des compteurs et de la roue (D-394). */}
+          {!rail && (
+            <span aria-hidden className="inline-grid w-[18px] shrink-0 place-items-center text-fg-3">
+              <ChevronsUpDown size={12} />
+            </span>
+          )}
         </Button>
       }
     >
@@ -1000,6 +1212,8 @@ function Workspace({ workspaces, currentId, onChange, actions, isDisabled, icon 
 Sidebar.Item = memo(Item);
 Sidebar.TreeItem = memo(TwoLine);
 Sidebar.Section = Section;
+/** Carré d'identité d'un agent, d'une personne ou d'un compte (D-764), pour `pageIcon` d'AppShell et ailleurs. */
+Sidebar.Mark = SidebarMark;
 Sidebar.Account = Account;
 Sidebar.Workspace = Workspace;
 

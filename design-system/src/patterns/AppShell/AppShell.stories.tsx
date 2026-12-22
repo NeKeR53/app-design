@@ -74,17 +74,20 @@ function Demo() {
 
 export const ParDefaut: Story = { render: () => <Demo /> };
 
-/** Sidebar dépliée à l'ouverture ; repliée, l'état est mémorisé (D-016). Mod+B la redéplie. */
+const side = (root: HTMLElement) => root.querySelector<HTMLElement>('[data-socle-zone="side"]')!;
+
+/** Sidebar dépliée à l'ouverture ; repliée, elle garde 52 px et l'état est mémorisé (D-016, D-761). Mod+B la redéplie. */
 export const SidebarMemorisee: Story = {
   render: () => <Demo />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Replier la sidebar" }));
-    await waitFor(() => expect(c.queryByRole("navigation", { name: "Navigation principale" })).toBeNull());
+    await waitFor(() => expect(side(canvasElement).getBoundingClientRect().width).toBe(52));
+    await expect(c.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
     await expect(localStorage.getItem("storybook:shell:sidebar-collapsed")).toBe("true");
     await userEvent.keyboard(`{${mod()}>}b{/${mod()}}`);
-    await waitFor(() => expect(c.getByRole("navigation", { name: "Navigation principale" })).toBeVisible());
+    await waitFor(() => expect(side(canvasElement).getBoundingClientRect().width).toBeGreaterThan(200));
   },
 };
 
@@ -117,40 +120,6 @@ export const MenuRedimensionnable: Story = {
     await waitFor(() => expect(Math.round(side().width)).toBe(464));
     await userEvent.dblClick(handle);
     await waitFor(() => expect(Math.round(side().width)).toBe(Math.round(w0)));
-  },
-};
-
-/** Repliée : overlay au survol du bouton, fermé 250 ms après la sortie (D-017). */
-export const SidebarOverlay: Story = {
-  render: () => <Demo />,
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    await userEvent.click(c.getByRole("button", { name: "Replier la sidebar" }));
-    await userEvent.hover(c.getByRole("button", { name: "Déplier la sidebar" }));
-    await waitFor(() => expect(c.getByRole("navigation", { name: "Navigation principale" })).toBeVisible());
-    await userEvent.unhover(c.getByRole("button", { name: "Déplier la sidebar" }));
-    await expect(c.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
-    await waitFor(() => expect(c.queryByRole("navigation", { name: "Navigation principale" })).toBeNull(), { timeout: 1000 });
-  },
-};
-
-/** Overlay : reste ouvert tant que le focus clavier est dedans ; se ferme quand le focus en sort, souris dehors. */
-export const SidebarOverlayFocus: Story = {
-  render: () => <Demo />,
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    await userEvent.click(c.getByRole("button", { name: "Replier la sidebar" }));
-    await userEvent.hover(c.getByRole("button", { name: "Déplier la sidebar" }));
-    const nav = await waitFor(() => c.getByRole("navigation", { name: "Navigation principale" }));
-    // Modalité clavier, puis focus sur un élément de l'overlay.
-    await userEvent.keyboard("{Shift}");
-    within(nav).getAllByRole("row")[0]!.focus();
-    await userEvent.unhover(c.getByRole("button", { name: "Déplier la sidebar" }));
-    await new Promise((done) => setTimeout(done, 600));
-    await expect(c.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
-    // Le focus sort, la souris est dehors : l'overlay se ferme.
-    c.getByRole("button", { name: "Panneau de détail" }).focus();
-    await waitFor(() => expect(c.queryByRole("navigation", { name: "Navigation principale" })).toBeNull(), { timeout: 1000 });
   },
 };
 
@@ -248,16 +217,23 @@ export const OngletsDeVues: Story = {
   },
 };
 
-/** Échap ferme ce qui flotte : l'overlay de la sidebar. */
+/** Échap ferme ce qui flotte : sur tablette, le panneau de détail (D-018). */
 export const Echap: Story = {
+  beforeEach: () => {
+    const real = window.matchMedia;
+    window.matchMedia = (query: string) =>
+      query.includes("min-width: 641px") ? ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList) : real.call(window, query);
+    return () => {
+      window.matchMedia = real;
+    };
+  },
   render: () => <Demo />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole("button", { name: "Replier la sidebar" }));
-    await userEvent.hover(c.getByRole("button", { name: "Déplier la sidebar" }));
-    await waitFor(() => expect(c.getByRole("navigation", { name: "Navigation principale" })).toBeVisible());
+    await userEvent.click(c.getByRole("button", { name: "Panneau de détail" }));
+    await waitFor(() => expect(c.getByRole("complementary", { name: "Détail" })).toBeVisible());
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(body().queryByRole("navigation", { name: "Navigation principale" })).toBeNull());
+    await waitFor(() => expect(c.queryByRole("complementary", { name: "Détail" })).toBeNull());
   },
 };
 
@@ -491,7 +467,9 @@ export const MacPleinEcran: Story = {
   play: async ({ canvasElement }) => {
     const zone = collapseZone(canvasElement);
     await expect(getComputedStyle(zone).paddingLeft).not.toBe("78px");
-    await expect(getComputedStyle(zone).paddingLeft).toBe(getComputedStyle(zone).paddingRight);
+    // Comme sur le web : le centre du bouton est à 26 px du bord, celui des icônes de la bande (D-761).
+    const fold = within(canvasElement).getByRole("button", { name: "Replier la sidebar" }).getBoundingClientRect();
+    await expect(Math.abs(fold.left + fold.width / 2 - zone.getBoundingClientRect().left - 26)).toBeLessThanOrEqual(1);
     const banner = within(canvasElement).getByRole("banner");
     await expect(banner).not.toHaveAttribute("data-tauri-drag-region");
     await expect(banner.querySelector("[data-tauri-drag-region]")).toBeNull();
@@ -671,7 +649,7 @@ const settingsInMain = { opened: 0 };
  * Fenêtre détachée qui montre une page entière avec sa navigation (une fenêtre « Agents » ouverte à côté de la fenêtre
  * principale) : c'est un écran, elle prend AppShell (D-490). Son propre préfixe de mémorisation (`storageKey` du
  * SocleProvider) garde le repli de sa sidebar à part ; sans historique, `history={false}`. Le bouton de repli, Mod+B
- * et l'overlay au survol sont ceux de la fenêtre principale.
+ * et la bande repliée sont ceux de la fenêtre principale.
  */
 export const FenetreDetachee: Story = {
   render: function Render() {
@@ -707,12 +685,12 @@ export const FenetreDetachee: Story = {
     await expect(c.getByRole("heading", { name: "Agents" })).toBeVisible();
     await expect(c.queryByRole("button", { name: "Précédent" })).toBeNull();
     await userEvent.click(c.getByRole("button", { name: "Replier la sidebar" }));
-    await waitFor(() => expect(c.queryByRole("navigation", { name: "Navigation principale" })).toBeNull());
+    await waitFor(() => expect(side(canvasElement).getBoundingClientRect().width).toBe(52));
     // Mémorisé sous le préfixe de la fenêtre : la fenêtre principale garde son propre état.
     await expect(localStorage.getItem("storybook:agents:shell:sidebar-collapsed")).toBe("true");
     await expect(localStorage.getItem("storybook:shell:sidebar-collapsed")).toBeNull();
     await userEvent.click(c.getByRole("button", { name: "Déplier la sidebar" }));
-    await waitFor(() => expect(c.getByRole("navigation", { name: "Navigation principale" })).toBeVisible());
+    await waitFor(() => expect(side(canvasElement).getBoundingClientRect().width).toBeGreaterThan(200));
     // Les réglages restent accessibles depuis le pied : l'app les ouvre dans la fenêtre principale.
     await userEvent.click(c.getByRole("button", { name: "Réglages" }));
     await expect(settingsInMain.opened).toBe(1);
@@ -788,7 +766,7 @@ export const RechercheAuCentre: Story = {
     <div className="fixed inset-0">
       <AppShell
         pageTitle="Conteneurs"
-        views={[{ id: "all", label: "Tous" }]}
+        views={[{ id: "all", label: "Tous" }, { id: "on", label: "Actifs" }]}
         activeView="all"
         onViewChange={() => {}}
         search={<SearchInput label="les conteneurs" onChange={() => {}} />}
@@ -808,7 +786,8 @@ export const RechercheAuCentre: Story = {
     const search = within(banner).getByRole("combobox", { name: /Rechercher dans les conteneurs/ });
     const add = within(banner).getByRole("button", { name: "Ajouter" });
     // Au centre : après les onglets, avant les actions.
-    await expect(search.getBoundingClientRect().left).toBeGreaterThan(within(banner).getByRole("tab", { name: "Tous" }).getBoundingClientRect().right);
+    // La place est choisie par un ResizeObserver, une fois les onglets mesurés.
+    await waitFor(() => expect(search.getBoundingClientRect().left).toBeGreaterThan(within(banner).getByRole("tab", { name: "Actifs" }).getBoundingClientRect().right));
     await expect(search.getBoundingClientRect().right).toBeLessThan(add.getBoundingClientRect().left);
   },
 };

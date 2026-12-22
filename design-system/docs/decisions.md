@@ -151,6 +151,8 @@
 - Validation : docs/validation/05-layout.html
 
 ## D-017 — Overlay de la sidebar repliée
+> Remplacée par D-761 (2026-12-22) : repliée, la bande est une colonne d'icônes.
+
 - Date : 2026-11-21
 - Portée : AppShell
 - Décision : quand la sidebar est repliée, elle s'affiche en overlay au survol du bouton de repli, sans déplacer le contenu. Elle se referme 250 ms après que la souris a quitté le bouton et la sidebar, ou avec Échap. Un clic sur le bouton, Mod+B ou Entrée au clavier la redéplie pour de bon ; ce nouvel état est mémorisé (D-016).
@@ -4647,7 +4649,7 @@
 - Décision : une action `pinned` reste visible au repos, après les actions du survol. Pour un réglage de la liste (filtre, tri, regroupement), dont l'état doit se voir et s'atteindre d'un clic.
 - Raison : demande d'Alexandre (11 décembre 2026) : un bouton de filtrage à droite de « Agents », comme dans Claude Code, où il est toujours visible.
 - Options écartées : toutes les actions de section toujours visibles (le menu se charge de boutons) ; un filtre dans la barre de la page (il ne porte que sur la liste du menu).
-- Validation : story `Patterns/Sidebar` `ActionEpinglee`.
+- Validation : story `Patterns/Sidebar` `ActionsDuTitre` (`ActionEpinglee` avant D-763).
 
 ## D-626 — Sidebar : élément compact sur une ligne
 - Date : 2026-12-11
@@ -5759,3 +5761,93 @@
 - Remplace : les mesures de D-375 et de D-382.
 - Raison : validé par l'utilisateur le 2026-12-22 (maquette).
 - Validation : dépôt Alfred, output/socle-nouveau/ (`proposition.html`, `6-conversation.png`). Story `ChatPage` › `ConversationComplete`.
+
+## D-760 — Bande de gauche : la recherche en haut, puis les pages
+- Date : 2026-12-22
+- Portée : AppShell, Sidebar. Version majeure.
+- Décision :
+  - La recherche de l'app est à côté du bouton de repli (`Sidebar` `search`). C'est un bouton, pas un champ : il ouvre la palette de commandes de l'app (D-006).
+  - Les pages commencent juste dessous, sans titre.
+  - Cotes, les mêmes à toutes les densités : bande de 244 px, 208 px dans une fenêtre de 1180 px au plus ; barre du haut de 44 px ; ligne de 32 px, 1 px entre deux lignes ; icône de 17 px dans une colonne de 20 px. La largeur réglée par l'utilisateur garde la priorité (D-624).
+  - AppShell et Sidebar posent ces cotes sur leur racine (`--side-w`, `--bar-h`, `--row-h`) ; les tokens ne changent pas.
+- Raison : la recherche est l'accès le plus rapide, elle doit être visible. Un titre « Pages » au-dessus des pages n'apprend rien.
+- Contredit : l'exclusion « pas de champ de recherche dans la sidebar » de la spec (il reste vrai qu'on n'y saisit rien) ; D-395 (4 px entre deux fonds, maintenant 1 px) ; D-624 (largeur de départ de 260 px).
+- Validation : Validé par l'utilisateur le 2026-12-22 (maquette).
+
+## D-761 — Bande repliée : une colonne d'icônes de 52 px
+- Date : 2026-12-22
+- Portée : AppShell, Sidebar. Version majeure. Remplace D-017.
+- Décision :
+  - Repliée, la bande reste à l'écran : pages, agents, recherche, « + », espace, compte et réglages, en icônes, avec leur nom en info-bulle à droite. Rien ne s'ouvre au survol.
+  - Le centre des icônes est à 26 px du bord dans les deux états : seule la largeur change, en 240 ms.
+  - Compteur : badge dans le coin. État : anneau du carré, ou point dans le coin. Élément sans icône : première lettre de son nom.
+  - Les sections restent dépliées. Le menu « … » reste au clic droit, à l'appui long et à Maj+F10. Le renommage et les actions sans menu demandent la bande ouverte.
+  - macOS : les boutons de fenêtre sont plus larges que la bande ; le bouton de repli reste après eux, la colonne commence sous la barre.
+  - `OverflowTooltip` `beside` s'ouvre au survol de toute la ligne, et au focus clavier de la ligne.
+- Raison : un menu caché fait perdre de vue ce qui attend. Une colonne garde les compteurs et l'état des agents sous les yeux.
+- Options écartées : garder l'overlay en plus de la colonne (deux façons d'afficher la même liste, et des ouvertures non voulues) ; mettre les lettres à la place de toutes les icônes.
+- Validation : Validé par l'utilisateur le 2026-12-22 (maquette). La maquette ne montre ni la recherche, ni la roue des réglages, ni les sous-pages dans la bande repliée : choix de l'agent.
+
+## D-762 — La sélection glisse d'une ligne à l'autre
+- Date : 2026-12-22
+- Portée : Sidebar.
+- Décision :
+  - Le fond choisi va de l'ancienne ligne à la nouvelle en 240 ms, d'une liste à l'autre aussi. Au repos, c'est le fond de la ligne : rien à suivre pendant un défilement.
+  - Les deux lignes sont mesurées une fois, dans un effet, au changement de page. Aucun écouteur, aucun observateur, aucun rendu React de plus. Le mouvement est un `transform`.
+  - Pas de glissement si une des deux lignes est absente ou hors de vue.
+  - Un élément ajouté seul s'ouvre en 420 ms.
+  - Rien ne bouge si le système demande moins d'animations.
+- Contredit : D-026 pour ces deux mouvements et pour la largeur de la bande. Le repli d'une section et l'ouverture du panneau de détail restent immédiats.
+- Validation : Validé par l'utilisateur le 2026-12-22 (maquette).
+
+## D-763 — Les agents calés en bas, avec un « + » visible
+- Date : 2026-12-22
+- Portée : Sidebar.
+- Décision :
+  - `Sidebar.Section placement="bottom"` cale une section contre le pied, sous un filet. Elle prend 52 % de la hauteur au plus, puis défile seule ; son titre et ses actions restent en place. Elle n'a pas de « Afficher plus » par défaut.
+  - Les actions du titre d'une section sont toujours visibles, en boutons de 28 px, dans toutes les sections. `pinned` n'a plus d'effet sur un titre.
+  - Le chevron d'une section dépliée n'apparaît qu'au survol et au focus.
+  - Les sections d'entité (D-692) ne changent pas : leurs actions restent au survol.
+- Raison : créer un agent est une action fréquente ; cachée au survol, elle ne se trouve pas.
+- Contredit : D-386, D-392 et D-625 pour le titre d'une section.
+- Validation : Validé par l'utilisateur le 2026-12-22 (maquette).
+
+## D-764 — Un carré dit qui
+- Date : 2026-12-22
+- Portée : Sidebar (`Sidebar.Mark`, `tile`, `indicator="waiting"`), AppShell (`pageIcon`).
+- Décision :
+  - Une page a une icône nue ; un agent, une personne ou un compte a la sienne dans un carré de 20 px à sa couleur. La forme sépare les deux, sans titre à lire.
+  - Au repos, la couleur est pâle. Au travail, elle est pleine et un arc tourne autour. En attente, l'anneau est plein. Plus de point gris à droite pour un agent.
+  - Le même carré est devant le nom, dans la barre du haut.
+  - Le compte passe d'un rond de 24 px à un carré de 20 px.
+- Contredit : D-055 et D-395 (point « En cours ») pour un élément avec `tile` ; D-169 et D-394 (avatar rond du compte).
+- Validation : Validé par l'utilisateur le 2026-12-22 (maquette).
+
+## D-765 — Réglages de l'objet affiché, contre son nom
+- Date : 2026-12-22
+- Portée : AppShell (`pageSettings`), `AppShell.PageBar` (`settings`).
+- Décision : un bouton à deux curseurs (`Settings2`) suit le nom de l'agent ou de la page. L'app choisit ce qu'il ouvre. La roue dentée reste aux réglages de l'app, dans le pied.
+- Raison : on règle ce dont on lit le nom ; un bouton à l'autre bout de la barre se lit comme un réglage de l'app.
+- Validation : Validé par l'utilisateur le 2026-12-22 (maquette).
+
+## D-766 — Un compteur est ce qui attend l'utilisateur
+- Date : 2026-12-22
+- Portée : Sidebar.
+- Décision : les compteurs de la bande sont en couleur d'accent, en demi-gras. Repliée : un badge plein. Un nombre qui n'attend rien (un total) ne va pas dans la bande.
+- Contredit : D-044 (compteur gris).
+- Validation : Validé par l'utilisateur le 2026-12-22 (maquette).
+
+## D-767 — Pas d'onglet pour une vue seule
+- Date : 2026-12-22
+- Portée : AppShell.
+- Décision : les onglets de vues s'affichent à partir de deux vues. Avec une seule, le nom de la page suffit.
+- Raison : aucun titre répété.
+- Contredit : D-021 pour une page à une seule vue.
+- Validation : Validé par l'utilisateur le 2026-12-22 (maquette). La maquette n'a pas ce cas : choix de l'agent d'après la règle « le nom s'écrit une seule fois ».
+
+## D-768 — Précédent et suivant avant le nom de la page
+- Date : 2026-12-22
+- Portée : AppShell.
+- Décision : la recherche prend la place de précédent/suivant au-dessus de la bande. Ils passent dans la barre, juste avant l'icône et le nom. `history` garde son défaut.
+- Raison : la maquette ne les montre pas, mais une app web en a besoin. Une app sans historique met `history={false}`.
+- Validation : choix de l'agent, à confirmer par l'utilisateur.

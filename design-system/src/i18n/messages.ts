@@ -18,6 +18,8 @@ export interface SocleMessages {
   closeDetail: string;
   detailWidth: string;
   sidebarWidth: string;
+  /** Bouton de réglage de l'objet affiché, à côté de son nom (D-765). */
+  pageSettings: (name: string) => string;
   expandDetail: string;
   more: string;
   /* Workspace (D-598) */
@@ -31,6 +33,8 @@ export interface SocleMessages {
   restoreWindow: string;
   closeWindow: string;
   /* Sidebar */
+  /** Bouton de recherche de la bande (D-760). */
+  search: string;
   mainNavigation: string;
   expandItem: (label: string) => string;
   collapseItem: (label: string) => string;
@@ -844,6 +848,7 @@ export const frenchMessages: SocleMessages = {
   closeDetail: "Fermer le détail",
   detailWidth: "Largeur du panneau de détail",
   sidebarWidth: "Largeur du menu",
+  pageSettings: (name) => `Réglages : ${name}`,
   expandDetail: "Agrandir le panneau de détail",
   more: "Plus",
   showZone: (label) => `Afficher ${label}`,
@@ -854,6 +859,7 @@ export const frenchMessages: SocleMessages = {
   maximizeWindow: "Agrandir",
   restoreWindow: "Restaurer",
   closeWindow: "Fermer",
+  search: "Rechercher",
   mainNavigation: "Navigation principale",
   expandItem: (l) => `Déplier ${l}`,
   collapseItem: (l) => `Replier ${l}`,
