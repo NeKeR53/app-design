@@ -5,6 +5,8 @@ export const COLOR_TOKENS = [
   ["--surface-raised", "Ce qui flotte : menus, notifications, modales"],
   ["--field", "Champs, boutons secondaires"],
   ["--hover", "Survol"],
+  ["--soft", "Fond léger : ligne survolée, proposition"],
+  ["--track", "Piste d'une barre ou d'une échelle"],
   ["--selected", "Sélection (texte tertiaire → secondaire dessus)"],
   ["--segment-selected", "Segment choisi (SegmentedControl), plus clair que le rail"],
   ["--line", "Traits de séparation"],
@@ -47,5 +49,12 @@ export const CHART_SEQ_TOKENS = ["--chart-seq-1", "--chart-seq-2", "--chart-seq-
 
 export const TEXT_TOKENS = ["--fs-xs", "--fs-sm", "--fs-md", "--fs-lg", "--fs-xl", "--fs-2xl"] as const;
 export const SPACE_TOKENS = ["--sp-1", "--sp-1-5", "--sp-2", "--sp-3", "--sp-4", "--sp-5", "--sp-6", "--sp-8", "--sp-10", "--sp-12"] as const;
-export const RADIUS_TOKENS = ["--radius-sm", "--radius-md", "--radius-lg", "--radius-float"] as const;
+export const RADIUS_TOKENS = ["--radius-sm", "--radius-md", "--radius-lg", "--radius-composer", "--radius-float"] as const;
 export const SHADOW_TOKENS = ["--shadow-sm", "--shadow-md", "--shadow-lg"] as const;
+/** Mouvements courts (D-802) : durée, et ce qui bouge. */
+export const MOTION_TOKENS = [
+  ["--dur-fast", "Une couleur au survol"],
+  ["--dur-base", "Un menu, un petit élément"],
+  ["--dur-slow", "Une sélection qui glisse, un panneau, une ligne qui part"],
+  ["--dur-long", "Une liste ou des barres qui arrivent"],
+] as const;

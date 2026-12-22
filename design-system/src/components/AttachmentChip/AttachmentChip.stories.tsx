@@ -41,7 +41,7 @@ export const Anatomie: Story = {
     await expect(img.parentElement!.getBoundingClientRect().height).toBe(56);
     const file = canvasElement.querySelector('[data-attachment="file"]')!;
     await expect(file.getBoundingClientRect().height).toBe(28);
-    await expect(px(file, "border-top-left-radius")).toBe(8);
+    await expect(px(file, "border-top-left-radius")).toBe(6);
     await expect(c.getByRole("button", { name: "Retirer maquette.pdf" }).getBoundingClientRect().width).toBe(20);
   },
 };

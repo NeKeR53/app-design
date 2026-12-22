@@ -5575,3 +5575,42 @@
 - Raison : demande de l'utilisateur (2026-12-22) : « j'ai l'impression que l'avatar d'Alfred n'est pas du tout aligné », « c'est pas pixel-pixel », puis « tu mets la même taille, assez grosse, et tu les rapproches ». Avec 24 et 28 px, D-725 alignait les bords gauches mais décalait les centres de 2 px et les bords droits de 4 px ; l'icône de 13 px tombait à un demi-pixel.
 - Options écartées : 24 px pour tous (la demande est « assez grosse ») ; 32 px, exact à 125 % mais l'anneau recouvre le bord ; une rangée qui défile (la spec l'interdit) ; un « +8 » (cache des agents).
 - Validation : principe validé par l'utilisateur ; planche avant / après et mesures en pixels dans le dépôt Alfred, output/pastille-alignee/. Stories `AgentsAlignesSurLAvatar`, `AgentsAlignesVersLeBas`, `BeaucoupDAgents`.
+
+## D-800 — Socle 8 : texte plus grand, coins plus carrés, lignes de 42 px
+- Date : 2026-12-22
+- Portée : tokens (`--fs-*`, `--lh`, `--radius-*`, `--list-row-h`, `--bar-h`, `--icon-btn`, `--side-w`, `--detail-w`, `--fw-medium`), Tailwind (`rounded-composer`). Version majeure 8.0.0.
+- Décision :
+  - Desktop : texte 13,5 px (13), second texte 12,5 px (11,5), le plus petit texte 12 px (10,5), titres 16, 19 et 26 px. Interligne de 20 px. Web : 14, 13 et 12 px.
+  - Rayons : 4 px pour une petite pièce, 6 px pour un contrôle (8), 8 px pour un cadre et pour ce qui flotte (12). Nouveau `--radius-composer` : 10 px, pour la saisie d'une conversation et ce qui est posé dessus.
+  - Nouveau `--list-row-h` : 42 px, la ligne d'une liste ou d'un tableau. `--row-h` (28 et 34 px) reste la hauteur d'un contrôle.
+  - Desktop : barre du haut de 44 px (38), bouton-icône de 28 px (24), menu de 244 px (260). Panneau de droite : de 300 à 400 px selon la fenêtre (272).
+- Remplace : les rayons de D-040 (8, 4 et 12 px) et de D-726 (la saisie à 8 px) ; les tailles de D-004.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : dépôt Alfred, output/socle-nouveau/ (`proposition.html`, `2-devis.png`, `3-ventes.png`, `4-sombre.png`). Story `Fondations/Tokens/Cotes`.
+
+## D-801 — Couleurs : gris froids teintés, fond léger, piste
+- Date : 2026-12-22
+- Portée : tokens (`--soft`, `--track`, `--row-selected`, `--hover`, `--fg-3`, `--success`, `--warning`, `--info`), `color="tinted"`, thèmes Ardoise et Sable.
+- Décision :
+  - `--soft` : fond léger d'une ligne survolée ou d'une proposition. `--track` : piste d'une barre ou d'une échelle.
+  - `--row-selected` est un fond léger, plus le gris de `--selected`. La ligne choisie d'un tableau porte aussi un trait d'accent.
+  - Couleur teintée : les mélanges de la maquette. En sombre, la page est à #1d1f23 et le menu est plus sombre qu'elle. `--accent-text` y est un peu plus marqué que l'accent, pour se lire sur une ligne choisie.
+  - Contrastes : 4,5:1 au moins pour chaque texte et chaque état, sur chaque fond où il se pose, dans les cinq thèmes, en clair et en sombre, avec et sans la teinte. Une exception écrite : `--fg-3` ne va pas sur `--selected`.
+  - Correction : `--running` manquait quand l'app force le mode sombre (2,5:1).
+- Écart avec la maquette : le gris le plus pâle (#838a95, 3,5:1) n'est pas repris.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette). Précise D-464 et D-468.
+- Validation : story `Fondations/Thèmes prêts/ContrastesPeints`.
+
+## D-802 — Mouvements courts
+- Date : 2026-12-22
+- Portée : tokens `--ease`, `--dur-*`.
+- Décision : une seule courbe, `cubic-bezier(.22, 1, .3, 1)`. `--dur-fast` 120 ms : une couleur, rien ne bouge. `--dur-base` 200 ms (180) : un menu. `--dur-slow` 300 ms (260) : une sélection qui glisse, un panneau, une ligne qui part. `--dur-long` 460 ms, nouveau : une liste ou des barres qui arrivent. Rien au-delà. Tout est à zéro si le système demande moins d'animations.
+- Remplace : la courbe et les durées de D-014.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+
+## D-803 — La pastille garde ses cotes validées
+- Date : 2026-12-22
+- Portée : tokens `--float-fs-xs`, `--float-fs-sm`, `--float-fs-md`, `--float-lh`, `--float-radius-*`, `--float-fw-medium`, `--float-ease`, `--float-dur-*` ; classes `socle-float` et `socle-float-agents`.
+- Décision : dans la pastille, l'échelle de l'app prend les valeurs de la 7.14.4. Une nouvelle taille ou un nouveau rayon de l'app ne la touche pas.
+- Raison : les cotes de la pastille sont validées à part (D-713 à D-727) et une autre session y travaille.
+- Validation : 47 stories relevées avant et après, en web et en desktop, en clair et en sombre (141 vues, 5 505 éléments) : aucune taille, aucun style ne change.

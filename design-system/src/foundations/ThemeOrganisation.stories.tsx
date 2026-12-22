@@ -169,7 +169,7 @@ export const ThemeDemo: Story = {
       await expect(root().getAttribute("data-table-header")).toBe("tinted");
       // Rayons : ceux du socle, aucun thème ne les change (D-654).
       await expect(inline("--radius-md")).toBe("");
-      await expect(getComputedStyle(root()).getPropertyValue("--radius-md").trim()).toBe("8px");
+      await expect(getComputedStyle(root()).getPropertyValue("--radius-md").trim()).toBe("6px");
       await expect(getComputedStyle(within(canvasElement).getByRole("navigation")).backgroundColor).toBe(rgb("#134e4a"));
 
       // Mode sombre : les valeurs du mode sombre remplacent celles du clair ; une clé absente est retirée.

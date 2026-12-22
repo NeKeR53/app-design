@@ -10,14 +10,15 @@
  * quand même en pixels (getComputedStyle rend « 34px », pas la formule), comme avant.
  */
 @property --text-scale { syntax: "<number>"; inherits: true; initial-value: 1; }
-@property --fs-xs { syntax: "<length>"; inherits: true; initial-value: 11.5px; }
-@property --fs-sm { syntax: "<length>"; inherits: true; initial-value: 12.5px; }
+@property --fs-xs { syntax: "<length>"; inherits: true; initial-value: 12px; }
+@property --fs-sm { syntax: "<length>"; inherits: true; initial-value: 13px; }
 @property --fs-md { syntax: "<length>"; inherits: true; initial-value: 14px; }
 @property --fs-lg { syntax: "<length>"; inherits: true; initial-value: 16px; }
 @property --fs-xl { syntax: "<length>"; inherits: true; initial-value: 20px; }
-@property --fs-2xl { syntax: "<length>"; inherits: true; initial-value: 24px; }
+@property --fs-2xl { syntax: "<length>"; inherits: true; initial-value: 26px; }
 @property --row-h { syntax: "<length>"; inherits: true; initial-value: 34px; }
 @property --row2-h { syntax: "<length>"; inherits: true; initial-value: 52px; }
+@property --list-row-h { syntax: "<length>"; inherits: true; initial-value: 42px; }
 @property --bar-h { syntax: "<length>"; inherits: true; initial-value: 44px; }
 @property --btn-h-sm { syntax: "<length>"; inherits: true; initial-value: 26px; }
 
@@ -27,10 +28,12 @@
   --surface-side: #f3f3f3;     /* surface secondaire : sidebar, barre d'onglets */
   --surface-raised: #ffffff;   /* ce qui flotte : menus, notifications, modales */
   --field: #f2f2f2;            /* champs, boutons secondaires, contrôles segmentés */
-  --hover: #e9e9e9;
+  --hover: #ececec;
   --selected: #dedede;         /* sur ce fond, le texte tertiaire passe en --fg-2 (AA) */
   --line: #e4e4e4;
-  --line-strong: #cfcfcf;      /* trait marqué : bord des champs (D-073) */
+  --line-strong: #cfcfcf;      /* trait marqué : bord des champs (D-073), des boutons secondaires (D-801) */
+  --soft: color-mix(in oklab, var(--fg) 4%, var(--surface));      /* fond léger : ligne survolée, choix, proposition (D-801) */
+  --track: color-mix(in oklab, var(--accent) 24%, var(--surface)); /* piste d'une barre ou d'une échelle, part au repos (D-801) */
   --tree-line: var(--line-strong); /* trait qui relie les enfants au parent (D-042) */
 
   --fg: #1a1a1a;
@@ -43,8 +46,8 @@
   --accent-fg: #ffffff;        /* texte sur fond accent */
   --accent-text: #1d4ed8;      /* accent utilisé comme texte : liens, non-lus */
 
-  --success: #15803d;
-  --warning: #b45309;
+  --success: #13743a;
+  --warning: #a34a08;
   --danger: #c62828;
   --danger-fg: #ffffff;         /* texte sur fond danger (D-104) */
   --win-close: #c42b1c;         /* survol de « Fermer », bouton de fenêtre Windows, mêmes valeurs en sombre (D-422) */
@@ -94,6 +97,15 @@
   --float-btn-hover: rgb(255 255 255 / 0.24);
   --float-item: rgb(255 255 255 / 0.08);  /* choix et éléments d'une carte */
   --float-ring-track: rgb(11 13 19 / 0.4); /* piste de l'anneau : il se voit sur tout fond d'écran */
+  /* Cotes validées de la pastille (D-803) : elles ne suivent pas les tailles, les rayons ni les mouvements de l'app. */
+  --float-radius-sm: 4px;
+  --float-radius-md: 8px;
+  --float-radius-lg: 12px;
+  --float-fw-medium: 500;
+  --float-ease: cubic-bezier(0.2, 0, 0, 1);
+  --float-dur-fast: 120ms;
+  --float-dur-base: 180ms;
+  --float-dur-slow: 260ms;
   --float-fs-2: calc(12px * var(--text-scale, 1)); /* second texte */
   /* Passage repris d'une source (D-686), surligné : jamais pour une recherche (Highlight, D-518). */
   --mark-bg: #fff1c2;
@@ -156,7 +168,7 @@
   --avatar-logo-bg: #ffffff;    /* disque d'un logo de marque dans un avatar (D-722) */
   --tile-mix: 100%;             /* part de la teinte dans le fond d'une tuile */
 
-  --row-selected: var(--selected);       /* ligne choisie d'une liste ou d'un tableau (D-468) */
+  --row-selected: color-mix(in oklab, var(--fg) 7%, var(--surface)); /* ligne choisie d'une liste ou d'un tableau (D-468, D-801) */
   --bubble: var(--surface-side);               /* message de l'utilisateur (D-469) */
   --primary-mix: var(--surface);         /* couleur mêlée au bouton principal survolé ou pressé (D-467) */
 
@@ -164,7 +176,7 @@
   --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; /* Inter embarquée, même rendu sur macOS et Windows (D-719) */
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
   --fw-regular: 400;
-  --fw-medium: 500;
+  --fw-medium: 540;
   --fw-semibold: 600;
   --fw-heading: var(--fw-semibold);  /* titres : page, section, modale, panneau (D-338) */
   /* Tailles : définies par la densité (themes/web.css, themes/desktop.css). */
@@ -185,9 +197,11 @@
   --sp-12: 48px;
 
   /* ---------- Rayons ---------- */
+  /* Carré (D-800) : 4 px pour une petite pièce, 6 px pour un contrôle, 8 px pour un cadre ou ce qui flotte. */
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-composer: 10px;     /* saisie d'une conversation, et ce qui est posé dessus (D-800) */
   --radius-full: 999px;
 
   /* ---------- Bordures, focus, ombres ---------- */
@@ -206,10 +220,16 @@
   --icon-stroke: 1.5;            /* trait fin, net (D-628) */
 
   /* ---------- Mouvement (D-014) ---------- */
-  --ease: cubic-bezier(0.2, 0, 0, 1);
+  /*
+   * Mouvement court (D-802) : une seule courbe, qui part vite et se pose. `fast` : une couleur au survol, rien ne bouge.
+   * `base` : un menu, un petit élément. `slow` : une sélection qui glisse, un panneau, une ligne qui part.
+   * `long` : une liste ou des barres qui arrivent. Rien au-delà.
+   */
+  --ease: cubic-bezier(0.22, 1, 0.3, 1);
   --dur-fast: 120ms;
-  --dur-base: 180ms;
-  --dur-slow: 260ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+  --dur-long: 460ms;
 
   /* ---------- Points de rupture (D-013), pour référence ---------- */
   /* mobile ≤ 640px · tablette 641–1024px · bureau > 1024px */
@@ -233,7 +253,7 @@
     --line-strong: #4a4a4a;
     --fg: #ececec;
     --fg-2: #ababab;
-    --fg-3: #8f8f8f;
+    --fg-3: #9c9c9c;
     --scrim: rgb(0 0 0 / 0.5);
     --accent: #5b8def;
     --accent-fg: #0b1630;
@@ -242,8 +262,7 @@
     --warning: #e0a24a;
     --danger: #f07167;
     --danger-fg: #1f0a08;
-    --info: #5b8def;
-  --running: #a78bfa;
+    --info: #7da4f2;
     --running: #a78bfa;
     --tip-bg: #3a3a3a;
     --tip-fg: #f2f2f2;
@@ -290,6 +309,8 @@
     --hue-green: #77a985;
     --hue-teal: #68a7a1;
     --surface-inset: color-mix(in oklab, var(--surface) 62%, #000000);
+    --soft: color-mix(in oklab, var(--fg) 5%, var(--surface));
+    --track: color-mix(in oklab, var(--accent) 32%, var(--surface));
     --tile-mix: 82%;
     --mark-bg: #4d3f12;
     --mark-fg: #f5ecd0;
@@ -314,7 +335,7 @@
   --line-strong: #4a4a4a;
   --fg: #ececec;
   --fg-2: #ababab;
-  --fg-3: #8f8f8f;
+  --fg-3: #9c9c9c;
   --scrim: rgb(0 0 0 / 0.5);
   --accent: #5b8def;
   --accent-fg: #0b1630;
@@ -323,7 +344,8 @@
   --warning: #e0a24a;
   --danger: #f07167;
   --danger-fg: #1f0a08;
-  --info: #5b8def;
+  --info: #7da4f2;
+  --running: #a78bfa;
   --tip-bg: #3a3a3a;
   --tip-fg: #f2f2f2;
   --tip-fg-2: #b5b5b5;
@@ -369,6 +391,8 @@
   --hue-green: #77a985;
   --hue-teal: #68a7a1;
   --surface-inset: color-mix(in oklab, var(--surface) 62%, #000000);
+  --soft: color-mix(in oklab, var(--fg) 5%, var(--surface));
+  --track: color-mix(in oklab, var(--accent) 32%, var(--surface));
   --tile-mix: 82%;
   --mark-bg: #4d3f12;
   --mark-fg: #f5ecd0;
@@ -383,6 +407,11 @@
  */
 [data-socle-scheme="dark"] {
   --running: #a78bfa;
+  /* Couleurs validées de la pastille (D-803). */
+  --fg-3: #8f8f8f;
+  --info: #5b8def;
+  --soft: color-mix(in oklab, var(--fg) 5%, var(--surface));
+  --track: color-mix(in oklab, var(--accent) 32%, var(--surface));
   --tree-line: var(--line-strong);
   --side-bg: var(--surface-side);
   --side-fg: var(--fg);
@@ -401,7 +430,7 @@
   --side-highlight: var(--accent-text);
   --surface-group: var(--surface-raised);
   --step-current: color-mix(in oklab, var(--accent) 9%, var(--surface-group));
-  --row-selected: var(--selected);
+  --row-selected: color-mix(in oklab, var(--fg) 9%, var(--surface));
   --bubble: var(--surface-side);
   --avatar-tint: 30%;
   --avatar-ink: 55%;
@@ -421,5 +450,9 @@
     --dur-fast: 0ms;
     --dur-base: 0ms;
     --dur-slow: 0ms;
+    --dur-long: 0ms;
+    --float-dur-fast: 0ms;
+    --float-dur-base: 0ms;
+    --float-dur-slow: 0ms;
   }
 }

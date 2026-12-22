@@ -33,7 +33,7 @@ export const ParDefaut: Story = {
     await expect(c.getByRole("heading", { level: 3, name: "Atelier de Lyon" })).toBeVisible();
     const card = canvasElement.querySelector<HTMLElement>(".rounded-lg")!;
     const s = getComputedStyle(card);
-    await expect(s.borderTopLeftRadius).toBe("12px");
+    await expect(s.borderTopLeftRadius).toBe("8px");
     await expect(s.borderTopWidth).toBe("1px");
     await expect(s.boxShadow).toBe("none");
     await expect(c.queryByRole("link")).toBeNull();

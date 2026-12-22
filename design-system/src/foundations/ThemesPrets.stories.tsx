@@ -142,6 +142,64 @@ export const ContrastesConformes: Story = {
   },
 };
 
+/* Couleur peinte : `color-mix` rend de l'oklab, on lit le pixel. */
+const paint = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+function painted(color: string): [number, number, number] {
+  paint.clearRect(0, 0, 1, 1);
+  paint.fillStyle = color;
+  paint.fillRect(0, 0, 1, 1);
+  const [r, g, b] = paint.getImageData(0, 0, 1, 1).data;
+  return [r!, g!, b!];
+}
+
+/**
+ * Textes et états sur chaque fond, mélanges compris (D-801) : tous les thèmes, clair et sombre, avec et sans la couleur
+ * teintée. Une seule paire est permise sous AA : `--fg-3` sur `--selected`, où le socle prend `--fg-2`.
+ */
+export const ContrastesPeints: Story = {
+  render: () => <Demo />,
+  play: async () => {
+    const root = document.documentElement;
+    const probe = document.body.appendChild(document.createElement("i"));
+    const keep = { theme: root.dataset.theme, color: root.dataset.socleColor, style: root.getAttribute("style") };
+    const value = (token: string) => {
+      probe.style.color = `var(${token})`;
+      return painted(getComputedStyle(probe).color);
+    };
+    const low: string[] = [];
+    try {
+      for (const theme of SOCLE_THEMES)
+        for (const color of ["neutral", "tinted"])
+          for (const mode of ["light", "dark"] as const) {
+            root.dataset.theme = mode;
+            if (color === "tinted") root.dataset.socleColor = color;
+            else delete root.dataset.socleColor;
+            for (const [k, v] of Object.entries(theme[mode] ?? {})) root.style.setProperty(`--${k}`, v);
+            const check = (texts: string[], backs: string[]) => {
+              for (const t of texts)
+                for (const b of backs) {
+                  const r = contrast(value(t), value(b));
+                  if (r < 4.5) low.push(`${theme.name} ${color} ${mode} : ${t} sur ${b} = ${r.toFixed(2)}`);
+                }
+            };
+            check(["--fg", "--fg-2"], ["--surface", "--surface-side", "--surface-raised", "--field", "--hover", "--selected", "--soft", "--row-selected"]);
+            check(["--fg-3"], ["--surface", "--surface-side", "--surface-raised", "--field", "--hover", "--soft", "--row-selected"]);
+            check(["--accent-text", "--success", "--warning", "--danger", "--info", "--running"], ["--surface", "--soft", "--row-selected"]);
+            check(["--primary-fg"], ["--primary"]);
+            for (const k of Object.keys(theme[mode] ?? {})) root.style.removeProperty(`--${k}`);
+          }
+      await expect(low).toEqual([]);
+    } finally {
+      probe.remove();
+      if (keep.theme) root.dataset.theme = keep.theme;
+      else delete root.dataset.theme;
+      if (keep.color) root.dataset.socleColor = keep.color;
+      else delete root.dataset.socleColor;
+      if (keep.style) root.setAttribute("style", keep.style);
+    }
+  },
+};
+
 /** Contraste élevé : textes à 7:1 au moins (AAA), traits et focus à 3:1 au moins, anneau de 2 px. */
 export const ContrasteEleve: Story = {
   render: () => <Demo initial="contraste-eleve" />,
