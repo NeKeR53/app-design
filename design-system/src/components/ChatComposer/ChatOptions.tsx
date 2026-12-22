@@ -19,7 +19,7 @@ export interface ChatOptionsProps {
 export function ChatOptions({ start, children, label }: ChatOptionsProps) {
   return (
     <div role="group" aria-label={label} className="socle-box mt-[5px] flex min-w-0 flex-nowrap items-center gap-0.5 px-1.5 font-sans text-sm text-fg">
-      {start && <div className="flex min-w-0 items-center gap-0.5 truncate text-fg-2">{start}</div>}
+      {start && <div className="flex min-w-0 items-center gap-0.5 truncate text-fg-2 *:min-w-0 *:shrink">{start}</div>}
       <span className="min-w-0 flex-1" />
       <div className="flex shrink-0 items-center gap-0.5">{children}</div>
     </div>

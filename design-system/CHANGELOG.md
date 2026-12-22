@@ -4,6 +4,49 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [8.0.0] — 2026-12-23
+
+Nouvelle direction : carrée, aérée, un dessin avant un texte, aucun titre répété, aucun texte de remplissage (`docs/principles.md`). Maquette validée le 2026-12-22 (D-740 à D-815).
+
+### Rupture, et quoi faire
+**Conversation**
+- `ActivityGroup` : `groupAbove` retiré. Donner `isRunning`, `startedAt`, `durationMs` ; le travail tient sur une ligne (D-741).
+- `WorkSummary` : `toolCount` devient `items`, un nombre par sorte (D-741).
+- `MessageQueue` : `variant` retiré, une ligne par message (D-744).
+- `ChatComposer` : `queue` et `queuePlacement` retirés. La file passe à `ChatPage` `queue`, ou à `ChatDock` (D-742).
+
+**Bande et barre du haut**
+- Repliée, la bande reste une colonne de 52 px ; elle ne s'ouvre plus au survol (D-761). Donner une icône à chaque élément.
+- Les actions du titre d'une section sont toujours visibles ; `pinned` n'y a plus d'effet (D-763).
+- Un compteur est ce qui attend l'utilisateur, en couleur d'accent : retirer les totaux (D-766).
+- Les onglets de vues s'affichent à partir de deux vues (D-767).
+
+**Onglets et panneau de droite**
+- `Tabs` : un seul style, « Fond » ; rien avec une seule vue (D-780).
+- `Workspace.Zone` : `title` n'a plus `label` pour défaut ; la zone du bas est fermée au départ ; la zone droite s'ouvre à 400 px (D-781).
+- `ProfilePanel` : `caption`, `action`, `Items`, `Schedule`, `More` et `Stats` retirés. Les tâches, les automatisations et les fichiers vont dans `ActivityPanel` ; les horaires, les accès et les consignes dans `ProfilePanel.Hours`, `Tags` et `Rules` (D-783, D-785).
+
+**Pages et listes**
+- `ListPage`, `PageSection`, `DetailPage.Section` : `description` retirée. Utiliser `meta` (un fait court) ou `hint` (une explication dans un « ? »).
+- `Drawer` déclaratif : les actions sont des boutons à texte ; l'état est une icône et un mot.
+- `Table`, `List` : les actions de ligne se voient toujours dans une table ; une liste simple n'a plus d'en-têtes (`headers` les remet).
+
+### Changé
+- Tokens : texte de 13,5 px en desktop, rayons de 4, 6 et 8 px, lignes de 42 px, mouvements courts (D-800 à D-803). La pastille garde ses mesures.
+- `ListPage` : la recherche se resserre de 320 à 200 px avant que la barre passe sur deux lignes.
+- Bouton secondaire à contour (D-804). `Tabs` : 28 px de haut, le fond glisse.
+- `ChatPage` : colonne de 720 px, bulle bordée, bouton « En bas » dans la marge (D-748, D-749).
+- `Sidebar` : recherche en haut, sélection qui glisse, carré de couleur pour un agent, une personne ou un compte (D-760, D-762, D-764).
+
+### Ajouté
+- `WorkSquares`, `ChatDock`, `ActivityVisual` ; `AgentActivity` `visual`, `visualIcon`, `durationMs`, sortes `web`, `image` et `move`.
+- `ChatTranscript` `marks` et `isWorking` ; `PlanTracker` `isPaused`, `onResume` et `durationMs` par étape ; `ChoicePrompt` `isPrimary` ; `ChatComposer` `voice`.
+- `Sidebar` `search`, `Sidebar.Item` `tile`, `Sidebar.Mark`, `indicator="waiting"`, `Sidebar.Section` `placement="bottom"` ; `AppShell` `pageSettings`.
+- `ActivityPanel`, `FileThumbnail`, `FileThumbnailGrid` ; `BackgroundTask` `icon` ; `ProfilePanel` `hue`, `color`, `onColorChange`, `colors`, `onDescriptionChange`, `gauge.action`.
+- `StateBar`, `Breakdown`, `DateScale`, `BarList`, `UnitGrid`, `DecisionList`, `StartPrompt` ; recette « Création par la conversation ».
+- `ListPage` `states`, `headers`, `rowNotice`, `statusText` ; `Chart` `figure` et `reference` ; `ActionBar` zone `panel` ; `Badge` `icon`.
+- `Drawer` `mark`, `figure`, `breakdown`, `deadline`, `note`, `isArriving`.
+
 ## [7.15.0] — 2026-12-22
 
 ### Ajouté
