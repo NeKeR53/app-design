@@ -275,7 +275,7 @@ export interface FloatingPillProps {
 
 /** Surface commune : foncée et teintée de l'accent dans les deux modes (D-683, D-714), fine et sans halo (D-716), entrée par le bas (D-014), la main au survol (D-709). */
 const surface =
-  "socle-float socle-box socle-toast-in relative isolate shrink-0 cursor-grab select-none border border-solid border-(--float-line) bg-float-bg font-sans text-fg forced-colors:border-[CanvasText] forced-colors:bg-[Canvas]";
+  "socle-float socle-box socle-toast-in relative isolate shrink-0 cursor-grab select-none border-(length:--float-line-w) border-solid border-(--float-line) bg-float-bg font-sans text-fg forced-colors:border-[CanvasText] forced-colors:bg-[Canvas]";
 
 /** Une ligne de 40 px, aussi large que son contenu, entre `--float-bar-w` et `--float-w` (D-716). */
 const line = "w-max min-h-10 min-w-[var(--float-bar-w)] max-w-[var(--float-w)] rounded-float";
@@ -679,7 +679,7 @@ function FloatingPillView({ name, avatarSrc, state, isWorking, background, onBac
         data-state={state.kind}
         data-working={works || undefined}
         onKeyDown={onKeyDown}
-        className={cx(surface, line, state.kind === "typing" && "w-[var(--float-w)]", "flex gap-2.5 px-2 py-[7px] text-md", state.kind === "activity" || state.kind === "idle" ? "items-center" : "items-start")}
+        className={cx(surface, line, state.kind === "typing" && "w-[var(--float-w)]", "flex gap-2.5 px-(--float-pad) py-[7px] text-md", state.kind === "activity" || state.kind === "idle" ? "items-center" : "items-start")}
       >
         <span className={cx("relative flex shrink-0 rounded-full", isFaceSelected && "socle-agent-chosen")}>
           {onFace ? (
@@ -754,7 +754,7 @@ function FloatingAgentsView({ agents, onSelect, selectedId }: FloatingAgentsProp
   if (agents.length === 0) return null;
   return (
     <section aria-label={m.floatingAgents} data-socle-scheme="dark" className="socle-float socle-float-agents w-fit max-w-[var(--float-w)] shrink-0 cursor-grab font-sans text-fg select-none in-data-floating-dock:w-0 in-data-floating-dock:min-w-full in-data-floating-dock:max-w-none">
-      <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-2.5 px-1 py-1 in-data-floating-dock:justify-start in-data-floating-dock:px-0">
+      <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-2.5 px-1 py-1 in-data-floating-dock:justify-start in-data-floating-dock:ps-[calc(var(--float-line-w)+var(--float-pad))] in-data-floating-dock:pe-0">
         {agents.map((agent) => (
           <li key={agent.id} className="flex">
             <AgentFace agent={agent} onSelect={onSelect} isSelected={agent.id === selectedId} />
@@ -1143,8 +1143,8 @@ export interface FloatingDockProps {
 }
 
 /**
- * La barre et ses agents (D-721) : les avatars s'alignent sur le début de la barre, au-dessus d'elle (en dessous si la
- * fenêtre grandit vers le bas). La largeur est celle de la barre : la rangée d'avatars passe à la ligne sans l'élargir,
+ * La barre et ses agents (D-721) : le premier avatar commence au bord gauche de l'avatar de l'assistant (D-725),
+ * au-dessus de la barre (en dessous si la fenêtre grandit vers le bas). La largeur est celle de la barre : la rangée d'avatars passe à la ligne sans l'élargir,
  * donc la barre ne bouge pas quand un agent arrive.
  */
 function FloatingDockView({ children }: FloatingDockProps) {
@@ -1163,7 +1163,7 @@ export const FloatingPill: MemoExoticComponent<(props: FloatingPillProps) => Rea
 export const FloatingAnswer: MemoExoticComponent<(props: FloatingAnswerProps) => ReactNode> = memo(FloatingAnswerView);
 /** Étage du haut : un avatar par agent, l'anneau dit qu'il travaille (D-707, D-709). Spec : FloatingPill.spec.md. */
 export const FloatingAgents: MemoExoticComponent<(props: FloatingAgentsProps) => ReactNode> = memo(FloatingAgentsView);
-/** La barre et ses agents, alignés sur son début (D-721). Spec : FloatingPill.spec.md. */
+/** La barre et ses agents, alignés sur l'avatar de l'assistant (D-721, D-725). Spec : FloatingPill.spec.md. */
 export const FloatingDock: MemoExoticComponent<(props: FloatingDockProps) => ReactNode> = memo(FloatingDockView);
 /** Tâches en cours d'un agent, au clic sur son avatar (D-709). Spec : FloatingPill.spec.md. */
 export const FloatingTasks: MemoExoticComponent<(props: FloatingTasksProps) => ReactNode> = memo(FloatingTasksView);

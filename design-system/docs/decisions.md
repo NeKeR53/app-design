@@ -5541,3 +5541,11 @@
 - Raison : un assistant qui confie une demande à un agent sans tour de parole doit dire à qui, sans une carte de plus. Demande de l'utilisateur, maquette validée le 2026-12-22 (dépôt Alfred, docs/maquettes/aiguilleur.html, AP-91). Besoin générique : tout assistant à plusieurs agents.
 - Options écartées : écrire « → Mails » dans `message` (ni plus petit ni gris, et mêlé aux mots de l'utilisateur) ; une action à icône (elle ne se clique pas) ; un `Badge` (plus lourd que la maquette) ; un nœud libre `trailing` (ouvre la porte à n'importe quel contenu).
 - Validation : docs/validation/components/FloatingPill-v12-destinataire.html
+
+## D-725 — Agents de la pastille alignés sur l'avatar de l'assistant
+- Date : 2026-12-22
+- Portée : tokens, FloatingDock, FloatingAgents
+- Décision : dans un `FloatingDock`, le bord gauche du premier disque d'agent est celui du disque de l'assistant, sans compter l'anneau de travail. Le décalage est `--float-line-w` + `--float-pad`, les deux tokens qui placent aussi l'avatar dans la barre. Précise D-721.
+- Raison : demande de l'utilisateur : « que les icônes au-dessus de la barre soient pile alignées avec l'icône d'Alfred ».
+- Options écartées : bord gauche de la barre (D-721) ; centres alignés (28 et 24 px : l'agent dépasserait de 2 px à gauche).
+- Validation : demande précise de l'utilisateur, sans maquette ; stories `AgentsAlignesSurLAvatar` et `AgentsAlignesVersLeBas`

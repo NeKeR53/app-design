@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Clock, ExternalArrow, Pencil, Square } from "../../icons";
 import { type FloatingActivity, FloatingAgents, FloatingAnswer, FloatingCard, FloatingDock, FloatingPill, FloatingTasks, FloatingWindow } from "./FloatingPill";
@@ -838,6 +838,9 @@ export const FenetreVersLeHaut: Story = {
   },
 };
 
+/** Bord gauche du disque de l'avatar, sans l'anneau de travail. */
+const discLeft = (region: HTMLElement) => region.querySelector(".socle-avatar")!.getBoundingClientRect().left;
+
 /** Dans un `FloatingDock`, les agents sont au-dessus du début de la barre ; la barre ne bouge pas (D-721). */
 export const AgentsAuDebutDeLaBarre: Story = {
   render: () => (
@@ -853,12 +856,62 @@ export const AgentsAuDebutDeLaBarre: Story = {
     await waitFor(() => expect(c.getAllByRole("img").length).toBeGreaterThan(0));
     const bar = c.getByRole("region", { name: "Alfred" }).getBoundingClientRect();
     const agents = c.getByRole("region", { name: "Agents" }).getBoundingClientRect();
-    const first = c.getAllByRole("img")[0]!.getBoundingClientRect();
     await expect(agents.bottom).toBeLessThan(bar.top);
-    await expect(Math.abs(first.left - bar.left)).toBeLessThan(1);
+    await expect(discLeft(c.getByRole("region", { name: "Agents" }))).toBeCloseTo(discLeft(c.getByRole("region", { name: "Alfred" })), 1);
     await expect(agents.width).toBeLessThanOrEqual(bar.width + 0.5);
     // La barre reste au milieu de la fenêtre.
     await expect(Math.abs(bar.left + bar.width / 2 - document.documentElement.clientWidth / 2)).toBeLessThan(1);
+  },
+};
+
+/** Barre au repos, écoute, dictée, parole, voix coupée, activité ; un ou plusieurs agents, au travail, en échec, à logo. */
+const docks: Array<{ agents: ComponentProps<typeof FloatingAgents>["agents"]; pill: Omit<ComponentProps<typeof FloatingPill>, "name"> }> = [
+  { agents: [{ id: "a", name: "Mails", icon: <Pencil /> }], pill: { state: { kind: "idle", message: "Je vous écoute" } } },
+  { agents: [{ id: "a", name: "Mails", icon: <Pencil />, isWorking: true }], pill: { state: { kind: "idle", message: "Je vous écoute" } } },
+  { agents: [{ id: "a", name: "Mails", logo: LOGO }], pill: { state: { kind: "listening" }, isWorking: true } },
+  { agents: [{ id: "a", name: "Mails", logo: LOGO, isWorking: true }, ...others], pill: { state: { kind: "speaking", message: "Marc est en congé jusqu'au 4 janvier." } } },
+  { agents: [{ id: "a", name: "Mails", icon: <Pencil />, isFailed: true }, ...others], pill: { state: { kind: "idle", message: "Je vous écoute" }, muted: "Je me tais : un appel est en cours" } },
+  { agents: others, pill: { state: { kind: "idle", message: "Je vous écoute" }, background: meeting, onFace: () => undefined, isFaceSelected: true } },
+];
+
+/** Le premier agent commence au bord gauche de l'avatar de l'assistant, quel que soit l'état ; l'anneau ne compte pas (D-725). */
+export const AgentsAlignesSurLAvatar: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6 p-4">
+      {docks.map(({ agents, pill }, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: liste fixe, sans identité propre.
+        <FloatingDock key={i}>
+          <FloatingAgents agents={agents} />
+          <FloatingPill {...pill} name="Alfred" />
+        </FloatingDock>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const agents = c.getAllByRole("region", { name: "Agents" });
+    const bars = c.getAllByRole("region", { name: "Alfred" });
+    await expect(agents).toHaveLength(docks.length);
+    for (const [i, row] of agents.entries()) await expect(discLeft(row)).toBeCloseTo(discLeft(bars[i]!), 1);
+  },
+};
+
+/** Le même départ quand la fenêtre grandit vers le bas (D-725). */
+export const AgentsAlignesVersLeBas: Story = {
+  render: () => (
+    <FloatingWindow grows="down">
+      <FloatingDock>
+        <FloatingAgents agents={others} />
+        <FloatingPill name="Alfred" state={{ kind: "listening" }} />
+      </FloatingDock>
+    </FloatingWindow>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const [agents, bar] = ["Agents", "Alfred"].map((name) => c.getByRole("region", { name }));
+    // Après l'entrée animée de la barre.
+    await waitFor(() => expect(bar!.getBoundingClientRect().bottom).toBeLessThan(agents!.getBoundingClientRect().top));
+    await expect(discLeft(agents!)).toBeCloseTo(discLeft(bar!), 1);
   },
 };
 

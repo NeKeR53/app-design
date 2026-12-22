@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.14.1] — 2026-12-22
+
+### Corrigé
+- `FloatingDock` : le premier avatar d'agent commence au bord gauche de l'avatar de l'assistant, et non au bord de la barre. Tokens `--float-line-w` et `--float-pad` (D-725).
+
 ## [7.14.0] — 2026-12-22
 
 ### Ajouté

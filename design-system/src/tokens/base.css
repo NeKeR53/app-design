@@ -86,6 +86,8 @@
   --radius-float: 20px;          /* barre flottante de 40 px (D-716) */
   --float-bar-w: 280px;          /* barre au repos (D-716) */
   --float-w: 560px;              /* texte à lire : réponse, carte, tâches ; largeur au plus de la barre (D-716) */
+  --float-line-w: 1px;           /* trait du bord d'une surface flottante */
+  --float-pad: 8px;              /* du bord de la barre à l'avatar de l'assistant ; donne aussi le départ des agents (D-725) */
   --float-line-2: rgb(255 255 255 / 0.1); /* trait entre deux tâches */
   --float-btn: rgb(255 255 255 / 0.14);   /* bouton rond, case de touche */
   --float-btn-hover: rgb(255 255 255 / 0.24);
