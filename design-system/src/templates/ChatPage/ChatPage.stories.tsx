@@ -393,6 +393,52 @@ export const ToutSurLaSaisie: Story = {
   },
 };
 
+function Sending() {
+  const [sent, setSent] = useState<string[]>(["Corrige le test des dates"]);
+  const [queue, setQueue] = useState([{ id: "a", text: "Ensuite, mets à jour la doc" }]);
+  return (
+    <div className="h-[520px]">
+      <ChatPage
+        queue={<MessageQueue items={queue} onSendNow={(id) => { setSent((all) => [...all, queue.find((q) => q.id === id)!.text]); setQueue([]); }} />}
+        composer={<ChatComposer placeholder="Répondre…" onSubmit={(text) => setSent((all) => [...all, text])} />}
+      >
+        <ChatTranscript>
+          {sent.map((text) => (
+            <ChatMessage key={text} role="user">
+              {text}
+            </ChatMessage>
+          ))}
+        </ChatTranscript>
+      </ChatPage>
+    </div>
+  );
+}
+
+/** Un message part de la saisie, ou de sa ligne dans la file, et devient sa bulle ; la file vide se replie (D-816). */
+export const LeMessageDevientSaBulle: Story = {
+  parameters: { motion: true },
+  render: () => <Sending />,
+  play: async ({ canvasElement }) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = within(canvasElement);
+    const start = () => {
+      const bubble = [...canvasElement.querySelectorAll<HTMLElement>("[data-message-body]")].at(-1)!;
+      const [first] = (bubble.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes();
+      return new DOMMatrix(String(first!.transform)).f;
+    };
+    c.getByRole("button", { name: /maintenant/ }).click();
+    await waitFor(() => expect(canvasElement.querySelectorAll("[data-message-body]")).toHaveLength(2));
+    // Elle part de plus bas que les 16 px d'un message sans origine.
+    await expect(start()).toBeGreaterThan(60);
+    await expect(canvasElement.querySelector("[data-leaving]")).toHaveAttribute("aria-hidden", "true");
+    await waitFor(() => expect(canvasElement.querySelector("[data-leaving]")).toBeNull());
+    await userEvent.type(c.getByRole("textbox", { name: "Message" }), "Range les fichiers");
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(canvasElement.querySelectorAll("[data-message-body]")).toHaveLength(3));
+    await expect(start()).toBeGreaterThan(60);
+  },
+};
+
 const ASKS = ["Corrige le test des dates", "Lance aussi le lint", "Range les fichiers de test", "Écris le compte rendu"];
 
 /** Alt + flèches, depuis la saisie : la conversation passe d'un de mes messages à l'autre (D-747). */

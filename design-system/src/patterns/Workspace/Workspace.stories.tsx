@@ -191,6 +191,24 @@ export const MasquerEtAfficher: Story = {
   },
 };
 
+/** Une zone qu'on ouvre entre par son bord, et la conversation glisse vers son nouveau centre (D-816). */
+export const LaZoneEntreParSonBord: Story = {
+  args: { bottom: { defaultOpen: false } },
+  play: async ({ canvasElement }) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = within(canvasElement);
+    await expect(zone(canvasElement, "right")!.getAnimations()).toHaveLength(0);
+    const toggle = c.getByRole("button", { name: "Afficher Aperçu" });
+    toggle.click();
+    await waitFor(() => expect(zone(canvasElement, "right")).toBeNull());
+    const main = canvasElement.querySelector<HTMLElement>("[data-chat-page-main]");
+    if (main) await waitFor(() => expect(main.getAnimations().length).toBeGreaterThan(0));
+    toggle.click();
+    await waitFor(() => expect(zone(canvasElement, "right")!.getAnimations().length).toBeGreaterThan(0));
+    await waitFor(() => expect(zone(canvasElement, "right")!.getAnimations()).toHaveLength(0), { timeout: 2000 });
+  },
+};
+
 /** Un élément d'une zone en ouvre une autre : « Ouvrir l'aperçu » dans la conversation affiche la zone droite. */
 export const OuvrirDepuisUnAutrePanneau: Story = {
   args: { right: { defaultOpen: false } },

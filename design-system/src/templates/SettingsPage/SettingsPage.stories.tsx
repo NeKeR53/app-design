@@ -1172,7 +1172,7 @@ export const RubriquePleine: Story = {
     await userEvent.click(c.getByRole("button", { name: "Modules" }));
     // La liste et sa recherche sont là ; la rubrique garde son nom pour les lecteurs d'écran.
     const region = await c.findByRole("region", { name: "Modules" });
-    await expect(within(region).getByText("Réunions")).toBeVisible();
+    await waitFor(() => expect(within(region).getByText("Réunions")).toBeVisible());
     await expect(within(region).getByRole("search")).toBeInTheDocument();
     // Un seul titre visible : celui de la liste.
     const visible = [...region.querySelectorAll("h1, h2")].filter((e) => !e.classList.contains("sr-only"));

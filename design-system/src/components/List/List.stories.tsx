@@ -67,6 +67,25 @@ export const Icones: Story = { render: () => <Demo leading="icon" /> };
 export const Chargement: Story = { render: () => <Demo groups={[]} isLoading /> };
 export const AucunResultat: Story = { render: () => <Demo groups={[]} searchTerms={["zzz"]} onClearSearch={() => {}} /> };
 
+/** La liste arrive ligne par ligne, une seule fois : une ligne ajoutée ensuite ne rejoue rien (D-816). */
+export const ArriveeLigneParLigne: Story = {
+  parameters: { motion: true },
+  render: () => <Demo />,
+  play: async ({ canvasElement }) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = within(canvasElement);
+    const arrivals = () => c.getAllByRole("row").flatMap((row) => row.getAnimations().filter((a) => a.id === "socle-arrival"));
+    const delays = arrivals().map((a) => a.effect!.getTiming().delay);
+    await expect(delays.length).toBeGreaterThan(1);
+    await expect(delays[1]).toBe(24);
+    await waitFor(() => expect(arrivals()).toHaveLength(0), { timeout: 2000 });
+    const count = c.getAllByRole("row").length;
+    await userEvent.click(c.getByRole("button", { name: /plus/i }));
+    await waitFor(() => expect(c.getAllByRole("row").length).toBeGreaterThan(count));
+    await expect(arrivals()).toHaveLength(0);
+  },
+};
+
 /** Clic : sélection ; double-clic : ouverture (D-021). */
 export const Selection: Story = {
   render: () => <Demo />,
