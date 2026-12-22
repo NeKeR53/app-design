@@ -1094,7 +1094,6 @@ function fullGroups(): SettingsGroup[] {
           content: (
             <ListPage
               title="Modules"
-              description="Ce qui est installé dans cet espace."
               rows={plugins}
               columns={[
                 { id: "name", label: "Nom" },

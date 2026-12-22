@@ -445,6 +445,10 @@ export interface SocleMessages {
   allSelectedCount: (n: string) => string;
   clearAllSelection: string;
   columns: string;
+  /** Bouton de tri d'une liste sans en-têtes (D-806). */
+  sort: string;
+  sortAscending: string;
+  sortDescending: string;
   rowsPerPage: string;
   pageOfPages: (page: string, pages: string) => string;
   modified: string;
@@ -1245,6 +1249,9 @@ export const frenchMessages: SocleMessages = {
   allSelectedCount: (n) => `${n} éléments sélectionnés`,
   clearAllSelection: "Effacer la sélection",
   columns: "Colonnes",
+  sort: "Trier",
+  sortAscending: "Croissant",
+  sortDescending: "Décroissant",
   rowsPerPage: "Lignes par page",
   pageOfPages: (p, n) => `Page ${p} sur ${n}`,
   modified: "modifié",

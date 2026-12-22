@@ -43,7 +43,7 @@ function Sections({ historyState = "ready", emptyHistory = false }: { historySta
       </DetailPage.Section>
       <DetailPage.Section
         title="Lignes de frais"
-        description="Montants TTC, en euros."
+        hint="Montants TTC, en euros."
         actions={[{ id: "add", label: "Ajouter une ligne", icon: <Plus />, primary: true, onPress: fn() }]}
       >
         <Table
@@ -351,7 +351,7 @@ export const SectionsAccolees: Story = {
             ]}
           />
         </DetailPage.Section>
-        <DetailPage.Section title="Fonctions" description="Cliquez sur une fonction pour la tester." joined>
+        <DetailPage.Section title="Fonctions" hint="Cliquez sur une fonction pour la tester." joined>
           <Table
             label="Fonctions"
             selectionMode="none"

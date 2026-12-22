@@ -2,9 +2,10 @@
  * Statut : point et libellé (Badge), ou point seul nommé (BadgeDot).
  * Spec : Badge.spec.md. Décisions : D-160, D-161, D-162, D-496, D-497, D-649.
  */
-import { createContext, useContext } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { Focusable } from "react-aria-components/Focusable";
 import { cx } from "../../lib/cx";
+import { TONE_COLOR } from "../../lib/statusTone";
 import { Tooltip } from "../Tooltip/Tooltip";
 
 /**
@@ -32,10 +33,24 @@ export interface BadgeProps {
   /** Libellé visible de l'état (obligatoire : jamais une couleur seule). */
   children: string;
   tone?: StatusTone;
+  /**
+   * Icône de 14 px à la place du point, dans la couleur du ton ; le mot prend la taille du texte et `--fg` (D-805).
+   * C'est la forme d'un état dans une liste, une barre d'états ou un détail.
+   */
+  icon?: ReactNode;
 }
 
 /** Statut : point coloré et libellé, sans fond, dans tous les modes (D-160, D-649). */
-export function Badge({ children, tone = "neutral" }: BadgeProps) {
+export function Badge({ children, tone = "neutral", icon }: BadgeProps) {
+  if (icon)
+    return (
+      <span data-tone={tone} data-icon="" className="socle-badge inline-flex max-w-full min-w-0 shrink-0 items-center gap-[7px] font-sans text-md whitespace-nowrap text-fg">
+        <span aria-hidden className="inline-grid size-3.5 shrink-0 place-items-center [&>svg]:size-3.5" style={{ color: TONE_COLOR[tone] }}>
+          {icon}
+        </span>
+        <span className="min-w-0 truncate">{children}</span>
+      </span>
+    );
   return (
     <span data-tone={tone} className="socle-badge inline-flex max-w-full min-w-0 shrink-0 items-center gap-1.5 font-sans text-xs whitespace-nowrap text-fg-2">
       <Dot tone={tone} />

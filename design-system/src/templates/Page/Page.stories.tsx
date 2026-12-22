@@ -68,7 +68,7 @@ const rows = Array.from({ length: 24 }, (_, i) => ({ id: String(i), ref: `DEM-${
 function Blocks() {
   return (
     <>
-      <PageSection title="Plus gros montants" description="Mars, tous services." actions={[{ id: "more", label: "Voir tout", primary: true, onPress: fn() }]}>
+      <PageSection title="Plus gros montants" hint="Mars, tous services." actions={[{ id: "more", label: "Voir tout", primary: true, onPress: fn() }]}>
         <Table
           label="Plus gros montants"
           columns={[
@@ -85,7 +85,7 @@ function Blocks() {
   );
 }
 
-/** Barre d'outils, blocs espacés de 24 px, pied (D-217). */
+/** Barre d'outils, blocs espacés de 30 px, pied (D-217). */
 export const Zones: Story = {
   render: () => (
     <Frame>
@@ -101,7 +101,7 @@ export const Zones: Story = {
     const foot = canvasElement.querySelector("footer")!;
     await expect(foot).toHaveTextContent("128 demandes ce mois-ci");
     const [a, b] = c.getAllByRole("region");
-    await expect(Math.round(b!.getBoundingClientRect().top - a!.getBoundingClientRect().bottom)).toBe(24);
+    await expect(Math.round(b!.getBoundingClientRect().top - a!.getBoundingClientRect().bottom)).toBe(30);
     // Barre et pied restent en place pendant le défilement.
     const scroller = canvasElement.querySelector<HTMLElement>("[data-page-content]")!;
     const barTop = bar.getBoundingClientRect().top;
@@ -274,8 +274,8 @@ export const Grille: Story = {
     await expect(Math.abs(a!.width - b!.width)).toBeLessThan(1);
     const [left, right] = cells(canvasElement);
     await expect(Math.round(left!.height)).toBe(Math.round(right!.height));
-    // Le bloc suivant passe sous la grille, à 24 px, sur toute sa largeur.
-    await expect(Math.round(c!.top - Math.max(a!.bottom, b!.bottom))).toBe(24);
+    // Le bloc suivant passe sous la grille, à 30 px, sur toute sa largeur.
+    await expect(Math.round(c!.top - Math.max(a!.bottom, b!.bottom))).toBe(30);
     await expect(Math.round(c!.right - c!.left)).toBe(Math.round(b!.right - a!.left));
   },
 };
@@ -285,7 +285,7 @@ const tracked = (count = 5) =>
     <PageSection
       key={title}
       title={title}
-      description="Toutes les heures"
+      meta="Toutes les heures"
       footer={<span className="text-sm text-fg-2">Dernière exécution il y a {i + 2} min</span>}>
       <p className="m-0">{i % 2 ? "Terminé sans erreur." : "Terminé : 12 éléments relus, 2 nouveaux."}</p>
     </PageSection>
@@ -384,7 +384,7 @@ export const SectionsAccolees: Story = {
   render: () => (
     <Frame width={960} height={480}>
       <Page toolbar={<Filters />} toolbarAppearance="band">
-        <PageSection title="Modules proposés" description="Ce que proposent vos sources." joined>
+        <PageSection title="Modules proposés" hint="Ce que proposent vos sources." joined>
           <Table
             label="Modules proposés"
             columns={[{ id: "name", label: "Nom" }, { id: "version", label: "Version", align: "end", width: 90 }]}
@@ -497,17 +497,17 @@ const trackedActions: Action[] = [
 function TrackedBlocks() {
   return (
     <>
-      <PageSection framed title="Import des commandes" description="Production · tous les jours" actions={trackedActions} footer={<TrackedFooter status="Réussi" tone="success" when="il y a 2 h" progress={100} />} />
+      <PageSection framed title="Import des commandes" meta="Production · tous les jours" actions={trackedActions} footer={<TrackedFooter status="Réussi" tone="success" when="il y a 2 h" progress={100} />} />
       <PageSection
         framed
         title="Export comptable"
-        description="Production · chaque lundi"
+        meta="Production · chaque lundi"
         actions={trackedActions}
         footer={<TrackedFooter status="En échec" tone="danger" when="il y a 3 jours" progress={100} />}
       >
         <p className="m-0 text-sm text-danger">La connexion au serveur a expiré après 30 secondes. Le fichier du lundi n'a pas été envoyé.</p>
       </PageSection>
-      <PageSection framed title="Sauvegarde nocturne" description="Recette" actions={trackedActions} footer={<TrackedFooter status="En cours" tone="info" when="lancée il y a 4 min" progress={40} />}>
+      <PageSection framed title="Sauvegarde nocturne" meta="Recette" actions={trackedActions} footer={<TrackedFooter status="En cours" tone="info" when="lancée il y a 4 min" progress={40} />}>
         <p className="m-0 text-sm text-fg-3">Exécution précédente : réussie.</p>
       </PageSection>
     </>
@@ -687,7 +687,7 @@ export const Relecture: Story = {
             <PageSection framed title="Bloc encadré au repos" footer={<TrackedFooter status="Réussi" tone="success" when="hier" progress={100} />} />
             <PageSection framed title="Chargement : l'option est ignorée" state="loading" isRefreshing />
           </PageGrid>
-          <PageSection title="Bloc sans cadre qui relit" description="La barre passe sous le titre." isRefreshing>
+          <PageSection title="Bloc sans cadre qui relit" isRefreshing>
             <p className="m-0">Le contenu ne bouge pas.</p>
           </PageSection>
         </Page>
@@ -829,5 +829,33 @@ export const PrincipalEtLateraleRemplissent: Story = {
     await expect(scroller.scrollHeight).toBe(scroller.clientHeight);
     const cell = canvasElement.querySelector<HTMLElement>("[data-grid-cell=side]")!;
     await expect(getComputedStyle(cell).borderLeftWidth).toBe("1px");
+  },
+};
+
+/** D-810 : pas de phrase sous un titre. Un fait court est sur la ligne du titre ; une explication est dans l'info-bulle du « ? ». */
+export const TitreSansPhrase: Story = {
+  render: () => (
+    <Page>
+      <PageSection title="Marge" meta="12 mois" hint="Prix de vente moins le coût des pièces et du temps passé.">
+        <p className="m-0">38 %</p>
+      </PageSection>
+      <PageSection label="Chiffre d'affaires">
+        <p className="m-0">632 000 €</p>
+      </PageSection>
+    </Page>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const title = c.getByRole("heading", { name: "Marge" });
+    const meta = c.getByText("12 mois");
+    await expect(Math.abs(title.getBoundingClientRect().bottom - meta.getBoundingClientRect().bottom)).toBeLessThan(6);
+    await expect(c.queryByText(/Prix de vente/)).toBeNull();
+    const help = c.getByRole("button", { name: /^Prix de vente/ });
+    await userEvent.tab();
+    await expect(help).toHaveFocus();
+    await waitFor(() => expect(within(document.body).getByRole("tooltip")).toHaveTextContent("Prix de vente"));
+    // Un bloc sans titre garde un nom.
+    await expect(c.getByRole("region", { name: "Chiffre d'affaires" })).toBeVisible();
+    await expect(c.getAllByRole("heading")).toHaveLength(1);
   },
 };

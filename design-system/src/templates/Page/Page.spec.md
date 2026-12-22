@@ -14,21 +14,21 @@ Ne pas l'utiliser pour :
 
 ## Anatomie
 1. **Barre d'outils** (facultative, fixe, trait dessous) : contenu libre à gauche sur une ligne (filtres, choix de période) ; actions à droite, zone `toolbar` (D-111).
-2. **Contenu** (obligatoire, seule zone qui défile) : blocs empilés à 24 px (`PageSection` ou composants du socle), ou rangés côte à côte par `PageGrid`.
+2. **Contenu** (obligatoire, seule zone qui défile) : blocs empilés à 30 px (12 px sous un bandeau ; sans barre ni bandeau, 30 px aussi sous un `TopBarActionsProvider`, D-810) (`PageSection` ou composants du socle), ou rangés côte à côte par `PageGrid`.
 3. **Pied** (facultatif, fixe, trait dessus) : contenu libre en `--fs-sm`, `--fg-3` (total, état d'une sélection, pagination).
 4. **Cadre de dépôt** (quand des fichiers survolent la page, avec `onDropFiles` ou `isDraggingFiles`) : posé sur toute la page, barre d'outils et pied compris, à 12 px des bords ; tirets 1 px `--accent`, rayon `--radius-md`, fond `--accent` à 6 % sur `--surface`, texte centré `--fs-md` `--accent` « Déposez les fichiers pour les ajouter ». Ne capte pas la souris (D-418).
 
 `PageSection` :
-1. titre `h2`, `--fs-lg`, semi-gras (obligatoire) ;
-2. description d'une phrase, `--fs-sm`, `--fg-2` (facultative) ;
+1. titre `h2`, `--fs-md`, semi-gras (facultatif : un bloc qui se comprend seul n'en a pas, D-810) ;
+2. sur la même ligne, un fait court en `--fs-sm`, `--fg-3` (`meta`), et un « ? » de 14 px qui porte une explication (`hint`), tous deux facultatifs (D-810) ;
 3. actions, zone `section`, à droite du titre (facultatives) ;
 4. contenu ;
 5. pied (facultatif, `footer`, D-423) : après le contenu, à 12 px ; collé en bas quand le bloc est plus haut que son contenu (ligne d'une `PageGrid`). Caché pendant le chargement, l'erreur et l'état vide.
 
-`PageSection` encadrée (`framed`, D-423) : bloc compact d'une `PageGrid`. Fond `--surface`, trait 1 px `--line`, rayon 12 px, sans ombre, comme `Card` ; marge intérieure `--pad` ; titre `h2` en `--fs-md` ; 8 px sous l'en-tête.
+`PageSection` encadrée (`framed`, D-423) : bloc compact d'une `PageGrid`. Fond `--surface`, trait 1 px `--line`, rayon `--radius-lg`, sans ombre, comme `Card` ; marge intérieure `--pad` ; 8 px sous l'en-tête.
 
 `PageGrid` (D-403) :
-1. colonnes égales, de 2 à 4 (`columns`), écart de 24 px entre colonnes et entre lignes, comme entre les blocs de `Page` (D-213) ;
+1. colonnes égales, de 2 à 4 (`columns`), écart de 24 px entre colonnes et entre lignes ;
 2. les blocs dans l'ordre de lecture, ligne par ligne ; ceux d'une même ligne prennent la même hauteur ;
 3. le nombre de colonnes suit la largeur de la grille, pas celle de la fenêtre : une colonne garde 240 px au moins. 2 colonnes à partir de 504 px ; 3 colonnes à partir de 768 px, 2 au-dessous ; 4 colonnes à partir de 1032 px, 2 au-dessous ; une seule sous 504 px ;
 4. `columns="fill"` (D-540) : tableau de cartes du même type (cartes d'état) : autant de colonnes de 340 px au moins qu'il en tient, 12 px d'écart, lignes calées en haut.
@@ -56,15 +56,17 @@ Aucune.
 | `isDraggingFiles` | `boolean` | `false` | Survol de fichiers vu par l'app (glisser-déposer du système, Tauri) : affiche le cadre (D-418). |
 | `dropLabel` | `string` | « Déposez les fichiers pour les ajouter » (i18n) | Texte du cadre de dépôt. |
 | `children` | `ReactNode` | — | Les blocs. |
-| `PageSection` : `title` | `string` | — (obligatoire) | Titre du bloc. |
-| `PageSection` : `description` | `string` | aucune | Une phrase. |
+| `PageSection` : `title` | `string` | aucun | Titre du bloc. Sans titre, donner `label` (D-810). |
+| `PageSection` : `label` | `string` | aucun | Nom accessible d'un bloc sans titre (D-810). |
+| `PageSection` : `meta` | `string` | aucun | Fait court sur la ligne du titre : « Production » (D-810). |
+| `PageSection` : `hint` | `string` | aucune | Explication, dans l'info-bulle d'un « ? » après le titre, au survol et au focus (D-810). |
 | `PageSection` : `actions` | `Action[]` | aucune | Zone `section` : un bouton secondaire `sm`, 2 icônes, « … » (D-113). |
 | `PageSection` : `state` | `"ready" \| "loading" \| "error"` | `"ready"` | État de la section (D-216). |
 | `PageSection` : `onRetry` | `() => void` | aucun | « Réessayer » de l'état `error`. |
 | `PageSection` : `empty` | `{ title: string; description?: string; action?: Action }` | aucun | Donné, il remplace le contenu par un `EmptyState` compact (D-216). |
 | `PageSection` : `framed` | `boolean` | `false` | Bloc encadré et compact, pour une `PageGrid` (D-423). |
 | `PageSection` : `footer` | `ReactNode` | aucun | Pied du bloc, collé en bas : une ligne d'état, une barre d'avancement (D-423). |
-| `PageSection` : `joined` | `boolean` | `false` | Le bloc sort de la marge de la page, son contenu (`Table`, `List`) touche les bords gauche et droit, comme une `ListPage` ; titre, description, actions, états et pied gardent la marge `--pad`. Sous le bandeau (D-658), dans une `Page` hors bandeau et dans une `DetailPage` (D-666). Ignoré dans une `PageGrid` hors bandeau et avec `framed`. |
+| `PageSection` : `joined` | `boolean` | `false` | Le bloc sort de la marge de la page, son contenu (`Table`, `List`) touche les bords gauche et droit, comme une `ListPage` ; titre, actions, états et pied gardent la marge `--pad`. Sous le bandeau (D-658), dans une `Page` hors bandeau et dans une `DetailPage` (D-666). Ignoré dans une `PageGrid` hors bandeau et avec `framed`. |
 | `PageSection` : `isRefreshing` | `boolean` | `false` | Relecture en fond du bloc : contenu gardé, barre de 2 px sous l'en-tête (sur le bord haut du cadre avec `framed`), `aria-busy`. Ignoré hors de `ready` (D-426). |
 | `PageGrid` : `columns` | `2 \| 3 \| 4 \| "fill" \| "main-side"` | `2` | Colonnes égales quand la place le permet ; moins de colonnes quand une colonne passerait sous 240 px (D-403). `fill` : cartes du même type (D-540). `main-side` : l'objet principal, puis sa colonne latérale de 360 à 420 px (D-595). |
 | `PageGrid` : `dividers` | `boolean` | `false` | Traits entre les blocs, sans cadre ; accolée comme un tableau sous le bandeau : une grille de blocs de même rang (un élément suivi par bloc) qu'un écart seul ne sépare pas assez (D-656). Colonnes 2, 3 ou 4 ; ignoré avec `fill` et `main-side`. |
@@ -72,6 +74,7 @@ Aucune.
 
 ## Exclus
 - Pas d'en-tête : le nom de la page est dans la barre du haut ; un élément ouvert prend `DetailPage` (D-217).
+- Pas de phrase sous un titre (D-810).
 - Pas de barre d'outils sur plusieurs lignes.
 - Pas de recherche de page en tête : elle va dans la barre d'outils de `ListPage`.
 - Pas de bandeau (D-159), pas de `className` ni de `style`.
@@ -99,6 +102,7 @@ Aucune.
 | Barre d'une ligne, qui défile à l'horizontale (D-217) | verrouillé | `BarreEtroite` |
 | `fill` : le contenu remplit la hauteur sans défiler (D-218) | réglable par page | `Remplir` |
 | Sous un `TopBarActionsProvider`, Actualiser monte dans la barre du haut ; la barre d'outils prend l'aspect `band` par défaut, filtres à gauche, actions du contenu à droite, écarts et hauteur du bandeau d'`AppShell` (D-561, D-575, D-553) | réglable par app | `PageComposee`, `SansFournisseur` |
+| Pas de phrase sous un titre : `meta` sur sa ligne, `hint` dans le « ? » ; un bloc sans titre garde un nom (D-810) | verrouillé | `TitreSansPhrase` |
 | États de page et de section (D-215, D-216) | réglable par page | `Chargement`, `Erreur`, `EtatsDeSection` |
 | `PageGrid` : blocs côte à côte, écart de 24 px, même hauteur sur une ligne (D-403) | réglable par page (`columns`) | `Grille`, `GrilleDeCartes` |
 | `PageSection` : pied collé en bas, pieds d'une ligne alignés, cadre et titre compacts avec `framed` (D-423) | réglable par bloc (`framed`, `footer`) | `GrilleDeBlocsEncadres` |
@@ -123,7 +127,7 @@ Aucune.
 - `dropLabel` : une phrase courte, sans point final, qui dit ce qui se passe : « Déposez le relevé pour l'importer » (D-418).
 
 ## Densité
-Marges `--pad` ; `PageSection` encadrée : marge intérieure `--pad` (16 px en web, 12 px en desktop) ; écart de 24 px entre blocs dans les deux densités, et entre les colonnes de `PageGrid`. Dans une `PageSection`, ses blocs (champs, groupes, tableaux) sont empilés à 16 px (D-559).
+Marges `--pad` ; `PageSection` encadrée : marge intérieure `--pad` (16 px en web, 12 px en desktop) ; écart de 30 px entre blocs dans les deux densités, 24 px dans une `PageGrid`. Dans une `PageSection`, ses blocs (champs, groupes, tableaux) sont empilés à 16 px (D-559).
 
 ## Clavier
 Ordre de tabulation : barre d'outils (contenu libre, puis actions), contenu, pied. La barre qui défile garde chaque contrôle atteignable au clavier : le focus fait défiler la barre jusqu'au contrôle entier. Elle réserve `--focus-room` autour de ses contrôles : l'anneau de focus n'est jamais rogné (D-425). Dans `PageGrid`, l'ordre suit les blocs, ligne par ligne, de gauche à droite. Le dépôt est un geste de souris : au clavier, l'action « Ajouter… » ou « Importer… » de la barre d'outils (D-404, D-418).
@@ -131,7 +135,7 @@ Ordre de tabulation : barre d'outils (contenu libre, puis actions), contenu, pie
 ## Accessibilité
 - Barre d'outils : `role="toolbar"` nommé par `actionsLabel` s'il est donné.
 - Pied : `footer`.
-- `PageSection` : `section` nommée par son `h2`, encadrée ou non ; le pied est lu après le contenu, sans rôle propre.
+- `PageSection` : `section` nommée par son `h2`, ou par `label` sans titre, encadrée ou non ; le « ? » est un bouton nommé par son explication ; le pied est lu après le contenu, sans rôle propre.
 - `PageGrid` : aucun rôle, aucune annonce ; l'ordre du document est l'ordre de lecture.
 - Cadre de dépôt : un texte visible, sans rôle ; il ne prend jamais le focus (D-418).
 
@@ -148,7 +152,7 @@ Zone `main` d'AppShell. `PageSection` : dans `Page` et `DetailPage`. `PageGrid` 
 Contient `ActionBar`, `Skeleton`, `EmptyState`, `Button`, et le cadre de dépôt partagé avec `ListPage` et `ChatPage`. Les zones reçoivent des composants du socle (`Select`, `ComboBox`, `Table`, `List`, `Tabs`…). Ne contient pas d'autre gabarit, sauf `ChatPage layout="container"` dans la colonne latérale d'une grille `main-side` (D-595). `PageGrid` reçoit des `PageSection`, des `Card` et des composants du socle ; pas une autre `PageGrid`.
 
 ## Décisions
-D-085, D-111, D-113, D-117, D-154, D-159, D-165, D-166, D-213, D-214, D-215, D-216, D-217, D-218, D-382, D-403, D-404, D-416, D-418, D-423, D-426, D-427, D-561, D-575, D-656, D-658, D-666
+D-085, D-111, D-113, D-117, D-154, D-159, D-165, D-166, D-213, D-214, D-215, D-216, D-217, D-218, D-382, D-403, D-404, D-416, D-418, D-423, D-426, D-427, D-561, D-575, D-656, D-658, D-666, D-810
 
 ## Questions ouvertes
 Aucune.

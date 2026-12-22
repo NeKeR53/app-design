@@ -3,7 +3,10 @@
  * D-595 (colonne principale et colonne latérale).
  */
 import { Children, createContext, useContext, useId, type ReactNode } from "react";
-import { cx } from "../../lib/cx";
+import { Button as RACButton } from "react-aria-components/Button";
+import { buttonReset, cx, focusRing } from "../../lib/cx";
+import { CircleHelp } from "../../icons";
+import { Tooltip } from "../../components/Tooltip/Tooltip";
 import { useMessages } from "../../provider/SocleProvider";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useTopBarActions } from "../../patterns/AppShell/TopBarActions";
@@ -89,10 +92,20 @@ export function PageEmptyState({ empty, compact }: { empty: PageEmpty; compact?:
 }
 
 export interface PageSectionProps {
-  /** Titre du bloc, en `h2` (D-213). */
-  title: string;
-  /** Une phrase sous le titre. */
-  description?: string;
+  /**
+   * Titre du bloc, en `h2` (D-213). Sans titre (D-810) : un bloc qui se comprend seul, comme un graphique qui porte son
+   * chiffre ; `label` le nomme alors pour le lecteur d'écran.
+   */
+  title?: string;
+  /** Nom accessible d'un bloc sans titre. */
+  label?: string;
+  /** Un fait court, en gris, sur la ligne du titre : « Production ». Pas une phrase (D-810). */
+  meta?: string;
+  /**
+   * Une explication, quand le titre ne suffit pas (D-810) : elle est dans l'info-bulle d'un « ? » après le titre, au
+   * survol et au focus. Elle remplace la phrase sous le titre.
+   */
+  hint?: string;
   /** Actions du bloc, zone `section` : bouton secondaire `sm`, 2 icônes, « … » (D-113). */
   actions?: ReadonlyArray<Action>;
   /** État de la section, quand elle charge ses données à part (D-216). */
@@ -117,7 +130,7 @@ export interface PageSectionProps {
   isRefreshing?: boolean;
   /**
    * Contenu accolé (D-658, D-666), comme le tableau d'une `ListPage` : le bloc sort de la marge de la page, son contenu
-   * (un `Table`, une `List`) touche les bords gauche et droit ; le titre, la description, les actions, les états et le
+   * (un `Table`, une `List`) touche les bords gauche et droit ; le titre, les actions, les états et le
    * pied gardent la marge `--pad`. Sous le bandeau, dans une `Page` hors bandeau et dans une `DetailPage`. Ignoré dans
    * une `PageGrid` hors bandeau et avec `framed`. Défaut : `false`.
    */
@@ -128,7 +141,9 @@ export interface PageSectionProps {
 /** Bloc titré de Page et DetailPage (D-213). Ne se replie pas. Encadré et pied collé en bas : D-423. */
 export function PageSection({
   title,
-  description,
+  label,
+  meta,
+  hint,
   actions,
   state = "ready",
   onRetry,
@@ -165,7 +180,7 @@ export function PageSection({
   const hasFooter = footer != null && footer !== false && state === "ready" && !empty;
   return (
     <section
-      aria-labelledby={id}
+      {...(title !== undefined ? { "aria-labelledby": id } : label ? { "aria-label": label } : {})}
       {...(framed ? { "data-framed": "" } : {})}
       {...(joined ? { "data-joined": "" } : {})}
       {...(refreshing ? { "aria-busy": true } : {})}
@@ -179,21 +194,32 @@ export function PageSection({
       )}
     >
       {refreshing && framed && <ReloadBar placement="overlay" label={m.refreshing} />}
-      <div className={cx("relative flex items-start gap-3", framed ? "mb-2" : "mb-2.5", joined && "px-(--pad)")}>
+      {(title !== undefined || (actions && actions.length > 0) || (refreshing && !framed)) && (
+      <div className={cx("relative flex items-center gap-3", title === undefined && !(actions && actions.length > 0) ? "" : framed ? "mb-2" : "mb-3", joined && "px-(--pad)")}>
         {/* Sans cadre, la barre passe sous l'en-tête, dans l'écart qui le sépare du contenu (D-426). */}
         {refreshing && !framed && (
           <div className="pointer-events-none absolute inset-x-0 top-full mt-1">
             <ReloadBar placement="flush" label={m.refreshing} />
           </div>
         )}
-        <div className="min-w-0 flex-1">
-          <h2 id={id} className={cx("m-0 leading-snug font-heading text-fg", framed ? "text-md" : "text-lg")}>
-            {title}
-          </h2>
-          {description && <p className="m-0 mt-0.5 text-sm text-fg-2">{description}</p>}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+          {title !== undefined && (
+            <h2 id={id} className="m-0 text-md leading-snug font-heading text-fg">
+              {title}
+            </h2>
+          )}
+          {meta && <span className="min-w-0 truncate text-sm text-fg-3">{meta}</span>}
+          {hint && (
+            <Tooltip content={hint} placement="top">
+              <RACButton aria-label={hint} className={cx(buttonReset, "inline-grid size-5 shrink-0 cursor-default place-items-center rounded-sm text-fg-3 data-hovered:text-fg", focusRing)}>
+                <CircleHelp size={14} />
+              </RACButton>
+            </Tooltip>
+          )}
         </div>
-        {actions && actions.length > 0 && state === "ready" && <ActionBar actions={actions} zone="section" subject={title} />}
+        {actions && actions.length > 0 && state === "ready" && <ActionBar actions={actions} zone="section" {...(title !== undefined ? { subject: title } : label ? { subject: label } : {})} />}
       </div>
+      )}
       {/* Contenu prêt : 16 px entre deux blocs, champs comme groupes (D-559). */}
       {state === "ready" && !empty ? (
         // Accolé : `--joined-pad` met le texte des lignes d'une `List` sous le titre (D-666).
@@ -479,10 +505,12 @@ export function Page({
   const appearance = toolbarAppearance ?? (hosted ? "band" : "bar");
   const hasBar = toolbar !== undefined || (barActions && barActions.length > 0);
   // La zone sous le bandeau gris : géométrie fixée par le shell (D-592).
-  const zone = appearance === "band";
+  const underBand = useInContentZone();
+  // Sans barre, sans bandeau au-dessus et sans contenu qui remplit la page, il n'y a rien à accoler : des blocs aérés (D-810).
+  const zone = appearance === "band" && (hasBar || fill || underBand || toolbarAppearance === "band");
   // Dans le contenu d'AppShell sous son bandeau (D-592), déjà mis en marge et encadré : une page `fill` sans bandeau
   // propre n'ajoute ni marge ni cadre, son contenu touche le cadre en haut et sur toute la largeur (D-600).
-  const flush = useInContentZone() && !zone && fill && state === "ready";
+  const flush = underBand && !zone && fill && state === "ready";
   const { dropProps, showDrop } = useFileDrop({ onDropFiles, isDraggingFiles });
   const content =
     state === "loading" ? (
@@ -530,7 +558,7 @@ export function Page({
             {content}
           </div>
         ) : (
-          <PageColumn width={width} layout={cx(fill && state === "ready" ? "flex min-h-0 flex-1 flex-col pt-(--pad) [&>*]:min-h-0 [&>*]:flex-1" : "flex flex-col gap-6 py-(--pad)")}>
+          <PageColumn width={width} layout={cx(fill && state === "ready" ? "flex min-h-0 flex-1 flex-col pt-(--pad) [&>*]:min-h-0 [&>*]:flex-1" : "flex flex-col gap-[30px] py-5")}>
             {/* Hors bandeau, un bloc `joined` traverse la marge de la colonne (D-666). */}
             <PageEdgeContext.Provider value={true}>{content}</PageEdgeContext.Provider>
           </PageColumn>

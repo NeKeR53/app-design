@@ -3,7 +3,7 @@
  * licence Apache 2.0. Spec : Table.spec.md. Décisions : D-062 à D-067, D-084 à D-087, D-270 à D-276, D-439, D-440, D-500, D-506.
  */
 import { RowActions as LazyRowActions } from "../../lib/rowActivity";
-import { memo, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { memo, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import type { Key, Selection, SortDescriptor } from "react-aria-components";
 import { Cell, Column, ColumnResizer, ResizableTableContainer, Row, Table as RACTable, TableBody, TableHeader } from "react-aria-components/Table";
 import { TableLayout, Virtualizer } from "react-aria-components/Virtualizer";
@@ -16,6 +16,7 @@ import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronRight, Minus } from "../
 import { Spinner } from "../Spinner/Spinner";
 import { DropdownMenu, useRowMenu } from "../DropdownMenu/DropdownMenu";
 import { Tooltip } from "../Tooltip/Tooltip";
+import { TextActionButton, type TextAction } from "../../lib/textAction";
 import { InGridContext } from "../Badge/Badge";
 import { Skeleton as Bar, SkeletonGroup } from "../Skeleton/Skeleton";
 import { OverflowTooltip } from "../Tooltip/OverflowTooltip";
@@ -58,6 +59,18 @@ export interface TableRowAction {
   /** Si fourni, l'action ouvre ce menu ; le clic droit sur la ligne l'ouvre aussi (D-066). */
   menu?: ReactNode;
 }
+
+/** Proposition sous une ligne (D-808). */
+export interface TableRowNotice {
+  /** Qui propose : un `Avatar` ou une icône, 20 px au plus. */
+  icon?: ReactNode;
+  /** Une phrase courte ; ce qui compte peut être en gras. */
+  text: ReactNode;
+  /** Une ou deux actions à texte ; la dernière `primary` est celle qui est attendue. */
+  actions?: ReadonlyArray<TableRowNoticeAction>;
+}
+/** Action à texte d'une proposition : `label`, `primary`, `onPress` (une promesse montre l'attente). */
+export type TableRowNoticeAction = TextAction;
 
 /** Menu d'une case : la case entière devient le bouton qui l'ouvre (D-439). */
 export interface TableCellMenu {
@@ -145,8 +158,23 @@ export interface TableBaseProps<T extends { id: string }> extends ResultsStatePr
   hiddenColumns?: Iterable<string>;
   /** Ouverture d'une ligne (double-clic ou Entrée), dans une vue fermable (D-021). */
   onAction?: (id: string) => void;
-  /** Deux actions au plus, au survol (D-066). */
+  /**
+   * Deux actions au plus, toujours visibles à droite de la ligne (D-806). Hors de la ligne active, seul leur dessin est
+   * là : les boutons, les info-bulles et les menus se montent au survol, au focus et à la sélection.
+   */
   rowActions?: (row: T) => TableRowAction[];
+  /**
+   * En-têtes de colonnes. `hidden` : pour une liste simple, où chaque valeur se comprend seule (un nom, un état, un
+   * montant) (D-806). Ils restent dans la page pour le lecteur d'écran et reviennent quand le clavier y monte (↑ depuis
+   * la première ligne), avec leur tri. Défaut : `visible`.
+   */
+  headers?: "visible" | "hidden";
+  /**
+   * Proposition posée sous une ligne (D-808) : une ligne de fond léger, un texte court et une ou deux actions à texte.
+   * Pour ce qu'un agent ou un contrôle propose sur cette ligne (« Le total ne suit pas les lignes. Corriger »).
+   * `undefined` : rien.
+   */
+  rowNotice?: (row: T) => TableRowNotice | undefined;
   /**
    * Matrice d'objets (une case = un objet) : menu propre à une case. La case entière devient un bouton
    * qui ouvre ce menu sous elle ; `undefined` laisse la case simple (D-439).
@@ -176,7 +204,7 @@ export interface TableBaseProps<T extends { id: string }> extends ResultsStatePr
   cellTone?: (row: T, columnId: string) => TableCellTone | undefined;
   /** Identifiant de mémorisation des largeurs, du tri et des groupes repliés. Défaut : `label`. */
   storageId?: string;
-  /** `compact` : lignes de 25 px, en-tête de 28 px (D-271). Défaut : `default` (`--row-h`). */
+  /** `compact` : lignes de 25 px, en-tête de 28 px (D-271). Défaut : `default` (`--list-row-h`, 42 px). */
   density?: "default" | "compact";
   /** Range les lignes sous des lignes de groupe repliables, dans l'ordre de première apparition (D-272). */
   groupBy?: (row: T) => string;
@@ -232,6 +260,16 @@ interface GroupItem {
   count: number;
 }
 const GROUP_PREFIX = "\u0000group:";
+/** Ligne de proposition (D-808), placée juste après sa ligne. */
+interface NoticeItem {
+  id: string;
+  noticeOf: string;
+  notice: TableRowNotice;
+}
+const NOTICE_PREFIX = "\u0000notice:";
+const isNotice = (item: object): item is NoticeItem => "noticeOf" in item && String((item as NoticeItem).id).startsWith(NOTICE_PREFIX);
+/** Ligne ajoutée par le tableau (groupe, proposition) : elle ne se choisit pas et ne s'ouvre pas. */
+const isOwnKey = (key: Key) => String(key).startsWith(GROUP_PREFIX) || String(key).startsWith(NOTICE_PREFIX);
 const isGroup = (item: object): item is GroupItem => "group" in item && String((item as GroupItem).id).startsWith(GROUP_PREFIX);
 
 const MIN_W = 80;
@@ -288,6 +326,8 @@ function TableView<T extends { id: string }>({
   onExpandedChange,
   loadChildren,
   width: tableWidth = "fill",
+  headers = "visible",
+  rowNotice,
 }: TableProps<T>) {
   const m = useMessages();
   const content = tableWidth === "content";
@@ -313,7 +353,7 @@ function TableView<T extends { id: string }>({
       : c.grow && tableWidth !== "content"
         ? Math.max(NARROW_W, c.width ?? MIN_W)
         : (c.width ?? 140));
-  const extra = (selectionMode === "multiple" ? 40 : 0) + (rowActions ? 72 : 0);
+  const extra = (selectionMode === "multiple" ? 40 : 0) + (rowActions ? ACTIONS_W : 0);
   const autoHidden = new Set<string>();
   let needed = shown.reduce((sum, c, i) => sum + estimate(c, i), extra);
   if (boxWidth !== null) {
@@ -361,10 +401,16 @@ function TableView<T extends { id: string }>({
   const colCount = (multiple ? 1 : 0) + columns.length + (withActions ? 1 : 0);
   // Hauteurs (D-271, D-273) : ligne simple ou double, en-tête ; marge de case resserrée en compact.
   const doubleRows = Boolean(rowDescription) && rowDescriptionPlacement === "below";
-  const rowH = doubleRows ? "h-[calc(var(--row-h)+12px)]" : "h-(--row-h)";
-  const headH = compact ? "h-7" : "h-(--row-h)";
+  const rowH = doubleRows ? "h-[calc(var(--list-row-h)+12px)]" : "h-(--list-row-h)";
+  // Sans en-têtes (D-806) : ils restent dans la page, sans hauteur, et reviennent tant que le focus est sur l'un d'eux.
+  const simple = headers === "hidden";
+  const [headFocused, setHeadFocused] = useState(false);
+  const bare = simple && !headFocused;
+  const headH = bare ? "h-0 border-b-0 py-0" : cx(compact ? "h-7" : "h-(--row-h)", "border-b");
   // En compact, l'interligne serré garde la ligne à 25 px même avec une pastille de 24 px.
-  const padX = compact ? "px-2 py-0 leading-tight [&>*]:align-top" : "px-2.5";
+  const padX = compact ? "px-2 py-0 leading-tight [&>*]:align-top" : simple ? "px-[7px]" : "px-2.5";
+  // Liste sans en-têtes : la marge de la page à gauche, et le nom un peu plus gras que le reste.
+  const firstCell = simple ? "ps-5 [font-weight:570]" : undefined;
 
   // Clic droit, appui long sur tactile, Maj+F10 ou touche Menu : le menu « … » de la ligne (D-066, D-007).
   const { rowMenuProps, onKey: onRowMenuKey } = useRowMenu();
@@ -427,7 +473,13 @@ function TableView<T extends { id: string }>({
     }
     return out;
   };
-  const items: Array<T | GroupItem> = withKids(groupBy ? groupRows(rows, groupBy, collapsed) : rows);
+  const appItems: Array<T | GroupItem> = withKids(groupBy ? groupRows(rows, groupBy, collapsed) : rows);
+  const items: Array<T | GroupItem | NoticeItem> = rowNotice
+    ? appItems.flatMap((it) => {
+        const notice = isGroup(it) ? undefined : rowNotice(it);
+        return notice ? [it, { id: NOTICE_PREFIX + it.id, noticeOf: it.id, notice }] : [it];
+      })
+    : appItems;
   const isTree = [...tree.values()].some((t) => t.expandable || t.depth > 0);
   const setExpanded = (next: Set<string>) => {
     if (!expandedIds) setInnerExpanded(next);
@@ -462,7 +514,7 @@ function TableView<T extends { id: string }>({
       );
   };
   const rowById = new Map<string, T>();
-  for (const it of items) if (!isGroup(it)) rowById.set(it.id, it);
+  for (const it of appItems) if (!isGroup(it)) rowById.set(it.id, it);
   // React Aria ne pose ni `aria-level` ni `aria-expanded` sur les lignes d'un tableau : on les pose, et le rôle
   // `treegrid`, à chaque changement des lignes (D-506).
   useLayoutEffect(() => {
@@ -485,15 +537,17 @@ function TableView<T extends { id: string }>({
   // Au-delà de VIRTUAL_FROM lignes, seules les lignes visibles existent dans la page (D-474) : React Aria les place
   // en cases positionnées. En dessous, le tableau reste un <table> natif, inchangé.
   const virtual = items.length > VIRTUAL_FROM;
-  const [rowPx, setRowPx] = useState(32);
+  const [rowPx, setRowPx] = useState({ row: 42, head: 28 });
   useLayoutEffect(() => {
     if (!virtual || !boxRef.current) return;
-    const px = Number.parseFloat(getComputedStyle(boxRef.current).getPropertyValue("--row-h"));
-    if (Number.isFinite(px) && px > 0) setRowPx(px);
+    const style = getComputedStyle(boxRef.current);
+    const row = Number.parseFloat(style.getPropertyValue("--list-row-h"));
+    const head = Number.parseFloat(style.getPropertyValue("--row-h"));
+    if (row > 0 && head > 0) setRowPx((old) => (old.row === row && old.head === head ? old : { row, head }));
   }, [virtual, compact]);
   // Case virtuelle : centrée à la verticale comme une case de <table>, sans la largeur nulle du mode natif.
   const vCell = virtual ? "flex items-center" : "max-w-0";
-  const groupKeys = groupBy ? items.filter(isGroup).map((g) => g.id) : [];
+  const ownKeys = groupBy || rowNotice ? items.filter((it) => isOwnKey(it.id)).map((it) => it.id) : [];
 
   // Espace replie aussi la ligne de groupe ; Entrée passe par `onAction` de la ligne (D-272).
   const onKeyDown = (e: KeyboardEvent) => {
@@ -534,9 +588,17 @@ function TableView<T extends { id: string }>({
       ref={boxRef}
       // Repère du bloc du tableau (mesures des stories ; les Réglages ne l'accolent plus, D-671).
       data-edge-content=""
-      className={cx("socle-box relative flex min-h-0 flex-1 flex-col font-sans text-md text-fg", compact && "[--row-h:25px]")}
+      className={cx("socle-box relative flex min-h-0 flex-1 flex-col font-sans text-md text-fg", compact && "[--icon-btn:24px] [--list-row-h:25px] [--row-h:25px]")}
       {...rowMenuProps}
       onKeyDownCapture={onKeyDown}
+      {...(simple
+        ? {
+            onFocus: (e: FocusEvent<HTMLElement>) => setHeadFocused(e.target.closest('[role="columnheader"]') !== null),
+            onBlur: (e: FocusEvent<HTMLElement>) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setHeadFocused(false);
+            },
+          }
+        : {})}
     >
       <InGridContext.Provider value={true}>
       {isLoading && rows.length > 0 && <ReloadBar />}
@@ -553,7 +615,7 @@ function TableView<T extends { id: string }>({
             // Barre de défilement sous l'en-tête fixe, jamais à côté (D-551) : la piste commence à sa hauteur.
             "[&::-webkit-scrollbar]:size-2.5 [&::-webkit-scrollbar-corner]:bg-transparent",
             "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-line-strong [&::-webkit-scrollbar-thumb]:bg-clip-padding",
-            compact ? "[&::-webkit-scrollbar-track]:mt-7" : "[&::-webkit-scrollbar-track]:mt-(--row-h)",
+            bare ? undefined : compact ? "[&::-webkit-scrollbar-track]:mt-7" : "[&::-webkit-scrollbar-track]:mt-(--row-h)",
             virtual && "max-h-dvh",
           )}
           onResizeEnd={(map) => {
@@ -566,7 +628,7 @@ function TableView<T extends { id: string }>({
             setWidths(next);
           }}
         >
-          <MaybeVirtual virtual={virtual} rowHeight={rowPx + (doubleRows ? 12 : 0)} headingHeight={compact ? 28 : rowPx}>
+          <MaybeVirtual virtual={virtual} rowHeight={rowPx.row + (doubleRows ? 12 : 0)} headingHeight={bare ? 0 : compact ? 28 : rowPx.head}>
           <RACTable
             aria-label={label}
             aria-busy={isLoading || undefined}
@@ -585,15 +647,15 @@ function TableView<T extends { id: string }>({
               setStoredSort(next);
               (onSortChange as ((d: SortDescriptor | null) => void) | undefined)?.(next);
             }}
-            {...(groupKeys.length ? { disabledKeys: groupKeys, disabledBehavior: "selection" as const } : {})}
-            {...(onAction ? { onRowAction: (k: Key) => !String(k).startsWith(GROUP_PREFIX) && onAction(String(k)) } : {})}
+            {...(ownKeys.length ? { disabledKeys: ownKeys, disabledBehavior: "selection" as const } : {})}
+            {...(onAction ? { onRowAction: (k: Key) => !isOwnKey(k) && onAction(String(k)) } : {})}
             className={cx(content ? "w-max" : "w-full", "border-separate border-spacing-0 outline-none", multiple && checkedCount > 1 && "socle-has-checked")}
           >
             {/* En-tête et lignes de groupe sur fond gris (`bg-field`) : on distingue d'un coup d'œil ce qui titre et ce qui est
                 donnée, comme dans une grille de tableur (D-535). */}
-            <TableHeader className="socle-table-head sticky top-0 z-[2] bg-field">
+            <TableHeader {...(bare ? { "data-headers": "hidden" } : {})} className={cx("socle-table-head sticky top-0 z-[2]", !bare && "bg-field")}>
               {multiple && (
-                <Column width={40} minWidth={40} className={cx(headH, "border-b border-line px-3 text-start", virtual && "flex items-center bg-field")}>
+                <Column width={40} minWidth={40} className={cx(headH, "border-line px-3 text-start", virtual && "flex items-center", virtual && !bare && "bg-field")}>
                   <Checkbox slot="selection" aria-label={m.selectAll} className={checkboxClass}>
                     {({ isSelected, isIndeterminate }) => <Box isSelected={isSelected} isIndeterminate={isIndeterminate} />}
                   </Checkbox>
@@ -613,22 +675,23 @@ function TableView<T extends { id: string }>({
                       ? { defaultWidth: widths[col.id] ?? "1fr", minWidth: Math.max(NARROW_W, col.width ?? MIN_W) }
                       : { defaultWidth: widths[col.id] ?? col.width ?? 140, minWidth: Math.max(NARROW_W, Math.min(MIN_W, col.width ?? MIN_W)), maxWidth: MAX_W })}
                   className={cx(
-                    "group/col relative cursor-default border-b border-line text-sm font-medium text-fg-2 outline-none data-hovered:text-fg",
+                    "group/col relative cursor-default border-line text-sm font-medium text-fg-2 outline-none data-hovered:text-fg",
                     // En-tête virtuel : le <thead> n'a plus de hauteur, chaque colonne porte le fond (D-474).
-                    virtual && "flex items-center bg-field",
+                    virtual && cx("flex items-center", !bare && "bg-field"),
                     headH,
                     padX,
+                    i === 0 && simple && "ps-5",
                     col.align === "end" ? "text-end" : "text-start",
                     insetFocusRing,
                     pinClass(col, true),
                   )}
                 >
                   {({ allowsSorting, sortDirection }) => (
-                    <span className={cx("flex min-w-0 items-center gap-1", col.align === "end" && "justify-end")}>
+                    <span className={cx("flex min-w-0 items-center gap-1", col.align === "end" && "justify-end", bare && "sr-only")}>
                       {/* Libellé coupé : libellé complet en info-bulle (D-275). */}
                       <OverflowTooltip text={col.label} />
                       {allowsSorting && <span className="inline-grid w-3 place-items-center">{sortDirection === "ascending" ? <ArrowUp size={12} /> : sortDirection === "descending" ? <ArrowDown size={12} /> : null}</span>}
-                      {(i > 0 || content || anyGrow) && (
+                      {!simple && (i > 0 || content || anyGrow) && (
                         <span
                           className="absolute top-1.5 right-0 bottom-1.5"
                           onDoubleClick={() => {
@@ -648,18 +711,19 @@ function TableView<T extends { id: string }>({
                   )}
                 </Column>
               ))}
-              {withActions && <Column width={72} minWidth={72} aria-label={m.rowActions} className={cx(headH, "border-b border-line", virtual && "flex items-center bg-field")} />}
+              {withActions && <Column width={ACTIONS_W} minWidth={ACTIONS_W} aria-label={m.rowActions} className={cx(headH, "border-line", virtual && "flex items-center", virtual && !bare && "bg-field")} />}
             </TableHeader>
             <TableBody
               items={firstLoad ? [] : items}
               // Les cellules se redessinent quand la recherche ou le rendu change, même avec les mêmes lignes (D-087).
-              dependencies={[terms.join("\u0000"), columns.map((c) => c.id).join("\u0000"), overflowing, renderCell, rowActions, cellMenu, cellSwitch, cellAction, cellIconActions, cellTone, [...expanded].join("\u0000"), [...loadingKids].join("\u0000"), loadedKids]}
+              dependencies={[terms.join("\u0000"), columns.map((c) => c.id).join("\u0000"), overflowing, bare, renderCell, rowActions, cellMenu, cellSwitch, cellAction, cellIconActions, cellTone, [...expanded].join("\u0000"), [...loadingKids].join("\u0000"), loadedKids]}
               renderEmptyState={() =>
                 firstLoad ? <Skeleton cols={columns.length} /> : empty ? <NoResults terms={terms} onClearSearch={onClearSearch} /> : null
               }
             >
               {(item) => {
                 if (isGroup(item)) return <GroupRow item={item} virtual={virtual} colCount={colCount} isCollapsed={collapsed.includes(item.group)} onToggle={() => toggleGroup(item.group)} countLabel={m.groupCount} />;
+                if (isNotice(item)) return <NoticeRow item={item} virtual={virtual} colCount={colCount} />;
                 const row = item;
                 const description = rowDescription?.(row);
                 const meta = isTree ? tree.get(row.id) : undefined;
@@ -678,7 +742,9 @@ function TableView<T extends { id: string }>({
                     "group/row cursor-default outline-none",
                     // Ligne virtuelle : React Aria place les cases ; la ligne prend leur hauteur pour porter l'anneau de focus.
                     virtual && "relative h-full",
-                    "data-hovered:[&>*]:bg-hover data-selected:[&>*]:bg-row-selected data-selected:data-hovered:[&>*]:bg-row-selected",
+                    "data-hovered:[&>*]:bg-soft data-selected:[&>*]:bg-row-selected data-selected:data-hovered:[&>*]:bg-row-selected",
+                    // La ligne choisie porte un trait d'accent à son début (D-801).
+                    "data-selected:[&>*:first-child]:shadow-[inset_2px_0_0_var(--accent)] rtl:data-selected:[&>*:first-child]:shadow-[inset_-2px_0_0_var(--accent)]",
                     insetFocusRing,
                   )}
                 >
@@ -771,7 +837,9 @@ function TableView<T extends { id: string }>({
                           virtual && col.align === "end" && "justify-end",
                           rowH,
                           padX,
-                          i === 0 ? "text-fg" : "text-fg-2",
+                          // Sans en-tête, le nombre porte seul son sens : il se lit comme le nom.
+                          i === 0 || (simple && col.align === "end") ? "text-fg" : "text-fg-2",
+                          i === 0 ? firstCell : simple && col.align === "end" && "font-medium",
                           isEmpty && "text-fg-3",
                           col.align === "end" && "text-end tabular-nums",
                           // Cellule atteinte aux flèches : anneau Socle, pas celui du navigateur (D-425).
@@ -810,7 +878,7 @@ function TableView<T extends { id: string }>({
                     );
                   })}
                   {withActions && (
-                    <Cell className={cx(rowH, "border-b border-line pr-2", virtual && "flex items-center justify-end", insetFocusRing)}>
+                    <Cell className={cx(rowH, "border-b border-line pe-3", virtual && "flex items-center justify-end", insetFocusRing)}>
                       <RowActions actions={rowActions!(row).slice(0, 2)} rowTitle={rowTitle(row)} />
                     </Cell>
                   )}
@@ -826,6 +894,9 @@ function TableView<T extends { id: string }>({
     </div>
   );
 }
+
+/** Colonne des actions de ligne : deux boutons-icônes, leur écart et la marge du bord. */
+const ACTIONS_W = 78;
 
 /** Largeur par défaut de la première colonne quand d'autres colonnes grandissent (D-477). */
 const FIRST_W = 240;
@@ -871,7 +942,7 @@ function GroupRow({ item, virtual, colCount, isCollapsed, onToggle, countLabel }
       data-collapsed={isCollapsed || undefined}
       className={cx("group/grow cursor-default outline-none data-hovered:[&>*]:bg-hover", virtual && "relative h-full", insetFocusRing)}
     >
-      <Cell colSpan={colCount} className={cx("h-(--row-h) border-b border-line bg-field px-2 align-middle", virtual && "flex items-center")}>
+      <Cell colSpan={colCount} className={cx("h-(--list-row-h) border-b border-line bg-field px-2 align-middle", virtual && "flex items-center")}>
         {/* Ligne de groupe discrète (D-546) : chevron et libellé en gris, petit texte medium (comme un en-tête de section) ; le nombre de lignes n'est plus
             affiché, il reste dans le nom accessible. Toute la ligne replie ou déplie le groupe. */}
         <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-fg-2">
@@ -886,9 +957,27 @@ function GroupRow({ item, virtual, colCount, isCollapsed, onToggle, countLabel }
   );
 }
 
+/** Proposition sous une ligne (D-808) : elle s'ouvre en glissant, à la hauteur d'une ligne. */
+function NoticeRow({ item, virtual, colCount }: { item: NoticeItem; virtual: boolean; colCount: number }) {
+  const { icon, text, actions } = item.notice;
+  return (
+    <Row id={item.id} textValue={typeof text === "string" ? text : ""} data-row-notice={item.noticeOf} className={cx("cursor-default outline-none", virtual && "relative h-full", insetFocusRing)}>
+      <Cell colSpan={colCount} className={cx("border-b border-line bg-soft p-0", virtual && "flex items-center", insetFocusRing)}>
+        <div className="socle-row-notice flex h-(--list-row-h) min-w-0 flex-1 items-center gap-2.5 overflow-hidden ps-5 pe-3" {...stopRow}>
+          {icon ? <span className="inline-grid shrink-0 place-items-center">{icon}</span> : null}
+          <span className="min-w-0 flex-1 truncate text-fg-2 [&_b]:font-semibold [&_b]:text-fg [&_strong]:font-semibold [&_strong]:text-fg">{text}</span>
+          {actions?.map((a) => <TextActionButton key={a.label} action={a} />)}
+        </div>
+      </Cell>
+    </Row>
+  );
+}
+
+const rowActionBox = "inline-grid size-(--icon-btn) shrink-0 place-items-center rounded-md [&>svg]:size-[15px]";
+
 /**
- * Actions au survol, au focus et sur la ligne sélectionnée (D-066) ; visibles aussi tant que leur menu est ouvert.
- * Transparentes plutôt que masquées au repos : un bouton masqué perd le focus que les flèches lui donnent (D-462).
+ * Actions d'une ligne, toujours visibles (D-806). Au repos, leur dessin seul ; sur la ligne active (survol, focus,
+ * sélection, menu ouvert), les vrais boutons, à la même place.
  * Leur nom reprend la ligne : « Archiver Rapport trimestriel », « Plus d'actions pour Rapport trimestriel ».
  */
 function RowActions({ actions, rowTitle }: { actions: TableRowAction[]; rowTitle: string | undefined }) {
@@ -897,16 +986,12 @@ function RowActions({ actions, rowTitle }: { actions: TableRowAction[]; rowTitle
   return (
     <LazyRowActions
       whenSelected
-      className={cx(
-        "pointer-events-none flex justify-end gap-0.5 opacity-0",
-        // `:hover` et `:focus-within` plutôt que l'état de React Aria : une ligne sans sélection ni action ne les reçoit pas.
-        "group-hover/row:pointer-events-auto group-hover/row:opacity-100",
-        "group-data-hovered/row:pointer-events-auto group-data-hovered/row:opacity-100",
-        "group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100",
-        "group-data-focus-visible/row:pointer-events-auto group-data-focus-visible/row:opacity-100",
-        "group-data-selected/row:pointer-events-auto group-data-selected/row:opacity-100",
-        "group-data-menu-open/row:pointer-events-auto group-data-menu-open/row:opacity-100",
-      )}
+      className="flex justify-end gap-0.5"
+      atRest={actions.map((a) => (
+        <span key={a.label} aria-hidden data-row-action-rest="" className={cx(rowActionBox, "text-fg-2")}>
+          {a.icon}
+        </span>
+      ))}
     >
       {actions.map((a) => {
         const button = (
@@ -915,7 +1000,7 @@ function RowActions({ actions, rowTitle }: { actions: TableRowAction[]; rowTitle
               aria-label={name(a.label)}
               {...(a.menu ? { "data-row-menu": "" } : {})}
               {...(a.onPress ? { onPress: a.onPress } : {})}
-              className={cx(buttonReset, "inline-grid size-6 place-items-center rounded-sm text-fg-2 data-hovered:bg-selected data-hovered:text-fg [&>svg]:size-3.5", focusRing)}
+              className={cx(buttonReset, rowActionBox, "text-fg-2 data-hovered:bg-hover data-hovered:text-fg data-pressed:bg-selected", focusRing)}
             >
               {a.icon}
             </Button>
@@ -926,7 +1011,9 @@ function RowActions({ actions, rowTitle }: { actions: TableRowAction[]; rowTitle
             {a.menu}
           </DropdownMenu>
         ) : (
-          <span key={a.label}>{button}</span>
+          <span key={a.label} className="inline-flex">
+            {button}
+          </span>
         );
       })}
     </LazyRowActions>
@@ -1104,7 +1191,7 @@ function Skeleton({ cols }: { cols: number }) {
   return (
     <SkeletonGroup delay={0}>
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="flex h-(--row-h) items-center gap-6 border-b border-line px-2.5">
+        <div key={i} className="flex h-(--list-row-h) items-center gap-6 border-b border-line px-2.5">
           {Array.from({ length: Math.min(cols, 4) }, (_, j) => (
             <Bar key={j} width={j === 0 ? `${38 + ((i * 7) % 20)}%` : "12%"} />
           ))}

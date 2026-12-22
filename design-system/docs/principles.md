@@ -14,7 +14,7 @@
   - des sections repliables, avec des éléments imbriqués sur deux lignes ;
   - un en-tête minimaliste ;
   - des réglages dans un espace à part, avec recherche, groupes et lignes pleine largeur ;
-  - un style monochrome où la couleur ne porte que du sens.
+  - un style neutre où la couleur ne porte que du sens.
 - **On ne reprend pas** son identité : ni le nom, ni le logo, ni les icônes, ni les textes, ni les couleurs propres.
 - Les observations détaillées et les captures sont dans `docs/inspirations/claude-desktop/`.
 
@@ -36,9 +36,18 @@
 
 ## Principes
 
+### Les sept règles (validées par l'utilisateur le 2026-12-22)
+1. **Un nom s'écrit une fois**, dans la barre du haut (D-810).
+2. **Pas de sous-titre ni de description sous un titre** (D-810).
+3. **Ce qui se compare se dessine** : une barre, une échelle, des carrés. Pas « libellé : valeur » (D-811, D-812, D-815).
+4. **Les boutons utiles se voient.** Pas de « … » pour deux actions (D-806, D-807, D-811).
+5. **La couleur dit qui ou où ça en est** : une page ou un agent, ou un état. L'état a une icône et un mot (D-805).
+6. **Carré** : 4 à 8 px ; 10 px pour la saisie (D-800).
+7. **Une barre d'onglets n'existe qu'à partir de deux onglets.**
+
 ### Ton
 - **Sobre fidèle** (D-001) : neutres légèrement chauds, rayons moyens, respiration confortable.
-- **Monochrome** : la couleur d'accent ne porte que du sens (sélection forte, interrupteur actif, non-lu, lien). Les états succès, alerte, erreur et info ont leurs propres couleurs.
+- **La couleur porte du sens** : l'accent dit ce qui est choisi, ce qui se compare (barres, parts) et l'action attendue. Les états succès, alerte, erreur et info ont leurs propres couleurs.
 - **Teinté, sur demande** (D-464 à D-469) : une app peut demander `color="tinted"`. L'accent teinte alors le menu et les sélections, l'action principale, les statuts, les personnes et la conversation ; chaque section peut avoir sa teinte (`--hue-*`). La couleur garde un sens et ne remplace jamais un libellé. Ni dégradé, ni ombre de plus.
 - **Accent de l'objet ouvert, sur demande** (D-470) : une app peut changer son thème selon l'objet ouvert. Un seul accent est visible à la fois ; les fonds et les états ne changent pas.
 - **Surfaces par rôle** : surface principale, surface secondaire (sidebar), sélection, survol, champ, trait. La hiérarchie s'inverse entre clair et sombre.

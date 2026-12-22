@@ -28,7 +28,7 @@ Ordre : icônes, « … », action principale (D-111). Écart de 2 px entre bout
 | `icon` | `ReactNode` | aucune | Icône de l'app (D-011). Sans icône, l'action va dans « … », sauf l'action principale à texte. |
 | `primary` | `boolean` | `false` | L'action attendue de la zone. Une seule : la première compte. Sans effet en `row` et pour une action `danger`. |
 | `danger` | `boolean` | `false` | Action destructrice : dans « … », en rouge, en dernier, toujours confirmée (D-115). |
-| `confirm` | `string \| { title: string; message?: string; confirmLabel?: string }` | aucune | Question de confirmation, qui nomme l'objet. Le texte seul est le titre. Défaut pour `danger` : « {label} ? ». |
+| `confirm` | `string \| { title, message?, confirmLabel? } \| false` | aucune ; obligatoire pour `danger` | Question de confirmation. `false` : pas de question pour une action `danger` que l'app sait annuler ; elle montre « Annuler » dans une notification (D-807). |
 | `shortcut` | `string` (ex. `"Mod+E"`) | aucun | Raccourci affiché dans l'info-bulle ou le menu (D-032, D-048). L'app déclare le raccourci elle-même. |
 | `isDisabled` | `boolean` | `false` | L'action garde sa place, désactivée. |
 | `disabledReason` | `string` | aucune | Inactive avec une raison : le contrôle garde le focus, un clic ne lance rien ; la raison est dans l'info-bulle (bouton, bouton-icône) ou sous le libellé (entrée de « … »). Prime sur `isDisabled`. |
@@ -45,7 +45,8 @@ Ordre : icônes, « … », action principale (D-111). Écart de 2 px entre bout
 | `toolbar` | Barre d'outils (actions groupées sur la sélection) ; bandeau gris | `Button` `primary` (`sm` dans le bandeau gris, D-593) | 3 au plus | « … » | « … », en dernier |
 | `section` | Titre de section (Drawer, DetailPage) | `Button` `secondary`, taille `sm` (D-113) | 2 au plus | « … » | « … », en dernier |
 | `inline` | En-tête d'un élément, sous son titre (`Modal` `actions`, D-661) | `Button` `primary` `sm`, en premier, à gauche | 3 au plus, en `Button` `secondary` `sm` à texte, avec ou sans icône (D-662) | « … », en dernier | « … », en dernier |
-| `row` | Ligne de Table ou de List | Sans effet | 1, puis « … » ; 2 si la ligne n'a que deux actions à icône (D-114) | « … » | « … », en dernier |
+| `panel` | Sous le nom d'une fiche (`Drawer`, D-811) | `Button` `primary` à texte, en premier | 2 boutons à texte en tout, avec ou sans icône | « … », au bord droit | Seule, avec une icône et rien d'autre dans « … » : bouton-icône au bord droit, confirmé ; sinon dans « … » |
+| `row` | Ligne de Table ou de List | Sans effet | 1, puis « … » ; 2 si la ligne n'a que deux actions, toutes deux à icône, la destructrice en dernier (D-114, D-807) | « … » | « … », en dernier ; visible si la ligne n'a que deux actions |
 | `empty` | État vide | `Button` `primary`, seul | Rien d'autre ne s'affiche | — | — |
 
 Sous 640 px, en `topbar`, `header` et `toolbar`, les icônes passent dans « … » ; l'action principale reste (D-117).
@@ -59,7 +60,7 @@ Aucune variante visuelle propre : la zone décide de la forme. Les variantes vie
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `actions` | `ReadonlyArray<Action>` | — (obligatoire) | Les actions, dans l'ordre voulu. |
-| `zone` | `"topbar" \| "header" \| "toolbar" \| "section" \| "row" \| "empty" \| "inline"` | — (obligatoire) | La zone, qui fixe la règle. |
+| `zone` | `"topbar" \| "header" \| "toolbar" \| "section" \| "row" \| "empty" \| "inline" \| "panel"` | — (obligatoire) | La zone, qui fixe la règle. |
 | `subject` | `string` | aucun | Objet des actions, dans le nom du groupe : « Actions sur Rapport trimestriel ». |
 | `onError` | `(action, error) => void` | aucun | Appelé si `onPress` lève une erreur ou rejette sa promesse (D-116). |
 | `onDone` | `(action) => void` | aucun | Appelé après la réussite d'une action (par exemple pour recharger les données). |
@@ -131,7 +132,7 @@ Zones `topbar` (option `actions` d'AppShell), `header` et `toolbar` d'un gabarit
 Contient `Button`, `IconButton`, `DropdownMenu` et `Tooltip` (via `IconButton`). La confirmation passe par `useConfirm` (D-127) : la modale affichée par `SocleProvider`.
 
 ## Décisions
-D-662, D-011, D-013, D-021, D-032, D-048, D-049, D-059, D-066, D-089, D-105, D-107, D-110, D-111, D-112, D-113, D-114, D-115, D-116, D-117, D-118, D-220, D-221, D-222, D-499
+D-811, D-807, D-662, D-011, D-013, D-021, D-032, D-048, D-049, D-059, D-066, D-089, D-105, D-107, D-110, D-111, D-112, D-113, D-114, D-115, D-116, D-117, D-118, D-220, D-221, D-222, D-499
 
 ## Questions ouvertes
 Aucune.

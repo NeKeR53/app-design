@@ -21,7 +21,7 @@ const body = () => within(document.body);
 /** Barres d'une série (D-429) : `--chart-1`, 24 px au plus, bout arrondi de 4 px ; étiquette directe sur la dernière valeur ; pas de légende. */
 export const Barres: Story = {
   render: () => (
-    <PageSection title="Commandes par semaine" description="Les 12 dernières semaines.">
+    <PageSection title="Commandes par semaine" hint="Les 12 dernières semaines.">
       <Chart type="bar" label="Commandes par semaine, de 212 à 312" categories={WEEKS} series={[{ id: "c", label: "Commandes", values: ORDERS }]} />
     </PageSection>
   ),
@@ -162,5 +162,37 @@ export const PetiteCourbeChiffree: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector("[data-sparkline-value]")).toHaveTextContent("4,1 min");
     await expect(within(canvasElement).getByRole("img").querySelector("line")).not.toBeNull();
+  },
+};
+
+const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const CA = [38, 42, 35, 51, 47, 58, 44, 29, 63, 71, 68, 86].map((v) => v * 1000);
+const AVANT = [31, 36, 38, 40, 44, 45, 41, 27, 52, 55, 60, 67].map((v) => v * 1000);
+const euros = (v: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(v);
+
+/** D-815 : le graphique porte son chiffre ; au survol et aux flèches, le chiffre devient celui du mois, avec son écart. */
+export const AvecSonChiffre: Story = {
+  render: () => (
+    <Chart type="bar" label="Chiffre d'affaires par mois, de 38 000 à 86 000 €" categories={MOIS} series={[{ id: "ca", label: "Chiffre d'affaires", values: CA }]} formatValue={euros} figure={{ value: euros(632000), delta: "+18 % en un an" }} reference={{ label: "L'an dernier", values: AVANT }} />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const figure = canvasElement.querySelector<HTMLElement>("[data-chart-figure]")!;
+    await expect(figure).toHaveTextContent(/632.000.€.*\+18 % en un an/);
+    // Ni axe, ni étiquette, ni info-bulle ; un trait par mois de référence ; la dernière barre est pleine.
+    await expect(canvasElement.querySelectorAll("[data-chart-reference]")).toHaveLength(12);
+    await expect(canvasElement.querySelectorAll('[data-chart-bar="strong"]')).toHaveLength(1);
+    await waitFor(() => expect(canvasElement.querySelectorAll("svg text")).toHaveLength(12));
+    const plot = c.getByRole("group");
+    plot.focus();
+    await userEvent.keyboard("{Home}");
+    await waitFor(() => expect(figure).toHaveTextContent(/38.000.€.*janv\., \+23/));
+    await expect(canvasElement.querySelector("[data-chart-tooltip]")).toBeNull();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await waitFor(() => expect(figure).toHaveTextContent(/35.000.€.*mars, -8/));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(figure).toHaveTextContent(/632.000.€/));
+    // Le tableau caché donne aussi la période d'avant.
+    await expect(c.getByRole("columnheader", { name: "L'an dernier" })).toBeInTheDocument();
   },
 };

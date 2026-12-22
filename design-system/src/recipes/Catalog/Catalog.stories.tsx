@@ -135,7 +135,6 @@ function Catalog({ rows = PRODUITS, initialSelected = "P-200" }: { rows?: Produi
     >
       <ListPage<Produit>
         title={view === "en-vente" ? "En vente" : "Archivés"}
-        description="Les produits proposés à la vente, avec leur prix et leur stock."
         rows={view === "en-vente" ? produits : []}
         columns={[
           { id: "nom", label: "Nom" },

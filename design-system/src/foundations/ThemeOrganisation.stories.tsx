@@ -325,7 +325,8 @@ export const BoutonSecondaireContour: Story = {
       const c = within(canvasElement);
       const btn = c.getByRole("button", { name: "Exporter" });
       const before = btn.getBoundingClientRect();
-      await expect(getComputedStyle(btn).boxShadow).toBe("none");
+      // Sans le thème : le trait gris du socle (D-804).
+      await expect(getComputedStyle(btn).boxShadow).toContain("inset");
       await userEvent.click(c.getByRole("button", { name: "Thème démo" }));
       await waitFor(() => expect(root().getAttribute("data-button-secondary")).toBe("outline"));
       // Le bouton anime ses couleurs (120 ms) : on attend la fin de la transition.

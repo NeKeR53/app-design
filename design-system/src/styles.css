@@ -140,6 +140,33 @@
   .socle-spin {
     animation: socle-spin 0.8s linear infinite;
   }
+  /* Proposition sous une ligne de tableau (D-808) : elle s'ouvre à sa hauteur. */
+  @keyframes socle-row-notice {
+    from { height: 0; opacity: 0; }
+  }
+  .socle-row-notice { animation: socle-row-notice var(--dur-slow) var(--ease); }
+  /* Carrés d'une grille qui se remplissent (D-812), barres d'un graphique à chiffre qui poussent (D-815). */
+  @keyframes socle-unit-in {
+    from { opacity: 0; transform: scale(0.6); }
+  }
+  .socle-unit-in { animation: socle-unit-in var(--dur-slow) var(--ease) var(--unit-delay, 0ms) backwards; }
+  @keyframes socle-bar-grow {
+    from { transform: scaleY(0); }
+  }
+  .socle-bar-grow { transform-box: fill-box; transform-origin: bottom; animation: socle-bar-grow var(--dur-long) var(--ease) var(--bar-delay, 0ms) backwards; }
+  /* Objet qui vient d'être créé (D-814) : ses parties arrivent l'une après l'autre. */
+  @keyframes socle-arrive {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  .socle-arrive > * { animation: socle-arrive 260ms var(--ease) 120ms backwards; }
+  .socle-arrive > :nth-child(2) { animation-delay: 190ms; }
+  .socle-arrive > :nth-child(3) { animation-delay: 260ms; }
+  .socle-arrive > :nth-child(4) { animation-delay: 330ms; }
+  .socle-arrive > :nth-child(5) { animation-delay: 400ms; }
+  .socle-arrive > :nth-child(n + 6) { animation-delay: 470ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .socle-unit-in, .socle-bar-grow, .socle-arrive > * { animation: none; }
+  }
   @keyframes socle-spin {
     to { transform: rotate(360deg); }
   }
@@ -704,6 +731,14 @@
   color: var(--fg);
 }
 /* Le texte sans taille à lui, dans la pastille et ses agents, garde aussi la taille et l'interligne validés (D-803). */
+/* Bouton secondaire de la pastille : fond plein validé, sans trait, sans retrait à l'appui (D-803). */
+.socle-float .socle-btn-secondary {
+  background-color: var(--field);
+  box-shadow: none;
+}
+.socle-float .socle-btn-secondary[data-hovered] { background-color: var(--hover); }
+.socle-float .socle-btn-secondary[data-pressed] { background-color: var(--selected); }
+.socle-float .socle-btn[data-pressed] { scale: none; }
 :where(.socle-float, .socle-float-agents) {
   font-size: var(--float-fs-md);
   line-height: var(--float-lh);

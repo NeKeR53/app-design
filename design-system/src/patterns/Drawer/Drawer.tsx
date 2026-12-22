@@ -15,7 +15,7 @@ import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { CenterMessage, ErrorBanner, ReloadBar, RetryButton } from "../../lib/results";
 import { useFieldValue } from "./value";
-import { isEmptyValue, type ValueFormat } from "../../components/FormattedValue/FormattedValue";
+import { isEmptyValue, useFormatValue, type ValueFormat } from "../../components/FormattedValue/FormattedValue";
 import { Button } from "react-aria-components/Button";
 import { Button as SocleButton } from "../../components/Button/Button";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
@@ -26,6 +26,10 @@ import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { Tooltip } from "../../components/Tooltip/Tooltip";
 import { OverflowTooltip } from "../../components/Tooltip/OverflowTooltip";
 import { Toggle } from "../../components/Toggle/Toggle";
+import { Breakdown, type BreakdownProps } from "../../components/Breakdown/Breakdown";
+import { DateScale, type DateScaleProps } from "../../components/DateScale/DateScale";
+import { initials } from "../../components/Avatar/Avatar";
+import { TONE_ICON } from "../../lib/statusTone";
 import { offscreenSection } from "../../lib/offscreen";
 
 /** Une action à droite, parmi trois types (D-059). */
@@ -82,11 +86,20 @@ export interface DrawerSectionProps {
 export interface DetailHeader {
   /** Nom de l'objet ; deux lignes au plus. */
   title: string;
-  /** Une ligne de contexte. */
+  /**
+   * Repère carré de 32 px avant le nom (D-811) : `true`, les initiales du nom ; ou une image, une icône, un logo de l'app.
+   */
+  mark?: true | ReactNode;
+  /** Le chiffre de l'objet, à droite du nom : un total, un solde (D-811). Écrit selon `type`. */
+  figure?: ValueFormat & { value: unknown };
+  /** De quoi il s'agit, une ou deux lignes : « Mobilier de la médiathèque ». */
   subtitle?: string;
-  /** État de l'objet, en Badge. */
-  status?: { label: string; tone?: StatusTone };
-  /** Actions sur l'objet, règle de la zone `section`. */
+  /** État de l'objet : une icône et un mot (D-805). */
+  status?: { label: string; tone?: StatusTone; icon?: ReactNode };
+  /**
+   * Actions sur l'objet, règle de la zone `panel` (D-811) : deux boutons à texte sous le nom, la suppression à icône au
+   * bord droit, « … » au-delà.
+   */
   actions?: ReadonlyArray<Action>;
 }
 
@@ -106,7 +119,14 @@ export interface DetailField extends ValueFormat {
 /** Une section de la forme déclarative (D-183). */
 export interface DetailSection {
   id: string;
-  title: string;
+  /** Titre, qui replie la section. Sans titre (D-811), la section est un bloc simple : ce qu'elle dessine se comprend seul. */
+  title?: string;
+  /** Ce qui compose un total, dessiné : une barre en parts et une ligne par part (`Breakdown`, D-811). */
+  breakdown?: BreakdownProps;
+  /** Une échéance, dessinée entre deux dates (`DateScale`, D-811). */
+  deadline?: DateScaleProps;
+  /** Une note écrite par quelqu'un, avec un trait à gauche (D-811). */
+  note?: string;
   fields?: ReadonlyArray<DetailField>;
   /** Contenu libre, sous les champs. Un texte devient un paragraphe. */
   content?: ReactNode;
@@ -195,6 +215,11 @@ export interface DrawerDeclarativeProps extends DetailPanelCommon {
   reorderable?: boolean;
   /** Clé de mémoire de l'ordre des sections (par exemple le type d'objet) ; défaut : un ordre commun à l'app. */
   orderKey?: string;
+  /**
+   * L'objet vient d'être créé (D-814) : l'en-tête puis chaque section arrivent l'un après l'autre, une fois. L'app ne le
+   * donne qu'à la création, jamais pour un objet qu'on ouvre.
+   */
+  isArriving?: boolean;
 }
 
 export type DrawerProps = DrawerComposedProps | DrawerDeclarativeProps;
@@ -215,12 +240,12 @@ const HeaderControls = createContext<ReactNode>(null);
 
 export function Drawer(props: DrawerProps) {
   const declarative = props.header !== undefined || props.sections !== undefined || "isLoading" in props || "hasError" in props || "isNotFound" in props || "isForbidden" in props;
-  const sectionList: ReadonlyArray<Pick<DrawerSectionProps, "id" | "defaultCollapsed" | "indicator">> = declarative
+  const sectionList: ReadonlyArray<Pick<DrawerSectionProps, "id" | "defaultCollapsed" | "indicator"> & { title?: string }> = declarative
     ? ((props as DrawerDeclarativeProps).sections ?? [])
     : Children.toArray((props as DrawerComposedProps).children)
         .filter((c) => isValidElement<DrawerSectionProps>(c) && c.type === Section)
         .map((c) => (c as React.ReactElement<DrawerSectionProps>).props);
-  const sectionIds = sectionList.map((s) => ({ id: s.id, defaultCollapsed: Boolean(s.defaultCollapsed) }));
+  const sectionIds = sectionList.filter((s) => s.title !== undefined).map((s) => ({ id: s.id, defaultCollapsed: Boolean(s.defaultCollapsed) }));
   const indicatorColumn = Boolean(props.sectionIndicators) || sectionList.some((s) => s.indicator !== undefined);
   return (
     <DrawerFrame
@@ -239,7 +264,7 @@ function Composed({ children, emptyMessage }: DrawerComposedProps) {
   const m = useMessages();
   if (!children || Children.count(children) === 0)
     return <p className="m-0 p-8 text-center text-fg-3">{emptyMessage ?? m.detailEmpty}</p>;
-  return <div className="font-sans text-md text-fg">{children}</div>;
+  return <div className="font-sans text-md text-fg [--drawer-pad:var(--pad)]">{children}</div>;
 }
 
 /** Cadre du panneau : état des sections, « Tout replier », mode formulaire et enregistrement automatique (D-509 à D-511). */
@@ -361,7 +386,7 @@ function DrawerFrame({
 }
 
 /* ---------- Forme déclarative (D-180 à D-184) ---------- */
-function Declarative({ header, sections, isLoading, hasError, onRetry, isNotFound, isForbidden, forbidden, onRequestAccess, emptyMessage, onActionDone, onActionError, reorderable = false, orderKey }: DrawerDeclarativeProps) {
+function Declarative({ header, sections, isLoading, hasError, onRetry, isNotFound, isForbidden, forbidden, onRequestAccess, emptyMessage, onActionDone, onActionError, reorderable = false, orderKey, isArriving = false }: DrawerDeclarativeProps) {
   const m = useMessages();
   // Ordre des sections choisi par l'utilisateur (D-399) : les sections connues dans cet ordre, les nouvelles à leur place.
   const [order, setOrder] = useStoredState<string[]>(`detail:order:${orderKey ?? "default"}`, []);
@@ -377,7 +402,7 @@ function Declarative({ header, sections, isLoading, hasError, onRetry, isNotFoun
   const [moved, setMoved] = useState("");
   const { scope, ordered, draggedId, startDrag, move } = useReorder(sorted, reorderable ? (ids) => setOrder(ids) : undefined, (id, list) => {
     const section = list.find((s) => s.id === id);
-    if (section) setMoved(m.sectionMoved(section.title, list.findIndex((s) => s.id === id) + 1, list.length));
+    if (section) setMoved(m.sectionMoved(section.title ?? "", list.findIndex((s) => s.id === id) + 1, list.length));
   });
   // Accès refusé : passe avant tout autre état, sans montrer de donnée (D-351).
   if (isForbidden)
@@ -407,7 +432,7 @@ function Declarative({ header, sections, isLoading, hasError, onRetry, isNotFoun
   return (
     <ActionHandlers.Provider value={handlers}>
       {/* `relative` : le texte masqué (`sr-only`, en position absolue) reste dans le Drawer, donc dans le défilement de sa zone (D-630). */}
-      <div className="relative font-sans text-md text-fg">
+      <div className={cx("relative font-sans text-md text-fg [--drawer-pad:20px]", isArriving && "socle-arrive")}>
         {isLoading && <ReloadBar />}
         {header && <Header header={header} />}
         {hasError && (
@@ -419,6 +444,7 @@ function Declarative({ header, sections, isLoading, hasError, onRetry, isNotFoun
           <DeclarativeSection
             key={s.id}
             section={s}
+            {...(s.title === undefined && ordered[index + 1]?.title !== undefined ? { divided: true } : {})}
             {...(reorderable && ordered.length > 1
               ? {
                   sortable: {
@@ -427,7 +453,7 @@ function Declarative({ header, sections, isLoading, hasError, onRetry, isNotFoun
                     handle: (
                       <button
                         type="button"
-                        aria-label={m.sectionMove(s.title, index + 1, ordered.length)}
+                        aria-label={m.sectionMove(s.title ?? "", index + 1, ordered.length)}
                         aria-keyshortcuts="ArrowUp ArrowDown"
                         className="socle-btn -mr-1 inline-grid size-5 shrink-0 cursor-grab touch-none place-items-center rounded-sm text-fg-3 opacity-0 group-hover/section:opacity-100 hover:text-fg focus-visible:opacity-100 focus-visible:outline-1 focus-visible:-outline-offset-1 outline-focus focus-visible:outline-solid"
                         onPointerDown={(event) => {
@@ -482,26 +508,43 @@ function DetailSkeleton() {
 function Header({ header }: { header: DetailHeader }) {
   const { onDone, onError } = useContext(ActionHandlers);
   const controls = useContext(HeaderControls);
-  const { title, subtitle, status, actions } = header;
+  const text = useFormatValue();
+  const { title, subtitle, status, actions, mark, figure } = header;
+  const hasFigure = figure !== undefined && !isEmptyValue(figure.value);
+  const below = Boolean(subtitle || status || (actions && actions.length > 0));
   return (
-    <div className="sticky top-0 z-[2] border-b border-line bg-surface px-(--pad) pt-3 pb-2.5">
-      <div className="flex items-start gap-2">
-        {/* Même taille que le nom de la page dans la barre du haut (text-md), pas un titre de document (D-529). */}
-        <h2 className="m-0 min-w-0 flex-1 text-md leading-snug font-heading break-words">
-          <OverflowTooltip text={title} textClass="line-clamp-2" />
-        </h2>
-        {actions && actions.length > 0 && (
-          <ActionBar actions={actions} zone="section" subject={title} {...(onDone ? { onDone } : {})} {...(onError ? { onError } : {})} />
-        )}
-        {controls}
+    <>
+      {/* Le nom et son chiffre restent en haut ; le reste défile avec le contenu (D-811). */}
+      <div className={cx("sticky top-0 z-[2] bg-surface px-(--drawer-pad) pt-(--drawer-pad)", below ? "pb-2" : "border-b border-line pb-3")}>
+        <div className="flex items-center gap-[11px]">
+          {mark !== undefined && mark !== null && mark !== false && (
+            <span aria-hidden className="inline-grid size-8 shrink-0 place-items-center overflow-hidden rounded-[7px] bg-track text-xs font-semibold text-accent-text [&>img]:size-full [&>img]:object-cover [&>svg]:size-4">
+              {mark === true ? initials(title) : mark}
+            </span>
+          )}
+          <h2 className="m-0 min-w-0 flex-1 text-lg leading-[22px] font-heading break-words">
+            <OverflowTooltip text={title} textClass="line-clamp-2" />
+          </h2>
+          {hasFigure && <span className="shrink-0 text-[19px] leading-[22px] font-semibold tracking-[-0.01em] whitespace-nowrap tabular-nums">{text(figure.value, figure)}</span>}
+          {controls}
+        </div>
       </div>
-      {(status || subtitle) && (
-        <div className="mt-1 flex min-w-0 items-center gap-2 text-sm text-fg-2">
-          {status && <Badge {...(status.tone ? { tone: status.tone } : {})}>{status.label}</Badge>}
-          {subtitle && <OverflowTooltip text={subtitle} textClass="truncate" />}
+      {below && (
+        <div className="flex flex-col gap-3 border-b border-line px-(--drawer-pad) pt-1 pb-4">
+          {(subtitle || status) && (
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-fg">
+              {subtitle && <OverflowTooltip text={subtitle} textClass="line-clamp-2" />}
+              {status && (
+                <Badge tone={status.tone ?? "neutral"} icon={status.icon ?? TONE_ICON[status.tone ?? "neutral"]}>
+                  {status.label}
+                </Badge>
+              )}
+            </div>
+          )}
+          {actions && actions.length > 0 && <ActionBar actions={actions} zone="panel" subject={title} {...(onDone ? { onDone } : {})} {...(onError ? { onError } : {})} />}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -511,12 +554,48 @@ interface Sortable {
   handle: ReactNode;
 }
 
-function DeclarativeSection({ section, sortable }: { section: DetailSection; sortable?: Sortable }) {
+/** `divided` : bloc sans titre suivi d'une section titrée ; un trait les sépare. */
+function DeclarativeSection({ section, sortable, divided = false }: { section: DetailSection; sortable?: Sortable; divided?: boolean }) {
   const m = useMessages();
   const fieldValue = useFieldValue();
-  const { id, title, fields, content, empty, actions, summary, indicator, defaultCollapsed } = section;
+  const { id, title, fields, content, empty, actions, summary, indicator, defaultCollapsed, breakdown, deadline, note } = section;
   const rows = (fields ?? []).filter((f) => !(f.hideEmpty && isEmptyValue(f.value)));
   const hasContent = content !== undefined && content !== null && content !== "" && content !== false;
+  // Ce qui se compare ou se mesure se dessine, avant les lignes (D-811).
+  const drawn =
+    breakdown || deadline || note ? (
+      <div className="flex flex-col gap-6 py-1">
+        {breakdown && <Breakdown {...breakdown} />}
+        {deadline && <DateScale {...deadline} />}
+        {note && <p className="m-0 border-0 border-s-2 border-solid border-track ps-3 break-words whitespace-pre-line text-fg">{note}</p>}
+      </div>
+    ) : null;
+  const property = (f: DetailField) => (
+    <PropertyRow
+      key={f.id ?? f.label}
+      {...(f.id ? { id: f.id } : {})}
+      label={f.label}
+      value={isEmptyValue(f.value) ? undefined : fieldValue(f)}
+      {...(f.icon ? { icon: f.icon } : {})}
+      {...(f.action ? { action: f.action } : {})}
+      {...(f.details ? { details: f.details } : {})}
+    />
+  );
+  const free = hasContent && (typeof content === "string" ? <p className="m-0 py-1 break-words whitespace-pre-line text-fg">{content}</p> : <div className="py-1">{content}</div>);
+  if (title === undefined)
+    return (
+      <section data-section-id={id} {...(sortable ? { "data-sortable-id": id, "data-sortable-scope": sortable.scope } : {})} className={cx("group/section relative px-(--drawer-pad) py-4", divided && "border-b border-line", offscreenSection, sortable?.dragged && "opacity-40")}>
+        {sortable && <span className="absolute top-1 right-2">{sortable.handle}</span>}
+        {drawn}
+        {rows.length > 0 && (
+          <IconColumn.Provider value={rows.some((f) => f.icon !== undefined)}>
+            <dl className="m-0">{rows.map(property)}</dl>
+          </IconColumn.Provider>
+        )}
+        {free}
+        {rows.length === 0 && !hasContent && !drawn && <p className="m-0 py-1 text-fg-3">{empty ?? m.detailSectionEmpty}</p>}
+      </section>
+    );
   return (
     <SectionFrame
       id={id}
@@ -526,24 +605,15 @@ function DeclarativeSection({ section, sortable }: { section: DetailSection; sor
       {...(summary !== undefined ? { summary } : {})}
       {...(indicator ? { indicator } : {})}
       {...(defaultCollapsed ? { defaultCollapsed } : {})}
+      before={drawn}
       after={
         <>
-          {hasContent && (typeof content === "string" ? <p className="m-0 py-1 break-words whitespace-pre-line text-fg">{content}</p> : <div className="py-1">{content}</div>)}
-          {rows.length === 0 && !hasContent && <p className="m-0 py-1 text-fg-3">{empty ?? m.detailSectionEmpty}</p>}
+          {free}
+          {rows.length === 0 && !hasContent && !drawn && <p className="m-0 py-1 text-fg-3">{empty ?? m.detailSectionEmpty}</p>}
         </>
       }
     >
-      {rows.map((f) => (
-        <PropertyRow
-          key={f.id ?? f.label}
-          {...(f.id ? { id: f.id } : {})}
-          label={f.label}
-          value={isEmptyValue(f.value) ? undefined : fieldValue(f)}
-          {...(f.icon ? { icon: f.icon } : {})}
-          {...(f.action ? { action: f.action } : {})}
-          {...(f.details ? { details: f.details } : {})}
-        />
-      ))}
+      {rows.map(property)}
     </SectionFrame>
   );
 }
@@ -554,7 +624,7 @@ function Section(props: DrawerSectionProps) {
 }
 
 /** `after` : contenu libre et texte vide de la forme déclarative, hors de la liste `dl`. */
-function SectionFrame({ id, title, footer, summary, indicator, actions, defaultCollapsed = false, children, after, sortable }: DrawerSectionProps & { after?: ReactNode; sortable?: Sortable }) {
+function SectionFrame({ id, title, footer, summary, indicator, actions, defaultCollapsed = false, children, before, after, sortable }: DrawerSectionProps & { before?: ReactNode; after?: ReactNode; sortable?: Sortable }) {
   const [ownClosed, setOwnClosed] = useStoredState<Record<string, boolean>>("detail:sections", {});
   // Dans un panneau, l'état est partagé (Tout replier, D-510).
   const shared = useContext(SectionsState);
@@ -574,7 +644,7 @@ function SectionFrame({ id, title, footer, summary, indicator, actions, defaultC
       aria-labelledby={headId}
       data-section-id={id}
       {...(sortable ? { "data-sortable-id": id, "data-sortable-scope": sortable.scope } : {})}
-      className={cx("group/section border-b border-line px-(--pad) pt-3 pb-2.5 last:border-b-0", offscreenSection, sortable?.dragged && "opacity-40")}
+      className={cx("group/section border-b border-line px-(--drawer-pad) pt-3 pb-2.5 last:border-b-0", offscreenSection, sortable?.dragged && "opacity-40")}
     >
       <div className="mb-1 flex h-6 min-w-0 items-center gap-1.5">
         {/* En-tête d'accordéon (APG) : le bouton est dans un titre de niveau 3, sous le titre de l'objet (h2). */}
@@ -622,6 +692,7 @@ function SectionFrame({ id, title, footer, summary, indicator, actions, defaultC
       <div id={bodyId} hidden={!open}>
         {open && (
           <>
+            {before}
             {Children.count(children) > 0 && (
               <IconColumn.Provider value={anyIcon}>
                 <dl className="m-0">{children}</dl>

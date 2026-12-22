@@ -109,7 +109,6 @@ function ListDetail({ rows = CONTACTS, initialSelected = "c1" }: { rows?: Contac
     <RecipeShell page="contacts" pageTitle="Contacts" detail={panel} isDetailOpen={current !== null}>
       <ListPage<Contact>
         title="Contacts"
-        description="Clients, prescripteurs et fournisseurs."
         rows={contacts}
         columns={[
           { id: "nom", label: "Nom" },

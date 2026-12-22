@@ -94,6 +94,7 @@ export const ICON_NAMES = [
   "FolderInput",
   "Play",
   "Settings2",
+  "ArrowUpDown",
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -237,6 +238,7 @@ export const AlertTriangle = icon(
   </>,
   "AlertTriangle",
 );
+export const ArrowUpDown = icon(<path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16" />, "ArrowUpDown");
 export const ArrowUp = icon(<path d="M12 19V5M5 12l7-7 7 7" />, "ArrowUp");
 export const ArrowRight = icon(<path d="M5 12h14M13 6l6 6-6 6" />, "ArrowRight");
 export const ArrowDown = icon(<path d="M12 5v14M19 12l-7 7-7-7" />, "ArrowDown");

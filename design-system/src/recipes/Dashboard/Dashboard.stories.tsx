@@ -1,53 +1,60 @@
 /*
- * Recette « Tableau de bord » (D-407). Doc : Dashboard.recipe.md.
- * Page composée sur toute la largeur : période dans la barre d'outils, quatre chiffres clés (Card metric) sur une
- * rangée de PageGrid, puis le graphique (Chart, D-428) et le tableau côte à côte. Tout tient sur un écran.
+ * Recette « Tableau de bord » (D-407, revue par D-812, D-813 et D-815). Doc : Dashboard.recipe.md.
+ * Le graphique porte le chiffre de la période ; dessous, les clients en barres et les devis en carrés ; en bas, ce qui
+ * attend une décision. La période et l'export sont dans la barre du haut. Tout tient sur un écran.
  * UI d'abord (D-427) : au premier chargement, la barre et les titres sont là ; chaque bloc montre sa propre attente.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { Card } from "../../components/Card/Card";
+import { BarList } from "../../components/BarList/BarList";
 import { Chart } from "../../components/Chart/Chart";
-import { FormattedValue } from "../../components/FormattedValue/FormattedValue";
-import { List } from "../../components/List/List";
+import { DecisionList } from "../../components/DecisionList/DecisionList";
 import { SegmentedControl } from "../../components/SegmentedControl/SegmentedControl";
-import { Table } from "../../components/Table/Table";
+import { UnitGrid } from "../../components/UnitGrid/UnitGrid";
 import { Download } from "../../icons";
+import { ActionBar } from "../../patterns/ActionBar/ActionBar";
 import { Page, PageGrid, PageSection } from "../../templates/Page/Page";
 import { RecipeShell, resetStoredState } from "../../../.storybook/recipe-shell";
 
 /* ---------- Données factices ---------- */
 
-const WEEKS = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48];
-const ORDERS = [212, 236, 228, 251, 247, 268, 259, 281, 274, 296, 288, 312];
+const euros = (value: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value);
 
-interface Best {
-  id: string;
-  produit: string;
-  commandes: number;
-  ca: number;
-  evolution: number;
+interface Period {
+  categories: string[];
+  values: number[];
+  before: number[];
+  beforeLabel: string;
+  delta: string;
 }
-const BEST: Best[] = [
-  { id: "1", produit: "Suspension Halo", commandes: 182, ca: 27_118, evolution: 0.18 },
-  { id: "2", produit: "Applique Orbe", commandes: 141, ca: 13_959, evolution: 0.07 },
-  { id: "3", produit: "Lampe Duo", commandes: 96, ca: 18_720, evolution: -0.04 },
-  { id: "4", produit: "Spot Lune", commandes: 88, ca: 5_192, evolution: 0.11 },
-  { id: "5", produit: "Suspension Cloche", commandes: 64, ca: 14_656, evolution: -0.02 },
-  { id: "6", produit: "Applique Arc", commandes: 51, ca: 6_579, evolution: 0.03 },
+const DAYS = [2, 3, 0, 4, 5, 3, 1, 0, 3, 4, 2, 6, 3, 0, 0, 4, 5, 2, 3, 4, 0, 1, 5, 3, 4, 2, 0, 3, 5, 4];
+const PERIODS: Record<string, Period> = {
+  "30j": {
+    categories: DAYS.map((_, i) => `${i < 8 ? i + 23 : i - 7} ${i < 8 ? "nov." : "déc."}`),
+    values: DAYS.map((v) => v * 1000),
+    before: DAYS.map((v, i) => Math.max(0, v - [0, 1, -1][i % 3]!) * 1000),
+    beforeLabel: "Le mois d'avant",
+    delta: "+22 % sur le mois d'avant",
+  },
+  "12m": {
+    categories: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
+    values: [38, 42, 35, 51, 47, 58, 44, 29, 63, 71, 68, 86].map((v) => v * 1000),
+    before: [31, 36, 38, 40, 44, 45, 41, 27, 52, 55, 60, 67].map((v) => v * 1000),
+    beforeLabel: "L'an dernier",
+    delta: "+18 % en un an",
+  },
+};
+const CLIENTS = [
+  { id: "sorel", label: "Mairie de Sorel", value: 148200 },
+  { id: "fournier", label: "Claire Fournier", value: 121500 },
+  { id: "vega", label: "Atelier Vega", value: 96300 },
+  { id: "petit", label: "Nora Petit", value: 71400 },
+  { id: "tilleuls", label: "École des Tilleuls", value: 58900 },
 ];
-
 const WAITING = [
-  { id: "C-4821", title: "Maison Verre", subtitle: "Commande C-4821 · 3 articles", meta: "1 240 €", status: { label: "En retard", tone: "danger" as const } },
-  { id: "C-4830", title: "Studio Nord", subtitle: "Commande C-4830 · 1 article", meta: "389 €", status: { label: "À expédier", tone: "warning" as const } },
-  { id: "C-4833", title: "Hôtel des Arts", subtitle: "Commande C-4833 · 12 articles", meta: "4 812 €", status: { label: "À expédier", tone: "warning" as const } },
-  { id: "C-4835", title: "Café Lumière", subtitle: "Commande C-4835 · 2 articles", meta: "174 €", status: { label: "Paiement attendu", tone: "pending" as const } },
-];
-const LOW_STOCK = [
-  { id: "P-207", title: "Lampe Duo", subtitle: "Lampes à poser · finition laiton", meta: "3 restants", status: { label: "Stock bas", tone: "warning" as const } },
-  { id: "P-203", title: "Spot Lune", subtitle: "Spots · blanc mat", meta: "0", status: { label: "Épuisé", tone: "danger" as const } },
-  { id: "P-211", title: "Applique Arc", subtitle: "Appliques · noir", meta: "5 restants", status: { label: "Stock bas", tone: "warning" as const } },
+  { id: "d1", title: "Claire Fournier", detail: "Mobilier de la médiathèque", value: 41500 },
+  { id: "d2", title: "Atelier Vega", detail: "Trois teintes de rayonnages", value: 18900 },
 ];
 
 /* ---------- La page ---------- */
@@ -55,124 +62,99 @@ const LOW_STOCK = [
 type DashboardState = "ready" | "loading" | "refreshing" | "error" | "empty" | "chart-error";
 
 function Dashboard({ state = "ready" }: { state?: DashboardState }) {
-  const [period, setPeriod] = useState("30j");
-  const [opened, setOpened] = useState<string | null>(null);
+  const [period, setPeriod] = useState("12m");
+  const [client, setClient] = useState<string | null>(null);
+  const [done, setDone] = useState<Record<string, string>>({});
   const empty = state === "empty";
-  const loading = state === "loading";
-  const section = loading ? "loading" : "ready";
-  const card = (label: string, value: ReactNode, delta?: { text: string; tone: "positive" | "negative" | "neutral"; trend?: "up" | "down" | "flat" }, trend?: { values: number[]; label: string }) => (
-    <Card
-      variant="metric"
-      label={label}
-      value={value}
-      isLoading={loading}
-      {...(delta && !empty ? { delta } : {})}
-      {...(trend && !empty ? { trend: trend.values, trendLabel: trend.label } : {})}
-      onPress={() => setOpened(label)}
-    />
-  );
+  const section = state === "loading" ? "loading" : "ready";
+  const { categories, values, before, beforeLabel, delta } = PERIODS[period]!;
+  const accepted = 29 + Object.values(done).filter((d) => d === "Accepté").length;
+  const opened = CLIENTS.find((c) => c.id === client);
+  const answer = (id: string, text: string) => () => setDone((d) => ({ ...d, [id]: text }));
   return (
     <RecipeShell
       page="ventes"
       pageTitle="Ventes"
-      views={[
-        { id: "apercu", label: "Vue d'ensemble" },
-        { id: "commandes", label: "Commandes" },
-      ]}
-      activeView={opened ? "commandes" : "apercu"}
-      onViewChange={(id) => setOpened(id === "commandes" ? "Commandes" : null)}
+      // Une barre d'onglets n'existe qu'à partir de deux onglets.
+      {...(opened
+        ? {
+            views: [
+              { id: "apercu", label: "Vue d'ensemble" },
+              { id: opened.id, label: opened.label, closable: true },
+            ],
+            activeView: opened.id,
+            onViewChange: (id: string) => id === "apercu" && setClient(null),
+            onViewClose: () => setClient(null),
+          }
+        : {})}
+      actions={
+        <>
+          <SegmentedControl
+            label="Période"
+            options={[
+              { value: "30j", label: "30 jours" },
+              { value: "12m", label: "12 mois" },
+            ]}
+            value={period}
+            onChange={setPeriod}
+          />
+          <ActionBar zone="topbar" subject="Ventes" actions={[{ id: "exporter", label: "Exporter", icon: <Download />, onPress: () => undefined }]} />
+        </>
+      }
     >
       {opened ? (
         <Page>
-          <PageSection title={`Commandes · ${opened}`} description="La vue « Commandes » montre la liste ; une carte y mène, filtrée.">
-            {null}
-          </PageSection>
+          <PageSection label={opened.label} empty={{ title: "La fiche du client", description: "Une ligne du classement ouvre sa fiche dans un onglet." }} />
         </Page>
       ) : (
-        <Page
-          toolbar={
-            <SegmentedControl
-              label="Période"
-              options={[
-                { value: "7j", label: "7 jours" },
-                { value: "30j", label: "30 jours" },
-                { value: "12m", label: "12 mois" },
-              ]}
-              value={period}
-              onChange={setPeriod}
+        <Page state={state === "error" ? "error" : "ready"} isRefreshing={state === "refreshing"} onRetry={() => undefined}>
+          <PageSection
+            label="Chiffre d'affaires"
+            state={state === "chart-error" ? "error" : section}
+            onRetry={() => undefined}
+            {...(empty ? { empty: { title: "Aucune vente sur la période", description: "Choisissez une période plus longue.", action: { id: "12m", label: "Voir 12 mois", onPress: () => setPeriod("12m") } } } : {})}
+          >
+            <Chart
+              key={period}
+              type="bar"
+              label={`Chiffre d'affaires, ${period === "12m" ? "12 mois" : "30 jours"}, de ${euros(Math.min(...values))} à ${euros(Math.max(...values))}`}
+              categories={categories}
+              series={[{ id: "ca", label: "Chiffre d'affaires", values }]}
+              reference={{ label: beforeLabel, values: before }}
+              formatValue={euros}
+              figure={{ value: euros(values.reduce((a, b) => a + b, 0)), delta }}
             />
-          }
-          actions={[{ id: "exporter", label: "Exporter", icon: <Download />, onPress: () => undefined }]}
-          actionsLabel="Ventes"
-          state={state === "error" ? "error" : "ready"}
-          isRefreshing={state === "refreshing"}
-          onRetry={() => undefined}
-        >
-          <PageGrid columns={4}>
-            {card("Commandes", empty ? "0" : <FormattedValue value={1284} type="number" />, { text: "+12 % sur 30 jours", tone: "positive" }, { values: ORDERS, label: "Commandes sur 12 semaines, de 212 à 312" })}
-            {card("Chiffre d'affaires", empty ? "0 €" : <FormattedValue value={86420} type="money" decimals={0} />, { text: "+8 % sur 30 jours", tone: "positive" }, { values: [71, 74, 72, 76, 75, 79, 78, 81, 80, 83, 84, 86], label: "Chiffre d'affaires sur 12 semaines, de 71 k€ à 86 k€" })}
-            {card("Panier moyen", empty ? "—" : <FormattedValue value={67.3} type="money" />, { text: "−3 % sur 30 jours", tone: "negative" }, { values: [70.1, 69.8, 70.4, 69.5, 69.9, 69.2, 68.8, 69.1, 68.4, 68.0, 67.9, 67.3], label: "Panier moyen sur 12 semaines, de 70,10 € à 67,30 €" })}
-            {card("Retours", empty ? "—" : <FormattedValue value={0.021} type="percent" decimals={1} />, { text: "−0,4 pt sur 30 jours", tone: "positive", trend: "down" }, { values: [2.6, 2.5, 2.7, 2.5, 2.4, 2.4, 2.3, 2.4, 2.2, 2.2, 2.1, 2.1], label: "Retours sur 12 semaines, de 2,6 % à 2,1 %" })}
-          </PageGrid>
-          <PageGrid columns={2}>
-            <PageSection
-              title="Commandes par semaine"
-              description="Les 12 dernières semaines."
-              state={state === "chart-error" ? "error" : section}
-              onRetry={() => undefined}
-              {...(empty ? { empty: { title: "Aucune commande sur la période", description: "Choisissez une période plus longue.", action: { id: "12m", label: "Voir 12 mois", onPress: () => setPeriod("12m") } } } : {})}
-            >
-              <Chart
-                type="bar"
-                label={`Commandes par semaine, de la semaine ${WEEKS[0]} à la semaine ${WEEKS[WEEKS.length - 1]} : de ${ORDERS[0]} à ${ORDERS[ORDERS.length - 1]}`}
-                categories={WEEKS.map((w) => `S${w}`)}
-                series={[{ id: "commandes", label: "Commandes", values: ORDERS }]}
+          </PageSection>
+          {!empty && (
+            <PageGrid columns={2}>
+              <PageSection title="Clients" state={section}>
+                <BarList label="Clients par chiffre d'affaires" items={CLIENTS} type="money" decimals={0} onOpen={setClient} />
+              </PageSection>
+              <PageSection title="Devis" state={section}>
+                <UnitGrid value={accepted} total={48} label={`${accepted} devis acceptés sur 48`}>
+                  <b>{accepted}</b> acceptés sur 48, réponse en 9 jours
+                </UnitGrid>
+              </PageSection>
+            </PageGrid>
+          )}
+          {!empty && section === "ready" && (
+            <PageSection label="Devis en attente">
+              <DecisionList
+                label="Devis en attente"
+                type="money"
+                decimals={0}
+                items={WAITING.map((w) => ({
+                  ...w,
+                  tone: "pending" as const,
+                  actions: [
+                    { label: "Relancer", onPress: answer(w.id, "Relancé à 10:42") },
+                    { label: "Accepter", primary: true, onPress: answer(w.id, "Accepté") },
+                  ],
+                  ...(done[w.id] ? { done: done[w.id]! } : {}),
+                }))}
               />
             </PageSection>
-            <PageSection
-              title="Meilleures ventes"
-              state={section}
-              description="Sur 30 jours, par chiffre d'affaires."
-              actions={[{ id: "tout", label: "Voir tout", primary: true, onPress: () => setOpened("Meilleures ventes") }]}
-              {...(empty ? { empty: { title: "Aucune vente sur la période" } } : {})}
-            >
-              <Table<Best>
-                label="Meilleures ventes"
-                density="compact"
-                selectionMode="none"
-                columns={[
-                  { id: "produit", label: "Produit" },
-                  { id: "commandes", label: "Commandes", align: "end", width: 96 },
-                  { id: "ca", label: "CA", align: "end", width: 96 },
-                  { id: "evolution", label: "Évolution", align: "end", width: 92 },
-                ]}
-                rows={BEST}
-                renderCell={(row, id) =>
-                  id === "produit" ? row.produit : id === "commandes" ? <FormattedValue value={row.commandes} type="number" /> : id === "ca" ? <FormattedValue value={row.ca} type="money" decimals={0} /> : <FormattedValue value={row.evolution} type="percent" />
-                }
-              />
-            </PageSection>
-          </PageGrid>
-          <PageGrid columns={2}>
-            <PageSection
-              title="Commandes en attente"
-              state={section}
-              description="À expédier ou en retard."
-              actions={[{ id: "toutes", label: "Voir tout", primary: true, onPress: () => setOpened("Commandes en attente") }]}
-              {...(empty ? { empty: { title: "Aucune commande en attente" } } : {})}
-            >
-              <List label="Commandes en attente" items={WAITING} selectionMode="none" />
-            </PageSection>
-            <PageSection
-              title="Stock bas"
-              state={section}
-              description="Sous le seuil d'alerte."
-              actions={[{ id: "catalogue", label: "Voir le catalogue", primary: true, onPress: () => setOpened("Stock bas") }]}
-              {...(empty ? { empty: { title: "Aucun produit sous le seuil" } } : {})}
-            >
-              <List label="Stock bas" items={LOW_STOCK} selectionMode="none" />
-            </PageSection>
-          </PageGrid>
+          )}
         </Page>
       )}
     </RecipeShell>
@@ -190,57 +172,73 @@ const meta: Meta<typeof Dashboard> = {
 export default meta;
 type Story = StoryObj<typeof Dashboard>;
 
-/** Référence (captures) : période, quatre chiffres clés, graphique et tableau côte à côte, sur un écran. */
+/** Référence (captures) : le graphique et son chiffre, les clients, les devis, ce qui attend. */
 export const Reference: Story = {};
 
-/** Tout tient sur un écran : rien ne défile dans une fenêtre de bureau (1440 × 900). */
+/** Tout tient sur un écran (1440 × 900) ; clients et devis côte à côte ; aucun nom de page ni phrase sous un titre. */
 export const UnEcran: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const cards = c.getAllByRole("button", { name: /^(Commandes|Chiffre d'affaires|Panier moyen|Retours)$/ });
-    await expect(cards).toHaveLength(4);
-    // Les quatre cartes sur une rangée, si la place le permet.
-    const tops = new Set(cards.map((b) => Math.round(b.closest("[data-page-grid] > *")!.getBoundingClientRect().top)));
-    if (window.innerWidth >= 1400) await expect(tops.size).toBe(1);
-    // Graphique et tableau côte à côte.
-    const chart = c.getByRole("group", { name: /^Commandes par semaine/ });
-    const table = c.getByRole("grid", { name: "Meilleures ventes" });
-    if (window.innerWidth >= 1200) await expect(Math.abs(chart.getBoundingClientRect().top - table.getBoundingClientRect().top)).toBeLessThan(80);
+    const clients = c.getByRole("region", { name: "Clients" }).getBoundingClientRect();
+    const quotes = c.getByRole("region", { name: "Devis" }).getBoundingClientRect();
+    if (window.innerWidth >= 1200) await expect(Math.abs(clients.top - quotes.top)).toBeLessThan(2);
+    if (window.innerWidth >= 1400 && window.innerHeight >= 880) await expect(c.getByRole("list", { name: "Devis en attente" }).getBoundingClientRect().bottom).toBeLessThan(window.innerHeight);
+    await expect(c.getAllByText("Ventes", { selector: "h1, h2" })).toHaveLength(1);
+    await expect(c.queryByRole("tablist")).toBeNull();
   },
 };
 
-/** Un chiffre clé mène à la liste qu'il résume (vue « Commandes ») ; la période s'applique tout de suite. */
-export const ChiffreQuiMene: Story = {
+/** La période s'applique tout de suite : le chiffre, les barres et la comparaison changent ensemble. */
+export const Periode: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole("radio", { name: "12 mois" }));
-    await expect(c.getByRole("radio", { name: "12 mois" })).toBeChecked();
-    await userEvent.click(c.getByRole("button", { name: "Retours" }));
-    await waitFor(() => expect(c.getByRole("tab", { name: "Commandes" })).toHaveAttribute("aria-selected", "true"));
+    const figure = () => canvasElement.querySelector("[data-chart-figure]")!;
+    await expect(figure()).toHaveTextContent(/632.000.€/);
+    await userEvent.click(c.getByRole("radio", { name: "30 jours" }));
+    await waitFor(() => expect(figure()).toHaveTextContent(/sur le mois d'avant/));
+    await expect(canvasElement.querySelectorAll("[data-chart-bar]").length).toBe(30);
   },
 };
 
-/**
- * Premier chargement, UI d'abord (D-427) : la barre, les libellés des cartes et les titres des blocs sont là tout de
- * suite ; chaque valeur et chaque bloc montrent leur propre attente. La page ne passe pas en `loading`.
- */
+/** Accepter un devis répond sur sa ligne et remplit un carré. */
+export const Accepter: Story = {
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Accepter Atelier Vega" }));
+    await waitFor(() => expect(c.getByText("Accepté")).toBeVisible());
+    await expect(c.getByRole("img", { name: "30 devis acceptés sur 48" })).toBeVisible();
+    await expect(c.getByRole("button", { name: "Accepter Claire Fournier" })).toBeVisible();
+  },
+};
+
+/** Une ligne du classement ouvre le client dans un onglet ; le fermer rend la vue d'ensemble, sans barre d'onglets. */
+export const OuvrirUnClient: Story = {
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: /^Atelier Vega/ }));
+    await waitFor(() => expect(c.getByRole("tab", { name: /Atelier Vega/ })).toHaveAttribute("aria-selected", "true"));
+    await userEvent.click(c.getByRole("tab", { name: "Vue d'ensemble" }));
+    await waitFor(() => expect(c.queryByRole("tab", { name: "Vue d'ensemble" })).toBeNull());
+  },
+};
+
+/** Premier chargement, UI d'abord (D-427) : la barre et les titres tout de suite ; chaque bloc montre son attente. */
 export const Chargement: Story = {
   args: { state: "loading" },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getByRole("radio", { name: "30 jours" })).toBeVisible();
-    await expect(c.getByRole("button", { name: "Commandes" })).toBeVisible();
-    await expect(canvasElement.querySelectorAll("[data-card-value-loading]")).toHaveLength(4);
-    await expect(c.getByRole("heading", { name: "Commandes par semaine" })).toBeVisible();
+    await expect(c.getByRole("radio", { name: "12 mois" })).toBeVisible();
+    await expect(c.getByRole("heading", { name: "Clients" })).toBeVisible();
+    await expect(c.queryByRole("list", { name: "Clients par chiffre d'affaires" })).toBeNull();
   },
 };
 
-/** Relecture (nouvelle période, actualisation) : tout reste affiché ; une barre de 2 px sous la barre d'outils (D-426). */
+/** Relecture : tout reste affiché ; une barre de 2 px en haut du contenu (D-426). */
 export const Relecture: Story = {
   args: { state: "refreshing" },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector("[data-page-content]")).toHaveAttribute("aria-busy", "true");
-    await expect(within(canvasElement).getByRole("img", { name: /^Commandes sur 12 semaines/ })).toBeVisible();
+    await expect(within(canvasElement).getByRole("list", { name: "Clients par chiffre d'affaires" })).toBeVisible();
   },
 };
 
@@ -252,22 +250,23 @@ export const Erreur: Story = {
   },
 };
 
-/** Échec d'un seul bloc : les autres restent ; le bloc dit son échec et propose « Réessayer ». */
+/** Échec d'un seul bloc : les autres restent. */
 export const ErreurDUnBloc: Story = {
   args: { state: "chart-error" },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByText("Impossible de charger cette partie")).toBeVisible();
-    await expect(c.getByRole("grid", { name: "Meilleures ventes" })).toBeVisible();
+    await expect(c.getByRole("region", { name: "Clients" })).toBeVisible();
   },
 };
 
-/** Période sans données : les blocs disent l'absence et proposent la suite. */
+/** Période sans données : le bloc principal dit l'absence et propose la suite ; les autres ne s'affichent pas. */
 export const Vide: Story = {
   args: { state: "empty" },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getByText("Aucune commande sur la période")).toBeVisible();
+    await userEvent.click(c.getByRole("radio", { name: "30 jours" }));
+    await expect(c.getByText("Aucune vente sur la période")).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Voir 12 mois" }));
     await expect(c.getByRole("radio", { name: "12 mois" })).toBeChecked();
   },
