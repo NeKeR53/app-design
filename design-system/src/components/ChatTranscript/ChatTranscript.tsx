@@ -866,36 +866,78 @@ function ChatTranscriptView({ children, label, followKey, scrollKey, announce, e
 
 type ReadingStore = { subscribe: (reader: () => void) => () => void; getReading: () => Reading };
 
-/** Un trait par message de l'utilisateur, à gauche ; l'endroit lu en foncé. Le survol et le focus ouvrent la liste (D-747). */
+/** Traits montés au repos : ceux que la hauteur du relevé montre, autour de l'endroit lu. */
+const RAIL_MARKS = 40;
+
+/**
+ * Un trait par message de l'utilisateur, à gauche ; l'endroit lu en foncé. Le survol et le focus ouvrent la liste (D-747).
+ * Au repos, seuls les traits visibles sont montés, sans leur texte : un long fil ne pèse pas plus qu'un court.
+ */
 const MarkRail = memo(function MarkRail({ marks, subscribe, getReading, onGo }: ReadingStore & { marks: readonly TranscriptMark[]; onGo: (mark: number) => void }) {
   const m = useMessages();
   const { mark: current } = useSyncExternalStore(subscribe, getReading, () => AT_BOTTOM);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const rail = useRef<HTMLOListElement>(null);
-  // Plus de messages que de place : l'endroit lu reste dans la colonne de traits.
-  useEffect(() => {
+  const open = hovered || focused;
+  const first = open ? 0 : Math.max(0, Math.min(current - RAIL_MARKS / 2, marks.length - RAIL_MARKS));
+  const shown = open ? marks : marks.slice(first, first + RAIL_MARKS);
+  const tabbable = Math.max(0, current);
+  const long = marks.length > RAIL_MARKS;
+  // Plus de messages que de place : l'endroit lu est au milieu, au repos et à l'ouverture ; ouverte, la liste ne bouge plus.
+  const atOpen = useRef(false);
+  useLayoutEffect(() => {
     const el = rail.current;
-    const line = el?.children[current] as HTMLElement | undefined;
-    if (!el || !line || el.matches(":hover, :focus-within")) return;
+    const line = el?.children[current - first] as HTMLElement | undefined;
+    const settled = open && atOpen.current;
+    atOpen.current = open;
+    if (!el || !line || settled) return;
     el.scrollTop = line.offsetTop - el.clientHeight / 2;
-  }, [current]);
+  }, [current, first, open]);
+  const onKeyDown = (event: KeyboardEvent<HTMLOListElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const buttons = [...event.currentTarget.querySelectorAll("button")];
+    const at = buttons.indexOf(event.target as HTMLButtonElement);
+    const next = { ArrowUp: at - 1, ArrowDown: at + 1, Home: 0, End: buttons.length - 1 }[event.key];
+    if (at < 0 || next === undefined) return;
+    event.preventDefault();
+    buttons[next]?.focus();
+  };
   return (
     <nav aria-label={m.transcriptMarks} className="pointer-events-none absolute inset-y-0 left-0 z-[5] flex items-center @max-[480px]:hidden">
-      <ol ref={rail} data-transcript-marks="" className="socle-marks socle-box pointer-events-auto relative ms-1 my-0 max-h-[80%] list-none">
-        {marks.map((mark, i) => (
-          <li key={mark.key}>
-            <button
-              type="button"
-              aria-current={i === current ? "true" : undefined}
-              onClick={() => onGo(i)}
-              className={cx(
-                "socle-btn socle-mark socle-box flex w-full cursor-default items-center gap-[11px] rounded-[6px] px-2 text-md text-fg-2 hover:text-fg aria-[current]:font-medium aria-[current]:text-fg",
-                "outline-focus focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid",
-              )}
-            >
-              <span className="min-w-0 truncate">{mark.label}</span>
-            </button>
-          </li>
-        ))}
+      <ol
+        ref={rail}
+        data-transcript-marks=""
+        data-open={open || undefined}
+        data-long={long || undefined}
+        onPointerEnter={() => setHovered(true)}
+        onPointerLeave={() => setHovered(false)}
+        // Au clavier seulement : après un clic, la liste se ferme quand la souris la quitte.
+        onFocus={(event) => setFocused(event.target.matches(":focus-visible"))}
+        onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setFocused(false)}
+        onKeyDown={onKeyDown}
+        className="socle-marks socle-box pointer-events-auto relative ms-1 my-0 max-h-[80%] list-none"
+      >
+        {shown.map((mark, at) => {
+          const i = first + at;
+          return (
+            <li key={mark.key}>
+              <button
+                type="button"
+                aria-label={mark.label}
+                aria-current={i === current ? "true" : undefined}
+                tabIndex={i === tabbable ? 0 : -1}
+                onClick={() => onGo(i)}
+                className={cx(
+                  "socle-btn socle-mark socle-box flex w-full cursor-default items-center gap-[11px] rounded-[6px] px-2 text-md text-fg-2 hover:text-fg aria-[current]:font-medium aria-[current]:text-fg",
+                  "outline-focus focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid",
+                )}
+              >
+                {open && <span className="min-w-0 truncate">{mark.label}</span>}
+              </button>
+            </li>
+          );
+        })}
       </ol>
     </nav>
   );

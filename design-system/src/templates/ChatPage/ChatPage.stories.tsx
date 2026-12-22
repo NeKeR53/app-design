@@ -416,7 +416,7 @@ export const RemonterAMesMessages: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const scroller = c.getByRole("region", { name: "Conversation" });
-    const current = () => c.getByRole("navigation", { name: "Vos messages" }).querySelector("[aria-current]")?.textContent;
+    const current = () => c.getByRole("navigation", { name: "Vos messages" }).querySelector("[aria-current]")?.getAttribute("aria-label");
     await waitFor(() => expect(current()).toBe(ASKS[3]));
     c.getByRole("textbox", { name: "Message" }).focus();
     const topOf = (text: string) => {

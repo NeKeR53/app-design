@@ -15,7 +15,7 @@ Ne pas l'utiliser pour :
 4. Éléments (obligatoire) : un par enfant direct, chacun dans son propre bloc, sans contexte de formatage : les marges de deux voisins fusionnent comme dans un flux ordinaire (D-699). Seuls ceux de l'écran et d'une marge d'une hauteur visible (600 px au moins) au-dessus et au-dessous sont montés, plus le dernier ; un espace vide de la hauteur mesurée (ou estimée) tient la place des autres (D-697). La hauteur mesurée d'un élément est son pas : de son haut au haut de ce qui le suit, marge fusionnée comprise (D-699).
 5. Emplacement vide (si aucun enfant) : `empty`, centré verticalement.
 6. « Revenir en bas » (si l'utilisateur a remonté) : bouton carré de 28 px dans la marge de droite, hors du texte ; une flèche, en `--accent-text` si un contenu est arrivé ; les neuf carrés si l'agent travaille (D-748).
-7. Repères (si `marks` a au moins deux messages, et 480 px de large au moins) : un trait de 10 × 3 px par message de l'utilisateur, dans la marge de gauche ; l'endroit lu en `--fg`. Au survol et au focus, la liste des messages, 400 px au plus (D-747).
+7. Repères (si `marks` a au moins deux messages, et 480 px de large au moins) : un trait de 10 × 3 px par message de l'utilisateur, dans la marge de gauche ; l'endroit lu en `--fg`. Au survol et au focus, la liste des messages, 400 px au plus (D-747). Au repos, 40 traits au plus, autour de l'endroit lu, sans leur texte.
 8. Région d'annonce (cachée) : `aria-live="polite"`.
 
 ## Variantes
@@ -87,7 +87,7 @@ Aucune.
 Colonne de 720 px dans les deux densités ; les tailles de texte suivent `--fs-*`.
 
 ## Clavier
-Tab atteint la zone, puis la ligne de contexte si elle a un détail ; flèches, Page préc./suiv., Début et Fin la font défiler, jusqu'au premier et au dernier élément du fil (D-697). Tab ne parcourt que les éléments montés. Alt + ↑ et Alt + ↓ passent d'un message de l'utilisateur à l'autre (D-747). Les repères puis « Revenir en bas » s'atteignent au Tab après la zone.
+Tab atteint la zone, puis la ligne de contexte si elle a un détail ; flèches, Page préc./suiv., Début et Fin la font défiler, jusqu'au premier et au dernier élément du fil (D-697). Tab ne parcourt que les éléments montés. Alt + ↑ et Alt + ↓ passent d'un message de l'utilisateur à l'autre (D-747). Les repères puis « Revenir en bas » s'atteignent au Tab après la zone. Les repères sont un seul arrêt : flèches, Début et Fin vont de l'un à l'autre.
 
 ## Accessibilité
 - La zone est une `section` nommée (`region`), focusable pour défiler au clavier.

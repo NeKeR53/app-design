@@ -223,26 +223,26 @@
   }
   .socle-mark[aria-current]::before { background: var(--fg); }
   .socle-mark:not([aria-current]):hover::before { background: var(--accent); }
-  .socle-mark > span { opacity: 0; transition: opacity 0.16s; }
-  .socle-marks:hover,
-  .socle-marks:focus-within {
+  .socle-mark > span { animation: socle-mark-label 0.16s 0.08s both; }
+  @keyframes socle-mark-label { from { opacity: 0; } }
+  .socle-marks[data-open] {
     width: min(400px, 60cqw);
     padding: 6px;
     overflow-y: auto;
     background: var(--surface-raised);
     box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-md);
   }
-  .socle-marks:hover .socle-mark,
-  .socle-marks:focus-within .socle-mark { height: 32px; }
-  .socle-marks:hover .socle-mark > span,
-  .socle-marks:focus-within .socle-mark > span { opacity: 1; transition-delay: 0.08s; }
+  .socle-marks[data-open] .socle-mark { height: 32px; }
+  /* Plus de traits que de place : les lignes prennent leur hauteur d'un coup, l'endroit lu reste sous les yeux. */
+  .socle-marks[data-long] .socle-mark { transition: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .socle-squares i { animation: none; opacity: 0.55; }
     .socle-swap, .socle-unfold, .socle-plan, .socle-queue-row { animation: none; }
     .socle-step-mark, .socle-step-mark[data-status], .socle-step-mark path { animation: none; }
     .socle-plan-panel, .socle-plan-steps, .socle-plan-segment::after,
-    .socle-marks, .socle-mark, .socle-mark > span { transition: none; }
+    .socle-marks, .socle-mark { transition: none; }
+    .socle-mark > span { animation: none; }
   }
 }
 @media (forced-colors: active) {

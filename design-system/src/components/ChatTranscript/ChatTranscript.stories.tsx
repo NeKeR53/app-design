@@ -899,7 +899,14 @@ export const Reperes: Story = {
     const scroller = c.getByRole("region", { name: "Conversation" });
     const nav = c.getByRole("navigation", { name: "Vos messages" });
     const marks = within(nav).getAllByRole("button");
+    await expect(marks.map((mark) => mark.getAttribute("aria-label"))).toEqual(ASKS);
+    // Au repos, les traits seuls ; le survol monte les textes. Un seul arrêt au Tab, puis les flèches.
+    await expect(nav.textContent).toBe("");
+    await userEvent.hover(marks[1] as HTMLElement);
     await expect(marks.map((mark) => mark.textContent)).toEqual(ASKS);
+    await userEvent.unhover(marks[1] as HTMLElement);
+    await expect(nav.textContent).toBe("");
+    await expect(marks.filter((mark) => mark.tabIndex === 0)).toHaveLength(1);
     await waitFor(() => expect(marks[3]).toHaveAttribute("aria-current", "true"));
     // Les traits restent dans la marge : ils ne couvrent pas le texte.
     const column = scroller.firstElementChild as HTMLElement;
@@ -915,6 +922,33 @@ export const Reperes: Story = {
     const third = c.getAllByRole("article").find((a) => a.textContent?.includes(ASKS[2] as string)) as HTMLElement;
     await expect(Math.abs(third.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 10)).toBeLessThan(20);
     await expect(marks[2]).toHaveAttribute("aria-current", "true");
+  },
+};
+
+/** Un long fil : au repos, 40 traits au plus autour de l'endroit lu ; ouverte, la liste entière, l'endroit lu au milieu (D-747). */
+export const ReperesDUnLongFil: Story = {
+  render: () => (
+    <div className="flex h-[520px] flex-col bg-surface">
+      <ChatTranscript marks={Array.from({ length: 300 }, (_, i) => ({ key: `ask-${i}`, label: `Demande ${i}` }))}>
+        {Array.from({ length: 300 }, (_, i) => (
+          <ChatMessage key={`ask-${i}`} role="user">{`Demande ${i}`}</ChatMessage>
+        ))}
+      </ChatTranscript>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const nav = within(canvasElement).getByRole("navigation", { name: "Vos messages" });
+    const list = nav.firstElementChild as HTMLElement;
+    const last = await within(nav).findByRole("button", { name: "Demande 299" });
+    await expect(within(nav).getAllByRole("button")).toHaveLength(40);
+    await expect(last).toHaveAttribute("aria-current", "true");
+    await userEvent.hover(last);
+    await expect(within(nav).getAllByRole("button")).toHaveLength(300);
+    const box = last.getBoundingClientRect();
+    await expect(box.bottom).toBeLessThanOrEqual(list.getBoundingClientRect().bottom + 1);
+    await expect(box.height).toBe(32);
+    await userEvent.unhover(last);
+    await expect(within(nav).getAllByRole("button")).toHaveLength(40);
   },
 };
 
