@@ -31,6 +31,7 @@ Aucune. Sans fonction de réglage, chaque bloc se lit seulement.
 | `status` | `string` | aucun | État en mots. |
 | `description`, `onDescriptionChange` | `string`, `(text) => void \| Promise` | aucun | Mission ; avec la fonction, elle se modifie sur place. |
 | `color`, `onColorChange`, `colors` | `string`, `(hex) => void`, `ColorOption[]` | aucun ; nuancier de `ColorPicker` | Couleur de l'identité. |
+| `hue`, `onHueChange` | `Hue`, `(hue) => void` | aucune | À la place de `color` : une teinte d'identité (D-466), la même que dans la bande. `HuePicker` remplace le nuancier. |
 | `gauge` | `ProfileGauge` | aucune | `label`, `value` (0 à 100), `valueText`, `action`. |
 | `Hours` : `label`, `items`, `onTimeChange` | `string`, `ProfileHour[]`, `(id, "08:15") => void` | — ; sans fonction, lecture | `id`, `title`, `time` (« 08:00 »), `meta`, `error`, `isFixed`, `onOpen`. |
 | `Tags` : `label`, `items`, `addMenu`, `addLabel` | `string`, `ProfileTag[]`, `ReactNode`, `string` | — ; pas de « + » | `id`, `label`, `icon`, `menu` (`DropdownMenu.Item`). |
@@ -52,7 +53,7 @@ Aucune. Sans fonction de réglage, chaque bloc se lit seulement.
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
 | Régions, jauge et action nommées | verrouillé | `ParDefaut` |
-| Mission et couleur se règlent sur place | réglable par l'app (fonctions) | `MissionEtCouleur` |
+| Mission et couleur se règlent sur place | réglable par l'app (fonctions) | `MissionEtCouleur`, `Teinte` |
 | Une heure se glisse au quart d'heure ; elle est donnée au relâché ; les lignes gardent leur place pendant le geste | verrouillé | `Heures` |
 | Une étiquette ouvre son menu ; « + » en ajoute | réglable par l'app (`menu`, `addMenu`) | `Etiquettes` |
 | Une règle vidée est retirée ; une règle abandonnée ne laisse rien | verrouillé | `Regles` |
@@ -87,7 +88,7 @@ De 280 px à la pleine largeur, sans défilement horizontal.
 Zone `right` d'un `Workspace`, en onglet à côté du suivi, ouverte par le bouton de réglage à côté du nom. Story `Patterns/Workspace` : `SuiviDUneConversation`.
 
 ## Composition
-`Button`, `ColorPicker`, `DropdownMenu`, `IconButton`, `InlineEdit`.
+`Button`, `ColorPicker`, `DropdownMenu`, `HuePicker`, `IconButton`, `InlineEdit`.
 
 ## Décisions
 D-005, D-337, D-568, D-648, D-703, D-706, D-708, D-785

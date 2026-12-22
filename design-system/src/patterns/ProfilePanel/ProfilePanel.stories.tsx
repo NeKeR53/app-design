@@ -3,6 +3,8 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Book, Folder, Mail, Package } from "../../../.storybook/story-icons";
 import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
+import type { Hue } from "../../lib/hue";
+import { SocleProvider } from "../../provider/SocleProvider";
 import { ProfilePanel, type ProfileHour } from "./ProfilePanel";
 
 const meta: Meta<typeof ProfilePanel> = {
@@ -111,6 +113,28 @@ export const MissionEtCouleur: Story = {
     const swatches = within(c.getByRole("group", { name: "Couleur" })).getAllByRole("option");
     await userEvent.click(swatches[2]!);
     await waitFor(() => expect(getComputedStyle(canvasElement.querySelector(".size-11")!).backgroundColor).toBe("rgb(27, 175, 122)"));
+  },
+};
+
+function HueDemo() {
+  const [hue, setHue] = useState<Hue>("blue");
+  return (
+    <SocleProvider color="tinted" storageKey="storybook:fiche-teinte">
+      <ProfilePanel name="Mails" icon={<Mail />} hue={hue} onHueChange={setHue} />
+    </SocleProvider>
+  );
+}
+
+/** Une teinte d'identité, la même que dans la bande, à la place d'une couleur libre. */
+export const Teinte: Story = {
+  render: () => <HueDemo />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const tile = canvasElement.querySelector(".size-11")!;
+    const before = getComputedStyle(tile).backgroundColor;
+    await userEvent.click(within(c.getByRole("radiogroup", { name: "Couleur" })).getByRole("radio", { name: "Vert" }));
+    await waitFor(() => expect(tile).toHaveAttribute("data-hue", "green"));
+    await expect(getComputedStyle(tile).backgroundColor).not.toBe(before);
   },
 };
 
