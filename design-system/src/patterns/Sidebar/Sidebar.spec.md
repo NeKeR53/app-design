@@ -68,7 +68,7 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 ## Options
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `search` | `{ onPress, label?, shortcut? }` | aucune | Recherche de l'app (D-760). L'app ouvre sa palette dans `onPress` et écoute elle-même le raccourci ; `shortcut` ne fait que le montrer (défaut `Mod+K`). |
+| `search` | `{ onPress, label?, shortcut? }` | aucune | Recherche de l'app (D-760). L'app ouvre sa palette dans `onPress` et écoute elle-même le raccourci ; `shortcut` ne fait que le montrer (défaut `Mod+K`, `null` : aucun). |
 | `Sidebar.Item` : `tile` | `"hue" \| "logo"` | aucun | Carré d'identité autour de l'icône, pour un agent, une personne ou un compte (D-764). |
 | `Sidebar.Section` : `placement` | `"bottom"` | aucun | Section calée en bas de la bande ; 52 % de la hauteur au plus, puis elle défile seule ; titre et actions restent en place (D-763). |
 | `Sidebar.Mark` : `icon`, `hue`, `indicator`, `logo` | `ReactNode`, `Hue`, `"activity" \| "waiting"`, `boolean` | `icon` obligatoire | Le carré d'identité seul, pour `pageIcon` d'AppShell et ailleurs (D-764). |

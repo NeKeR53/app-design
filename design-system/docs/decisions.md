@@ -5767,6 +5767,7 @@
 - Portée : AppShell, Sidebar. Version majeure.
 - Décision :
   - La recherche de l'app est à côté du bouton de repli (`Sidebar` `search`). C'est un bouton, pas un champ : il ouvre la palette de commandes de l'app (D-006).
+  - Son raccourci est montré à droite s'il y a la place. `shortcut={null}` : l'utilisateur l'a retiré, rien n'est montré. Info-bulle seulement dans la bande repliée : ouverte, le bouton dit déjà son nom.
   - Les pages commencent juste dessous, sans titre.
   - Cotes, les mêmes à toutes les densités : bande de 244 px, 208 px dans une fenêtre de 1180 px au plus ; barre du haut de 44 px ; ligne de 32 px, 1 px entre deux lignes ; icône de 17 px dans une colonne de 20 px. La largeur réglée par l'utilisateur garde la priorité (D-624).
   - AppShell et Sidebar posent ces cotes sur leur racine (`--side-w`, `--bar-h`, `--row-h`) ; les tokens ne changent pas.

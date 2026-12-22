@@ -505,12 +505,11 @@ function CornerMenu({ label, menu }: { label: string; menu: ReactNode }) {
 
 /**
  * Trait et coude qui relient un enfant à son parent (D-042).
- * `depth` et `last` arrivent en props : React Aria rend `TreeItemContent` depuis sa collection, hors du
+ * `last` arrive en prop, et la ligne ne le monte que sous un parent (`depth` > 0) : React Aria rend `TreeItemContent` depuis sa collection, hors du
  * `Depth.Provider` posé par `withDepth`. Seule la ligne (`Item`, `TwoLine`) lit le contexte, au bon endroit (D-420).
  */
-function Connector({ depth, last }: { depth: number; last: boolean }) {
+function Connector({ last }: { last: boolean }) {
   // Le trait couvre aussi le pixel qui sépare deux lignes : il reste continu d'un enfant à l'autre.
-  if (depth === 0) return null;
   return (
     <span aria-hidden className="pointer-events-none absolute top-0 left-[18px] h-[calc(100%+1px)] w-3">
       {last ? (
@@ -537,8 +536,9 @@ function withDepth(children: ReactNode, depth: number) {
 /**
  * Au survol, au focus, et tant que leur menu est ouvert : il reste ancré à son bouton (appui long, Maj+F10).
  * `always` : actions du titre d'une section, toujours visibles, plus grandes (D-763).
+ * Mémorisé : la ligne du titre se rend à chaque changement de sélection, pas ses boutons (D-572).
  */
-function Actions({ actions, always = false }: { actions: SidebarAction[]; always?: boolean }) {
+const Actions = memo(function Actions({ actions, always = false }: { actions: SidebarAction[]; always?: boolean }) {
   const shown = actions.slice(0, 2);
   // Le dernier menu (en général « … ») s'ouvre aussi au clic droit, à l'appui long et à Maj+F10.
   const rowMenu = shown.map((a) => Boolean(a.menu)).lastIndexOf(true);
@@ -562,7 +562,7 @@ function Actions({ actions, always = false }: { actions: SidebarAction[]; always
       {pinned.length > 0 && <span className="flex items-center gap-0.5">{pinned.map(render)}</span>}
     </>
   );
-}
+});
 
 /**
  * Action imbriquée : 22 px, rayon 4 px (D-040, D-053) ; `large` : 28 px, pour le titre d'une section (D-763).
@@ -635,7 +635,7 @@ const ItemBody = memo(function ItemBody({ depth, last, hue, tile, icon, label, h
   }
   return (
     <>
-      <Connector depth={depth} last={last} />
+      {depth > 0 && <Connector last={last} />}
       {depth === 0 && lead}
       <OverflowTooltip text={label} textClass={cx("min-w-0 truncate", depth === 0 && "ml-[9px]")} beside />
       {hasKids && (
@@ -754,7 +754,7 @@ const TwoLineBody = memo(function TwoLineBody({
   }
   return (
       <>
-        <Connector depth={depth} last={last} />
+        {depth > 0 && <Connector last={last} />}
         {lead}
         <span className={cx("flex min-w-0 flex-1 flex-col", lead && "ml-[9px]")}>
           {/* Ligne du titre : hauteur fixe d'une ligne de texte (h-lh). Ni le « … » de 22 px,
@@ -966,7 +966,7 @@ function TwoLine({ id, title, subtitle, meta, status, unread, indicator, actions
       {row}
       <TreeItem id={`${id}::summary`} textValue={label} className={cx(rowBase, "h-6 pl-[37px] text-sm text-fg-3")}>
         <TreeItemContent>
-          <Connector depth={depth + 1} last />
+          <Connector last />
           {label}
           {unreadKids > 0 && (
             <span className="text-side-highlight">
