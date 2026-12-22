@@ -5622,7 +5622,7 @@
 - Portée : tokens `--float-fs-xs`, `--float-fs-sm`, `--float-fs-md`, `--float-lh`, `--float-radius-*`, `--float-fw-medium`, `--float-ease`, `--float-dur-*` ; classes `socle-float` et `socle-float-agents`.
 - Décision : dans la pastille, l'échelle de l'app prend les valeurs de la 7.14.4. Une nouvelle taille ou un nouveau rayon de l'app ne la touche pas.
 - Raison : les cotes de la pastille sont validées à part (D-713 à D-727) et une autre session y travaille.
-- Validation : 47 stories relevées avant et après, en web et en desktop, en clair et en sombre (141 vues, 5 505 éléments) : aucune taille, aucun style ne change.
+- Validation : 47 stories relevées avant et après, en web et en desktop, en clair et en sombre, en neutre et en teinté (376 vues) : aucune taille, aucune place ne change. `PreviewOverlay` n'est pas figé : le texte de ses feuilles suit l'échelle de l'app, et leurs lignes bougent de 5 px au plus en desktop.
 
 ## D-804 — Bouton secondaire : fond de la page et trait d'un pixel
 - Date : 2026-12-22
