@@ -1,6 +1,6 @@
 /*
  * Message d'une conversation. Spec : ChatMessage.spec.md. Décision : D-375.
- * Mesures reprises de l'app de référence : bulle de l'utilisateur à droite (85 % au plus), réponse sans bulle,
+ * Mesures reprises de l'app de référence : bulle de l'utilisateur à droite (80 % au plus), réponse sans bulle,
  * actions 4 px sous la bulle (utilisateur) ou dans la marge basse de la réponse (assistant), au survol et au focus.
  * La modification en place (« Modifier ») vient de la seconde app de référence. L'état d'envoi toujours visible
  * (`delivery`) vient d'Alfred : un message qui part, qui attend son tour ou qui n'est pas parti (D-442).
@@ -138,7 +138,7 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
         aria-busy={pending === "sending" || undefined}
         className={cx(
           "group/msg relative font-sans [overflow-wrap:anywhere]",
-          user ? "ms-auto mt-4 mb-7 w-fit max-w-[85%]" : "pt-3 pb-7 text-md leading-[1.6] text-fg",
+          user ? "ms-auto mt-2 mb-7 w-fit max-w-[80%]" : "pt-1.5 pb-6 text-md leading-[1.6] text-fg",
         )}
       >
         {user ? (
@@ -155,10 +155,10 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
                   // Envoyé, pas encore pris (D-443) : contour en pointillés, sans fond, texte normal ; la bulle garde sa
                   // taille. En file (déconseillé dans le relevé, D-443) : pareil, texte en `--fg-2`.
                   pending === "sending"
-                    ? "border border-dashed border-line-strong px-[11px] py-[7px] text-fg"
+                    ? "border border-dashed border-line-strong px-3 py-[7px] text-fg"
                     : pending === "queued"
-                      ? "border border-dashed border-line-strong px-[11px] py-[7px] text-fg-2"
-                      : "bg-bubble px-3 py-2 text-fg",
+                      ? "border border-dashed border-line-strong px-3 py-[7px] text-fg-2"
+                      : "border border-line bg-bubble px-3 py-[7px] text-fg",
                 )}
               >
                 {children}

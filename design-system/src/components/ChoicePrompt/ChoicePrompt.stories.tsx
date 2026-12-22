@@ -25,7 +25,7 @@ export const Question: Story = {
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     await expect(c.getByRole("region", { name: "Quelle base de données utiliser pour les tests ?" })).toBeInTheDocument();
-    await expect(c.getByText("Question de l'agent")).toBeInTheDocument();
+    await expect(c.getByRole("img", { name: "Question de l'agent" })).toBeInTheDocument();
     const list = c.getByRole("listbox", { name: "Réponses proposées" });
     await expect(within(list).getAllByRole("option")).toHaveLength(3);
     await userEvent.click(c.getByRole("option", { name: /PostgreSQL/ }));
@@ -99,7 +99,7 @@ export const Autorisation: Story = {
   },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getByText("Autorisation demandée")).toBeInTheDocument();
+    await expect(c.getByRole("img", { name: "Autorisation demandée" })).toBeInTheDocument();
     await expect(c.getByText("rm -rf build/")).toBeInTheDocument();
     await expect(c.queryByRole("button", { name: "Autre réponse…" })).toBeNull();
   },
@@ -164,7 +164,7 @@ export const PastilleCentree: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const marks = [...canvasElement.querySelectorAll<SVGSVGElement>("section > header svg")];
+    const marks = [...canvasElement.querySelectorAll<SVGSVGElement>('section [role="img"] svg')];
     await expect(marks).toHaveLength(2);
     for (const font of ["", "Georgia, serif"]) {
       canvasElement.style.setProperty("--font-sans", font);
@@ -177,5 +177,30 @@ export const PastilleCentree: Story = {
       }
     }
     canvasElement.style.removeProperty("--font-sans");
+  },
+};
+
+/** Un ou deux choix courts, sans détail : la question et ses boutons sur une ligne (D-745) ; 1 et 2 répondent. */
+export const SurUneLigne: Story = {
+  args: {
+    question: "Refuser une date de fin passée ?",
+    options: [
+      { id: "yes", label: "Refuser", isPrimary: true },
+      { id: "no", label: "Accepter" },
+    ],
+  },
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    const line = c.getByRole("region", { name: "Refuser une date de fin passée ?" });
+    await expect(line).toHaveAttribute("data-choice-line");
+    await expect(line.getBoundingClientRect().height).toBeLessThan(56);
+    await expect(c.queryByRole("listbox")).toBeNull();
+    await userEvent.click(c.getByRole("button", { name: "Accepter" }));
+    await expect(args.onChoose).toHaveBeenLastCalledWith({ id: "no" });
+    await userEvent.keyboard("1");
+    await expect(args.onChoose).toHaveBeenLastCalledWith({ id: "yes" });
+    // « Autre réponse… » ouvre le champ.
+    await userEvent.click(c.getByRole("button", { name: "Autre réponse…" }));
+    await expect(c.getByRole("textbox", { name: "Votre réponse" })).toHaveFocus();
   },
 };

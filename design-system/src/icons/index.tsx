@@ -76,6 +76,7 @@ export const ICON_NAMES = [
   "GripVertical",
   "Pencil",
   "SquareTerminal",
+  "Terminal",
   "Bot",
   "BookOpen",
   "Brain",
@@ -447,6 +448,11 @@ export const SquareTerminal = icon(
     <rect width="18" height="18" x="3" y="3" rx="2" />
   </>,
   "SquareTerminal",
+);
+/** Commande lancée, sur la ligne de travail : invite seule (D-741). */
+export const Terminal = icon(
+  <path d="m5 17 5.5-5.5L5 6M12.5 18.5H19" />,
+  "Terminal",
 );
 /** Sous-agent : tête de robot (BackgroundTasks, D-401). */
 export const Bot = icon(

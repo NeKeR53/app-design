@@ -4,7 +4,7 @@
  */
 import { memo, type ReactNode } from "react";
 import { Button } from "react-aria-components/Button";
-import { Bot, Brain, ChevronRight, CircleAlert, FileImage, FileText, Folder, FolderInput, Globe, Pencil, Search, SquareTerminal, Wrench } from "../../icons";
+import { Bot, Brain, ChevronRight, CircleAlert, FileImage, FileText, Folder, FolderInput, Globe, Pencil, Search, Terminal, Wrench } from "../../icons";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import type { WorkMove } from "../WorkSquares/WorkSquares";
@@ -13,7 +13,7 @@ export type ActivityKind = "command" | "edit" | "search" | "read" | "list" | "th
 export type ActivityStatus = "running" | "done" | "error" | "stopped";
 
 export const KIND_ICON = {
-  command: SquareTerminal,
+  command: Terminal,
   edit: Pencil,
   search: Search,
   read: FileText,

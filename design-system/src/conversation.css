@@ -179,7 +179,8 @@
   .socle-plan-segment {
     position: relative;
     overflow: hidden;
-    flex: 0 1 16px;
+    flex: 0 1 auto;
+    width: 16px;
     min-width: 3px;
     height: 6px;
     border-radius: 2px;
@@ -236,10 +237,6 @@
   .socle-marks:hover .socle-mark > span,
   .socle-marks:focus-within .socle-mark > span { opacity: 1; transition-delay: 0.08s; }
 
-  /* ---------- Bouton d'arrêt ---------- */
-  .socle-stop button { background-color: var(--danger); color: var(--danger-fg); }
-  .socle-stop button[data-hovered] { background-color: color-mix(in srgb, var(--danger) 86%, var(--fg)); color: var(--danger-fg); }
-
   @media (prefers-reduced-motion: reduce) {
     .socle-squares i { animation: none; opacity: 0.55; }
     .socle-swap, .socle-unfold, .socle-plan, .socle-queue-row { animation: none; }
@@ -252,3 +249,8 @@
   .socle-squares i, .socle-mark::before, .socle-plan-segment { forced-color-adjust: none; background: CanvasText; }
   .socle-mark[aria-current]::before { background: Highlight; }
 }
+
+/* Bouton d'arrêt : hors des couches, il passe devant les couleurs d'`IconButton`. */
+.socle-stop button,
+.socle-stop button[data-hovered] { background-color: var(--danger); color: var(--danger-fg); }
+.socle-stop button[data-hovered] { background-color: color-mix(in srgb, var(--danger) 86%, var(--fg)); }

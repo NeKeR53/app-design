@@ -29,8 +29,12 @@ export const Etapes: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByText("Outil en cours : npm test")).toBeInTheDocument();
-    await expect(c.getAllByRole("timer")[0]).toHaveTextContent(/^depuis 1[23] s$/);
-    await expect(c.getAllByRole("timer")[4]).toHaveTextContent(/^depuis 2 min [56] s$/);
+    await expect(c.getByText("Autorisation requise")).toBeVisible();
+    // Réfléchir et écrire se lisent dans le mouvement ; leur nom reste pour le lecteur d'écran.
+    await expect(c.getByText("Réflexion en cours")).toHaveClass("sr-only");
+    await expect([...canvasElement.querySelectorAll("[data-work-squares]")].map((s) => s.getAttribute("data-move"))).toEqual(["turn", "rise", "fill", "turn", "turn"]);
+    await expect(c.getAllByRole("timer")[0]).toHaveTextContent(/^1[23] s$/);
+    await expect(c.getAllByRole("timer")[4]).toHaveTextContent(/^2 min [56] s$/);
   },
 };
 

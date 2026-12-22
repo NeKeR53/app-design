@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChatComposer, type ChatComposerProps } from "./ChatComposer";
 import { ChatOptionButton, ChatOptions } from "./ChatOptions";
+import { ChatDock } from "../ChatDock/ChatDock";
 import { AttachmentChip } from "../AttachmentChip/AttachmentChip";
 import { DropdownMenu } from "../DropdownMenu/DropdownMenu";
 import { IconButton } from "../IconButton/IconButton";
@@ -36,13 +37,24 @@ const onResume = fn();
 type Attachment = { id: string; kind: "image" | "file" | "text"; name: string; src?: string; text?: string };
 
 /** Zone de saisie telle qu'une app l'assemble : file, pièces jointes, dictée, rangée d'options. */
-function Demo({ stack, ...props }: Partial<ChatComposerProps> & { initialQueue?: QueuedMessage[]; stack?: boolean }) {
-  const [queue, setQueue] = useState<QueuedMessage[]>(props.initialQueue ?? []);
+function Demo({ initialQueue, ...props }: Partial<ChatComposerProps> & { initialQueue?: QueuedMessage[] }) {
+  const [queue, setQueue] = useState<QueuedMessage[]>(initialQueue ?? []);
   const [files, setFiles] = useState<Attachment[]>([]);
   const pastes = files.filter((f) => f.kind === "text").length;
   return (
     <div className="flex w-[640px] max-w-full flex-col pt-64">
-      <ChatComposer
+      <ChatDock
+        queue={
+          <MessageQueue
+            items={queue}
+            onReorder={(ids) => setQueue((all) => ids.map((id) => all.find((i) => i.id === id)!))}
+            onRemove={(id) => setQueue((all) => all.filter((i) => i.id !== id))}
+            onEdit={() => {}}
+            onSendNow={() => {}}
+          />
+        }
+      >
+        <ChatComposer
         placeholder="Que puis-je faire pour vous ?"
         triggers={triggers}
         onSubmit={(text, mode, references) => {
@@ -64,24 +76,14 @@ function Demo({ stack, ...props }: Partial<ChatComposerProps> & { initialQueue?:
           setFiles((all) => [...all, { id: `paste-${pastes + 1}`, kind: "text", name: `Texte collé ${pastes + 1}`, text }]);
         }}
         hasAttachments={files.length > 0}
-        queue={
-          <MessageQueue
-            {...(stack ? { variant: "stack" as const, onChangeText: (id: string, text: string) => setQueue((all) => all.map((i) => (i.id === id ? { ...i, text } : i))) } : {})}
-            items={queue}
-            onReorder={(ids) => setQueue((all) => ids.map((id) => all.find((i) => i.id === id)!))}
-            onRemove={(id) => setQueue((all) => all.filter((i) => i.id !== id))}
-            onEdit={() => {}}
-            onSendNow={() => {}}
-          />
-        }
         attachments={files.map((f) => (
           <AttachmentChip key={f.id} kind={f.kind} name={f.name} {...(f.src ? { src: f.src } : {})} {...(f.text ? { text: f.text } : {})} onRemove={() => setFiles((all) => all.filter((x) => x.id !== f.id))} />
         ))}
         trailing={<IconButton icon={<MicIcon />} label="Dicter" tooltipPlacement="top" />}
-        {...(stack ? { queuePlacement: "above" as const } : {})}
         {...props}
       />
-      <ChatOptions start={<span>3 fichiers modifiés</span>}>
+      </ChatDock>
+      <ChatOptions start={<span>site-alfred · main</span>}>
         <DropdownMenu label="Modèle" placement="top end" trigger={<ChatOptionButton label="Modèle avancé" value="Moyen" />}>
           <DropdownMenu.Item label="Modèle avancé" />
           <DropdownMenu.Item label="Modèle rapide" />
@@ -107,7 +109,6 @@ const reset = () => [onSubmit, onStop, onAddFiles, onPasteLongText, onResume].fo
 
 export const ParDefaut: Story = { render: () => <Demo /> };
 
-/** Pendant une réponse, avec une file et des pièces jointes : l'écran validé (Q1 B, Q2 A, Q9 A). */
 /** Les boutons de la ligne de saisie sont centrés sur la ligne du texte, en densité desktop comme web (D-388). */
 const boutonsCentres: Story["play"] = async ({ canvasElement }) => {
   const editor = canvasElement.querySelector<HTMLElement>('[contenteditable="true"], textarea');
@@ -127,24 +128,26 @@ const boutonsCentres: Story["play"] = async ({ canvasElement }) => {
 export const BoutonsCentres: Story = { render: () => <Demo />, globals: { density: "desktop" }, play: boutonsCentres };
 export const BoutonsCentresWeb: Story = { render: () => <Demo />, globals: { density: "web" }, play: boutonsCentres };
 
+/** Pendant une réponse, avec un message en attente posé sur la saisie. */
 export const PendantUneReponse: Story = {
   render: () => <Demo isRunning initialQueue={[{ id: "1", text: "Ensuite, mets à jour la doc du formulaire" }]} />,
 };
 
-/** Cadre : 6 px de marge, rayon 8 px, bord `--line-strong`, fond `--surface` ; champ de 28 px qui grandit jusqu'à 240 px. */
+/** Cadre : 46 px au repos, 6 px de marge, rayon 10 px, bord `--line-strong`, fond `--surface` ; champ de 32 px qui grandit jusqu'à 240 px. */
 export const Anatomie: Story = {
   render: () => <Demo />,
   play: async ({ canvasElement }) => {
     const box = input(canvasElement);
-    const frame = box.closest(".flex-col.rounded-md") as HTMLElement;
+    const frame = box.closest("[data-chat-composer]") as HTMLElement;
     await expect(px(frame, "padding-top")).toBe(6);
-    await expect(px(frame, "border-top-left-radius")).toBe(8);
+    await expect(px(frame, "border-top-left-radius")).toBe(10);
+    await expect(frame.getBoundingClientRect().height).toBe(46);
     const probe = document.createElement("span");
     probe.style.color = "var(--line-strong)";
     document.body.append(probe);
     await expect(getComputedStyle(frame).borderTopColor).toBe(getComputedStyle(probe).color);
     probe.remove();
-    await expect(box.getBoundingClientRect().height).toBe(28);
+    await expect(box.getBoundingClientRect().height).toBe(32);
     await expect(px(box, "max-height")).toBe(240);
     await expect(getComputedStyle(box).overflowY).toBe("auto");
     await expect(getComputedStyle(box, "::before").content).toContain("Que puis-je faire pour vous ?");
@@ -233,6 +236,14 @@ export const Arreter: Story = {
     reset();
     const c = within(canvasElement);
     const stop = c.getByRole("button", { name: "Arrêter" });
+    // Carré rouge plein (D-746).
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "var(--danger)";
+    document.body.append(probe);
+    await expect(getComputedStyle(stop).backgroundColor).toBe(getComputedStyle(probe).backgroundColor);
+    probe.style.color = "var(--danger-fg)";
+    await expect(getComputedStyle(stop).color).toBe(getComputedStyle(probe).color);
+    probe.remove();
     await expect(stop).toHaveAttribute("aria-keyshortcuts", "Escape");
     await expect(c.queryByRole("button", { name: /Envoyer/ })).toBeNull();
     stop.focus();
@@ -412,7 +423,7 @@ export const DeposerDesFichiers: Story = {
   play: async ({ canvasElement }) => {
     reset();
     const box = input(canvasElement);
-    const frame = box.closest(".flex-col.rounded-md") as HTMLElement;
+    const frame = box.closest("[data-chat-composer]") as HTMLElement;
     const data = new DataTransfer();
     data.items.add(new File(["a"], "notes.txt", { type: "text/plain" }));
     frame.dispatchEvent(new DragEvent("dragover", { dataTransfer: data, bubbles: true, cancelable: true }));
@@ -471,71 +482,38 @@ export const Options: Story = {
     await expect(model).toHaveAttribute("aria-expanded", "true");
     await waitFor(() => expect(getComputedStyle(model).backgroundColor).toBe(hover));
     await userEvent.keyboard("{Escape}");
-    // Alignés à droite, sous le cadre, 4 px plus bas.
-    const frame = input(canvasElement).closest(".flex-col.rounded-md") as HTMLElement;
+    // Alignés à droite, sous le cadre, 5 px plus bas.
+    const frame = input(canvasElement).closest("[data-chat-composer]") as HTMLElement;
     const row = model.closest('[role="group"]') as HTMLElement;
-    await expect(Math.round(row.getBoundingClientRect().top - frame.getBoundingClientRect().bottom)).toBe(4);
-    await expect(Math.round(autonomy.getBoundingClientRect().right)).toBe(Math.round(row.getBoundingClientRect().right));
-    await expect(c.getByText("3 fichiers modifiés").getBoundingClientRect().left).toBe(row.getBoundingClientRect().left);
+    await expect(Math.round(row.getBoundingClientRect().top - frame.getBoundingClientRect().bottom)).toBe(5);
+    await expect(Math.round(row.getBoundingClientRect().right - autonomy.getBoundingClientRect().right)).toBe(6);
+    await expect(c.getByText("site-alfred · main").getBoundingClientRect().left - row.getBoundingClientRect().left).toBe(6);
   },
 };
 
-/** File en pile, décollée de 8 px au-dessus du cadre (`queuePlacement="above"`, `MessageQueue` `stack`, D-443). */
-export const FileEnPile: Story = {
-  render: () => (
-    <Demo
-      stack
-      isRunning
-      initialQueue={[
-        { id: "1", text: "Puis ajoute un export CSV" },
-        { id: "2", text: "Et vérifie l'affichage en sombre" },
-      ]}
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    const queue = c.getByRole("region", { name: "2 messages en file" });
-    const field = c.getByRole("textbox", { name: "Message" });
-    const frame = queue.nextElementSibling as HTMLElement;
-    await expect(frame.contains(field)).toBe(true);
-    // Hors du cadre, 8 px au-dessus.
-    await expect(frame.contains(queue)).toBe(false);
-    await expect(Math.round(frame.getBoundingClientRect().top - queue.getBoundingClientRect().bottom)).toBe(8);
-  },
-};
-
-/** La file passe de dedans à au-dessus et revient : le cadre n'est pas remonté, le champ garde le focus (D-627). */
-export const FocusGardeQuandLaFileBouge: Story = {
+/** Dictée : l'onde de la voix prend la place du texte, qui revient intact à la fin (D-746). */
+export const VoixEntendue: Story = {
   render: function Render() {
-    const [above, setAbove] = useState(false);
-    const [value, setValue] = useState("");
+    const [listening, setListening] = useState(false);
     return (
       <div className="flex flex-col gap-3">
-        <button type="button" data-testid="toggle" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => setAbove((v) => !v)}>
-          Basculer
+        <button type="button" onClick={() => setListening((v) => !v)}>
+          Dicter
         </button>
-        <ChatComposer
-          value={value}
-          onChange={setValue}
-          onSubmit={() => {}}
-          queuePlacement={above ? "above" : "inside"}
-          {...(above ? { queue: <MessageQueue variant="stack" items={[{ id: "1", text: "Puis ajoute un export CSV" }]} /> } : {})}
-        />
+        <ChatComposer defaultValue="Corrige le test" onSubmit={() => {}} {...(listening ? { voice: { level: 0.7 } } : {})} />
       </div>
     );
   },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const field = c.getByRole("textbox", { name: "Message" });
-    field.focus();
-    await expect(field).toHaveFocus();
-    c.getByTestId("toggle").click();
-    await waitFor(() => expect(c.getByRole("region", { name: "1 message en file" })).toBeVisible());
-    await expect(c.getByRole("textbox", { name: "Message" })).toBe(field);
-    await expect(field).toHaveFocus();
-    c.getByTestId("toggle").click();
-    await waitFor(() => expect(c.queryByRole("region", { name: "1 message en file" })).toBeNull());
-    await expect(c.getByRole("textbox", { name: "Message" })).toBe(field);
-    await expect(field).toHaveFocus();
+    const toggle = c.getByRole("button", { name: "Dicter" });
+    const height = () => (canvasElement.querySelector("[data-chat-composer]") as HTMLElement).getBoundingClientRect().height;
+    const before = height();
+    await userEvent.click(toggle);
+    await expect(c.getByRole("status")).toHaveTextContent("Dictée en cours");
+    await expect(c.queryByRole("textbox")).toBeNull();
+    await expect(height()).toBe(before);
+    await userEvent.click(toggle);
+    await expect(input(canvasElement)).toHaveTextContent("Corrige le test");
   },
 };

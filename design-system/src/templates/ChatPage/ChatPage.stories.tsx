@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useEffect, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChatPage, type ChatPageProps } from "./ChatPage";
 import type { Action } from "../../patterns/ActionBar/ActionBar";
@@ -8,10 +9,14 @@ import { ChatOptionButton, ChatOptions } from "../../components/ChatComposer/Cha
 import { ChatMessage } from "../../components/ChatTranscript/ChatMessage";
 import { ChatTranscript } from "../../components/ChatTranscript/ChatTranscript";
 import { ChoicePrompt } from "../../components/ChoicePrompt/ChoicePrompt";
+import { MessageQueue } from "../../components/MessageQueue/MessageQueue";
 import { PlanTracker, type PlanTrackerStep } from "../../components/PlanTracker/PlanTracker";
 import { Markdown } from "../../components/Markdown/Markdown";
 import { WorkSummary } from "../../components/AgentActivity/WorkSummary";
 import { ActivityGroup } from "../../components/AgentActivity/AgentActivity";
+import { ActivityVisual } from "../../components/AgentActivity/ActivityVisual";
+import { IconButton } from "../../components/IconButton/IconButton";
+import { Folder, Mic } from "../../icons";
 
 const meta: Meta<typeof ChatPage> = {
   title: "Gabarits/ChatPage",
@@ -35,7 +40,7 @@ function Messages() {
       <ChatMessage role="user" meta="Envoyé · 09:03">
         Corrige le test des dates.
       </ChatMessage>
-      <WorkSummary durationMs={42000} toolCount={2}>
+      <WorkSummary durationMs={42000} items={[{ kind: "read" }, { kind: "edit" }]}>
         <ActivityGroup
           items={[
             { id: "1", kind: "read", verb: "Lu", object: "src/dates.ts" },
@@ -91,7 +96,7 @@ function Demo(props: Partial<ChatPageProps> & { onAddFiles?: (files: File[]) => 
   );
 }
 
-/** Écran complet : barre d'outils, relevé, pied aligné sur la colonne de 760 px (D-382). */
+/** Écran complet : barre d'outils, relevé, pied aligné sur la colonne de 720 px (D-382). */
 export const Conversation: Story = {
   render: () => <Demo />,
 };
@@ -133,7 +138,7 @@ export const Alignement: Story = {
     const b = composer.getBoundingClientRect();
     await expect(Math.abs(a.left - b.left)).toBeLessThan(2);
     await expect(Math.abs(a.right - b.right)).toBeLessThan(2);
-    await expect(b.width).toBeLessThanOrEqual(760);
+    await expect(b.width).toBeLessThanOrEqual(720);
     await expect(c.getByRole("toolbar", { name: "la conversation" })).toBeInTheDocument();
   },
 };
@@ -183,7 +188,7 @@ export const AlignementAvecDefilement: Story = {
       expect(Math.abs(a.left - b.left)).toBeLessThan(1);
       expect(Math.abs(a.right - b.right)).toBeLessThan(1);
     });
-    await expect(getComputedStyle(footer as HTMLElement).width).toBe(`${Math.min(region.clientWidth, 792)}px`);
+    await expect(getComputedStyle(footer as HTMLElement).width).toBe(`${Math.min(region.clientWidth, 776)}px`);
   },
 };
 
@@ -203,7 +208,7 @@ const LONG_QUESTION = (
 export const QuestionLongue: Story = {
   render: () => <Demo question={LONG_QUESTION} />,
   play: async ({ canvasElement }) => {
-    const zone = canvasElement.querySelector("[data-chat-page-question]") as HTMLElement;
+    const zone = canvasElement.querySelector("[data-chat-dock-question]") as HTMLElement;
     const main = canvasElement.querySelector("[data-chat-page-main]") as HTMLElement;
     await expect(zone.getBoundingClientRect().height).toBeLessThanOrEqual(Math.min(main.clientHeight * 0.4, 360) + 1);
     await expect(zone.scrollHeight).toBeGreaterThan(zone.clientHeight);
@@ -220,8 +225,8 @@ export const QuestionVide: Story = {
     return <Demo question={<Nothing />} alerts={undefined} />;
   },
   play: async ({ canvasElement }) => {
-    const zone = canvasElement.querySelector("[data-chat-page-question]") as HTMLElement;
-    await expect(getComputedStyle(zone).display).toBe("none");
+    const zone = canvasElement.querySelector("[data-chat-dock-question]") as HTMLElement;
+    await expect(zone.getBoundingClientRect().height).toBe(0);
   },
 };
 
@@ -305,7 +310,7 @@ export const DansUnConteneur: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("complementary", { name: "Suivi des conversations" })).toBeInTheDocument();
     const footer = canvasElement.querySelector("[data-chat-page-footer]") as HTMLElement;
-    await expect(getComputedStyle(footer).overflowY).toBe("auto");
+    await expect(getComputedStyle(footer).paddingLeft).toBe("12px");
   },
 };
 
@@ -316,7 +321,7 @@ const PLAN: PlanTrackerStep[] = [
 ];
 
 /**
- * Plan de l'agent entre les alertes et la question (D-610) : une ligne ; au survol, le plan passe par-dessus le
+ * Plan de l'agent posé sur la saisie, avant la question (D-610, D-742) : une ligne ; au survol, le plan passe par-dessus le
  * relevé, sans déplacer la question ni la saisie.
  */
 export const AvecPlan: Story = {
@@ -324,15 +329,17 @@ export const AvecPlan: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const line = c.getByRole("button", { name: "Étape 2 sur 3 : Corriger formatDate" });
-    const question = canvasElement.querySelector("[data-chat-page-question]") as HTMLElement;
+    const question = canvasElement.querySelector("[data-chat-dock-question]") as HTMLElement;
     await expect(line.compareDocumentPosition(question) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await waitFor(() => expect(line.getBoundingClientRect().height).toBe(38));
     const box = c.getByRole("textbox").getBoundingClientRect().top;
     await userEvent.hover(line);
     const list = await c.findByRole("list", { name: "Étapes du plan" });
     await expect(c.getByRole("textbox").getBoundingClientRect().top).toBe(box);
     const transcript = c.getByRole("region", { name: "Conversation" }).getBoundingClientRect();
-    await expect(list.getBoundingClientRect().top).toBeLessThan(line.getBoundingClientRect().top);
-    await expect(list.getBoundingClientRect().top).toBeGreaterThan(transcript.top);
+    const panel = list.parentElement as HTMLElement;
+    await waitFor(() => expect(panel.getBoundingClientRect().height).toBe(3 * 36 + 12));
+    await expect(panel.getBoundingClientRect().top).toBeGreaterThan(transcript.top);
   },
 };
 
@@ -351,26 +358,192 @@ export const AvecPlanDansUnConteneur: Story = {
     const c = within(canvasElement);
     const footer = canvasElement.querySelector("[data-chat-page-footer]") as HTMLElement;
     await expect(getComputedStyle(footer).overflowY).toBe("visible");
+    await waitFor(() => expect(c.getByRole("button", { name: /Étape 2 sur 3/ }).getBoundingClientRect().height).toBe(38));
     await userEvent.hover(c.getByRole("button", { name: /Étape 2 sur 3/ }));
     const list = await c.findByRole("list", { name: "Étapes du plan" });
     // Tout le plan se voit : rien ne le coupe au-dessus du pied.
-    const hit = document.elementFromPoint(list.getBoundingClientRect().left + 20, list.getBoundingClientRect().top + 12);
+    await waitFor(() => expect((list.parentElement as HTMLElement).getBoundingClientRect().height).toBe(3 * 36 + 12));
+    const hit = document.elementFromPoint(list.getBoundingClientRect().left + 40, list.getBoundingClientRect().top + 12);
     await expect(list.contains(hit)).toBe(true);
   },
 };
 
-/** Plan, question et saisie, l'un au-dessus de l'autre : le même rayon, celui du champ de saisie (D-726). */
-export const MemeRayonQueLaSaisie: Story = {
-  render: () => <Demo plan={<PlanTracker steps={PLAN} />} composer={<ChatComposer placeholder="Répondre…" onSubmit={fn()} />} alerts={undefined} />,
+/** Plan, messages en attente, question et saisie : un seul tenant, du même rayon en haut (D-742). */
+export const ToutSurLaSaisie: Story = {
+  render: () => (
+    <Demo
+      plan={<PlanTracker steps={PLAN} />}
+      queue={<MessageQueue items={[{ id: "a", text: "Ensuite, mets à jour la doc" }]} onSendNow={fn()} onEdit={fn()} onRemove={fn()} />}
+      alerts={undefined}
+    />
+  ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const radius = (el: Element | null) => getComputedStyle(el as Element).borderTopLeftRadius;
-    const composer = radius(c.getByRole("textbox", { name: /./ }).closest(".flex-col.rounded-md"));
-    await expect(composer).toBe("8px");
-    await expect(radius(c.getByRole("region", { name: "Corriger aussi les avertissements du lint ?" }))).toBe(composer);
-    const line = c.getByRole("button", { name: /Étape 2 sur 3/ });
-    await expect(radius(line)).toBe(composer);
-    await userEvent.hover(line);
-    await expect(radius((await c.findByRole("list", { name: "Étapes du plan" })).parentElement)).toBe(composer);
+    const composer = c.getByRole("textbox", { name: "Message" }).closest("[data-chat-composer]") as HTMLElement;
+    await expect(getComputedStyle(composer).borderTopLeftRadius).toBe("10px");
+    const zones = ["plan", "queue", "question"].map((name) => canvasElement.querySelector(`[data-chat-dock-${name}]`) as HTMLElement);
+    await waitFor(() => {
+      const [plan, queue, question] = zones.map((z) => z.getBoundingClientRect()) as [DOMRect, DOMRect, DOMRect];
+      expect(plan.height).toBeGreaterThan(30);
+      expect(Math.abs(plan.bottom - queue.top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(queue.bottom - question.top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(question.bottom - composer.getBoundingClientRect().top)).toBeLessThanOrEqual(1);
+    });
+    for (const zone of zones) await expect(Math.abs(zone.getBoundingClientRect().left - composer.getBoundingClientRect().left)).toBeLessThanOrEqual(1);
   },
+};
+
+const ASKS = ["Corrige le test des dates", "Lance aussi le lint", "Range les fichiers de test", "Écris le compte rendu"];
+
+/** Alt + flèches, depuis la saisie : la conversation passe d'un de mes messages à l'autre (D-747). */
+export const RemonterAMesMessages: Story = {
+  render: () => (
+    <div className="h-[520px]">
+      <ChatPage composer={<ChatComposer placeholder="Répondre…" onSubmit={fn()} />}>
+        <ChatTranscript marks={ASKS.map((label, i) => ({ key: `ask-${i}`, label }))} isWorking>
+          {ASKS.flatMap((ask, i) => [
+            <ChatMessage key={`ask-${i}`} role="user">
+              {ask}
+            </ChatMessage>,
+            <ChatMessage key={`reply-${i}`} role="assistant">
+              <Markdown>{Array.from({ length: 8 }, () => REPLY).join("\n\n")}</Markdown>
+            </ChatMessage>,
+          ])}
+        </ChatTranscript>
+      </ChatPage>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const scroller = c.getByRole("region", { name: "Conversation" });
+    const current = () => c.getByRole("navigation", { name: "Vos messages" }).querySelector("[aria-current]")?.textContent;
+    await waitFor(() => expect(current()).toBe(ASKS[3]));
+    c.getByRole("textbox", { name: "Message" }).focus();
+    const topOf = (text: string) => {
+      const article = c.getAllByRole("article").find((a) => a.textContent?.includes(text) && a.getAttribute("data-role") === "user");
+      return article ? article.getBoundingClientRect().top - scroller.getBoundingClientRect().top : Number.NaN;
+    };
+    await userEvent.keyboard("{Alt>}{ArrowUp}{/Alt}");
+    await waitFor(() => expect(Math.abs(topOf(ASKS[3] as string) - 10)).toBeLessThan(12), { timeout: 2000 });
+    await new Promise((r) => setTimeout(r, 800));
+    await userEvent.keyboard("{Alt>}{ArrowUp}{/Alt}");
+    await waitFor(() => expect(Math.abs(topOf(ASKS[2] as string) - 10)).toBeLessThan(12), { timeout: 2000 });
+    await expect(current()).toBe(ASKS[2]);
+    await expect(c.getByRole("textbox", { name: "Message" })).toHaveFocus();
+  },
+};
+
+const FULL = ["Le total du mois ne tombe pas juste", "Corrige l'arrondi et vérifie avec les factures d'octobre", "Range aussi les fichiers de test"];
+
+/** Travail en cours : une action de plus toutes les 1,5 s. */
+function LiveWork() {
+  const [count, setCount] = useState(6);
+  const [startedAt] = useState(() => Date.now() - 48000);
+  useEffect(() => {
+    const timer = setInterval(() => setCount((n) => Math.min(70, n + 1)), 1500);
+    return () => clearInterval(timer);
+  }, []);
+  const kinds = [
+    ["read", "Lit"],
+    ["search", "Cherche"],
+    ["edit", "Modifie"],
+    ["command", "Lance"],
+  ] as const;
+  return (
+    <ActivityGroup
+      isRunning
+      startedAt={startedAt}
+      items={Array.from({ length: count }, (_, i) => {
+        const [kind, verb] = kinds[i % 4] as (typeof kinds)[number];
+        return { id: String(i), kind, verb, object: ["total.ts", "arrondi", "facture.ts", "les essais"][i % 4] as string, status: i === count - 1 ? ("running" as const) : ("done" as const) };
+      })}
+    />
+  );
+}
+
+/** Une vraie conversation : repères, travail fini et en cours, plan, message en attente, saisie, dossier et modèle. */
+export const ConversationComplete: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <div className="h-[calc(100vh-64px)]">
+      <ChatPage
+        plan={
+          <PlanTracker
+            steps={[
+              { label: "Retrouver l'écart", status: "done", durationMs: 42000 },
+              { label: "Corriger l'arrondi", status: "done", durationMs: 65000 },
+              { label: "Vérifier avec les factures d'octobre", status: "in_progress" },
+              { label: "Ranger les fichiers de test", status: "pending" },
+              { label: "Écrire le compte rendu", status: "pending" },
+            ]}
+          />
+        }
+        queue={
+          <MessageQueue
+            items={[
+              { id: "a", text: "Ensuite, prépare le message pour la comptable" },
+              { id: "b", text: "Et note la règle d'arrondi" },
+            ]}
+            onReorder={fn()}
+            onSendNow={fn()}
+            onEdit={fn()}
+            onRemove={fn()}
+          />
+        }
+        composer={<ChatComposer placeholder="Demander à Alfred" isRunning onStop={fn()} onAddFiles={fn()} onSubmit={fn()} trailing={<IconButton icon={<Mic />} label="Dicter" tooltipPlacement="top" />} />}
+        options={
+          <ChatOptions label="Options de la conversation" start={<ChatOptionButton icon={<Folder />} label="Factures" value="main" onPress={fn()} />}>
+            <ChatOptionButton label="Modèle avancé" value="Moyen" onPress={fn()} />
+          </ChatOptions>
+        }
+      >
+        <ChatTranscript marks={FULL.map((label, i) => ({ key: `ask-${i}`, label }))} isWorking>
+          <ChatMessage key="ask-0" role="user">
+            {FULL[0]}
+          </ChatMessage>
+          <ActivityGroup
+            key="work-0"
+            durationMs={42000}
+            items={[
+              {
+                id: "1",
+                kind: "search",
+                verb: "Cherche",
+                object: "arrondi",
+                visual: (
+                  <ActivityVisual
+                    type="results"
+                    mark="arrondi"
+                    items={[
+                      { title: "total.ts", text: "const total = arrondi(lignes.reduce(somme, 0));" },
+                      { title: "facture.ts", text: "return arrondi(ligne.prix * ligne.quantite);" },
+                    ]}
+                  />
+                ),
+              },
+              { id: "2", kind: "read", verb: "Lit", object: "total.ts" },
+              { id: "3", kind: "read", verb: "Lit", object: "facture.ts" },
+              { id: "4", kind: "command", verb: "Lance", object: "les essais", durationMs: 8000, visual: <ActivityVisual type="checks" passed={64} failed={2} message="Total d'octobre : 0,02 € d'écart" /> },
+            ]}
+          />
+          <ChatMessage key="reply-0" role="assistant">
+            <Markdown>{"Chaque ligne est arrondie, puis le total l'est encore. L'écart est de **0,02 €** sur octobre.\n\nJe propose d'arrondir une seule fois, sur le total."}</Markdown>
+          </ChatMessage>
+          <ChatMessage key="ask-1" role="user">
+            {FULL[1]}
+          </ChatMessage>
+          <WorkSummary key="work-1" durationMs={125000} items={[...Array.from({ length: 23 }, () => ({ kind: "read" as const })), ...Array.from({ length: 6 }, () => ({ kind: "edit" as const })), { kind: "command", status: "error" }, { kind: "command" }]}>
+            <p className="my-1">Je commence par la règle.</p>
+          </WorkSummary>
+          <ChatMessage key="reply-1" role="assistant">
+            <Markdown>{"C'est corrigé dans `total.ts`. Les douze factures d'octobre tombent juste.\n\n- L'arrondi est fait une fois, à la fin\n- Deux essais ajoutés"}</Markdown>
+          </ChatMessage>
+          <ChatMessage key="ask-2" role="user">
+            {FULL[2]}
+          </ChatMessage>
+          <LiveWork key="work-2" />
+        </ChatTranscript>
+      </ChatPage>
+    </div>
+  ),
 };

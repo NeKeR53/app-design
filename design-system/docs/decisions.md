@@ -2632,7 +2632,6 @@
 - Options écartées : FileList ; texte collé dans le champ.
 - Validation : choix de l'utilisateur, 2026-11-23 — docs/validation/components/Chat-v1.html (Q11)
 
-
 ## D-375 — ChatTranscript, ChatMessage, MessageActions
 - Date : 2026-11-23
 - Portée : ChatTranscript, ChatMessage, MessageActions
@@ -2656,7 +2655,6 @@
 - Raison : une réponse en un geste, au clavier comme à la souris, sans voler les chiffres tapés dans la zone de saisie.
 - Options écartées : `radiogroup` avec bouton « Valider » ; touches globales.
 - Validation : choix de l'utilisateur, 2026-11-23 — docs/validation/components/Chat-v1.html (Q11)
-
 
 ## D-378 — Jauge d'usage et lignes de limite
 - Date : 2026-11-23
@@ -4051,7 +4049,6 @@
 - Décision : Dans un `Fieldset` `isOptional`, la légende porte « (facultatif) » ; les champs du groupe ne le répètent pas.
 - Raison : Retour d'Alexandre depuis OneApp (une valeur par environnement) : « (facultatif) » sur chaque ligne chargeait le panneau.
 - Validation : demande d'Alexandre, 7 décembre 2026. Story `Fieldset/GroupeFacultatif`.
-
 
 ## D-549 — Champs : focus par la couleur du bord, sans double cadre
 - Date : 2026-12-07
@@ -5576,7 +5573,6 @@
 - Options écartées : 24 px pour tous (la demande est « assez grosse ») ; 32 px, exact à 125 % mais l'anneau recouvre le bord ; une rangée qui défile (la spec l'interdit) ; un « +8 » (cache des agents).
 - Validation : principe validé par l'utilisateur ; planche avant / après et mesures en pixels dans le dépôt Alfred, output/pastille-alignee/. Stories `AgentsAlignesSurLAvatar`, `AgentsAlignesVersLeBas`, `BeaucoupDAgents`.
 
-<<<<<<< HEAD
 ## D-800 — Socle 8 : texte plus grand, coins plus carrés, lignes de 42 px
 - Date : 2026-12-22
 - Portée : tokens (`--fs-*`, `--lh`, `--radius-*`, `--list-row-h`, `--bar-h`, `--icon-btn`, `--side-w`, `--detail-w`, `--fw-medium`), Tailwind (`rounded-composer`). Version majeure 8.0.0.
@@ -5615,7 +5611,7 @@
 - Décision : dans la pastille, l'échelle de l'app prend les valeurs de la 7.14.4. Une nouvelle taille ou un nouveau rayon de l'app ne la touche pas.
 - Raison : les cotes de la pastille sont validées à part (D-713 à D-727) et une autre session y travaille.
 - Validation : 47 stories relevées avant et après, en web et en desktop, en clair et en sombre (141 vues, 5 505 éléments) : aucune taille, aucun style ne change.
-=======
+
 ## D-728 — L'assistant vit près de l'heure : Companion
 - Date : 2026-12-22
 - Portée : Companion (nouveau), layout-rules. Version mineure 7.15.0. Les composants `Floating*` restent, sans changement.
@@ -5684,4 +5680,3 @@
 - Raison : la fenêtre couvre un coin de l'écran : elle ne doit gêner ni la souris ni la batterie.
 - Options écartées : une fenêtre redimensionnée à chaque phrase (elle clignote sous Windows)
 - Validation : stories `Repos`, `Phrase`, `Demande`, `BeaucoupDAgents`.
->>>>>>> origin/main

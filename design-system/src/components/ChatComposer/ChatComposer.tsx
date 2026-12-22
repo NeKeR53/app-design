@@ -211,6 +211,7 @@ function ChatComposerView({
 
   return (
     <div
+      data-chat-composer=""
       data-dragging={dragging || undefined}
       className={cx(
         "socle-composer socle-box flex min-h-[46px] min-w-0 flex-col justify-end gap-1 rounded-composer border bg-surface p-1.5 font-sans text-fg shadow-sm transition-colors duration-[var(--dur-fast)] ease-standard",
@@ -256,7 +257,7 @@ function ChatComposerView({
         </div>
         {trailing && <Slot>{trailing}</Slot>}
         <Slot>
-          <span className={cx("ms-1 contents", stopping ? "socle-stop" : "socle-send")}>
+          <span className={cx("ms-1 flex", stopping ? "socle-stop" : "socle-send")}>
             <IconButton
               icon={stopping ? <Square size={12} fill="currentColor" /> : <ArrowUp />}
               label={stopping ? m.composerStop : sendLabel}

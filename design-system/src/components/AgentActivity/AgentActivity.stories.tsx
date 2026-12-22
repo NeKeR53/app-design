@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AttachmentChip } from "../AttachmentChip/AttachmentChip";
 import { ChatTranscript } from "../ChatTranscript/ChatTranscript";
 import { DiffStat } from "../DiffView/DiffView";
 import { ActivityGroup, AgentActivity, type ActivityItem } from "./AgentActivity";
+import { ActivityVisual } from "./ActivityVisual";
 import { AgentMessage } from "./AgentMessage";
 import { AgentReport, AgentReportBatch } from "./AgentReport";
 
@@ -19,237 +20,238 @@ export default meta;
 type Story = StoryObj<typeof AgentActivity>;
 
 const DONE: ActivityItem[] = [
-  { id: "1", kind: "read", verb: "Lu", object: "src/dates.ts" },
-  { id: "2", kind: "search", verb: "Recherché", object: "formatDate" },
-  { id: "3", kind: "edit", verb: "Modifié", object: "src/dates.ts" },
-  { id: "4", kind: "think", verb: "Réflexion" },
-  { id: "5", kind: "command", verb: "Exécuté", object: "npm test", detail: "PASS src/dates.test.ts\nTests: 12 passed" },
+  { id: "1", kind: "read", verb: "Lit", object: "dates.ts" },
+  { id: "2", kind: "search", verb: "Cherche", object: "formatDate" },
+  { id: "3", kind: "edit", verb: "Modifie", object: "dates.ts" },
+  { id: "4", kind: "think", verb: "Réfléchit" },
+  { id: "5", kind: "command", verb: "Lance", object: "npm test", detail: "PASS src/dates.test.ts\nTests: 12 passed", durationMs: 4200 },
 ];
 
-/** Une ligne par outil : icône du type, verbe, objet en police à chasse fixe ; en cours, pas de roue, « En cours » lu (D-391) ; « Échec » en rouge. */
+/** Une action seule : son icône, le verbe et l'objet, sa durée ; « Échec » en rouge ; « En cours » lu, pas écrit. */
 export const Lignes: Story = {
   render: () => (
     <>
-      <AgentActivity kind="command" verb="Exécuté" object="npm run build" />
-      <AgentActivity kind="edit" verb="Modifié" object="src/app.tsx" />
-      <AgentActivity kind="search" verb="Recherché" object="useMessages" />
-      <AgentActivity kind="read" verb="Lu" object="README.md" />
-      <AgentActivity kind="think" verb="Réflexion" />
-      <AgentActivity kind="other" verb="Appelé" object="fetch_page" />
-      <AgentActivity kind="command" verb="Exécuté" object="npm test" status="running" />
-      <AgentActivity kind="command" verb="Exécuté" object="npm run lint" status="error" />
+      <AgentActivity kind="command" verb="Lance" object="npm run build" durationMs={12000} />
+      <AgentActivity kind="edit" verb="Modifie" object="app.tsx" />
+      <AgentActivity kind="search" verb="Cherche" object="useMessages" />
+      <AgentActivity kind="web" verb="Consulte" object="react.dev" />
+      <AgentActivity kind="image" verb="Regarde" object="capture.png" />
+      <AgentActivity kind="move" verb="Range" object="3 fichiers" />
+      <AgentActivity kind="command" verb="Lance" object="npm test" status="running" />
+      <AgentActivity kind="command" verb="Lance" object="npm run lint" status="error" />
+      <AgentActivity kind="command" verb="Lance" object="npm run dev" status="stopped" />
     </>
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(getComputedStyle(c.getByText("npm run build")).fontFamily).toBe(getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim());
-    const failed = c.getByText("Échec");
-    const probe = document.createElement("span");
-    probe.style.color = "var(--danger)";
-    document.body.append(probe);
-    await expect(getComputedStyle(failed).color).toBe(getComputedStyle(probe).color);
-    probe.remove();
+    await expect(c.getByText("Échec")).toHaveClass("text-danger");
+    await expect(c.getByText("Arrêté")).toHaveClass("text-fg-3");
     const running = canvasElement.querySelector('[data-activity="running"]') as HTMLElement;
-    // Pas de roue : WorkStatus montre déjà le travail en cours (D-391).
-    await expect(running.querySelector("[data-spinner]")).toBeNull();
-    await expect(running.querySelector("svg")).not.toBeNull();
     await expect(within(running).getByText("En cours")).toHaveClass("sr-only");
+    await expect(c.getByText("12 s")).toBeVisible();
+    // Rien à montrer : la ligne n'est pas un bouton.
+    await expect(c.queryByRole("button")).toBeNull();
+    for (const row of canvasElement.querySelectorAll("[data-activity]")) await expect(row.getBoundingClientRect().height).toBe(26);
   },
 };
 
-/** Avec une sortie, la ligne s'ouvre : texte en lecture seule, de 2 à 12 lignes. */
-export const Detail: Story = {
+const running = (count: number): ActivityItem[] =>
+  Array.from({ length: count }, (_, i) => ({
+    id: String(i + 1),
+    kind: (["read", "search", "command", "edit"] as const)[i % 4] as "read",
+    verb: ["Lit", "Cherche", "Lance", "Modifie"][i % 4] as string,
+    object: `fichier-${i + 1}.ts`,
+    status: i === count - 1 ? "running" : "done",
+  }));
+
+/** En cours : une seule ligne de 28 px, neuf carrés, l'action et le temps ; la même hauteur pour 3 ou 70 actions (D-741). */
+export const EnCours: Story = {
   render: () => (
     <>
-      <AgentActivity kind="command" verb="Exécuté" object="npm test" detail="PASS src/dates.test.ts" />
-      <AgentActivity kind="command" verb="Exécuté" object="npm run build" detail={Array.from({ length: 30 }, (_, i) => `ligne ${i + 1}`).join("\n")} />
+      <ActivityGroup items={running(3)} startedAt={Date.now() - 8000} />
+      <ActivityGroup items={running(70)} startedAt={Date.now() - 95000} />
     </>
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const [short, long] = c.getAllByRole("button") as [HTMLElement, HTMLElement];
-    await expect(short).toHaveAttribute("aria-expanded", "false");
-    await userEvent.click(short);
-    await expect(short).toHaveAttribute("aria-expanded", "true");
-    const out = c.getByRole("textbox", { name: "Détail de Exécuté npm test" });
-    await expect(out).toHaveAttribute("readonly");
-    await expect(out).toHaveAttribute("rows", "2");
-    long.focus();
-    await userEvent.keyboard("{Enter}");
-    await expect(c.getByRole("textbox", { name: "Détail de Exécuté npm run build" })).toHaveAttribute("rows", "12");
+    const [few, many] = c.getAllByRole("button") as [HTMLElement, HTMLElement];
+    await expect(few.getBoundingClientRect().height).toBe(28);
+    await expect(many.getBoundingClientRect().height).toBe(28);
+    await expect(many).toHaveAccessibleName("70 outils · 1 en cours");
+    await expect(many).toHaveTextContent("Cherche fichier-70.ts");
+    await expect(many.querySelector("[data-work-squares]")).toHaveAttribute("data-move", "sweep");
+    await expect(c.queryByRole("list")).toBeNull();
   },
 };
 
-/** Jusqu'à 3 outils : une ligne chacun, sans résumé. */
-export const PeuDOutils: Story = {
-  render: () => <ActivityGroup items={DONE.slice(0, 3)} />,
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    await expect(c.getAllByText("src/dates.ts")).toHaveLength(2);
-    await expect(c.queryByText(/outils exécutés/)).toBeNull();
-  },
-};
-
-/** Au-delà de 3 : résumé « 5 outils exécutés », replié une fois terminé ; clic, Entrée ou Espace l'ouvrent. */
-export const Groupe: Story = {
-  render: () => <ActivityGroup items={DONE} />,
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    const head = c.getByRole("button", { name: "5 outils exécutés" });
-    await expect(head).toHaveAttribute("aria-expanded", "false");
-    await expect(c.queryByText("formatDate")).toBeNull();
-    await userEvent.click(head);
-    await expect(head).toHaveAttribute("aria-expanded", "true");
-    await expect(c.getByRole("list", { name: "5 outils exécutés" })).toBeVisible();
-    await userEvent.keyboard("{Enter}");
-    await expect(head).toHaveAttribute("aria-expanded", "false");
-    await userEvent.keyboard(" ");
-    await expect(head).toHaveAttribute("aria-expanded", "true");
-  },
-};
-
-/** Déplié tant qu'un outil tourne, replié à la fin ; « x en cours ». */
-export const GroupeEnCours: Story = {
+/** L'action affichée change au plus toutes les 600 ms : des actions très courtes ne font pas clignoter la ligne. */
+export const SansClignoter: Story = {
   render: () => {
-    const [running, setRunning] = useState(true);
-    const items = DONE.map((i, n) => (n === 4 ? { ...i, status: running ? ("running" as const) : ("done" as const) } : i));
-    return (
-      <>
-        <button type="button" onClick={() => setRunning(false)}>
-          Terminer
-        </button>
-        <ActivityGroup items={items} />
-      </>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    const head = c.getByRole("button", { name: "5 outils · 1 en cours" });
-    await expect(head).toHaveAttribute("aria-expanded", "true");
-    await userEvent.click(c.getByRole("button", { name: "Terminer" }));
-    await expect(c.getByRole("button", { name: "5 outils exécutés" })).toHaveAttribute("aria-expanded", "false");
-  },
-};
-
-/**
- * Replié dès deux outils (`groupAbove={1}`, `defaultExpanded={false}`) : une seule ligne donne le nombre d'appels et
- * le nombre en cours, à jour à chaque outil ; dépliée, elle montre une ligne par appel (D-390).
- */
-export const UneLigneRepliee: Story = {
-  render: () => {
-    const [count, setCount] = useState(2);
-    const [done, setDone] = useState(false);
-    const items: ActivityItem[] = Array.from({ length: count }, (_, n) => ({
-      id: String(n),
-      kind: "command",
-      verb: "Exécuté",
-      object: `commande ${n + 1}`,
-      status: done || n < count - 2 ? "done" : "running",
-    }));
+    const [count, setCount] = useState(1);
     return (
       <>
         <button type="button" onClick={() => setCount((n) => n + 1)}>
-          Outil suivant
+          Action suivante
         </button>
-        <button type="button" onClick={() => setDone(true)}>
-          Terminer
-        </button>
-        <ActivityGroup items={items} groupAbove={1} defaultExpanded={false} />
+        <ActivityGroup items={running(count)} />
       </>
     );
   },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    // Deux outils qui tournent : une seule ligne, repliée, sans roue ; le texte dit combien tournent (D-391).
-    const head = c.getByRole("button", { name: "2 outils · 2 en cours" });
-    await expect(head).toHaveAttribute("aria-expanded", "false");
-    await expect(head.querySelector("[data-spinner]")).toBeNull();
-    await expect(c.queryByText("commande 1")).toBeNull();
-    // Le compte suit en direct, la ligne reste repliée.
-    await userEvent.click(c.getByRole("button", { name: "Outil suivant" }));
-    await userEvent.click(c.getByRole("button", { name: "Outil suivant" }));
-    await expect(c.getByRole("button", { name: "4 outils · 2 en cours" })).toHaveAttribute("aria-expanded", "false");
-    // Dépliée : une ligne par appel.
-    await userEvent.click(c.getByRole("button", { name: "4 outils · 2 en cours" }));
-    await expect(c.getByText("commande 1")).toBeInTheDocument();
-    await expect(c.getByText("commande 4")).toBeInTheDocument();
-    await userEvent.click(c.getByRole("button", { name: "Terminer" }));
-    await expect(c.getByRole("button", { name: "4 outils exécutés" })).toBeInTheDocument();
+    const next = c.getByRole("button", { name: "Action suivante" });
+    const line = canvasElement.querySelector("[data-activity-group] button") as HTMLElement;
+    next.click();
+    next.click();
+    next.click();
+    // Le nom compte tout de suite ; l'action montrée attend.
+    await waitFor(() => expect(line).toHaveAccessibleName("4 outils · 1 en cours"));
+    await expect(line).toHaveTextContent("fichier-1.ts");
+    await waitFor(() => expect(line).toHaveTextContent("Modifie fichier-4.ts"), { timeout: 1500 });
   },
 };
 
-/** `groupAbove={0}` : même un outil seul est une ligne repliée ; sa commande ne se voit qu'une fois dépliée (D-391). */
-export const OutilSeulReplie: Story = {
+/** Fini : une icône par sorte, dans l'ordre du premier appel, un nombre à partir de deux, puis la durée. */
+export const Fini: Story = {
+  render: () => <ActivityGroup items={[...DONE, { id: "6", kind: "read", verb: "Lit", object: "form.ts" }]} durationMs={42000} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const line = c.getByRole("button", { name: "6 outils exécutés · 42 s" });
+    await expect(line).toHaveAttribute("aria-expanded", "false");
+    const kinds = [...line.querySelectorAll("[data-work-kind]")];
+    await expect(kinds.map((k) => k.getAttribute("data-work-kind"))).toEqual(["read", "search", "edit", "think", "command"]);
+    await expect(kinds.map((k) => k.textContent)).toEqual(["2", "", "", "", ""]);
+    await expect(line).toHaveTextContent("42 s");
+    await expect(line.querySelector("[data-work-squares]")).toBeNull();
+    line.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(within(c.getByRole("list")).getAllByRole("listitem")).toHaveLength(6);
+    await userEvent.keyboard(" ");
+    await expect(c.queryByRole("list")).toBeNull();
+  },
+};
+
+/** Fermée, elle reste fermée quand le travail finit ; ouverte, elle reste ouverte. */
+export const FinDuTravail: Story = {
   render: () => {
-    const [done, setDone] = useState(false);
+    const [live, setLive] = useState(true);
+    const items = DONE.map((item, n) => (n === 4 && live ? { ...item, status: "running" as const } : item));
     return (
       <>
-        <button type="button" onClick={() => setDone(true)}>
+        <button type="button" onClick={() => setLive(false)}>
           Terminer
         </button>
-        <ActivityGroup
-          items={[{ id: "1", kind: "command", verb: "Exécuté", object: "npm test", status: done ? "done" : "running" }]}
-          groupAbove={0}
-          defaultExpanded={false}
-        />
+        <ActivityGroup items={items} durationMs={9000} />
+        <ActivityGroup items={items} durationMs={9000} defaultExpanded />
       </>
     );
   },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const head = c.getByRole("button", { name: "1 outil · 1 en cours" });
-    await expect(head).toHaveAttribute("aria-expanded", "false");
-    await expect(c.queryByText("npm test")).toBeNull();
+    const [closed, opened] = c.getAllByRole("button", { name: "5 outils · 1 en cours" }) as [HTMLElement, HTMLElement];
     await userEvent.click(c.getByRole("button", { name: "Terminer" }));
-    const doneHead = c.getByRole("button", { name: "1 outil exécuté" });
-    await userEvent.click(doneHead);
-    await expect(c.getByText("npm test")).toBeInTheDocument();
+    await expect(closed).toHaveAccessibleName("5 outils exécutés · 9 s");
+    await expect(closed).toHaveAttribute("aria-expanded", "false");
+    await expect(opened).toHaveAttribute("aria-expanded", "true");
   },
 };
 
-/** Ligne repliée : une icône par type d'outil appelé (console, livre, crayon, dossier, loupe, clé), puis le résumé (D-394). */
-export const IconesDesOutils: Story = {
+/** Un échec se compte en rouge sur la ligne ; un travail arrêté aussi se lit dans le nom. */
+export const Echecs: Story = {
+  render: () => (
+    <>
+      <ActivityGroup items={[...DONE, { id: "6", kind: "command", verb: "Lance", object: "npm run lint", status: "error" }]} durationMs={42000} />
+      <ActivityGroup items={[...DONE.slice(0, 4), { id: "5", kind: "command", verb: "Lance", object: "npm run dev", status: "stopped" }]} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByText("1 échec")).toHaveClass("text-danger");
+    await expect(c.getByRole("button", { name: "6 outils exécutés · 1 en échec · 42 s" })).toBeVisible();
+    await expect(c.getByRole("button", { name: "5 outils exécutés · 1 arrêté" })).toBeVisible();
+  },
+};
+
+/** Le visuel s'ouvre sous son action, dans la conversation, un seul à la fois (D-743). */
+export const VisuelsSurPlace: Story = {
   render: () => (
     <ActivityGroup
-      groupAbove={0}
-      defaultExpanded={false}
+      defaultExpanded
+      durationMs={61000}
       items={[
-        { id: "1", kind: "command", verb: "Exécuté", object: "npm test" },
-        { id: "2", kind: "read", verb: "Lu", object: "src/dates.ts" },
-        { id: "3", kind: "edit", verb: "Modifié", object: "src/dates.ts" },
-        { id: "4", kind: "command", verb: "Exécuté", object: "npm run lint" },
-        { id: "5", kind: "list", verb: "Listé", object: "src" },
-        { id: "6", kind: "search", verb: "Recherché", object: "formatDate", status: "running" },
+        {
+          id: "1",
+          kind: "search",
+          verb: "Cherche",
+          object: "formatDate",
+          visual: (
+            <ActivityVisual
+              type="results"
+              mark="formatDate"
+              items={[
+                { title: "dates.ts", text: "export function formatDate(d: Date) {" },
+                { title: "form.tsx", text: "<time>{formatDate(order.end)}</time>" },
+              ]}
+            />
+          ),
+        },
+        { id: "2", kind: "read", verb: "Lit", object: "dates.ts", visual: <ActivityVisual type="lines" from={12} text={"export function formatDate(d: Date) {\n  return d.toISOString();\n}"} /> },
+        {
+          id: "3",
+          kind: "edit",
+          verb: "Modifie",
+          object: "dates.ts",
+          visual: (
+            <ActivityVisual
+              type="changes"
+              lines={[
+                { kind: "same", text: "export function formatDate(d: Date) {" },
+                { kind: "remove", text: "  return d.toISOString();" },
+                { kind: "add", text: "  return d.toLocaleDateString();" },
+              ]}
+            />
+          ),
+        },
+        { id: "4", kind: "command", verb: "Lance", object: "npm test", durationMs: 8000, visual: <ActivityVisual type="checks" passed={64} failed={2} message="dates.test.ts : fuseau attendu Europe/Paris" /> },
+        {
+          id: "5",
+          kind: "web",
+          verb: "Consulte",
+          object: "2 pages",
+          visual: (
+            <ActivityVisual
+              type="pages"
+              items={[
+                { title: "Date.prototype.toLocaleDateString", text: "Renvoie une chaîne selon la langue de l'utilisateur." },
+                { title: "Intl.DateTimeFormat", text: "Mise en forme des dates." },
+              ]}
+            />
+          ),
+        },
       ]}
     />
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const head = c.getByRole("button", { name: "6 outils · 1 en cours" });
-    const kinds = head.querySelector("[data-activity-kinds]") as HTMLElement;
-    // Cinq types, chacun une fois, dans l'ordre du premier appel ; décoratives, le nom reste le résumé.
-    await expect(kinds.querySelectorAll("svg")).toHaveLength(5);
-    await expect(kinds).toHaveAttribute("aria-hidden", "true");
-    await userEvent.click(head);
-    await expect(c.getByText("src")).toBeInTheDocument();
-  },
-};
-
-/** Groupe replié : le résumé, en rouge, compte les échecs ; l'outil en échec ne se voit qu'une fois déplié (D-471). */
-export const ErreurRepliee: Story = {
-  render: () => <ActivityGroup items={[...DONE.slice(0, 4), { id: "5", kind: "command", verb: "Exécuté", object: "npm test", status: "error", detail: "FAIL src/dates.test.ts" }]} />,
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    const head = c.getByRole("button", { name: "5 outils exécutés · 1 en échec" });
-    await expect(head).toHaveAttribute("aria-expanded", "false");
-    await expect(within(head).getByText("5 outils exécutés · 1 en échec")).toHaveClass("text-danger");
-    await expect(c.queryByText("Échec")).toBeNull();
-    await expect(c.queryByText("npm test")).toBeNull();
-    await userEvent.click(head);
-    await expect(c.getByText("Échec")).toBeVisible();
-    await expect(c.getByText("npm test")).toBeVisible();
-    await userEvent.click(head);
-    await expect(c.queryByText("npm test")).toBeNull();
+    const search = c.getByRole("button", { name: /^Cherche formatDate/ });
+    await userEvent.click(search);
+    await expect(c.getAllByText("formatDate", { selector: "mark" })).toHaveLength(2);
+    // Un seul détail à la fois.
+    const read = c.getByRole("button", { name: /^Lit dates.ts/ });
+    await userEvent.click(read);
+    await expect(search).toHaveAttribute("aria-expanded", "false");
+    const detail = c.getByRole("region", { name: "Détail de Lit dates.ts" });
+    await expect(canvasElement.querySelectorAll("[data-activity-detail]")).toHaveLength(1);
+    await expect(detail.getBoundingClientRect().top).toBeGreaterThanOrEqual(read.getBoundingClientRect().bottom);
+    await userEvent.click(c.getByRole("button", { name: /^Modifie dates.ts/ }));
+    await expect(canvasElement.querySelectorAll('[data-change="add"]')).toHaveLength(1);
+    await userEvent.click(c.getByRole("button", { name: /^Lance npm test/ }));
+    await expect(c.getByRole("img", { name: "64 essais réussis, 2 en échec" }).children).toHaveLength(66);
+    // Fixe : aucune animation dans le détail.
+    const shown = canvasElement.querySelector("[data-activity-detail]") as HTMLElement;
+    await expect(shown.getAnimations({ subtree: true })).toHaveLength(0);
+    await userEvent.click(c.getByRole("button", { name: /^Lance npm test/ }));
+    await expect(canvasElement.querySelector("[data-activity-detail]")).toBeNull();
   },
 };
 
@@ -262,120 +264,50 @@ const CAPTURE =
 
 const openFile = fn();
 
-/** Objet cliquable (D-384) : l'objet devient un lien ; avec une sortie, un chevron à part l'ouvre. */
-export const ObjetCliquable: Story = {
+/** Sans visuel, la sortie en texte ; l'objet s'ouvre par un lien, dans le détail ; les pièces viennent dessous. */
+export const TexteLienEtPieces: Story = {
   render: () => (
     <>
-      <AgentActivity kind="read" verb="Lu" object="src/dates.ts" onObjectPress={() => openFile("src/dates.ts")} />
-      <AgentActivity kind="edit" verb="Modifié" object="src/app.tsx" detail={"+ return d.toLocaleDateString();\n- return d.toISOString();"} onObjectPress={() => openFile("src/app.tsx")} />
-      <AgentActivity kind="search" verb="Recherché" object="formatDate" />
+      <AgentActivity
+        kind="edit"
+        verb="Modifie"
+        object="app.tsx"
+        detail="1 ligne modifiée"
+        onObjectPress={() => openFile("app.tsx")}
+        attachments={<AttachmentChip kind="image" name="capture.png" src={CAPTURE} />}
+      />
+      <AgentActivity kind="search" verb="Cherche" object="formatDate" />
     </>
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     openFile.mockClear();
-    const read = c.getByRole("button", { name: "src/dates.ts" });
-    await userEvent.click(read);
-    await expect(openFile).toHaveBeenCalledWith("src/dates.ts");
-    await expect(getComputedStyle(read).fontFamily).toBe(getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim());
-    // Tab : le lien de la 2e ligne, puis son chevron ; Entrée ouvre la sortie sans ouvrir le fichier.
-    await userEvent.tab();
-    await expect(c.getByRole("button", { name: "src/app.tsx" })).toHaveFocus();
-    await userEvent.tab();
-    const toggle = c.getByRole("button", { name: "Sortie de Modifié src/app.tsx" });
-    await expect(toggle).toHaveFocus();
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await userEvent.keyboard("{Enter}");
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(c.getByRole("textbox", { name: "Détail de Modifié src/app.tsx" })).toBeVisible();
-    await expect(openFile).toHaveBeenCalledTimes(1);
-    // Sans `onObjectPress`, l'objet reste du texte.
-    await expect(c.queryByRole("button", { name: "formatDate" })).toBeNull();
+    // Le clic sur la ligne reste sur place ; il n'ouvre pas le fichier.
+    await userEvent.click(c.getByRole("button", { name: /^Modifie app.tsx/ }));
+    await expect(openFile).not.toHaveBeenCalled();
+    const detail = c.getByRole("region", { name: "Détail de Modifie app.tsx" });
+    const text = within(detail).getByText("1 ligne modifiée");
+    const pieces = within(detail).getByRole("group", { name: "Pièces de Modifie app.tsx" });
+    await expect(text.compareDocumentPosition(pieces) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await userEvent.click(within(detail).getByRole("button", { name: "app.tsx" }));
+    await expect(openFile).toHaveBeenCalledWith("app.tsx");
   },
 };
 
-/** Pièces dans la sortie (D-384) : sous le texte de `detail` ; une pièce seule suffit à rendre la ligne ouvrable. */
-export const Pieces: Story = {
-  render: () => (
-    <>
-      <AgentActivity kind="other" verb="Capture d'écran" detail="Capture enregistrée : 1280 × 800" attachments={<AttachmentChip kind="image" name="capture.png" src={CAPTURE} />} />
-      <AgentActivity
-        kind="other"
-        verb="Généré"
-        object="rapport"
-        attachments={
-          <>
-            <AttachmentChip kind="image" name="graphique.png" src={CAPTURE} />
-            <AttachmentChip kind="file" name="rapport.pdf" />
-          </>
-        }
-      />
-    </>
-  ),
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    const [shot, report] = c.getAllByRole("button", { expanded: false }) as [HTMLElement, HTMLElement];
-    await userEvent.click(shot);
-    const textbox = c.getByRole("textbox", { name: "Détail de Capture d'écran" });
-    const pieces = c.getByRole("group", { name: "Pièces de Capture d'écran" });
-    await expect(pieces).toBeVisible();
-    // Les pièces viennent sous le texte.
-    await expect(textbox.compareDocumentPosition(pieces) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    await userEvent.click(report);
-    await expect(c.getByRole("group", { name: "Pièces de Généré rapport" })).toBeVisible();
-    await expect(c.queryByRole("textbox", { name: "Détail de Généré rapport" })).toBeNull();
-    await expect(c.getByText("rapport.pdf")).toBeVisible();
-  },
-};
-
-/** État « Arrêté » (D-384) : icône du type, « Arrêté » en `--fg-3` ; compté dans le résumé ; pas gardé visible, groupe replié. */
-export const Arrete: Story = {
-  render: () => (
-    <>
-      <AgentActivity kind="command" verb="Exécuté" object="npm run dev" status="stopped" />
-      <ActivityGroup items={[...DONE.slice(0, 4), { id: "5", kind: "command", verb: "Exécuté", object: "npm run dev", status: "stopped" }]} />
-    </>
-  ),
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    const line = canvasElement.querySelector('[data-activity="stopped"]') as HTMLElement;
-    await expect(line.querySelector("[data-spinner]")).toBeNull();
-    const label = within(line).getByText("Arrêté");
-    await expect(label).not.toHaveClass("sr-only");
-    const probe = document.createElement("span");
-    probe.style.color = "var(--fg-3)";
-    document.body.append(probe);
-    await expect(getComputedStyle(label).color).toBe(getComputedStyle(probe).color);
-    probe.remove();
-    const head = c.getByRole("button", { name: "5 outils exécutés · 1 arrêté" });
-    await expect(head).toHaveAttribute("aria-expanded", "false");
-    await expect(c.getAllByText("Arrêté")).toHaveLength(1);
-    await userEvent.click(head);
-    await expect(c.getAllByText("Arrêté")).toHaveLength(2);
-  },
-};
-
-const SOIXANTE: ActivityItem[] = Array.from({ length: 60 }, (_, i) => ({
-  id: String(i + 1),
-  kind: "read" as const,
-  verb: "Lu",
-  object: `src/fichier-${i + 1}.ts`,
-}));
-
-/** Beaucoup d'outils dépliés dans un relevé : la liste défile dans sa hauteur bornée, et le relevé ne réserve pas la
- * hauteur de toutes les lignes (les textes cachés des lignes restent dans la liste). */
+/** Soixante-dix actions ouvertes : la liste défile dans 212 px ; le relevé ne grandit pas de toutes les lignes. */
 export const BeaucoupDOutilsDansUnReleve: Story = {
   render: () => (
     <div className="h-[420px]">
       <ChatTranscript label="Conversation">
-        <ActivityGroup items={SOIXANTE} />
+        <ActivityGroup items={running(70).map((item) => ({ ...item, status: "done" as const }))} durationMs={320000} />
       </ChatTranscript>
     </div>
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole("button", { name: "60 outils exécutés" }));
-    const list = c.getByRole("list", { name: "60 outils exécutés" });
+    await userEvent.click(c.getByRole("button", { name: /^70 outils exécutés/ }));
+    const list = c.getByRole("list", { name: /^70 outils exécutés/ });
+    await expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(212);
     await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
     let scroller = list.parentElement;
     while (scroller && !["auto", "scroll"].includes(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;

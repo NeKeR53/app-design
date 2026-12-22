@@ -55,7 +55,7 @@ export const Conversation: Story = {
         <ChatMessage role="user" meta="Envoyé · 14:02" actions={<MessageActions content="Corrige le test des dates." onEdit={fn()} onRetry={fn()} onFork={fn()} />}>
           Corrige le test des dates.
         </ChatMessage>
-        <WorkSummary durationMs={42000} toolCount={4}>
+        <WorkSummary durationMs={42000} items={[{ kind: "read" }, { kind: "search" }, { kind: "edit" }, { kind: "command" }]}>
           <ActivityGroup
             items={[
               { id: "1", kind: "read", verb: "Lu", object: "src/dates.ts" },
@@ -90,7 +90,7 @@ export const Conversation: Story = {
 
 /**
  * Un message qui part pendant que l'agent travaille (D-457) : la bulle en pointillés et « Envoi en cours » disent l'envoi ;
- * `WorkStatus` est le seul indicateur qui tourne. Une seule roue dans le relevé.
+ * `WorkStatus` est le seul indicateur qui bouge.
  */
 export const EnvoiSansRoue: Story = {
   render: () => (
@@ -116,8 +116,9 @@ export const EnvoiSansRoue: Story = {
     await expect(within(sending).getByText("Envoi en cours · 14:05")).toBeVisible();
     await expect(sending).toHaveAttribute("aria-busy", "true");
     await expect(sending.querySelector("[data-spinner]")).toBeNull();
-    // Une seule roue dans le relevé : celle de `WorkStatus`.
-    await expect(canvasElement.querySelectorAll("[data-spinner]")).toHaveLength(1);
+    // Un seul signe de travail dans le relevé : les neuf carrés de `WorkStatus` (D-740).
+    await expect(canvasElement.querySelectorAll("[data-spinner]")).toHaveLength(0);
+    await expect(canvasElement.querySelectorAll("[data-work-squares]")).toHaveLength(1);
   },
 };
 
@@ -740,14 +741,14 @@ function gapItems(prefix: string) {
       <Markdown>{`${prefix} réponse.`}</Markdown>
     </ChatMessage>,
     <ChatMessage key={`${prefix}5`} role="user">{`${prefix} bulle 3`}</ChatMessage>,
-    <WorkSummary key={`${prefix}6`} durationMs={12_000} toolCount={1} />,
+    <WorkSummary key={`${prefix}6`} durationMs={12_000} items={[{ kind: "command" }]} />,
     <ChatMessage key={`${prefix}7`} role="user">{`${prefix} bulle 4`}</ChatMessage>,
   ];
 }
 
 /**
  * Chaque enfant est un élément du relevé, et pourtant les écarts sont ceux d'un flux ordinaire : les marges de deux
- * voisins fusionnent. Deux bulles : 28 px ; ligne de contexte → première bulle : 16 px (D-699, comme avant D-697).
+ * voisins fusionnent. Deux bulles : 28 px ; ligne de contexte → première bulle : 8 px (D-699).
  */
 export const EcartsEntreElements: Story = {
   render: () => (
@@ -778,7 +779,7 @@ export const EcartsEntreElements: Story = {
       await expect(gapBetween(inTranscript[i - 1]!, inTranscript[i]!)).toBe(gapBetween(inFlow[i - 1]!, inFlow[i]!));
     }
     // Ligne de contexte → bulle, bulle → bulle.
-    await expect(gapBetween(inTranscript[0]!, inTranscript[1]!)).toBe(16);
+    await expect(gapBetween(inTranscript[0]!, inTranscript[1]!)).toBe(8);
     await expect(gapBetween(inTranscript[1]!, inTranscript[2]!)).toBe(28);
   },
 };
@@ -859,5 +860,94 @@ export const ZoneCachee: Story = {
     await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
     await expect(most).toBeLessThan(60);
     await expect(c.getByText(/^Question 380 :/)).toBeVisible();
+  },
+};
+
+const ASKS = ["Corrige le test des dates", "Lance aussi le lint", "Range les fichiers de test", "Écris le compte rendu"];
+
+/** Demandes et longues réponses, avec un travail fini à la fin. */
+function Marked({ isWorking = false }: { isWorking?: boolean }) {
+  return (
+    <div className="flex h-[520px] flex-col bg-surface">
+      <ChatTranscript marks={ASKS.map((label, i) => ({ key: `ask-${i}`, label }))} isWorking={isWorking}>
+        {ASKS.flatMap((ask, i) => [
+          <ChatMessage key={`ask-${i}`} role="user">
+            {ask}
+          </ChatMessage>,
+          <ChatMessage key={`reply-${i}`} role="assistant">
+            <Markdown>{Array.from({ length: 8 }, () => PARAGRAPH).join("\n\n")}</Markdown>
+          </ChatMessage>,
+        ])}
+        <ActivityGroup
+          key="work"
+          durationMs={42000}
+          items={Array.from({ length: 12 }, (_, i) => ({ id: String(i), kind: "read" as const, verb: "Lit", object: `fichier-${i + 1}.ts` }))}
+        />
+      </ChatTranscript>
+    </div>
+  );
+}
+
+/**
+ * Un trait par message de l'utilisateur, à gauche ; l'endroit lu est marqué ; un clic remonte au message, même s'il
+ * n'est pas monté (D-747).
+ */
+export const Reperes: Story = {
+  render: () => <Marked />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const scroller = c.getByRole("region", { name: "Conversation" });
+    const nav = c.getByRole("navigation", { name: "Vos messages" });
+    const marks = within(nav).getAllByRole("button");
+    await expect(marks.map((mark) => mark.textContent)).toEqual(ASKS);
+    await waitFor(() => expect(marks[3]).toHaveAttribute("aria-current", "true"));
+    // Les traits restent dans la marge : ils ne couvrent pas le texte.
+    const column = scroller.firstElementChild as HTMLElement;
+    await expect((nav.firstElementChild as HTMLElement).getBoundingClientRect().right).toBeLessThanOrEqual(column.getBoundingClientRect().left + 8);
+    marks[0]!.click();
+    await waitFor(() => expect(marks[0]).toHaveAttribute("aria-current", "true"));
+    await new Promise((r) => setTimeout(r, 900));
+    const ask = c.getAllByRole("article").find((a) => a.textContent?.includes(ASKS[0] as string)) as HTMLElement;
+    await expect(ask.getBoundingClientRect().top).toBeGreaterThanOrEqual(scroller.getBoundingClientRect().top - 1);
+    await expect(ask.getBoundingClientRect().top - scroller.getBoundingClientRect().top).toBeLessThan(40);
+    marks[2]!.click();
+    await new Promise((r) => setTimeout(r, 900));
+    const third = c.getAllByRole("article").find((a) => a.textContent?.includes(ASKS[2] as string)) as HTMLElement;
+    await expect(Math.abs(third.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 10)).toBeLessThan(20);
+    await expect(marks[2]).toHaveAttribute("aria-current", "true");
+  },
+};
+
+/** Remonté : « Revenir en bas » est dans la marge de droite, avec les neuf carrés si l'agent travaille (D-748). */
+export const RevenirEnBas: Story = {
+  render: () => <Marked isWorking />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const scroller = c.getByRole("region", { name: "Conversation" });
+    await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+    await expect(c.queryByRole("button", { name: "Revenir en bas" })).toBeNull();
+    userScroll(scroller, 0);
+    const button = await c.findByRole("button", { name: "Revenir en bas" });
+    await expect(button.querySelector("[data-work-squares]")).not.toBeNull();
+    await expect(button.getBoundingClientRect().width).toBe(28);
+    await userEvent.click(button);
+    await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+    await waitFor(() => expect(c.queryByRole("button", { name: "Revenir en bas" })).toBeNull());
+  },
+};
+
+/** Ouvrir une ligne de travail en bas du relevé : elle reste sous la souris, la page ne saute pas (D-748). */
+export const OuvrirSansSaut: Story = {
+  render: () => <Marked />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const scroller = c.getByRole("region", { name: "Conversation" });
+    await waitFor(() => expect(fromBottom(scroller)).toBeLessThan(2));
+    const line = c.getByRole("button", { name: /^12 outils exécutés/ });
+    const top = line.getBoundingClientRect().top;
+    await userEvent.click(line);
+    await expect(c.getByRole("list", { name: /^12 outils exécutés/ })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 600));
+    await expect(Math.abs(line.getBoundingClientRect().top - top)).toBeLessThanOrEqual(1);
   },
 };

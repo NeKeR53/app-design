@@ -40,7 +40,7 @@ function sameColor(el: Element, token: string) {
   return ok;
 }
 
-/** Utilisateur : bulle à droite, 85 % au plus, `--surface-side`, rayon 8 px ; actions 4 px sous la bulle, à droite. */
+/** Utilisateur : bulle à droite, 80 % au plus, `--surface-side`, rayon 6 px ; actions 4 px sous la bulle, à droite. */
 export const Utilisateur: Story = {
   render: () => (
     <ChatMessage role="user" meta="Envoyé · 14:02" attachments={<span className="rounded-md border border-line px-3 py-2 text-sm">rapport.pdf</span>} actions={<MessageActions content={TEXT} onEdit={fn()} />}>
@@ -52,8 +52,8 @@ export const Utilisateur: Story = {
     const article = c.getByRole("article", { name: "Vous" });
     const bubble = article.querySelector("[data-message-body]") as HTMLElement;
     await expect(sameColor(bubble, "--surface-side")).toBe(true);
-    await expect(getComputedStyle(bubble).borderTopLeftRadius).toBe("8px");
-    await expect(getComputedStyle(article).maxWidth).toBe("85%");
+    await expect(getComputedStyle(bubble).borderTopLeftRadius).toBe("6px");
+    await expect(getComputedStyle(article).maxWidth).toBe("80%");
     const row = article.querySelector("[data-message-actions]") as HTMLElement;
     const a = article.getBoundingClientRect();
     const r = row.getBoundingClientRect();
@@ -108,7 +108,7 @@ export const ActionsAuFocus: Story = {
     row.style.setProperty("--dur-fast", "0ms");
     await expect(getComputedStyle(row).transitionDuration).toBe("0s");
     row.style.removeProperty("--dur-fast");
-    await expect(getComputedStyle(row).transitionTimingFunction).toBe("cubic-bezier(0.2, 0, 0, 1)");
+    await expect(getComputedStyle(row).transitionTimingFunction).toBe("cubic-bezier(0.22, 1, 0.3, 1)");
     c.getByRole("button", { name: "Avant" }).focus();
     await userEvent.tab();
     await expect(c.getByRole("button", { name: "Copier le message" })).toHaveFocus();

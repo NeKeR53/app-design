@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { PlanTracker, type PlanTrackerStep } from "./PlanTracker";
 
 const PLAN: PlanTrackerStep[] = [
-  { label: "Lire le code des dates", status: "done" },
+  { label: "Lire le code des dates", status: "done", durationMs: 14000 },
   { label: "Clarifier la demande", status: "in_progress" },
   { label: "Corriger formatDate", status: "pending" },
   { label: "Lancer les tests", status: "pending" },
@@ -42,16 +42,22 @@ const meta: Meta<typeof PlanTracker> = {
 export default meta;
 type Story = StoryObj<typeof PlanTracker>;
 
-/** Replié : une ligne, l'étape en cours et son rang ; le plan n'est pas monté. */
+/** Replié : une ligne de 38 px, l'étape en cours et un petit carré par étape. */
 export const Replie: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const line = c.getByRole("button", { name: "Étape 2 sur 5 : Clarifier la demande" });
     await expect(line).toHaveAttribute("aria-expanded", "false");
-    await expect(line).toHaveTextContent("2/5");
-    await expect(line).toHaveTextContent("Clarifier la demande");
+    // La ligne arrive en 300 ms.
+    await waitFor(() => expect(line.getBoundingClientRect().height).toBe(38));
     await expect(c.queryByRole("list")).toBeNull();
-    await expect(line.getBoundingClientRect().height).toBe(32);
+    const steps = [...canvasElement.querySelectorAll("[data-plan-progress] > *")];
+    await expect(steps.map((s) => s.getAttribute("data-status"))).toEqual(["done", "in_progress", "pending", "pending", "pending"]);
+    // Seule l'étape en cours est dans la fenêtre de la ligne.
+    const box = line.getBoundingClientRect();
+    const seen = [...canvasElement.querySelectorAll("li")].filter((li) => li.getBoundingClientRect().bottom > box.top + 2 && li.getBoundingClientRect().top < box.bottom - 2);
+    await expect(seen).toHaveLength(1);
+    await expect(seen[0]).toHaveTextContent("Clarifier la demande");
   },
 };
 
@@ -60,6 +66,7 @@ export const Survol: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const line = c.getByRole("button", { name: /Étape 2 sur 5/ });
+    await waitFor(() => expect(line.getBoundingClientRect().height).toBe(38));
     const top = line.getBoundingClientRect().top;
     await userEvent.hover(line);
     const list = await c.findByRole("list", { name: "Étapes du plan" });
@@ -70,9 +77,12 @@ export const Survol: Story = {
     await expect(within(items[0] as HTMLElement).getByRole("img", { name: "Faite" })).toBeInTheDocument();
     await expect(within(items[1] as HTMLElement).getByRole("img", { name: "En cours" })).toBeInTheDocument();
     await expect(within(items[4] as HTMLElement).getByRole("img", { name: "À faire" })).toBeInTheDocument();
-    // Le plan passe au-dessus de la ligne, qui ne bouge pas.
+    // Le cadre grandit vers le haut ; la ligne ne bouge pas.
     await expect(line.getBoundingClientRect().top).toBe(top);
-    await expect(list.getBoundingClientRect().bottom).toBeLessThanOrEqual(top + 1);
+    const panel = canvasElement.querySelector("[data-plan-tracker-panel]") as HTMLElement;
+    await waitFor(() => expect(panel.getBoundingClientRect().height).toBe(5 * 36 + 12));
+    await expect(panel.getBoundingClientRect().bottom).toBe(line.getBoundingClientRect().bottom);
+    await expect(items[0]).toHaveTextContent("14 s");
     // Du plan à la ligne, la souris reste dans le suivi.
     await userEvent.hover(list);
     await expect(c.getByRole("list")).toBeInTheDocument();
@@ -116,15 +126,17 @@ export const Tactile: Story = {
   },
 };
 
-/** L'avancement change la ligne (« 3/5 ») et s'annonce sans prendre le focus. */
+/** L'étape finie se coche, puis la suivante monte ; le changement s'annonce sans prendre le focus. */
 export const Avancement: Story = {
   render: () => <Advancing />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole("button", { name: "Étape 2 sur 5 : Clarifier la demande" })).toBeInTheDocument();
     await userEvent.click(c.getByRole("button", { name: "Étape suivante" }));
-    const line = c.getByRole("button", { name: "Étape 3 sur 5 : Corriger formatDate" });
-    await expect(line).toHaveTextContent("3/5");
+    // D'abord cochée, à sa place.
+    await expect(c.getByRole("button", { name: "Étape 2 sur 5 : Clarifier la demande" })).toBeInTheDocument();
+    await expect(canvasElement.querySelectorAll("li")[1]).toHaveAttribute("data-status", "done");
+    await c.findByRole("button", { name: "Étape 3 sur 5 : Corriger formatDate" });
     const live = canvasElement.querySelector("[aria-live='polite']") as HTMLElement;
     await expect(live).toHaveTextContent("Étape 3 sur 5 : Corriger formatDate");
     await expect(c.getByRole("button", { name: "Étape suivante" })).toHaveFocus();
@@ -148,7 +160,7 @@ export const Termine: Story = {
   },
 };
 
-/** Étape longue : coupée sur la ligne, entière dans le plan déplié. */
+/** Étape longue : coupée d'une ellipse, entière dans son info-bulle. */
 export const EtapeLongue: Story = {
   args: {
     steps: [
@@ -162,8 +174,25 @@ export const EtapeLongue: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const line = c.getByRole("button", { name: /Étape 2 sur 2/ });
-    await expect(line.getBoundingClientRect().height).toBe(32);
+    // La ligne arrive en 300 ms.
+    await waitFor(() => expect(line.getBoundingClientRect().height).toBe(38));
     await userEvent.hover(line);
-    await expect(await c.findByRole("list")).toHaveTextContent("garde son fuseau d'origine, puis corriger la lecture");
+    const list = await c.findByRole("list");
+    await expect(within(list).getByTitle(/garde son fuseau d'origine, puis corriger la lecture$/)).toBeVisible();
+  },
+};
+
+const onResume = fn();
+
+/** Agent arrêté : l'étape ne tourne plus, « Reprendre » est sur la ligne et n'ouvre pas le plan. */
+export const Arrete: Story = {
+  args: { isPaused: true, onResume },
+  play: async ({ canvasElement }) => {
+    onResume.mockClear();
+    const c = within(canvasElement);
+    await expect(canvasElement.querySelector("[data-paused]")).not.toBeNull();
+    await userEvent.click(c.getByRole("button", { name: "Reprendre" }));
+    await expect(onResume).toHaveBeenCalledTimes(1);
+    await expect(c.getByRole("button", { name: /Étape 2 sur 5/ })).toBeInTheDocument();
   },
 };

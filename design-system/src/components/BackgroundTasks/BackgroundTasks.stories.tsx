@@ -110,7 +110,6 @@ export const Deroule: Story = {
         onStop: fn(),
         detail: (
           <ActivityGroup
-            groupAbove={10}
             items={[
               { id: "a", kind: "search", verb: "Recherché", object: "arrondi" },
               { id: "b", kind: "read", verb: "Lu", object: "total.ts", status: "running" },
@@ -124,18 +123,18 @@ export const Deroule: Story = {
   play: async ({ args, canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByText("Lit src/factures/total.ts")).toBeVisible();
-    await expect(c.queryByText("total.ts")).not.toBeInTheDocument();
+    await expect(c.queryByText("Lu total.ts")).not.toBeInTheDocument();
     const row = c.getByRole("button", { name: "Relire le module de facturation, Lit src/factures/total.ts" });
     await expect(row).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(row);
     await expect(row).toHaveAttribute("aria-expanded", "true");
-    await expect(c.getByText("total.ts")).toBeVisible();
+    await waitFor(() => expect(c.getByText("Lu total.ts")).toBeVisible());
     await userEvent.click(c.getByRole("button", { name: "Arrêter Relire le module de facturation" }));
     await expect(args.tasks[0]?.onStop).toHaveBeenCalledOnce();
     await expect(row).toHaveAttribute("aria-expanded", "true");
     row.focus();
     await userEvent.keyboard("{Enter}");
-    await expect(c.queryByText("total.ts")).not.toBeInTheDocument();
+    await expect(c.queryByText("Lu total.ts")).not.toBeInTheDocument();
   },
 };
 
