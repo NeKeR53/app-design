@@ -537,4 +537,4 @@ export const FolderInput = icon(
   "FolderInput",
 );
 /** Reprise d'un travail arrêté (D-742). */
-export const Play = icon(<path d="M6 3.5v17l14-8.5z" />, "Play");
+export const Play = icon(<path d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z" />, "Play");

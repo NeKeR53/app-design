@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ActivityGroup } from "../AgentActivity/AgentActivity";
+import { Copy } from "../../../.storybook/story-icons";
 import { Code } from "../Code/Code";
 import { type BackgroundTask, BackgroundTasks } from "./BackgroundTasks";
 
@@ -36,8 +37,29 @@ export const EnCours: Story = {
     await waitFor(() => expect(two.textContent).not.toBe(first), { timeout: 2500 });
     // Sans onStop, pas de bouton.
     await expect(c.getAllByRole("button")).toHaveLength(2);
-    // Une ligne sans icône (D-719) : les seules icônes sont celles des deux boutons d'arrêt.
+    // Un repère qui tourne par tâche, pas d'icône de type (D-784) : les seuls dessins sont les deux boutons d'arrêt.
+    await expect(canvasElement.querySelectorAll('li [data-marker="running"]')).toHaveLength(3);
     await expect(canvasElement.querySelectorAll("li svg")).toHaveLength(2);
+    // Une tâche tient sur une ligne de 40 px.
+    for (const row of c.getAllByRole("listitem")) await expect(row.offsetHeight).toBe(40);
+  },
+};
+
+/** Une liste qui mêle plusieurs agents : l'icône de celui qui travaille prend la place du repère. */
+export const AvecIcones: Story = {
+  args: {
+    tasks: [
+      { id: "1", title: "Trier les demandes", icon: <Copy />, startedAt: ago(133), step: "Lit la demande 12", onStop: () => undefined },
+      { id: "2", title: "Relire le module de facturation", icon: <Copy />, startedAt: ago(12), onStop: () => undefined },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(canvasElement.querySelectorAll("[data-marker]")).toHaveLength(0);
+    await expect(canvasElement.querySelectorAll("li svg")).toHaveLength(4);
+    // L'étape suit le libellé, sur la même ligne.
+    await expect(c.getAllByRole("listitem")[0]!.offsetHeight).toBe(40);
+    await expect(c.getByText("Lit la demande 12")).toBeInTheDocument();
   },
 };
 

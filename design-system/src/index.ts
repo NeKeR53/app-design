@@ -57,8 +57,10 @@ export type { WorkspaceProps, WorkspaceZoneProps, WorkspacePlacement, WorkspaceC
 export { Drawer, PropertyRow } from "./patterns/Drawer/Drawer";
 export type { DrawerProps, DrawerSectionProps, PropertyRowProps, PropertyAction } from "./patterns/Drawer/Drawer";
 export type { DrawerComposedProps, DrawerDeclarativeProps, DetailHeader, DetailSection, DetailField, SectionSummary, SectionIndicator, DrawerForm } from "./patterns/Drawer/Drawer";
+export { ActivityPanel } from "./patterns/ActivityPanel/ActivityPanel";
+export type { ActivityPanelProps, UpcomingRun } from "./patterns/ActivityPanel/ActivityPanel";
 export { ProfilePanel } from "./patterns/ProfilePanel/ProfilePanel";
-export type { ProfilePanelProps, ProfileAction, ProfileGauge, ProfileSectionProps, ProfileItem, ProfileScheduleItem, ProfileMoreItem, ProfileStat } from "./patterns/ProfilePanel/ProfilePanel";
+export type { ProfilePanelProps, ProfileAction, ProfileGauge, ProfileSectionProps, ProfileHoursProps, ProfileHour, ProfileTagsProps, ProfileTag, ProfileRulesProps } from "./patterns/ProfilePanel/ProfilePanel";
 export { Table } from "./components/Table/Table";
 export type { TableProps, TableColumn, TableRowAction, TableCellMenu, TableCellSwitch, TableCellAction, TableCellIconAction, TableCellTone } from "./components/Table/Table";
 export { DataGrid } from "./components/DataGrid/DataGrid";
@@ -372,6 +374,10 @@ export { AttachmentChip, AttachmentList } from "./components/AttachmentChip/Atta
 export type { AttachmentChipProps, AttachmentListProps, AttachmentKind, AttachmentStatus } from "./components/AttachmentChip/AttachmentChip";
 export { ImageThumbnail, ImageGallery, ImageViewerScope } from "./components/ImageThumbnail/ImageThumbnail";
 export type { ImageThumbnailProps, ImageGalleryProps, ImageViewerScopeProps, ImageGalleryItem, ImageGalleryGroup, ImageSource, ImageShape } from "./components/ImageThumbnail/ImageThumbnail";
+/* Fichier produit, en vignette (D-782). */
+export { FileThumbnail, FileThumbnailGrid } from "./components/FileThumbnail/FileThumbnail";
+export type { FileThumbnailProps, FileThumbnailItem, FileThumbnailGridProps } from "./components/FileThumbnail/FileThumbnail";
+export type { FileKind } from "./components/FileThumbnail/fileKind";
 /* Relevé de conversation, travail de l'agent, question de l'agent (D-375 à D-377). */
 export { ChatTranscript } from "./components/ChatTranscript/ChatTranscript";
 export type { ChatTranscriptProps, TranscriptMark } from "./components/ChatTranscript/ChatTranscript";

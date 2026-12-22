@@ -41,7 +41,8 @@ Une page qui a plus d'un objet à montrer à la fois se compose en zones, jamais
 | `right` | Le panneau de droite, avec un seul usage (tableau suivant). | Le contenu principal, une liste à parcourir pour elle-même. |
 | `bottom` | Ce qui se surveille en travaillant : terminaux, journaux, sorties ; un onglet chacun. | L'objet principal, des réglages. |
 
-- En-tête de zone : onglets (`Tabs placement="content"`) ou titre à gauche, actions de la zone à droite (`IconButton`, `ActionBar zone="section"`). Les actions de toute la page vont dans la barre du haut ou dans le bandeau (D-575).
+- En-tête de zone : seulement s'il sert (D-781). Onglets (`Tabs placement="content"`) à partir de deux (D-780), ou titre, à gauche ; actions de la zone à droite (`IconButton`, `ActionBar zone="section"`). Pas de filet dessous.
+- La zone du bas est fermée la première fois ; la zone droite est ouverte (D-781). Les actions de toute la page vont dans la barre du haut ou dans le bandeau (D-575).
 - Une zone en ouvre une autre (`useWorkspace().open("right")`) : une pièce jointe de la conversation ouvre l'aperçu.
 - Les boutons d'affichage des zones sont dans la barre du haut d'AppShell. Une page rendue hors de l'arbre d'AppShell (cadre isolé) n'a pas ces boutons : ses zones droite et bas sont `display="fixed"`, ou pilotées par `isOpen`.
 
@@ -54,9 +55,9 @@ Le panneau de droite (`detail` d'AppShell, ou zone `right` d'un `Workspace`) ser
 | `assistant` | Il parle à un agent de ce que la page montre ; l'objet reste l'essentiel | Une conversation (`ChatTranscript`, `ChatComposer`) dans une section du `Drawer` |
 | `tools` | Il règle l'objet affiché : inspecteur, calques, légende, options d'affichage | Sections du `Drawer`, un réglage par ligne ; `TreeView`, `SortableList` |
 | `preview` | Il veut voir à côté le rendu de ce que la page produit ou édite | `ArtifactPreview`, `DocumentViewer`, `Markdown` |
-| `activity` | Il suit ce qui arrive à l'objet : historique, commentaires, journal | `EventTimeline`, `List`, `LogViewer` |
+| `activity` | Il suit ce qui arrive à l'objet : tâches, automatisations et fichiers d'une conversation ; historique, commentaires, journal | `ActivityPanel` à côté d'une conversation (D-783) ; sinon `EventTimeline`, `List`, `LogViewer` |
 
-L'usage `detail` d'un **interlocuteur** (un agent, une personne) prend `ProfilePanel`, pas `Drawer` : identité et mission, travaux, rendez-vous, puis le reste en lignes (D-706).
+À côté d'une conversation avec un **interlocuteur** (un agent, une personne), le panneau montre d'office le suivi, `ActivityPanel` (D-783). Un fichier produit s'ouvre à côté, dans un onglet (D-782). La fiche, `ProfilePanel`, s'ouvre par le bouton à côté du nom et se règle sur place (D-785).
 
 Rien ne sert à côté du contenu (une page de lecture, un formulaire) : pas de panneau. Une page a un panneau au plus.
 

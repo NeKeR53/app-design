@@ -1,8 +1,10 @@
 /*
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
  * licence Apache 2.0. Spec : Tabs.spec.md. D-512 : onglets dans le contenu, compteur et menu par onglet.
+ * D-780 : style « Fond », sans filet ni trait ; le fond choisi glisse ; pas de barre pour une seule vue.
  */
 import {
+  memo,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -10,6 +12,7 @@ import {
   useSyncExternalStore,
   type HTMLAttributes,
   type KeyboardEvent,
+  type MemoExoticComponent,
   type MouseEvent,
   type ReactElement,
   type ReactNode,
@@ -19,8 +22,9 @@ import { Button } from "react-aria-components/Button";
 import { Dialog as AriaDialog, DialogTrigger } from "react-aria-components/Dialog";
 import { GridList, GridListItem } from "react-aria-components/GridList";
 import { Popover } from "react-aria-components/Popover";
+import { SelectionIndicator } from "react-aria-components/SelectionIndicator";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
-import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
+import { buttonReset, cx, focusRing, insetFocusRing, nativeFocusRing } from "../../lib/cx";
 import { Check, ChevronDown, X } from "../../icons";
 import { IconButton } from "../IconButton/IconButton";
 import { DropdownMenu, isContextMenuKey, itemClass, popoverClass } from "../DropdownMenu/DropdownMenu";
@@ -44,7 +48,10 @@ export interface TabItem {
 }
 
 export interface TabsProps {
-  /** Vues de la page (D-021). */
+  /**
+   * Vues de la page (D-021). La barre n'existe qu'à partir de deux vues (D-780). Une vue seule ne montre rien, sauf si
+   * elle se ferme, a un menu ou est modifiée : son nom et ses boutons restent, sans onglet.
+   */
   items: TabItem[];
   selectedId: string;
   onSelectionChange: (id: string) => void;
@@ -62,8 +69,8 @@ export interface TabsProps {
    */
   id?: string;
   /**
-   * `bar` (défaut) : vues de la page, dans la barre du haut. `content` : onglets soulignés dans le contenu, sous un
-   * titre de section ; même clavier, sans les raccourcis Mod+1 à 9 (réservés aux vues de la page) (D-512).
+   * `bar` (défaut) : vues de la page, dans la barre du haut. `content` : onglets dans le contenu ou dans une zone ;
+   * même rendu et même clavier, sans les raccourcis Mod+1 à 9 (réservés aux vues de la page) (D-512, D-780).
    * Le nom accessible est alors `pageTitle` tel quel.
    */
   placement?: "bar" | "content";
@@ -102,16 +109,14 @@ export interface TabPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "rol
 
 /**
  * Attributs de la zone de contenu de la vue active (rôle `tabpanel`, nommée par l'onglet
- * actif), à poser sur l'élément qui l'affiche. Sans `tabs`, ne rend rien.
+ * actif), à poser sur l'élément qui l'affiche. Sans `tabs`, ou sans barre d'onglets (une seule vue, D-780), ne rend rien.
  */
 export function useTabPanelProps(tabs: string | undefined): HTMLAttributes<HTMLElement> {
   const link = useSyncExternalStore(subscribe, () => (tabs ? links.get(tabs) : undefined), () => undefined);
-  if (!tabs) return {};
-  return { role: "tabpanel", ...(link ? { id: link.panel, "aria-labelledby": link.tab } : {}) };
+  return link ? { role: "tabpanel", id: link.panel, "aria-labelledby": link.tab } : {};
 }
 
-/** Zone de contenu de la vue active, quand l'app n'a pas d'élément à elle où poser `useTabPanelProps`. */
-export function TabPanel({ tabs, children, ...rest }: TabPanelProps) {
+function TabPanelView({ tabs, children, ...rest }: TabPanelProps) {
   return (
     <div {...rest} {...useTabPanelProps(tabs)}>
       {children}
@@ -119,24 +124,24 @@ export function TabPanel({ tabs, children, ...rest }: TabPanelProps) {
   );
 }
 
-/** Onglet : rayon 8 px (D-040), fond plein fixe quand il est actif (D-038, D-039). */
+/** Onglet (D-780) : 28 px de haut, sans filet ni trait ; le fond de l'onglet actif est dans INDICATOR. */
 const tabClass = cx(
   // socle-tab : onglet actif souligné si le thème le demande (tabs « underline », D-337).
-  "socle-tab group relative flex h-[calc(var(--row-h)-4px)] max-w-[200px] shrink-0 cursor-default items-center rounded-md pl-2.5 text-md text-fg-2 select-none",
+  "socle-tab group relative flex h-[round(calc(28px*var(--text-scale,1)),1px)] max-w-[200px] shrink-0 cursor-default items-center rounded-md pl-[9px] text-md font-medium text-fg-2 select-none",
   "data-hovered:bg-hover data-hovered:text-fg",
-  "data-selected:bg-selected data-selected:text-fg data-selected:data-hovered:bg-selected",
+  "data-selected:font-semibold data-selected:text-fg data-selected:data-hovered:bg-transparent",
   insetFocusRing,
 );
 
-/** Onglet dans le contenu (D-512) : souligné de 2 px à l'accent quand il est actif, sans fond. */
-const contentTabClass = cx(
-  "group relative flex h-(--row-h) max-w-[240px] shrink-0 cursor-default items-center border-b-2 border-transparent pl-1 text-md text-fg-2 select-none",
-  "data-hovered:text-fg data-selected:border-accent data-selected:font-medium data-selected:text-fg",
-  insetFocusRing,
-);
+/**
+ * Fond de l'onglet actif : il glisse vers le nouveau en 240 ms (D-780), derrière tous les libellés (`isolate` sur la
+ * liste). Taille en % et pas `inset-0` : une largeur `auto` ne s'anime pas. Caché par le thème « underline » (D-337).
+ */
+const INDICATOR =
+  "pointer-events-none absolute top-0 left-0 -z-1 h-full w-full rounded-md bg-selected transition-[translate,width] duration-240 ease-[cubic-bezier(.22,1,.3,1)] motion-reduce:transition-none [[data-tabs=underline]_&]:hidden";
 
 /** Chevron qui ouvre le menu d'un onglet (D-512) : hors de l'ordre de tabulation, comme le ×. */
-function TabMenu({ tab }: { tab: TabItem }) {
+function TabMenu({ tab, isFocusable = false }: { tab: TabItem; isFocusable?: boolean }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   if (!tab.menu) return null;
@@ -145,7 +150,7 @@ function TabMenu({ tab }: { tab: TabItem }) {
       <button
         ref={ref}
         type="button"
-        tabIndex={-1}
+        tabIndex={isFocusable ? 0 : -1}
         data-tab-menu=""
         aria-label={tab.menu.label}
         aria-haspopup="menu"
@@ -156,7 +161,7 @@ function TabMenu({ tab }: { tab: TabItem }) {
           e.stopPropagation();
           setOpen(true);
         }}
-        className={cx(buttonReset, "ml-0.5 inline-grid size-5 shrink-0 place-items-center rounded-sm text-fg-3 hover:bg-field hover:text-fg aria-expanded:bg-field")}
+        className={cx(buttonReset, "ml-0.5 inline-grid size-5 shrink-0 place-items-center rounded-sm text-fg-3 hover:bg-field hover:text-fg aria-expanded:bg-field", isFocusable && nativeFocusRing)}
       >
         <ChevronDown size={12} />
       </button>
@@ -167,9 +172,50 @@ function TabMenu({ tab }: { tab: TabItem }) {
   );
 }
 
-export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle, id, placement = "bar" }: TabsProps) {
-  const inContent = placement === "content";
-  const { isMac } = useSocle();
+/** × d'un onglet : hors de l'ordre de tabulation, le clavier ferme par Suppr. */
+function CloseTab({ label, onClose, visibility }: { label: string; onClose: () => void; visibility?: string }) {
+  const m = useMessages();
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label={m.closeView(label)}
+      onPointerDown={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
+      className={cx(buttonReset, "ml-0.5 size-5 shrink-0 place-items-center rounded-sm text-fg-2 hover:bg-field hover:text-fg", visibility)}
+    >
+      <X size={12} />
+    </button>
+  );
+}
+
+/** Une seule vue, qui se ferme, a un menu ou est modifiée (D-780) : son nom et ses boutons, sans onglet. */
+function SoleView({ item, onClose }: { item: TabItem; onClose: (() => void) | undefined }) {
+  const m = useMessages();
+  return (
+    <div data-sole-view="" className="flex h-[round(calc(28px*var(--text-scale,1)),1px)] min-w-0 items-center px-[9px] text-md font-semibold text-fg">
+      <OverflowTooltip text={item.label} />
+      {item.meta !== undefined && item.meta !== "" && <span className="ml-1.5 shrink-0 text-sm font-normal text-fg-3 tabular-nums">{item.meta}</span>}
+      {item.isDirty && (
+        <span data-dirty="" className="ml-2 size-1.5 shrink-0 rounded-full bg-fg-2">
+          <span className="sr-only">({m.modified})</span>
+        </span>
+      )}
+      <TabMenu tab={item} isFocusable />
+      {onClose && (
+        <Button aria-label={m.closeView(item.label)} onPress={onClose} className={cx(buttonReset, "ml-0.5 inline-grid size-5 shrink-0 place-items-center rounded-sm text-fg-2 data-hovered:bg-hover data-hovered:text-fg", focusRing)}>
+          <X size={12} />
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function TabRow({ items, selectedId, onSelectionChange, onClose: close, pageTitle, id, inContent }: Omit<TabsProps, "onClose" | "placement"> & { onClose: (id: string) => void; inContent: boolean }) {
   const m = useMessages();
   const listRef = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(false);
@@ -208,50 +254,6 @@ export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle,
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [selectedId]);
-
-  // Mod+1 à 9 : vue de même rang (D-021). Pas pour des onglets dans le contenu (D-512).
-  useEffect(() => {
-    if (inContent) return;
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (!(isMac ? e.metaKey : e.ctrlKey) || e.altKey || e.shiftKey || !/^[1-9]$/.test(e.key)) return;
-      const item = items[Number(e.key) - 1];
-      if (item) {
-        e.preventDefault();
-        onSelectionChange(item.id);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [items, isMac, onSelectionChange, inContent]);
-
-  // React Aria garde en cache le rendu des onglets : le × lit toujours l'état le plus récent.
-  const latest = useRef({ items, selectedId, onSelectionChange, onClose });
-  latest.current = { items, selectedId, onSelectionChange, onClose };
-  // Fermeture de la vue active : l'app décide d'abord (`onClose`) ; la voisine (à gauche, sinon
-  // à droite) ne s'active qu'une fois l'onglet retiré de `items`, même après une confirmation.
-  const closing = useRef<{ id: string; neighbours: string[] } | null>(null);
-  const close = (id: string) => {
-    const { items, selectedId, onClose } = latest.current;
-    const i = items.findIndex((t) => t.id === id);
-    const item = items[i];
-    if (!item?.closable || !onClose) return;
-    if (id === selectedId) closing.current = { id, neighbours: [...items.slice(0, i).reverse(), ...items.slice(i + 1)].map((t) => t.id) };
-    if (onClose(id) === false && closing.current?.id === id) closing.current = null;
-  };
-  useEffect(() => {
-    const pending = closing.current;
-    if (!pending) return;
-    // L'app a déjà choisi une autre vue : rien à faire.
-    if (selectedId !== pending.id) {
-      closing.current = null;
-      return;
-    }
-    // Onglet encore là : fermeture en attente (confirmation) ou refusée.
-    if (items.some((t) => t.id === pending.id)) return;
-    closing.current = null;
-    const next = pending.neighbours.find((n) => items.some((t) => t.id === n));
-    if (next) onSelectionChange(next);
-  }, [items, selectedId, onSelectionChange]);
 
   const tabIdFromEvent = (e: { target: EventTarget }) =>
     (e.target as HTMLElement).closest('[role="tab"]')?.querySelector<HTMLElement>("[data-tab-id]")?.dataset.tabId;
@@ -298,7 +300,7 @@ export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle,
   );
 
   return (
-    <div className={cx("flex min-w-0 items-center gap-1", inContent && "border-b border-line")}>
+    <div className="flex min-w-0 items-center gap-1">
       {/* Bureau et tablette : rangée d'onglets ; dans le contenu, toujours (D-512). */}
       <RACTabs
         selectedKey={selectedId}
@@ -313,13 +315,14 @@ export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle,
           aria-label={inContent ? pageTitle : m.viewsOf(pageTitle)}
           items={items}
           dependencies={[items]}
-          className={cx("flex min-w-0 items-center overflow-x-auto [scrollbar-width:none]", inContent ? "-mb-px gap-3" : "gap-0.5")}
+          className="isolate flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]"
         >
           {(t) => (
-            <Tab id={t.id} className={cx(inContent ? contentTabClass : tabClass, t.closable || t.isDirty || t.menu ? "pr-1" : inContent ? "pr-1" : "pr-2.5")}>
+            <Tab id={t.id} className={cx(tabClass, t.closable || t.isDirty || t.menu ? "pr-1" : "pr-[9px]")}>
+              <SelectionIndicator className={INDICATOR} />
               <span data-tab-id={t.id} className="contents">
                 <OverflowTooltip text={t.label} />
-                {t.meta !== undefined && t.meta !== "" && <span className="ml-1.5 shrink-0 text-sm text-fg-3 tabular-nums">{t.meta}</span>}
+                {t.meta !== undefined && t.meta !== "" && <span className="ml-1.5 shrink-0 text-sm font-normal text-fg-3 tabular-nums">{t.meta}</span>}
                 {t.isDirty && <span className="sr-only"> ({m.modified})</span>}
               </span>
               <TabMenu tab={t} />
@@ -334,28 +337,17 @@ export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle,
                 </span>
               )}
               {t.closable && (
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  aria-label={m.closeView(t.label)}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    close(t.id);
-                  }}
-                  className={cx(
-                    buttonReset,
-                    "ml-0.5 size-5 shrink-0 place-items-center rounded-sm text-fg-2 hover:bg-field hover:text-fg",
-                    // × au survol, au focus et sur l'onglet actif ; place réservée (D-041).
-                    // Vue modifiée : le point tient la place ; le × revient au survol et au focus (D-349).
+                <CloseTab
+                  label={t.label}
+                  onClose={() => close(t.id)}
+                  // × au survol, au focus et sur l'onglet actif ; place réservée (D-041).
+                  // Vue modifiée : le point tient la place ; le × revient au survol et au focus (D-349).
+                  visibility={
                     t.isDirty
                       ? "hidden group-data-hovered:inline-grid group-data-focus-visible:inline-grid"
-                      : "invisible inline-grid group-data-hovered:visible group-data-focus-visible:visible group-data-selected:visible",
-                  )}
-                >
-                  <X size={12} />
-                </button>
+                      : "invisible inline-grid group-data-hovered:visible group-data-focus-visible:visible group-data-selected:visible"
+                  }
+                />
               )}
             </Tab>
           )}
@@ -377,6 +369,61 @@ export function Tabs({ items, selectedId, onSelectionChange, onClose, pageTitle,
       </span>
     </div>
   );
+}
+
+function TabsView({ items, selectedId, onSelectionChange, onClose, pageTitle, id, placement = "bar" }: TabsProps) {
+  const inContent = placement === "content";
+  const { isMac } = useSocle();
+
+  // Mod+1 à 9 : vue de même rang (D-021). Pas pour des onglets dans le contenu (D-512).
+  useEffect(() => {
+    if (inContent) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (!(isMac ? e.metaKey : e.ctrlKey) || e.altKey || e.shiftKey || !/^[1-9]$/.test(e.key)) return;
+      const item = items[Number(e.key) - 1];
+      if (item) {
+        e.preventDefault();
+        onSelectionChange(item.id);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [items, isMac, onSelectionChange, inContent]);
+
+  // React Aria garde en cache le rendu des onglets : le × lit toujours l'état le plus récent.
+  const latest = useRef({ items, selectedId, onSelectionChange, onClose });
+  latest.current = { items, selectedId, onSelectionChange, onClose };
+  // Fermeture de la vue active : l'app décide d'abord (`onClose`) ; la voisine (à gauche, sinon
+  // à droite) ne s'active qu'une fois l'onglet retiré de `items`, même après une confirmation.
+  const closing = useRef<{ id: string; neighbours: string[] } | null>(null);
+  const close = (id: string) => {
+    const { items, selectedId, onClose } = latest.current;
+    const i = items.findIndex((t) => t.id === id);
+    const item = items[i];
+    if (!item?.closable || !onClose) return;
+    if (id === selectedId) closing.current = { id, neighbours: [...items.slice(0, i).reverse(), ...items.slice(i + 1)].map((t) => t.id) };
+    if (onClose(id) === false && closing.current?.id === id) closing.current = null;
+  };
+  useEffect(() => {
+    const pending = closing.current;
+    if (!pending) return;
+    // L'app a déjà choisi une autre vue : rien à faire.
+    if (selectedId !== pending.id) {
+      closing.current = null;
+      return;
+    }
+    // Onglet encore là : fermeture en attente (confirmation) ou refusée.
+    if (items.some((t) => t.id === pending.id)) return;
+    closing.current = null;
+    const next = pending.neighbours.find((n) => items.some((t) => t.id === n));
+    if (next) onSelectionChange(next);
+  }, [items, selectedId, onSelectionChange]);
+
+  // Une barre d'onglets n'existe qu'à partir de deux vues (D-780). Ce que porte une vue seule reste atteignable.
+  const sole = items.length === 1 ? items[0]! : undefined;
+  if (!items.length || (sole && !sole.closable && !sole.menu && !sole.isDirty)) return null;
+  if (sole) return <SoleView item={sole} onClose={sole.closable && onClose ? () => close(sole.id) : undefined} />;
+  return <TabRow items={items} selectedId={selectedId} onSelectionChange={onSelectionChange} onClose={close} pageTitle={pageTitle} inContent={inContent} {...(id !== undefined ? { id } : {})} />;
 }
 
 /** Liste de toutes les vues, avec le × des vues fermables (D-027). */
@@ -460,5 +507,8 @@ function ViewList({ trigger, placement, items, selectedId, onSelect, onClose }: 
 }
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
+/** Zone de contenu de la vue active, quand l'app n'a pas d'élément à elle où poser `useTabPanelProps`. */
+export const TabPanel: MemoExoticComponent<(props: TabPanelProps) => ReactNode> = memo(TabPanelView);
 TabPanel.displayName = "TabPanel";
+export const Tabs: MemoExoticComponent<(props: TabsProps) => ReactNode> = memo(TabsView);
 Tabs.displayName = "Tabs";

@@ -13,8 +13,11 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 export interface PointerDrag {
   /** Vrai pendant le glisser : poignée en évidence, voile sur la fenêtre. */
   dragging: boolean;
-  /** À brancher sur `onPointerDown` de la poignée. `onMove` reçoit chaque mouvement du pointeur capturé. */
-  start: (e: ReactPointerEvent<HTMLElement>, onMove: (ev: PointerEvent) => void) => void;
+  /**
+   * À brancher sur `onPointerDown` de la poignée. `onMove` reçoit chaque mouvement du pointeur capturé ; `onEnd`, une
+   * fois, la fin du geste, quelle qu'en soit la cause.
+   */
+  start: (e: ReactPointerEvent<HTMLElement>, onMove: (ev: PointerEvent) => void, onEnd?: () => void) => void;
 }
 
 export function usePointerDrag(): PointerDrag {
@@ -22,7 +25,7 @@ export function usePointerDrag(): PointerDrag {
   const endRef = useRef<(() => void) | null>(null);
   useEffect(() => () => endRef.current?.(), []);
 
-  const start: PointerDrag["start"] = (e, onMove) => {
+  const start: PointerDrag["start"] = (e, onMove, onEnd) => {
     if (e.button !== 0) return;
     e.preventDefault();
     endRef.current?.();
@@ -42,6 +45,7 @@ export function usePointerDrag(): PointerDrag {
       if (handle.hasPointerCapture?.(id)) handle.releasePointerCapture(id);
       endRef.current = null;
       setDragging(false);
+      onEnd?.();
     };
     try {
       handle.setPointerCapture(id);

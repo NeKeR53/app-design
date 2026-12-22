@@ -1,7 +1,8 @@
 /*
  * Zones d'une page : un centre, une zone à droite, une zone en bas (D-598). Spec : Workspace.spec.md.
  * Style « plat à filets » : une seule surface, des filets de 1 px entre les zones, qui servent de poignées.
- * Chaque zone a un en-tête facultatif (onglets ou titre à gauche, actions à droite) et un contenu libre.
+ * Chaque zone a un contenu libre et un en-tête sans filet, seulement s'il a quelque chose à montrer (D-781) : deux
+ * onglets au moins, un titre donné par l'app, ou des actions.
  */
 import {
   Children,
@@ -22,6 +23,7 @@ import {
 import { createPortal } from "react-dom";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { cx, nativeFocusRing } from "../../lib/cx";
+import { MOTION_EASE, prefersLessMotion } from "../../lib/listMotion";
 import { usePointerDrag } from "../../lib/pointerDrag";
 import { Plus, X, ZoneBottom, ZoneRight } from "../../icons";
 import { IconButton } from "../../components/IconButton/IconButton";
@@ -36,11 +38,14 @@ export interface WorkspaceZoneProps {
   placement: WorkspacePlacement;
   /** Nom de la zone : repère accessible, bouton d'affichage (« Afficher Aperçu »), poignée. */
   label: string;
-  /** En-tête de la zone (défaut : `true`). `false` : le contenu occupe toute la zone, sans onglets ni actions. */
+  /**
+   * En-tête de la zone (défaut : `true`) : il existe dès qu'il a quelque chose à montrer (D-781). `false` : jamais, le
+   * contenu occupe toute la zone.
+   */
   header?: boolean;
-  /** Titre de l'en-tête quand la zone n'a pas d'onglets. Défaut : `label`. */
+  /** Titre de l'en-tête quand la zone n'a pas d'onglets. Défaut : aucun, le nom est déjà dans la barre du haut (D-781). */
   title?: string;
-  /** Onglets de la zone, à gauche de l'en-tête. L'app rend le contenu de l'onglet choisi. */
+  /** Onglets de la zone, à gauche de l'en-tête, à partir de deux (D-780). L'app rend le contenu de l'onglet choisi. */
   tabs?: TabItem[];
   selectedTab?: string;
   onTabChange?: (id: string) => void;
@@ -59,11 +64,11 @@ export interface WorkspaceZoneProps {
   isOpen?: boolean;
   /** Appelée quand l'utilisateur affiche ou masque la zone (bouton, ×, `useWorkspace().open`). */
   onOpenChange?: (isOpen: boolean) => void;
-  /** Affichée la première fois (défaut : `true`). Ensuite, le choix de l'utilisateur est mémorisé. */
+  /** Affichée la première fois (défaut : à droite `true`, en bas `false`, D-781). Ensuite, le choix de l'utilisateur est mémorisé. */
   defaultOpen?: boolean;
   /** Le filet se tire pour changer la taille (défaut : `true`). `false` : simple filet. */
   resizable?: boolean;
-  /** Taille de départ en px : largeur à droite (défaut 420), hauteur en bas (défaut 240). La taille réglée est mémorisée. */
+  /** Taille de départ en px : largeur à droite (défaut 400), hauteur en bas (défaut 240). La taille réglée est mémorisée. */
   defaultSize?: number;
   /** Taille minimale en px (défaut : 280 à droite, 120 en bas). */
   minSize?: number;
@@ -101,7 +106,7 @@ export function useWorkspace(): WorkspaceControls | null {
   return useContext(WorkspaceContext);
 }
 
-const DEFAULTS = { right: { size: 420, min: 280 }, bottom: { size: 240, min: 120 } } as const;
+const DEFAULTS = { right: { size: 400, min: 280 }, bottom: { size: 240, min: 120 } } as const;
 /** Place que le centre garde à côté de la zone droite, et au-dessus de la zone bas. */
 const CENTER_MIN_W = 360;
 const CENTER_MIN_H = 160;
@@ -126,7 +131,7 @@ interface SideState {
 }
 
 function useSide(id: string, placement: "right" | "bottom", zone: WorkspaceZoneProps | undefined): SideState {
-  const [stored, setStored] = useStoredState(`workspace:${id}:${placement}:open`, zone?.defaultOpen ?? true);
+  const [stored, setStored] = useStoredState(`workspace:${id}:${placement}:open`, zone?.defaultOpen ?? placement === "right");
   const [size, setSize] = useStoredState<number | null>(`workspace:${id}:${placement}:size`, null);
   const fixed = zone?.display === "fixed";
   const open = Boolean(zone) && (fixed || (zone?.isOpen ?? stored));
@@ -250,8 +255,21 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { 
   const { tabs, selectedTab, onTabChange } = zone;
   const hasTabs = Boolean(tabs && tabs.length > 0 && selectedTab !== undefined && onTabChange);
   const panelProps = useTabPanelProps(hasTabs ? tabsId : undefined);
-  const header = zone.header ?? true;
-  const title = zone.title ?? zone.label;
+  // L'en-tête n'existe que s'il a quelque chose à montrer (D-781) : une vue seule n'est pas un onglet (D-780).
+  const sole = hasTabs && tabs!.length === 1 ? tabs![0]! : undefined;
+  const showsTabs = hasTabs && (!sole || Boolean(sole.closable || sole.menu || sole.isDirty));
+  const showsTitle = !hasTabs && Boolean(zone.title);
+  const header = (zone.header ?? true) && (showsTabs || showsTitle || Boolean(zone.actions || zone.onTabAdd || onClose));
+
+  // Zone droite : la vue choisie arrive de la droite, 200 ms (D-781). Ni au premier affichage du Workspace, ni en bas.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const shownTab = useRef(selectedTab);
+  useEffect(() => {
+    if (shownTab.current === selectedTab) return;
+    shownTab.current = selectedTab;
+    if (zone.placement !== "right" || prefersLessMotion()) return;
+    bodyRef.current?.animate([{ opacity: 0, transform: "translateX(10px)" }, {}], { duration: 200, easing: MOTION_EASE });
+  }, [selectedTab, zone.placement]);
   // Échap ferme la zone flottante, depuis l'intérieur (pas d'écouteur sur la fenêtre, D-569).
   const onKeyDown = (e: ReactKeyboardEvent) => {
     if (floating && onClose && e.key === "Escape" && !e.defaultPrevented) {
@@ -265,6 +283,7 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { 
       aria-label={zone.label || undefined}
       data-socle-zone={`workspace-${zone.placement}`}
       data-workspace-zone={zone.placement}
+      {...(header ? { "data-zone-headed": "" } : {})}
       onKeyDown={onKeyDown}
       style={center ? undefined : style}
       className={cx(
@@ -276,10 +295,11 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { 
         floating && "absolute top-0 right-0 bottom-0 z-30 max-w-[calc(100%-48px)] border-l border-line shadow-lg",
       )}
     >
-      {header && (
-        <div data-zone-header="" className="box-border flex h-(--zone-bar-h) shrink-0 items-end gap-1 border-b border-line pr-1.5 pl-3">
+      {/* Avec un onglet seul, l'en-tête reste monté, vide et caché : `Tabs` y choisit la vue voisine après une fermeture. */}
+      {(header || (hasTabs && zone.header !== false)) && (
+        <div {...(header ? { "data-zone-header": "" } : {})} className={cx("box-border h-(--zone-bar-h) shrink-0 items-center gap-1 pr-1.5 pl-2.5", header ? "flex" : "hidden")}>
           {hasTabs ? (
-            <div className="-mb-px flex min-w-0 flex-1 items-end">
+            <div className="flex min-w-0 flex-1 items-center">
               <Tabs
                 id={tabsId}
                 placement="content"
@@ -290,16 +310,16 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { 
                 {...(zone.onTabClose ? { onClose: zone.onTabClose } : {})}
               />
               {zone.onTabAdd && (
-                <span className="mb-0.5 ml-1 self-center">
+                <span className="ml-1 inline-flex">
                   <IconButton icon={<Plus />} label={m.newTab} onPress={zone.onTabAdd} />
                 </span>
               )}
             </div>
           ) : (
-            <h2 className="m-0 min-w-0 flex-1 self-center truncate text-md font-heading">{title}</h2>
+            <h2 className="m-0 min-w-0 flex-1 truncate pl-[9px] text-md font-heading">{zone.title}</h2>
           )}
           {(zone.actions || onClose) && (
-            <div className="flex shrink-0 items-center gap-0.5 self-center">
+            <div className="flex shrink-0 items-center gap-0.5">
               {zone.actions}
               {onClose && <IconButton icon={<X />} label={m.closeZone(zone.label)} onPress={onClose} />}
             </div>
@@ -308,7 +328,7 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { 
       )}
       {/* `relative` : un élément en position absolue du contenu reste dans ce défilement (D-630). Aucune place réservée
           pour la barre : avec des barres classiques (Windows), elle faisait une bande vide sur le bord (D-642). */}
-      <div {...panelProps} className={cx("socle-focus-scroll relative min-h-0 flex-1 overflow-auto", nativeFocusRing)}>
+      <div ref={bodyRef} {...panelProps} className={cx("socle-focus-scroll relative min-h-0 flex-1 overflow-auto", nativeFocusRing)}>
         {zone.children}
       </div>
     </section>

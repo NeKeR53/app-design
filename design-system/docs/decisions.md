@@ -5851,3 +5851,89 @@
 - Décision : la recherche prend la place de précédent/suivant au-dessus de la bande. Ils passent dans la barre, juste avant l'icône et le nom. `history` garde son défaut.
 - Raison : la maquette ne les montre pas, mais une app web en a besoin. Une app sans historique met `history={false}`.
 - Validation : choix de l'agent, à confirmer par l'utilisateur.
+
+## D-780 — Tabs : style « Fond », à partir de deux vues
+- Date : 2026-12-22
+- Portée : Tabs, dans la barre d'AppShell et dans l'en-tête d'une zone. Version majeure 8.0.0.
+- Décision :
+  - Un seul style : l'onglet choisi a un fond plein. Pas de filet, pas de trait. Hauteur : 28 px dans les deux densités.
+  - Il y a un seul fond pour la rangée. Il glisse d'un onglet à l'autre en 240 ms. Le contenu, lui, change tout de suite.
+  - La rangée d'onglets existe à partir de deux vues. Avec une seule vue, rien ne s'affiche. Si cette vue se ferme, est modifiée ou a un menu, son nom reste, avec son ×, son point ou son menu : aucune fonction ne se perd.
+  - Clavier, menu d'onglet, débordement, fermeture et compteur ne changent pas.
+- Décisions contredites : D-512 (onglets soulignés de 2 px dans le contenu) et la hauteur `--row-h` moins 4 px. D-026 (changement sans animation) vaut encore pour le contenu, plus pour le fond de l'onglet. D-038 (fond plein) s'étend aux onglets dans le contenu. La signature `underline` d'un thème (D-337) reste.
+- Raison : deux dessins d'onglets sur le même écran ; un onglet seul n'apprend rien et prend une ligne.
+- Options écartées : trait à l'accent ; onglets collés au contenu ; garder la rangée pour une vue.
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `LeFondGlisse`, `UneSeuleVue`, `DansLeContenu`.
+
+## D-781 — Workspace : en-tête sans filet et seulement utile, zone du bas fermée
+- Date : 2026-12-22
+- Portée : Workspace. Version majeure 8.0.0.
+- Décision :
+  - L'en-tête d'une zone n'a plus de filet. Il existe seulement s'il a quelque chose à montrer : deux onglets, un titre donné par l'app, ou des actions.
+  - `title` n'a plus `label` pour défaut : la barre du haut porte déjà le nom.
+  - La zone du bas est fermée la première fois. La zone droite s'ouvre à 400 px.
+  - La vue choisie à droite arrive en 200 ms. La largeur du panneau ne s'anime pas : le navigateur referait la mise en page à chaque image.
+- Décisions contredites : D-598 (en-tête à filet, titre par défaut, zone du bas ouverte, 420 px) et D-613 (filets alignés ; la hauteur commune reste).
+- Raison : des filets et des titres répétés autour d'un contenu qui se nomme déjà.
+- Options écartées : garder le filet sous les onglets ; un réglage par app.
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `EnTeteSeulementUtile`, `Onglets`, `Reference`.
+
+## D-782 — FileThumbnail : un fichier produit est une vignette
+- Date : 2026-12-22
+- Portée : nouveau composant `FileThumbnail`, `FileThumbnailGrid`. Version majeure 8.0.0.
+- Décision :
+  - Un fichier produit se montre en vignette : un dessin de sa sorte, son nom dessous. Une image se montre elle-même.
+  - Le même objet sert à deux endroits : dans le fil, à droite du texte (`size="sm"`, 150 px), et dans le suivi, en grille.
+  - Un clic ouvre le fichier dans la zone droite. Ouvert, il porte un trait à l'accent.
+  - Un fichier nouveau se pose en 460 ms dans la grille ; les autres glissent.
+- Raison : le nom seul ne dit ni la sorte du fichier ni qu'il s'ouvre.
+- Options écartées : une ligne avec icône, taille et date (retour au « libellé : valeur ») ; étendre `ImageThumbnail` (elle agrandit sur place, elle n'ouvre pas à droite) ; étendre `AttachmentChip` (une pièce avant l'envoi).
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `Sortes`, `ADroiteDuTexte`, `Etats`, `Arrivee`.
+
+## D-783 — ActivityPanel : à droite d'une conversation, le suivi
+- Date : 2026-12-22
+- Portée : nouveau pattern `ActivityPanel` ; usage `activity` de la zone droite. Version majeure 8.0.0.
+- Décision :
+  - À droite d'une conversation se montre le suivi, pas la fiche.
+  - Il a une seule liste : les tâches en cours, puis les automatisations, de la plus proche à la plus lointaine. Dessous, les fichiers produits, en vignettes.
+  - Un assistant qui suit plusieurs agents montre les tâches de tous, avec leur icône, et trois automatisations au plus. Une automatisation en échec se montre toujours.
+  - Aucun titre de section, aucune ligne « sujet … valeur ».
+- Décision contredite : D-706 (l'interlocuteur prend `ProfilePanel` à droite) ; la fiche s'ouvre maintenant à la demande (D-785).
+- Raison : pendant une conversation, on veut savoir ce qui tourne, ce qui arrive et ce qui est prêt. On règle un agent rarement.
+- Options écartées : trois sections titrées ; un onglet par sujet ; `EventTimeline` (il raconte le passé).
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `UnAgent`, `PlusieursAgents`, `UnFichierArrive`, `Vide`.
+
+## D-784 — BackgroundTasks : un repère, ou l'icône de celui qui travaille
+- Date : 2026-12-22
+- Portée : BackgroundTasks, ActivityPanel. Version majeure 8.0.0.
+- Décision :
+  - Chaque tâche en cours porte un repère de 14 px, un anneau qui tourne. L'app peut le remplacer par `icon` : celui qui fait la tâche.
+  - Une tâche tient sur une ligne de 40 px : libellé, étape, durée, arrêt. L'étape passe après le libellé et se coupe d'abord.
+  - Une seule minuterie sert toutes les durées ; seul leur texte se redessine.
+  - Les tâches d'une conversation vont dans le suivi, plus dans la zone du bas.
+- Décision contredite : D-719 (aucune icône devant une tâche). Une icône revient, avec un autre sens : elle dit qui travaille, pas le type de la tâche. `kind` reste sans effet. D-472 est précisée (l'étape était sous le libellé).
+- Raison : dans le suivi, une tâche en cours et une automatisation à venir se suivent ; le repère les distingue. Un assistant mêle plusieurs agents ; sans icône, on ne sait pas qui fait quoi.
+- Options écartées : une icône par type ; un point de couleur ; une roue de chargement.
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `EnCours`, `AvecIcones`.
+
+## D-785 — ProfilePanel : une fiche qui se règle là où elle se lit
+- Date : 2026-12-22
+- Portée : ProfilePanel (expérimental, D-708). Version majeure 8.0.0.
+- Décision :
+  - La fiche s'ouvre par le bouton de réglage à côté du nom (`pageSettings` d'AppShell, D-765). Elle n'est plus affichée d'office.
+  - Tout se règle sur place : mission, couleur, heures sur une échelle de 24 heures, étiquettes (modules, dossiers, accès, modèle), règles. Pas de bouton « Enregistrer ».
+  - Plus de ligne « sujet … valeur », plus de texte d'aide.
+  - `caption`, `action`, `Items`, `Schedule`, `More` et `Stats` sont retirés. `Hours`, `Tags` et `Rules` arrivent. `Section` reste pour un contenu propre à l'app.
+  - `gauge` devient une barre fine en bas, avec son action.
+- Décision contredite : D-706 (condensé avec travaux, rendez-vous, anneau et sujets à déplier). Travaux et rendez-vous vont dans `ActivityPanel` (D-783).
+- Raison : on ouvre une fiche pour régler. Lire un condensé, puis chercher le réglage ailleurs, faisait deux trajets.
+- Options écartées : un formulaire dans une modale ; garder l'ancien condensé à côté du nouveau.
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `ParDefaut`, `MissionEtCouleur`, `Heures`, `Etiquettes`, `Regles`, `LectureSeule`.
+
+## D-787 — Mouvement d'une liste courte
+- Date : 2026-12-22
+- Portée : `src/lib/listMotion.ts` ; FileThumbnail, BackgroundTasks, ActivityPanel, ProfilePanel.
+- Décision : une ligne qui arrive se pose, celles qui restent glissent à leur nouvelle place, en 240 ms. Seuls `transform` et `opacity` bougent. Les places sont lues dans un effet, jamais pendant le rendu (D-570). Rien ne bouge au premier affichage, ni si le système demande moins d'animations. Pour des listes de quelques lignes seulement.
+- Raison : dans un suivi, l'œil doit voir ce qui vient d'arriver et ce qui a bougé.
+- Options écartées : une bibliothèque d'animation ; animer la hauteur des lignes.
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette).
