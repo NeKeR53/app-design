@@ -60,7 +60,6 @@ function RowView({ title, note, name = title, icon, state, hasIcons, isInset, mo
     <li
       {...(motionId ? { "data-motion-id": motionId } : {})}
       className={cx(
-        TRACK,
         "relative flex min-w-0 flex-col text-md text-fg",
         state && !hasIcons && "not-last:after:absolute not-last:after:top-[27px] not-last:after:-bottom-[13px] not-last:after:w-0.5 not-last:after:bg-(--track) not-last:after:content-['']",
         isInset ? "ps-5 pe-3 not-last:after:start-[26px]" : "not-last:after:start-1.5",
