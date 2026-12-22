@@ -7,14 +7,12 @@ import { Button } from "react-aria-components/Button";
 import { ChevronDown, Square } from "../../icons";
 import { useSecond } from "../../lib/clock";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
+import { TRACK } from "../../lib/track";
 import { TruncatedText } from "../../lib/truncated";
 import { useMessages } from "../../provider/SocleProvider";
 import { elapsedSeconds } from "../AgentActivity/WorkStatus";
 import { IconButton } from "../IconButton/IconButton";
 import type { BackgroundTask, FinishedBackgroundTask } from "./BackgroundTasks";
-
-/** Piste du repère et du trait : l'accent, très pâle, sur la surface. */
-const TRACK = "[--track:color-mix(in_oklab,var(--accent)_26%,var(--surface))]";
 
 /** Repère carré de 14 px : un contour s'il attend, un anneau qui tourne s'il est en cours. Seul `transform` bouge. */
 function Marker({ running }: { running: boolean }) {

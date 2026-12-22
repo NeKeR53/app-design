@@ -1,86 +1,98 @@
 # ProfilePanel
-Statut : validé (2026-12-21) — Version : depuis 4.4.0 ; condensé depuis 6.0.0
+Statut : validé (2026-12-22) — Version : depuis 4.4.0 ; condensé depuis 6.0.0 ; réglable sur place depuis 8.0.0
 Stabilité : expérimental (D-708)
-Validation : docs/validation/components/ProfilePanel-v2.html (demande d'Alexandre, par délégation de l'utilisateur), D-706.
+Validation : validé par l'utilisateur le 2026-12-22 (maquette), D-785.
 
 ## Rôle
-Panneau de droite d'un interlocuteur : un agent, une personne, un robot. Un condensé qui se lit d'un regard : qui il est, sa mission, ce qu'il fait, ses rendez-vous. Le reste tient en lignes, à déplier.
+La fiche d'un interlocuteur : un agent, une personne, un robot. Elle dit qui il est et comment il travaille, et elle se règle là où elle se lit. Elle s'ouvre à la demande, par un bouton à côté du nom.
 Ne pas l'utiliser pour :
-- les propriétés ou les réglages d'un élément (ticket, fichier, client) : prendre `Drawer` ;
+- ce qui tourne, ce qui arrive, ce qui est produit : prendre `ActivityPanel`, affiché d'office ;
+- les propriétés d'un élément (ticket, fichier, client) : prendre `Drawer` ;
 - une page entière : prendre `DetailPage`.
 
 ## Anatomie
-Fond de la surface, 28 px entre deux blocs. L'accent ponctue : l'arc, l'icône, l'état, les heures, l'avancement, l'action attendue. Tout le reste est neutre.
-1. **En-tête** : anneau de 56 px (piste `--line`, arc `--accent`) autour de l'icône ; nom en `--fs-xl` ; ligne d'état : `status` en `--accent-text`, puis `caption` en `--fg-2` ; action `subtle` à droite. Dessous, la mission (`description`).
-2. **Section** `ProfilePanel.Section` : titre `--fs-md` semi-gras, neutre.
-3. **Travaux** `ProfilePanel.Items` : titre, précision, action à droite ; trait d'avancement de 2 px facultatif ; description, erreur, suite au dépli. Ni icône ni cadre.
-4. **Rendez-vous** `ProfilePanel.Schedule` : l'heure à l'accent dans une colonne de 44 px ; le nom ; le jour ou l'état au bout de la ligne ; l'erreur dessous.
-5. **Le reste** `ProfilePanel.More` : un trait `--line`, puis une ligne de 32 px par sujet : nom, résumé, chevron.
-6. `ProfilePanel.Stats` : chiffres sur deux colonnes, dans un sujet déplié.
+20 px entre deux blocs, aucun titre obligatoire.
+1. **Bouton** `ProfilePanel.Button` : dans la barre du haut, à côté du nom ; bascule nommée « Régler {nom} ».
+2. **Identité** : carré de 44 px (icône blanche sur `color`, ou avatar de l'app), nom en `--fs-xl`, état à l'accent.
+3. **Mission** : texte, modifiable sur place.
+4. **Couleur** : le nuancier de `ColorPicker`, sans libellé visible.
+5. **Heures** `ProfilePanel.Hours` : une échelle de 24 heures de 6 px, un repère carré de 12 px par heure ; dessous, « 8:00 Relever les mails », l'heure à l'accent.
+6. **Étiquettes** `ProfilePanel.Tags` : 27 px, icône et nom ; un clic ouvre le menu ; « + » en ajoute.
+7. **Règles** `ProfilePanel.Rules` : une par ligne, le long d'un trait pâle de 2 px ; « + » en ajoute.
+8. **Section** `ProfilePanel.Section` : contenu propre à l'app, sous un titre discret.
+9. **Jauge** (`gauge`) : barre de 6 px, valeur en mots, action facultative.
 
 ## Variantes
-Aucune.
+Aucune. Sans fonction de réglage, chaque bloc se lit seulement.
 
 ## Options
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `name`, `icon` | `string`, `ReactNode` | — (obligatoires) | Identité. |
-| `status`, `caption` | `string` | aucun | État en mots, à l'accent ; suite neutre de la ligne. |
-| `description` | `string` | aucune | Mission. |
-| `gauge` | `ProfileGauge` | aucune | `label`, `value` (0 à 100), `valueText` : arc de l'anneau. |
-| `action` | `ProfileAction` | aucune | `label`, `onPress`, `disabledReason`. |
+| `status` | `string` | aucun | État en mots. |
+| `description`, `onDescriptionChange` | `string`, `(text) => void \| Promise` | aucun | Mission ; avec la fonction, elle se modifie sur place. |
+| `color`, `onColorChange`, `colors` | `string`, `(hex) => void`, `ColorOption[]` | aucun ; nuancier de `ColorPicker` | Couleur de l'identité. |
+| `gauge` | `ProfileGauge` | aucune | `label`, `value` (0 à 100), `valueText`, `action`. |
+| `Button` : `name`, `isSelected`, `onChange` | `string`, `boolean`, `(selected) => void` | — (obligatoires) | Ouvre et ferme la fiche. |
+| `Hours` : `label`, `items`, `onTimeChange` | `string`, `ProfileHour[]`, `(id, "08:15") => void` | — ; sans fonction, lecture | `id`, `title`, `time` (« 08:00 »), `meta`, `error`, `isFixed`, `onOpen`. |
+| `Tags` : `label`, `items`, `addMenu`, `addLabel` | `string`, `ProfileTag[]`, `ReactNode`, `string` | — ; pas de « + » | `id`, `label`, `icon`, `menu` (`DropdownMenu.Item`). |
+| `Rules` : `label`, `rules`, `onChange` | `string`, `string[]`, `(rules) => void \| Promise` | — ; sans fonction, lecture | La liste entière est rendue à chaque changement. |
 | `Section` : `title` | `string` | — (obligatoire) | Titre. |
-| `Items` : `items` | `ProfileItem[]` | — (obligatoire) | `id`, `title`, `meta`, `description`, `error`, `progress`, `action`, `isPending`, `details`. |
-| `Schedule` : `items` | `ProfileScheduleItem[]` | — (obligatoire) | `id`, `time`, `title`, `meta`, `error`, `details`. |
-| `More` : `label`, `items` | `string`, `ProfileMoreItem[]` | — (obligatoires) | `id`, `label`, `meta`, `isError`, `content`, `isDefaultOpen`. |
-| `Stats` : `items` | `ProfileStat[]` | — (obligatoire) | `id`, `value` (texte, ou `FormattedValue`), `label`. |
 
 ## Exclus
-- Pas d'aplat d'accent, pas de fond teinté, pas d'icône répétée devant chaque ligne.
-- Pas de point ni de pastille d'état : l'état se dit en mots. Seul le texte d'un échec prend `--danger`.
-- Pas d'onglets : le condensé se lit d'une traite.
-- Pas de dégradé, pas de couleur libre, ni `className` ni `style`.
+- Pas de ligne « sujet … valeur », pas de texte d'aide.
+- Pas de tâches, d'automatisations à lancer ni de fichiers : ils sont dans le suivi.
+- Pas de chiffres d'activité : ils vont sur une page.
+- Pas d'onglets, pas de bouton « Enregistrer » : chaque réglage part tout de suite.
+- Pas de `className` ni de `style`.
 
 ## États
-- Ligne : ordinaire ; `isPending` (attend l'utilisateur), action `primary` ; dépliée.
-- Sujet du reste : fermé (contenu non monté), ouvert, en panne (`isError`).
-- Chargement, vide et panne d'une section : l'app les écrit dans la section.
+- Lecture ; réglage en cours (celui d'`InlineEdit`) ; enregistrement refusé : la saisie reste ouverte, avec le message.
+- Heure : au repos, en glissement (l'heure écrite suit), fixe (`isFixed`), en échec (`error`).
 
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
-| Actions et jauge nommées ; aucun débordement à 272 px | verrouillé | `ParDefaut` |
-| Ligne à détails dépliée sur place ; échec lisible repliée | verrouillé | `LigneDepliable` |
-| Sujet fermé non monté ; dépli mémorisé d'un profil à l'autre | verrouillé | `Reste` |
+| Le bouton à côté du nom ouvre et ferme la fiche | réglable par l'app | `ParDefaut` |
+| Mission et couleur se règlent sur place | réglable par l'app (fonctions) | `MissionEtCouleur` |
+| Une heure se glisse au quart d'heure ; elle est donnée au relâché ; les lignes gardent leur place pendant le geste | verrouillé | `Heures` |
+| Une étiquette ouvre son menu ; « + » en ajoute | réglable par l'app (`menu`, `addMenu`) | `Etiquettes` |
+| Une règle vidée est retirée ; une règle abandonnée ne laisse rien | verrouillé | `Regles` |
+| Sans fonction, aucun contrôle | verrouillé | `LectureSeule` |
+| Rien ne déborde à 280 px | verrouillé | `Etroit` |
 
 ## Contenu
-Titres courts. État en mots. Un texte long passe à la ligne ; seuls le nom et le résumé d'un sujet du reste sont coupés.
+Titres et étiquettes courts. État en mots. Règles : une phrase chacune.
 
 ## Densité
-Textes et boutons suivent la densité.
+Textes et boutons suivent la densité ; étiquettes et échelle gardent leurs cotes.
 
 ## Clavier
-Tab : action de l'en-tête, puis lignes et actions de haut en bas. Entrée ou Espace déplie.
+- Tab suit l'ordre des blocs.
+- Repère d'heure : flèches, 15 minutes ; Page haut et Page bas, une heure ; Début et Fin.
+- Mission et règles : Entrée ou F2 ouvre, Mod+Entrée enregistre, Échap annule.
+- Étiquette : Entrée ou Espace ouvre le menu.
 
 ## Accessibilité
-- En-tête : région nommée par le nom (titre de niveau 2). Section : région nommée par son titre (niveau 3). Sujet ouvert : région à son nom.
-- Jauge : `meter`, valeur lue en mots. Avancement : décoratif, dit par `meta`. Action d'une ligne : « Voir : Une question attend ».
-- Couleurs forcées : arc en `Highlight`.
+- Région nommée par le nom (titre de niveau 2) ; section nommée par son titre (niveau 3).
+- Repère : `slider` nommé « Heure de {titre} », valeur lue en heure.
+- Étiquettes et règles : listes nommées par `label`.
+- Jauge : `meter`, valeur lue en mots. Couleurs forcées : `Highlight`.
 
 ## Taille d'écran
-De 240 px à la pleine largeur, sans défilement horizontal.
+De 280 px à la pleine largeur, sans défilement horizontal.
 
 ## Erreurs
-`error` d'une ligne, `isError` d'un sujet. La panne d'une section est écrite par l'app.
+`error` d'une heure ; une promesse rejetée par `onDescriptionChange` ou `Rules.onChange`.
 
 ## Placement
-Slot `detail` d'AppShell, ou zone `right` d'un `Workspace`.
+Zone `right` d'un `Workspace`, en onglet à côté du suivi, ouverte par `ProfilePanel.Button`.
 
 ## Composition
-`Button`, `Tooltip` (raison d'une action inactive).
+`Button`, `ColorPicker`, `DropdownMenu`, `IconButton`, `InlineEdit`.
 
 ## Décisions
-D-005, D-337, D-568, D-648, D-703, D-706, D-708
+D-005, D-337, D-568, D-648, D-703, D-706, D-708, D-785
 
 ## Questions ouvertes
 Aucune.
