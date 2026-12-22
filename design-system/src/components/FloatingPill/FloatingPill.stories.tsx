@@ -569,6 +569,41 @@ export const AgentsEnHaut: StoryObj<typeof FloatingAgents> = {
   },
 };
 
+const LOGO = `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#e4572e"/><path d="M7 12h10M12 7v10" stroke="#fff" stroke-width="3"/></svg>')}`;
+
+/** Agents personnalisés (D-722) : un logo de marque sur son disque clair, une icône blanche sur la couleur de l'agent. */
+export const AgentsPersonnalises: StoryObj<typeof FloatingAgents> = {
+  args: {
+    agents: [
+      { id: "service", name: "Service", logo: LOGO, isWorking: true },
+      { id: "veille", name: "Veille", icon: <Clock />, hue: "green", isWorking: true },
+      { id: "mails", name: "Mails", icon: <Pencil /> },
+    ],
+    onSelect: fn(),
+  },
+  render: (args) => (
+    <FloatingWindow>
+      <FloatingDock>
+        <FloatingAgents {...args} />
+        <FloatingPill name="Alfred" state={{ kind: "idle", message: "Je vous écoute" }} />
+      </FloatingDock>
+    </FloatingWindow>
+  ),
+  play: async ({ canvasElement }) => {
+    const top = within(canvasElement).getByRole("region", { name: "Agents" });
+    const face = (name: string) => within(top).getByRole("button", { name }).querySelector(".socle-avatar") as HTMLElement;
+    const service = face("Service, au travail");
+    await expect(service).toHaveAttribute("data-logo");
+    await expect(getComputedStyle(service).backgroundColor).toBe("rgb(255, 255, 255)");
+    await expect(service.querySelector("img")?.getBoundingClientRect().width).toBe(16);
+    // La couleur de l'agent remplace celle de la pastille ; sans couleur, rien ne change (D-714).
+    const veille = face("Veille, au travail");
+    const mails = face("Mails");
+    await expect(getComputedStyle(veille).backgroundColor).not.toBe(getComputedStyle(mails).backgroundColor);
+    await expect(getComputedStyle(veille).color).toBe("rgb(255, 255, 255)");
+  },
+};
+
 /** Agent en échec : anneau rouge fixe, nommé ; pendant un nouvel essai, l'anneau qui tourne passe devant (D-717). */
 export const AgentEnEchec: StoryObj<typeof FloatingAgents> = {
   args: {

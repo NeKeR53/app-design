@@ -5517,3 +5517,11 @@
 - Raison : validé le 2026-12-21 par l'utilisateur sur la maquette de la pastille (agents au-dessus du début de la barre) ; la spec disait encore « au centre ».
 - Options écartées : décaler les agents par mesure en JavaScript ; positionnement par ancre CSS (support inégal dans WKWebView) ; changer le centre par défaut (casserait OneApp).
 - Validation : output/taches-de-fond/p-vocal.png (dépôt Alfred, maquette validée)
+
+## D-722 — Logo de marque et couleur d'un agent
+- Date : 2026-12-22
+- Portée : Avatar, FloatingAgents
+- Décision : `Avatar` reçoit `logo` : un logo de marque dans ses couleurs, entier, à la taille de l'icône (14, 16, 20 px), centré sur un disque clair (`--avatar-logo-bg`) cerné d'un trait `--line`, dans tous les modes. `src` passe devant ; en erreur, l'icône, sinon les initiales. `FloatingAgent` reçoit `logo` (même rendu, contour `--float-line`) et `hue` : l'icône en blanc sur la teinte, assombrie en sombre comme une tuile (D-676). Sans ces options, rien ne change (D-713, D-714). Un agent libre reste désaturé ; l'agent choisi reste inversé (D-710).
+- Raison : un agent lié à un service (Telegram, Gmail, Jira) doit pouvoir porter le logo de la marque, et chaque agent sa couleur. Demande de l'utilisateur, maquette validée le 2026-12-22 (dépôt Alfred, output/personnalisation-agent/).
+- Options écartées : image qui remplit le cercle (`src`) : un logo carré est rogné ; logo sur le fond de la pastille : une marque sombre disparaît ; couleur libre : hors des teintes d'identité (D-466).
+- Validation : docs/validation/components/Personnalisation-agent-v1/ (captures de la maquette d’Alfred, validée par l’utilisateur le 2026-12-22)

@@ -674,6 +674,12 @@
   background-color: color-mix(in oklab, var(--hue) var(--avatar-tint), var(--surface));
   color: color-mix(in oklab, var(--hue) var(--avatar-ink), var(--fg));
 }
+/* Logo de marque (D-722) : disque clair cerné d'un trait, dans tous les modes, pastille comprise ; le logo garde ses couleurs. */
+:root .socle-avatar.socle-avatar[data-logo],
+:root .socle-float-face .socle-avatar.socle-avatar[data-logo] {
+  background-color: var(--avatar-logo-bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
 /* Pastille (D-713, D-714) : rendu validé, avec ou sans la couleur teintée. Le texte secondaire suit le fond plus clair. */
 .socle-float {
   --fg: #f4f5f8;
@@ -701,6 +707,15 @@
 :root .socle-float-face[data-agent] .socle-avatar.socle-avatar {
   background-color: var(--float-face-agent);
 }
+/* Agent à sa couleur (D-722) : la teinte donnée par l'app, assombrie en sombre comme une tuile, icône blanche. */
+:root .socle-float-face[data-agent][data-hue] .socle-avatar.socle-avatar:not([data-logo]) {
+  background-color: color-mix(in oklab, var(--hue) var(--tile-mix), var(--tile-shade));
+  color: var(--tile-fg);
+}
+:root .socle-float-face[data-agent] .socle-avatar.socle-avatar[data-logo] {
+  background-color: var(--avatar-logo-bg);
+  box-shadow: inset 0 0 0 1px var(--float-line);
+}
 .socle-float-face .socle-avatar svg {
   width: 13px;
   height: 13px;
@@ -721,7 +736,8 @@
 .socle-float-task:hover .socle-float-task-actions,
 .socle-float-task:focus-within .socle-float-task-actions { opacity: 1; }
 /* Agent choisi dans la pastille (D-710) : clair sur sombre, avec ou sans la couleur teintée. */
-:root .socle-agent-chosen .socle-float-face .socle-avatar.socle-avatar {
+:root .socle-agent-chosen .socle-float-face .socle-avatar.socle-avatar,
+:root .socle-agent-chosen .socle-float-face[data-agent][data-hue] .socle-avatar.socle-avatar:not([data-logo]) {
   background-color: var(--fg);
   color: #1c1e24;
 }

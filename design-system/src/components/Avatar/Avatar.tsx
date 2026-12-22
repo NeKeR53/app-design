@@ -1,6 +1,6 @@
 /*
  * Avatar : image, initiales ou icône, sur fond neutre, ou teinté (`color="tinted"`). Spec : Avatar.spec.md. Décisions : D-163,
- * D-468, D-552, D-692.
+ * D-468, D-552, D-692, D-722.
  */
 import { useState, type ReactNode } from "react";
 import { Button } from "react-aria-components/Button";
@@ -32,12 +32,24 @@ export interface AvatarProps {
    * assistant fourni par l'app. 14, 16 ou 20 px selon la taille.
    */
   icon?: ReactNode;
+  /**
+   * Logo de marque (D-722) : adresse d'une image, montrée dans ses couleurs, entière, à la taille d'une icône (14, 16 ou
+   * 20 px), centrée sur un disque clair cerné d'un trait. Pour un compte ou un agent lié à un service (Telegram,
+   * Gmail…). `src` passe devant ; un logo qui ne charge pas laisse la place à l'icône, sinon aux initiales.
+   */
+  logo?: string;
 }
 
 const ICON = {
   sm: "[&>svg]:size-3.5",
   md: "[&>svg]:size-4",
   lg: "[&>svg]:size-5",
+} as const;
+
+const LOGO = {
+  sm: "size-3.5",
+  md: "size-4",
+  lg: "size-5",
 } as const;
 
 const SIZE = {
@@ -57,13 +69,15 @@ export function initials(name: string): string {
 }
 
 /** Cercle de 24, 32 ou 40 px : l'image, ou les initiales sur fond neutre (D-163). */
-export function Avatar({ name, src, size = "md", onPress, label, hue, icon }: AvatarProps) {
+export function Avatar({ name, src, size = "md", onPress, label, hue, icon, logo }: AvatarProps) {
   const [failed, setFailed] = useState<string | null>(null);
   const showImage = src && failed !== src;
+  const showLogo = !showImage && logo && failed !== logo;
   const avatar = (
     <span
       role="img"
       aria-label={name}
+      data-logo={showLogo || undefined}
       {...hueStyle(hue ?? hueOf(name))}
       className={cx(
         "socle-avatar inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-(--avatar-bg,var(--field)) font-sans leading-none font-semibold text-fg select-none",
@@ -72,6 +86,8 @@ export function Avatar({ name, src, size = "md", onPress, label, hue, icon }: Av
     >
       {showImage ? (
         <img src={src} alt="" className="block size-full object-cover" onError={() => setFailed(src)} />
+      ) : showLogo ? (
+        <img src={logo} alt="" draggable={false} className={cx("block object-contain", LOGO[size])} onError={() => setFailed(logo)} />
       ) : icon ? (
         <span aria-hidden className={cx("inline-grid place-items-center", ICON[size])}>
           {icon}

@@ -1,17 +1,17 @@
 # Avatar
-Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.1.0 ; `hue` et `icon` : 3.15.0 (D-692), par délégation de l'utilisateur
-Validation : docs/validation/components/Display-v1.html (par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Sidebar-entite-v1.html (D-692)
+Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.1.0 ; `hue` et `icon` : 3.15.0 (D-692), par délégation de l'utilisateur ; `logo` : 7.12.0 (D-722)
+Validation : docs/validation/components/Display-v1.html (par délégation de l'utilisateur, 2026-11-23), docs/validation/components/Sidebar-entite-v1.html (D-692), maquette de la personnalisation d'un agent validée par l'utilisateur le 2026-12-22 (D-722)
 
 ## Rôle
 Représenter une personne (ou un compte) par son image ou ses initiales, à côté de son nom.
 Ne pas l'utiliser pour :
 - une icône d'élément ou une vignette de fichier : visuel `icon` ou `thumbnail` de List (D-069) ;
-- un logo d'app ou de marque.
+- le logo d'une app seule, sans identité (en-tête, écran d'accueil) ; le logo de marque d'un compte ou d'un agent lié à un service, si : `logo` (D-722).
 
 ## Anatomie
 1. Cercle (obligatoire), 24, 32 ou 40 px.
 2. Image (facultative), qui remplit le cercle.
-3. Initiales (à défaut d'image), `--fw-semibold`, `--fg`, sur fond neutre `--field` (D-163) ; ou une icône (`icon`), à la place des initiales, pour une identité qui n'est pas une personne nommée, comme un assistant fourni par l'app (D-692).
+3. Initiales (à défaut d'image), `--fw-semibold`, `--fg`, sur fond neutre `--field` (D-163) ; ou une icône (`icon`), à la place des initiales, pour une identité qui n'est pas une personne nommée, comme un assistant fourni par l'app (D-692) ; ou un logo de marque (`logo`) dans ses couleurs, entier, à la taille de l'icône, sur un disque clair `--avatar-logo-bg` cerné d'un trait `--line`, dans tous les modes (D-722).
 
 ## Variantes
 Une seule, à fond neutre. Dans la sidebar, le fond passe à `--selected` pour rester visible sur `--surface-side` (D-169).
@@ -25,7 +25,9 @@ Une seule, à fond neutre. Dans la sidebar, le fond passe à `--selected` pour r
 | `onPress` | `() => void` | aucune | Action au clic (D-552) : l'avatar devient un bouton rond, sans fond au survol ni à la pression. |
 | `hue` | `Hue` | tirée du nom | Teinte d'identité, visible en `color="tinted"` (D-692). L'app la tire de l'identifiant (`hueOf(id)`) pour qu'elle ne change pas avec le nom. |
 | `icon` | `ReactNode` | aucune | Icône à la place des initiales, sans image (D-692) : 14, 16 ou 20 px selon la taille. |
-| `label` | `string` | `name` | Avec `onPress` : nom de l'action, nom accessible et info-bulle (« Responsable : Camille Martin, changer »). |
+| `logo` | `string` | aucune | Adresse d'un logo de marque (D-722) : 14, 16 ou 20 px selon la taille, sur un disque clair cerné. `src` passe devant ; en erreur, l'icône, sinon les initiales. |
+| `label` | `string` | `name` | Logo de marque : dans ses couleurs, taille d'icône, disque clair cerné ; en erreur, l'icône ou les initiales (D-722) | réglable par app (`logo`) | `Logo` |
+| Avec `onPress` : nom de l'action, nom accessible et info-bulle (« Responsable : Camille Martin, changer »). |
 
 ## Exclus
 - Pas de fond teinté calculé à partir du nom (D-163), sauf quand l'app est en `color="tinted"` : teinte stable tirée du nom (D-468), ou donnée par l'app (`hue`, D-692).
@@ -33,7 +35,7 @@ Une seule, à fond neutre. Dans la sidebar, le fond passe à `--selected` pour r
 - Pas d'IconButton autour d'un avatar : son fond carré au survol et à la pression déborde du cercle (D-552). Utiliser `onPress`.
 
 ## États
-Avec image ; sans image (initiales, ou icône) ; image en erreur (initiales, ou icône).
+Avec image ; avec logo ; sans image (initiales, ou icône) ; image ou logo en erreur (initiales, ou icône).
 
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |

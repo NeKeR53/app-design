@@ -32,6 +32,7 @@ import { BookOpen, Check, Clock, ExternalArrow, FileText, Mic, Pencil, Search, X
 import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { Avatar } from "../Avatar/Avatar";
+import type { Hue } from "../../lib/hue";
 import { Badge, type StatusTone } from "../Badge/Badge";
 import { Button } from "../Button/Button";
 
@@ -165,6 +166,13 @@ export interface FloatingAgent {
   avatarSrc?: string;
   /** Icône à la place des initiales, comme `Avatar` : le métier de l'agent. */
   icon?: ReactNode;
+  /** Logo de marque, comme `Avatar` (D-722) : dans ses couleurs, sur un disque clair. Passe devant `icon`. */
+  logo?: string;
+  /**
+   * Couleur de l'agent (D-722) : son icône en blanc sur cette teinte, assombrie en sombre. Sans elle, la couleur de
+   * la pastille (D-714). Sans effet sur un logo.
+   */
+  hue?: Hue;
   /** Signe d'activité à la place de l'avatar : une activité de l'assistant lui-même. */
   sign?: Exclude<FloatingActivityKind, "working">;
   /** Niveaux du son, avec `sign="listening"`. */
@@ -296,10 +304,10 @@ function FailedRing() {
 }
 
 /** Avatar : l'accent pour l'assistant, une teinte de l'accent pour un agent (D-714). */
-function Face({ name, avatarSrc, icon, isAgent = false }: { name: string; avatarSrc?: string | undefined; icon?: ReactNode; isAgent?: boolean }) {
+function Face({ name, avatarSrc, icon, logo, hue, isAgent = false }: { name: string; avatarSrc?: string | undefined; icon?: ReactNode; logo?: string | undefined; hue?: Hue | undefined; isAgent?: boolean }) {
   return (
-    <span data-agent={isAgent || undefined} className="socle-float-face inline-flex shrink-0">
-      <Avatar name={name} {...(avatarSrc ? { src: avatarSrc } : {})} {...(icon ? { icon } : {})} />
+    <span data-agent={isAgent || undefined} data-hue={(isAgent && hue) || undefined} className="socle-float-face inline-flex shrink-0">
+      <Avatar name={name} {...(avatarSrc ? { src: avatarSrc } : {})} {...(icon ? { icon } : {})} {...(logo ? { logo } : {})} {...(hue ? { hue } : {})} />
     </span>
   );
 }
@@ -700,7 +708,7 @@ function AgentFace({ agent, onSelect, isSelected }: { agent: FloatingAgent; onSe
       <ActivitySign activity={{ id: agent.id, kind: agent.sign, label: agent.name, ...(agent.levels ? { levels: agent.levels } : {}) }} />
     </span>
   ) : (
-    <Face name={agent.name} avatarSrc={agent.avatarSrc} icon={agent.icon} isAgent />
+    <Face name={agent.name} avatarSrc={agent.avatarSrc} icon={agent.icon} logo={agent.logo} hue={agent.hue} isAgent />
   );
   const content = (
     <>

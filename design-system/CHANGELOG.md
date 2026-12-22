@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.12.0] — 2026-12-22
+
+### Ajouté
+- `Avatar` : `logo`, un logo de marque dans ses couleurs, à la taille de l'icône, sur un disque clair cerné. `FloatingAgents` : `logo` et `hue` par agent, l'icône en blanc sur la couleur de l'agent (D-722).
+
 ## [7.11.0] — 2026-12-22
 
 ### Ajouté

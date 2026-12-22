@@ -150,6 +150,7 @@
   --step-current: color-mix(in oklab, var(--accent) 9%, var(--surface-group)); /* étape en cours d'un parcours */
   --tile-fg: #ffffff;           /* icône sur une tuile teintée */
   --tile-shade: #000000;        /* couleur mêlée à la teinte d'une tuile, en sombre */
+  --avatar-logo-bg: #ffffff;    /* disque d'un logo de marque dans un avatar (D-722) */
   --tile-mix: 100%;             /* part de la teinte dans le fond d'une tuile */
 
   --row-selected: var(--selected);       /* ligne choisie d'une liste ou d'un tableau (D-468) */

@@ -57,6 +57,8 @@ export const Initiales: Story = {
   },
 };
 
+const LOGO = `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#e4572e"/><path d="M7 12h10M12 7v10" stroke="#fff" stroke-width="3"/></svg>')}`;
+
 /** Image fournie ; une image qui ne charge pas laisse la place aux initiales. */
 export const Image: Story = {
   render: () => (
@@ -115,5 +117,30 @@ export const IconeEtTeinte: Story = {
     // La teinte imposée passe devant celle du nom.
     await expect(assistant.getAttribute("style")).toContain("--hue-teal");
     await expect(c.getByRole("img", { name: "Veille clients" }).getAttribute("style")).toContain("--hue-orange");
+  },
+};
+
+/** Logo de marque (D-722) : dans ses couleurs, à la taille d'une icône, sur un disque clair cerné ; en erreur, l'icône ou les initiales. */
+export const Logo: Story = {
+  render: () => (
+    <div className="flex items-center gap-3">
+      <Avatar name="Service" size="sm" logo={LOGO} />
+      <Avatar name="Service" size="md" logo={LOGO} />
+      <Avatar name="Service lg" size="lg" logo={LOGO} />
+      <Avatar name="Logo absent" size="md" logo="data:image/png;base64,invalide" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const [sm, md] = c.getAllByRole("img", { name: "Service" });
+    const lg = c.getByRole("img", { name: "Service lg" });
+    // Le logo garde sa taille d'icône, entier, centré : 14, 16 et 20 px.
+    await expect(sm?.querySelector("img")?.getBoundingClientRect().width).toBe(14);
+    await expect(md?.querySelector("img")?.getBoundingClientRect().width).toBe(16);
+    await expect(lg.querySelector("img")?.getBoundingClientRect().width).toBe(20);
+    await expect(md).toHaveAttribute("data-logo");
+    await expect(getComputedStyle(md as Element).backgroundColor).toBe("rgb(255, 255, 255)");
+    await waitFor(() => expect(c.getByRole("img", { name: "Logo absent" })).toHaveTextContent("LA"));
+    await expect(c.getByRole("img", { name: "Logo absent" })).not.toHaveAttribute("data-logo");
   },
 };

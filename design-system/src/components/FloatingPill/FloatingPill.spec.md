@@ -1,7 +1,7 @@
 # FloatingPill, FloatingAnswer, FloatingAgents, FloatingDock, FloatingTasks, FloatingCard et FloatingWindow
-Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0 ; conversation à la voix depuis 3.17.0 ; texte préparé de la carte depuis 3.18.0 ; activités sans dépli depuis 5.0.0 ; deux étages depuis 7.0.0 ; largeur fixe, avatars et tâches depuis 7.1.0 ; réponse longue depuis 7.2.0 ; cotes de la maquette et fenêtre depuis 7.4.0 ; pastille fine et `FloatingAnswer` depuis 7.6.0 ; agent en échec depuis 7.7.0
+Statut : validé (2026-12-19) — Version : depuis 3.13.0 ; activités depuis 3.14.0 ; conversation à la voix depuis 3.17.0 ; texte préparé de la carte depuis 3.18.0 ; activités sans dépli depuis 5.0.0 ; deux étages depuis 7.0.0 ; largeur fixe, avatars et tâches depuis 7.1.0 ; réponse longue depuis 7.2.0 ; cotes de la maquette et fenêtre depuis 7.4.0 ; pastille fine et `FloatingAnswer` depuis 7.6.0 ; agent en échec depuis 7.7.0 ; logo et couleur d'un agent depuis 7.12.0
 Stabilité : expérimental (D-708)
-Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités, FloatingPill-v3.html pour la conversation à la voix, FloatingPill-v4.html pour le texte préparé, FloatingPill-v5.html pour la ligne large (remplacée), FloatingPill-v6.html pour les deux étages, FloatingPill-v7.html pour la largeur fixe, les avatars et les tâches (option A choisie par l'utilisateur), FloatingPill-v7-maquette.html pour la maquette exacte, remplacée ; FloatingPill-v9-fine.html fait foi (D-716), FloatingPill-v10-echec.html pour l'agent en échec (D-717) (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
+Validation : docs/validation/components/FloatingPill-v1.html, FloatingPill-v2.html pour les activités, FloatingPill-v3.html pour la conversation à la voix, FloatingPill-v4.html pour le texte préparé, FloatingPill-v5.html pour la ligne large (remplacée), FloatingPill-v6.html pour les deux étages, FloatingPill-v7.html pour la largeur fixe, les avatars et les tâches (option A choisie par l'utilisateur), FloatingPill-v7-maquette.html pour la maquette exacte, remplacée ; FloatingPill-v9-fine.html fait foi (D-716), FloatingPill-v10-echec.html pour l'agent en échec (D-717), maquette de la personnalisation d'un agent validée par l'utilisateur le 2026-12-22 (D-722) (par délégation de l'utilisateur, 2026-12-19 et 2026-12-20)
 
 ## Rôle
 Un assistant parle à l'utilisateur **hors de la fenêtre de l'app** : une pastille posée au bas de l'écran, dans une fenêtre transparente sans bordure, toujours au premier plan (D-684). `FloatingPill` est la capsule d'une ligne : écoute, saisie, réflexion, parole, fait, demande. Pendant une conversation à la voix qui dure, l'écoute, la réflexion et la parole portent leurs actions (« Terminer ») (D-694). `FloatingCard` est la carte de question qui sort de la pastille et grandit vers le haut (D-685) ; elle peut porter un texte préparé sous la question, une réponse à dire par exemple (D-695). L'état `activity` montre une activité en arrière-plan sur deux lignes courtes, avec ses actions (D-690, D-707). `FloatingAgents` est l'étage du haut : un avatar par agent, avec un anneau qui tourne quand il travaille (D-709). Quand l'utilisateur parle à l'assistant, l'activité de l'assistant y monte : rien n'est jamais masqué (D-707). `FloatingTasks` montre les tâches en cours d'un agent, au clic sur son avatar (D-709).
@@ -25,7 +25,7 @@ Largeurs (D-716) : la barre est aussi large que son contenu, de `--float-bar-w` 
 
 `FloatingAnswer` (D-716) : 40 px de haut sur une ligne, rayon 16 px, sans avatar : la barre dit déjà qui parle. Message, coche si c'est fait, compteur, « Annuler », actions à icône. `isLive` : les mots de l'utilisateur, cinq lignes au plus, la fin reste visible.
 
-`FloatingAgents` (D-707, D-709, D-714) : 8 px au-dessus de la barre, sans barre ni fond : les avatars de 28 px (`--float-face-agent`, contour), écart 10 px. Dans un `FloatingDock`, ils s'alignent sur le début de la barre (à gauche) ; seuls, ils sont au centre (D-721). La rangée passe à la ligne et ne défile jamais. Agent au travail : anneau de 2 px `--float-ring` sur sa piste `--float-ring-track`, qui tourne en 1,1 s. Agent en échec : anneau rouge fixe (`--danger`), jamais sur l'assistant (D-717). Agent libre : désaturé. Agent choisi : avatar inversé (D-710). Le nom est l'info-bulle et le nom accessible.
+`FloatingAgents` (D-707, D-709, D-714) : 8 px au-dessus de la barre, sans barre ni fond : les avatars de 28 px (`--float-face-agent`, contour), écart 10 px. Dans un `FloatingDock`, ils s'alignent sur le début de la barre (à gauche) ; seuls, ils sont au centre (D-721). La rangée passe à la ligne et ne défile jamais. Agent au travail : anneau de 2 px `--float-ring` sur sa piste `--float-ring-track`, qui tourne en 1,1 s. Agent en échec : anneau rouge fixe (`--danger`), jamais sur l'assistant (D-717). Agent libre : désaturé. Agent choisi : avatar inversé (D-710). Agent personnalisé (D-722) : un logo de marque (`logo`) dans ses couleurs sur un disque clair ; ou une couleur (`hue`) : l'icône en blanc sur la teinte, assombrie comme une tuile ; sans elle, la couleur de la pastille (D-714). Le nom est l'info-bulle et le nom accessible.
 
 `FloatingDock` (D-721) : la barre et ses agents. Largeur de la barre ; les avatars au-dessus de son début, 8 px plus haut (en dessous si `grows="down"`). La rangée d'avatars passe à la ligne sans élargir la barre : la barre ne bouge pas quand un agent arrive.
 
@@ -94,7 +94,7 @@ Tous les états : `icon?`, l'avatar de celui qui parle ou travaille (D-709).
 `FloatingAgents`
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `agents` | `FloatingAgent[]` | — (obligatoire) | `{ id, name, isWorking?, isFailed? (D-717 ; `isWorking` passe devant), avatarSrc?, icon?, sign?: FloatingActivityKind, levels? }`. Vide : rien ne s'affiche. |
+| `agents` | `FloatingAgent[]` | — (obligatoire) | `{ id, name, isWorking?, isFailed? (D-717 ; `isWorking` passe devant), avatarSrc?, icon?, logo? (D-722, passe devant `icon`), hue? (D-722), sign?: FloatingActivityKind, levels? }`. Vide : rien ne s'affiche. |
 | `onSelect` | `(id) => void` | aucune | Clic : l'app montre les tâches de l'agent. Sans elle, l'élément ne se clique pas. |
 | `selectedId` | `string \| null` | aucun | Élément dont les tâches sont montrées. |
 
@@ -147,7 +147,7 @@ Tous les états : `icon?`, l'avatar de celui qui parle ou travaille (D-709).
 | `isDisabled` | `boolean` | `false` | Réponse impossible pour l'instant. |
 
 ## Exclus
-- Pas de couleur claire : la surface reste sombre dans les deux modes (D-683). Pas de thème d'organisation ni de surface teintée dans la portée sombre ; l'accent de l'app, si ; les avatars ont deux couleurs fixes (D-713).
+- Pas de couleur claire : la surface reste sombre dans les deux modes (D-683). Pas de thème d'organisation ni de surface teintée dans la portée sombre ; l'accent de l'app, si ; les avatars ont deux couleurs fixes (D-713), sauf la couleur ou le logo qu'un agent reçoit de l'app (D-722).
 - Pas de coupe de texte (« … ») dans la carte : le texte va à la ligne (D-685). La transcription en direct est la seule exception : au-delà de cinq lignes, la fin reste visible (D-709).
 - Pas d'ombre portée : la fenêtre, ajustée au contenu, la couperait en un fond flou sous la surface (D-705).
 - Pas de flou CSS (`backdrop-filter`) : la fenêtre transparente prend l'effet du système si l'app le veut.
@@ -196,6 +196,7 @@ Tous les états : `icon?`, l'avatar de celui qui parle ou travaille (D-709).
 | Activité avec avancement, sans action | réglable par l'app | `ActiviteAvancement` |
 | Un signe par genre ; l'icône bat (`socle-pulse`) | verrouillé | `ActiviteGenres` |
 | Agents en haut, activité en bas ; anneau de celui qui travaille ; clic : `onSelect` | réglable par l'app | `AgentsEnHaut` |
+| Logo de marque sur disque clair ; couleur de l'agent, icône blanche (D-722) | réglable par l'app (`logo`, `hue`) | `AgentsPersonnalises` |
 | Agent en échec : anneau rouge fixe, nommé ; au travail, l'anneau qui tourne passe devant (D-717) | réglable par l'app (`isFailed`) | `AgentEnEchec` |
 | Barre au bord fixe, réponses et agents au-dessus ; en haut de l'écran, ordre inversé (D-713) | réglable par l'app (`grows`) | `FenetreVersLeHaut`, `FenetreVersLeBas` |
 | Dans un `FloatingDock`, les agents s'alignent sur le début de la barre, qui ne bouge pas (D-721) | réglable par l'app (`FloatingDock`) | `AgentsAuDebutDeLaBarre` |
