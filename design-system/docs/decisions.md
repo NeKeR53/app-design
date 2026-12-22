@@ -5575,3 +5575,15 @@
 - Raison : demande de l'utilisateur (2026-12-22) : « j'ai l'impression que l'avatar d'Alfred n'est pas du tout aligné », « c'est pas pixel-pixel », puis « tu mets la même taille, assez grosse, et tu les rapproches ». Avec 24 et 28 px, D-725 alignait les bords gauches mais décalait les centres de 2 px et les bords droits de 4 px ; l'icône de 13 px tombait à un demi-pixel.
 - Options écartées : 24 px pour tous (la demande est « assez grosse ») ; 32 px, exact à 125 % mais l'anneau recouvre le bord ; une rangée qui défile (la spec l'interdit) ; un « +8 » (cache des agents).
 - Validation : principe validé par l'utilisateur ; planche avant / après et mesures en pixels dans le dépôt Alfred, output/pastille-alignee/. Stories `AgentsAlignesSurLAvatar`, `AgentsAlignesVersLeBas`, `BeaucoupDAgents`.
+
+## D-782 — FileThumbnail : un fichier produit est une vignette
+- Date : 2026-12-22
+- Portée : nouveau composant `FileThumbnail`, `FileThumbnailGrid`. Version majeure 8.0.0.
+- Décision :
+  - Un fichier produit se montre en vignette : un dessin de sa sorte, son nom dessous. Une image se montre elle-même.
+  - Le même objet sert à deux endroits : dans le fil, à droite du texte (`size="sm"`, 150 px), et dans le suivi, en grille.
+  - Un clic ouvre le fichier dans la zone droite. Ouvert, il porte un trait à l'accent.
+  - Un fichier nouveau se pose en 460 ms dans la grille ; les autres glissent.
+- Raison : le nom seul ne dit ni la sorte du fichier ni qu'il s'ouvre.
+- Options écartées : une ligne avec icône, taille et date (retour au « libellé : valeur ») ; étendre `ImageThumbnail` (elle agrandit sur place, elle n'ouvre pas à droite) ; étendre `AttachmentChip` (une pièce avant l'envoi).
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `Sortes`, `ADroiteDuTexte`, `Etats`, `Arrivee`.

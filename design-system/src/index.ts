@@ -364,6 +364,10 @@ export { AttachmentChip, AttachmentList } from "./components/AttachmentChip/Atta
 export type { AttachmentChipProps, AttachmentListProps, AttachmentKind, AttachmentStatus } from "./components/AttachmentChip/AttachmentChip";
 export { ImageThumbnail, ImageGallery, ImageViewerScope } from "./components/ImageThumbnail/ImageThumbnail";
 export type { ImageThumbnailProps, ImageGalleryProps, ImageViewerScopeProps, ImageGalleryItem, ImageGalleryGroup, ImageSource, ImageShape } from "./components/ImageThumbnail/ImageThumbnail";
+/* Fichier produit, en vignette (D-782). */
+export { FileThumbnail, FileThumbnailGrid } from "./components/FileThumbnail/FileThumbnail";
+export type { FileThumbnailProps, FileThumbnailItem, FileThumbnailGridProps } from "./components/FileThumbnail/FileThumbnail";
+export type { FileKind } from "./components/FileThumbnail/fileKind";
 /* Relevé de conversation, travail de l'agent, question de l'agent (D-375 à D-377). */
 export { ChatTranscript } from "./components/ChatTranscript/ChatTranscript";
 export type { ChatTranscriptProps } from "./components/ChatTranscript/ChatTranscript";
