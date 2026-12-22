@@ -11,6 +11,7 @@ import { Button } from "react-aria-components/Button";
 import { Checkbox } from "react-aria-components/Checkbox";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
+import { useArrival } from "../../lib/listMotion";
 import { ErrorBanner, highlight, LoadError, NoResults, ReloadBar, type ResultsStateProps } from "../../lib/results";
 import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronRight, Minus } from "../../icons";
 import { Spinner } from "../Spinner/Spinner";
@@ -427,6 +428,7 @@ function TableView<T extends { id: string }>({
   // React Aria ne pose `aria-expanded` que dans un arbre : on le pose sur chaque ligne de groupe,
   // à chaque changement des lignes (React Aria les monte dans un second temps).
   const boxRef = useRef<HTMLDivElement>(null);
+  useArrival(boxRef, rows.length > 0);
   const grouped = Boolean(groupBy);
   useLayoutEffect(() => {
     const box = boxRef.current;

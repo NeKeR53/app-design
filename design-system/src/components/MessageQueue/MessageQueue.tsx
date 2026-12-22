@@ -8,6 +8,7 @@ import { Button } from "react-aria-components/Button";
 import { ArrowUp, Clock, Pencil, X } from "../../icons";
 import { ChatDockContext } from "../../lib/chatDock";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
+import { leavingRef, noteDeparture } from "../../lib/listMotion";
 import { useReorder } from "../../lib/reorder";
 import { useMessages } from "../../provider/SocleProvider";
 import { MentionText } from "../MentionInput/MentionInput";
@@ -39,6 +40,12 @@ export interface MessageQueueProps {
   onChangeText?: (id: string, text: string) => void;
   isDisabled?: boolean;
 }
+
+/** Une ligne qui part se replie, et sa bulle, si elle arrive dans la conversation, part d'elle (D-816). */
+const rowRef = (el: HTMLElement | null) => {
+  const leave = leavingRef(el);
+  return leave && (() => { noteDeparture(el); leave(); });
+};
 
 /** Bouton d'une ligne : 28 px, icône de 15 px, info-bulle. */
 function RowAction({ icon, label, onPress, isDisabled }: { icon: ReactElement; label: string; onPress: () => void; isDisabled: boolean }) {
@@ -117,6 +124,7 @@ function MessageQueueView({ items, onReorder, onEdit, onRemove, onSendNow, onCha
 
   return (
     <section
+      ref={leavingRef}
       aria-label={m.queueLabel(items.length)}
       aria-describedby={hintId}
       data-message-queue=""
@@ -131,6 +139,7 @@ function MessageQueueView({ items, onReorder, onEdit, onRemove, onSendNow, onCha
           return (
             <li
               key={item.id}
+              ref={rowRef}
               // Focus au clavier : Alt + flèches déplacent, Entrée modifie.
               tabIndex={isEditing ? -1 : 0}
               aria-label={item.text}

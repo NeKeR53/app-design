@@ -3,7 +3,7 @@
  * licence Apache 2.0. Spec : List.spec.md. Décisions : D-068 à D-070, D-084 à D-087, D-517 (réordonner).
  */
 import { RowActions } from "../../lib/rowActivity";
-import { memo, type MemoExoticComponent, type ReactNode } from "react";
+import { memo, type MemoExoticComponent, type ReactNode, useRef } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { GridList, GridListHeader, GridListItem, GridListSection } from "react-aria-components/GridList";
 import { DropIndicator, useDragAndDrop } from "react-aria-components/useDragAndDrop";
@@ -11,6 +11,7 @@ import { ListLayout, Virtualizer } from "react-aria-components/Virtualizer";
 import { Button } from "react-aria-components/Button";
 import { Checkbox } from "react-aria-components/Checkbox";
 import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
+import { useArrival } from "../../lib/listMotion";
 import { ErrorBanner, highlight, LoadError, NoResults, ReloadBar, RetryButton, type ResultsStateProps } from "../../lib/results";
 import { Check, CircleHelp, GripVertical } from "../../icons";
 import { IconButton } from "../IconButton/IconButton";
@@ -171,6 +172,8 @@ function ListView({
 }: ListProps) {
   const m = useMessages();
   const all = groups ? groups.flatMap((g) => g.items) : (items ?? []);
+  const boxRef = useRef<HTMLDivElement>(null);
+  useArrival(boxRef, all.length > 0);
   // Boutons toujours visibles (D-664, D-667) : la colonne garde la place de l'élément qui en a le plus (deux au plus).
   const actionsOfItem = (it: ListItemData): ListItemAction[] => {
     const value = itemAction?.(it);
@@ -338,6 +341,7 @@ function ListView({
 
   return (
     <div
+      ref={boxRef}
       // Repère d'une liste à traits (les Réglages ne l'accolent plus, D-671).
       {...(dividers ? { "data-edge-content": "" } : {})}
       className="socle-box relative flex min-h-0 flex-1 flex-col font-sans text-md text-fg"

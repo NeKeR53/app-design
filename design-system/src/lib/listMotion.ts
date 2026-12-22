@@ -66,3 +66,114 @@ export function useListMotion(ref: RefObject<HTMLElement | null>, ids: readonly 
     }
   }, [ref, key, enter]);
 }
+
+/** Nom des mouvements du premier affichage : les stories les terminent avant de mesurer (`.storybook/preview.tsx`). */
+const ARRIVAL = "socle-arrival";
+
+/** Lignes animées à l'arrivée d'une liste, et retard d'une ligne à la suivante. */
+const ARRIVAL_ROWS = 15;
+const ARRIVAL_STEP = 24;
+
+/**
+ * Une liste arrive ligne par ligne (D-816), une seule fois, quand elle a ses premières lignes. Un rafraîchissement, un
+ * filtre ou un défilement ne rejoue rien. `ready` : les lignes sont là.
+ */
+export function useArrival(ref: RefObject<HTMLElement | null>, ready: boolean) {
+  const played = useRef(false);
+  useLayoutEffect(() => {
+    if (!ready || played.current) return;
+    played.current = true;
+    if (prefersLessMotion()) return;
+    // Les lignes d'une collection React Aria arrivent dans un second rendu, synchrone : la micro-tâche passe après lui,
+    // et avant l'affichage.
+    queueMicrotask(() => {
+      let i = 0;
+      for (const row of ref.current?.querySelectorAll<HTMLElement>('[role="row"]') ?? []) {
+        if (i === ARRIVAL_ROWS || typeof row.animate !== "function") break;
+        if (row.querySelector('[role="columnheader"]')) continue;
+        // Du haut : une ligne décalée vers le bas ferait apparaître une barre de défilement le temps du mouvement.
+        row.animate([{ opacity: 0, transform: "translateY(-8px)" }, {}], { id: ARRIVAL, duration: 260, delay: i * ARRIVAL_STEP, easing: MOTION_EASE, fill: "backwards" });
+        i += 1;
+      }
+    });
+  }, [ref, ready]);
+}
+
+/**
+ * Ce qui quitte la saisie (plan, message en attente, question) se replie au lieu de disparaître (D-816) : une copie
+ * inerte prend sa place, puis s'efface. Elle ne dure que le mouvement ; l'élément, lui, est déjà parti.
+ */
+function leave(el: HTMLElement) {
+  const parent = el.parentNode;
+  const next = el.nextSibling;
+  const height = el.offsetHeight;
+  if (!parent || !height || typeof el.animate !== "function" || prefersLessMotion()) return;
+  const copy = el.cloneNode(true) as HTMLElement;
+  queueMicrotask(() => {
+    // Encore là (montage en double du mode strict), ou toute la page est partie : rien à montrer.
+    if (el.isConnected || !parent.isConnected) return;
+    for (const part of [copy, ...copy.querySelectorAll<HTMLElement>("[id],[aria-live]")]) {
+      part.removeAttribute("id");
+      part.removeAttribute("aria-live");
+    }
+    copy.inert = true;
+    copy.setAttribute("aria-hidden", "true");
+    copy.dataset.leaving = "";
+    copy.style.overflow = "hidden";
+    copy.style.minHeight = "0";
+    parent.insertBefore(copy, next?.parentNode === parent ? next : null);
+    const motion = copy.animate([{ height: `${height}px`, opacity: 1 }, { height: "0px", opacity: 0, paddingBlock: "0px" }], { duration: MOTION_MS, easing: MOTION_EASE });
+    motion.onfinish = motion.oncancel = () => copy.remove();
+  });
+}
+
+/** `ref` d'une pièce posée sur la saisie : elle se replie quand elle part. */
+export const leavingRef = (el: HTMLElement | null) => (el ? () => leave(el) : undefined);
+
+/** `ref` d'une pièce qui se déplie à sa hauteur en arrivant, et se replie quand elle part. */
+export const unfoldingRef = (el: HTMLElement | null) => {
+  if (!el) return undefined;
+  if (typeof el.animate === "function" && !prefersLessMotion())
+    el.animate([{ height: "0px", opacity: 0, overflow: "hidden" }, { height: `${el.offsetHeight}px`, opacity: 1, overflow: "hidden" }], { id: ARRIVAL, duration: 260, easing: MOTION_EASE });
+  return () => leave(el);
+};
+
+/* Départ d'un message : la saisie, ou sa ligne dans la file. Sa bulle part de là si elle arrive aussitôt (D-816). */
+let departure: { x: number; y: number; at: number } | undefined;
+const FLIGHT_WAIT = 800;
+
+export function noteDeparture(el: Element | null | undefined) {
+  if (!el) return;
+  const { x, y } = el.getBoundingClientRect();
+  departure = { x, y, at: performance.now() };
+}
+
+export function takeDeparture(): { x: number; y: number } | undefined {
+  const from = departure;
+  departure = undefined;
+  return from && performance.now() - from.at < FLIGHT_WAIT ? from : undefined;
+}
+
+/** Écart de largeur d'un panneau qui s'ouvre ou se ferme ; en dessous, l'utilisateur tire un filet. */
+const PANEL_JUMP = 150;
+
+/**
+ * Un panneau s'ouvre ou se ferme à côté d'une colonne centrée : elle glisse vers son nouveau centre au lieu d'y sauter
+ * (D-816). La largeur change d'un coup, une seule mise en page ; seul `transform` bouge ensuite.
+ */
+export function useRecentering(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let width = el.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      const gap = width - el.offsetWidth;
+      const shown = width > 0 && el.offsetWidth > 0;
+      width = el.offsetWidth;
+      if (shown && Math.abs(gap) > PANEL_JUMP && typeof el.animate === "function" && !prefersLessMotion())
+        el.animate([{ transform: `translateX(${gap / 2}px)` }, {}], { duration: 260, easing: MOTION_EASE });
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+}

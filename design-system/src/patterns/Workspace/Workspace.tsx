@@ -12,6 +12,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -19,6 +20,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
@@ -168,6 +170,11 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+  // Vrai après le premier affichage : les effets des zones passent avant celui-ci.
+  const settled = useRef(false);
+  useEffect(() => {
+    settled.current = true;
+  }, []);
   const floating = box !== null && box.w < FLOAT_BELOW;
   const rightMax = box ? Math.max(zones.right?.minSize ?? DEFAULTS.right.min, box.w - CENTER_MIN_W) : Number.POSITIVE_INFINITY;
   const bottomMax = box ? Math.max(zones.bottom?.minSize ?? DEFAULTS.bottom.min, box.h - CENTER_MIN_H) : Number.POSITIVE_INFINITY;
@@ -202,7 +209,7 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
         ref={rootRef}
         data-workspace=""
         // Sous un contenu sans cadre, le Workspace recouvre la marge `--pad` de la zone : ses zones touchent les bords.
-        className={cx("relative flex min-h-0 min-w-0 bg-surface", pad ? "-m-(--pad) h-[calc(100%_+_2*var(--pad))]" : "h-full")}
+        className={cx("relative flex min-h-0 min-w-0 overflow-hidden bg-surface", pad ? "-m-(--pad) h-[calc(100%_+_2*var(--pad))]" : "h-full")}
       >
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <ZoneFrame zone={zones.center ?? { placement: "center", label: "", header: false }} inset={pad ? "p-(--pad)" : undefined} />
@@ -217,7 +224,7 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
                 max={bottomMax}
                 onSize={bottom.setSize}
               />
-              <ZoneFrame zone={bottom.zone} height={bottomSize} />
+              <ZoneFrame zone={bottom.zone} height={bottomSize} settled={settled} />
             </>
           )}
         </div>
@@ -236,6 +243,7 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
             )}
             <ZoneFrame
               zone={right.zone}
+              settled={settled}
               width={rightSize}
               floating={floating}
               {...(floating && right.zone.display !== "fixed" ? { onClose: () => right.setOpen(false) } : {})}
@@ -248,7 +256,7 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
 }
 
 /** Une zone : en-tête facultatif, puis le contenu libre qui défile. */
-function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { zone: WorkspaceZoneProps; width?: number; height?: number; floating?: boolean; inset?: string | undefined; onClose?: () => void }) {
+function ZoneFrame({ zone, width, height, floating = false, inset, onClose, settled }: { zone: WorkspaceZoneProps; width?: number; height?: number; floating?: boolean; inset?: string | undefined; onClose?: () => void; settled?: RefObject<boolean> }) {
   const style: CSSProperties | undefined = width !== undefined ? { width } : height !== undefined ? { height } : undefined;
   const m = useMessages();
   const tabsId = useId();
@@ -263,6 +271,13 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { 
 
   // Zone droite : la vue choisie arrive de la droite, 200 ms (D-781). Ni au premier affichage du Workspace, ni en bas.
   const bodyRef = useRef<HTMLDivElement>(null);
+  // Une zone qu'on ouvre entre par son bord, 260 ms (D-816). Pas au premier affichage du Workspace.
+  const frameRef = useRef<HTMLElement>(null);
+  const { placement } = zone;
+  useLayoutEffect(() => {
+    if (!settled?.current || prefersLessMotion()) return;
+    frameRef.current?.animate?.([{ transform: placement === "right" ? "translateX(100%)" : "translateY(100%)" }, {}], { duration: 260, easing: MOTION_EASE });
+  }, [settled, placement]);
   const shownTab = useRef(selectedTab);
   useEffect(() => {
     if (shownTab.current === selectedTab) return;
@@ -280,6 +295,7 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose }: { 
   const center = zone.placement === "center";
   return (
     <section
+      ref={frameRef}
       aria-label={zone.label || undefined}
       data-socle-zone={`workspace-${zone.placement}`}
       data-workspace-zone={zone.placement}

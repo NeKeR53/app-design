@@ -9,6 +9,7 @@ import { Button as RACButton } from "react-aria-components/Button";
 import { Play } from "../../icons";
 import { ChatDockContext } from "../../lib/chatDock";
 import { buttonReset, cx, insetFocusRing } from "../../lib/cx";
+import { leavingRef } from "../../lib/listMotion";
 import { useHeldStep } from "../../lib/steady";
 import { useMessages } from "../../provider/SocleProvider";
 import { Button } from "../Button/Button";
@@ -113,6 +114,7 @@ function PlanTrackerView({ steps, label, isPaused = false, onResume }: PlanTrack
 
   return (
     <div
+      ref={leavingRef}
       data-plan-tracker=""
       data-open={open || undefined}
       className={cx("socle-plan relative z-[2] font-sans text-fg", !docked && "rounded-composer shadow-[0_0_0_1px_var(--line-strong)]")}

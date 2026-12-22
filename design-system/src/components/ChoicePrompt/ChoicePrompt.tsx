@@ -13,6 +13,7 @@ import { ListBox, ListBoxItem } from "react-aria-components/ListBox";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Button } from "../Button/Button";
 import { buttonReset, cx, nativeFocusRing, insetFocusRing } from "../../lib/cx";
+import { unfoldingRef } from "../../lib/listMotion";
 import { useMessages } from "../../provider/SocleProvider";
 
 export interface ChoiceOption {
@@ -110,7 +111,7 @@ function ChoicePromptView({ question, kind = "question", detail, details, option
   // Une ligne posée sur la saisie (D-745) : la question, puis ses boutons.
   if (other === null && isShortChoice({ question, detail, details, options }))
     return (
-      <section aria-labelledby={headingId} onKeyDownCapture={onKeyDownCapture} data-choice-line="" className={cx(frame, "flex flex-wrap items-center gap-x-2 gap-y-1.5 py-2 ps-3.5 pe-2")}>
+      <section ref={docked ? unfoldingRef : undefined} aria-labelledby={headingId} onKeyDownCapture={onKeyDownCapture} data-choice-line="" className={cx(frame, "flex flex-wrap items-center gap-x-2 gap-y-1.5 py-2 ps-3.5 pe-2")}>
         {mark}
         <p id={headingId} className="m-0 min-w-0 flex-1 basis-48 text-md font-medium text-fg">
           {question}
@@ -136,7 +137,7 @@ function ChoicePromptView({ question, kind = "question", detail, details, option
     );
 
   return (
-    <section aria-labelledby={headingId} onKeyDownCapture={onKeyDownCapture} className={cx(frame, "flex flex-col gap-2 py-2.5 ps-3.5 pe-2.5")}>
+    <section ref={docked ? unfoldingRef : undefined} aria-labelledby={headingId} onKeyDownCapture={onKeyDownCapture} className={cx(frame, "flex flex-col gap-2 py-2.5 ps-3.5 pe-2.5")}>
       <div className="flex items-start gap-2">
         <span className="flex h-[1.5em] items-center text-md">{mark}</span>
         <p id={headingId} className="m-0 min-w-0 flex-1 text-md leading-[1.5] font-medium text-fg">

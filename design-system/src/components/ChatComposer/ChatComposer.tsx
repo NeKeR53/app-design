@@ -7,6 +7,7 @@
  */
 import { memo, type MemoExoticComponent, useEffect, useImperativeHandle, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { cx } from "../../lib/cx";
+import { noteDeparture } from "../../lib/listMotion";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { ArrowUp, Paperclip, Plus, Square } from "../../icons";
 import { DropdownMenu } from "../DropdownMenu/DropdownMenu";
@@ -130,6 +131,7 @@ function ChatComposerView({
   const { isMac } = useSocle();
   const mention = useRef<MentionInputHandle>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLDivElement>(null);
   const [own, setOwn] = useState<{ text: string; references: MentionReference[] }>({ text: defaultValue, references: [] });
   const [dragging, setDragging] = useState(false);
   const controlled = value !== undefined;
@@ -156,6 +158,7 @@ function ChatComposerView({
       if (resumable) onResume?.();
       return;
     }
+    if (mode === "now" || !isRunning) noteDeparture(field.current);
     onSubmit(text.trim(), isRunning ? mode : "now", trimMentionReferences(text, refs));
     if (!controlled) setOwn({ text: "", references: [] });
     mention.current?.focus();
@@ -240,7 +243,7 @@ function ChatComposerView({
           </Slot>
         )}
         {voice && <VoiceWave level={voice.level} label={voice.label ?? m.composerListening} />}
-        <div className={cx("min-w-0 flex-1", voice ? "hidden" : "flex")}>
+        <div ref={field} className={cx("min-w-0 flex-1", voice ? "hidden" : "flex")}>
         <MentionInput
           ref={mention}
           variant="plain"
@@ -259,7 +262,7 @@ function ChatComposerView({
         <Slot>
           <span className={cx("ms-1 flex", stopping ? "socle-stop" : "socle-send")}>
             <IconButton
-              icon={stopping ? <Square size={12} fill="currentColor" /> : <ArrowUp />}
+              icon={stopping ? <Square size={12} fill="currentColor" className="socle-morph" /> : <ArrowUp className="socle-morph" />}
               label={stopping ? m.composerStop : sendLabel}
               shortcut={stopping ? "Escape" : "Enter"}
               tooltipPlacement="top"

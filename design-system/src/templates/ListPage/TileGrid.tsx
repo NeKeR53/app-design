@@ -3,11 +3,12 @@
  * Chaque élément est une vignette : aperçu 4:3 (image recadrée, ou icône du type de fichier), titre, sous-titre,
  * méta et statut. Mêmes états que List ; les flèches suivent la grille à l'écran (GridList `layout="grid"`).
  */
-import { memo, type MemoExoticComponent, type ReactNode } from "react";
+import { memo, type MemoExoticComponent, type ReactNode, useRef } from "react";
 import type { Key, Selection } from "react-aria-components";
 import { GridList, GridListItem } from "react-aria-components/GridList";
 import { Checkbox } from "react-aria-components/Checkbox";
 import { cx, insetFocusRing } from "../../lib/cx";
+import { useArrival } from "../../lib/listMotion";
 import { ErrorBanner, highlight, LoadError, NoResults, ReloadBar, type ResultsStateProps } from "../../lib/results";
 import { Check, File, FileArchive, FileImage, FileText } from "../../icons";
 import { useRowMenu } from "../../components/DropdownMenu/DropdownMenu";
@@ -75,6 +76,8 @@ export function TilePreview({ thumbnail, size = "tile" }: { thumbnail: ListPageT
 function TileGridView({ label, items, selectionMode = "single", selectedKeys, onSelectionChange, onAction, itemActions, isLoading, hasError, onRetry, updatedAt, searchTerms, onClearSearch }: TileGridProps) {
   const terms = searchTerms?.filter(Boolean) ?? [];
   const firstLoad = isLoading && items.length === 0;
+  const boxRef = useRef<HTMLDivElement>(null);
+  useArrival(boxRef, items.length > 0);
   const empty = !isLoading && !hasError && items.length === 0 && terms.length > 0;
   // Clic droit ou appui long : le menu « … » de la vignette (D-066).
   const { rowMenuProps } = useRowMenu();
@@ -129,7 +132,7 @@ function TileGridView({ label, items, selectionMode = "single", selectedKeys, on
   );
 
   return (
-    <div className="socle-box relative flex min-h-0 flex-1 flex-col font-sans text-md text-fg" {...rowMenuProps}>
+    <div ref={boxRef} className="socle-box relative flex min-h-0 flex-1 flex-col font-sans text-md text-fg" {...rowMenuProps}>
       {isLoading && items.length > 0 && <ReloadBar />}
       {hasError && items.length > 0 && <ErrorBanner onRetry={onRetry} updatedAt={updatedAt} />}
       {hasError && items.length === 0 ? (

@@ -38,6 +38,9 @@ Nouvelle direction : carrée, aérée, un dessin avant un texte, aucun titre ré
 - `ChatPage` : colonne de 720 px, bulle bordée, bouton « En bas » dans la marge (D-748, D-749).
 - `Sidebar` : recherche en haut, sélection qui glisse, carré de couleur pour un agent, une personne ou un compte (D-760, D-762, D-764).
 
+- Mouvements : une liste arrive ligne par ligne, un panneau entre par son bord, un message devient sa bulle, le plan et la question se replient (D-816).
+- `SettingsPage` : un nom de rubrique s'écrit une fois ; `hint` sur une section (D-810).
+
 ### Ajouté
 - `WorkSquares`, `ChatDock`, `ActivityVisual` ; `AgentActivity` `visual`, `visualIcon`, `durationMs`, sortes `web`, `image` et `move`.
 - `ChatTranscript` `marks` et `isWorking` ; `PlanTracker` `isPaused`, `onResume` et `durationMs` par étape ; `ChoicePrompt` `isPrimary` ; `ChatComposer` `voice`.

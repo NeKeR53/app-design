@@ -13,6 +13,11 @@ const withTheme: Decorator = (Story, context) => {
     else root.dataset.theme = theme;
     root.dataset.density = density;
   }, [theme, density]);
+  // Un test mesure la page posée, pas une ligne qui arrive (D-816). `parameters.motion` : la story regarde le mouvement.
+  useEffect(() => {
+    if (import.meta.env.MODE !== "test" || context.parameters.motion) return;
+    queueMicrotask(() => document.getAnimations().forEach((a) => a.id === "socle-arrival" && a.finish()));
+  });
   return (
     <SocleProvider density={density as "web" | "desktop"} storageKey="storybook">
       <div className="socle-story">

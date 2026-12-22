@@ -10,6 +10,7 @@ import { type CSSProperties, type KeyboardEvent, memo, type MemoExoticComponent,
 import { ChatDock } from "../../components/ChatDock/ChatDock";
 import { ChatMarksContext, ChatScrollbarContext, type StepMark } from "../../lib/chatScrollbar";
 import { cx } from "../../lib/cx";
+import { useRecentering } from "../../lib/listMotion";
 import { DropOverlay, useFileDrop } from "../../lib/fileDrop";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useMessages } from "../../provider/SocleProvider";
@@ -107,6 +108,8 @@ function ChatPageView({
   const [registerStep] = useState(() => (step: StepMark | null) => {
     stepMark.current = step;
   });
+  const main = useRef<HTMLDivElement>(null);
+  useRecentering(main);
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
@@ -135,6 +138,7 @@ function ChatPageView({
           />
         ))}
       <div
+        ref={main}
         data-chat-page-main=""
         data-dragging={showDrop || undefined}
         className="relative flex min-h-0 flex-1 flex-col [container-type:size]"

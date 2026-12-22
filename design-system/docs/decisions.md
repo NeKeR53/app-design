@@ -6058,3 +6058,17 @@
 - Remplace : avec `figure`, l'axe, la largeur des barres, l'étiquette, l'info-bulle et l'absence d'animation de D-429. Dans une vue d'ensemble, une carte `metric` ne répète pas le chiffre d'un graphique (D-407).
 - Raison : validé par l'utilisateur le 2026-12-22 (maquette).
 - Validation : story `Composants/Chart/AvecSonChiffre`.
+
+## D-816 — Ce qui arrive et ce qui part se voit
+- Date : 2026-12-23
+- Portée : `Table`, `List`, `ListPage` (grille), `Workspace`, `ChatPage`, `ChatDock`, `PlanTracker`, `MessageQueue`, `ChoicePrompt`, `ChatTranscript`, `ChatComposer`.
+- Décision :
+  - Une liste arrive ligne par ligne, une seule fois : 260 ms, 24 ms d'une ligne à la suivante, 15 lignes au plus. Un rafraîchissement, un filtre ou un défilement ne rejoue rien. Les lignes descendent de 8 px : vers le haut, la dernière ferait apparaître une barre de défilement.
+  - Une zone ouverte à droite ou en bas entre par son bord. La colonne centrée d'une conversation glisse vers son nouveau centre, à l'ouverture et à la fermeture. La largeur change d'un coup : une seule mise en page (D-781).
+  - Un message envoyé part de la saisie, ou de sa ligne dans la file, et devient sa bulle.
+  - Le plan, un message en attente et une question se replient quand ils partent. Une question se déplie quand elle arrive. L'envoi se change en arrêt.
+  - Seuls `transform` et `opacity` bougent, sauf la hauteur d'une pièce de la saisie. Aucune minuterie, aucun état React. Rien ne bouge si le système demande moins d'animations.
+- Contredit : « rien ne bouge au premier affichage » (D-787), pour une liste seulement ; D-026 pour ces mouvements.
+- Raison : demande de l'utilisateur, transmise le 2026-12-23 : les animations rendent l'app vivante.
+- Options écartées : animer la largeur du panneau (une mise en page par image) ; animer les outils au centre de la conversation (« trop d'animation », D-741) ; faire apparaître la réponse mot à mot (chaque fragment redessine le texte).
+- Validation : mouvements de la maquette validée le 2026-12-22. Stories `ArriveeLigneParLigne`, `LaZoneEntreParSonBord`, `LeMessageDevientSaBulle`.

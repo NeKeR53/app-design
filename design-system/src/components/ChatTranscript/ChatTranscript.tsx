@@ -15,6 +15,7 @@ import { Tooltip } from "../Tooltip/Tooltip";
 import { ArrowDown } from "../../icons";
 import { ChatMarksContext, ChatScrollbarContext } from "../../lib/chatScrollbar";
 import { buttonReset, cx, focusRing, nativeInsetFocusRing } from "../../lib/cx";
+import { takeDeparture } from "../../lib/listMotion";
 import { useMessages } from "../../provider/SocleProvider";
 import { WorkSquares } from "../WorkSquares/WorkSquares";
 
@@ -587,8 +588,13 @@ class TranscriptEngine {
   /** Un message envoyé monte de la saisie à sa place. La bulle seule bouge : les hauteurs mesurées restent justes. */
   private enter(key: string | undefined) {
     const body = key === undefined ? null : this.items.get(key)?.querySelector<HTMLElement>('[data-role="user"] [data-message-body]');
+    const from = takeDeparture();
     if (!body || calm() || typeof body.animate !== "function") return;
-    body.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.22,1,.3,1)" });
+    // Il vient de la saisie ou de la file : il part de là. Sinon, il monte de quelques pixels.
+    const to = from && body.getBoundingClientRect();
+    if (from && to)
+      body.animate([{ opacity: 0.55, transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.3,.9,.25,1)" });
+    else body.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.22,1,.3,1)" });
   }
 
   /**
