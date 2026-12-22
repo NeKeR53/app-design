@@ -6,10 +6,11 @@ Ces règles s'appliquent à toutes les apps. Si aucune règle ne couvre un cas, 
 
 | Zone | Ce qui y va | Ce qui n'y va pas |
 |---|---|---|
-| `topbar` | Bouton de repli de la sidebar, précédent/suivant, **nom de la page**, **onglets des vues de la page** (D-021), au centre, la recherche de la liste affichée quand le contenu est une seule liste ou un seul tableau (`AppShell` `search`, D-531), actions de la page (`ActionBar` `topbar` : icônes, « … », action principale à texte, D-220), Actualiser remis par le gabarit sous un `TopBarActionsProvider` (D-561, D-575 ; ses autres actions restent dans son bandeau), cloche du centre de notifications (D-157), bouton du panneau de détail (icône liste), commandes (Mod+K). En Tauri, la place des boutons de fenêtre (D-020). | Les filtres et les actions du contenu affiché (dans le bandeau `contentBar`, D-533), la recherche d'une page à plusieurs zones, les actions sur un élément précis. Aucun bandeau pleine largeur dessous (D-159). |
+| `topbar` | Bouton de repli de la sidebar et recherche de l'app (D-760), précédent/suivant, icône et **nom de la page**, écrit ici une seule fois, réglages de l'objet affiché contre son nom (`pageSettings`, D-765), **onglets des vues de la page** à partir de deux (D-021, D-767), au centre, la recherche de la liste affichée quand le contenu est une seule liste ou un seul tableau (`AppShell` `search`, D-531), actions de la page (`ActionBar` `topbar` : icônes, « … », action principale à texte, D-220), Actualiser remis par le gabarit sous un `TopBarActionsProvider` (D-561, D-575 ; ses autres actions restent dans son bandeau), cloche du centre de notifications (D-157), bouton du panneau de détail (icône liste), commandes (Mod+K). En Tauri, la place des boutons de fenêtre (D-020). | Les filtres et les actions du contenu affiché (dans le bandeau `contentBar`, D-533), la recherche d'une page à plusieurs zones, les actions sur un élément précis. Aucun bandeau pleine largeur dessous (D-159). |
 | `content-bar` (bandeau de la page, `AppShell` `contentBar` / `contentBarActions`) | **À gauche** (`contentBar`) : la recherche du contenu, puis les filtres et les sélecteurs qui choisissent ce qui est montré (portée, environnement, période, regroupement). **À droite** (`contentBarActions`) : les actions sur le contenu affiché (ajouter, tout replier ou déplier, exporter, corriger), en `IconButton` ou `ActionBar zone="toolbar"` (D-533, D-553). La même règle que la barre d'outils de `Page` (D-217). | Les actions de l'app ou de l'objet de la page (barre du haut), une action entre deux filtres, un filtre à droite. |
-| `sidebar` → navigation | Les pages principales : une icône, puis un libellé. Une action facultative peut apparaître au survol (D-002). | Les vues d'une page : elles sont dans les onglets (D-021). |
+| `sidebar` → navigation | Les pages principales, tout en haut, sans titre au-dessus : une icône, puis un libellé. Une action facultative peut apparaître au survol (D-002). | Les vues d'une page : elles sont dans les onglets (D-021). |
 | `sidebar` → sections | Des sections repliables, qui contiennent soit des éléments de navigation, soit des éléments sur deux lignes avec enfants (D-002). | Des réglages, ou du contenu de travail. |
+| `sidebar` → section du bas (`placement="bottom"`) | Les agents, chacun dans un carré à sa couleur (`tile`), et un « + » toujours visible pour en créer un (D-763, D-764). | Des pages : elles sont en haut. |
 | `sidebar` → `footer` | Trois pages fixes au plus (assistant, aide, corbeille), toujours visibles (D-230). | Des sections, du contenu qui s'allonge. |
 | `sidebar` → `workspace` | L'espace de travail ouvert et le menu pour en changer (D-231). | Le compte de la personne. |
 | `sidebar` → `account` | L'avatar, le nom et le plan ; le bouton Réglages (roue dentée). Tout en bas, sous les entrées fixes et l'espace de travail (D-232). | Toute autre action. |
@@ -20,14 +21,14 @@ Ces règles s'appliquent à toutes les apps. Si aucune règle ne couvre un cas, 
 
 ## Comportements globaux
 
-- **Sidebar** : dépliée à l'ouverture, état mémorisé (D-016). Une fois repliée, elle revient en overlay au survol du bouton ; un clic la redéplie (D-017).
+- **Sidebar** : dépliée à l'ouverture, état mémorisé (D-016). Repliée, elle devient une colonne d'icônes de 52 px, avec info-bulles : rien n'est caché, rien ne s'ouvre au survol (D-761). Le fond choisi glisse d'une ligne à l'autre (D-762).
 - **Panneau de détail** : colonne sur bureau, état mémorisé ; overlay à droite sur tablette ; plein écran sur mobile (D-018). La page choisit sa largeur de départ : `default` pour des sections, `form` pour un formulaire (D-240). Agrandir, facultatif, l'ouvre en grand : 960 px au plus, le contenu garde 360 px (D-241).
 - **Onglets de vues** : chaque page déclare ses vues, et retient la dernière vue ouverte. Ouvrir un élément ajoute une vue fermable (D-021).
 - **Mobile** : barre d'onglets en bas. « Plus » ouvre une feuille sans les entrées déjà présentes dans les onglets (D-003, D-019).
 - **Réglages** : modale sur bureau et tablette, plein écran sur mobile (D-015).
 - **Points de rupture** : 640 et 1024 px (D-013).
 - **Messages** (D-159) : le résultat d'une action va dans un toast (D-154), avec « Annuler » si l'action se défait (D-007) ; un événement passé va dans le centre de notifications (D-156) ; un état durable de la page ou de l'app (hors ligne, lecture seule) se dit dans le contenu, par un encart local (D-085, D-253) ; rien après le titre de la barre du haut, sauf les vues ; un message local reste un encart dans la zone concernée (D-085). Jamais de bandeau pleine largeur.
-- **Échap** ferme ce qui flotte (overlay, feuille, détail en overlay, modale, menu).
+- **Échap** ferme ce qui flotte (feuille, détail en overlay, modale, menu).
 - **Fenêtre secondaire** : `Modal`, au-dessus de l'AppShell. Pied calé à droite : « Annuler », puis l'action (D-124). Sur mobile, `sm` et `md` centrées, `lg` et `xl` en plein écran (D-121).
 - **Confirmation** : seulement avant une action irréversible (D-007), par `useConfirm` : titre en question, phrase de conséquence, bouton au verbe de l'action (D-126 à D-128).
 

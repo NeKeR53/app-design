@@ -217,6 +217,26 @@ export const OngletsDeVues: Story = {
   },
 };
 
+/** Échap ferme ce qui flotte : sur tablette, le panneau de détail (D-018). */
+export const Echap: Story = {
+  beforeEach: () => {
+    const real = window.matchMedia;
+    window.matchMedia = (query: string) =>
+      query.includes("min-width: 641px") ? ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList) : real.call(window, query);
+    return () => {
+      window.matchMedia = real;
+    };
+  },
+  render: () => <Demo />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Panneau de détail" }));
+    await waitFor(() => expect(c.getByRole("complementary", { name: "Détail" })).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(c.queryByRole("complementary", { name: "Détail" })).toBeNull());
+  },
+};
+
 /** Libellés internes traduits par l'option `messages` de SocleProvider (D-089). */
 export const Traduction: Story = {
   render: () => (
@@ -766,7 +786,8 @@ export const RechercheAuCentre: Story = {
     const search = within(banner).getByRole("combobox", { name: /Rechercher dans les conteneurs/ });
     const add = within(banner).getByRole("button", { name: "Ajouter" });
     // Au centre : après les onglets, avant les actions.
-    await expect(search.getBoundingClientRect().left).toBeGreaterThan(within(banner).getByRole("tab", { name: "Actifs" }).getBoundingClientRect().right);
+    // La place est choisie par un ResizeObserver, une fois les onglets mesurés.
+    await waitFor(() => expect(search.getBoundingClientRect().left).toBeGreaterThan(within(banner).getByRole("tab", { name: "Actifs" }).getBoundingClientRect().right));
     await expect(search.getBoundingClientRect().right).toBeLessThan(add.getBoundingClientRect().left);
   },
 };
