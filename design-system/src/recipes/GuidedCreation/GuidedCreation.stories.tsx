@@ -117,7 +117,7 @@ export const EnUnClic: Story = {
     await waitFor(() => expect(c.queryByText("Que doit-il faire ?")).toBeNull());
     await waitFor(() => expect(c.getByText(/^Photos est prêt/)).toBeVisible(), { timeout: 3000 });
     await expect(c.getByText("Trie vos photos et range les doublons.")).toBeInTheDocument();
-    await userEvent.click(c.getByRole("option", { name: /Lancer/ }));
+    await userEvent.click(c.getByRole("button", { name: "Lancer" }));
     await waitFor(() => expect(c.getByText("En cours")).toBeInTheDocument());
     await expect(c.queryByText("Je le lance maintenant ?")).toBeNull();
   },

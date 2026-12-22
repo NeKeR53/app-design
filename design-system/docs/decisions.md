@@ -5868,6 +5868,7 @@
 - Décision :
   - Un seul style : l'onglet choisi a un fond plein. Pas de filet, pas de trait. Hauteur : 28 px dans les deux densités.
   - Il y a un seul fond pour la rangée. Il glisse d'un onglet à l'autre en 240 ms. Le contenu, lui, change tout de suite.
+  - Le fond est un simple élément de l'onglet, animé une fois au changement, comme la bande (D-762). `SelectionIndicator` monterait trois composants par onglet.
   - La rangée d'onglets existe à partir de deux vues. Avec une seule vue, rien ne s'affiche. Si cette vue se ferme, est modifiée ou a un menu, son nom reste, avec son ×, son point ou son menu : aucune fonction ne se perd.
   - Clavier, menu d'onglet, débordement, fermeture et compteur ne changent pas.
 - Décisions contredites : D-512 (onglets soulignés de 2 px dans le contenu) et la hauteur `--row-h` moins 4 px. D-026 (changement sans animation) vaut encore pour le contenu, plus pour le fond de l'onglet. D-038 (fond plein) s'étend aux onglets dans le contenu. La signature `underline` d'un thème (D-337) reste.

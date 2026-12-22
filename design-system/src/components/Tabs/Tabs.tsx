@@ -16,13 +16,13 @@ import {
   type MouseEvent,
   type ReactElement,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { Tab, TabList, Tabs as RACTabs } from "react-aria-components/Tabs";
 import { Button } from "react-aria-components/Button";
 import { Dialog as AriaDialog, DialogTrigger } from "react-aria-components/Dialog";
 import { GridList, GridListItem } from "react-aria-components/GridList";
 import { Popover } from "react-aria-components/Popover";
-import { SelectionIndicator } from "react-aria-components/SelectionIndicator";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { buttonReset, cx, focusRing, insetFocusRing, nativeFocusRing } from "../../lib/cx";
 import { Check, ChevronDown, X } from "../../icons";
@@ -134,11 +134,45 @@ const tabClass = cx(
 );
 
 /**
- * Fond de l'onglet actif : il glisse vers le nouveau en 240 ms (D-780), derrière tous les libellés (`isolate` sur la
- * liste). Taille en % et pas `inset-0` : une largeur `auto` ne s'anime pas. Caché par le thème « underline » (D-337).
+ * Fond de l'onglet actif (D-780), derrière tous les libellés (`isolate` sur la liste). Caché par le thème « underline »
+ * (D-337). Un simple élément, pas `SelectionIndicator` : celui de React Aria monte trois composants par onglet.
  */
 const INDICATOR =
-  "pointer-events-none absolute top-0 left-0 -z-1 h-full w-full rounded-md bg-selected transition-[translate,width] duration-240 ease-[cubic-bezier(.22,1,.3,1)] motion-reduce:transition-none [[data-tabs=underline]_&]:hidden";
+  "pointer-events-none absolute inset-y-0 left-0 -z-1 hidden w-full rounded-md bg-selected group-data-selected:block [[data-tabs=underline]_&]:hidden!";
+
+/**
+ * Le fond glisse de l'ancien onglet au nouveau en 240 ms. Les deux sont mesurés une seule fois, au changement : ni
+ * écouteur, ni état React. Un glissement en cours repart d'où il est.
+ */
+function useSlidingTab(list: RefObject<HTMLElement | null>, selectedId: string) {
+  const last = useRef<string | null>(null);
+  const running = useRef<{ mark: HTMLElement; move: Animation } | null>(null);
+  useLayoutEffect(() => {
+    const from = last.current;
+    last.current = selectedId;
+    if (from === null || from === selectedId) return;
+    if (typeof matchMedia !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const tabOf = (id: string) => list.current?.querySelector(`[data-tab-id="${CSS.escape(id)}"]`)?.closest<HTMLElement>('[role="tab"]');
+    // Mesuré avant que React Aria ne déplace la sélection : le fond en route est encore affiché.
+    const start = (running.current?.move.playState === "running" ? running.current.mark : tabOf(from))?.getBoundingClientRect();
+    // Les onglets de React Aria arrivent dans un second rendu, synchrone : la micro-tâche passe après lui, avant l'affichage.
+    queueMicrotask(() => {
+      const tab = tabOf(selectedId);
+      const mark = tab?.querySelector<HTMLElement>("[data-tab-mark]");
+      if (!start?.width || !tab || !mark || typeof mark.animate !== "function" || last.current !== selectedId) return;
+      const end = tab.getBoundingClientRect();
+      running.current?.move.cancel();
+      const move = mark.animate(
+        [
+          { transform: `translateX(${start.left - end.left}px)`, width: `${start.width}px` },
+          { transform: "none", width: `${end.width}px` },
+        ],
+        { duration: 240, easing: "cubic-bezier(.22,1,.3,1)" },
+      );
+      running.current = { mark, move };
+    });
+  }, [list, selectedId]);
+}
 
 /** Chevron qui ouvre le menu d'un onglet (D-512) : hors de l'ordre de tabulation, comme le ×. */
 function TabMenu({ tab, isFocusable = false }: { tab: TabItem; isFocusable?: boolean }) {
@@ -250,6 +284,8 @@ function TabRow({ items, selectedId, onSelectionChange, onClose: close, pageTitl
     };
   }, [id]);
 
+  useSlidingTab(listRef, selectedId);
+
   // L'onglet actif reste toujours visible (D-027).
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -319,7 +355,7 @@ function TabRow({ items, selectedId, onSelectionChange, onClose: close, pageTitl
         >
           {(t) => (
             <Tab id={t.id} className={cx(tabClass, t.closable || t.isDirty || t.menu ? "pr-1" : "pr-[9px]")}>
-              <SelectionIndicator className={INDICATOR} />
+              <span aria-hidden="true" data-tab-mark="" className={INDICATOR} />
               <span data-tab-id={t.id} className="contents">
                 <OverflowTooltip text={t.label} />
                 {t.meta !== undefined && t.meta !== "" && <span className="ml-1.5 shrink-0 text-sm font-normal text-fg-3 tabular-nums">{t.meta}</span>}

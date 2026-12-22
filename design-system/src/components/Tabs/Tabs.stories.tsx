@@ -329,7 +329,7 @@ export const LeFondGlisse: Story = {
       await expect(from.getBoundingClientRect().height).toBe(28);
     }
     canvasElement.removeAttribute("data-density");
-    const mark = () => canvasElement.querySelector<HTMLElement>(".react-aria-SelectionIndicator, [data-rac].bg-selected")!;
+    const mark = () => canvasElement.querySelector<HTMLElement>('[aria-selected="true"] [data-tab-mark]')!;
     await expect(Math.round(mark().getBoundingClientRect().left)).toBe(Math.round(from.getBoundingClientRect().left));
     to.click();
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
