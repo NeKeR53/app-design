@@ -707,15 +707,29 @@
 :root .socle-float-face[data-agent] .socle-avatar.socle-avatar {
   background-color: var(--float-face-agent);
 }
-/* Agent à sa couleur (D-722) : la teinte donnée par l'app, assombrie en sombre comme une tuile, icône blanche. */
+/*
+ * Agent à sa couleur (D-722) : la teinte pleine donnée par l'app, icône blanche. La pastille est toujours sombre, mais
+ * ses avatars gardent les teintes du mode clair : celles du mode sombre, pâles, sont faites pour une icône sur fond noir.
+ */
+.socle-float-face[data-agent][data-hue] {
+  --hue-steel: #3d6b7d;
+  --hue-blue: #2563c4;
+  --hue-violet: #7a45c2;
+  --hue-pink: #b33c78;
+  --hue-red: #c0392b;
+  --hue-orange: #a65a12;
+  --hue-green: #2e7a43;
+  --hue-teal: #16786f;
+}
 :root .socle-float-face[data-agent][data-hue] .socle-avatar.socle-avatar:not([data-logo]) {
-  background-color: color-mix(in oklab, var(--hue) var(--tile-mix), var(--tile-shade));
+  background-color: var(--hue);
   color: var(--tile-fg);
 }
 :root .socle-float-face[data-agent] .socle-avatar.socle-avatar[data-logo] {
   background-color: var(--avatar-logo-bg);
   box-shadow: inset 0 0 0 1px var(--float-line);
 }
+.socle-float-agents .socle-float-face .socle-avatar[data-logo] img { width: 14px; height: 14px; }
 .socle-float-face .socle-avatar svg {
   width: 13px;
   height: 13px;

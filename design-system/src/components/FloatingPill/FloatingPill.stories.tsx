@@ -648,12 +648,14 @@ export const AgentsPersonnalises: StoryObj<typeof FloatingAgents> = {
     const service = face("Service, au travail");
     await expect(service).toHaveAttribute("data-logo");
     await expect(getComputedStyle(service).backgroundColor).toBe("rgb(255, 255, 255)");
-    await expect(service.querySelector("img")?.getBoundingClientRect().width).toBe(16);
+    await expect(service.querySelector("img")?.getBoundingClientRect().width).toBe(14);
     // La couleur de l'agent remplace celle de la pastille ; sans couleur, rien ne change (D-714).
     const veille = face("Veille, au travail");
     const mails = face("Mails");
     await expect(getComputedStyle(veille).backgroundColor).not.toBe(getComputedStyle(mails).backgroundColor);
     await expect(getComputedStyle(veille).color).toBe("rgb(255, 255, 255)");
+    // Teinte pleine, celle du mode clair, dans une pastille toujours sombre : le rendu de la maquette.
+    await expect(getComputedStyle(veille).backgroundColor).toBe("rgb(46, 122, 67)");
   },
 };
 

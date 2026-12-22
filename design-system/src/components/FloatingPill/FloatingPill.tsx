@@ -169,7 +169,7 @@ export interface FloatingAgent {
   /** Logo de marque, comme `Avatar` (D-722) : dans ses couleurs, sur un disque clair. Passe devant `icon`. */
   logo?: string;
   /**
-   * Couleur de l'agent (D-722) : son icône en blanc sur cette teinte, assombrie en sombre. Sans elle, la couleur de
+   * Couleur de l'agent (D-722) : son icône en blanc sur cette teinte, pleine. Sans elle, la couleur de
    * la pastille (D-714). Sans effet sur un logo.
    */
   hue?: Hue;

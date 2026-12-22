@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.14.2] — 2026-12-22
+
+### Corrigé
+- `FloatingAgents` : la couleur d'un agent (`hue`) est la teinte pleine de la maquette validée, plus une teinte pâle assombrie ; son logo fait 14 px, comme son icône (D-722).
+
 ## [7.14.1] — 2026-12-22
 
 ### Corrigé
