@@ -88,6 +88,7 @@ export const ICON_NAMES = [
   "GitCommit",
   "GitPullRequest",
   "VolumeX",
+  "ArrowRight",
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -223,6 +224,7 @@ export const AlertTriangle = icon(
   "AlertTriangle",
 );
 export const ArrowUp = icon(<path d="M12 19V5M5 12l7-7 7 7" />, "ArrowUp");
+export const ArrowRight = icon(<path d="M5 12h14M13 6l6 6-6 6" />, "ArrowRight");
 export const ArrowDown = icon(<path d="M12 5v14M19 12l-7 7-7-7" />, "ArrowDown");
 /* Notifications (D-152, D-157) */
 export const Bell = icon(

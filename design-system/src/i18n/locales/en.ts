@@ -660,6 +660,7 @@ export const englishMessages: SocleMessages = {
 	floatingChoices: "Suggested choices",
 	floatingClose: "Close",
 	floatingAgents: "Agents",
+	floatingAnswerTarget: (name) => `Handed to ${name}`,
 	floatingAgentWorks: (name) => `${name}, at work`,
 	floatingAgentFailed: (name) => `${name}, failed`,
 	floatingTasksOf: (name) => `Tasks of ${name}`,

@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.14.0] — 2026-12-22
+
+### Ajouté
+- `FloatingAnswer` : `target`, l'agent à qui la demande est confiée. « → Mails » en petit au bout de la première ligne ; annoncé « Confié à Mails », correction comprise. Sans `target`, rien ne change (D-724).
+
 ## [7.13.0] — 2026-12-22
 
 ### Ajouté

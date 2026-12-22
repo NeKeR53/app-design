@@ -28,7 +28,7 @@ import {
 } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { ListBox, ListBoxItem } from "react-aria-components/ListBox";
-import { BookOpen, Check, Clock, ExternalArrow, FileText, Mic, Pencil, Search, VolumeX, X } from "../../icons";
+import { ArrowRight, BookOpen, Check, Clock, ExternalArrow, FileText, Mic, Pencil, Search, VolumeX, X } from "../../icons";
 import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { Avatar } from "../Avatar/Avatar";
@@ -215,6 +215,12 @@ export interface FloatingTasksProps {
 }
 
 /** Une réponse courte au-dessus de la barre, ou ce que l'utilisateur est en train de dire (D-716). */
+/** Destinataire d'une demande (D-724). */
+export interface FloatingTarget {
+  /** Nom de l'agent, 24 caractères au plus ; plus long, il se coupe. */
+  name: string;
+}
+
 export interface FloatingAnswerProps {
   /** Nom accessible : « Réponse d'Alfred ». */
   name: string;
@@ -222,6 +228,8 @@ export interface FloatingAnswerProps {
   message: string;
   /** Les mots de l'utilisateur, en direct : cinq lignes au plus, la fin reste visible ; largeur fixe. */
   isLive?: boolean;
+  /** À qui l'assistant a confié la demande : « → Mails », en petit au bout de la première ligne (D-724). */
+  target?: FloatingTarget;
   /** C'est fait : une coche. */
   isDone?: boolean;
   undo?: FloatingUndo;
@@ -696,7 +704,7 @@ function FloatingPillView({ name, avatarSrc, state, isWorking, background, onBac
   );
 }
 
-function FloatingAnswerView({ name, message, isLive = false, isDone = false, undo, actions = [], pending = 0, onAction, onDismiss }: FloatingAnswerProps) {
+function FloatingAnswerView({ name, message, isLive = false, target, isDone = false, undo, actions = [], pending = 0, onAction, onDismiss }: FloatingAnswerProps) {
   return (
     <section
       aria-label={name}
@@ -718,10 +726,25 @@ function FloatingAnswerView({ name, message, isLive = false, isDone = false, und
           {isDone && <Check size={14} className="shrink-0 text-success" />}
         </span>
       )}
+      {target && <TargetSign name={target.name} />}
       <PendingCount n={pending} />
       {undo && <UndoButton undo={undo} />}
       <Actions actions={actions.slice(0, 3)} onAction={onAction} />
     </section>
+  );
+}
+
+/** « → Mails », calé sur la première ligne du message (D-724) ; annoncé « Confié à Mails », correction comprise. */
+function TargetSign({ name }: { name: string }) {
+  const m = useMessages();
+  return (
+    <span role="status" title={name} data-floating-target="" className="flex max-w-[40%] shrink-0 items-center gap-1 pt-[3px] pe-1 text-sm leading-[1.4] text-fg-2">
+      <span className="sr-only">{m.floatingAnswerTarget(name)}</span>
+      <ArrowRight size={12} className="shrink-0" />
+      <span aria-hidden="true" className="min-w-0 truncate">
+        {name}
+      </span>
+    </span>
   );
 }
 

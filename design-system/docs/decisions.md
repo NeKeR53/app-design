@@ -5534,3 +5534,10 @@
 - Options écartées : `Tooltip` (en couche du dessus, coupé par la fenêtre ajustée au contenu) ; `title` natif (absent d'un panneau non activant sous macOS) ; la raison sur la carte de la réponse (ne dit rien quand Alfred n'a rien à dire).
 - Validation : docs/validation/components/FloatingPill-v11-voix-coupee.html
 
+## D-724 — Destinataire d'une demande dans la pastille
+- Date : 2026-12-22
+- Portée : FloatingAnswer
+- Décision : `target: { name }`, facultatif : « → *nom* » à droite du texte, sur sa première ligne, en `--fs-sm` `--fg-2`, flèche de 12 px (nouvelle icône interne `ArrowRight`). Il ne se clique pas. Un nom long se coupe à 40 % de la largeur. Un lecteur d'écran entend « Confié à *nom* », et l'entend de nouveau si le nom change. Sans `target`, rien ne change.
+- Raison : un assistant qui confie une demande à un agent sans tour de parole doit dire à qui, sans une carte de plus. Demande de l'utilisateur, maquette validée le 2026-12-22 (dépôt Alfred, docs/maquettes/aiguilleur.html, AP-91). Besoin générique : tout assistant à plusieurs agents.
+- Options écartées : écrire « → Mails » dans `message` (ni plus petit ni gris, et mêlé aux mots de l'utilisateur) ; une action à icône (elle ne se clique pas) ; un `Badge` (plus lourd que la maquette) ; un nœud libre `trailing` (ouvre la porte à n'importe quel contenu).
+- Validation : docs/validation/components/FloatingPill-v12-destinataire.html

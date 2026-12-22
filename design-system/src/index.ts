@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "7.13.0";
+export const SOCLE_VERSION = "7.14.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -419,6 +419,7 @@ export type {
   FloatingFace,
   FloatingPillContent,
   FloatingAction,
+  FloatingTarget,
   FloatingUndo,
 } from "./components/FloatingPill/FloatingPill";
 export { Mark } from "./components/Mark/Mark";

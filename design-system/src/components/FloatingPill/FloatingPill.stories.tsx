@@ -116,6 +116,59 @@ export const ReponseAvecAnnuler: StoryObj<typeof FloatingAnswer> = {
   },
 };
 
+const targeted: StoryObj<typeof FloatingAnswer>["render"] = (args) => (
+  <div className="flex flex-col items-center gap-2">
+    <FloatingAnswer {...args} />
+    <FloatingAnswer name="Sans destinataire" message={args.message} isLive />
+  </div>
+);
+
+/** « → Mails » en petit au bout des mots de l'utilisateur ; il suit une correction ; sans lui, rien ne change (D-724). */
+export const DemandeConfiee: StoryObj<typeof FloatingAnswer> = {
+  args: { name: "Demande", message: "Lis-moi mes derniers mails", isLive: true, target: { name: "Mails" } },
+  render: (args) => {
+    const [target, setTarget] = useState(args.target!);
+    return (
+      <div className="flex flex-col items-center gap-2">
+        {targeted({ ...args, target }, {} as never)}
+        <button type="button" onClick={() => setTarget({ name: "Agenda" })}>
+          Corriger
+        </button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const box = c.getByRole("region", { name: "Demande" });
+    const plain = c.getByRole("region", { name: "Sans destinataire" });
+    await expect(within(box).getByText("Confié à Mails")).toBeInTheDocument();
+    const words = within(box).getByText("Lis-moi mes derniers mails").getBoundingClientRect();
+    const sign = box.querySelector<HTMLElement>("[data-floating-target]")!;
+    await expect(sign.getBoundingClientRect().left).toBeGreaterThanOrEqual(words.right);
+    await expect(parseFloat(getComputedStyle(sign).fontSize)).toBeLessThan(parseFloat(getComputedStyle(box).fontSize));
+    await expect([box.offsetWidth, box.offsetHeight]).toEqual([plain.offsetWidth, plain.offsetHeight]);
+    await expect(plain.querySelector("[data-floating-target]")).toBeNull();
+    await userEvent.click(c.getByRole("button", { name: "Corriger" }));
+    await expect(within(box).getByText("Confié à Agenda")).toBeInTheDocument();
+    await expect(within(box).queryByText("Mails")).toBeNull();
+  },
+};
+
+/** Texte sur plusieurs lignes : la flèche reste sur la première ; un nom long se coupe, entier en info-bulle (D-724). */
+export const DemandeConfieeLongue: StoryObj<typeof FloatingAnswer> = {
+  args: { name: "Demande", message: "Regarde les mails de la semaine dernière, dis-moi lesquels attendent encore une réponse, puis prépare un brouillon pour Paul et un autre pour Martin", isLive: true, target: { name: "Correspondance et relations avec les fournisseurs du portail" } },
+  render: targeted!,
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole("region", { name: "Demande" });
+    const sign = box.querySelector<HTMLElement>("[data-floating-target]")!;
+    await expect(sign.offsetWidth).toBeLessThanOrEqual(box.offsetWidth * 0.4);
+    await expect(sign.getBoundingClientRect().top - box.getBoundingClientRect().top).toBeLessThan(12);
+    await expect(sign.getBoundingClientRect().right).toBeLessThanOrEqual(box.getBoundingClientRect().right);
+    await expect(box.offsetHeight).toBeGreaterThan(40);
+    await expect(sign.title).toContain("fournisseurs");
+  },
+};
+
 function TypingDemo({ onSubmit }: { onSubmit: (v: string) => void }) {
   const [value, setValue] = useState("");
   return <FloatingPill name="Alfred" state={{ kind: "typing", value, onChange: setValue, onSubmit, placeholder: "Demander à Alfred…" }} />;

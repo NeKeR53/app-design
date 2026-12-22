@@ -711,6 +711,7 @@ export interface SocleMessages {
   /** Nom de la pastille du haut (D-707). */
   floatingAgents: string;
   /** Avatar d'un agent qui travaille : « Mails, au travail » (D-709). */
+  floatingAnswerTarget: (name: string) => string;
   floatingAgentWorks: (name: string) => string;
   floatingAgentFailed: (name: string) => string;
   /** Nom de la carte des tâches : « Tâches de Mails » (D-709). */
@@ -1421,6 +1422,7 @@ export const frenchMessages: SocleMessages = {
   floatingChoices: "Choix proposés",
   floatingClose: "Fermer",
   floatingAgents: "Agents",
+  floatingAnswerTarget: (name) => `Confié à ${name}`,
   floatingAgentWorks: (name) => `${name}, au travail`,
   floatingAgentFailed: (name) => `${name}, en échec`,
   floatingTasksOf: (name) => `Tâches de ${name}`,

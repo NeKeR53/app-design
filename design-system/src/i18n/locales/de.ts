@@ -738,6 +738,7 @@ export const germanMessages: SocleMessages = {
 	floatingChoices: "Vorgeschlagene Optionen",
 	floatingClose: "Schließen",
 	floatingAgents: "Agenten",
+	floatingAnswerTarget: (name) => `An ${name} übergeben`,
 	floatingAgentWorks: (name) => `${name}, bei der Arbeit`,
 	floatingAgentFailed: (name) => `${name}, fehlgeschlagen`,
 	floatingTasksOf: (name) => `Aufgaben von ${name}`,
