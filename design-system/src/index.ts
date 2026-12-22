@@ -372,7 +372,7 @@ export { ImageThumbnail, ImageGallery, ImageViewerScope } from "./components/Ima
 export type { ImageThumbnailProps, ImageGalleryProps, ImageViewerScopeProps, ImageGalleryItem, ImageGalleryGroup, ImageSource, ImageShape } from "./components/ImageThumbnail/ImageThumbnail";
 /* Relevé de conversation, travail de l'agent, question de l'agent (D-375 à D-377). */
 export { ChatTranscript } from "./components/ChatTranscript/ChatTranscript";
-export type { ChatTranscriptProps } from "./components/ChatTranscript/ChatTranscript";
+export type { ChatTranscriptProps, TranscriptMark } from "./components/ChatTranscript/ChatTranscript";
 export { ChatMessage } from "./components/ChatTranscript/ChatMessage";
 export type { ChatMessageDelivery, ChatMessageProps, ChatMessageRole } from "./components/ChatTranscript/ChatMessage";
 export { MessageActions } from "./components/ChatTranscript/MessageActions";

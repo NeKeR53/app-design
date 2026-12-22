@@ -65,7 +65,7 @@ const optionRow = "flex min-h-8 w-full cursor-default items-center gap-2 rounded
 const insetFocus = insetFocusRing;
 
 /** Une ligne : un ou deux choix courts, sans détail ni précision, et une question qui tient sur la largeur. */
-export function isShortChoice({ question, detail, details, options }: Pick<ChoicePromptProps, "question" | "detail" | "details" | "options">): boolean {
+export function isShortChoice({ question, detail, details, options }: { question: string; detail?: string | undefined; details?: ChoicePromptDetails | undefined; options: readonly ChoiceOption[] }): boolean {
   return (
     !detail &&
     !details &&

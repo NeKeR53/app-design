@@ -55,7 +55,7 @@ export function countKinds(items: readonly WorkCount[]): { kind: ActivityKind; c
 }
 
 /** Une icône par sorte ; le nombre seulement à partir de deux. Les échecs suivent, en rouge, avec leur mot. */
-export function WorkCounts({ items }: { items: readonly WorkCount[] }) {
+export const WorkCounts = memo(function WorkCounts({ items }: { items: readonly WorkCount[] }) {
   const m = useMessages();
   const failed = items.filter((item) => item.status === "error").length;
   return (
@@ -77,7 +77,7 @@ export function WorkCounts({ items }: { items: readonly WorkCount[] }) {
       )}
     </>
   );
-}
+});
 
 const line = "socle-box flex h-7 min-w-0 max-w-full items-center gap-3.5 rounded-[6px] px-[7px] text-start text-sm whitespace-nowrap text-fg-2 tabular-nums";
 
@@ -93,7 +93,7 @@ export interface WorkLineProps {
   isLive?: boolean;
 }
 
-export function WorkLine({ label, children, onToggle, isOpen = false, panelId, isLive = false }: WorkLineProps) {
+export const WorkLine = memo(function WorkLine({ label, children, onToggle, isOpen = false, panelId, isLive = false }: WorkLineProps) {
   if (!onToggle)
     return (
       <div role="group" aria-label={label} className={cx(line, "-ms-[7px]")}>
@@ -113,10 +113,10 @@ export function WorkLine({ label, children, onToggle, isOpen = false, panelId, i
       <Chevron open={isOpen} group="line" />
     </Button>
   );
-}
+});
 
 /** Chevron vu au survol, au focus et ouvert : au repos, la ligne ne porte que le travail. */
-export function Chevron({ open, group }: { open: boolean; group: "line" | "row" }) {
+export const Chevron = memo(function Chevron({ open, group }: { open: boolean; group: "line" | "row" }) {
   return (
     <ChevronRight
       size={13}
@@ -126,7 +126,7 @@ export function Chevron({ open, group }: { open: boolean; group: "line" | "row" 
       )}
     />
   );
-}
+});
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 WorkCounts.displayName = "WorkCounts";

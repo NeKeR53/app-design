@@ -256,7 +256,7 @@ function WorkGroup({ items = [], isRunning, startedAt, durationMs, defaultExpand
   const m = useMessages();
   const panel = useId();
   const [open, setOpen] = useState(defaultExpanded);
-  const active = items.findLast((item) => item.status === "running");
+  const active = items.filter((item) => item.status === "running").at(-1);
   const live = isRunning ?? active !== undefined;
   const shownId = useSteady((active ?? items.at(-1))?.id, STEADY_MS);
   const elapsed = useElapsed(live ? startedAt : undefined);
