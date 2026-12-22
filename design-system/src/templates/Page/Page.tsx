@@ -3,10 +3,7 @@
  * D-595 (colonne principale et colonne latérale).
  */
 import { Children, createContext, useContext, useId, type ReactNode } from "react";
-import { Button as RACButton } from "react-aria-components/Button";
-import { buttonReset, cx, focusRing } from "../../lib/cx";
-import { CircleHelp } from "../../icons";
-import { Tooltip } from "../../components/Tooltip/Tooltip";
+import { cx } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useTopBarActions } from "../../patterns/AppShell/TopBarActions";
@@ -16,6 +13,7 @@ import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { DropOverlay, useFileDrop } from "../../lib/fileDrop";
 import { ReloadBar } from "../../lib/results";
+import { HintMark } from "../../lib/hintMark";
 import { offscreenSection } from "../../lib/offscreen";
 
 /**
@@ -209,13 +207,7 @@ export function PageSection({
             </h2>
           )}
           {meta && <span className="min-w-0 truncate text-sm text-fg-3">{meta}</span>}
-          {hint && (
-            <Tooltip content={hint} placement="top">
-              <RACButton aria-label={hint} className={cx(buttonReset, "inline-grid size-5 shrink-0 cursor-default place-items-center rounded-sm text-fg-3 data-hovered:text-fg", focusRing)}>
-                <CircleHelp size={14} />
-              </RACButton>
-            </Tooltip>
-          )}
+          {hint && <HintMark text={hint} />}
         </div>
         {actions && actions.length > 0 && state === "ready" && <ActionBar actions={actions} zone="section" {...(title !== undefined ? { subject: title } : label ? { subject: label } : {})} />}
       </div>

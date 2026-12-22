@@ -6001,16 +6001,18 @@
 
 ## D-810 — Un nom s'écrit une fois ; pas de phrase sous un titre
 - Date : 2026-12-22
-- Portée : ListPage, PageSection, DetailPage.Section, Page
+- Portée : ListPage, PageSection, DetailPage.Section, Page, sections de SettingsPage
 - Décision :
   - Le nom de la page est dans la barre du haut, et nulle part ailleurs.
   - `description` disparaît de `ListPage` et de `PageSection`. À la place : `meta`, un fait court en gris sur la ligne du titre (« Production ») ; `hint`, une explication dans l'info-bulle d'un « ? », au survol et au focus. La plupart des titres n'ont ni l'un ni l'autre.
   - Un bloc qui se comprend seul n'a pas de titre. `label` le nomme pour le lecteur d'écran.
+  - Dans les Réglages, une section a le même `hint`. Sa `description` reste, en note sous les lignes, pour un fait qui change (un compte, une panne).
+  - Une section qui porte le nom de sa rubrique n'affiche pas son titre ; il reste pour le lecteur d'écran, et son « ? » suit le titre de la rubrique.
   - Titre de bloc en `--fs-md`. Hors bandeau, 30 px entre deux blocs de `Page` ; 24 px dans une `PageGrid`. Une page sans barre d'outils n'a pas de bandeau : elle a ces 30 px, même sous un `TopBarActionsProvider`.
   - Les recettes tournent sous un `TopBarActionsProvider` : les gabarits n'y écrivent pas le nom une seconde fois.
 - Remplace : la description et la taille du titre de D-213 ; les 24 px entre blocs de D-213 et D-217.
 - Raison : validé par l'utilisateur le 2026-12-22 (maquette).
-- Validation : stories `Gabarits/Page/TitreSansPhrase`, `Recettes/Tableau de bord/UnEcran`.
+- Validation : stories `Gabarits/Page/TitreSansPhrase`, `Gabarits/SettingsPage/NomEcritUneFois`, `Recettes/Tableau de bord/UnEcran`.
 
 ## D-811 — La fiche dessine ce qui se compare
 - Date : 2026-12-22
