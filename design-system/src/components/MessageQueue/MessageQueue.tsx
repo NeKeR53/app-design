@@ -271,7 +271,7 @@ function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeTex
       <div
         data-queue-cards=""
         className={cx(
-          "socle-box socle-focus-scroll absolute inset-x-0 bottom-full z-10 -mb-px max-h-[min(40cqh,360px)] overflow-auto overscroll-contain rounded-t-lg border border-b-0 border-line bg-surface px-1.5 pt-1.5 pb-1",
+          "socle-box socle-focus-scroll absolute inset-x-0 bottom-full z-10 -mb-px max-h-[min(40cqh,360px)] overflow-auto overscroll-contain rounded-t-md border border-b-0 border-line bg-surface px-1.5 pt-1.5 pb-1",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       >
@@ -346,7 +346,7 @@ function QueueStack({ items, onReorder, onEdit, onRemove, onSendNow, onChangeTex
       <div
         aria-hidden="true"
         data-queue-stack=""
-        className={cx("socle-box flex h-8 min-w-0 items-center gap-2 border border-line bg-surface px-3 text-md text-fg", open ? "rounded-b-lg" : "rounded-lg")}
+        className={cx("socle-box flex h-8 min-w-0 items-center gap-2 border border-line bg-surface px-3 text-md text-fg", open ? "rounded-b-md" : "rounded-md")}
       >
         <Clock size={14} className="shrink-0 text-fg-3" />
         <span className="min-w-0 flex-1 truncate">

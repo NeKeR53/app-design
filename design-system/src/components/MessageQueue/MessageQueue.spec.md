@@ -17,7 +17,7 @@ Dans le cadre de `ChatComposer`, en tête, séparée du texte par un filet `--li
 
 ### Variante `stack` (D-443, D-650)
 Au-dessus du cadre de `ChatComposer`, décollée de 8 px (`queuePlacement="above"`), dans le style de `PlanTracker` :
-1. **Ligne repliée** : 32 px, bordure 1 px `--line`, rayon `--radius-lg`, fond `--surface`, sans ombre, marges 12 px ; horloge de 14 px en `--fg-3`, prochain message en `--fs-md` `--fg` sur une ligne, « +N » en `--fs-sm` `--fg-3`, chevron vers le haut de 14 px en `--fg-3` (retourné quand la liste est dépliée).
+1. **Ligne repliée** : 32 px, bordure 1 px `--line`, rayon `--radius-md`, celui du champ de saisie (D-726), fond `--surface`, sans ombre, marges 12 px ; horloge de 14 px en `--fg-3`, prochain message en `--fs-md` `--fg` sur une ligne, « +N » en `--fs-sm` `--fg-3`, chevron vers le haut de 14 px en `--fg-3` (retourné quand la liste est dépliée).
 2. **Liste dépliée** (survol ou focus) : posée sur la ligne, elle grandit vers le haut, par-dessus le relevé ; bordure 1 px `--line` sans trait en bas, coins hauts arrondis, sans ombre. La ligne garde sa place et perd ses coins hauts : les deux forment un seul cadre. Hauteur bornée à 40 % de la page de chat (360 px au plus) ; elle défile au-delà.
 3. **Ligne d'un message** : 28 px, rang en `--fs-sm` `--fg-3`, aperçu en `--fs-md` sur une ligne, coupé d'une ellipse ; fond `--surface-side` au survol ; « Envoyer maintenant » (flèche ↑ de 14 px) et « Retirer » (× de 14 px), boutons de 22 px en `--fg-3`, sans fond au repos, visibles au survol ou au focus de la ligne.
 4. **Modification sur place** : le texte devient un champ sans bord, la ligne prend un filet `--accent`.
@@ -113,7 +113,7 @@ Slot `queue` de `ChatComposer` : en tête du cadre pour `list` ; avec `queuePlac
 `Tooltip`, `Button` de React Aria, `MentionText`. Icônes internes `GripVertical`, `Clock`, `Pencil`, `X`, `ExternalArrow`, `ArrowUp`.
 
 ## Décisions
-D-001, D-373, D-442, D-443, D-650.
+D-001, D-373, D-442, D-443, D-650, D-726.
 
 ## Questions ouvertes
 Aucune.

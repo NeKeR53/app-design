@@ -5549,3 +5549,14 @@
 - Raison : demande de l'utilisateur : « que les icônes au-dessus de la barre soient pile alignées avec l'icône d'Alfred ».
 - Options écartées : bord gauche de la barre (D-721) ; centres alignés (28 et 24 px : l'agent dépasserait de 2 px à gauche).
 - Validation : demande précise de l'utilisateur, sans maquette ; stories `AgentsAlignesSurLAvatar` et `AgentsAlignesVersLeBas`
+
+## D-726 — Cadres d'une conversation au rayon du champ de saisie ; « ? » et « ! » dessinés
+- Date : 2026-12-22
+- Portée : ChoicePrompt, PlanTracker, MessageQueue (`stack`), layout-rules (rayons). Version corrective 7.14.3. Précise D-040 ; modifie le rayon de D-377, D-610 et D-650.
+- Décision :
+  - La question, l'autorisation, la ligne du plan et celle de la file d'attente, repliées ou dépliées, ont le rayon de `ChatComposer` : `--radius-md` (8 px), au lieu de 12 px. Les cadres du relevé (bulle, code, encart, pièce jointe, panneau d'activité) l'avaient déjà.
+  - Un menu qui flotte (`DropdownMenu`, `Popover`, suggestions de `MentionInput`) garde 12 px : il est le même partout dans l'app.
+  - Le « ? » et le « ! » de la pastille sont des tracés (Lucide), centrés dans le disque de 16 px, plus des caractères. Couleur et taille du disque ne changent pas.
+- Raison : demande de l'utilisateur (2026-12-22) : le point d'interrogation « n'est pas centré » ; les bordures n'ont « pas les mêmes rayons que la text box », « celle de la textbox, c'est ce que je veux ».
+- Options écartées : décaler le caractère de quelques dixièmes de pixel (dépend de la police) ; passer le champ de saisie à 12 px ; une option de rayon (D-654).
+- Validation : demande précise de l'utilisateur, sans maquette ; stories `ChoicePrompt/PastilleCentree` et `ChatPage/MemeRayonQueLaSaisie`.

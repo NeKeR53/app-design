@@ -11,7 +11,7 @@ Ne pas l'utiliser pour :
 - le plan complet dans un panneau : prendre `List` (icône d'état à gauche, sans trait).
 
 ## Anatomie
-1. **Ligne** (toujours visible), hauteur 32 px, bordure 1 px `--line`, rayon `--radius-lg`, fond `--surface`, marges 12 px ; un seul bouton :
+1. **Ligne** (toujours visible), hauteur 32 px, bordure 1 px `--line`, rayon `--radius-md`, celui du champ de saisie (D-726), fond `--surface`, marges 12 px ; un seul bouton :
    1. icône d'état de l'étape en cours, 16 px : en cours `CircleDot` en `--fg` ; à faire `Circle` en `--fg-3` ;
    2. rang « 2/5 », `--fs-sm`, `--fg-2`, chiffres tabulaires ;
    3. texte de l'étape en `--fg`, coupé sur une ligne ;
@@ -85,7 +85,7 @@ Zone `plan` de `ChatPage`, entre les alertes et la question de l'agent. Dans un 
 Contient un `Button` de React Aria et une liste. Ne contient pas d'autre composant de Socle.
 
 ## Décisions
-D-026, D-569, D-610
+D-026, D-569, D-610, D-726
 
 ## Questions ouvertes
 Aucune.

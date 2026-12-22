@@ -358,3 +358,19 @@ export const AvecPlanDansUnConteneur: Story = {
     await expect(list.contains(hit)).toBe(true);
   },
 };
+
+/** Plan, question et saisie, l'un au-dessus de l'autre : le même rayon, celui du champ de saisie (D-726). */
+export const MemeRayonQueLaSaisie: Story = {
+  render: () => <Demo plan={<PlanTracker steps={PLAN} />} composer={<ChatComposer placeholder="Répondre…" onSubmit={fn()} />} alerts={undefined} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const radius = (el: Element | null) => getComputedStyle(el as Element).borderTopLeftRadius;
+    const composer = radius(c.getByRole("textbox", { name: /./ }).closest(".flex-col.rounded-md"));
+    await expect(composer).toBe("8px");
+    await expect(radius(c.getByRole("region", { name: "Corriger aussi les avertissements du lint ?" }))).toBe(composer);
+    const line = c.getByRole("button", { name: /Étape 2 sur 3/ });
+    await expect(radius(line)).toBe(composer);
+    await userEvent.hover(line);
+    await expect(radius((await c.findByRole("list", { name: "Étapes du plan" })).parentElement)).toBe(composer);
+  },
+};

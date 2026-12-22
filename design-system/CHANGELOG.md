@@ -4,6 +4,12 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.14.3] — 2026-12-22
+
+### Corrigé
+- `ChoicePrompt` : le « ? » et le « ! » de la pastille sont dessinés et centrés, quelle que soit la police (D-726).
+- `ChoicePrompt`, `PlanTracker`, `MessageQueue` (`stack`) : le cadre a le rayon du champ de saisie, 8 px au lieu de 12 px (D-726).
+
 ## [7.14.2] — 2026-12-22
 
 ### Corrigé

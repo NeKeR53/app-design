@@ -9,13 +9,13 @@ Ne pas l'utiliser pour :
 - un choix qui demande ensuite « Valider » : prendre `RadioButtonGroup`.
 
 ## Anatomie
-1. En-tête (obligatoire) : pastille de 16 px en `--accent` (« ? » ou « ! »), « Question de l'agent » ou « Autorisation demandée », `--fs-sm` en `--fg-2`.
+1. En-tête (obligatoire) : pastille de 16 px en `--accent` (« ? » ou « ! », dessinés et centrés dans la pastille, sans dépendre de la police, D-726), « Question de l'agent » ou « Autorisation demandée », `--fs-sm` en `--fg-2`.
 2. Question (obligatoire) : `--fs-lg`, interligne 1,5.
 3. Détail (facultatif) : bloc en chasse fixe, `--surface-side`.
    - Détail repliable (`details`, facultatif, D-448) : bouton « Mission proposée » `--fs-sm` en `--fg-2`, chevron de 12 px, replié par défaut ; déplié, un bloc `--surface-side`, rayon `--radius-md`, marges 8 × 12 px, texte `--fs-md` (contenu riche : Markdown, liste), 40 % de la hauteur au plus, qui défile.
 4. Options : lignes de 32 px au moins, rayon `--radius-md`, numéro dans une case de 20 px, survol `--surface-side`.
 5. « Autre réponse… » (question) : ligne en `--fg-2`, qui devient un champ avec « Annuler » et « Envoyer ».
-Cadre neutre : bord `--line`, fond `--surface`, rayon `--radius-lg`, marges 10 × 12 px. Seule la pastille de l'en-tête porte l'accent (D-001).
+Cadre neutre : bord `--line`, fond `--surface`, rayon `--radius-md`, celui du champ de saisie (D-726), marges 10 × 12 px. Seule la pastille de l'en-tête porte l'accent (D-001).
 
 ## Variantes
 | Type (`kind`) | Rendu |
@@ -88,7 +88,7 @@ Au-dessus de `ChatComposer`, dans la même colonne que `ChatTranscript`.
 `ListBox` et `Button` de React Aria, `Button` de Socle.
 
 ## Décisions
-D-377, D-448
+D-377, D-448, D-726
 
 ## Questions ouvertes
 Aucune.

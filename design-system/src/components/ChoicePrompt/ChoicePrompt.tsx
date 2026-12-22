@@ -2,6 +2,7 @@
  * Question ou autorisation de l'agent, au-dessus de la zone de saisie. Spec : ChoicePrompt.spec.md. Décision : D-377.
  * Reprise de la carte de question de l'app de référence : options numérotées, touches 1 à 9, « Autre réponse… ».
  * Les options sont des actions immédiates : `ListBox` de React Aria sans sélection, avec `onAction`.
+ * D-726 : « ? » et « ! » dessinés, donc centrés quelle que soit la police ; cadre au rayon du champ de saisie.
  * D-448 : `details`, un détail repliable au contenu riche (« Mission proposée »), sous la question.
  */
 import { type ReactNode, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
@@ -85,11 +86,11 @@ export function ChoicePrompt({ question, kind = "question", detail, details, opt
     <section
       aria-labelledby={headingId}
       onKeyDownCapture={onKeyDownCapture}
-      className="socle-box flex flex-col gap-2 rounded-lg border border-line bg-surface py-2.5 ps-3 pe-2.5 font-sans text-fg"
+      className="socle-box flex flex-col gap-2 rounded-md border border-line bg-surface py-2.5 ps-3 pe-2.5 font-sans text-fg"
     >
       <header className="flex items-center gap-2 text-sm text-fg-2">
-        <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center rounded-full bg-accent text-sm leading-none font-bold text-accent-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]">
-          {kind === "permission" ? "!" : "?"}
+        <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center rounded-full bg-accent text-accent-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]">
+          <KindMark kind={kind} />
         </span>
         <span>{kindLabel}</span>
       </header>
@@ -159,6 +160,18 @@ export function ChoicePrompt({ question, kind = "question", detail, details, opt
           />
         ))}
     </section>
+  );
+}
+
+/**
+ * « ? » ou « ! » de la pastille (D-726) : tracés Lucide de `CircleHelp` et `CircleAlert`, sans leur cercle, sur la même
+ * hauteur. L'encre est centrée sur la grille de 24, et le dessin remplit la pastille : ni police ni ligne de base.
+ */
+function KindMark({ kind }: { kind: "question" | "permission" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className="size-4">
+      <path d={kind === "permission" ? "M12 7v6M12 17h.01" : "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"} />
+    </svg>
   );
 }
 

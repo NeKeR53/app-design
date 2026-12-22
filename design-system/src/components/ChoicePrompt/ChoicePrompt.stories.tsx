@@ -154,3 +154,28 @@ export const DetailRepliable: Story = {
     await expect(args.onChoose).toHaveBeenLastCalledWith({ id: "launch" });
   },
 };
+
+/** « ? » et « ! » (D-726) : l'encre est au centre de la pastille de 16 px, et une autre police n'y change rien. */
+export const PastilleCentree: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-3">
+      <ChoicePrompt {...args} />
+      <ChoicePrompt {...args} kind="permission" question="Autoriser la commande suivante ?" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const marks = [...canvasElement.querySelectorAll<SVGSVGElement>("section > header svg")];
+    await expect(marks).toHaveLength(2);
+    for (const font of ["", "Georgia, serif"]) {
+      canvasElement.style.setProperty("--font-sans", font);
+      for (const svg of marks) {
+        const disc = (svg.parentElement as HTMLElement).getBoundingClientRect();
+        const ink = (svg.querySelector("path") as SVGPathElement).getBoundingClientRect();
+        await expect(disc.width).toBe(16);
+        await expect(Math.abs(ink.left + ink.right - disc.left - disc.right) / 2).toBeLessThan(0.1);
+        await expect(Math.abs(ink.top + ink.bottom - disc.top - disc.bottom) / 2).toBeLessThan(0.1);
+      }
+    }
+    canvasElement.style.removeProperty("--font-sans");
+  },
+};

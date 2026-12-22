@@ -78,7 +78,7 @@ function PlanTrackerView({ steps, label }: PlanTrackerProps): ReactNode {
         <div
           id={listId}
           data-plan-tracker-steps=""
-          className="socle-box socle-focus-scroll absolute inset-x-0 bottom-full z-10 -mb-px max-h-[min(40cqh,360px)] overflow-auto overscroll-contain rounded-t-lg border border-line border-b-0 bg-surface px-3 pt-2 pb-1"
+          className="socle-box socle-focus-scroll absolute inset-x-0 bottom-full z-10 -mb-px max-h-[min(40cqh,360px)] overflow-auto overscroll-contain rounded-t-md border border-line border-b-0 bg-surface px-3 pt-2 pb-1"
         >
           <ol aria-label={label ?? m.planSteps} className="m-0 flex list-none flex-col p-0">
             {steps.map((step, index) => (
@@ -110,7 +110,7 @@ function PlanTrackerView({ steps, label }: PlanTrackerProps): ReactNode {
           buttonReset,
           insetFocusRing,
           "socle-box flex h-8 w-full cursor-default items-center gap-2 border border-line bg-surface px-3 text-start text-md text-fg",
-          open ? "rounded-b-lg" : "rounded-lg",
+          open ? "rounded-b-md" : "rounded-md",
         )}
       >
         <StepMark status={current.status} label={statusLabel[current.status]} />
