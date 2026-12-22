@@ -5509,3 +5509,11 @@
 - Raison : Alexandre (2026-12-22) : « si Alfred montre 10 photos, ou un PowerPoint, ça ne rentre pas » ; variante A de la maquette : « ok pour A ».
 - Options écartées : la planche puis le zoom (variante B : deux écrans, deux Échap) ; un carrousel en boucle (on perd le début et la fin) ; des numéros sans vignette (on ne voit pas ce qui suit).
 - Validation : docs/validation/components/PreviewOverlay-v2-presentation.html, validée par l'utilisateur (variante A). Stories `Presentation`, `PresentationLongue`.
+
+## D-721 — Agents de la pastille au début de la barre
+- Date : 2026-12-22
+- Portée : FloatingAgents, FloatingDock
+- Décision : nouveau `FloatingDock` : la barre et ses agents ensemble. Les avatars s'alignent sur le début de la barre (à gauche), au-dessus d'elle ; la rangée passe à la ligne dans la largeur de la barre, qui ne bouge pas. Sans `FloatingDock`, rien ne change (agents au centre). Complète D-709 et D-714.
+- Raison : validé le 2026-12-21 par l'utilisateur sur la maquette de la pastille (agents au-dessus du début de la barre) ; la spec disait encore « au centre ».
+- Options écartées : décaler les agents par mesure en JavaScript ; positionnement par ancre CSS (support inégal dans WKWebView) ; changer le centre par défaut (casserait OneApp).
+- Validation : output/taches-de-fond/p-vocal.png (dépôt Alfred, maquette validée)

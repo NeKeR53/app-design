@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Clock, ExternalArrow, Pencil, Square } from "../../icons";
-import { type FloatingActivity, FloatingAgents, FloatingAnswer, FloatingCard, FloatingPill, FloatingTasks, FloatingWindow } from "./FloatingPill";
+import { type FloatingActivity, FloatingAgents, FloatingAnswer, FloatingCard, FloatingDock, FloatingPill, FloatingTasks, FloatingWindow } from "./FloatingPill";
 
 /** Fond de bureau factice : la pastille vit dans une fenêtre transparente, posée sur n'importe quoi. */
 const desk = (Story: () => React.ReactNode) => (
@@ -721,6 +721,30 @@ export const FenetreVersLeHaut: Story = {
     await expect(answer!.width).toBeGreaterThan(bar!.width);
     await expect(agents!.bottom).toBeLessThan(bar!.top);
     await waitFor(() => expect(Math.round(c.getByRole("region", { name: "Alfred" }).getBoundingClientRect().bottom)).toBe(window.innerHeight - 16));
+  },
+};
+
+/** Dans un `FloatingDock`, les agents sont au-dessus du début de la barre ; la barre ne bouge pas (D-721). */
+export const AgentsAuDebutDeLaBarre: Story = {
+  render: () => (
+    <FloatingWindow grows="up">
+      <FloatingDock>
+        <FloatingAgents agents={others} />
+        <FloatingPill name="Alfred" state={{ kind: "idle", message: "Je vous écoute dès que vous parlez" }} />
+      </FloatingDock>
+    </FloatingWindow>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await waitFor(() => expect(c.getAllByRole("img").length).toBeGreaterThan(0));
+    const bar = c.getByRole("region", { name: "Alfred" }).getBoundingClientRect();
+    const agents = c.getByRole("region", { name: "Agents" }).getBoundingClientRect();
+    const first = c.getAllByRole("img")[0]!.getBoundingClientRect();
+    await expect(agents.bottom).toBeLessThan(bar.top);
+    await expect(Math.abs(first.left - bar.left)).toBeLessThan(1);
+    await expect(agents.width).toBeLessThanOrEqual(bar.width + 0.5);
+    // La barre reste au milieu de la fenêtre.
+    await expect(Math.abs(bar.left + bar.width / 2 - document.documentElement.clientWidth / 2)).toBeLessThan(1);
   },
 };
 

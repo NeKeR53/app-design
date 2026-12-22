@@ -679,8 +679,8 @@ function FloatingAgentsView({ agents, onSelect, selectedId }: FloatingAgentsProp
   const m = useMessages();
   if (agents.length === 0) return null;
   return (
-    <section aria-label={m.floatingAgents} data-socle-scheme="dark" className="socle-float socle-float-agents w-fit max-w-[var(--float-w)] shrink-0 cursor-grab font-sans text-fg select-none">
-      <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-2.5 px-1 py-1">
+    <section aria-label={m.floatingAgents} data-socle-scheme="dark" className="socle-float socle-float-agents w-fit max-w-[var(--float-w)] shrink-0 cursor-grab font-sans text-fg select-none in-data-floating-dock:w-0 in-data-floating-dock:min-w-full in-data-floating-dock:max-w-none">
+      <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-2.5 px-1 py-1 in-data-floating-dock:justify-start in-data-floating-dock:px-0">
         {agents.map((agent) => (
           <li key={agent.id} className="flex">
             <AgentFace agent={agent} onSelect={onSelect} isSelected={agent.id === selectedId} />
@@ -1063,6 +1063,24 @@ function FloatingWindowView({ grows = "up", width, align = "center", children, r
   );
 }
 
+export interface FloatingDockProps {
+  /** Les agents (`FloatingAgents`) puis la barre où l'on parle (`FloatingPill`), dans cet ordre. */
+  children?: ReactNode;
+}
+
+/**
+ * La barre et ses agents (D-721) : les avatars s'alignent sur le début de la barre, au-dessus d'elle (en dessous si la
+ * fenêtre grandit vers le bas). La largeur est celle de la barre : la rangée d'avatars passe à la ligne sans l'élargir,
+ * donc la barre ne bouge pas quand un agent arrive.
+ */
+function FloatingDockView({ children }: FloatingDockProps) {
+  return (
+    <div data-floating-dock="" className="flex w-fit max-w-full shrink-0 flex-col items-start gap-2 in-data-[grows=down]:flex-col-reverse">
+      {children}
+    </div>
+  );
+}
+
 /** Fenêtre de la pastille : la barre où l'on parle garde sa place, les réponses s'empilent à côté (D-713). */
 export const FloatingWindow: MemoExoticComponent<(props: FloatingWindowProps) => ReactNode> = memo(FloatingWindowView);
 /** Pastille flottante : écoute, saisie, réflexion, fait, demande, activité (D-684, D-690). Spec : FloatingPill.spec.md. */
@@ -1071,6 +1089,8 @@ export const FloatingPill: MemoExoticComponent<(props: FloatingPillProps) => Rea
 export const FloatingAnswer: MemoExoticComponent<(props: FloatingAnswerProps) => ReactNode> = memo(FloatingAnswerView);
 /** Étage du haut : un avatar par agent, l'anneau dit qu'il travaille (D-707, D-709). Spec : FloatingPill.spec.md. */
 export const FloatingAgents: MemoExoticComponent<(props: FloatingAgentsProps) => ReactNode> = memo(FloatingAgentsView);
+/** La barre et ses agents, alignés sur son début (D-721). Spec : FloatingPill.spec.md. */
+export const FloatingDock: MemoExoticComponent<(props: FloatingDockProps) => ReactNode> = memo(FloatingDockView);
 /** Tâches en cours d'un agent, au clic sur son avatar (D-709). Spec : FloatingPill.spec.md. */
 export const FloatingTasks: MemoExoticComponent<(props: FloatingTasksProps) => ReactNode> = memo(FloatingTasksView);
 /** Carte de question flottante : question, éléments numérotés ou choix courts, actions (D-685). Spec : FloatingPill.spec.md. */
@@ -1084,6 +1104,7 @@ FloatingWindow.displayName = "FloatingWindow";
 ActivitySign.displayName = "ActivitySign";
 ActivityContent.displayName = "ActivityContent";
 FloatingAgents.displayName = "FloatingAgents";
+FloatingDock.displayName = "FloatingDock";
 Face.displayName = "Face";
 Ring.displayName = "Ring";
 Background.displayName = "Background";

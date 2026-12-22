@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.11.0] — 2026-12-22
+
+### Ajouté
+- `FloatingDock` : la barre et ses agents. Les avatars de `FloatingAgents` s'alignent sur le début de la barre, qui ne bouge pas quand un agent arrive (D-721).
+
 ## [7.10.0] — 2026-12-22
 
 ### Ajouté
