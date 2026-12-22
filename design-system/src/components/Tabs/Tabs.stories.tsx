@@ -294,7 +294,7 @@ function ContentTabs() {
   );
 }
 
-/** Onglets dans le contenu (D-512) : soulignés, compteur, onglet à menu ; flèches ; pas de Mod+1 à 9. */
+/** Onglets dans le contenu (D-512) : même fond que dans la barre (D-780), compteur, onglet à menu ; flèches ; pas de Mod+1 à 9. */
 export const DansLeContenu: Story = {
   render: () => <ContentTabs />,
   play: async ({ canvasElement }) => {
@@ -310,7 +310,75 @@ export const DansLeContenu: Story = {
     const menu = await waitFor(() => body().getByRole("menu", { name: "Actions du filtre" }));
     await userEvent.click(within(menu).getByRole("menuitem", { name: "Renommer" }));
     await expect(onRename).toHaveBeenCalledTimes(1);
+    // Ni trait sous l'onglet, ni filet sous la rangée (D-780).
     const sel = within(list).getByRole("tab", { name: /Mes filtres/ });
-    await expect(getComputedStyle(sel).borderBottomWidth).toBe("2px");
+    await expect(getComputedStyle(sel).borderBottomWidth).toBe("0px");
+    for (let el = list as HTMLElement | null; el && el !== canvasElement; el = el.parentElement) await expect(getComputedStyle(el).borderBottomWidth).toBe("0px");
+  },
+};
+
+/** Style « Fond » (D-780) : 28 px de haut dans les deux densités ; le fond choisi glisse depuis l'ancien onglet, en 240 ms. */
+export const LeFondGlisse: Story = {
+  render: () => <Demo />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const from = c.getByRole("tab", { name: /Tous les documents/ });
+    const to = c.getByRole("tab", { name: /Archives/ });
+    for (const density of ["web", "desktop"]) {
+      canvasElement.setAttribute("data-density", density);
+      await expect(from.getBoundingClientRect().height).toBe(28);
+    }
+    canvasElement.removeAttribute("data-density");
+    const mark = () => canvasElement.querySelector<HTMLElement>(".react-aria-SelectionIndicator, [data-rac].bg-selected")!;
+    await expect(Math.round(mark().getBoundingClientRect().left)).toBe(Math.round(from.getBoundingClientRect().left));
+    to.click();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      await waitFor(() => expect(mark().getAnimations().length).toBeGreaterThan(0));
+      await expect(mark().getAnimations()[0]!.effect!.getTiming().duration).toBe(240);
+      await expect(mark().getBoundingClientRect().left).toBeLessThan(to.getBoundingClientRect().left);
+    }
+    await waitFor(() => expect(Math.abs(mark().getBoundingClientRect().left - to.getBoundingClientRect().left)).toBeLessThan(0.5));
+    await expect(Math.abs(mark().getBoundingClientRect().width - to.getBoundingClientRect().width)).toBeLessThan(0.5);
+  },
+};
+
+const onRenameSole = fn();
+function Shrinking() {
+  const [items, setItems] = useState<TabItem[]>([
+    { id: "all", label: "Tous" },
+    { id: "r1", label: "Rapport", closable: true, menu: { label: "Actions de Rapport", items: <DropdownMenu.Item label="Renommer" onAction={onRenameSole} /> } },
+  ]);
+  const [sel, setSel] = useState("r1");
+  return (
+    <div className="flex flex-col gap-2">
+      <Tabs id="seule" placement="content" pageTitle="Documents" items={items} selectedId={sel} onSelectionChange={setSel} onClose={(id) => setItems((xs) => xs.filter((x) => x.id !== id))} />
+      <TabPanel tabs="seule" data-testid="panel">Contenu : {sel}</TabPanel>
+      <button type="button" onClick={() => { setItems([{ ...items.at(-1)!, id: "r1", label: "Rapport", closable: true, menu: { label: "Actions de Rapport", items: <DropdownMenu.Item label="Renommer" onAction={onRenameSole} /> } }]); setSel("r1"); }}>Garder le rapport</button>
+    </div>
+  );
+}
+
+/** Une barre d'onglets n'existe qu'à partir de deux vues (D-780) ; une vue seule qui se ferme garde son nom, son menu et son ×. */
+export const UneSeuleVue: Story = {
+  render: () => <Shrinking />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getAllByRole("tab")).toHaveLength(2);
+    // Fermer la vue active : la voisine s'active, la barre s'en va, le contenu n'est plus un `tabpanel`.
+    await userEvent.click(c.getByRole("button", { name: "Fermer la vue Rapport" }));
+    await waitFor(() => expect(c.getByTestId("panel")).toHaveTextContent("Contenu : all"));
+    await expect(c.queryByRole("tablist")).toBeNull();
+    await expect(c.getByTestId("panel")).not.toHaveAttribute("role");
+    // Une vue seule qui se ferme : pas d'onglet, mais son nom, son menu et son ×, atteignables au clavier.
+    await userEvent.click(c.getByRole("button", { name: "Garder le rapport" }));
+    await expect(c.queryByRole("tab")).toBeNull();
+    await expect(c.getByText("Rapport")).toBeVisible();
+    const menu = c.getByRole("button", { name: "Actions de Rapport" });
+    await expect(menu).toHaveAttribute("tabindex", "0");
+    await userEvent.click(menu);
+    await userEvent.click(await waitFor(() => body().getByRole("menuitem", { name: "Renommer" })));
+    await expect(onRenameSole).toHaveBeenCalledOnce();
+    await userEvent.click(c.getByRole("button", { name: "Fermer la vue Rapport" }));
+    await waitFor(() => expect(c.queryByText("Rapport")).toBeNull());
   },
 };

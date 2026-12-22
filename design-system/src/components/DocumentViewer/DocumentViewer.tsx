@@ -514,7 +514,7 @@ function Viewer({
         }}
       />
       {sheets && sheets.length > 1 && (
-        <div className="shrink-0 border-b border-line px-3">
+        <div className="shrink-0 px-2 py-1">
           <Tabs
             placement="content"
             pageTitle={m.sheetList}

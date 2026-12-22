@@ -788,7 +788,7 @@ export const RechercheAuCentre: Story = {
     <div className="fixed inset-0">
       <AppShell
         pageTitle="Conteneurs"
-        views={[{ id: "all", label: "Tous" }]}
+        views={[{ id: "all", label: "Tous" }, { id: "off", label: "Arrêtés" }]}
         activeView="all"
         onViewChange={() => {}}
         search={<SearchInput label="les conteneurs" onChange={() => {}} />}

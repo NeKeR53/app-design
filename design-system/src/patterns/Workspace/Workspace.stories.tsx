@@ -89,6 +89,7 @@ function Demo({ right, bottom, centerHeader = true }: DemoProps) {
           ]}
           selectedTab={rightTab}
           onTabChange={setRightTab}
+          defaultSize={420}
           actions={<IconButton icon={<ExternalArrow />} label="Ouvrir à part" onPress={() => undefined} />}
           {...right}
         >
@@ -116,6 +117,7 @@ function Demo({ right, bottom, centerHeader = true }: DemoProps) {
               setTerms(rest);
               if (id === term && rest[0]) setTerm(rest[0].id);
             }}
+            defaultOpen
             onTabAdd={() => {
               const id = `zsh-${count + 1}`;
               setCount(count + 1);
@@ -155,7 +157,8 @@ export const Reference: Story = {
     await expect(seps.length).toBe(2);
     for (const s of seps) await expect(Math.min(s.getBoundingClientRect().width, s.getBoundingClientRect().height)).toBe(1);
     await expect(getComputedStyle(right).borderTopLeftRadius).toBe("0px");
-    // Même hauteur d'en-tête, avec ou sans onglets : les filets du dessous s'alignent.
+    // Même hauteur d'en-tête, avec ou sans onglets, et aucun filet dessous (D-781).
+    for (const h of canvasElement.querySelectorAll<HTMLElement>("[data-zone-header]")) await expect(getComputedStyle(h).borderBottomWidth).toBe("0px");
     const heads = [...canvasElement.querySelectorAll<HTMLElement>("[data-zone-header]")].map((h) => Math.round(h.getBoundingClientRect().height));
     await expect(heads.length).toBe(3);
     await expect(new Set(heads).size).toBe(1);
@@ -237,6 +240,59 @@ export const SansEnTete: Story = {
   },
 };
 
+function Quiet() {
+  const [files, setFiles] = useState<TabItem[]>([]);
+  const [tab, setTab] = useState("suivi");
+  const tabs: TabItem[] = [{ id: "suivi", label: "Suivi" }, ...files];
+  return (
+    <RecipeShell page="presentations" pageTitle="Mails">
+      <Workspace id="discret">
+        <Workspace.Zone placement="center" label="Conversation">
+          <div className="p-4">
+            <Button
+              onPress={() => {
+                setFiles([{ id: "devis", label: "Devis Vega.pdf", closable: true }]);
+                setTab("devis");
+              }}
+            >
+              Ouvrir le devis
+            </Button>
+          </div>
+        </Workspace.Zone>
+        <Workspace.Zone placement="right" label="Suivi" tabs={tabs} selectedTab={tab} onTabChange={setTab} onTabClose={() => setFiles([])}>
+          <p className="m-0 p-4">Contenu : {tab}</p>
+        </Workspace.Zone>
+        <Workspace.Zone placement="bottom" label="Journal">
+          <p className="m-0 p-4">10:42 Trois réponses écrites</p>
+        </Workspace.Zone>
+      </Workspace>
+    </RecipeShell>
+  );
+}
+
+/**
+ * Une zone ne montre un en-tête que s'il sert (D-781) : pas de nom répété, pas d'onglet seul. Un second onglet le fait
+ * venir, le fermer le fait partir. La zone du bas est fermée au départ.
+ */
+export const EnTeteSeulementUtile: Story = {
+  render: () => <Quiet />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(canvasElement.querySelector("[data-zone-header]")).toBeNull();
+    await expect(zone(canvasElement, "bottom")).toBeNull();
+    await expect(zone(canvasElement, "right")!.getBoundingClientRect().width).toBe(400);
+    await userEvent.click(c.getByRole("button", { name: "Ouvrir le devis" }));
+    const right = within(zone(canvasElement, "right")!);
+    await waitFor(() => expect(right.getAllByRole("tab")).toHaveLength(2));
+    await waitFor(() => expect(right.getByRole("tabpanel")).toHaveTextContent("Contenu : devis"));
+    await userEvent.click(right.getByRole("button", { name: "Fermer la vue Devis Vega.pdf" }));
+    await waitFor(() => expect(right.getByText("Contenu : suivi")).toBeInTheDocument());
+    await expect(canvasElement.querySelector("[data-zone-header]")).toBeNull();
+    await userEvent.click(c.getByRole("button", { name: "Afficher Journal" }));
+    await waitFor(() => expect(zone(canvasElement, "bottom")).not.toBeNull());
+  },
+};
+
 /** Onglets d'une zone : on passe d'un terminal à l'autre, on en ajoute un, on le ferme. */
 export const Onglets: Story = {
   play: async ({ canvasElement }) => {
@@ -249,7 +305,7 @@ export const Onglets: Story = {
     // Onglets de la zone droite : Détail montre le composant détail (Drawer).
     const right = within(zone(canvasElement, "right")!);
     await userEvent.click(right.getByRole("tab", { name: "Détail" }));
-    await expect(right.getByText("48 Ko")).toBeVisible();
+    await waitFor(() => expect(right.getByText("48 Ko")).toBeVisible());
     await expect(c.getByRole("button", { name: "Afficher Aperçu" })).toBeVisible();
   },
 };
@@ -357,7 +413,7 @@ function PageEtApercu() {
 
 /**
  * Le bandeau gris d'une page au centre (recherche, boutons) et l'en-tête de la zone droite (onglets, actions) ont la
- * même hauteur, `--zone-bar-h` : leurs filets s'alignent, en desktop comme en web (D-613). Le cas d'Alfred.
+ * même hauteur, `--zone-bar-h` : leurs contenus s'alignent, en desktop comme en web (D-613). Le cas d'Alfred.
  */
 export const AligneSurLeBandeau: Story = {
   render: () => <PageEtApercu />,

@@ -5576,6 +5576,32 @@
 - Options écartées : 24 px pour tous (la demande est « assez grosse ») ; 32 px, exact à 125 % mais l'anneau recouvre le bord ; une rangée qui défile (la spec l'interdit) ; un « +8 » (cache des agents).
 - Validation : principe validé par l'utilisateur ; planche avant / après et mesures en pixels dans le dépôt Alfred, output/pastille-alignee/. Stories `AgentsAlignesSurLAvatar`, `AgentsAlignesVersLeBas`, `BeaucoupDAgents`.
 
+## D-780 — Tabs : style « Fond », à partir de deux vues
+- Date : 2026-12-22
+- Portée : Tabs, dans la barre d'AppShell et dans l'en-tête d'une zone. Version majeure 8.0.0.
+- Décision :
+  - Un seul style : l'onglet choisi a un fond plein. Pas de filet, pas de trait. Hauteur : 28 px dans les deux densités.
+  - Il y a un seul fond pour la rangée. Il glisse d'un onglet à l'autre en 240 ms. Le contenu, lui, change tout de suite.
+  - La rangée d'onglets existe à partir de deux vues. Avec une seule vue, rien ne s'affiche. Si cette vue se ferme, est modifiée ou a un menu, son nom reste, avec son ×, son point ou son menu : aucune fonction ne se perd.
+  - Clavier, menu d'onglet, débordement, fermeture et compteur ne changent pas.
+- Décisions contredites : D-512 (onglets soulignés de 2 px dans le contenu) et la hauteur `--row-h` moins 4 px. D-026 (changement sans animation) vaut encore pour le contenu, plus pour le fond de l'onglet. D-038 (fond plein) s'étend aux onglets dans le contenu. La signature `underline` d'un thème (D-337) reste.
+- Raison : deux dessins d'onglets sur le même écran ; un onglet seul n'apprend rien et prend une ligne.
+- Options écartées : trait à l'accent ; onglets collés au contenu ; garder la rangée pour une vue.
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `LeFondGlisse`, `UneSeuleVue`, `DansLeContenu`.
+
+## D-781 — Workspace : en-tête sans filet et seulement utile, zone du bas fermée
+- Date : 2026-12-22
+- Portée : Workspace. Version majeure 8.0.0.
+- Décision :
+  - L'en-tête d'une zone n'a plus de filet. Il existe seulement s'il a quelque chose à montrer : deux onglets, un titre donné par l'app, ou des actions.
+  - `title` n'a plus `label` pour défaut : la barre du haut porte déjà le nom.
+  - La zone du bas est fermée la première fois. La zone droite s'ouvre à 400 px.
+  - La vue choisie à droite arrive en 200 ms. La largeur du panneau ne s'anime pas : le navigateur referait la mise en page à chaque image.
+- Décisions contredites : D-598 (en-tête à filet, titre par défaut, zone du bas ouverte, 420 px) et D-613 (filets alignés ; la hauteur commune reste).
+- Raison : des filets et des titres répétés autour d'un contenu qui se nomme déjà.
+- Options écartées : garder le filet sous les onglets ; un réglage par app.
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `EnTeteSeulementUtile`, `Onglets`, `Reference`.
+
 ## D-782 — FileThumbnail : un fichier produit est une vignette
 - Date : 2026-12-22
 - Portée : nouveau composant `FileThumbnail`, `FileThumbnailGrid`. Version majeure 8.0.0.
@@ -5587,3 +5613,11 @@
 - Raison : le nom seul ne dit ni la sorte du fichier ni qu'il s'ouvre.
 - Options écartées : une ligne avec icône, taille et date (retour au « libellé : valeur ») ; étendre `ImageThumbnail` (elle agrandit sur place, elle n'ouvre pas à droite) ; étendre `AttachmentChip` (une pièce avant l'envoi).
 - Validation : validé par l'utilisateur le 2026-12-22 (maquette). Stories `Sortes`, `ADroiteDuTexte`, `Etats`, `Arrivee`.
+
+## D-787 — Mouvement d'une liste courte
+- Date : 2026-12-22
+- Portée : `src/lib/listMotion.ts` ; FileThumbnail, BackgroundTasks, ActivityPanel, ProfilePanel.
+- Décision : une ligne qui arrive se pose, celles qui restent glissent à leur nouvelle place, en 240 ms. Seuls `transform` et `opacity` bougent. Les places sont lues dans un effet, jamais pendant le rendu (D-570). Rien ne bouge au premier affichage, ni si le système demande moins d'animations. Pour des listes de quelques lignes seulement.
+- Raison : dans un suivi, l'œil doit voir ce qui vient d'arriver et ce qui a bougé.
+- Options écartées : une bibliothèque d'animation ; animer la hauteur des lignes.
+- Validation : validé par l'utilisateur le 2026-12-22 (maquette).
