@@ -4,6 +4,12 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.14.4] — 2026-12-22
+
+### Corrigé
+- `FloatingPill`, `FloatingAgents` : l'assistant et ses agents ont le même avatar, 28 px et icône de 14 px. Bords et centres alignés ; plus de demi-pixel à 100, 150 et 200 % ; la barre garde ses 40 px et son texte sa place. Token `--float-face-w` ; `--float-pad` passe à 5 px (D-727).
+- `FloatingDock` : 6 px entre la barre et ses agents, au lieu de 12 px. Sept avatars par ligne, à la même place quand la barre s'allonge (D-727).
+
 ## [7.14.3] — 2026-12-22
 
 ### Corrigé

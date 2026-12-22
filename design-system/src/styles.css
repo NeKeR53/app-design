@@ -695,14 +695,20 @@
   background-color: var(--float-face);
   color: var(--float-face-fg);
 }
-/* Agents posés sur le bureau : plus grands, cernés, avec leur propre halo. */
+/*
+ * L'assistant dans sa barre et ses agents ont le même disque et la même icône (D-727). Cotes paires : le disque est au
+ * milieu de la barre de 40 px, l'icône au milieu du disque, sans demi-pixel à 100, 150 et 200 %.
+ */
+:root :is([data-floating-bar], .socle-float-agents) .socle-float-face .socle-avatar.socle-avatar {
+  width: var(--float-face-w);
+  height: var(--float-face-w);
+}
+/* Agents posés sur le bureau : cernés. */
 :root .socle-float-agents .socle-float-face .socle-avatar.socle-avatar {
-  width: 28px;
-  height: 28px;
   color: #fff;
   box-shadow: inset 0 0 0 1px var(--float-line);
 }
-.socle-float-agents .socle-float-face .socle-avatar svg { width: 14px; height: 14px; }
+:is([data-floating-bar], .socle-float-agents) .socle-float-face .socle-avatar svg { width: 14px; height: 14px; }
 .socle-float-rested { filter: saturate(0.35); opacity: 0.85; }
 :root .socle-float-face[data-agent] .socle-avatar.socle-avatar {
   background-color: var(--float-face-agent);

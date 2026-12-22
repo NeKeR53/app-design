@@ -841,7 +841,20 @@ export const FenetreVersLeHaut: Story = {
 };
 
 /** Bord gauche du disque de l'avatar, sans l'anneau de travail. */
-const discLeft = (region: HTMLElement) => region.querySelector(".socle-avatar")!.getBoundingClientRect().left;
+const disc = (region: HTMLElement) => region.querySelector(".socle-avatar")!.getBoundingClientRect();
+const discLeft = (region: HTMLElement) => disc(region).left;
+
+/** Même disque, mêmes bords, même centre, 6 px entre la rangée et la barre ; dans la barre, 6 px autour du disque (D-727). */
+async function expectSameFace(agents: HTMLElement, bar: HTMLElement) {
+  const [agent, assistant, box] = [disc(agents), disc(bar), bar.getBoundingClientRect()];
+  await expect([agent.width, agent.height, assistant.width, assistant.height]).toEqual([28, 28, 28, 28]);
+  await expect(discLeft(agents)).toBeCloseTo(discLeft(bar), 1);
+  await expect(agent.right).toBeCloseTo(assistant.right, 1);
+  await expect(box.height).toBe(40);
+  for (const gap of [assistant.left - box.left, assistant.top - box.top, box.bottom - assistant.bottom]) await expect(gap).toBeCloseTo(6, 1);
+  const last = [...agents.querySelectorAll(".socle-avatar")].at(-1)!.getBoundingClientRect();
+  await expect(agent.top < box.top ? box.top - last.bottom : agent.top - box.bottom).toBeCloseTo(6, 1);
+}
 
 /** Dans un `FloatingDock`, les agents sont au-dessus du début de la barre ; la barre ne bouge pas (D-721). */
 export const AgentsAuDebutDeLaBarre: Story = {
@@ -894,7 +907,9 @@ export const AgentsAlignesSurLAvatar: Story = {
     const agents = c.getAllByRole("region", { name: "Agents" });
     const bars = c.getAllByRole("region", { name: "Alfred" });
     await expect(agents).toHaveLength(docks.length);
-    for (const [i, row] of agents.entries()) await expect(discLeft(row)).toBeCloseTo(discLeft(bars[i]!), 1);
+    // Après l'entrée animée des barres. La bulle de la voix coupée est fermée : elle ne sépare pas la rangée de la barre.
+    await waitFor(() => expect(bars.every((bar, i) => Math.abs(bar.getBoundingClientRect().top - agents[i]!.getBoundingClientRect().bottom - 6) < 0.1)).toBe(true));
+    for (const [i, row] of agents.entries()) await expectSameFace(row, bars[i]!);
   },
 };
 
@@ -913,7 +928,38 @@ export const AgentsAlignesVersLeBas: Story = {
     const [agents, bar] = ["Agents", "Alfred"].map((name) => c.getByRole("region", { name }));
     // Après l'entrée animée de la barre.
     await waitFor(() => expect(bar!.getBoundingClientRect().bottom).toBeLessThan(agents!.getBoundingClientRect().top));
-    await expect(discLeft(agents!)).toBeCloseTo(discLeft(bar!), 1);
+    await waitFor(() => expect(agents!.getBoundingClientRect().top - bar!.getBoundingClientRect().bottom).toBeCloseTo(6, 1));
+    await expectSameFace(agents!, bar!);
+  },
+};
+
+const many = Array.from({ length: 15 }, (_, i) => ({ id: `a${i}`, name: `Agent ${i + 1}`, icon: <Pencil /> }));
+
+/** Quinze agents : sept par ligne, à la même place quand la barre s'allonge (D-727). */
+export const BeaucoupDAgents: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-6 p-4">
+      {(["idle", "speaking"] as const).map((kind) => (
+        <FloatingDock key={kind}>
+          <FloatingAgents agents={many} />
+          <FloatingPill name="Alfred" state={kind === "idle" ? { kind, message: "Je vous écoute" } : { kind, message: "Marc est en congé jusqu'au 4 janvier." }} />
+        </FloatingDock>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const places = c.getAllByRole("region", { name: "Agents" }).map((row) => {
+      const start = row.getBoundingClientRect();
+      return [...row.querySelectorAll(".socle-avatar")].map((face) => {
+        const at = face.getBoundingClientRect();
+        return [Math.round(at.left - start.left), Math.round(at.top - start.top)];
+      });
+    });
+    await expect(places[0]!.filter(([, top]) => top === places[0]![0]![1])).toHaveLength(7);
+    await expect(places[1]).toEqual(places[0]);
+    const [short, long] = c.getAllByRole("region", { name: "Alfred" }).map((bar) => bar.getBoundingClientRect().width);
+    await expect(long!).toBeGreaterThan(short!);
   },
 };
 

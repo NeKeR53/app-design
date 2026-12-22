@@ -679,9 +679,10 @@ function FloatingPillView({ name, avatarSrc, state, isWorking, background, onBac
         data-state={state.kind}
         data-working={works || undefined}
         onKeyDown={onKeyDown}
-        className={cx(surface, line, state.kind === "typing" && "w-[var(--float-w)]", "flex gap-2.5 px-(--float-pad) py-[7px] text-md", state.kind === "activity" || state.kind === "idle" ? "items-center" : "items-start")}
+        className={cx(surface, line, state.kind === "typing" && "w-[var(--float-w)]", "flex gap-2.5 ps-(--float-pad) pe-2 py-[7px] text-md", state.kind === "activity" || state.kind === "idle" ? "items-center" : "items-start")}
       >
-        <span className={cx("relative flex shrink-0 rounded-full", isFaceSelected && "socle-agent-chosen")}>
+        {/* 28 px dans une ligne de 24 (D-727) : les marges gardent la barre à 40 px et le texte à sa place. */}
+        <span className={cx("relative -my-0.5 -me-px flex shrink-0 rounded-full", isFaceSelected && "socle-agent-chosen")}>
           {onFace ? (
             <RACButton aria-label={m.floatingTasksOf(name)} aria-pressed={isFaceSelected} onPress={onFace} className={cx(buttonReset, "inline-flex cursor-default rounded-full data-hovered:brightness-110", focusRing)}>
               <Face name={name} avatarSrc={avatarSrc} icon={state.icon} />
@@ -748,13 +749,25 @@ function TargetSign({ name }: { name: string }) {
   );
 }
 
+/**
+ * Rangée d'un `FloatingDock`. Son départ est une bordure puis un retrait, comme dans la barre : le navigateur arrondit
+ * les deux bordures pareil, les disques tombent sur le même pixel à 125 et 150 % (D-727). Largeur de la barre au
+ * repos : un avatar garde sa place quand la barre s'allonge. Côté barre, aucun retrait : l'écart est celui du dock.
+ */
+const DOCKED = cx(
+  "in-data-floating-dock:max-w-[var(--float-bar-w)] in-data-floating-dock:justify-start in-data-floating-dock:pe-0 in-data-floating-dock:pb-0",
+  "in-data-floating-dock:border-0 in-data-floating-dock:border-s-(length:--float-line-w) in-data-floating-dock:border-solid in-data-floating-dock:border-transparent in-data-floating-dock:ps-(--float-pad)",
+  "in-data-floating-dock:forced-colors:border-s-0 in-data-floating-dock:forced-colors:ps-[calc(var(--float-line-w)+var(--float-pad))]",
+  "in-data-floating-dock:in-data-[grows=down]:pt-0 in-data-floating-dock:in-data-[grows=down]:pb-1",
+);
+
 /** Étage du haut (D-709, D-714) : un avatar par agent, posé sur le bureau sans barre ; un anneau tourne autour de celui qui travaille. */
 function FloatingAgentsView({ agents, onSelect, selectedId }: FloatingAgentsProps) {
   const m = useMessages();
   if (agents.length === 0) return null;
   return (
     <section aria-label={m.floatingAgents} data-socle-scheme="dark" className="socle-float socle-float-agents w-fit max-w-[var(--float-w)] shrink-0 cursor-grab font-sans text-fg select-none in-data-floating-dock:w-0 in-data-floating-dock:min-w-full in-data-floating-dock:max-w-none">
-      <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-2.5 px-1 py-1 in-data-floating-dock:justify-start in-data-floating-dock:ps-[calc(var(--float-line-w)+var(--float-pad))] in-data-floating-dock:pe-0">
+      <ul className={cx("m-0 flex list-none flex-wrap items-center justify-center gap-2.5 px-1 py-1", DOCKED)}>
         {agents.map((agent) => (
           <li key={agent.id} className="flex">
             <AgentFace agent={agent} onSelect={onSelect} isSelected={agent.id === selectedId} />
@@ -1144,12 +1157,13 @@ export interface FloatingDockProps {
 
 /**
  * La barre et ses agents (D-721) : le premier avatar commence au bord gauche de l'avatar de l'assistant (D-725),
- * au-dessus de la barre (en dessous si la fenêtre grandit vers le bas). La largeur est celle de la barre : la rangée d'avatars passe à la ligne sans l'élargir,
+ * au-dessus de la barre (en dessous si la fenêtre grandit vers le bas), à 6 px d'elle : autant que du bord de la barre
+ * au disque de l'assistant, et l'anneau ne la touche pas (D-727). La largeur est celle de la barre : la rangée d'avatars passe à la ligne sans l'élargir,
  * donc la barre ne bouge pas quand un agent arrive.
  */
 function FloatingDockView({ children }: FloatingDockProps) {
   return (
-    <div data-floating-dock="" className="flex w-fit max-w-full shrink-0 flex-col items-start gap-2 in-data-[grows=down]:flex-col-reverse">
+    <div data-floating-dock="" className="flex w-fit max-w-full shrink-0 flex-col items-start gap-1.5 in-data-[grows=down]:flex-col-reverse">
       {children}
     </div>
   );

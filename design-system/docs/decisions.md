@@ -5560,3 +5560,18 @@
 - Raison : demande de l'utilisateur (2026-12-22) : le point d'interrogation « n'est pas centré » ; les bordures n'ont « pas les mêmes rayons que la text box », « celle de la textbox, c'est ce que je veux ».
 - Options écartées : décaler le caractère de quelques dixièmes de pixel (dépend de la police) ; passer le champ de saisie à 12 px ; une option de rayon (D-654).
 - Validation : demande précise de l'utilisateur, sans maquette ; stories `ChoicePrompt/PastilleCentree` et `ChatPage/MemeRayonQueLaSaisie`.
+
+## D-727 — Pastille : même avatar pour l'assistant et ses agents, rangée resserrée
+- Date : 2026-12-22
+- Portée : tokens, FloatingPill, FloatingAgents, FloatingDock. Version corrective 7.14.4. Précise D-713, D-716, D-721 et D-725.
+- Décision :
+  - L'avatar de l'assistant dans la barre et ceux de ses agents ont le même disque, 28 px (`--float-face-w`), et la même icône, 14 px. C'est la plus grande taille qui tient dans la barre de 40 px : l'anneau ajoute 4 px autour, soit 36 px, et garde 1 px avant le trait de la barre. À 30 px, l'anneau colle au trait ; à 32 px, il le recouvre.
+  - Le disque est à 6 px du bord gauche, du haut et du bas : il suit l'arrondi de la barre. La barre garde ses 40 px ; ni le texte ni les barres de la voix ne bougent.
+  - 6 px entre la rangée et la barre, au lieu de 12 px. L'anneau garde 2 px.
+  - Dans un dock, la rangée tient dans la largeur de la barre au repos : sept avatars par ligne, puis une autre ligne. Un avatar ne change pas de place quand la barre s'allonge.
+  - Le départ de la rangée est une bordure transparente puis un retrait, comme dans la barre : le navigateur arrondit les deux pareil à 125 et 150 %.
+  - Mesuré dans les pixels : bords et centres confondus à 100, 125, 150 et 200 %. Cotes entières à 100, 150 et 200 %. À 125 %, un disque de 35 px dans une barre de 50 px ne peut pas être au milieu d'un nombre entier de pixels : 7,5 px de chaque côté, lissés pareil pour l'assistant et ses agents.
+  - L'avatar de l'en-tête de `FloatingCard` ne change pas (24 px).
+- Raison : demande de l'utilisateur (2026-12-22) : « j'ai l'impression que l'avatar d'Alfred n'est pas du tout aligné », « c'est pas pixel-pixel », puis « tu mets la même taille, assez grosse, et tu les rapproches ». Avec 24 et 28 px, D-725 alignait les bords gauches mais décalait les centres de 2 px et les bords droits de 4 px ; l'icône de 13 px tombait à un demi-pixel.
+- Options écartées : 24 px pour tous (la demande est « assez grosse ») ; 32 px, exact à 125 % mais l'anneau recouvre le bord ; une rangée qui défile (la spec l'interdit) ; un « +8 » (cache des agents).
+- Validation : principe validé par l'utilisateur ; planche avant / après et mesures en pixels dans le dépôt Alfred, output/pastille-alignee/. Stories `AgentsAlignesSurLAvatar`, `AgentsAlignesVersLeBas`, `BeaucoupDAgents`.
