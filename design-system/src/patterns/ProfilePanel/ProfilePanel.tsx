@@ -9,9 +9,11 @@ import { Button } from "../../components/Button/Button";
 import { ColorPicker, type ColorOption } from "../../components/ColorPicker/ColorPicker";
 import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { IconButton } from "../../components/IconButton/IconButton";
+import { HuePicker } from "../../components/IconPicker/IconPicker";
 import { InlineEdit } from "../../components/InlineEdit/InlineEdit";
 import { Plus } from "../../icons";
 import { buttonReset, cx, focusRing, nativeFocusRing } from "../../lib/cx";
+import { hueStyle, type Hue } from "../../lib/hue";
 import { usePointerDrag } from "../../lib/pointerDrag";
 import { useMessages } from "../../provider/SocleProvider";
 
@@ -49,6 +51,10 @@ export interface ProfilePanelProps {
   onColorChange?: (color: string) => void;
   /** Nuancier. Défaut : celui de `ColorPicker`. */
   colors?: ReadonlyArray<ColorOption>;
+  /** Teinte de l'identité (`--hue-*`), la même que son entrée de la bande : à la place de `color`. */
+  hue?: Hue;
+  /** Montre les huit teintes sous la mission. */
+  onHueChange?: (hue: Hue) => void;
   /** Barre fine en bas de la fiche. */
   gauge?: ProfileGauge;
   /** `ProfilePanel.Hours`, `ProfilePanel.Tags`, `ProfilePanel.Rules`, `ProfilePanel.Section`. */
@@ -80,7 +86,7 @@ function Gauge({ gauge }: { gauge: ProfileGauge }) {
   );
 }
 
-function ProfilePanelView({ name, icon, status, description, onDescriptionChange, color, onColorChange, colors, gauge, children }: ProfilePanelProps) {
+function ProfilePanelView({ name, icon, status, description, onDescriptionChange, color, onColorChange, colors, hue, onHueChange, gauge, children }: ProfilePanelProps) {
   const m = useMessages();
   const titleId = useId();
   return (
@@ -91,8 +97,11 @@ function ProfilePanelView({ name, icon, status, description, onDescriptionChange
       <div className="flex min-w-0 items-center gap-3.5">
         <span
           aria-hidden
-          className={cx("inline-grid size-11 shrink-0 place-items-center rounded-lg", color ? "text-[#fff] [&_svg]:size-6" : "text-accent-text [&>svg]:size-7")}
-          {...(color ? { style: { background: color } } : {})}
+          className={cx(
+            "inline-grid size-11 shrink-0 place-items-center rounded-lg",
+            hue ? "socle-tile [&_svg]:size-6" : color ? "text-[#fff] [&_svg]:size-6" : "text-accent-text [&>svg]:size-7",
+          )}
+          {...(hue ? { ...hueStyle(hue), "data-hue": hue } : color ? { style: { background: color } } : {})}
         >
           {icon}
         </span>
@@ -113,6 +122,7 @@ function ProfilePanelView({ name, icon, status, description, onDescriptionChange
       {onColorChange ? (
         <ColorPicker label={m.profileColor} hideLabel onChange={onColorChange} {...(color ? { value: color } : {})} {...(colors ? { colors } : {})} />
       ) : null}
+      {onHueChange ? <HuePicker label={m.profileColor} hideLabel size="sm" value={hue ?? null} onChange={onHueChange} /> : null}
       {children}
       {gauge ? <Gauge gauge={gauge} /> : null}
     </section>
