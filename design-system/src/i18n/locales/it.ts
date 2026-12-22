@@ -724,6 +724,7 @@ export const italianMessages: SocleMessages = {
 	floatingOpenAgent: (name) => `Apri il filo di ${name}`,
 	floatingActivityElapsed: (minutes) =>
 		minutes < 1 ? "Proprio ora" : minutes < 60 ? `Da ${num(minutes)} min` : `Da ${num(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, "0")}`,
+	companionOpen: "Vedi in grande",
 	markSource: (source) => `ripreso da: ${source}`,
 	overlaySources: "Fonti",
 	overlaySourcesLine: (label, items) => `${label}: ${items}`,

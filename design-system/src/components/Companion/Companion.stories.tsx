@@ -1,0 +1,421 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { type ComponentProps, useState } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { Clock, FileText, Folder, Pencil, Square, Wrench } from "../../icons";
+import { Companion, type CompanionAgent, type CompanionPlace, type CompanionState, agentSpots } from "./Companion";
+import type { CompanionSheet } from "./sheets";
+import { Tuxedo } from "./Tuxedo";
+
+/** Windows 11 : barre de 48 px en bas, l'icône à 24 px du bord. La scène remplit la fenêtre. */
+const windows: CompanionPlace = { layout: "inline", side: "bottom", x: 900, y: 776, bar: 48, room: 420, width: 1100 };
+const above: CompanionPlace = { ...windows, layout: "outside" };
+const mac: CompanionPlace = { layout: "inline", side: "top", x: 900, y: 16.5, bar: 33, room: 320, width: 1100 };
+const below: CompanionPlace = { ...mac, layout: "outside" };
+
+/** Bureau factice : la scène est transparente, posée sur n'importe quoi. Fenêtre de 1 100 × 800 px. */
+function Desk({ place, children }: { place: CompanionPlace; children: React.ReactNode }) {
+  const top = place.side === "top";
+  return (
+    <div data-desk className="relative h-[800px] w-[1100px] overflow-hidden bg-[linear-gradient(135deg,#c9d6dc,#a9c0c8_45%,#e6d5bd)] [transform:translateZ(0)]">
+      <div className="absolute inset-x-0 bg-surface-side text-fg" style={{ height: place.bar, ...(top ? { top: 0 } : { bottom: 0 }) }}>
+        <span className="absolute grid size-4 place-items-center" style={{ left: place.x - 8, top: place.bar / 2 - 8 }}>
+          <Tuxedo />
+        </span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const letter: CompanionSheet = {
+  kind: "send",
+  caption: "À Claire Fournier",
+  body: "Bonjour Claire,\nC’est d’accord pour le 16 février, et pour la formation en deux groupes.",
+  icon: <Pencil size={15} />,
+};
+const sheets: Record<CompanionSheet["kind"], CompanionSheet> = {
+  send: letter,
+  change: { kind: "change", caption: "Mobilier, devis du 14 décembre", before: "41 500 €", after: "48 200 €" },
+  place: { kind: "place", caption: "Février", days: ["L 15", "M 16", "M 17", "J 18", "V 19"], at: 1, slot: "9 h", busy: [3] },
+  file: { kind: "file", title: "Médiathèque" },
+  launch: { kind: "launch", caption: "Rapport du lundi", steps: ["Lire", "Calculer", "Écrire"] },
+  confirm: { kind: "confirm", caption: "Atelier Vega", title: "Trois teintes de rayonnages" },
+};
+const ask = (sheet: CompanionSheet, more: Partial<Extract<CompanionState, { kind: "asking" }>> = {}): CompanionState => ({
+  kind: "asking",
+  id: "q",
+  lead: "Claire attend votre accord.",
+  question: "J’envoie cette réponse ?",
+  sheet,
+  answers: [
+    { id: "yes", label: "Oui, envoyez", isPrimary: true },
+    { id: "later", label: "Plus tard" },
+    { id: "other", label: "Autre chose" },
+  ],
+  ...more,
+});
+const agents: CompanionAgent[] = [
+  { id: "mail", name: "Mails", doing: "cherche le devis de Claire", isWorking: true, hue: "blue", icon: <FileText />, tool: { id: "stop", label: "Arrêter", icon: <Square size={14} /> } },
+  { id: "ticket", name: "Tickets", doing: "relit les demandes du chantier", isWorking: true, hue: "violet", icon: <Folder /> },
+  { id: "agenda", name: "Agenda", doing: "se repose", hue: "orange", icon: <Clock /> },
+  { id: "builder", name: "Builder", doing: "n’a pas pu finir", isFailed: true, hue: "green", icon: <Wrench /> },
+];
+
+const meta: Meta<typeof Companion> = {
+  title: "Composants/Companion",
+  component: Companion,
+  parameters: { layout: "fullscreen" },
+  args: { name: "Alfred", place: windows, state: { kind: "rest" }, onDismiss: fn(), onAreas: fn(), onRest: fn(), onFace: fn(), onTool: fn() },
+  render: (args) => (
+    <Desk place={args.place}>
+      <Companion {...args} />
+    </Desk>
+  ),
+};
+export default meta;
+type Story = StoryObj<typeof Companion>;
+const pillOf = (root: HTMLElement) => root.querySelector<HTMLElement>(".socle-cp-pill") as HTMLElement;
+/** Boîte dans le repère du bureau : la page de Storybook a sa propre marge. */
+const boxOf = (element: Element) => {
+  const desk = (element.closest("[data-desk]") as HTMLElement).getBoundingClientRect();
+  const box = element.getBoundingClientRect();
+  return new DOMRect(box.x - desk.x, box.y - desk.y, box.width, box.height);
+};
+const settled = async (root: HTMLElement) => {
+  await waitFor(() => expect(root.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && Number.isFinite(a.effect?.getComputedTiming().endTime as number))).toHaveLength(0), { timeout: 3000 });
+};
+
+/** Au repos : rien sur la scène, et l'app l'apprend. */
+export const Repos: Story = {
+  play: async ({ canvasElement, args }) => {
+    await waitFor(() => expect(args.onRest).toHaveBeenCalled());
+    await expect(canvasElement.querySelector(".socle-cp-pill")).toBeNull();
+    await expect(args.onAreas).toHaveBeenLastCalledWith([]);
+  },
+};
+
+/** Il parle : la pastille se déroule à gauche de l'icône, son visage pile sur elle. */
+export const Phrase: Story = {
+  args: { state: { kind: "saying", text: "Claire attend votre accord", isNew: true } },
+  play: async ({ canvasElement, args }) => {
+    await settled(canvasElement);
+    const pill = boxOf(pillOf(canvasElement));
+    const face = within(canvasElement).getByRole("button", { name: "Alfred" });
+    const disc = boxOf(face);
+    await expect(pill.height).toBe(36);
+    await expect(disc.width).toBe(26);
+    await expect(disc.x + 13).toBeCloseTo(900, 0);
+    await expect(disc.y + 13).toBeCloseTo(776, 0);
+    await expect(pill.right).toBe(918);
+    await expect(within(canvasElement).getByRole("status")).toHaveTextContent("Claire attend votre accord");
+    await waitFor(() => expect(args.onAreas).toHaveBeenLastCalledWith([expect.objectContaining({ height: 36 })]));
+    await userEvent.click(face);
+    await expect(args.onFace).toHaveBeenCalledOnce();
+  },
+};
+
+/** Au-dessus de la barre : 44 px de haut, à 10 px d'elle, centrée sur l'icône, à 12 px au moins du bord. */
+export const PhraseAuDessus: Story = {
+  args: { place: { ...above, x: 1060 }, state: { kind: "saying", text: "Claire attend votre accord" } },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const pill = boxOf(pillOf(canvasElement));
+    await expect(pill.height).toBe(44);
+    await expect(pill.bottom).toBe(742);
+    await expect(pill.right).toBeCloseTo(1088, 0);
+    await expect(within(canvasElement).queryByRole("button", { name: "Alfred" })).toBeNull();
+  },
+};
+
+/** macOS : la barre fait 26 px au plus dans la barre des menus. */
+export const PhraseMac: Story = {
+  args: { place: mac, state: { kind: "saying", by: "Mails", text: "a trouvé le devis de Claire" } },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    await expect(boxOf(pillOf(canvasElement)).height).toBe(26);
+    await expect(within(canvasElement).getByRole("status")).toHaveTextContent("Mails a trouvé le devis de Claire");
+  },
+};
+
+/** Vous parlez : des vagues, et vos mots. Un long texte prend des lignes, vers le haut. */
+export const Ecoute: Story = {
+  args: { state: { kind: "listening", text: "Réponds à Claire que le 16 février me va, demande si les formateurs arrivent à 9 h, et préviens Karim pour le camion", level: 0.6 } },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const pill = boxOf(pillOf(canvasElement));
+    await expect(pill.width).toBe(420);
+    await expect(pill.height).toBe(76);
+    await expect(pill.bottom).toBe(794);
+    await expect(canvasElement.querySelectorAll(".socle-cp-waves path")).toHaveLength(2);
+  },
+};
+
+/** Sans texte : l'attente, à la largeur d'un champ. */
+export const EcouteEnAttente: Story = {
+  args: { place: below, state: { kind: "listening", text: "", placeholder: "Je vous écoute", tools: [{ id: "send", label: "Envoyer", icon: <Pencil size={14} /> }] } },
+  play: async ({ canvasElement, args }) => {
+    await settled(canvasElement);
+    await expect(boxOf(pillOf(canvasElement)).width).toBe(420);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Envoyer" }));
+    await expect(args.onTool).toHaveBeenCalledWith("send");
+  },
+};
+
+const submitted = fn();
+function TypingDemo(props: ComponentProps<typeof Companion>) {
+  const [value, setValue] = useState("");
+  const [sent, setSent] = useState(false);
+  return (
+    <Desk place={props.place}>
+      <Companion
+        {...props}
+        state={
+          sent
+            ? { kind: "rest" }
+            : {
+                kind: "typing",
+                value,
+                onChange: setValue,
+                onSubmit: (text) => {
+                  submitted(text);
+                  setSent(true);
+                },
+                placeholder: "Dites-moi.",
+              }
+        }
+      />
+    </Desk>
+  );
+}
+/** Vous écrivez : le champ grandit ; Entrée envoie et les mots rentrent dans l'icône ; Échap ferme. */
+export const Saisie: Story = {
+  render: (args) => <TypingDemo {...args} />,
+  play: async ({ canvasElement, args }) => {
+    submitted.mockClear();
+    const field = within(canvasElement).getByRole("textbox", { name: "Votre message" });
+    await expect(field).toHaveFocus();
+    await settled(canvasElement);
+    await expect(boxOf(pillOf(canvasElement)).width).toBe(320);
+    await userEvent.keyboard("{Enter}");
+    await expect(submitted).not.toHaveBeenCalled();
+    await userEvent.type(field, "Trouve le devis de Claire, celui du 14 décembre, avec la livraison et la formation{Shift>}{Enter}{/Shift}Merci");
+    await settled(canvasElement);
+    await expect(boxOf(pillOf(canvasElement)).height).toBeGreaterThanOrEqual(76);
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onDismiss).toHaveBeenCalledOnce();
+    await userEvent.keyboard("{Enter}");
+    await expect(submitted).toHaveBeenCalledWith(expect.stringMatching(/^Trouve le devis[\s\S]*Merci$/));
+    await waitFor(() => expect(args.onRest).toHaveBeenCalled());
+  },
+};
+
+/** Il demande : l'objet dépasse de la bulle, les réponses sont dessous. */
+export const Demande: Story = {
+  args: { state: ask(letter, { onOpenSheet: fn(), onAnswer: fn() }) },
+  play: async ({ canvasElement, args }) => {
+    await settled(canvasElement);
+    const c = within(canvasElement);
+    const state = args.state as Extract<CompanionState, { kind: "asking" }>;
+    const dialog = c.getByRole("alertdialog", { name: "Claire attend votre accord. J’envoie cette réponse ?" });
+    const box = boxOf(dialog);
+    await expect(box.width).toBe(344);
+    await expect(box.bottom).toBe(742);
+    // L'objet passe sous la bulle : 18 px cachés.
+    const object = c.getByRole("button", { name: "Voir en grand" });
+    const bubble = dialog.querySelector<HTMLElement>(".socle-cp-bubble") as HTMLElement;
+    await expect(object.offsetTop + object.offsetHeight - bubble.offsetTop).toBe(18);
+    await userEvent.click(object);
+    await expect(state.onOpenSheet).toHaveBeenCalledOnce();
+    await userEvent.click(c.getByRole("button", { name: "Oui, envoyez" }));
+    await expect(state.onAnswer).toHaveBeenCalledWith("yes");
+    await waitFor(() => expect((args.onAreas as ReturnType<typeof fn>).mock.lastCall?.[0]).toHaveLength(3));
+  },
+};
+
+/** macOS : la demande descend sous la barre des menus. */
+export const DemandeMac: Story = {
+  args: { place: mac, state: ask(sheets.change, { lead: "Le devis de Claire a changé.", question: "Je corrige la note ?" }) },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    await expect(boxOf(within(canvasElement).getByRole("alertdialog")).top).toBe(47);
+    await expect(within(canvasElement).getByRole("img", { name: "48 200 €" })).toBeInTheDocument();
+  },
+};
+
+/** Éléments à prendre : une ligne chacun, sous la bulle. */
+export const Elements: Story = {
+  args: {
+    state: {
+      kind: "asking",
+      id: "items",
+      question: "Lequel je traite d’abord ?",
+      items: [
+        { id: "a", number: 1, title: "Devis de Claire", detail: "Reçu ce matin", status: "En retard" },
+        { id: "b", number: 2, title: "Planning de Karim" },
+      ],
+      onItem: fn(),
+      answers: [{ id: "later", label: "Plus tard" }],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    await settled(canvasElement);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: /Devis de Claire/ }));
+    await expect((args.state as Extract<CompanionState, { kind: "asking" }>).onItem).toHaveBeenCalledWith("a");
+  },
+};
+
+/** Longue réponse : la bulle s'élargit, son contenu défile et se lit au clavier. */
+export const LongueReponse: Story = {
+  args: {
+    state: {
+      kind: "asking",
+      id: "long",
+      lead: "Mails a répondu",
+      content: Array.from({ length: 30 }, (_, i) => <p key={i}>Point {i + 1} : la livraison du 16 février est confirmée.</p>),
+      onClose: fn(),
+      answers: [{ id: "open", label: "Ouvrir" }],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    await settled(canvasElement);
+    await expect(boxOf(within(canvasElement).getByRole("alertdialog")).width).toBe(420);
+    const content = canvasElement.querySelector(".socle-cp-content") as HTMLElement;
+    await expect(content.clientHeight).toBe(320);
+    await expect(content.scrollHeight).toBeGreaterThan(320);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Fermer" }));
+    await expect((args.state as Extract<CompanionState, { kind: "asking" }>).onClose).toHaveBeenCalledOnce();
+  },
+};
+
+/** « Annuler · 5 s » dans la pastille : elle s'en va avec le délai. */
+export const Annuler: Story = {
+  args: { state: { kind: "saying", text: "C’est parti", undo: { onUndo: fn(), expiresAt: 0 } } },
+  render: (args) => {
+    const state = args.state as Extract<CompanionState, { kind: "saying" }>;
+    return <UndoDemo {...args} onUndo={state.undo?.onUndo ?? (() => {})} />;
+  },
+  play: async ({ canvasElement, args }) => {
+    await userEvent.click(await within(canvasElement).findByRole("button", { name: "Annuler" }));
+    await expect((args.state as Extract<CompanionState, { kind: "saying" }>).undo?.onUndo).toHaveBeenCalledOnce();
+  },
+};
+function UndoDemo({ onUndo, ...props }: ComponentProps<typeof Companion> & { onUndo: () => void }) {
+  const [state] = useState<CompanionState>(() => ({ kind: "saying", text: "C’est parti", undo: { onUndo, expiresAt: Date.now() + 5000 } }));
+  return (
+    <Desk place={props.place}>
+      <Companion {...props} state={state} />
+    </Desk>
+  );
+}
+
+function GestureDemo({ sheet, ...props }: ComponentProps<typeof Companion> & { sheet: CompanionSheet }) {
+  const [state, setState] = useState<CompanionState>(() => ask(sheet, { onOpenSheet: () => {} }));
+  const answered = state.kind === "asking" ? { ...state, onAnswer: () => setState({ kind: "saying", text: "C’est fait", isNew: true, gesture: { id: "q", sheet } }) } : state;
+  return (
+    <Desk place={props.place}>
+      <Companion {...props} state={answered} />
+    </Desk>
+  );
+}
+const gestureStory = (kind: CompanionSheet["kind"]): Story => ({
+  render: (args) => <GestureDemo {...args} sheet={sheets[kind]} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const object = await c.findByRole("button", { name: "Voir en grand" });
+    await settled(canvasElement);
+    const yes = performance.now();
+    await userEvent.click(c.getByRole("button", { name: "Oui, envoyez" }));
+    // Le geste joue sur le même objet : rien n'est redessiné, donc rien ne rejoue son entrée.
+    await expect(canvasElement.querySelector(".socle-cp-object")).toBe(object);
+    await expect(object.getAnimations({ subtree: true }).length).toBeGreaterThan(0);
+    await expect(canvasElement.querySelector(".socle-cp-ask")).toHaveAttribute("data-leaving");
+    // La phrase vient après, environ une seconde après le oui.
+    await waitFor(() => expect(c.getByRole("status")).toHaveTextContent("C’est fait"), { timeout: 2500 });
+    await expect(performance.now() - yes).toBeGreaterThan(900);
+    await expect(canvasElement.querySelector(".socle-cp-ask")).toBeNull();
+  },
+});
+/** La lettre s'envole. */
+export const GesteEnvoyer: Story = gestureStory("send");
+/** La nouvelle valeur part vers le document. */
+export const GesteChanger: Story = gestureStory("change");
+/** L'étiquette tombe dans sa case. */
+export const GestePoser: Story = gestureStory("place");
+/** Les feuilles entrent dans le dossier. */
+export const GesteRanger: Story = gestureStory("file");
+/** Les étapes s'allument. */
+export const GesteLancer: Story = gestureStory("launch");
+/** La case se coche. */
+export const GesteValider: Story = gestureStory("confirm");
+
+/** Confirmé plus tard, ou à la voix : l'objet revient seul, puis joue son geste. */
+export const GesteSansDemande: Story = {
+  args: { state: { kind: "saying", text: "C’est parti", gesture: { id: "late", sheet: letter } } },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".socle-cp-paper")).not.toBeNull();
+    await expect(within(canvasElement).queryByRole("alertdialog")).toBeNull();
+    await waitFor(() => expect(within(canvasElement).getByRole("status")).toHaveTextContent("C’est parti"), { timeout: 2500 });
+  },
+};
+
+/** Les agents, en ligne dans la barre : la phrase passe de l'un à l'autre, puis suit la souris. */
+export const Agents: Story = {
+  args: { state: { kind: "agents", agents, onAgent: fn(), onAgentTool: fn() }, isWorking: true },
+  play: async ({ canvasElement, args }) => {
+    await settled(canvasElement);
+    const c = within(canvasElement);
+    const state = args.state as Extract<CompanionState, { kind: "agents" }>;
+    const discs = ["Mails, au travail", "Tickets, au travail", "Agenda", "Builder, en échec"].map((name) => c.getByRole("button", { name }));
+    const centres = discs.map((disc) => boxOf(disc)).map((r) => [r.x + r.width / 2, r.y + r.height / 2]);
+    await expect(centres).toEqual([[744, 776], [783, 776], [822, 776], [861, 776]]);
+    const pill = boxOf(pillOf(canvasElement));
+    await expect(pill.right).toBe(918);
+    // Le contour épouse le premier disque : 5 px à gauche, en haut et en bas, comme autour du visage.
+    const first = boxOf(discs[0] as HTMLElement);
+    await expect([first.left - pill.left, first.top - pill.top, pill.bottom - first.bottom]).toEqual([5, 5, 5]);
+    await userEvent.hover(discs[0] as HTMLElement);
+    await userEvent.click(await c.findByRole("button", { name: "Arrêter" }));
+    await expect(state.onAgentTool).toHaveBeenCalledWith("mail", "stop");
+    await userEvent.click(discs[1] as HTMLElement);
+    await expect(state.onAgent).toHaveBeenCalledWith("ticket");
+  },
+};
+
+/** Au-dessus de la barre : quatre agents sur un arc, autour de l'icône. */
+export const AgentsAuDessus: Story = {
+  args: { place: above, state: { kind: "agents", agents } },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    await expect(canvasElement.querySelectorAll(".socle-cp-agent[data-free]")).toHaveLength(4);
+    await expect(canvasElement.querySelector(".socle-cp-pill")).not.toBeVisible();
+  },
+};
+/** Trop d'agents pour la barre : des arcs autour de l'icône. Tous visibles, aucun ne se touche, aucun ne sort. */
+export const BeaucoupDAgents: Story = {
+  args: { state: { kind: "agents", agents: Array.from({ length: 17 }, (_, i): CompanionAgent => ({ ...(agents[i % 4] as CompanionAgent), id: `a${i}`, name: `Agent ${i + 1}` })) } },
+  play: async ({ canvasElement, args }) => {
+    await settled(canvasElement);
+    await expect(canvasElement.querySelectorAll(".socle-cp-agent")).toHaveLength(17);
+    const { isInline, spots, d } = agentSpots(args.place, 17);
+    await expect(isInline).toBe(false);
+    for (const [i, a] of spots.entries()) {
+      await expect(a.x + d / 2).toBeLessThan(args.place.width);
+      for (const b of spots.slice(i + 1)) await expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(d + 8);
+    }
+  },
+};
+
+/** Le visage de l'assistant, et sa version barrée : il se tait. */
+export const Visage: Story = {
+  render: () => (
+    <div className="flex items-end gap-6 bg-surface p-8 text-fg">
+      {[16, 24, 48, 96].map((size) => (
+        <Tuxedo key={size} size={size} label={`Assistant, ${size} px`} />
+      ))}
+      <Tuxedo size={48} isBarred label="Assistant muet" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getAllByRole("img")).toHaveLength(5);
+  },
+};

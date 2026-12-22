@@ -1,0 +1,99 @@
+# Companion et Tuxedo
+Statut : validé (2026-12-22) — Version : depuis 7.15.0
+Stabilité : expérimental (D-708)
+Validation : docs/validation/components/Companion-v1.html ; maquette et film validés par l'utilisateur le 2026-12-22 (D-728 à D-733)
+
+## Rôle
+L'assistant vit **près de l'heure** : une icône du système, et autour d'elle, dans une fenêtre transparente, tout ce qu'il dit, demande et montre. Au repos, seule l'icône reste. L'app dessine l'icône du système ; `Companion` dessine le reste. Remplace `FloatingWindow`, `FloatingDock` et leurs voisins dans une app qui a une icône près de l'heure.
+
+`Tuxedo` est le visage de l'assistant, en une seule couleur, `currentColor`. Le même partout : icône du système, pastille, listes d'agents.
+
+Ne pas l'utiliser pour :
+- une question dans une conversation ouverte : `ChoicePrompt` ;
+- une notification dans l'app : `Toast` ;
+- un contenu en grand : `PreviewOverlay`.
+
+## Anatomie
+La scène remplit la fenêtre (`position: fixed`), sans fond, et laisse passer la souris. L'app donne la place de l'icône (`place`) ; rien ne se déplace à la main.
+
+**Pastille** (`listening`, `typing`, `saying`) : une seule forme qui s'allonge depuis l'icône.
+| | Barre des tâches (`bottom`, `inline`) | Barre des menus (`top`, `inline`) | Hors de la barre (`outside`) |
+|---|---|---|---|
+| Hauteur d'une ligne | 36 px | 26 px | 44 px |
+| Visage | 26 px, centre sur l'icône | 18 px, centre sur l'icône | aucun : l'icône est à côté |
+| Texte | 14 px | 13 px | 16 px |
+| Largeur | 420 px au plus, et la place libre | la même | 420 px au plus |
+| Place | bord droit autour de l'icône ; milieu de la barre | la même | centrée sur l'icône, à 10 px de la barre, à 12 px au moins du bord de l'écran |
+
+Fond `--cp-surface`, trait `--cp-line` à l'accent, rayon : la moitié de la hauteur. Un long texte prend des lignes et grandit vers le milieu de l'écran, jamais hors de lui.
+
+**Bulle** (`asking`) : 344 px de large, 420 px avec un contenu long ; à 10 px de la barre.
+1. Objet (`sheet`, facultatif) : il dépasse de la bulle, 18 px cachés dessous, penché de 2°. Clic : le voir en grand.
+2. Ce qui se passe (`lead`), en `--fg-2`, puis la question, en `--fw-semibold`, au centre.
+3. Contenu long (`content`) : 320 px de haut au plus, puis il défile. Le texte se sélectionne.
+4. Éléments (`items`) : une ligne chacun, sous la bulle.
+5. Réponses (`answers`) : sous la bulle, hors du cadre, en pastilles. La principale est à l'accent.
+Près de la barre des menus, la bulle est dessous, dans le même ordre.
+
+**Agents** (`agents`) : sur une ligne horizontale, dans la pastille, à gauche du visage, 39 px d'axe en axe (31 px dans la barre des menus). Le contour épouse les disques : 5 px autour du premier agent comme autour du visage, à gauche, en haut et en bas (4 px dans la barre des menus). Pas de place dans la barre : en arc autour de l'icône, disques de 38 px, rayon 104 px puis 54 px de plus par arc. Tous sont visibles, aucun ne se touche. À côté, une phrase : ce que fait l'un d'eux. Au travail : anneau qui tourne. En échec : anneau rouge fixe.
+
+## États
+| `state.kind` | Ce qu'on voit |
+|---|---|
+| `rest` | Rien. `onRest` part quand la dernière animation est finie : l'app cache la fenêtre. |
+| `listening` | Des vagues, et les mots en direct. La fin reste visible. Actions facultatives (« Envoyer », « Écrire »). |
+| `typing` | Un champ sans cadre, qui prend le focus et grandit. Entrée envoie, Maj+Entrée va à la ligne, Échap ferme. À l'envoi, les mots rentrent dans l'icône. |
+| `saying` | Une phrase courte. Les mots arrivent l'un après l'autre. `by` : l'agent qui parle, en gras. `undo` : « Annuler · 5 s ». |
+| `asking` | La bulle, son objet et ses réponses. |
+| `agents` | La ligne, ou les arcs sans place. La phrase passe d'un agent au travail à l'autre toutes les 2,6 s ; au survol ou au focus, elle suit la souris, avec « Arrêter ». |
+
+## Six gestes (D-731)
+L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'apporte le sien.
+| `sheet.kind` | Pour | Ce qui bouge |
+|---|---|---|
+| `send` | un message, un fichier qui part | la lettre s'envole |
+| `change` | une valeur corrigée | la nouvelle valeur part vers le document |
+| `place` | un rendez-vous, une réservation | l'étiquette tombe dans sa case |
+| `file` | un classement | les feuilles entrent dans le dossier |
+| `launch` | une suite d'étapes | les étapes s'allument |
+| `confirm` | tout le reste | la case se coche |
+
+- L'app joue le geste en passant de `asking` à `saying` avec `gesture` : même `id` que la demande, le geste joue sur l'objet déjà là. Sans demande ouverte, l'objet revient, puis joue.
+- Environ une seconde, puis la phrase. Le geste part au clic, sans attendre le service.
+- Refusé : l'app repasse à `asking`, avec la raison dans `lead`. L'objet revient.
+- Irréversible : l'app attend la confirmation du service avant de donner `gesture`.
+
+## Options
+`Companion`
+| Option | Type | Défaut | Description |
+|---|---|---|---|
+| `name` | `string` | — (obligatoire) | Nom de l'assistant : nom accessible. |
+| `place` | `CompanionPlace` | — (obligatoire) | Place de l'icône, en px CSS : `layout`, `side`, `x`, `y`, `bar`, `room`, `width`. |
+| `state` | `CompanionState` | — (obligatoire) | Voir États. |
+| `face` | `ReactNode` | `Tuxedo` | Visage, en une couleur. |
+| `isWorking` | `boolean` | `false` | L'anneau tourne autour du visage, pastille ouverte. |
+| `onFace` | `() => void` | aucune | Clic sur le visage. |
+| `onTool` | `(id) => void` | aucune | Action de `listening` ou `saying`. |
+| `onDismiss` | `() => void` | aucune | Échap. |
+| `onAreas` | `(areas) => void` | aucune | Zones où la souris agit. Ailleurs, l'app laisse passer les clics. |
+| `onRest` | `() => void` | aucune | La scène est vide. |
+| `isStill` | `boolean` | `false` | État final sans animation : captures. |
+
+`Tuxedo` : `size` (16 px par défaut), `isBarred` (il se tait), `label` (nom accessible ; sans lui, décoratif).
+
+`COMPANION_GESTURE_MS` : la durée de chaque geste.
+
+## Accessibilité
+- Phrase : `role="status"`, lue d'un coup, jamais mot par mot. Demande : `role="alertdialog"`, nommée par sa phrase et sa question ; elle ne prend pas le focus : l'app en cours garde le clavier.
+- Tout bouton se prend au clavier ; Échap ferme. Le survol d'un agent marche aussi au focus.
+- `prefers-reduced-motion` : ni geste, ni vagues, ni mots qui arrivent : le texte seul. L'anneau est plein, sans tourner.
+- Contraste forcé : traits et anneaux prennent les couleurs du système.
+
+## Contenu
+- Phrase : cinq mots environ, sans point. Une demande : ce qui se passe, puis une question.
+- Une réponse est un verbe. Trois au plus.
+
+## À éviter
+- Une surcharge de couleur, un geste propre à un module, une cloche, une tuile.
+- Une liste d'agents dans un cadre ; un arc quand la ligne tient dans la barre.
+- Une animation au repos : l'icône du système ne réveille pas la page.

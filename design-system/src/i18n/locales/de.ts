@@ -748,6 +748,7 @@ export const germanMessages: SocleMessages = {
 	floatingOpenAgent: (name) => `Verlauf von ${name} öffnen`,
 	floatingActivityElapsed: (minutes) =>
 		minutes < 1 ? "Gerade eben" : minutes < 60 ? `Seit ${num(minutes)} Min.` : `Seit ${num(Math.floor(minutes / 60))} Std. ${String(minutes % 60).padStart(2, "0")}`,
+	companionOpen: "Groß ansehen",
 	markSource: (source) => `übernommen aus: ${source}`,
 	overlaySources: "Quellen",
 	overlaySourcesLine: (label, items) => `${label}: ${items}`,

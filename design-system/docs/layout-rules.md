@@ -194,6 +194,16 @@ Une app qui parle à l'utilisateur sans sa grande fenêtre (assistant, dictée, 
 | Montrer une suite à parcourir (photos, diapositives, plus de contenus que l'écran n'en tient côte à côte) | Un élément en grand, la bande des numéros, « 4 / 10 » (D-720) | `PreviewOverlay` avec `sheets` et `arrangement="present"` |
 | Montrer un travail en arrière-plan | Deux étages de 400 px : un avatar par agent en haut, l'activité de l'assistant en bas ; elle monte en haut quand on parle à l'assistant (D-707). Un clic sur un avatar montre ses tâches (D-709) | `FloatingAgents`, `FloatingPill`, `FloatingTasks` |
 
+Une app qui a une icône près de l'heure utilise `Companion` à la place de la pastille du bas de l'écran (D-728) : une seule fenêtre, autour de l'icône.
+
+| Besoin | Où | Composant |
+|---|---|---|
+| Écouter, écrire, dire une phrase | Dans la barre du système, à gauche de l'icône ; sans place, à côté de la barre | `Companion` : `listening`, `typing`, `saying` |
+| Demander un accord ou un choix, montrer une réponse longue | Bulle près de l'icône, réponses hors du cadre (D-730) | `Companion` : `asking` |
+| Montrer que c'est parti | Un des six gestes, sur l'objet de la demande (D-731) | `Companion` : `gesture` |
+| Montrer les agents | Sur une ligne, dans la barre ; sans place, en arc autour de l'icône (D-732) | `Companion` : `agents` |
+| Montrer un contenu en grand | Calque plein écran | `PreviewOverlay` |
+
 - Une seule question à la fois ; les suivantes attendent, comptées par « +n » sur la pastille ou la carte.
 - Le texte d'une carte n'est jamais coupé : l'app refuse un texte trop long et le fait reformuler ; le détail va dans le calque.
 - Une question, la dictée ou une réponse prennent la place du bas ; l'activité monte dans la pastille du haut, puis redescend. Rien n'est masqué (D-707). La pastille d'activité ne prend pas le focus.

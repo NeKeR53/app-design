@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "7.14.4";
+export const SOCLE_VERSION = "7.15.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -400,6 +400,21 @@ export { BackgroundTasks } from "./components/BackgroundTasks/BackgroundTasks";
 export type { BackgroundTask, BackgroundTaskKind, BackgroundTasksProps, FinishedBackgroundTask } from "./components/BackgroundTasks/BackgroundTasks";
 export { ChoicePrompt } from "./components/ChoicePrompt/ChoicePrompt";
 export type { ChoicePromptProps, ChoiceOption, ChoicePromptAnswer, ChoicePromptDetails } from "./components/ChoicePrompt/ChoicePrompt";
+export { Companion, COMPANION_GESTURE_MS } from "./components/Companion/Companion";
+export { Tuxedo } from "./components/Companion/Tuxedo";
+export type { TuxedoProps } from "./components/Companion/Tuxedo";
+export type { CompanionSheet } from "./components/Companion/sheets";
+export type {
+  CompanionAgent,
+  CompanionAnswer,
+  CompanionArea,
+  CompanionItem,
+  CompanionPlace,
+  CompanionProps,
+  CompanionState,
+  CompanionTool,
+  CompanionUndo,
+} from "./components/Companion/Companion";
 export { FloatingPill, FloatingAnswer, FloatingAgents, FloatingDock, FloatingTasks, FloatingCard, FloatingWindow } from "./components/FloatingPill/FloatingPill";
 export type {
   FloatingPillProps,
