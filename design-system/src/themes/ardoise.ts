@@ -32,7 +32,7 @@ export const ardoise: SocleTheme = {
     "line-strong": "#45515e",
     fg: "#e6ebf1",
     "fg-2": "#a9b4c0",
-    "fg-3": "#939fac",
+    "fg-3": "#96a2af",
     accent: "#7fa3d1",
     "accent-fg": "#0d1620",
     "accent-text": "#9dbbe0",

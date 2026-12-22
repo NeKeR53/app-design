@@ -1,25 +1,26 @@
 /* Densité « desktop », compacte (D-004). Par défaut pour les apps Tauri.
    Tailles de texte et hauteurs de ligne multipliées par --text-scale (D-632) : 1 par défaut, rendu inchangé. */
 [data-density="desktop"] {
-  --fs-xs: calc(10.5px * var(--text-scale, 1));
-  --fs-sm: calc(11.5px * var(--text-scale, 1));
-  --fs-md: calc(13px * var(--text-scale, 1));
-  --fs-lg: calc(15px * var(--text-scale, 1));
+  --fs-xs: calc(12px * var(--text-scale, 1));
+  --fs-sm: calc(12.5px * var(--text-scale, 1));
+  --fs-md: calc(13.5px * var(--text-scale, 1));
+  --fs-lg: calc(16px * var(--text-scale, 1));
   --fs-xl: calc(19px * var(--text-scale, 1));
-  --fs-2xl: calc(23px * var(--text-scale, 1));
-  --lh: 1.4;
+  --fs-2xl: calc(26px * var(--text-scale, 1));
+  --lh: 1.4815; /* 20 px pour 13,5 px */
 
   --row-h: round(calc(28px * var(--text-scale, 1)), 1px);
   --row2-h: round(calc(44px * var(--text-scale, 1)), 1px);
-  --bar-h: round(calc(38px * var(--text-scale, 1)), 1px);
+  --list-row-h: round(calc(42px * var(--text-scale, 1)), 1px); /* ligne d'une liste ou d'un tableau (D-800) */
+  --bar-h: round(calc(44px * var(--text-scale, 1)), 1px);
   --zone-bar-h: calc(var(--row-h) + 9px); /* bandeau gris et en-tête de zone : un champ, 4 px autour, le filet (D-613) */
   --pad: 12px;
-  --side-w: 260px;
-  --detail-w: 272px;
+  --side-w: 244px;
+  --detail-w: clamp(300px, 28vw, 400px);
   --detail-w-form: 420px;
   --target-min: 24px;
   --dlg-pad: 16px;        /* marge intérieure d'une modale (Modal) */
-  --icon-btn: 24px;       /* bouton-icône (D-035) */
+  --icon-btn: 28px;       /* bouton-icône (D-035) */
   --btn-h-sm: round(calc(24px * var(--text-scale, 1)), 1px);       /* bouton à texte, taille sm (D-101) */
   --settings-nav-w: 248px; /* navigation de SettingsPage (D-201, D-702) */
   --settings-pad: 24px;   /* marge du contenu de SettingsPage (D-207) */
@@ -29,4 +30,9 @@
   --island-px: 14px;      /* marge intérieure d'un groupe de lignes (D-674) */
   --tile-md: 30px;        /* tuile d'icône d'une ligne (D-676) */
   --tile-lg: 56px;        /* tuile d'icône d'un en-tête de rubrique (D-675) */
+  /* Cotes validées de la pastille (D-803), indépendantes de l'échelle de l'app. */
+  --float-fs-xs: calc(10.5px * var(--text-scale, 1));
+  --float-fs-sm: calc(11.5px * var(--text-scale, 1));
+  --float-fs-md: calc(13px * var(--text-scale, 1));
+  --float-lh: 1.4;
 }

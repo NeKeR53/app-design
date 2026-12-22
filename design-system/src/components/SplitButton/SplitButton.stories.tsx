@@ -55,10 +55,10 @@ export const Anatomie: Story = {
     // Accolés : pas d'écart.
     await expect(Math.round(chevron.getBoundingClientRect().left)).toBe(Math.round(main.getBoundingClientRect().right));
     // Rayon sur les coins extérieurs seulement.
-    await expect(px(main, "border-top-left-radius")).toBe(8);
+    await expect(px(main, "border-top-left-radius")).toBe(6);
     await expect(px(main, "border-top-right-radius")).toBe(0);
     await expect(px(chevron, "border-top-left-radius")).toBe(0);
-    await expect(px(chevron, "border-bottom-right-radius")).toBe(8);
+    await expect(px(chevron, "border-bottom-right-radius")).toBe(6);
     // Séparateur de 1 px.
     await expect(px(chevron, "border-left-width")).toBe(1);
   },

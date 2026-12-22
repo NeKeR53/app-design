@@ -536,7 +536,7 @@ export const GrilleDeBlocsEncadres: Story = {
     for (const section of sections) {
       const s = getComputedStyle(section);
       await expect(s.borderTopWidth).toBe("1px");
-      await expect(s.borderTopLeftRadius).toBe("12px");
+      await expect(s.borderTopLeftRadius).toBe("8px");
       // Titre compact : la taille de texte de base, pas celle d'un titre de section.
       const h2 = section.querySelector("h2")!;
       const fsMd = getComputedStyle(section).getPropertyValue("--fs-md").trim();

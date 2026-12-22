@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { CHART_SEQ_TOKENS, CHART_TOKENS, COLOR_TOKENS, RADIUS_TOKENS, SHADOW_TOKENS, SPACE_TOKENS, TEXT_TOKENS } from "./tokens";
+import { CHART_SEQ_TOKENS, CHART_TOKENS, COLOR_TOKENS, MOTION_TOKENS, RADIUS_TOKENS, SHADOW_TOKENS, SPACE_TOKENS, TEXT_TOKENS } from "./tokens";
 
 const meta: Meta = {
   title: "Fondations/Tokens",
@@ -145,4 +145,44 @@ export const EspacementsRayonsOmbres: StoryObj = {
       </div>
     </div>
   ),
+};
+
+/** Mouvements courts (D-802) : une courbe, quatre durées, 460 ms au plus. Zéro si le système demande moins d'animations. */
+export const Mouvements: StoryObj = {
+  render: () => (
+    <div className="grid gap-2">
+      {MOTION_TOKENS.map(([name, role]) => (
+        <div key={name} className="flex items-baseline gap-4">
+          <code className="w-24 text-sm text-fg-2">{name}</code>
+          <span>{role}</span>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async () => {
+    await expect(read("--ease")).toBe("cubic-bezier(0.22, 1, 0.3, 1)");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const [name] of MOTION_TOKENS) {
+      const ms = parseFloat(read(name)) * (read(name).endsWith("ms") ? 1 : 1000);
+      await expect(ms).toBeLessThanOrEqual(reduced ? 0 : 460);
+    }
+  },
+};
+
+/** Cotes de la 8.0.0 (D-800) : texte, second texte, rayons et ligne, dans les deux densités. */
+export const Cotes: StoryObj = {
+  render: () => <p className="m-0">Texte de 13,5 px, second texte de 12,5 px, lignes de 42 px, rayons de 4, 6 et 8 px.</p>,
+  play: async () => {
+    const root = document.documentElement;
+    const before = root.dataset.density;
+    try {
+      root.dataset.density = "desktop";
+      await expect(["--fs-md", "--fs-sm", "--fs-xs", "--list-row-h", "--row-h", "--bar-h"].map(read)).toEqual(["13.5px", "12.5px", "12px", "42px", "28px", "44px"]);
+      root.dataset.density = "web";
+      await expect(["--fs-md", "--fs-sm", "--list-row-h"].map(read)).toEqual(["14px", "13px", "42px"]);
+      await expect(["--radius-sm", "--radius-md", "--radius-lg", "--radius-composer"].map(read)).toEqual(["4px", "6px", "8px", "10px"]);
+    } finally {
+      root.dataset.density = before ?? "web";
+    }
+  },
 };

@@ -25,6 +25,8 @@
   --color-tile-fg: var(--tile-fg);
   --color-field: var(--field);
   --color-hover: var(--hover);
+  --color-soft: var(--soft);
+  --color-track: var(--track);
   --color-selected: var(--selected);
   --color-segment-selected: var(--segment-selected);
   --color-line: var(--line);
@@ -113,6 +115,7 @@
   --radius-lg: var(--radius-lg);
   --radius-full: var(--radius-full);
   --radius-float: var(--radius-float);
+  --radius-composer: var(--radius-composer);
   --shadow-*: initial;
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);

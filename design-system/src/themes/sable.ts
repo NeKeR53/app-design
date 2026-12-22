@@ -32,7 +32,7 @@ export const sable: SocleTheme = {
     "line-strong": "#50483e",
     fg: "#efe8de",
     "fg-2": "#b8ad9f",
-    "fg-3": "#a09586",
+    "fg-3": "#a4998a",
     accent: "#d9a35c",
     "accent-fg": "#1f1408",
     "accent-text": "#e3b77a",

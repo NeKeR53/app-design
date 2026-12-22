@@ -683,11 +683,29 @@
 }
 /* Pastille (D-713, D-714) : rendu validé, avec ou sans la couleur teintée. Le texte secondaire suit le fond plus clair. */
 .socle-float {
+  /* Cotes validées (D-803) : l'échelle de l'app change, celle de la pastille reste. */
+  --fs-xs: var(--float-fs-xs);
+  --fs-sm: var(--float-fs-sm);
+  --fs-md: var(--float-fs-md);
+  --lh: var(--float-lh);
+  --fw-medium: var(--float-fw-medium);
+  --radius-sm: var(--float-radius-sm);
+  --radius-md: var(--float-radius-md);
+  --radius-lg: var(--float-radius-lg);
+  --ease: var(--float-ease);
+  --dur-fast: var(--float-dur-fast);
+  --dur-base: var(--float-dur-base);
+  --dur-slow: var(--float-dur-slow);
   --fg: #f4f5f8;
   --fg-2: #c8ccd8;
   --fg-3: #aeb3c2;
   --field: var(--float-btn);
   color: var(--fg);
+}
+/* Le texte sans taille à lui, dans la pastille et ses agents, garde aussi la taille et l'interligne validés (D-803). */
+:where(.socle-float, .socle-float-agents) {
+  font-size: var(--float-fs-md);
+  line-height: var(--float-lh);
 }
 /* Halo court : il tient dans la marge de 16 px de la fenêtre, qui ne le coupe pas. */
 :root .socle-float-face .socle-avatar.socle-avatar {
