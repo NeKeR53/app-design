@@ -41,6 +41,7 @@ Aucune.
 `DetailPage.Section` : voir `src/templates/Page/Page.spec.md` (`PageSection`). Une section qui montre une liste ou un tableau prend `joined` : son contenu touche les bords de la colonne, son titre et ses actions gardent la marge (D-666).
 
 ## Exclus
+- Pas de phrase sous le titre d'une section : `meta` ou `hint` (D-810).
 - Pas de propriétés dans la page : elles vont dans le panneau de détail (D-210).
 - Pas de sections repliables (D-213) ; pas de cartes.
 - Pas de barre d'outils ni de pied : une fiche se lit. Un besoin de barre passe par `Page`.
@@ -102,7 +103,7 @@ Uniquement dans la zone `main` d'AppShell, ouvert depuis une liste (vue fermable
 Contient `Link` (retour), `Badge`, `ActionBar`, `PageSection`, `Skeleton`, `EmptyState`, `Button`. Se combine avec `Drawer` à côté. Ne contient pas de `ListPage`, `FormPage` ni `Page`.
 
 ## Décisions
-D-018, D-021, D-085, D-111, D-116, D-117, D-159, D-165, D-166, D-210, D-211, D-212, D-213, D-214, D-215, D-216, D-426, D-666
+D-018, D-021, D-085, D-111, D-116, D-117, D-159, D-165, D-166, D-210, D-211, D-212, D-213, D-214, D-215, D-216, D-426, D-666, D-810
 
 ## Questions ouvertes
 Aucune.

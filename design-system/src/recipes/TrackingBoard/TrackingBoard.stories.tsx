@@ -113,7 +113,7 @@ function TrackedBlock({ item, onRun, refreshing }: { item: Tracked; onRun: (id: 
   ];
   const last = item.durations[item.durations.length - 1]!;
   return (
-    <PageSection framed title={item.name} description={item.where} actions={actions} isRefreshing={refreshing} footer={<RunFooter item={item} />}>
+    <PageSection framed title={item.name} meta={item.where} actions={actions} isRefreshing={refreshing} footer={<RunFooter item={item} />}>
       {item.error ? (
         <p className="m-0 text-sm text-danger">{item.error}</p>
       ) : (
@@ -155,7 +155,7 @@ function TrackingBoard({ state = "ready" }: { state?: BoardState }) {
     >
       {view === "historique" ? (
         <Page>
-          <PageSection title="Historique" description="La liste des exécutions (ListPage) : un bloc y mène, filtré.">
+          <PageSection title="Historique" hint="La liste des exécutions (ListPage) : un bloc y mène, filtré.">
             {null}
           </PageSection>
         </Page>
@@ -196,7 +196,7 @@ function TrackingBoard({ state = "ready" }: { state?: BoardState }) {
               <PageGrid columns={3}>
                 {items.map((item) =>
                   state === "block-error" && item.id === "index" ? (
-                    <PageSection key={item.id} framed title={item.name} description={item.where} state="error" onRetry={() => undefined} />
+                    <PageSection key={item.id} framed title={item.name} meta={item.where} state="error" onRetry={() => undefined} />
                   ) : (
                     <TrackedBlock key={item.id} item={item} onRun={setRerun} refreshing={rerun === item.id} />
                   ),

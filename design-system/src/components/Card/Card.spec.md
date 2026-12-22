@@ -9,10 +9,12 @@ Ne pas l'utiliser pour :
 - une liste d'éléments du même type : prendre `List` ou `Table` ;
 - une section d'une page : prendre `PageSection` ;
 - un bloc de grille avec titre, actions dans l'en-tête et pied collé en bas (un élément suivi) : prendre `PageSection` avec `framed` et `footer` (D-423) ;
+- un chiffre qui a son graphique sur la page : prendre `Chart` avec `figure` (D-815) ;
+- un titre et une phrase, sans rien d'autre : prendre `PageSection`, ou rien (D-810) ;
 - un contenu qui flotte (menu, info, fenêtre) : prendre `Popover` ou `Modal`.
 
 ## Anatomie
-1. Conteneur (obligatoire) : fond `--surface`, trait 1 px `--line`, rayon 12 px (D-040), sans ombre (D-001). Marge intérieure `--pad`.
+1. Conteneur (obligatoire) : fond `--surface`, trait 1 px `--line`, rayon `--radius-lg` (D-040), sans ombre (D-001). Marge intérieure `--pad`.
 2. Titre (facultatif) : `h3` par défaut, `--fs-md`, `--fw-heading`.
 3. Contenu (facultatif) : libre.
 4. Pied d'actions (facultatif) : `ActionBar` de zone `section`, calé à droite.
@@ -112,6 +114,6 @@ Dans une `PageGrid` de la page composée (`Page`) : une rangée de chiffres clé
 `ActionBar` (zones `section` et `row`), `DropdownMenu`, `IconButton`, `Skeleton`, `Sparkline` (D-428), la barre de relecture commune (D-084, D-426), icônes Socle.
 
 ## Décisions
-D-001, D-040, D-111, D-115, D-116, D-361, D-403, D-423, D-424, D-426, D-428, D-534, D-539, D-540, D-541, D-652.
+D-001, D-040, D-111, D-115, D-116, D-361, D-403, D-423, D-424, D-426, D-428, D-534, D-539, D-540, D-541, D-652, D-810, D-815.
 
 ## Questions ouvertes

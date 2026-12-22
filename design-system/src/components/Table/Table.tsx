@@ -16,6 +16,7 @@ import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronRight, Minus } from "../
 import { Spinner } from "../Spinner/Spinner";
 import { DropdownMenu, useRowMenu } from "../DropdownMenu/DropdownMenu";
 import { Tooltip } from "../Tooltip/Tooltip";
+import { TextActionButton, type TextAction } from "../../lib/textAction";
 import { InGridContext } from "../Badge/Badge";
 import { Skeleton as Bar, SkeletonGroup } from "../Skeleton/Skeleton";
 import { OverflowTooltip } from "../Tooltip/OverflowTooltip";
@@ -68,13 +69,8 @@ export interface TableRowNotice {
   /** Une ou deux actions à texte ; la dernière `primary` est celle qui est attendue. */
   actions?: ReadonlyArray<TableRowNoticeAction>;
 }
-export interface TableRowNoticeAction {
-  /** Verbe court : « Corriger », « Laisser ». */
-  label: string;
-  primary?: boolean;
-  /** Une promesse : le bouton montre son attente jusqu'à la réponse. */
-  onPress: () => void | Promise<unknown>;
-}
+/** Action à texte d'une proposition : `label`, `primary`, `onPress` (une promesse montre l'attente). */
+export type TableRowNoticeAction = TextAction;
 
 /** Menu d'une case : la case entière devient le bouton qui l'ouvre (D-439). */
 export interface TableCellMenu {
@@ -970,29 +966,10 @@ function NoticeRow({ item, virtual, colCount }: { item: NoticeItem; virtual: boo
         <div className="socle-row-notice flex h-(--list-row-h) min-w-0 flex-1 items-center gap-2.5 overflow-hidden ps-5 pe-3" {...stopRow}>
           {icon ? <span className="inline-grid shrink-0 place-items-center">{icon}</span> : null}
           <span className="min-w-0 flex-1 truncate text-fg-2 [&_b]:font-semibold [&_b]:text-fg [&_strong]:font-semibold [&_strong]:text-fg">{text}</span>
-          {actions?.map((a) => <NoticeAction key={a.label} action={a} />)}
+          {actions?.map((a) => <TextActionButton key={a.label} action={a} />)}
         </div>
       </Cell>
     </Row>
-  );
-}
-
-function NoticeAction({ action }: { action: TableRowNoticeAction }) {
-  const [pending, setPending] = useState(false);
-  return (
-    <SocleButton
-      variant={action.primary ? "primary" : "secondary"}
-      isPending={pending}
-      onPress={() => {
-        const result = action.onPress();
-        if (!result || typeof (result as Promise<unknown>).then !== "function") return;
-        setPending(true);
-        const done = () => setPending(false);
-        (result as Promise<unknown>).then(done, done);
-      }}
-    >
-      {action.label}
-    </SocleButton>
   );
 }
 

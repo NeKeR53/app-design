@@ -1412,6 +1412,7 @@
 - Validation : docs/validation/components/DetailPanel-v2.html
 
 ## D-181 — DetailPanel : en-tête de l'objet
+- Remplacée en partie par D-811 (8.0.0).
 - Date : 2026-11-23
 - Portée : DetailPanel
 - Décision : `header` = `{ title, subtitle?, status?, actions? }`. En haut du panneau, collé en haut pendant le défilement, séparé des sections par un trait `--line`. Ligne 1 : titre en `--fs-lg`, gras, sur deux lignes au plus (puis « … » et info-bulle) ; actions à droite, dessinées par `ActionBar` avec la règle de la zone `section` (2 icônes au plus, « … », action principale en `Button` `secondary` `sm`, D-113). Ligne 2 : statut en `StatusBadge`, puis sous-titre en `--fs-sm`, `--fg-2`, sur une ligne avec « … ». Le groupe d'actions est nommé « Actions sur {title} ».
@@ -1632,6 +1633,7 @@
 - Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/DetailPage-v1.html
 
 ## D-213 — Sections de page : titre, description, actions ; séparées par un trait
+- Remplacée en partie par D-810 (8.0.0).
 - Date : 2026-11-23
 - Portée : PageSection (DetailPage, Page)
 - Décision : `PageSection` a un titre `h2` en `--fs-lg`, semi-gras, une description facultative en `--fs-sm` et `--fg-2`, et des actions facultatives (`ActionBar`, zone `section`) à droite du titre. Dans DetailPage, deux sections sont séparées par un trait `--line`, avec 20 px au-dessus et au-dessous. Dans Page, les blocs sont espacés de 24 px, sans trait. Une section ne se replie pas.
@@ -2916,6 +2918,7 @@
 - Validation : par délégation de l'utilisateur, 2026-11-26 — docs/validation/components/Recettes-v1.html (question 1).
 
 ## D-407 — Recette « Tableau de bord »
+- Remplacée en partie par D-812, D-813 et D-815 (8.0.0).
 - Date : 2026-11-26
 - Portée : recettes (Dashboard)
 - Décision : `Page` sur toute la largeur ; barre d'outils : période en `SegmentedControl` à gauche, « Exporter » à droite. Rangée 1 : quatre `Card variant="metric"` au plus dans `PageGrid columns={4}`, chacune mène à la liste qu'elle résume. Rangée 2 : le graphique de l'app et un `Table` compact côte à côte (`PageGrid columns={2}`). Rangée 3, facultative : ce qui attend une action, en `List` courtes. Tout tient sur 1440 × 900. Le graphique vient d'une librairie de l'app, avec les tokens `--chart-*`, `--line`, `--fg-2`, `--fg-3`. États : page en chargement ou en erreur, bloc en erreur seul, période sans données (`empty` par section, avec l'action qui élargit la période).
@@ -3094,6 +3097,7 @@
 - Validation : par délégation de l'utilisateur, 2026-11-27 — docs/validation/components/Relecture-Graphique-Suivi-v1.html (Q4 A).
 
 ## D-429 — Graphique : dessin
+- Remplacée en partie par D-815 (8.0.0).
 - Date : 2026-11-27
 - Portée : Chart, Sparkline
 - Décision : graduations horizontales en `--line` (zéro en `--line-strong`), environ quatre pas « ronds » (1, 2, 2,5, 5 × 10ⁿ) depuis zéro ; valeurs de l'axe à gauche et catégories en `--fs-xs` `--fg-3`, chiffres à chasse fixe ; catégories espacées d'une sur k quand elles se chevauchent, comptées depuis la dernière. Barres de 24 px au plus, bout arrondi de 4 px côté valeur, 2 px entre les barres d'un groupe ; lignes de 2 px, une valeur `null` coupe la ligne. Couleurs `--chart-1` à `--chart-8` dans l'ordre (D-338). Une série : pas de légende (le titre du bloc la nomme), étiquette directe semi-gras `--fg-2` sur la dernière valeur (ou la plus haute, ou aucune : `highlight`). Plusieurs séries : légende au-dessus, à gauche. Repère de la catégorie active : bande `--hover` derrière les barres, trait `--line-strong` et points cernés de `--surface` pour les lignes. Info-bulle aux tokens de `Tooltip`, au-dessus de la plus haute valeur de la catégorie. Hauteur `md` 232 px ou `sm` 160 px. `Sparkline` : 32 px de haut, trait de 1,5 px `--chart-1`, point sur la dernière valeur, sans axe ; dans `Card metric`, sous l'évolution, sur toutes les cartes d'une rangée ou sur aucune.
@@ -3902,6 +3906,7 @@
 - Validation : demande d'Alexandre depuis OneApp (retours du 5 décembre 2026, « Go » du 6 décembre 2026). docs/validation/components/Retours-OneApp-v1 (page React servie en local), Q4.
 
 ## D-529 — Drawer : titre de l'objet en text-md
+- Remplacée par D-811 (8.0.0).
 - Date : 2026-12-06
 - Portée : Drawer
 - Décision : Le titre de l'en-tête d'objet passe de `text-lg` à `text-md`, la taille du nom de la page dans la barre du haut.
@@ -5667,3 +5672,63 @@
 - Précise : D-174 (les filtres d'une liste sont des `Select`).
 - Raison : validé par l'utilisateur le 2026-12-22 (maquette).
 - Validation : stories `Composants/StateBar`, `Gabarits/ListPage/ListeSimple`.
+
+## D-810 — Un nom s'écrit une fois ; pas de phrase sous un titre
+- Date : 2026-12-22
+- Portée : ListPage, PageSection, DetailPage.Section, Page
+- Décision :
+  - Le nom de la page est dans la barre du haut, et nulle part ailleurs.
+  - `description` disparaît de `ListPage` et de `PageSection`. À la place : `meta`, un fait court en gris sur la ligne du titre (« Production ») ; `hint`, une explication dans l'info-bulle d'un « ? », au survol et au focus. La plupart des titres n'ont ni l'un ni l'autre.
+  - Un bloc qui se comprend seul n'a pas de titre. `label` le nomme pour le lecteur d'écran.
+  - Titre de bloc en `--fs-md`. Hors bandeau, 30 px entre deux blocs de `Page` ; 24 px dans une `PageGrid`. Une page sans barre d'outils n'a pas de bandeau : elle a ces 30 px, même sous un `TopBarActionsProvider`.
+  - Les recettes tournent sous un `TopBarActionsProvider` : les gabarits n'y écrivent pas le nom une seconde fois.
+- Remplace : la description et la taille du titre de D-213 ; les 24 px entre blocs de D-213 et D-217.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : stories `Gabarits/Page/TitreSansPhrase`, `Recettes/Tableau de bord/UnEcran`.
+
+## D-811 — La fiche dessine ce qui se compare
+- Date : 2026-12-22
+- Portée : Drawer (forme déclarative), ActionBar (zone `panel`), nouveaux composants `Breakdown` et `DateScale`
+- Décision :
+  - En-tête : un repère carré de 32 px (`mark`), le nom en `--fs-lg`, le chiffre de l'objet à sa droite (`figure`). Seule cette ligne reste en haut. Dessous : de quoi il s'agit, l'état en icône et mot, puis les actions.
+  - Actions en zone `panel` : deux boutons à texte au plus. Une seule action de suppression à icône se voit au bord droit ; elle demande toujours confirmation. « … » ne vient qu'au-delà.
+  - Une section peut porter une répartition (`breakdown`), une échéance (`deadline`) ou une note (`note`). Elle n'a alors pas besoin de titre, et sans titre elle ne se replie pas.
+  - Les lignes « libellé : valeur » restent pour ce qui se lit sans se comparer.
+  - Marge de 20 px dans la forme déclarative ; la forme à composants garde `--pad`.
+- Remplace : D-181 (actions en icônes, statut en pastille, sous-titre d'une ligne) et D-529 (titre en `text-md`). Précise D-182.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : stories `Patterns/Drawer/FicheDessinee`, `Patterns/Drawer/FicheQuiDefile`.
+
+## D-812 — Un classement en barres, une part en carrés
+- Date : 2026-12-22
+- Portée : nouveaux composants `BarList` et `UnitGrid`
+- Décision : `BarList` compare jusqu'à dix éléments par une barre et sa valeur ; la ligne ouvre l'élément. `UnitGrid` montre combien d'éléments sont faits sur un tout, un carré par élément, 120 carrés au plus. Les deux remplacent un petit tableau ou une carte de chiffre dans une vue d'ensemble.
+- Remplace : dans la recette « Tableau de bord » (D-407), le tableau des meilleures ventes et les cartes de chiffres clés.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : stories `Composants/BarList`, `Composants/UnitGrid`.
+
+## D-813 — Ce qui attend une décision se règle sur place
+- Date : 2026-12-22
+- Portée : nouveau composant `DecisionList`
+- Décision : une ligne par élément, avec sa valeur et une ou deux actions à texte. La réponse remplace l'objet et les boutons ; la ligne reste à sa place. Dans une vue d'ensemble, ce bloc est le dernier.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : story `Composants/DecisionList`.
+
+## D-814 — Créer par la conversation
+- Date : 2026-12-22
+- Portée : nouveau composant `StartPrompt`, Drawer (`isArriving`), nouvelle recette « Création par la conversation »
+- Décision : créer un assistant commence par une question et quelques réponses, au-dessus de la saisie. Une réponse part comme un message. L'app crée l'objet ; sa fiche arrive à droite, partie par partie (260 ms, 70 ms d'écart), une seule fois. La conversation propose ensuite de le lancer.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : stories `Composants/StartPrompt`, `Recettes/Création par la conversation`.
+
+## D-815 — Le graphique porte son chiffre
+- Date : 2026-12-22
+- Portée : Chart (`figure`, `reference`)
+- Décision :
+  - Avec `figure` et une seule série, le total de la période est écrit au-dessus du graphique, avec son évolution. Ni axe, ni graduation, ni étiquette, ni info-bulle.
+  - Au survol, au focus et aux flèches, le chiffre devient celui de la catégorie, avec son écart à `reference` (la période d'avant), dessinée par un trait de 2 px sur chaque barre.
+  - Les barres prennent toute la largeur, en accent à 34 % ; la dernière, ou celle qu'on lit, est pleine. Elles montent une fois, à l'arrivée ; rien ne bouge si le système demande moins d'animations.
+  - Sans `figure`, le dessin ne change pas : plusieurs séries, ou des valeurs à lire sur un axe.
+- Remplace : avec `figure`, l'axe, la largeur des barres, l'étiquette, l'info-bulle et l'absence d'animation de D-429. Dans une vue d'ensemble, une carte `metric` ne répète pas le chiffre d'un graphique (D-407).
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : story `Composants/Chart/AvecSonChiffre`.

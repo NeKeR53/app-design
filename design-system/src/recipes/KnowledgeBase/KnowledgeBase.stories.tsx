@@ -414,7 +414,7 @@ export const Documents: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole("tab", { name: "Documents" })).toHaveAttribute("aria-selected", "true");
-    await expect(c.getByRole("heading", { name: "Documents", level: 1 })).toBeVisible();
+    await expect(c.getByRole("toolbar", { name: "Documents" })).toBeVisible();
     await userEvent.click(c.getByText("Catalogue 2026"));
     const panel = within(c.getByRole("complementary", { name: "Détail" }));
     await waitFor(() => expect(panel.getByRole("heading", { name: "Catalogue 2026" })).toBeVisible());
@@ -469,7 +469,7 @@ export const Depot: Story = {
   args: { view: "documents", selectedDoc: null },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const page = c.getByRole("heading", { name: "Documents", level: 1 }).closest<HTMLElement>(".socle-box")!;
+    const page = c.getByRole("toolbar", { name: "Documents" }).closest<HTMLElement>(".socle-box")!;
     const data = new DataTransfer();
     data.items.add(new File(["%PDF"], "Garanties 2027.pdf", { type: "application/pdf" }));
     page.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: data }));

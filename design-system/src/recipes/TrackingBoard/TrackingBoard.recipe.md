@@ -18,7 +18,7 @@ Une zone de l'écran, une responsabilité (D-404, D-417) : chaque zone ci-dessou
 | Onglet fixe « Tâches » | Surveiller l'état de chaque élément suivi | `Page` sur toute la largeur | L'usage de tous les jours : regarder et agir. Jamais `width="text"` : la grille prend la place. |
 | Barre d'outils de la page | Le filtre d'état, à gauche ; « Actualiser », à droite | `Page` `toolbar` (`SegmentedControl` : Toutes, En échec (n), En cours (n)) ; `actions` zone `toolbar` | Le filtre vaut pour toute la grille et s'applique tout de suite. Les compteurs disent ce qui attend sans filtrer. |
 | Contenu | Un bloc par élément suivi, dans un ordre stable | `PageGrid columns={3}`, `PageSection framed` | Côte à côte : on compare les états d'un regard. L'ordre ne change pas avec l'état : les blocs ne sautent pas pendant une relecture. |
-| En-tête d'un bloc | Le nom de l'élément, où et quand il tourne ; ses actions | `title`, `description` (« Production · toutes les heures »), `actions` zone `section` | L'action porte sur cet élément : elle est dans son bloc. « Relancer » (ou « Arrêter » pendant une exécution) et « Ouvrir le journal » en icônes, le reste dans « … ». L'icône d'« Arrêter » est un carré **plein** (D-437). |
+| En-tête d'un bloc | Le nom de l'élément, où et quand il tourne ; ses actions | `title`, `meta` (« Production · toutes les heures »), `actions` zone `section` | L'action porte sur cet élément : elle est dans son bloc. « Relancer » (ou « Arrêter » pendant une exécution) et « Ouvrir le journal » en icônes, le reste dans « … ». L'icône d'« Arrêter » est un carré **plein** (D-437). |
 | Contenu d'un bloc | Ce qui aide à décider : la dernière erreur, ou la durée et sa tendance | `PageSection` `children` : une phrase ; une légende `--fg-3` (« Durée des 12 dernières exécutions ») et `Sparkline formatValue fromZero` | Une erreur se lit en entier, en `--danger`. Sans erreur, la courbe montre une dérive ; elle porte la dernière durée et son unité à droite, depuis zéro (D-435). Pas de tableau ni de liste dans un bloc. |
 | Pied d'un bloc | L'état, la dernière exécution ; l'avancement pendant une exécution | `PageSection` `footer` : `Badge` et date relative sur la dernière ligne ; `ProgressBar` au-dessus, **seulement pendant une exécution** | Ce qui se compare d'un bloc à l'autre : collé en bas, aligné sur la ligne de la grille (D-423). Une barre pleine après coup ne dit rien (D-432). |
 | Sous la grille, tableau court | Les dernières exécutions, tous éléments confondus | `PageSection framed title="Dernières exécutions"`, `Table density="compact" selectionMode="none"` (Tâche, État, Début, Durée), action primaire « Voir l'historique » | Seulement quand la grille tient en deux lignes au plus (6 éléments ou moins) et que le filtre est « Toutes » : le bas de l'écran informe au lieu de rester vide (D-438). 8 lignes au plus ; l'historique complet reste dans son onglet. |
@@ -67,7 +67,7 @@ Une grille, pas de rangée de chiffres clés au-dessus : les compteurs du filtre
   ) : (
     <PageGrid columns={3}>
       {taches.map((t) => (
-        <PageSection key={t.id} framed title={t.nom} description={t.ou} state={t.etat ? "ready" : "loading"}
+        <PageSection key={t.id} framed title={t.nom} meta={t.ou} state={t.etat ? "ready" : "loading"}
           isRefreshing={relance === t.id} actions={actionsDe(t)}
           footer={<>
             {t.etat === "en_cours" && <ProgressBar label="Exécution en cours" value={t.avancement} showValue />}

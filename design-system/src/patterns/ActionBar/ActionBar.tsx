@@ -112,7 +112,7 @@ function useStandardActions(actions: ReadonlyArray<Action>, listenShortcut: bool
 }
 
 /** Zone où se trouve la barre ; elle fixe la règle (D-111). */
-export type ActionZone = "topbar" | "header" | "toolbar" | "section" | "row" | "empty" | "inline";
+export type ActionZone = "topbar" | "header" | "toolbar" | "section" | "row" | "empty" | "inline" | "panel";
 
 export interface ArrangedActions {
   /** Action principale à texte (absente en `row` ; en `topbar`, seulement sans icône, D-220). */
@@ -125,7 +125,7 @@ export interface ArrangedActions {
   danger: Action[];
 }
 
-const maxIcons: Record<ActionZone, number> = { topbar: 3, header: 3, toolbar: 3, section: 2, row: 1, empty: 0, inline: 3 };
+const maxIcons: Record<ActionZone, number> = { topbar: 3, header: 3, toolbar: 3, section: 2, row: 1, empty: 0, inline: 3, panel: 2 };
 const collapsesWhenNarrow = new Set<ActionZone>(["topbar", "header", "toolbar"]);
 
 /** Repli selon la place, en zone `topbar` (D-221) : ce qui tient encore dans la barre. */
@@ -168,6 +168,12 @@ export function arrangeActions(actions: ReadonlyArray<Action>, zone: ActionZone,
     // D-662 : sous un titre (en-tête de Modal), chaque action est un bouton à texte visible, avec ou sans icône ;
     // 3 au plus après l'action principale, le reste et les actions danger dans « … ».
     icons = safe.slice(0, maxIcons.inline);
+  } else if (zone === "panel") {
+    // D-811 : sous le titre d'un panneau, deux boutons à texte (l'action principale comprise), puis « … ». Une seule
+    // action danger à icône, sans rien d'autre dans « … », se voit : un bouton-icône, au bord droit.
+    icons = safe.slice(0, main ? maxIcons.panel - 1 : maxIcons.panel);
+    const only = danger[0];
+    if (danger.length === 1 && only?.icon && safe.length === icons.length) return { primary, icons: [...icons, only], menu: [], danger: [] };
   } else if (zone === "row") {
     // D-114, D-807 : deux contrôles au plus. Une ou deux actions à icône se voient toutes les deux, la destructrice en
     // dernier ; « … » ne vient qu'à partir de trois actions, ou pour une action sans icône.
@@ -294,6 +300,29 @@ export function ActionBar({ actions: given, zone, subject, onError, onDone }: Ac
       {...reasonOf(a)}
     />
   );
+  // Zone `panel` (D-811) : les boutons à texte à gauche, la suppression ou « … » au bord droit.
+  if (zone === "panel") {
+    const texts = [...(primary ? [primary] : []), ...icons.filter((a) => !a.danger)];
+    const removal = icons.find((a) => a.danger);
+    return (
+      <div role="group" aria-label={subject ? m.actionsOn(subject) : m.rowActions} className="flex min-w-0 flex-wrap items-center gap-1.5" data-zone={zone}>
+        {texts.map((a) => (
+          <Button key={a.id} variant={a === primary ? "primary" : "secondary"} isDisabled={Boolean(a.isDisabled)} {...reasonOf(a)} isPending={pending.has(a.id)} onPress={() => void run(a)} {...(a.icon ? { icon: a.icon } : {})}>
+            {a.label}
+          </Button>
+        ))}
+        {(removal || menu.length + danger.length > 0) && (
+          <span className="ms-auto inline-flex">
+            {removal ? (
+              <IconButton icon={removal.icon} label={removal.label} onPress={() => void run(removal)} isPending={pending.has(removal.id)} {...(removal.isDisabled ? { isDisabled: true } : {})} {...reasonOf(removal)} />
+            ) : (
+              menuOf(menu, danger)
+            )}
+          </span>
+        )}
+      </div>
+    );
+  }
   // Zone `inline` (D-662) : l'action principale d'abord, puis des boutons à texte, à gauche ; « … » en dernier.
   if (zone === "inline")
     return (

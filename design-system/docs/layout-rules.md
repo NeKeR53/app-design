@@ -70,6 +70,7 @@ Une app décrit ses actions par des données (`Action`) et les passe à `ActionB
 | `toolbar` | Barre d'outils (sélection) | Bouton à texte, à droite | 3 | « … » |
 | `section` | Titre de section | Bouton secondaire `sm` (D-113) | 2 | « … » |
 | `row` | Ligne de Table, List | Sans effet | 2 si la ligne n'a pas d'autre action, sinon 1 (D-114, D-807) | « … » |
+| `panel` | Sous le nom d'une fiche (`Drawer`) | Bouton à texte, en premier | 2 boutons à texte en tout ; une suppression seule, à icône, au bord droit (D-811) | « … » |
 | `empty` | État vide | Bouton à texte, seul | 0 | rien |
 
 - Ordre : icônes, « … », action principale à droite.
@@ -98,16 +99,17 @@ Une app décrit ses actions par des données (`Action`) et les passe à `ActionB
 
 ### DetailPage (D-210 à D-216)
 - `header` : lien de retour vers la vue principale, titre, statut, méta, actions (zone `header`). Il reste fixe ; seul le contenu défile.
-- `content` : sections titrées, séparées par des traits. Colonne de lecture de 760 px par défaut.
-- Les propriétés vont dans le panneau de détail.
+- `content` : sections titrées, sans phrase sous le titre (D-810), séparées par des traits. Colonne de lecture de 760 px par défaut.
+- Les propriétés vont dans le panneau de détail. Le total, la répartition et l'échéance y sont dessinés (D-811).
 - États : chargement, erreur et introuvable sont rendus par le gabarit ; le lien de retour reste visible.
 
 ### Page composée (D-217, D-218, D-403, D-404)
 - Seulement quand aucun gabarit ne convient : tableau de bord, éditeur, graphique.
 - `toolbar` : une ligne fixe ; contenu libre à gauche, actions (zone `toolbar`) à droite.
-- `content` : blocs (`PageSection` ou composants du socle) espacés de 24 px, empilés ou côte à côte dans `PageGrid` (2 à 4 colonnes égales, 240 px au moins chacune) ; seule zone qui défile.
+- `content` : blocs (`PageSection` ou composants du socle) espacés de 30 px, empilés ou côte à côte dans `PageGrid` (2 à 4 colonnes égales, 240 px au moins chacune) ; seule zone qui défile.
 - Objet principal et colonne latérale (D-595) : `PageGrid columns="main-side"`. L'objet que l'utilisateur regarde le plus (un aperçu, un document, un schéma) prend la colonne fluide ; son assistant ou ses outils, une colonne latérale de 360 à 420 px, à droite. Dans une `Page fill`, les deux remplissent la hauteur, séparées par un trait. Sous 840 px, la colonne latérale passe dessous.
 - `footer` : pied fixe, contenu libre (total, sélection).
+- Un bloc qui se comprend seul n'a pas de titre. Un fait court va sur la ligne du titre (`meta`), une explication dans le « ? » (`hint`) (D-810).
 - Pas d'en-tête : le nom de la page est dans la barre du haut. Aucun HTML stylé côté app.
 - Toute la largeur : `width="text"` (760 px) reste pour un texte à lire, jamais pour un tableau de bord.
 - Fichiers déposés : sur toute la page, jamais dans un bloc de dépôt ; le survol vu par le système (Tauri) passe par `isDraggingFiles` (D-418).
@@ -160,6 +162,7 @@ Avant d'écrire une page, partir de la recette la plus proche (`ai/recipes/`) : 
 | montre une collection et la fiche de l'élément choisi | Liste et fiche (D-409) |
 | montre des éléments qu'on reconnaît à leur image | Catalogue (D-410) |
 | surveille des éléments qui tournent seuls (tâches, jobs, déploiements) : état, dernière exécution, actions | Tableau de suivi (D-431) |
+| crée un assistant ou un objet à partir d'une phrase | Création par la conversation (D-814) |
 
 Une page qui ne ressemble à aucune recette suit les gabarits et la règle « Vue d'ensemble d'abord ».
 
@@ -213,6 +216,7 @@ Une app qui parle à l'utilisateur sans sa grande fenêtre (assistant, dictée, 
 - Des données gardées après un échec de lecture disent leur âge : « Dernière mise à jour il y a 12 minutes » (`updatedAt` de `ListPage`, `Table`, `List`) (D-434).
 - Une page composée courte (deux lignes de blocs au plus) ne laisse pas la moitié de l'écran vide : un bloc pleine largeur utile dessous (les derniers événements, les dernières exécutions), jamais des blocs étirés ou des graphiques grossis pour remplir (D-438).
 - Une info-bulle se place du côté où il y a de la place ; elle n'est jamais coupée par un bord.
+- Un chiffre et son graphique sont un seul bloc : `Chart figure`, pas une carte à côté (D-815).
 - Une ombre est réservée à ce qui flotte ; le reste se sépare par des traits.
-- Rayons (D-040) : 8 px pour un contrôle (bouton, bouton-icône, onglet, élément de sidebar ou de menu, champ, info-bulle) ; 4 px pour un petit contrôle placé dans un autre (× d'un onglet, case à cocher) ; 12 px pour un conteneur (carte, menu flottant, modale). Dans une conversation, les cadres du relevé et ceux posés au-dessus de la saisie (question, autorisation, plan, file d'attente) ont le rayon du champ de saisie, 8 px (D-726) ; un menu qui flotte garde 12 px. Aucun autre rayon ; ni un thème ni une app ne les change (D-654). Seule exception, hors de la fenêtre de l'app : les surfaces flottantes ont 20 px (`--radius-float`, D-685, D-709).
+- Rayons (D-040) : `--radius-md` pour un contrôle (bouton, bouton-icône, onglet, élément de sidebar ou de menu, champ, info-bulle) ; `--radius-sm` pour un petit contrôle placé dans un autre (× d'un onglet, case à cocher) ; le rayon `--radius-lg` pour un conteneur (carte, menu flottant, modale). Depuis 8.0.0, les trois rayons valent 4, 6 et 8 px (D-800). Dans une conversation, les cadres du relevé et ceux posés au-dessus de la saisie (question, autorisation, plan, file d'attente) ont le rayon du champ de saisie (D-726). Aucun autre rayon ; ni un thème ni une app ne les change (D-654). Seule exception, hors de la fenêtre de l'app : les surfaces flottantes ont 20 px (`--radius-float`, D-685, D-709).
 - Champs (D-130, D-133) : libellé au-dessus, aide ou erreur en dessous ; la largeur du champ annonce la longueur attendue (`xs` à `lg`), sinon toute la colonne.

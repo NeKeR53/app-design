@@ -188,6 +188,75 @@ export const Declaratif: Story = {
   },
 };
 
+const TRASH = svg("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13");
+const SEND = svg("M21 3 10 14M21 3l-7 18-4-7-7-4Z");
+const quote = (log: (s: string) => void = () => {}): { header: DetailHeader; sections: DetailSection[] } => ({
+  header: {
+    title: "Claire Fournier",
+    mark: true,
+    figure: { value: 41500, type: "money", decimals: 0 },
+    subtitle: "Mobilier de la médiathèque",
+    actions: [
+      { id: "relancer", label: "Relancer", icon: <SEND />, onPress: () => log("Relancer") },
+      { id: "modifier", label: "Modifier", icon: <Pencil />, onPress: () => log("Modifier") },
+      { id: "supprimer", label: "Supprimer", icon: <TRASH />, danger: true, onPress: () => log("Supprimer") },
+    ],
+  },
+  sections: [
+    { id: "montant", breakdown: { label: "Montant du devis", type: "money", decimals: 0, items: [{ id: "f", label: "Fourniture", value: 29880 }, { id: "p", label: "Livraison et pose", value: 7890 }, { id: "r", label: "Reprise de l’ancien", value: 3730 }] } },
+    { id: "echeance", deadline: { start: "2026-12-18", end: "2026-12-23", value: "2026-12-22", label: "Expire demain" } },
+    { id: "note", note: "Pose en deux jours, salle fermée au public." },
+  ],
+});
+
+/** D-811 : le total à côté du nom, sa répartition et son échéance dessinées, les actions en toutes lettres. */
+export const FicheDessinee: Story = {
+  render: function Render() {
+    const [log, setLog] = useState<string[]>([]);
+    return (
+      <>
+        <div className="h-[480px] w-[400px] overflow-auto border border-line"><Drawer {...quote((s) => setLog((l) => [...l, s]))} /></div>
+        <p data-testid="log">{log.join(" | ")}</p>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const title = c.getByRole("heading", { level: 2, name: "Claire Fournier" });
+    const figure = c.getByText(/^41\s500\s€$/);
+    // Le nom et le chiffre sont sur la même ligne ; le nom ne s'écrit qu'une fois.
+    await expect(Math.abs(title.getBoundingClientRect().top - figure.getBoundingClientRect().top)).toBeLessThan(4);
+    await expect(c.getAllByText("Claire Fournier")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll("[data-part]")).toHaveLength(3);
+    await expect(c.getByText("Expire demain")).toBeVisible();
+    await expect(c.queryByRole("heading", { level: 3 })).toBeNull();
+    // Deux boutons à texte, la suppression à icône au bord droit ; pas de « … ».
+    const bar = within(c.getByRole("group", { name: "Actions sur Claire Fournier" }));
+    await expect(bar.getByRole("button", { name: "Relancer" })).toHaveTextContent("Relancer");
+    await expect(bar.queryByRole("button", { name: "Plus d'actions" })).toBeNull();
+    await userEvent.click(bar.getByRole("button", { name: "Relancer" }));
+    await waitFor(() => expect(c.getByTestId("log")).toHaveTextContent("Relancer"));
+    // Supprimer demande toujours confirmation (D-115).
+    await userEvent.click(bar.getByRole("button", { name: "Supprimer" }));
+    const dialog = await waitFor(() => within(document.body).getByRole("alertdialog"));
+    await expect(c.getByTestId("log")).not.toHaveTextContent("Supprimer");
+    await userEvent.click(within(dialog).getAllByRole("button").at(-1)!);
+    await waitFor(() => expect(c.getByTestId("log")).toHaveTextContent("Supprimer"));
+  },
+};
+
+/** Le nom et le chiffre restent en haut quand le contenu défile. */
+export const FicheQuiDefile: Story = {
+  render: () => <div data-testid="scroll" className="h-[180px] w-[400px] overflow-auto border border-line"><Drawer {...quote()} /></div>,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const box = c.getByTestId("scroll");
+    box.scrollTop = 200;
+    await waitFor(() => expect(c.getByRole("heading", { level: 2 }).getBoundingClientRect().top).toBeGreaterThanOrEqual(box.getBoundingClientRect().top));
+    await expect(c.getByRole("button", { name: "Relancer" }).getBoundingClientRect().bottom).toBeLessThan(box.getBoundingClientRect().top + 60);
+  },
+};
+
 export const DeclaratifActions: Story = {
   render: function Render() {
     const [done, setDone] = useState<string[]>([]);
@@ -201,7 +270,7 @@ export const DeclaratifActions: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const head = c.getByRole("group", { name: `Actions sur ${CLIENT.nom}` });
-    // Zone section : 2 icônes au plus, le reste dans « … ».
+    // Zone panel (D-811) : deux boutons à texte, le reste et la suppression dans « … ».
     await expect(within(head).getByRole("button", { name: "Modifier" })).toBeVisible();
     await expect(within(head).getByRole("button", { name: "Exporter en PDF" })).toBeVisible();
     await expect(within(head).getByRole("button", { name: "Plus d'actions" })).toBeVisible();

@@ -6,6 +6,7 @@ Validation : docs/validation/components/Relecture-Graphique-Suivi-v1.html (Q4 A,
 `Chart` dessine un graphique simple aux tokens du socle : des barres pour comparer des quantités, des lignes pour suivre une évolution. `Sparkline` dessine la petite courbe d'un chiffre clé, sans axe (dans `Card variant="metric"`, option `trend`).
 
 Ne pas l'utiliser pour :
+- un chiffre et sa période : `Chart` avec `figure`, sans carte à côté ;
 - un chiffre seul : `Card variant="metric"` ;
 - un avancement ou une part d'un quota : `ProgressBar` ou `UsageRing` ;
 - des valeurs à lire une par une, ou plus de 8 séries : `Table` ;
@@ -20,6 +21,8 @@ Ne pas l'utiliser pour :
 5. Étiquette directe (une seule série) : la valeur qui compte (la dernière par défaut, ou la plus haute), en `--fs-xs` semi-gras `--fg-2`, au-dessus de la marque.
 6. Info-bulle (survol ou clavier) : catégorie en `--tip-fg-2`, puis la valeur de chaque série, aux couleurs de `Tooltip` ; posée au-dessus de la plus haute valeur de la catégorie.
 7. Repère de la catégorie active : bande `--hover` derrière les barres ; trait vertical `--line-strong` et points de 3,5 px cernés de `--surface` pour les lignes.
+
+Avec `figure` (D-815) : le chiffre en `--fs-2xl`, semi-gras, et son évolution dans la couleur du sens, sur une ligne. Pas d'axe, de graduation, d'étiquette ni d'info-bulle. Barres sur toute la largeur, 8 px d'écart au plus, accent à 34 % ; la dernière ou celle qu'on lit en accent plein. `reference` : un trait de 2 px, `--fg` à 42 %, sur chaque barre.
 
 `Sparkline` : une série, 32 px de haut, toute la largeur ; trait de 1,5 px `--chart-1`, point de 2,5 px sur la dernière valeur ; ni axe, ni graduation, ni info-bulle.
 
@@ -39,6 +42,8 @@ Ne pas l'utiliser pour :
 | `formatValue` | `(value: number) => string` | nombre français | Formate l'axe, l'étiquette, l'info-bulle et le tableau. |
 | `highlight` | `"last" \| "max" \| "none"` | `"last"` | Valeur qui reçoit l'étiquette directe (une seule série). |
 | `size` | `"sm" \| "md"` | `"md"` | Hauteur du tracé : 160 ou 232 px. |
+| `figure` | `{ value, delta?, tone?, better? }` | aucun | Le graphique porte son chiffre (D-815), pour une seule série : le total écrit et son évolution, au-dessus. `better` : une hausse est bonne (`up`, défaut), mauvaise (`down`) ou neutre (`none`). |
+| `reference` | `{ label, values }` | aucune | Avec `figure` : la période d'avant, un trait par barre et l'écart au survol (D-815). |
 | `Sparkline` : `values` | `number[]` | — (obligatoire) | Les valeurs, dans l'ordre du temps ; deux au moins, sinon rien n'est rendu. |
 | `Sparkline` : `label` | `string` | — (obligatoire) | Nom accessible : ce que montre la courbe, son début et sa fin. |
 | `Sparkline` : `formatValue` | `(v: number) => string` | aucune | Écrit la dernière valeur et son unité à droite de la courbe (« 4 min »), `--fg` moyen, chiffres de largeur égale (D-435). |
@@ -47,7 +52,7 @@ Ne pas l'utiliser pour :
 ## Exclus
 - Pas de couleur choisie par l'app, pas de couleur d'état pour une série (D-338), pas de dégradé ni d'aire remplie.
 - Pas de second axe vertical, pas de barres empilées, pas de barres horizontales, pas de graphique en secteurs.
-- Pas d'animation d'entrée.
+- Pas d'animation d'entrée, sauf avec `figure` : les barres montent une fois.
 - Pas de `className` ni de `style`.
 
 ## États
@@ -55,6 +60,7 @@ Ne pas l'utiliser pour :
 |---|---|
 | Repos | Tracé, étiquette directe. |
 | Survol | Catégorie sous le pointeur : repère, info-bulle, nom de la catégorie en `--fg`. |
+| Survol ou flèches, avec `figure` | Le chiffre devient celui de la catégorie ; à côté, son nom et son écart à `reference` (« mars, -8 % »). Il revient au total en sortant. |
 | Focus clavier | Anneau `--focus` de 2 px autour du tracé (D-425) ; la catégorie active a son repère et son info-bulle. |
 | Sans données | « Aucune donnée » centré, `--fs-sm`, `--fg-3`, à la hauteur du tracé ; pas d'arrêt de Tab. |
 | Chargement, erreur | Portés par le bloc qui contient le graphique : `PageSection state="loading"` ou `"error"`, `isRefreshing` (D-426). |
@@ -67,6 +73,7 @@ Ne pas l'utiliser pour :
 | Barres : 3 séries au plus (D-429) | verrouillé | `BarresGroupees` |
 | Un seul arrêt de Tab ; flèches, Début, Fin, Échap ; la valeur est annoncée ; tableau caché (D-430) | verrouillé | `Clavier` |
 | Survol : repère et info-bulle de la catégorie (D-430) | verrouillé | `Survol` |
+| Avec `figure` : le chiffre suit le survol et les flèches ; ni axe ni info-bulle (D-815) | réglable par l'app (`figure`, `reference`) | `AvecSonChiffre` |
 | Sans données : message, pas d'arrêt de Tab | verrouillé | `SansDonnees` |
 | Axe dense : une étiquette sur k, sans chevauchement, la dernière nommée (D-429) | verrouillé | `AxeDense` |
 | `Sparkline` : 32 px, `--chart-1`, nommée (D-429) | verrouillé | `PetiteCourbe` |
@@ -103,13 +110,13 @@ Aucune erreur propre : une lecture en échec se montre sur le bloc (`PageSection
 L'app choisit le type, les données, les noms, le format des valeurs, la valeur mise en avant et la hauteur. Le dessin, les couleurs et le comportement sont fixes.
 
 ## Placement
-Dans une `PageSection` (titre et description du bloc), le plus souvent côte à côte avec un tableau dans une `PageGrid` (recette « Tableau de bord ») ; `Sparkline` dans `Card variant="metric"` (option `trend`) ou dans un bloc encadré (recette « Tableau de suivi »). Pas dans une ligne de liste ni dans une cellule de tableau.
+Dans une `PageSection` (avec `figure`, sans titre), le plus souvent côte à côte avec un tableau dans une `PageGrid` (recette « Tableau de bord ») ; `Sparkline` dans `Card variant="metric"` (option `trend`) ou dans un bloc encadré (recette « Tableau de suivi »). Pas dans une ligne de liste ni dans une cellule de tableau.
 
 ## Composition
 SVG maison, sans dépendance (D-428) ; couleurs et textes aux tokens ; info-bulle aux tokens de `Tooltip` ; anneau de focus commun (`nativeFocusRing`, D-425).
 
 ## Décisions
-D-338, D-425, D-426, D-428, D-429, D-430, D-435.
+D-338, D-425, D-426, D-428, D-429, D-430, D-435, D-815.
 
 ## Questions ouvertes
 Aucune.
