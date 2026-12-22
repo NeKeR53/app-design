@@ -10,8 +10,9 @@ Ne pas l'utiliser pour :
 - une page composée de plusieurs blocs (tableau de bord) : assembler `Table` ou `List` à la main.
 
 ## Anatomie
-1. **`header`** (obligatoire) : titre de la page (`--fs-lg`, `--fw-semibold`) et description courte facultative (`--fs-sm`, `--fg-2`) à gauche ; actions de la page à droite, en `ActionBar` zone `header` (D-111). Sous un `TopBarActionsProvider`, pas d'en-tête : le titre est déjà dans la barre du haut, les actions y montent, la description n'est pas affichée (D-561).
+1. **`header`** (obligatoire) : titre de la page (`--fs-lg`, `--fw-semibold`), seul, à gauche (D-810) ; actions de la page à droite, en `ActionBar` zone `header` (D-111). Sous un `TopBarActionsProvider`, pas d'en-tête : le titre est déjà dans la barre du haut, les actions y montent (D-561).
 2. **`toolbar`** (si recherche, filtres ou choix des colonnes) : `SearchInput` puis les filtres en `Select` à gauche (D-174) ; bouton « Colonnes » à droite si `allowColumnChoice` (D-346). Quand des lignes sont cochées, la barre devient la barre de sélection : « 3 sélectionnés », « Tout désélectionner », et les actions groupées en `ActionBar` zone `toolbar` à droite (D-178). Sous un `TopBarActionsProvider`, elle prend la place du bandeau gris, à sa hauteur et à ses coins (D-593). Avec `allowSelectAll`, toute la page cochée et d'autres éléments ailleurs : lien « Sélectionner les 312 éléments » ; choisi, la barre dit « 312 éléments sélectionnés » et « Effacer la sélection » (D-345).
+   **Barre d'états** (si `states`) : sous la barre d'outils, une `StateBar` dont chaque part est large comme son montant ou son nombre, et filtre (D-809).
 3. **`list`** (obligatoire) : `Table` (défaut), `List` ou grille de vignettes, selon `layout`. Chaque cellule est une `FormattedValue` du type de sa colonne (D-170, D-172). Actions de ligne en zone `row` (D-114).
    Grille (`grid`, D-414) : vignettes de 200 px de large au moins, autant par ligne que la place le permet, 12 px d'écart. Chaque vignette : trait `--line`, rayon 12 px, fond `--surface` ; aperçu 4:3 sur `--surface-side` (image recadrée par le haut ; sans image, icône du type de fichier de 32 px et son nom en capitales, `--fs-xs`, `--fg-3` ; ni image ni type : aperçu vide) ; puis titre (`--fw-medium`, coupé), sous-titre (`--fs-sm`, `--fg-2`), méta à gauche et statut (`Badge`) à droite. Actions de la vignette en haut à droite de l'aperçu, au survol, au focus ou à la sélection ; case de sélection en haut à gauche (`multiple`).
 4. **`footer`** : compteur à gauche ; en mode `pages`, « 1–50 sur 312 » et le composant `Pagination` à droite (‹ 1 2 3 … 7 › ; sous 641 px : ‹ Page 2 sur 7 ›) ; en mode `more`, bouton « Afficher plus » (D-175, D-359). Avec `pagination.pageSizes` : « Lignes par page [25] » avant `Pagination` (D-348). Avec `itemName`, le compteur nomme ce qu'il compte (« 6 modules ») ; avec `summary`, les phrases de l'app suivent le compteur, séparées par « · » : « 6 modules · 1 à configurer · 1 mise à jour » (D-455).
@@ -29,16 +30,18 @@ Ne pas l'utiliser pour :
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `title` | `string` | — (obligatoire) | Titre de la page : « Demandes ». |
-| `description` | `string` | aucune | Une phrase sous le titre. |
 | `actions` | `Action[]` | aucune | Actions de la page (zone `header`). L'action `primary` revient dans l'état vide. Sous un `TopBarActionsProvider`, Actualiser (`kind: "refresh"`) monte dans la barre du haut ; les autres vont à droite du bandeau gris de la liste ; l'action `primary` n'est que dans l'état vide quand la liste est vide (D-561, D-575). Le tableau et son pied touchent alors le bandeau carré et les bords, sans cadre ni vide (D-608). |
 | `rows` | `Row[] \| undefined` | — (obligatoire) | Les lignes, chacune avec un `id` texte. `undefined` : premier chargement. |
-| `columns` | `ListPageColumn<Row>[]` | — (obligatoire) | Colonnes : `{ id, label, value?, sortable?, required?, …ValueFormat }`. `id` est lu dans la ligne, sauf si `value(row)` est donné. La première est le nom de l'élément. `required` : le menu « Colonnes » ne la masque pas. `switch: { label(row), onChange(row, isSelected), isDisabled?(row) }` : la case montre un interrupteur (variante `table`, pas la première colonne) ; sa valeur est celle de la colonne ; `onChange` peut rendre une promesse, un rejet ramène la valeur (D-631). `action(row)` : la case montre un bouton à texte toujours visible, l'action principale de la ligne selon son état (`Table cellAction`, D-657) ; `undefined` laisse la case vide ; la colonne ne se trie pas, ne se masque pas et reste collée à droite (D-663). `iconActions(row)` : la case montre un ou deux boutons-icônes toujours visibles, les actions de la ligne selon son état (`Table cellIconActions`, D-667) ; `[]` laisse la case vide ; la colonne garde la place de deux boutons et se comporte comme celle d'`action`. `priority` : colonne masquée d'abord quand la place manque (`Table`, D-660). |
+| `columns` | `ListPageColumn<Row>[]` | — (obligatoire) | Colonnes : `{ id, label, value?, sortable?, required?, …ValueFormat }`. `id` est lu dans la ligne, sauf si `value(row)` est donné. La première est le nom de l'élément. `required` : le menu « Colonnes » ne la masque pas. `switch: { label(row), onChange(row, isSelected), isDisabled?(row) }` : la case montre un interrupteur (variante `table`, pas la première colonne) ; sa valeur est celle de la colonne ; `onChange` peut rendre une promesse, un rejet ramène la valeur (D-631). `action(row)` : la case montre un bouton à texte toujours visible, l'action principale de la ligne selon son état (`Table cellAction`, D-657) ; `undefined` laisse la case vide ; la colonne ne se trie pas, ne se masque pas et reste collée à droite (D-663). `iconActions(row)` : la case montre un ou deux boutons-icônes toujours visibles, les actions de la ligne selon son état (`Table cellIconActions`, D-667) ; `[]` laisse la case vide ; la colonne garde la place de deux boutons et se comporte comme celle d'`action`. `statusText(row)` : pour `status`, le mot propre à la ligne (« Expire demain »), sans changer l'état (D-805). `priority` : colonne masquée d'abord quand la place manque (`Table`, D-660). |
 | `layout` | `"table" \| "list" \| "grid"` | `"table"` | Variante (D-414). |
 | `item` | `{ title, subtitle?, meta?, status? }` | `title` = 1re colonne | Pour `list` et `grid` : l'`id` de la colonne qui donne chaque pièce de la ligne. |
 | `thumbnail` | `(row) => { src?, type? } \| undefined` | aucun | Pour `grid` (aperçu 4:3) et `list` (visuel de 40 px) : `src`, adresse de l'image (`blob:`, `data:`, `https:`) ; sans image, `type` (« pdf », « xlsx ») choisit l'icône et s'écrit sur l'aperçu (D-414). |
 | `search` | `boolean \| { label?, text? }` | `true` | Recherche dans la barre. `label` : nom accessible (« les demandes ») ; `text(row)` : le texte où chercher (défaut : le texte affiché de toutes les colonnes). |
 | `filters` | `ListPageFilter<Row>[]` (3 au plus) | aucun | `{ id, label, allLabel, options: { id, label }[], value? }`. `value(row)` rend une clé ou une liste de clés (défaut : `row[id]`). |
-| `rowActions` | `(row) => Action[]` | aucune | Actions d'une ligne (zone `row`). |
+| `states` | `{ column, amount?, labels?, totals? }` | aucune | Barre d'états (D-809) : `column`, l'`id` d'une colonne `status` ; `amount`, l'`id` de la colonne dont la somme fait la part (sans elle, le nombre de lignes) ; `labels`, le mot au pluriel ; `totals`, les poids en `remote`. |
+| `headers` | `"auto" \| "visible" \| "hidden"` | `"auto"` | En-têtes de colonnes. `auto` : pas d'en-têtes jusqu'à quatre colonnes qui se comprennent seules (D-806). |
+| `rowNotice` | `(row) => { icon?, text, actions? } \| undefined` | aucune | Proposition posée sous une ligne (D-808). |
+| `rowActions` | `(row) => Action[]` | aucune | Actions d'une ligne (zone `row`), toujours visibles (D-806). |
 | `selectionMode` | `"single" \| "multiple"` | `"single"` | `multiple` : cases et barre de sélection. |
 | `selectedId` / `onSelect` | `string \| null` / `(row \| null) => void` | aucun | Ligne sélectionnée (clic ou flèches), par exemple pour le panneau de détail. |
 | `advanceOnRemove` | `boolean` | `false` | File de tri (`single`) : quand la ligne sélectionnée quitte `rows` (traitée, déplacée, supprimée), `onSelect` reçoit celle qui la suivait à l'écran, ou la précédente si c'était la dernière, ou `null` (D-415). |
@@ -102,6 +105,8 @@ Ne pas l'utiliser pour :
 | La recherche filtre les lignes à chaque frappe (2 caractères, D-080), sans casse ni accents, chaque mot devant apparaître ; le texte trouvé passe en gras (D-087) | verrouillé | `Recherche` |
 | Un filtre garde les lignes dont la valeur est la clé choisie (ou la contient, pour une liste) ; les filtres se combinent en ET (D-174) | verrouillé | `Filtres` |
 | « Effacer la recherche » vide la recherche et les filtres (D-176) | verrouillé | `AucunResultat` |
+| Liste simple : barre d'états qui filtre, pas d'en-têtes, actions visibles, proposition sous une ligne, tri dans « Trier » (D-805 à D-809) | réglable par l'app (`states`, `headers`, `rowNotice`) | `ListeSimple` |
+| Les en-têtes cachés reviennent au clavier (D-806) | verrouillé | `EnTetesAuClavier` |
 | Tri au clic sur l'en-tête, sur la valeur et non sur le texte ; vides en dernier (D-172) | verrouillé | `Tri` |
 | Colonne d'action (`action`) : bouton toujours visible ; un clic, Entrée ou Espace agissent sans sélectionner ni ouvrir la ligne ; colonne collée à droite, ni triée ni masquée (D-663) | réglable par l'app (`action`) | `ColonneAction` |
 | Colonne de boutons-icônes (`iconActions`) : un ou deux boutons sans libellé, toujours visibles, info-bulle et nom accessible ; un clic, Entrée ou Espace agissent sans sélectionner ni ouvrir la ligne ; colonne collée à droite, ni triée ni masquée (D-667) | réglable par l'app (`iconActions`) | `ColonneIcones` |
@@ -137,7 +142,7 @@ Ne pas l'utiliser pour :
 - `summary` : 3 phrases au plus, chacune « nombre + état » au minuscule (« 1 à configurer », « 2 mises à jour ») ; jamais une phrase à zéro ; ce qui compte le plus en premier. Le résumé dit l'état de toute la collection, pas de la vue filtrée (D-455).
 
 ## Densité
-Hauteurs de ligne de `Table` et `List` (`--row-h`, `--row2-h`). Marges de l'en-tête, de la barre et du pied : `--pad` (16 px en web, 12 px en desktop). Pied : hauteur `--bar-h`. Barre de sélection : même hauteur que la barre d'outils (`--row-h`), la liste ne bouge pas.
+Hauteurs de ligne de `Table` (`--list-row-h`) et `List` (`--row-h`, `--row2-h`). Marges de l'en-tête, de la barre et du pied : `--pad` (16 px en web, 12 px en desktop). Pied : hauteur `--bar-h`. Barre de sélection : même hauteur que la barre d'outils (`--row-h`), la liste ne bouge pas.
 
 ## Clavier
 Ordre de tabulation : actions de l'en-tête, recherche, filtres, liste, pied. Dans la liste : clavier de `Table` ou `List` ; en grille, les flèches se déplacent dans les deux sens, comme les vignettes à l'écran (D-414). Mod+F n'est pas pris par le gabarit.
@@ -155,13 +160,13 @@ Erreur de chargement : états ci-dessus (D-085). Erreur d'une action : `onAction
 Zone `main` d'`AppShell` (layout-rules, gabarit ListPage). Le panneau de détail montre la ligne sélectionnée.
 
 ## Composition
-`ActionBar`, `SearchInput`, `Select`, `Table`, `List`, `EmptyState`, `FormattedValue`, `Button`, `Pagination`, `Badge` (grille). Rien d'autre.
+`ActionBar`, `SearchInput`, `Select`, `Table`, `List`, `EmptyState`, `FormattedValue`, `StateBar`, `Button`, `Pagination`, `Badge` (grille). Rien d'autre.
 
 ## Couleur teintée
 Avec `SocleProvider color="tinted"` : tuile choisie en accent à 9 % (D-468). Sans elle, rendu inchangé.
 
 ## Décisions
-D-663, D-667, D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434, D-455, D-561, D-575
+D-805 à D-810, D-663, D-667, D-021, D-080, D-084 à D-087, D-111, D-114, D-117, D-159, D-170 à D-178, D-382, D-414, D-415, D-416, D-434, D-455, D-561, D-575
 
 ## Questions ouvertes
 Aucune.

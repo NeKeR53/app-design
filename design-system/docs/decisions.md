@@ -570,6 +570,7 @@
 - Validation : docs/validation/components/Table-v1.html
 
 ## D-066 — Tableau : actions de ligne au survol
+- Remplacée en partie par D-806 (8.0.0).
 - Date : 2026-11-21
 - Portée : Table
 - Décision : une ligne a deux actions au plus, à droite, dans une colonne réservée. Elles apparaissent au survol, au focus et sur la ligne sélectionnée (même règle que la sidebar, D-053, D-054). La seconde est en général « … », qui ouvre un `Menu` ; un clic droit sur la ligne ou Maj+F10 ouvrent le même menu. Sur écran tactile : appui long ou « … » (D-007).
@@ -786,6 +787,7 @@
 - Validation : docs/validation/components/Button-v1.html
 
 ## D-103 — Bouton à texte : secondaire sur fond, sans contour
+- Remplacée en partie par D-804 (8.0.0).
 - Date : 2026-11-23
 - Portée : Button
 - Décision : la variante `secondary` a un fond `--field` et un texte `--fg`, sans contour ; `--hover` au survol, `--selected` à la pression.
@@ -939,6 +941,7 @@
 - Validation : docs/validation/components/ActionBar-v1.html
 
 ## D-114 — Modèle Action : une icône puis « … » dans une ligne
+- Remplacée en partie par D-807 (8.0.0).
 - Date : 2026-11-23
 - Portée : ActionBar (zone `row`)
 - Décision : dans la zone `row`, deux contrôles au plus (D-066) : une icône, puis « … » s'il reste des actions. Si la ligne n'a que deux actions, toutes deux à icône et sans danger, elles s'affichent en deux icônes. `primary` n'a pas d'effet dans une ligne. Le gabarit (Table, List) garde la règle d'apparition au survol et le clic droit (D-066).
@@ -948,6 +951,7 @@
 
 - Assouplie par D-679 : dans une ligne `item` de `SettingsPage`, l’action `primary` devient un bouton à texte visible.
 ## D-115 — Modèle Action : danger dans « … », après un trait, confirmé
+- Remplacée en partie par D-807 (8.0.0).
 - Date : 2026-11-23
 - Portée : ActionBar
 - Décision : une action `danger` va toujours dans le menu « … », en dernier, après un séparateur, en rouge (D-049), sans titre de groupe. Elle est toujours confirmée ; une action non danger l'est si elle a `confirm`. La question par défaut est « {label} ? » ; le bouton de confirmation reprend le libellé de l'action.
@@ -5614,3 +5618,52 @@
 - Décision : dans la pastille, l'échelle de l'app prend les valeurs de la 7.14.4. Une nouvelle taille ou un nouveau rayon de l'app ne la touche pas.
 - Raison : les cotes de la pastille sont validées à part (D-713 à D-727) et une autre session y travaille.
 - Validation : 47 stories relevées avant et après, en web et en desktop, en clair et en sombre (141 vues, 5 505 éléments) : aucune taille, aucun style ne change.
+
+## D-804 — Bouton secondaire : fond de la page et trait d'un pixel
+- Date : 2026-12-22
+- Portée : Button, SplitButton
+- Décision : `secondary` a le fond `--surface` et un trait intérieur `--line-strong`. Survol `--soft`, pressé `--hover`. Tout bouton cède de 3 % à l'appui. Sa taille ne change pas. La pastille garde son bouton plein (D-803).
+- Remplace : le fond `--field` sans contour de D-103.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : stories `Composants/Button`.
+
+## D-805 — Un état se lit par une icône et un mot
+- Date : 2026-12-22
+- Portée : FormattedValue (`status`), Badge (`icon`), StatusMap (`icon`), ListPage (`statusText`)
+- Décision : dans une liste, un détail ou une barre d'états, un état est une icône de 14 px dans sa couleur, puis le mot, à la taille du texte, en `--fg`. L'app donne l'icône dans `statuses` ; sinon le ton choisit la sienne. `statusText` donne le mot propre à une ligne (« Expire demain ») sans changer l'état. `Badge` seul garde son point.
+- Remplace : pour `FormattedValue status`, le point et le petit texte de D-160 et D-161.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+
+## D-806 — Une liste simple n'a pas d'en-têtes ; ses actions se voient
+- Date : 2026-12-22
+- Portée : ListPage (`headers`), Table (`headers`, `rowActions`, hauteur de ligne)
+- Décision :
+  - Une ligne fait `--list-row-h`, 42 px. En `compact`, 25 px.
+  - `ListPage` n'a pas d'en-têtes jusqu'à quatre colonnes. Elle les garde au-delà, avec des cases à cocher, et quand une valeur ne se comprend pas seule : un oui / non, un nombre sans unité, deux dates ou deux montants. `headers` force l'un ou l'autre.
+  - Sans en-têtes, le tri passe dans un bouton « Trier ». Les en-têtes restent lus par le lecteur d'écran et reviennent quand le clavier y monte. Les largeurs ne se règlent plus.
+  - `Table` seul garde ses en-têtes : c'est un tableau de données. L'app peut les cacher.
+  - Les actions de ligne se voient toujours. Hors de la ligne active, seul leur dessin est là : les boutons, les info-bulles et les menus se montent au survol, au focus et à la sélection. La règle de D-571 tient.
+- Remplace : D-066 (actions au survol, « … » toujours visible écarté), D-062 et D-063 pour la hauteur.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : stories `Gabarits/ListPage/ListeSimple`, `Gabarits/ListPage/EnTetesAuClavier`, `Composants/Table/SansEnTetes`.
+
+## D-807 — Deux actions de ligne : deux icônes, même pour supprimer
+- Date : 2026-12-22
+- Portée : ActionBar (zone `row`), Action (`confirm: false`)
+- Décision : une ligne qui a une ou deux actions à icône les montre toutes les deux, la destructrice en dernier. « … » ne vient qu'à partir de trois actions, ou pour une action sans icône. Une action `danger` demande toujours confirmation, sauf `confirm: false` : l'app sait l'annuler et montre « Annuler » dans une notification.
+- Remplace : D-114 et D-115, qui mettaient toujours une action `danger` dans « … » et la confirmaient toujours.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+
+## D-808 — Une proposition se pose sous la ligne
+- Date : 2026-12-22
+- Portée : Table et ListPage (`rowNotice`)
+- Décision : ce qu'un agent ou un contrôle propose sur un élément se lit juste sous sa ligne : fond `--soft`, qui propose, une phrase, une ou deux actions à texte. Elle s'ouvre en 300 ms. Elle ne se choisit pas et ne compte pas dans les éléments.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+
+## D-809 — Barre d'états proportionnelle
+- Date : 2026-12-22
+- Portée : nouveau composant `StateBar` ; ListPage (`states`)
+- Décision : au-dessus d'une liste, une part par état, large comme son montant ou son nombre. Un clic filtre, un second clic rend tout. Un état vide n'est pas montré. Une part garde 104 px ; la barre passe à la ligne quand la place manque. Les poids suivent la recherche et les autres filtres. La barre remplace le filtre `Select` de la même colonne. En `remote`, l'app donne les poids (`totals`) ; sans eux, pas de barre.
+- Précise : D-174 (les filtres d'une liste sont des `Select`).
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : stories `Composants/StateBar`, `Gabarits/ListPage/ListeSimple`.

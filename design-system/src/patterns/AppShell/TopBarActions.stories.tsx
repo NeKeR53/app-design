@@ -194,7 +194,6 @@ export const ListeSansEnTete: Story = {
     <Shell title="Demandes">
       <ListPage
         title="Demandes"
-        description="Les demandes de l'équipe."
         rows={rows}
         columns={[
           { id: "titre", label: "Titre" },

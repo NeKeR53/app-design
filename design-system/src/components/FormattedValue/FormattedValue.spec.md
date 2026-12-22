@@ -27,7 +27,7 @@ Une seule pièce : la valeur formatée, en ligne. Selon le type, c'est du texte,
 | `relative` | idem | « il y a 3 jours », « demain », « à l'instant » | `<time>` | 130 px, à droite |
 | `duration` | nombre (`durationUnit`, secondes par défaut) | « 45 s », « 12 min », « 1 h 5 min », « 3 j 4 h » | chiffres de largeur égale | 100 px, à droite |
 | `boolean` | `true`/`false`, `1`/`0`, `"true"`/`"false"` | « Oui » ou « Non » | texte | 80 px, à gauche |
-| `status` | clé de `statuses` | libellé de la clé | `Badge` au ton de la clé | 140 px, à gauche |
+| `status` | clé de `statuses` | libellé de la clé | `Badge` à icône, au ton de la clé (D-805) | 140 px, à gauche |
 | `email` | adresse | l'adresse | `Link` `mailto:` | place restante, à gauche |
 | `url` | adresse web | l'adresse | `Link` externe | place restante, à gauche |
 | `code` | identifiant | l'identifiant | `Code` en ligne | 140 px, à gauche |
@@ -48,7 +48,7 @@ Aucune. Le rendu suit le type.
 |---|---|---|---|
 | `value` | `unknown` | — (obligatoire) | La donnée brute. |
 | `type` | `ValueType` | `"text"` | Le type (tableau ci-dessus). |
-| `statuses` | `StatusMap` (`{ [clé]: { label, tone } }`) | aucune | Pour `status` : clé → libellé et ton (`StatusTone`). |
+| `statuses` | `StatusMap` (`{ [clé]: { label, tone, icon? } }`) | aucune | Pour `status` : clé → libellé, ton (`StatusTone`) et icône (sinon celle du ton). |
 | `currency` | `string` (ISO 4217) | `"EUR"` | Pour `money`. |
 | `decimals` | `number` | selon le type | Pour `number`, `money`, `percent`, `bytes`. |
 | `durationUnit` | `"ms" \| "s" \| "min"` | `"s"` | Unité de la valeur reçue, pour `duration`. |

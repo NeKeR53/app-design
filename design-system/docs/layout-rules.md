@@ -69,11 +69,11 @@ Une app décrit ses actions par des données (`Action`) et les passe à `ActionB
 | `header` | En-tête de ListPage, DetailPage | Bouton à texte, à droite | 3 | « … » |
 | `toolbar` | Barre d'outils (sélection) | Bouton à texte, à droite | 3 | « … » |
 | `section` | Titre de section | Bouton secondaire `sm` (D-113) | 2 | « … » |
-| `row` | Ligne de Table, List | Sans effet | 1 (D-114) | « … » |
+| `row` | Ligne de Table, List | Sans effet | 2 si la ligne n'a pas d'autre action, sinon 1 (D-114, D-807) | « … » |
 | `empty` | État vide | Bouton à texte, seul | 0 | rien |
 
 - Ordre : icônes, « … », action principale à droite.
-- Action `danger` : dans « … », en dernier, après un trait, confirmée (D-115).
+- Action `danger` : dans « … », en dernier, après un trait, confirmée (D-115). Dans une ligne qui n'a que deux actions, elle se voit, en dernier (D-807). Elle ne se confirme pas quand l'app sait l'annuler (`confirm: false`).
 - Sous 640 px : les icônes de `topbar`, `header` et `toolbar` passent dans « … » (D-117).
 - Barre du haut : quand la place manque, les icônes passent dans « … » depuis la dernière, puis le bouton à texte ; ensuite seulement les vues défilent (D-221).
 - Un seul bouton plein par écran : une action principale à texte dans la barre du haut exclut celle de l'en-tête du gabarit (D-220).
@@ -81,9 +81,13 @@ Une app décrit ses actions par des données (`Action`) et les passe à `ActionB
 ## Gabarits
 
 ### ListPage
-- `header` : titre et description courte. Sous un `TopBarActionsProvider`, pas d'en-tête : le titre est celui de la barre du haut, la description n'est pas affichée (D-561).
+- `header` : le titre, sans phrase dessous (D-810). Sous un `TopBarActionsProvider`, pas d'en-tête : le titre est celui de la barre du haut (D-561).
 - `actions` : une action principale au plus, les autres en secondaire. Sous un `TopBarActionsProvider`, Actualiser monte dans la barre du haut et les autres restent à droite du bandeau gris (D-575).
 - `toolbar` : recherche et filtres (D-174) ; dans le bandeau gris, à gauche. Lignes cochées : barre de sélection à la place (D-178).
+- Barre d'états (`states`) : quand chaque élément a un état et un montant, ou que le nombre par état compte. Elle filtre (D-809).
+- Pas d'en-têtes pour une liste simple, quatre colonnes au plus ; le tri est dans « Trier » (D-806).
+- Actions de ligne : toujours visibles, deux au plus (D-806, D-807).
+- Ce qu'un agent propose sur un élément : sous sa ligne (`rowNotice`, D-808).
 - Une ligne par élément, par défaut : le sous-titre suit le nom, en plus pâle, et se coupe le premier (D-646). Deux lignes seulement sur demande (`lines="two"`, `rowDescriptionPlacement="below"`).
 - `list` : lignes, ou vignettes pour des éléments qu'on reconnaît à leur image (`layout="grid"`, D-414). On sélectionne au clic ou aux flèches, on ouvre au double-clic ou avec Entrée. L'ouverture ajoute une vue fermable.
 - File de tri : l'élément traité quitte la liste, la sélection passe au suivant (`advanceOnRemove`, D-415).

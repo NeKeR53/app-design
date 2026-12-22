@@ -4,7 +4,9 @@
  */
 import { Fragment, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Key, SortDescriptor } from "react-aria-components";
+import { Badge } from "../../components/Badge/Badge";
 import { Button } from "../../components/Button/Button";
+import { TONE_ICON } from "../../lib/statusTone";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { FormattedValue, isEmptyValue, isRichValue, useFormatValue, valueLayout, valueSortKey, type ValueFormat } from "../../components/FormattedValue/FormattedValue";
 import { Link } from "../../components/Link/Link";
@@ -13,8 +15,10 @@ import { List, type ListItemData } from "../../components/List/List";
 import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { SearchInput } from "../../components/SearchInput/SearchInput";
 import { Select } from "../../components/Select/Select";
-import { Table, type TableCellAction, type TableCellIconAction, type TableCellSwitch, type TableColumn, type TableRowAction } from "../../components/Table/Table";
-import { MoreHorizontal } from "../../icons";
+import { Table, type TableCellAction, type TableCellIconAction, type TableCellSwitch, type TableColumn, type TableRowAction, type TableRowNotice } from "../../components/Table/Table";
+import { StateBar, type StateBarItem } from "../../components/StateBar/StateBar";
+import { IconButton } from "../../components/IconButton/IconButton";
+import { ArrowUpDown, MoreHorizontal } from "../../icons";
 import { norm } from "../../lib/results";
 import { ActionBar, arrangeActions, useActionRunner, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
@@ -35,6 +39,11 @@ export interface ListPageColumn<Row> extends ValueFormat {
   label: string;
   /** Valeur de la ligne, quand elle ne se lit pas dans `row[id]`. */
   value?: (row: Row) => unknown;
+  /**
+   * Pour `status` : le mot propre à la ligne, à la place de celui de l'état (« Expire demain » pour « À traiter »).
+   * L'icône, la couleur, le tri et la barre d'états restent ceux de l'état (D-805).
+   */
+  statusText?: (row: Row) => string | undefined;
   /** Défaut : vrai. */
   sortable?: boolean;
   /** Toujours affichée : le menu « Colonnes » ne la masque pas. La première colonne l'est toujours. */
@@ -78,6 +87,21 @@ export interface ListPageFilter<Row> {
   value?: (row: Row) => string | ReadonlyArray<string> | null | undefined;
 }
 
+/**
+ * Barre d'états proportionnelle au-dessus de la liste (D-809) : une part par état, large comme son montant ou son
+ * nombre ; un clic filtre la liste, un second clic la rend entière.
+ */
+export interface ListPageStates {
+  /** `id` d'une colonne `status` : ses `statuses` donnent les états, leur ordre, leur mot, leur ton et leur icône. */
+  column: string;
+  /** `id` d'une colonne `money`, `number` ou `duration` dont la somme fait la part. Sans elle : le nombre de lignes. */
+  amount?: string;
+  /** Mot de la barre, au pluriel, quand il diffère de celui de la ligne : `{ accepte: "Acceptés" }`. */
+  labels?: Readonly<Record<string, string>>;
+  /** `remote` : le montant ou le nombre de chaque état, sur toute la collection ; sans lui, pas de barre en `remote`. */
+  totals?: Readonly<Record<string, number>>;
+}
+
 export interface ListPageSort {
   column: string;
   direction: "ascending" | "descending";
@@ -101,8 +125,6 @@ export type ListPageSelection = "rows" | "all";
 export interface ListPageProps<Row extends { id: string }> {
   /** Titre de la page : « Demandes ». */
   title: string;
-  /** Une phrase sous le titre. */
-  description?: string;
   /** Actions de la page (zone `header`) ; l'action `primary` revient dans l'état vide. */
   actions?: ReadonlyArray<Action>;
   /** Les lignes. `undefined` : premier chargement. */
@@ -118,7 +140,17 @@ export interface ListPageProps<Row extends { id: string }> {
   search?: boolean | { label?: string; text?: (row: Row) => string };
   /** Trois au plus. */
   filters?: ReadonlyArray<ListPageFilter<Row>>;
-  /** Actions d'une ligne (zone `row`). */
+  /** Barre d'états proportionnelle, qui filtre (D-809). Elle remplace le filtre `Select` de la même colonne. */
+  states?: ListPageStates;
+  /**
+   * En-têtes de colonnes, variante `table` (D-806). `auto` (défaut) : une liste simple n'en a pas ; au-delà de quatre
+   * colonnes, avec des cases à cocher, ou quand une valeur ne se comprend pas seule (un oui / non, un nombre sans unité,
+   * deux dates), ils sont là. Sans en-têtes, le tri passe dans le bouton « Trier ».
+   */
+  headers?: "auto" | "visible" | "hidden";
+  /** Proposition posée sous une ligne, avec une ou deux actions à texte (`Table rowNotice`, D-808), variante `table`. */
+  rowNotice?: (row: Row) => TableRowNotice | undefined;
+  /** Actions d'une ligne (zone `row`), toujours visibles (D-806). */
   rowActions?: (row: Row) => ReadonlyArray<Action>;
   selectionMode?: "single" | "multiple";
   /** Ligne sélectionnée (panneau de détail). */
@@ -195,11 +227,25 @@ export interface ListPageProps<Row extends { id: string }> {
   dropLabel?: string;
 }
 
+const DATES = new Set<ValueFormat["type"]>(["date", "datetime", "relative"]);
+const AMBIGUOUS = new Set<ValueFormat["type"]>(["number", "boolean"]);
+/** Au-delà, une ligne se lit comme un tableau : les en-têtes restent (D-806). */
+const SIMPLE_COLUMNS = 4;
+
+/** Une liste simple : quatre colonnes au plus, et chaque valeur dit seule ce qu'elle est (D-806). */
+function isSimpleList<Row>(columns: ReadonlyArray<ListPageColumn<Row>>): boolean {
+  if (columns.length > SIMPLE_COLUMNS) return false;
+  const typed = columns.slice(1).filter((c) => !c.action && !c.iconActions);
+  if (typed.some((c) => c.switch || AMBIGUOUS.has(c.type))) return false;
+  // Deux valeurs du même genre (deux dates, deux montants) ne se distinguent que par leur en-tête.
+  const kinds = typed.map((c) => (DATES.has(c.type) ? "date" : c.type)).filter((t) => t !== undefined && t !== "text");
+  return new Set(kinds).size === kinds.length;
+}
+
 type ReadFn<Row> = (row: Row, column: ListPageColumn<Row>) => unknown;
 
 export function ListPage<Row extends { id: string }>({
   title,
-  description,
   actions = [],
   rows,
   columns,
@@ -207,7 +253,10 @@ export function ListPage<Row extends { id: string }>({
   item,
   thumbnail,
   search = true,
-  filters = [],
+  filters: givenFilters = [],
+  states,
+  headers = "auto",
+  rowNotice,
   rowActions,
   selectionMode = "single",
   selectedId,
@@ -264,7 +313,14 @@ export function ListPage<Row extends { id: string }>({
   // « Sélectionner les N éléments » : tous les éléments qui correspondent, chargés ou non.
   const [allSelected, setAllSelected] = useState(false);
 
+  // La barre d'états est un filtre comme un autre (D-809) : mémorisé, signalé, effacé avec eux. Le `Select` de la même
+  // colonne ne fait pas doublon.
+  const stateColumn = states ? columns.find((c) => c.id === states.column) : undefined;
+  const stateId = stateColumn?.id;
+  const amountId = states?.amount;
+  const filters = stateId !== undefined && givenFilters.some((f) => f.id === stateId) ? givenFilters.filter((f) => f.id !== stateId) : givenFilters;
   const known = new Set(filters.map((f) => f.id));
+  if (stateId !== undefined) known.add(stateId);
   const activeFilters = Object.fromEntries(Object.entries(storedFilters).filter(([id, v]) => v && known.has(id)));
   const criteria = query !== "" || Object.keys(activeFilters).length > 0;
 
@@ -299,12 +355,16 @@ export function ListPage<Row extends { id: string }>({
   };
 
   // Recherche, filtres et tri locaux (D-174), sauf en mode `remote`.
-  const matching = useMemo(() => {
+  const { matching, weights } = useMemo(() => {
     const all = rows ?? [];
-    if (remote) return [...all];
+    // Poids de chaque état, sur ce que la recherche et les autres filtres gardent : la barre dit toujours ce que
+    // montrerait chacune de ses parts.
+    const sums = new Map<string, number>();
+    if (remote) return { matching: [...all], weights: sums };
+    const amountColumn = amountId === undefined ? undefined : byId.get(amountId);
     const words = norm(query).split(/\s+/).filter(Boolean);
     const textOf = (row: Row) =>
-      typeof search === "object" && search.text ? search.text(row) : columns.map((c) => fmt(read(row, c), c)).join(" ");
+      typeof search === "object" && search.text ? search.text(row) : columns.map((c) => c.statusText?.(row) ?? fmt(read(row, c), c)).join(" ");
     const result = all.filter((row) => {
       for (const f of filters) {
         const wanted = activeFilters[f.id];
@@ -313,15 +373,22 @@ export function ListPage<Row extends { id: string }>({
         const ok = Array.isArray(v) ? v.includes(wanted) : String(v ?? "") === wanted;
         if (!ok) return false;
       }
-      if (!words.length) return true;
-      const text = norm(textOf(row));
-      return words.every((w) => text.includes(w));
+      if (words.length) {
+        const text = norm(textOf(row));
+        if (!words.every((w) => text.includes(w))) return false;
+      }
+      if (!stateColumn) return true;
+      const state = String(read(row, stateColumn) ?? "");
+      const weight = amountColumn ? Number(read(row, amountColumn) ?? 0) : 1;
+      sums.set(state, (sums.get(state) ?? 0) + (Number.isFinite(weight) ? weight : 0));
+      const wanted = activeFilters[stateColumn.id];
+      return !wanted || state === wanted;
     });
     const col = sort ? byId.get(sort.column) : undefined;
-    if (!col || !sort) return result;
+    if (!col || !sort) return { matching: result, weights: sums };
     const dir = sort.direction === "descending" ? -1 : 1;
     const collator = new Intl.Collator(m.locale, { numeric: true, sensitivity: "base" });
-    return result
+    const sorted = result
       .map((row) => {
         const v = read(row, col);
         return { row, empty: isEmptyValue(v), k: valueSortKey(v, col), t: fmt(v, col) };
@@ -333,7 +400,8 @@ export function ListPage<Row extends { id: string }>({
         return c * dir;
       })
       .map((x) => x.row);
-  }, [rows, remote, query, criteriaKey, sort, columns, filters, search, fmt, m.locale]);
+    return { matching: sorted, weights: sums };
+  }, [rows, remote, query, criteriaKey, sort, columns, filters, amountId, stateId, search, fmt, m.locale]);
 
   const total = remote ? (totalProp ?? matching.length) : matching.length;
   const pages = Math.max(1, Math.ceil(total / pageSize));
@@ -389,7 +457,9 @@ export function ListPage<Row extends { id: string }>({
   // Dans une rubrique pleine de SettingsPage, le titre tombe à la hauteur de celui des autres rubriques (D-671).
   const inSettings = useContext(SettingsZoneContext);
   const { hosted: inTopBar, local: bandActions } = useTopBarActions(headerActions, { subject: title, onError: onActionError, onDone: onActionDone });
-  const terms = [...query.split(/\s+/).filter(Boolean), ...filters.flatMap((f) => f.options.filter((o) => o.id === activeFilters[f.id]).map((o) => o.label))];
+  const stateLabel = (id: string) => states?.labels?.[id] ?? stateColumn?.statuses?.[id]?.label ?? id;
+  const activeState = stateId === undefined ? undefined : activeFilters[stateId];
+  const terms = [...query.split(/\s+/).filter(Boolean), ...(activeState ? [stateLabel(activeState)] : []), ...filters.flatMap((f) => f.options.filter((o) => o.id === activeFilters[f.id]).map((o) => o.label))];
 
   const { run } = useActionRunner({ onError: onActionError, onDone: onActionDone });
   const toRowActions = (row: Row): TableRowAction[] => {
@@ -415,6 +485,7 @@ export function ListPage<Row extends { id: string }>({
     return out;
   };
 
+  const bare = layout === "table" && (headers === "hidden" || (headers === "auto" && selectionMode !== "multiple" && isSimpleList(columns)));
   const rowById = new Map((rows ?? []).map((r) => [r.id, r]));
   const multiple = selectionMode === "multiple";
   const selectionProps = {
@@ -440,6 +511,15 @@ export function ListPage<Row extends { id: string }>({
   const cellText = (row: Row, column: ListPageColumn<Row>): ReactNode => {
     const v = read(row, column);
     if (isEmptyValue(v)) return null;
+    const own = column.type === "status" ? column.statusText?.(row) : undefined;
+    if (own) {
+      const s = column.statuses?.[String(v)];
+      return (
+        <Badge tone={s?.tone ?? "neutral"} icon={s?.icon ?? TONE_ICON[s?.tone ?? "neutral"]}>
+          {own}
+        </Badge>
+      );
+    }
     return isRichValue(column.type) ? <FormattedValue value={v} {...column} /> : fmt(v, column);
   };
 
@@ -522,9 +602,69 @@ export function ListPage<Row extends { id: string }>({
         {...(allowsUnsort ? { allowsUnsort: true as const, onSortChange: onSort } : { onSortChange: onSort })}
         {...(allowColumnChoice ? { hiddenColumns: hiddenCols } : {})}
         {...(rowActions ? { rowActions: toRowActions } : {})}
+        {...(rowNotice ? { rowNotice } : {})}
+        headers={bare ? "hidden" : "visible"}
       />
     );
   }
+
+  // Barre d'états (D-809) : les états de la colonne, dans leur ordre ; un état inconnu suit.
+  const stateItems: StateBarItem[] = [];
+  if (states && stateColumn && !firstLoad) {
+    const totals = states.totals ?? (remote ? undefined : Object.fromEntries(weights));
+    const amountColumn = amountId === undefined ? undefined : byId.get(amountId);
+    const ids = totals ? [...new Set([...Object.keys(stateColumn.statuses ?? {}), ...Object.keys(totals)])] : [];
+    for (const id of ids) {
+      if (!id) continue;
+      const s = stateColumn.statuses?.[id];
+      const value = totals?.[id] ?? 0;
+      stateItems.push({
+        id,
+        label: stateLabel(id),
+        value,
+        // Un montant se lit d'un coup d'œil : sans centimes, sauf si la colonne les demande.
+        valueText: amountColumn ? fmt(value, { ...amountColumn, decimals: amountColumn.decimals ?? 0 }) : nf.format(value),
+        ...(s ? { tone: s.tone, ...(s.icon ? { icon: s.icon } : {}) } : {}),
+      });
+    }
+  }
+  const stateBar =
+    stateColumn && stateItems.length > 0 ? (
+      <StateBar label={stateColumn.label} items={stateItems} value={activeState || null} onChange={(id) => setFilter(stateColumn.id, id)} />
+    ) : null;
+
+  // Sans en-têtes, le tri passe dans un bouton (D-806) : une colonne, puis un sens.
+  const sortable = columns.filter((c) => (c.sortable ?? true) && !c.action && !c.iconActions);
+  const sortMenu =
+    bare && sortable.length > 0 && !(multiple && checked.size > 0) ? (
+      <DropdownMenu label={m.sort} placement="bottom end" trigger={<IconButton icon={<ArrowUpDown />} label={m.sort} />}>
+        <DropdownMenu.Section
+          selectionMode="single"
+          selectedKeys={sort ? [sort.column] : []}
+          onSelectionChange={(keys) => {
+            const column = [...keys][0];
+            setSort(column === undefined ? null : { column: String(column), direction: sort?.direction ?? "ascending" });
+            setPage(1);
+          }}>
+          {sortable.map((c) => (
+            <DropdownMenu.Item key={c.id} id={c.id} label={c.label} />
+          ))}
+        </DropdownMenu.Section>
+        <DropdownMenu.Separator />
+        <DropdownMenu.Section
+          selectionMode="single"
+          selectedKeys={[sort?.direction ?? "ascending"]}
+          onSelectionChange={(keys) => {
+            const direction = [...keys][0] === "descending" ? "descending" : "ascending";
+            const column = sort?.column ?? sortable[0]!.id;
+            setSort({ column, direction });
+            setPage(1);
+          }}>
+          <DropdownMenu.Item id="ascending" label={m.sortAscending} />
+          <DropdownMenu.Item id="descending" label={m.sortDescending} />
+        </DropdownMenu.Section>
+      </DropdownMenu>
+    ) : null;
 
   const searchLabel = typeof search === "object" && search.label ? search.label : title.toLocaleLowerCase(m.locale);
   const checkedRows = allSelected ? matching : [...checked].map((id) => rowById.get(id)).filter((r): r is Row => Boolean(r));
@@ -539,7 +679,7 @@ export function ListPage<Row extends { id: string }>({
   // Menu « Colonnes » : une case par colonne ; la première et les `required` restent cochées (D-346).
   const columnsMenu =
     allowColumnChoice && layout === "table" ? (
-      <span className="ml-auto">
+      <span>
         <DropdownMenu
           label={m.columns}
           placement="bottom end"
@@ -596,7 +736,7 @@ export function ListPage<Row extends { id: string }>({
           </BandContext.Provider>
         </span>
       </div>
-    ) : search || filters.length || columnsMenu || (inTopBar && bandActions.some((a) => !a.isHidden)) ? (
+    ) : search || filters.length || columnsMenu || sortMenu || (inTopBar && bandActions.some((a) => !a.isHidden)) ? (
       // Sous un `TopBarActionsProvider` (D-575) : bandeau gris de `AppShell contentBar` (D-533), recherche et filtres à
       // gauche, actions du contenu à droite (D-553). Sinon, la barre d'outils habituelle.
       <div
@@ -626,14 +766,18 @@ export function ListPage<Row extends { id: string }>({
         ))}
         {inTopBar && bandActions.some((a) => !a.isHidden) ? (
           <span className="ms-auto flex items-center gap-1">
+            {sortMenu}
             {columnsMenu}
             <BandContext.Provider value={true}>
               <ActionBar zone="toolbar" actions={bandActions} subject={title} {...(onActionError ? { onError: onActionError } : {})} {...(onActionDone ? { onDone: onActionDone } : {})} />
             </BandContext.Provider>
           </span>
-        ) : (
-          columnsMenu
-        )}
+        ) : sortMenu || columnsMenu ? (
+          <span className="ms-auto flex items-center gap-1">
+            {sortMenu}
+            {columnsMenu}
+          </span>
+        ) : null}
       </div>
     ) : null;
 
@@ -706,7 +850,6 @@ export function ListPage<Row extends { id: string }>({
         <header className={cx("flex flex-wrap items-start gap-3 pb-2", inSettings ? "px-(--settings-zone-pad) pt-5" : "px-(--pad) pt-(--pad)")}>
           <div className="min-w-0 flex-1">
             <h1 className="m-0 text-lg font-heading">{title}</h1>
-            {description && <p className="m-0 mt-0.5 text-sm text-fg-2">{description}</p>}
           </div>
           {headerActions.length > 0 && (
             <ActionBar zone="header" actions={headerActions} subject={title} {...(onActionError ? { onError: onActionError } : {})} {...(onActionDone ? { onDone: onActionDone } : {})} />
@@ -733,6 +876,7 @@ export function ListPage<Row extends { id: string }>({
           // lui et contre les bords, sans cadre ni vide.
           <div className="flex min-h-0 flex-1 flex-col">
             {!firstLoad && toolbar && <div className="shrink-0">{toolbar}</div>}
+            {stateBar && <div className="shrink-0 border-b border-line ps-5 pe-4 pt-3.5 pb-3">{stateBar}</div>}
             <div data-zone-content="" className="flex min-h-0 flex-1 flex-col overflow-hidden">
               <div ref={listRef} className="flex min-h-0 flex-1 flex-col">{list}</div>
               {footer}
@@ -741,6 +885,7 @@ export function ListPage<Row extends { id: string }>({
         ) : (
           <>
             {!firstLoad && toolbar && <div className={cx("py-2", inSettings ? "px-(--settings-zone-pad)" : "px-(--pad)")}>{toolbar}</div>}
+            {stateBar && <div className={cx("shrink-0 pt-1 pb-3", inSettings ? "px-(--settings-zone-pad)" : "px-(--pad)")}>{stateBar}</div>}
             {/* Dans une rubrique pleine, la marge des autres rubriques (D-671) : rien ne touche les bords. */}
             <div ref={listRef} className={cx("flex min-h-0 flex-1 flex-col", inSettings ? "px-(--settings-zone-pad)" : "px-[calc(var(--pad)-6px)]")}>
               {list}

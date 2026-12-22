@@ -263,7 +263,6 @@ function KnowledgeBase({ view: initialView = "questions", state = "answers", ope
   const documents = (
     <ListPage<Doc>
       title="Documents"
-      description="Les documents où les réponses vont chercher."
       rows={docs}
       columns={[
         { id: "nom", label: "Nom" },

@@ -20,12 +20,12 @@ Ne pas l'utiliser pour :
 | Variante | Rendu | Quand l'utiliser |
 |---|---|---|
 | `primary` (principale) | Fond `--fg`, texte `--surface` : noir en clair, clair en sombre (D-102). | L'action attendue de la zone. Une seule par zone (layout-rules). |
-| `secondary` (secondaire, par défaut) | Fond `--field`, texte `--fg`, sans contour (D-103). | Toute autre action : « Annuler », « Parcourir… », « Réessayer ». |
+| `secondary` (secondaire, par défaut) | Fond `--surface`, trait intérieur `--line-strong`, texte `--fg` (D-804). | Toute autre action : « Annuler », « Parcourir… », « Réessayer ». |
 | `subtle` (discrète) | Fond transparent, texte `--fg-2` (D-100). | Un retour (« Tous les projets ») ou une action d'appoint dans une zone dense. |
 | `danger` | Fond `--danger`, texte `--danger-fg` (D-104). | Le bouton qui exécute une action destructrice, en général dans sa confirmation. |
 
 Variante signature d'un thème d'organisation (`theme.signature.buttonSecondary`, D-338) ; valeur par défaut : inchangée.
-- `fill` (défaut) : `secondary` a un fond `--field` (D-103).
+- `fill` (défaut) : `secondary` a le fond de la page et un trait gris (D-804).
 - `outline` : `secondary` a un fond transparent, un trait de 1 px et un texte en `--accent-text` ; survol `--hover`, pressé `--selected`. Le trait est intérieur : même taille, aucun décalage. Les autres variantes ne changent pas. `IconButton` n'a pas de variante secondaire : il ne change pas.
 
 ## Options
@@ -57,8 +57,8 @@ Variante signature d'un thème d'organisation (`theme.signature.buttonSecondary`
 | État | Rendu |
 |---|---|
 | Par défaut | Selon la variante. |
-| Survol | `primary` : fond `--fg` mêlé à 18 % de `--surface`. `secondary` et `subtle` : fond `--hover` (texte `--fg` pour `subtle`). `danger` : rouge plus foncé en clair, plus clair en sombre. |
-| Pressé | `primary` : mélange à 28 %. `secondary` et `subtle` : fond `--selected`. `danger` : mélange plus marqué. |
+| Survol | `primary` : fond `--fg` mêlé à 18 % de `--surface`. `secondary` : fond `--soft`. `subtle` : fond `--hover`, texte `--fg`. `danger` : rouge plus foncé en clair, plus clair en sombre. |
+| Pressé | Le bouton cède de 3 % (D-804). `primary` : mélange à 28 %. `secondary` : fond `--hover`. `subtle` : fond `--selected`. `danger` : mélange plus marqué. |
 | Focus clavier | Anneau `--accent`, 2 px, décalé de 1 px. |
 | Désactivé | Opacité 40 %, ni survol ni action. |
 | Inactif avec une raison | Comme désactivé (opacité 40 %, ni survol ni pression) ; anneau de focus visible ; info-bulle de la raison au survol et au focus, au-dessus du bouton. |

@@ -5,7 +5,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Table, type TableColumn } from "./Table";
 import { DropdownMenu } from "../DropdownMenu/DropdownMenu";
 import { BadgeDot } from "../Badge/Badge";
-import { MoreHorizontal } from "../../icons";
+import { MoreHorizontal, Pencil } from "../../icons";
 import { Doc } from "../../../.storybook/story-icons";
 
 const meta: Meta = {
@@ -301,7 +301,7 @@ export const DensiteParDefaut: Story = {
   render: () => <Dense />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const rowH = parseFloat(getComputedStyle(canvasElement).getPropertyValue("--row-h"));
+    const rowH = parseFloat(getComputedStyle(canvasElement).getPropertyValue("--list-row-h"));
     await expect(height(within(c.getByRole("row", { name: /SMTP_HOST/ })).getByRole("rowheader"))).toBe(Math.round(rowH));
   },
 };
@@ -385,7 +385,7 @@ export const LignesDoubles: Story = {
   render: () => <Dense double />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const rowH = parseFloat(getComputedStyle(canvasElement).getPropertyValue("--row-h"));
+    const rowH = parseFloat(getComputedStyle(canvasElement).getPropertyValue("--list-row-h"));
     const row = c.getByRole("row", { name: /SMTP_HOST/ });
     await expect(row).toHaveTextContent("config/courriels.env");
     await expect(height(within(row).getByRole("rowheader"))).toBe(Math.round(rowH + 12));
@@ -1037,5 +1037,58 @@ export const ActionDeCase: Story = {
     await expect(bloque).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(bloque);
     await expect(onCellAction).not.toHaveBeenCalledWith("installer", "c");
+  },
+};
+
+/**
+ * Liste sans en-têtes, virtualisée, avec une proposition sous une ligne (D-806, D-808) : mêmes hauteurs, la proposition
+ * suit sa ligne, une ligne choisie porte le trait d'accent.
+ */
+const LONGUE = Array.from({ length: 120 }, (_, i) => ({ id: `l${i}`, name: `Client ${i + 1}`, owner: `Objet ${i + 1}` }));
+const garder = fn();
+export const SansEnTetes: Story = {
+  render: () => (
+    <div className="flex h-[420px]">
+      <Table
+        label="Clients"
+        headers="hidden"
+        columns={[
+          { id: "name", label: "Client", sortable: true },
+          { id: "owner", label: "Objet", grow: true },
+        ]}
+        rows={LONGUE}
+        storageId="storybook:table:sans-en-tetes"
+        rowActions={() => [{ icon: <Pencil />, label: "Modifier", onPress: fn() }]}
+        rowNotice={(row) => (row.id === "l2" ? { text: "Une adresse a changé.", actions: [{ label: "Garder", onPress: garder }] } : undefined)}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    garder.mockClear();
+    const c = within(canvasElement);
+    const top = (el: Element) => Math.round(el.getBoundingClientRect().top);
+    const first = c.getByRole("row", { name: /^Client 1$/ });
+    const third = c.getByRole("row", { name: /^Client 3$/ });
+    const notice = canvasElement.querySelector("[data-row-notice]")!;
+    await expect(top(first)).toBe(top(c.getByRole("grid")));
+    await waitFor(() => expect(top(notice)).toBe(top(third) + 42));
+    await expect(top(c.getByRole("row", { name: /^Client 4$/ }))).toBe(top(third) + 84);
+    // ↑ depuis la première ligne : les en-têtes reviennent, avec leur hauteur (D-806).
+    await userEvent.click(first);
+    await userEvent.keyboard("{ArrowUp}");
+    const head = c.getByRole("columnheader", { name: /^Client/ });
+    await waitFor(() => expect(head).toHaveFocus());
+    await waitFor(() => expect(head.getBoundingClientRect().height).toBeGreaterThanOrEqual(28));
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() => expect(head.getBoundingClientRect().height).toBe(0));
+    // Seules les lignes visibles existent.
+    await expect(canvasElement.querySelectorAll('[role="row"]').length).toBeLessThan(40);
+    await userEvent.click(c.getByRole("button", { name: "Garder" }));
+    await expect(garder).toHaveBeenCalledOnce();
+    await expect(notice.getAttribute("aria-selected")).not.toBe("true");
+    // ↓ passe la proposition ; elle ne se choisit pas.
+    await userEvent.click(third);
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() => expect(canvasElement.querySelectorAll('[role="row"][aria-selected="true"]').length).toBeLessThanOrEqual(1));
   },
 };

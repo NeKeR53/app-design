@@ -79,12 +79,18 @@ const coarse = () => typeof matchMedia === "function" && matchMedia("(pointer: c
 export function RowActions({
   as: Tag = "span",
   whenSelected = false,
+  atRest = null,
   children,
   ...rest
 }: {
   as?: "span" | "div";
   /** Montées aussi tant que la ligne est sélectionnée (Table, List : D-066). */
   whenSelected?: boolean;
+  /**
+   * Dessin des actions quand la ligne n'est pas active (D-806) : les mêmes icônes, à la même place, sans bouton, sans
+   * info-bulle, sans menu. Les actions se voient toujours et ne coûtent que leur dessin.
+   */
+  atRest?: ReactNode;
   children: ReactNode;
   // Composant interne (non exporté par index.ts) : les composants de socle-ui y passent leurs propres classes.
   // eslint-disable-next-line no-restricted-syntax
@@ -118,7 +124,7 @@ export function RowActions({
   }, []);
   return (
     <Tag ref={ref as never} {...rest}>
-      {active || selected ? children : null}
+      {active || selected ? children : atRest}
     </Tag>
   );
 }

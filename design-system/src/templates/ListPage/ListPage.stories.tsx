@@ -5,6 +5,7 @@ import type { StatusMap } from "../../components/FormattedValue/FormattedValue";
 import { Check, Download, ListDetail, Pencil, Plus, RotateCcw, X } from "../../icons";
 import { pageImage, productImage } from "../../../.storybook/story-images";
 import type { Action } from "../../patterns/ActionBar/ActionBar";
+import { Avatar } from "../../components/Avatar/Avatar";
 import { ListPage, type ListPageColumn, type ListPageFilter, type ListPageProps } from "./ListPage";
 
 /* Données factices génériques : des demandes faites à un service. */
@@ -67,7 +68,6 @@ const Inbox = () => (
 type Props = ListPageProps<Demande>;
 const base = (over: Partial<Props> = {}): Props => ({
   title: "Demandes",
-  description: "Les demandes faites au service informatique.",
   actions: pageActions(),
   rows: DOUZE,
   columns,
@@ -1091,6 +1091,7 @@ export const LargeurDesColonnes: Story = {
     <div className="h-[360px] w-[1000px] border border-line bg-surface">
       <ListPage<Skill>
         title="Skills"
+        headers="visible"
         empty={{ title: "Aucun skill", description: "Les skills apparaissent ici." }}
         rows={SKILLS}
         columns={[
@@ -1111,3 +1112,160 @@ export const LargeurDesColonnes: Story = {
   },
 };
 
+
+/* Devis : une liste simple, comme la maquette validée le 2026-12-22. */
+interface Devis {
+  id: string;
+  client: string;
+  objet: string;
+  etat: string;
+  montant: number;
+}
+const ETATS_DEVIS: StatusMap = {
+  envoye: { label: "Envoyé", tone: "info" },
+  accepte: { label: "Accepté", tone: "success" },
+  relancer: { label: "À relancer", tone: "warning" },
+  refuse: { label: "Refusé", tone: "danger" },
+  brouillon: { label: "Brouillon", tone: "neutral" },
+};
+const DEVIS: Devis[] = [
+  { id: "1", client: "Atelier Vasseur", objet: "Refonte de la boutique", etat: "relancer", montant: 6200 },
+  { id: "2", client: "Maison Colin", objet: "Site vitrine et photos", etat: "envoye", montant: 4800 },
+  { id: "3", client: "Garage du Port", objet: "Prise de rendez-vous", etat: "accepte", montant: 3400 },
+  { id: "4", client: "Librairie Noé", objet: "Catalogue en ligne", etat: "envoye", montant: 7600 },
+  { id: "5", client: "Studio Marée", objet: "Identité et cartes", etat: "accepte", montant: 2900 },
+  { id: "6", client: "Ferme des Aulnes", objet: "Vente de paniers", etat: "refuse", montant: 2100 },
+  { id: "7", client: "Cabinet Lormel", objet: "Espace client", etat: "accepte", montant: 6300 },
+];
+const COLONNES_DEVIS: ListPageColumn<Devis>[] = [
+  { id: "client", label: "Client" },
+  { id: "objet", label: "Objet" },
+  { id: "etat", label: "État", type: "status", statuses: ETATS_DEVIS, statusText: (d) => (d.id === "1" ? "Expire demain" : undefined) },
+  { id: "montant", label: "Montant", type: "money", decimals: 0 },
+];
+const Trash = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+  </svg>
+);
+const Send = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="m22 2-7 20-4-9-9-4zM22 2 11 13" />
+  </svg>
+);
+const envoyer = fn();
+const corriger = fn();
+
+function PageDevis() {
+  const [rows, setRows] = useState(DEVIS);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [proposal, setProposal] = useState(true);
+  return (
+    <div className="h-[560px] bg-surface">
+      <ListPage<Devis>
+        title="Devis"
+        storageId="devis"
+        rows={rows}
+        columns={COLONNES_DEVIS}
+        states={{ column: "etat", amount: "montant", labels: { envoye: "Envoyés", accepte: "Acceptés", refuse: "Refusés", brouillon: "Brouillons" } }}
+        selectedId={selected}
+        onSelect={(row) => setSelected(row?.id ?? null)}
+        rowActions={(row) => [
+          { id: "send", label: "Envoyer", icon: <Send />, onPress: () => envoyer(row.id) },
+          { id: "delete", label: "Supprimer", icon: <Trash />, danger: true, confirm: false, onPress: () => setRows((all) => all.filter((r) => r.id !== row.id)) },
+        ]}
+        rowNotice={(row) =>
+          row.id === "4" && proposal
+            ? {
+                icon: <Avatar name="Compta" size="sm" />,
+                text: (
+                  <>
+                    Le total ne suit pas les lignes : <b>8 100 €</b> au lieu de 7 600 €.
+                  </>
+                ),
+                actions: [
+                  { label: "Laisser", onPress: () => setProposal(false) },
+                  {
+                    label: "Corriger",
+                    primary: true,
+                    onPress: () => {
+                      corriger();
+                      setRows((all) => all.map((r) => (r.id === "4" ? { ...r, montant: 8100 } : r)));
+                      setProposal(false);
+                    },
+                  },
+                ],
+              }
+            : undefined
+        }
+        count={false}
+        empty={{ title: "Aucun devis" }}
+      />
+    </div>
+  );
+}
+
+/**
+ * Liste simple (D-806 à D-809) : la barre d'états filtre, pas d'en-têtes, deux actions toujours visibles, une
+ * proposition sous une ligne, le tri dans « Trier ».
+ */
+export const ListeSimple: Story = {
+  render: () => <PageDevis />,
+  play: async ({ canvasElement }) => {
+    envoyer.mockClear();
+    corriger.mockClear();
+    const c = within(canvasElement);
+    // Une proposition est une ligne du tableau : elle ne compte pas parmi les devis.
+    const names = () => titles(canvasElement).filter((t) => !t?.includes("Corriger"));
+    await expect(names()).toHaveLength(7);
+    // Lignes de 42 px, sans en-têtes visibles, mais lus.
+    const row = c.getByRole("row", { name: /Atelier Vasseur/ });
+    await expect(row.getBoundingClientRect().height).toBe(42);
+    await expect(c.getByRole("columnheader", { name: "Client" }).getBoundingClientRect().height).toBe(0);
+    // Les actions se voient au repos : deux dessins par ligne, sans bouton.
+    await expect(row.querySelectorAll("[data-row-action-rest]")).toHaveLength(2);
+    // La barre filtre ; un second clic rend tout.
+    const bar = c.getByRole("group", { name: "État" });
+    const accepted = within(bar).getByRole("button", { name: /^Acceptés, 12/ });
+    await expect(within(bar).queryByRole("button", { name: /Brouillons/ })).toBeNull();
+    await userEvent.click(accepted);
+    await expect(names()).toEqual(["Garage du Port", "Studio Marée", "Cabinet Lormel"]);
+    await userEvent.click(accepted);
+    await expect(names()).toHaveLength(7);
+    // Action de ligne : elle agit sans choisir la ligne ; la suppression, annulable, ne pose pas de question.
+    const first = c.getByRole("row", { name: /Atelier Vasseur/ });
+    await userEvent.hover(first);
+    await userEvent.click(within(first).getByRole("button", { name: "Envoyer Atelier Vasseur" }));
+    await expect(envoyer).toHaveBeenCalledWith("1");
+    await expect(first).toHaveAttribute("aria-selected", "false");
+    await userEvent.click(within(first).getByRole("button", { name: "Supprimer Atelier Vasseur" }));
+    await waitFor(() => expect(names()).toHaveLength(6));
+    // Proposition : « Corriger » change le montant, et la part de l'état.
+    await expect(within(bar).getByRole("button", { name: /^Envoyés, 12/ })).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: "Corriger" }));
+    await expect(corriger).toHaveBeenCalledOnce();
+    await waitFor(() => expect(c.queryByRole("button", { name: "Corriger" })).toBeNull());
+    await expect(within(bar).getByRole("button", { name: /^Envoyés, 12\s?900/ })).toBeVisible();
+    // Tri sans en-têtes.
+    await userEvent.click(c.getByRole("button", { name: "Trier" }));
+    await userEvent.click(await body().findByRole("menuitemradio", { name: "Client" }));
+    await waitFor(() => expect(names()[0]).toBe("Cabinet Lormel"));
+  },
+};
+
+/** Au clavier, les en-têtes reviennent : ↑ depuis la première ligne ; Entrée trie (D-806). */
+export const EnTetesAuClavier: Story = {
+  render: () => <PageDevis />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const cell = c.getByRole("rowheader", { name: /Atelier Vasseur/ });
+    await userEvent.click(cell);
+    await userEvent.keyboard("{ArrowUp}");
+    const head = c.getByRole("columnheader", { name: /^Client/ });
+    await waitFor(() => expect(head).toHaveFocus());
+    await waitFor(() => expect(head.getBoundingClientRect().height).toBeGreaterThanOrEqual(28));
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(titles(canvasElement)[0]).toBe("Atelier Vasseur"));
+    await expect(head).toHaveAttribute("aria-sort", "ascending");
+  },
+};

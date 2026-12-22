@@ -58,7 +58,7 @@ export type { DrawerComposedProps, DrawerDeclarativeProps, DetailHeader, DetailS
 export { ProfilePanel } from "./patterns/ProfilePanel/ProfilePanel";
 export type { ProfilePanelProps, ProfileAction, ProfileGauge, ProfileSectionProps, ProfileItem, ProfileScheduleItem, ProfileMoreItem, ProfileStat } from "./patterns/ProfilePanel/ProfilePanel";
 export { Table } from "./components/Table/Table";
-export type { TableProps, TableColumn, TableRowAction, TableCellMenu, TableCellSwitch, TableCellAction, TableCellIconAction, TableCellTone } from "./components/Table/Table";
+export type { TableProps, TableColumn, TableRowAction, TableRowNotice, TableRowNoticeAction, TableCellMenu, TableCellSwitch, TableCellAction, TableCellIconAction, TableCellTone } from "./components/Table/Table";
 export { DataGrid } from "./components/DataGrid/DataGrid";
 export type { DataGridProps, DataGridColumn, DataGridRow, DataGridChange, DataGridRange, DataGridValue, DataGridOption } from "./components/DataGrid/DataGrid";
 export { List } from "./components/List/List";
@@ -114,7 +114,7 @@ export type { ComboBoxProps, ComboBoxSingleProps, ComboBoxMultipleProps, ComboBo
 export { FormattedValue, useFormatValue, valueSortKey, valueLayout } from "./components/FormattedValue/FormattedValue";
 export type { FormattedValueProps, ValueFormat, ValueType, StatusMap } from "./components/FormattedValue/FormattedValue";
 export { ListPage } from "./templates/ListPage/ListPage";
-export type { ListPageProps, ListPageColumn, ListPageFilter, ListPageSort, ListPageState } from "./templates/ListPage/ListPage";
+export type { ListPageProps, ListPageColumn, ListPageFilter, ListPageSort, ListPageState, ListPageStates } from "./templates/ListPage/ListPage";
 export { LoginPage } from "./templates/LoginPage/LoginPage";
 export type { LoginPageProps, LoginValues, LoginProvider, LoginResult } from "./templates/LoginPage/LoginPage";
 export { FormPage } from "./templates/FormPage/FormPage";
@@ -338,6 +338,8 @@ export { EventTimeline } from "./components/EventTimeline/EventTimeline";
 export type { EventTimelineProps, EventTimelineLane, EventTimelineEvent, EventTimelineTone } from "./components/EventTimeline/EventTimeline";
 export { IconPicker, HuePicker } from "./components/IconPicker/IconPicker";
 export type { IconPickerProps, IconPickerOption, HuePickerProps } from "./components/IconPicker/IconPicker";
+export { StateBar } from "./components/StateBar/StateBar";
+export type { StateBarProps, StateBarItem } from "./components/StateBar/StateBar";
 export { StatusTiles } from "./components/StatusTiles/StatusTiles";
 export type { StatusTilesProps, StatusTile, StatusTileTone, StatusSegment } from "./components/StatusTiles/StatusTiles";
 export { NodeDiagram } from "./components/NodeDiagram/NodeDiagram";

@@ -32,11 +32,12 @@ En couleurs forcées (contraste élevé), la couleur disparaît et la forme du p
 |---|---|---|---|
 | `children` (Badge) | `string` | — (obligatoire) | Libellé de l'état. |
 | `label` (BadgeDot) | `string` | — (obligatoire) | Nom accessible et texte de l'info-bulle (D-162). |
+| `icon` (Badge) | `ReactNode` | aucune | Icône de 14 px dans la couleur du ton, à la place du point ; le mot passe à la taille du texte, en `--fg`. C'est la forme d'un état dans une liste, une barre d'états ou un détail (D-805). |
 | `tone` | `StatusTone` | `"neutral"` | Ton (voir Variantes). |
 
 ## Exclus
 - Pas de pastille à fond, de fond teinté ni de contour, en `color="tinted"` aussi (D-160, D-649) : la couleur reste sur le point.
-- Pas d'icône à la place du point, pas de couleur libre, pas de `className`.
+- Pas de couleur libre, pas de `className`.
 - Pas d'action au clic : un statut se modifie dans le panneau de détail.
 
 ## États

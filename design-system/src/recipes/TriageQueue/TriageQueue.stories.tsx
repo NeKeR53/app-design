@@ -154,7 +154,6 @@ function TriageQueue({ empty = false, initialSelected = "R-318" }: { empty?: boo
     >
       <ListPage<Demande>
         title={todo ? "À trier" : "Traitées"}
-        description={todo ? "Les demandes reçues, à traiter de la plus urgente à la plus récente." : "Les demandes déjà traitées."}
         rows={rows}
         columns={[
           { id: "objet", label: "Objet" },

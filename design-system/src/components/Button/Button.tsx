@@ -45,7 +45,8 @@ export interface ButtonProps {
 const base = cx(
   buttonReset,
   "inline-flex min-h-(--target-min) shrink-0 cursor-default items-center justify-center gap-1.5 rounded-md font-sans font-medium whitespace-nowrap",
-  "transition-colors duration-[var(--dur-fast)] ease-standard",
+  // Le bouton cède un peu sous le doigt (D-804).
+  "transition-[color,background-color,scale] duration-[var(--dur-fast)] ease-standard data-pressed:scale-[.97]",
   "data-disabled:opacity-40 data-pending:data-disabled:opacity-100",
   focusRing,
 );
@@ -59,8 +60,8 @@ const sizes: Record<ButtonSize, string> = {
 const rest: Record<ButtonVariant, string> = {
   // D-102 : monochrome inversé, par --primary (un thème peut le régler, D-338).
   primary: "bg-primary text-primary-fg",
-  // D-103 : fond --field, sans contour. Thème : variante « outline » posée par styles.css (D-338).
-  secondary: "socle-btn-secondary bg-field text-fg",
+  // D-804 : fond de la page et trait d'un pixel. Thème : variante « outline » posée par styles.css (D-338).
+  secondary: "socle-btn-secondary bg-surface text-fg shadow-[inset_0_0_0_1px_var(--line-strong)]",
   // D-100 : transparent, comme IconButton.
   subtle: "bg-transparent text-fg-2",
   // D-104 : rouge plein.
@@ -71,7 +72,7 @@ const rest: Record<ButtonVariant, string> = {
 const interactive: Record<ButtonVariant, string> = {
   primary:
     "data-hovered:bg-[color-mix(in_srgb,var(--primary)_82%,var(--primary-mix))] data-pressed:bg-[color-mix(in_srgb,var(--primary)_72%,var(--primary-mix))]",
-  secondary: "data-hovered:bg-hover data-pressed:bg-selected",
+  secondary: "data-hovered:bg-soft data-pressed:bg-hover",
   subtle: "data-hovered:bg-hover data-hovered:text-fg data-pressed:bg-selected",
   // Le mélange avec --fg fonce en clair et éclaircit en sombre.
   danger:

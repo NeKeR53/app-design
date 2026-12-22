@@ -8,6 +8,7 @@ import { useMessages } from "../../provider/SocleProvider";
 import { Code } from "../Code/Code";
 import { Link } from "../Link/Link";
 import { Badge, type StatusTone } from "../Badge/Badge";
+import { TONE_ICON } from "../../lib/statusTone";
 
 /** Type d'une donnée (D-170). */
 export type ValueType =
@@ -28,8 +29,11 @@ export type ValueType =
   | "code"
   | "tags";
 
-/** Clé enregistrée → libellé et ton : `{ en_cours: { label: "En cours", tone: "info" } }`. */
-export type StatusMap = Readonly<Record<string, { label: string; tone: StatusTone }>>;
+/**
+ * Clé enregistrée → libellé, ton et icône : `{ en_cours: { label: "En cours", tone: "info", icon: <Clock /> } }`.
+ * Sans icône, celle du ton (D-805).
+ */
+export type StatusMap = Readonly<Record<string, { label: string; tone: StatusTone; icon?: ReactNode }>>;
 
 /** Comment lire et écrire une donnée. Partagé par les colonnes de ListPage et les propriétés de Drawer. */
 export interface ValueFormat {
@@ -239,7 +243,12 @@ export function FormattedValue({ value, ...format }: FormattedValueProps): React
   switch (type) {
     case "status": {
       const s = format.statuses?.[String(value)];
-      return <Badge tone={s?.tone ?? "neutral"}>{text}</Badge>;
+      const tone = s?.tone ?? "neutral";
+      return (
+        <Badge tone={tone} icon={s?.icon ?? TONE_ICON[tone]}>
+          {text}
+        </Badge>
+      );
     }
     case "email":
       return <Link href={`mailto:${String(value)}`}>{text}</Link>;

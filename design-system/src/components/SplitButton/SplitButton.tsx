@@ -49,17 +49,17 @@ const chevronBase = cx(
 
 const chevronSizes: Record<ButtonSize, string> = { md: "h-(--row-h)", sm: "h-(--btn-h-sm)" };
 
-/** Fond et séparateur de 1 px : mêmes teintes que Button. En thème « outline », chaque partie a déjà son trait. */
+/** Fond et séparateur de 1 px : mêmes teintes que Button. En secondaire, chaque partie a son trait ; celui du milieu est commun (D-804). */
 const chevronRest: Record<SplitButtonVariant, string> = {
   primary: "bg-primary text-primary-fg border-[color-mix(in_srgb,var(--primary-fg)_30%,transparent)]",
   secondary:
-    "socle-btn-secondary bg-field text-fg border-[color-mix(in_srgb,var(--fg)_15%,transparent)] [:root[data-button-secondary=outline]_&]:border-s-0",
+    "socle-btn-secondary bg-surface text-fg -ms-px border-s-0 shadow-[inset_0_0_0_1px_var(--line-strong)]",
 };
 
 const chevronInteractive: Record<SplitButtonVariant, string> = {
   primary:
     "data-hovered:bg-[color-mix(in_srgb,var(--primary)_82%,var(--primary-mix))] data-pressed:bg-[color-mix(in_srgb,var(--primary)_72%,var(--primary-mix))] data-pending:bg-primary",
-  secondary: "data-hovered:bg-hover data-pressed:bg-selected data-pending:bg-field",
+  secondary: "data-hovered:bg-soft data-pressed:bg-hover data-pending:bg-surface",
 };
 
 export function SplitButton({

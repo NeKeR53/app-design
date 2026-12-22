@@ -24,10 +24,13 @@ export interface Action {
   icon?: ReactNode;
   /** L'action attendue de la zone. Une seule : la première compte. */
   primary?: boolean;
-  /** Action destructrice : dans « … », en rouge, en dernier, toujours confirmée (D-115). */
+  /** Action destructrice : en dernier, confirmée (D-115), sauf `confirm: false`. En rouge dans « … ». */
   danger?: boolean;
-  /** Question de confirmation ; le texte seul est le titre. */
-  confirm?: string | { title: string; message?: string; confirmLabel?: string };
+  /**
+   * Question de confirmation ; le texte seul est le titre. `false` : pas de question pour une action `danger` que l'app
+   * sait annuler ; elle montre alors une notification avec « Annuler » (D-807).
+   */
+  confirm?: false | string | { title: string; message?: string; confirmLabel?: string };
   /** Raccourci affiché, par exemple "Mod+E" (D-032, D-048). L'app le déclare elle-même. */
   shortcut?: string;
   isDisabled?: boolean;
@@ -166,9 +169,10 @@ export function arrangeActions(actions: ReadonlyArray<Action>, zone: ActionZone,
     // 3 au plus après l'action principale, le reste et les actions danger dans « … ».
     icons = safe.slice(0, maxIcons.inline);
   } else if (zone === "row") {
-    // D-114 : deux contrôles au plus ; deux icônes seulement si la ligne n'a rien d'autre.
-    const allIcons = danger.length === 0 && safe.length <= 2 && safe.every((a) => a.icon);
-    icons = allIcons ? safe : safe.filter((a) => a.icon).slice(0, 1);
+    // D-114, D-807 : deux contrôles au plus. Une ou deux actions à icône se voient toutes les deux, la destructrice en
+    // dernier ; « … » ne vient qu'à partir de trois actions, ou pour une action sans icône.
+    if (others.length <= 2 && others.every((a) => a.icon)) return { primary: undefined, icons: [...safe, ...danger], menu: [], danger: [] };
+    icons = safe.filter((a) => a.icon).slice(0, 1);
   } else {
     const max = options.narrow && collapsesWhenNarrow.has(zone) ? 0 : maxIcons[zone];
     icons = safe.filter((a) => a.icon).slice(0, max);
@@ -178,7 +182,7 @@ export function arrangeActions(actions: ReadonlyArray<Action>, zone: ActionZone,
 }
 
 export function confirmRequest(action: Action, question: (label: string) => string): ConfirmRequest | null {
-  if (!action.danger && !action.confirm) return null;
+  if (action.confirm === false || (!action.danger && !action.confirm)) return null;
   const c = typeof action.confirm === "string" ? { title: action.confirm } : action.confirm;
   return {
     title: c?.title ?? question(action.label),

@@ -14,7 +14,7 @@ Ne pas l'utiliser pour :
 2. **Ligne** (au moins une) : une cellule par colonne.
 3. **Colonne principale** (obligatoire, la première après la sélection) : le nom de l'élément, en `--fg`, avec une icône facultative.
 4. **Case de sélection** (si la sélection multiple est activée) : visible au survol et au focus, puis sur toutes les lignes dès qu'une est cochée ; la case « Tout sélectionner » de l'en-tête est toujours visible, avec un état mixte ; toujours visible sur tactile (D-065).
-5. **Actions de ligne** (facultatives, deux au plus) : à droite, dans une colonne réservée ; visibles au survol, au focus et sur la ligne sélectionnée ; « … » ouvre un `DropdownMenu`, comme le clic droit (D-066).
+5. **Actions de ligne** (facultatives, deux au plus) : à droite, dans une colonne réservée ; toujours visibles (D-806) ; « … » ouvre un `DropdownMenu`, comme le clic droit (D-066).
 6. **Ligne de groupe** (si `groupBy`) : sur toute la largeur, fond `--field`, chevron de 14 px en `--fg-3`, nom en `--fg-2`, petit texte de graisse moyenne ; le nombre de lignes n'est que dans le nom accessible. Un clic n'importe où sur la ligne la replie ou la déplie (D-272, D-535, D-546).
 7. **Précision** (si `rowDescription`) : dans la colonne principale, en `--fs-sm` et `--fg-3`, sur la même ligne, après le nom, coupée la première (défaut, D-500, D-646) ; ou sous le nom avec `rowDescriptionPlacement="below"` (D-273).
 8. **Case à menu** (si `cellMenu`) : la case entière est un bouton qui ouvre le menu de l'objet qu'elle montre (D-439).
@@ -41,7 +41,9 @@ Variante signature d'un thème d'organisation (`theme.signature.tableHeader`, D-
 | `hiddenColumns` | `Iterable<string>` | aucune | Colonnes masquées, par `id`. La première colonne et les colonnes `required` restent affichées (D-346). |
 | `searchTerms` / `onClearSearch` | `string[]` / `() => void` | aucun | Critères de la recherche en cours, pour l'état « aucun résultat » (D-086) et la mise en gras du texte trouvé (D-087). |
 | `onAction` | `(id) => void` | — | Ouverture d'une ligne (double-clic ou Entrée). |
-| `rowActions` | `(row) => { icon, label, onPress }[]` (2 au plus) | aucune | Actions de ligne, au survol ; « … » et le clic droit ouvrent le même menu (D-066). |
+| `rowActions` | `(row) => { icon, label, onPress }[]` (2 au plus) | aucune | Actions de ligne, toujours visibles ; « … » et le clic droit ouvrent le même menu (D-066, D-806). |
+| `headers` | `"visible" \| "hidden"` | `"visible"` | `hidden` : liste simple, où chaque valeur se comprend seule. Les en-têtes restent lus et reviennent quand le clavier y monte (D-806). |
+| `rowNotice` | `(row) => { icon?, text, actions? } \| undefined` | aucune | Proposition posée sous la ligne : fond `--soft`, une phrase, une ou deux actions à texte (D-808). |
 | `cellMenu` | `(row, columnId) => { label, title?, items } \| undefined` | aucun | Matrice d'objets : la case entière ouvre ce `DropdownMenu` sous elle ; `undefined` laisse la case simple. Pas sur la colonne principale (D-439). |
 | `cellSwitch` | `(row, columnId) => { label, isSelected, onChange, isDisabled? } \| undefined` | aucun | Interrupteur dans la case : `label` est son nom accessible (« Activer pptx-maison »). `onChange(isSelected)` peut rendre une promesse : la case montre la nouvelle valeur tout de suite, reste « en cours » (`aria-busy`) jusqu'à la réponse, et revient à sa valeur si la promesse échoue. Pas sur la colonne principale (D-631). |
 | `cellAction` | `(row, columnId) => { label, onPress, disabledReason?, accessibleLabel? } \| undefined` | aucun | Bouton secondaire `sm` à libellé, toujours visible, dans la case. `onPress` peut rendre une promesse : le bouton attend jusqu'à la réponse. `disabledReason` : inactif, focusable, raison en info-bulle. `accessibleLabel` : nom accessible, sinon « <label> <titre de la ligne> ». Pas sur la colonne principale ; une action par case (D-657). |
@@ -72,8 +74,8 @@ Au-delà de 50 lignes affichées (lignes de groupe comprises), seules les lignes
 | État | Rendu |
 |---|---|
 | Ligne par défaut | Sans fond. |
-| Ligne survolée | Fond `--hover`. |
-| Ligne sélectionnée | Fond `--selected`, fixe au survol (D-039). Texte tertiaire en `--fg-2` (AA). |
+| Ligne survolée | Fond `--soft`. |
+| Ligne sélectionnée | Fond `--row-selected` et trait `--accent` de 2 px au début de la ligne (D-801), fixe au survol (D-039). Texte tertiaire en `--fg-2` (AA). |
 | Focus clavier | Anneau commun (`--focus`, 2 px) tracé dans la ligne, ou dans la cellule atteinte aux flèches ; jamais l'anneau du navigateur. La zone qui défile s'arrête à `--focus-room` du contrôle (D-425). |
 | Case à menu | Sans fond propre au survol : la ligne se teinte. Menu ouvert : fond `--selected` sur la case. Focus : anneau commun dans la case (D-439, D-425). |
 | Case en écart | Fond `--warning` ou `--danger` à 10 %, trait à 60 % ou 55 %, coins de 6 px ; menu ouvert : trait plein (D-440). |
@@ -94,10 +96,11 @@ Au-delà de 50 lignes affichées (lignes de groupe comprises), seules les lignes
 | Le tri et la largeur des colonnes sont mémorisés par tableau (D-007) | verrouillé | `Memorisation` |
 | Colonnes redimensionnables de 80 à 480 px ; double-clic : largeur par défaut ; flèches au clavier par 16 px ; la colonne principale prend la place restante (D-067) | verrouillé | `Redimension` |
 | Cases de sélection : au survol ; toutes visibles dès qu'une ligne est cochée ; en-tête toujours visible (D-065) | verrouillé | `SelectionMultiple` |
-| Actions de ligne : au survol, au focus et sur la ligne sélectionnée ; clic droit ou Maj+F10 ouvrent le menu « … » (D-066), avec ou sans sélection (D-462) | verrouillé | `ActionsDeLigne`, `ActionsSansSelection` |
+| Actions de ligne : toujours visibles ; leur dessin seul au repos, les boutons et leurs menus au survol, au focus et sur la ligne sélectionnée (D-806) ; clic droit ou Maj+F10 ouvrent le menu « … » (D-066), avec ou sans sélection (D-462) | verrouillé | `ActionsDeLigne`, `ActionsSansSelection` |
 | Case à menu : un clic, Entrée ou Espace ouvrent son menu sous la case ; Échap le ferme et rend le focus à la case ; les flèches naviguent ; le clic droit ouvre le menu de la ligne (D-439) | réglable par l'app (`cellMenu`) | `MenuDeCase` |
 | Case à interrupteur : un clic ou Espace bascule la valeur sans sélectionner ni ouvrir la ligne ; la valeur change tout de suite ; pendant l'écriture, un autre clic est ignoré ; un échec ramène l'ancienne valeur, et l'app dit pourquoi (D-631) | réglable par l'app (`cellSwitch`) | `InterrupteurDeCase` |
 | Case à action : bouton toujours visible ; un clic, Entrée ou Espace le lancent sans sélectionner ni ouvrir la ligne ; pendant une promesse, roue et clics ignorés ; `disabledReason` : focusable, un clic ne fait rien (D-657) | réglable par l'app (`cellAction`) | `ActionDeCase` |
+| Sans en-têtes (`headers="hidden"`) : zéro pixel, toujours lus ; ↑ depuis la première ligne les fait revenir avec leur tri ; proposition sous une ligne, à la hauteur d'une ligne, virtualisée comme les autres, jamais choisie (D-806, D-808) | réglable par l'app (`headers`, `rowNotice`) | `SansEnTetes` |
 | Case à boutons-icônes : toujours visibles ; un clic, Entrée ou Espace les lancent sans sélectionner ni ouvrir la ligne ; info-bulle au survol et au focus ; pendant une promesse, roue et clics ignorés (D-667) | réglable par l'app (`cellIconActions`) | `ColonneIcones` (ListPage) |
 | Manque de place : les colonnes à la plus grande `priority` se masquent d'abord, jusqu'à ce que les autres tiennent ; la première et les `pinned` jamais ; une colonne `pinned: "end"` reste collée à droite pendant le défilement horizontal, avec un trait à sa gauche seulement quand le tableau défile (D-660) | réglable par l'app (`priority`, `pinned`) | `ColonnesSelonLaPlace` |
 | Colonnes `grow` toutes masquées : la dernière colonne affichée, hors `pinned`, grandit à leur place ; la première garde sa `width` et sa poignée (D-670) | verrouillé | `ColonneQuiGranditMasquee` |
@@ -105,7 +108,7 @@ Au-delà de 50 lignes affichées (lignes de groupe comprises), seules les lignes
 | Densité compacte : lignes de 25 px, en-tête de 28 px ; sans l'option, rien ne change (D-271) | réglable par l'app (`density`) | `Compacte`, `DensiteParDefaut` |
 | Lignes de groupe : clic, Entrée ou Espace replient ; état mémorisé ; jamais sélectionnées ni ouvertes (D-272) | verrouillé | `Groupes` |
 | Précision sur la même ligne, coupée la première ; une ligne par élément (D-500, D-646) | réglable par l'app (`rowDescriptionPlacement`) | `PrecisionEnLigne` |
-| Lignes doubles, sur demande (`below`) : `--row-h` + 12 px (D-273) | réglable par l'app (`rowDescriptionPlacement`) | `LignesDoubles` |
+| Lignes doubles, sur demande (`below`) : `--list-row-h` + 12 px (D-273) | réglable par l'app (`rowDescriptionPlacement`) | `LignesDoubles` |
 | Lignes enfants : chevron, retrait de 16 px par niveau ; sur la ligne, → déplie, ← replie puis remonte au parent ; clic sur le chevron ; enfants chargés au premier dépliage (D-506) | réglable par l'app (`children`, `hasChildren`, `loadChildren`, `expandedIds`) | `LignesEnfants` |
 | Largeur déclarée sous 80 px respectée (D-274) | verrouillé | `LargeurEtroite` |
 | En-tête coupé : libellé complet en info-bulle (D-275) | verrouillé | `EnTeteCoupe` |
@@ -118,8 +121,8 @@ Au-delà de 50 lignes affichées (lignes de groupe comprises), seules les lignes
 - Dates au format court de la langue (« 21 nov. »), avec la date complète en info-bulle.
 
 ## Densité
-Hauteur de ligne et d'en-tête : `--row-h` (34 px en web, 28 px en desktop) (D-063). Texte `--fs-md` ; en-tête `--fs-sm`.
-`density="compact"` : lignes de 25 px et en-tête de 28 px, en web comme en desktop ; le texte garde sa taille (D-271). Lignes doubles : `--row-h` + 12 px, soit 46, 40 ou 37 px (D-273).
+Hauteur de ligne : `--list-row-h`, 42 px (D-806). En-tête : `--row-h` (34 px en web, 28 px en desktop) (D-063). Texte `--fs-md` ; en-tête `--fs-sm`.
+`density="compact"` : lignes de 25 px et en-tête de 28 px, en web comme en desktop ; le texte garde sa taille (D-271). Lignes doubles : 12 px de plus, soit 54 ou 37 px (D-273).
 
 ## Clavier
 - Tab entre dans le tableau sur la ligne sélectionnée (ou la première), puis en sort.
