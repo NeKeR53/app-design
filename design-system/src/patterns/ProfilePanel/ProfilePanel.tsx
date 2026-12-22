@@ -13,7 +13,6 @@ import { InlineEdit } from "../../components/InlineEdit/InlineEdit";
 import { Plus } from "../../icons";
 import { buttonReset, cx, focusRing, nativeFocusRing } from "../../lib/cx";
 import { usePointerDrag } from "../../lib/pointerDrag";
-import { TRACK } from "../../lib/track";
 import { useMessages } from "../../provider/SocleProvider";
 
 export interface ProfileAction {
@@ -87,7 +86,7 @@ function ProfilePanelView({ name, icon, status, description, onDescriptionChange
   return (
     <section
       aria-labelledby={titleId}
-      className={cx(TRACK, "socle-profile flex min-w-0 flex-col gap-5 px-5 pt-5 pb-7 font-sans text-md text-fg in-data-zone-headed:pt-2")}
+      className={cx("socle-profile flex min-w-0 flex-col gap-5 px-5 pt-5 pb-7 font-sans text-md text-fg in-data-zone-headed:pt-2")}
     >
       <div className="flex min-w-0 items-center gap-3.5">
         <span
@@ -322,11 +321,11 @@ function Tags({ label, items, addMenu, addLabel }: ProfileTagsProps) {
         return (
           <li key={tag.id} className="flex max-w-full min-w-0">
             {tag.menu ? (
-              <DropdownMenu label={tag.label} trigger={<AriaButton className={cx(chipButton, chipClass, "bg-bubble")}>{content}</AriaButton>}>
+              <DropdownMenu label={tag.label} trigger={<AriaButton className={cx(chipButton, chipClass, "bg-soft")}>{content}</AriaButton>}>
                 {tag.menu}
               </DropdownMenu>
             ) : (
-              <span className={cx(chipClass, "bg-bubble")}>{content}</span>
+              <span className={cx(chipClass, "bg-soft")}>{content}</span>
             )}
           </li>
         );

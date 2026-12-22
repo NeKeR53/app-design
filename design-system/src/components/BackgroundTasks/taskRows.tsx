@@ -7,7 +7,6 @@ import { Button } from "react-aria-components/Button";
 import { ChevronDown, Square } from "../../icons";
 import { useSecond } from "../../lib/clock";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
-import { TRACK } from "../../lib/track";
 import { TruncatedText } from "../../lib/truncated";
 import { useMessages } from "../../provider/SocleProvider";
 import { elapsedSeconds } from "../AgentActivity/WorkStatus";

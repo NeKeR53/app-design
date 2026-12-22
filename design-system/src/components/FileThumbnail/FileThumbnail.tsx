@@ -85,7 +85,7 @@ function FileThumbnailView({ name, kind, src, onPress, isSelected = false, size 
       <span
         aria-hidden
         className={cx(
-          "grid place-items-center overflow-hidden rounded-md border bg-bubble transition-colors duration-(--dur-fast) ease-standard",
+          "grid place-items-center overflow-hidden rounded-md border bg-soft transition-colors duration-(--dur-fast) ease-standard",
           small ? "h-[78px]" : "h-[92px]",
           isSelected ? "border-accent" : "border-line group-data-hovered/file:border-accent",
         )}
