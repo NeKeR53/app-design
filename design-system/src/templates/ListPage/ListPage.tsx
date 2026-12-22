@@ -743,15 +743,18 @@ export function ListPage<Row extends { id: string }>({
         {...(inTopBar ? { role: "toolbar", "aria-label": title } : {})}
         {...(inTopBar ? { "data-zone-band": "" } : {})}
         className={inTopBar ? cx(ZONE_BAND, "flex-wrap") : "flex flex-wrap items-center gap-2"}>
+        {/* 320 px, et jusqu'à 200 px avant que la rangée passe sur deux lignes. */}
         {search && (
-          <SearchInput
+          <div className="max-w-80 min-w-0 flex-[1_1_200px] *:w-full *:shrink">
+            <SearchInput
             key={searchVersion}
             label={searchLabel}
             onChange={(c) => {
               setQuery(c.text);
               setPage(1);
             }}
-          />
+            />
+          </div>
         )}
         {filters.slice(0, 3).map((f) => (
           <Select

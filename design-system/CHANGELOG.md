@@ -33,6 +33,7 @@ Nouvelle direction : carrée, aérée, un dessin avant un texte, aucun titre ré
 
 ### Changé
 - Tokens : texte de 13,5 px en desktop, rayons de 4, 6 et 8 px, lignes de 42 px, mouvements courts (D-800 à D-803). La pastille garde ses mesures.
+- `ListPage` : la recherche se resserre de 320 à 200 px avant que la barre passe sur deux lignes.
 - Bouton secondaire à contour (D-804). `Tabs` : 28 px de haut, le fond glisse.
 - `ChatPage` : colonne de 720 px, bulle bordée, bouton « En bas » dans la marge (D-748, D-749).
 - `Sidebar` : recherche en haut, sélection qui glisse, carré de couleur pour un agent, une personne ou un compte (D-760, D-762, D-764).
