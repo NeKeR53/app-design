@@ -1,0 +1,254 @@
+/*
+ * Conversation avec un agent (8.0.0) : neuf carrés, ligne de travail, plan, file, repères des messages, dictée.
+ * Couleurs dérivées de l'accent ; courbe et durées de la maquette validée le 2026-12-22 (D-740 à D-749).
+ */
+@property --socle-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer base {
+  /* ---------- Neuf carrés : le mouvement dit ce que l'agent fait ---------- */
+  .socle-squares {
+    display: grid;
+    grid-template-columns: repeat(3, 4px);
+    gap: 1.5px;
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+  .socle-squares i {
+    width: 4px;
+    height: 4px;
+    border-radius: 1px;
+    background: var(--accent);
+    opacity: 0.18;
+    animation: socle-square 1.2s infinite both;
+  }
+  .socle-squares i:nth-child(3n + 1) { --x: 0; }
+  .socle-squares i:nth-child(3n + 2) { --x: 1; }
+  .socle-squares i:nth-child(3n) { --x: 2; }
+  .socle-squares i:nth-child(-n + 3) { --y: 0; }
+  .socle-squares i:nth-child(n + 4):nth-child(-n + 6) { --y: 1; }
+  .socle-squares i:nth-child(n + 7) { --y: 2; }
+  @keyframes socle-square {
+    0%, 70%, 100% { opacity: 0.18; }
+    22% { opacity: 1; }
+  }
+  @keyframes socle-square-fill {
+    0% { opacity: 0.18; }
+    8%, 75% { opacity: 1; }
+    90%, 100% { opacity: 0.18; }
+  }
+  /* Réfléchir : la lumière tourne autour du centre. */
+  .socle-squares[data-move="turn"] i { animation-duration: 1.2s; }
+  .socle-squares[data-move="turn"] i:nth-child(2) { animation-delay: 0.15s; }
+  .socle-squares[data-move="turn"] i:nth-child(3) { animation-delay: 0.3s; }
+  .socle-squares[data-move="turn"] i:nth-child(6) { animation-delay: 0.45s; }
+  .socle-squares[data-move="turn"] i:nth-child(9) { animation-delay: 0.6s; }
+  .socle-squares[data-move="turn"] i:nth-child(8) { animation-delay: 0.75s; }
+  .socle-squares[data-move="turn"] i:nth-child(7) { animation-delay: 0.9s; }
+  .socle-squares[data-move="turn"] i:nth-child(4) { animation-delay: 1.05s; }
+  .socle-squares[data-move="turn"] i:nth-child(5) { animation: none; opacity: 1; }
+  /* Chercher : un balayage de gauche à droite. */
+  .socle-squares[data-move="sweep"] i { animation-delay: calc((var(--x) + var(--y) * 0.35) * 190ms); }
+  /* Lire : ligne après ligne. */
+  .socle-squares[data-move="lines"] i { animation-delay: calc((var(--y) * 3 + var(--x)) * 90ms); }
+  /* Écrire : les carrés se remplissent. */
+  .socle-squares[data-move="fill"] i {
+    animation-name: socle-square-fill;
+    animation-duration: 1.8s;
+    animation-delay: calc((var(--y) * 3 + var(--x)) * 110ms);
+  }
+  /* Lancer : de bas en haut. */
+  .socle-squares[data-move="rise"] i { animation-delay: calc((2 - var(--y)) * 170ms); }
+  /* Regarder : en diagonale. */
+  .socle-squares[data-move="diagonal"] i { animation-delay: calc((var(--x) + var(--y)) * 150ms); }
+  /* Confier : une colonne après l'autre. */
+  .socle-squares[data-move="columns"] i { animation-delay: calc(var(--x) * 260ms); }
+  .socle-squares[data-paused] i { animation-play-state: paused; }
+
+  /* ---------- Ligne de travail ---------- */
+  .socle-swap { animation: socle-swap 0.22s var(--ease); }
+  @keyframes socle-swap {
+    from { opacity: 0; transform: translateY(5px); }
+  }
+  .socle-unfold {
+    display: grid;
+    grid-template-rows: 1fr;
+    animation: socle-unfold 0.26s var(--ease);
+  }
+  .socle-unfold > * { min-height: 0; overflow: hidden; }
+  @keyframes socle-unfold {
+    from { grid-template-rows: 0fr; }
+  }
+
+  /* ---------- Plan et file, posés sur la saisie ---------- */
+  .socle-dock-piece {
+    position: relative;
+    box-sizing: border-box;
+    margin-inline: 1px;
+    border: 1px solid var(--line-strong);
+    border-bottom: 0;
+    border-radius: var(--radius-composer) var(--radius-composer) 0 0;
+    background: var(--soft);
+  }
+  .socle-dock-piece:empty { display: none; }
+  .socle-dock-piece:not(:empty) ~ .socle-dock-piece {
+    border-top-color: var(--line);
+    border-radius: 0;
+  }
+  .socle-dock-tail { height: 10px; margin-inline: 1px; }
+  .socle-dock-piece:not(:empty) ~ .socle-dock-tail {
+    border: 0 solid var(--line-strong);
+    border-inline-width: 1px;
+    background: var(--soft);
+  }
+  /* Conversation en lecture seule : rien dessous, la pièce ferme son cadre. */
+  .socle-dock-piece:not(:empty) ~ .socle-dock-tail[data-alone] {
+    border-bottom-width: 1px;
+    border-radius: 0 0 var(--radius-composer) var(--radius-composer);
+  }
+  .socle-plan { animation: socle-plan-in 0.3s var(--ease); }
+  @keyframes socle-plan-in {
+    from { height: 0; opacity: 0; }
+  }
+  .socle-plan-panel {
+    transition: height 0.34s var(--ease), box-shadow 0.3s;
+  }
+  .socle-plan-steps { transition: transform 0.34s var(--ease); }
+  .socle-plan-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 26px;
+    width: 2px;
+    height: 20px;
+    background: var(--track);
+    transition: background 0.3s;
+  }
+  .socle-plan-step[data-status="done"]::after { background: var(--accent); }
+  .socle-step-mark {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--soft);
+    box-shadow: inset 0 0 0 2px var(--track);
+    transition: background 0.25s, box-shadow 0.25s;
+  }
+  .socle-step-mark[data-status="done"] {
+    background: var(--accent);
+    box-shadow: none;
+    animation: socle-pop-mark 0.34s var(--ease);
+  }
+  .socle-step-mark[data-status="in_progress"]:not([data-paused]) {
+    background: conic-gradient(from var(--socle-turn), var(--track) 0 55%, var(--accent) 82% 100%);
+    box-shadow: none;
+    animation: socle-turn 1.2s linear infinite;
+  }
+  .socle-step-mark[data-status="in_progress"]:not([data-paused])::after {
+    content: "";
+    position: absolute;
+    inset: 2.5px;
+    border-radius: 2px;
+    background: var(--soft);
+  }
+  .socle-step-mark svg {
+    position: absolute;
+    inset: 0;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: var(--accent-fg);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .socle-step-mark path {
+    stroke-dasharray: 12;
+    stroke-dashoffset: 0;
+    animation: socle-check 0.28s 0.08s var(--ease) backwards;
+  }
+  @keyframes socle-turn { to { --socle-turn: 360deg; } }
+  @keyframes socle-pop-mark { 40% { transform: scale(1.25); } }
+  @keyframes socle-check { from { stroke-dashoffset: 12; } }
+  .socle-plan-segment {
+    position: relative;
+    overflow: hidden;
+    flex: 0 1 16px;
+    min-width: 3px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--track);
+  }
+  .socle-plan-segment::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease);
+  }
+  .socle-plan-segment[data-status="done"]::after { transform: none; }
+  .socle-plan-segment[data-status="in_progress"]::after { transform: scaleX(0.5); }
+  .socle-queue-row { animation: socle-queue-in 0.24s var(--ease); }
+  @keyframes socle-queue-in {
+    from { height: 0; opacity: 0; }
+  }
+
+  /* ---------- Repères : un trait par message, à gauche ---------- */
+  .socle-marks {
+    width: 30px;
+    padding: 6px 0;
+    border-radius: 9px;
+    overflow: hidden;
+    transition: width 0.26s var(--ease), padding 0.26s var(--ease), background 0.2s, box-shadow 0.2s;
+    scrollbar-width: none;
+  }
+  .socle-mark { height: 11px; transition: height 0.26s var(--ease); }
+  .socle-mark::before {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 3px;
+    border-radius: 1px;
+    background: var(--line-strong);
+    transition: background 0.15s;
+  }
+  .socle-mark[aria-current]::before { background: var(--fg); }
+  .socle-mark:not([aria-current]):hover::before { background: var(--accent); }
+  .socle-mark > span { opacity: 0; transition: opacity 0.16s; }
+  .socle-marks:hover,
+  .socle-marks:focus-within {
+    width: min(400px, 60cqw);
+    padding: 6px;
+    overflow-y: auto;
+    background: var(--surface-raised);
+    box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-md);
+  }
+  .socle-marks:hover .socle-mark,
+  .socle-marks:focus-within .socle-mark { height: 32px; }
+  .socle-marks:hover .socle-mark > span,
+  .socle-marks:focus-within .socle-mark > span { opacity: 1; transition-delay: 0.08s; }
+
+  /* ---------- Bouton d'arrêt ---------- */
+  .socle-stop button { background-color: var(--danger); color: var(--danger-fg); }
+  .socle-stop button[data-hovered] { background-color: color-mix(in srgb, var(--danger) 86%, var(--fg)); color: var(--danger-fg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .socle-squares i { animation: none; opacity: 0.55; }
+    .socle-swap, .socle-unfold, .socle-plan, .socle-queue-row { animation: none; }
+    .socle-step-mark, .socle-step-mark[data-status], .socle-step-mark path { animation: none; }
+    .socle-plan-panel, .socle-plan-steps, .socle-plan-segment::after,
+    .socle-marks, .socle-mark, .socle-mark > span { transition: none; }
+  }
+}
+@media (forced-colors: active) {
+  .socle-squares i, .socle-mark::before, .socle-plan-segment { forced-color-adjust: none; background: CanvasText; }
+  .socle-mark[aria-current]::before { background: Highlight; }
+}

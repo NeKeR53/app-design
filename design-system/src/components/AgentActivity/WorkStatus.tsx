@@ -1,64 +1,62 @@
 /*
- * Ligne d'état du travail en cours. Spec : WorkStatus.spec.md. Décision : D-376.
- * Reprise de l'app de référence : roue, libellé de l'étape, temps écoulé à la seconde.
- * Seul le libellé est annoncé (poliment) ; le temps écoulé n'est pas lu à chaque seconde.
+ * L'agent travaille, sans action en cours : il réfléchit, il écrit, il attend. Spec : WorkStatus.spec.md. Décision : D-740.
+ * Neuf carrés et le temps. Un mot seulement s'il apprend quelque chose : une autorisation attendue, un libellé de l'app.
  */
-import { useEffect, useState } from "react";
+import { memo, type MemoExoticComponent, type ReactNode } from "react";
+import { useElapsed } from "../../lib/steady";
 import { useMessages } from "../../provider/SocleProvider";
-import { Spinner } from "../Spinner/Spinner";
+import { type WorkMove, WorkSquares } from "../WorkSquares/WorkSquares";
 
 export type WorkPhase = "thinking" | "tool" | "writing" | "approval" | "working";
 
 export interface WorkStatusProps {
   /**
-   * Étape : `thinking` « Réflexion en cours », `tool` « Outil en cours : X », `writing` « Rédaction en cours »,
-   * `approval` « Autorisation requise », `working` « Travail en cours » (défaut).
+   * Étape : `thinking`, `writing` et `working` (défaut) se lisent dans le mouvement, leur nom est lu sans être vu ;
+   * `tool` montre « Outil en cours : X », `approval` « Autorisation requise ».
    */
   phase?: WorkPhase;
-  /** Nom de l'outil, pour `phase="tool"` : une commande, un nom d'outil. */
+  /** Nom de l'outil, pour `phase="tool"`. */
   toolName?: string;
-  /** Libellé propre à l'app ; remplace celui de `phase`. */
+  /** Libellé propre à l'app, toujours visible ; remplace celui de `phase`. */
   label?: string;
   /** Début du travail (horodatage en ms ou date) : sert au temps écoulé. */
   startedAt: number | Date;
 }
+
+const MOVE: Record<WorkPhase, WorkMove> = { thinking: "turn", tool: "rise", writing: "fill", approval: "turn", working: "turn" };
 
 /** Secondes entières écoulées depuis `start`. */
 export function elapsedSeconds(start: number | Date, now: number): number {
   return Math.max(0, Math.floor((now - (typeof start === "number" ? start : start.getTime())) / 1000));
 }
 
-export function WorkStatus({ phase = "working", toolName, label, startedAt }: WorkStatusProps) {
+function WorkStatusView({ phase = "working", toolName, label, startedAt }: WorkStatusProps): ReactNode {
   const m = useMessages();
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  const text =
-    label ??
-    (phase === "thinking"
-      ? m.workThinking
-      : phase === "tool"
-        ? m.workTool(toolName ?? "")
-        : phase === "writing"
-          ? m.workWriting
-          : phase === "approval"
-            ? m.workApproval
-            : m.workWorking);
+  const elapsed = useElapsed(startedAt);
+  const names: Record<WorkPhase, string> = {
+    thinking: m.workThinking,
+    tool: m.workTool(toolName ?? ""),
+    writing: m.workWriting,
+    approval: m.workApproval,
+    working: m.workWorking,
+  };
+  const shown = label !== undefined || phase === "tool" || phase === "approval";
   return (
-    <div className="socle-work flex flex-wrap items-center gap-x-1.5 gap-y-1 py-3 font-sans text-md text-fg-2 tabular-nums">
-      <Spinner size="sm" decorative />
+    <div data-work-status={phase} className="socle-box flex min-h-7 items-center gap-3.5 font-sans text-sm text-fg-2 tabular-nums">
+      <WorkSquares move={MOVE[phase]} isPaused={phase === "approval"} />
       {/* Région polie : seul le libellé y est, il est lu quand il change. */}
-      <span role="status" className="min-w-0 [overflow-wrap:anywhere]">
-        {text}
+      <span role="status" className={shown ? "min-w-0 text-fg [overflow-wrap:anywhere]" : "sr-only"}>
+        {label ?? names[phase]}
       </span>
-      <span aria-hidden="true">·</span>
       {/* `timer` : non annoncé par défaut, lisible à la demande. */}
-      <span role="timer">{m.workSince(m.workDuration(elapsedSeconds(startedAt, now)))}</span>
+      <span role="timer" className="shrink-0 text-fg-3">
+        {m.workDuration(elapsed)}
+      </span>
     </div>
   );
 }
 
+/** L'agent travaille : neuf carrés et le temps (D-740). */
+export const WorkStatus: MemoExoticComponent<(props: WorkStatusProps) => ReactNode> = memo(WorkStatusView);
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 WorkStatus.displayName = "WorkStatus";

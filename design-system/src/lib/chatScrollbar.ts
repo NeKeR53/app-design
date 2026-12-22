@@ -7,3 +7,9 @@ import { createContext } from "react";
 
 /** Reçoit la largeur, en pixels, de la barre de défilement du relevé (0 sans barre, ou barres flottantes). */
 export const ChatScrollbarContext = createContext<((width: number) => void) | null>(null);
+
+/** Passe au message de l'utilisateur d'avant (`-1`) ou d'après (`1`) ; faux s'il n'y en a pas. */
+export type StepMark = (delta: -1 | 1) => boolean;
+
+/** Le relevé d'une `ChatPage` y donne son passage d'un message à l'autre, pour Alt + flèches de toute la page (D-747). */
+export const ChatMarksContext = createContext<((step: StepMark | null) => void) | null>(null);

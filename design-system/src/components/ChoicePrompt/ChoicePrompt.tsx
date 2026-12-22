@@ -3,10 +3,12 @@
  * Reprise de la carte de question de l'app de référence : options numérotées, touches 1 à 9, « Autre réponse… ».
  * Les options sont des actions immédiates : `ListBox` de React Aria sans sélection, avec `onAction`.
  * D-726 : « ? » et « ! » dessinés, donc centrés quelle que soit la police ; cadre au rayon du champ de saisie.
+ * D-745 : posée sur la saisie ; deux choix courts tiennent sur une ligne, avec leurs boutons.
  * D-448 : `details`, un détail repliable au contenu riche (« Mission proposée »), sous la question.
  */
-import { type ReactNode, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { memo, type MemoExoticComponent, type ReactNode, useContext, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronDown } from "../../icons";
+import { ChatDockContext } from "../../lib/chatDock";
 import { ListBox, ListBoxItem } from "react-aria-components/ListBox";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Button } from "../Button/Button";
@@ -18,6 +20,8 @@ export interface ChoiceOption {
   label: string;
   /** Précision sous le libellé, en `--fg-2`. */
   description?: string;
+  /** Choix attendu : bouton plein sur la ligne. Un seul au plus. */
+  isPrimary?: boolean;
 }
 
 /** Détail repliable de la carte : un libellé et un contenu riche (D-448). */
@@ -55,14 +59,28 @@ export interface ChoicePromptProps {
   isDisabled?: boolean;
 }
 
-/** Ligne d'option : 32 px au moins, rayon 8 px, survol `--surface-side` (mesures de l'app de référence). */
+/** Ligne d'option : 32 px au moins, survol `--hover` (mesures de l'app de référence). */
 const optionRow = "flex min-h-8 w-full cursor-default items-center gap-2 rounded-md px-2 py-1 text-start text-md";
 /** Anneau de focus à l'intérieur de la ligne. */
 const insetFocus = insetFocusRing;
 
-export function ChoicePrompt({ question, kind = "question", detail, details, options, allowOther, onChoose, isDisabled = false }: ChoicePromptProps) {
+/** Une ligne : un ou deux choix courts, sans détail ni précision, et une question qui tient sur la largeur. */
+export function isShortChoice({ question, detail, details, options }: Pick<ChoicePromptProps, "question" | "detail" | "details" | "options">): boolean {
+  return (
+    !detail &&
+    !details &&
+    question.length <= 80 &&
+    !question.includes("\n") &&
+    options.length > 0 &&
+    options.length <= 2 &&
+    options.every((option) => !option.description && option.label.length <= 20)
+  );
+}
+
+function ChoicePromptView({ question, kind = "question", detail, details, options, allowOther, onChoose, isDisabled = false }: ChoicePromptProps): ReactNode {
   const m = useMessages();
   const headingId = useId();
+  const docked = useContext(ChatDockContext);
   const [other, setOther] = useState<string | null>(null);
   const otherButton = useRef<HTMLButtonElement>(null);
   const withOther = allowOther ?? kind === "question";
@@ -82,21 +100,49 @@ export function ChoicePrompt({ question, kind = "question", detail, details, opt
     onChoose({ id: option.id });
   };
 
-  return (
-    <section
-      aria-labelledby={headingId}
-      onKeyDownCapture={onKeyDownCapture}
-      className="socle-box flex flex-col gap-2 rounded-md border border-line bg-surface py-2.5 ps-3 pe-2.5 font-sans text-fg"
-    >
-      <header className="flex items-center gap-2 text-sm text-fg-2">
-        <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center rounded-full bg-accent text-accent-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]">
-          <KindMark kind={kind} />
+  const mark = (
+    <span role="img" aria-label={kindLabel} className="grid size-4 shrink-0 place-items-center rounded-[4px] bg-accent text-accent-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]">
+      <KindMark kind={kind} />
+    </span>
+  );
+  const frame = cx("socle-box font-sans text-fg", !docked && "rounded-composer border border-line-strong bg-soft");
+
+  // Une ligne posée sur la saisie (D-745) : la question, puis ses boutons.
+  if (other === null && isShortChoice({ question, detail, details, options }))
+    return (
+      <section aria-labelledby={headingId} onKeyDownCapture={onKeyDownCapture} data-choice-line="" className={cx(frame, "flex flex-wrap items-center gap-x-2 gap-y-1.5 py-2 ps-3.5 pe-2")}>
+        {mark}
+        <p id={headingId} className="m-0 min-w-0 flex-1 basis-48 text-md font-medium text-fg">
+          {question}
+        </p>
+        <span role="group" aria-label={m.choiceOptions} className="flex flex-wrap items-center gap-2">
+          {withOther && (
+            <RACButton
+              ref={otherButton}
+              isDisabled={isDisabled}
+              onPress={() => setOther("")}
+              className={cx(buttonReset, "h-7 cursor-default rounded-[6px] px-2 text-md text-fg-2 data-hovered:bg-hover data-hovered:text-fg data-disabled:opacity-40", insetFocus)}
+            >
+              {m.choiceOther}
+            </RACButton>
+          )}
+          {options.map((option) => (
+            <Button key={option.id} variant={option.isPrimary ? "primary" : "secondary"} isDisabled={isDisabled} onPress={() => onChoose({ id: option.id })}>
+              {option.label}
+            </Button>
+          ))}
         </span>
-        <span>{kindLabel}</span>
-      </header>
-      <p id={headingId} className="m-0 text-lg leading-[1.5] text-fg">
-        {question}
-      </p>
+      </section>
+    );
+
+  return (
+    <section aria-labelledby={headingId} onKeyDownCapture={onKeyDownCapture} className={cx(frame, "flex flex-col gap-2 py-2.5 ps-3.5 pe-2.5")}>
+      <div className="flex items-start gap-2">
+        <span className="flex h-[1.5em] items-center text-md">{mark}</span>
+        <p id={headingId} className="m-0 min-w-0 flex-1 text-md leading-[1.5] font-medium text-fg">
+          {question}
+        </p>
+      </div>
       {detail && <pre className="m-0 overflow-auto rounded-md bg-surface-side px-3 py-2 font-mono text-sm whitespace-pre-wrap text-fg [overflow-wrap:anywhere]">{detail}</pre>}
       {details && <Details {...details} />}
       {options.length > 0 && (
@@ -120,7 +166,7 @@ export function ChoicePrompt({ question, kind = "question", detail, details, opt
               className={cx(
                 optionRow,
                 insetFocus,
-                "text-fg data-hovered:bg-surface-side data-focused:bg-surface-side data-disabled:opacity-40",
+                "text-fg data-hovered:bg-hover data-focused:bg-hover data-disabled:opacity-40",
               )}
             >
               <kbd aria-hidden="true" className={cx("grid size-5 shrink-0 place-items-center rounded-md border border-line bg-surface font-sans text-sm text-fg-2", index >= 9 && "invisible")}>
@@ -140,7 +186,7 @@ export function ChoicePrompt({ question, kind = "question", detail, details, opt
             ref={otherButton}
             isDisabled={isDisabled}
             onPress={() => setOther("")}
-            className={cx(buttonReset, optionRow, "text-fg-2 data-hovered:bg-surface-side data-disabled:opacity-40", insetFocus)}
+            className={cx(buttonReset, optionRow, "text-fg-2 data-hovered:bg-hover data-disabled:opacity-40", insetFocus)}
           >
             {options.length ? m.choiceOther : m.choiceReply}
           </RACButton>
@@ -264,5 +310,7 @@ function OtherAnswer({
   );
 }
 
+/** Question ou autorisation de l'agent, posée sur la saisie (D-377, D-745). */
+export const ChoicePrompt: MemoExoticComponent<(props: ChoicePromptProps) => ReactNode> = memo(ChoicePromptView);
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 ChoicePrompt.displayName = "ChoicePrompt";

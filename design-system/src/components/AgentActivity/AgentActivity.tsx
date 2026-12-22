@@ -1,64 +1,60 @@
 /*
- * Travail de l'agent : une ligne par outil, groupe repliable. Spec : AgentActivity.spec.md. Décisions : D-376, D-384.
- * Repris des activités de l'app de référence : icône par type, verbe et objet, roue pendant l'exécution,
- * « Échec » en rouge, sortie de l'outil en lecture seule (2 à 12 lignes). Groupe au-delà de 3 (Chat-v1, Q7 A).
- * D-384 (AgentActivity-v2) : objet en lien (`onObjectPress`), pièces sous la sortie (`attachments`), état « Arrêté » (`stopped`).
- * D-471 (AgentActivity-v4) : groupe replié, aucun outil ne se voit, même en échec ; le résumé en rouge les compte.
- * D-444 (AgentOrchestration-v1) : `kind="delegate"`, travail confié à un autre agent ; D-446 : `ActivityGroup exchange`.
+ * Travail de l'agent. Spec : AgentActivity.spec.md. Décisions : D-741, D-743 (remplacent D-376, D-390, D-391, D-394, D-471).
+ * `ActivityGroup` : une seule ligne de 28 px, pour 3 actions comme pour 70. En cours : neuf carrés, l'action, le temps.
+ * Fini : une icône et un nombre par sorte, puis la durée. Un clic ouvre la liste, qui défile ; une action s'ouvre sur
+ * place, son visuel dessous, une seule à la fois, sans quitter la conversation.
+ * D-446 : `ActivityGroup exchange`, l'échange direct entre deux agents.
  */
-import { Children, type ReactNode, useId, useState } from "react";
+import { Children, memo, type MemoExoticComponent, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "react-aria-components/Button";
-import { BookOpen, Bot, Brain, ChevronDown, Folder, Pencil, Search, Square, SquareTerminal, Wrench } from "../../icons";
-import { buttonReset, cx, focusRing, nativeFocusRing } from "../../lib/cx";
+import { Square } from "../../icons";
+import { buttonReset, cx, focusRing } from "../../lib/cx";
+import { useElapsed, useSteady } from "../../lib/steady";
 import { useMessages } from "../../provider/SocleProvider";
 import { Button as SocleButton } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
 import { Link } from "../Link/Link";
+import { WorkSquares } from "../WorkSquares/WorkSquares";
+import { ActivityVisual } from "./ActivityVisual";
 import { AgentRow, agentName } from "./AgentRow";
+import { type ActivityKind, type ActivityStatus, Chevron, KIND_ICON, KIND_MOVE, WorkCounts, WorkLine } from "./WorkLine";
 
-export type ActivityKind = "command" | "edit" | "search" | "read" | "list" | "think" | "delegate" | "other";
+export type { ActivityKind, ActivityStatus } from "./WorkLine";
 
 /** Fait montré au dépli d'une délégation : « Mission », « Cible », « Modèle » (D-444). */
 export interface ActivityFact {
   label: string;
   value: ReactNode;
 }
-export type ActivityStatus = "running" | "done" | "error" | "stopped";
 
 export interface AgentActivityProps {
-  /** Type d'outil, qui choisit l'icône. Défaut : `other`. */
+  /** Sorte d'action, qui choisit l'icône et le mouvement des neuf carrés. Défaut : `other`. */
   kind?: ActivityKind;
-  /** Verbe, au passé ou au présent : « Exécuté », « Modifié », « Lu ». */
+  /** Verbe : « Lit », « Modifie », « Lance ». */
   verb: string;
-  /** Objet de l'action, en police à chasse fixe : commande, chemin, motif. */
+  /** Objet de l'action : un fichier, un motif, une commande, le nom de l'agent. */
   object?: string;
-  /**
-   * `running` : icône du type, « En cours » lu (pas de roue, D-391) ; `done` : icône du type ; `error` : « Échec » en `--danger` ;
-   * `stopped` : outil interrompu, « Arrêté » en `--fg-3` (D-384). Défaut : `done`.
-   */
+  /** `running`, `done` (défaut), `error` : « Échec » en rouge ; `stopped` : « Arrêté ». */
   status?: ActivityStatus;
-  /** Sortie de l'outil : la ligne devient repliable et montre ce texte en lecture seule. */
+  /** Durée de l'action, au bout de sa ligne. */
+  durationMs?: number;
+  /** Icône à la place de celle de la sorte : l'`Avatar` de l'agent à qui le travail est confié. */
+  visualIcon?: ReactNode;
+  /** Ce que l'action a donné, dessiné sous sa ligne : un `ActivityVisual`, ou un contenu de l'app (D-743). */
+  visual?: ReactNode;
+  /** Sortie en texte, quand il n'y a pas de `visual`. */
   detail?: string;
-  /**
-   * Ouvre l'objet (le fichier lu ou modifié) : l'objet devient un lien. Avec une sortie, un chevron à part
-   * l'ouvre. Sans `object`, sans effet (D-384).
-   */
-  onObjectPress?: () => void;
-  /**
-   * Pièces produites par l'outil (vignettes d'image, `AttachmentChip`), sous le texte de la sortie.
-   * La ligne devient repliable, comme avec `detail` (D-384).
-   */
+  /** Pièces produites par l'action (vignettes, fichiers), sous le visuel. */
   attachments?: ReactNode;
-  /**
-   * Délégation (`kind="delegate"`) : faits montrés au dépli, dans l'ordre (« Mission », « Cible », « Modèle »).
-   * Le texte de la mission peut être riche (Markdown de l'app). Sans effet sur un autre type (D-444).
-   */
+  /** Ouvre l'objet ailleurs (le fichier entier) : un lien, en tête du détail. Le clic sur la ligne reste sur place. */
+  onObjectPress?: () => void;
+  /** Délégation : faits montrés au dépli, dans l'ordre (« Mission », « Cible », « Modèle ») (D-444). */
   facts?: ActivityFact[];
-  /** Délégation : « Ouvrir l'agent » au dépli, qui ouvre la conversation de l'agent chargé du travail (D-444). */
+  /** Délégation : « Ouvrir l'agent » au dépli (D-444). */
   onOpenAgent?: () => void;
 }
 
-/** Outil d'un groupe : mêmes champs qu'une ligne, avec un identifiant stable. */
+/** Action d'un groupe : mêmes champs qu'une ligne, avec un identifiant stable. */
 export interface ActivityItem extends AgentActivityProps {
   id: string;
 }
@@ -74,58 +70,104 @@ export interface ActivityExchange {
 }
 
 export interface ActivityGroupProps {
-  /** Outils, dans l'ordre d'exécution. Facultatif avec `exchange`. */
-  items?: ActivityItem[];
+  /** Actions, dans l'ordre. Facultatif avec `exchange`. */
+  items?: readonly ActivityItem[];
   /**
-   * Échange direct entre deux agents : en-tête « Échange **A ⇄ B** · N messages », les `AgentMessage` des enfants
-   * en retrait dessous. Déplié par défaut. Remplace le résumé d'outils (D-446).
+   * L'agent travaille encore à cette suite : entre deux actions, les carrés réfléchissent et la dernière action reste.
+   * Défaut : une action tourne.
    */
+  isRunning?: boolean;
+  /** Début du travail : sert au temps écoulé, pendant. */
+  startedAt?: number | Date;
+  /** Durée du travail, une fois fini. */
+  durationMs?: number;
+  /** Liste ouverte au premier affichage. Défaut : fermée. */
+  defaultExpanded?: boolean;
+  /** Échange direct entre deux agents : en-tête à deux noms, les `AgentMessage` des enfants dessous (D-446). */
   exchange?: ActivityExchange;
   /** Avec `exchange` : les `AgentMessage` de l'échange, dans l'ordre. */
   children?: ReactNode;
-  /** Déplié par défaut. Défaut : déplié tant qu'un outil tourne, replié ensuite. */
-  defaultExpanded?: boolean;
-  /**
-   * Nombre d'outils au-delà duquel ils se groupent derrière le résumé. Défaut : 3. Avec 1, deux outils qui se suivent
-   * forment déjà une ligne repliable (D-390) ; avec 0, même un outil seul (« 1 outil · 1 en cours », D-391).
-   */
-  groupAbove?: number;
 }
 
-/** Au-delà de ce nombre d'outils, ils se groupent derrière un résumé (Q7 A). */
-export const GROUP_ABOVE = 3;
+/** L'action affichée change au plus toutes les 600 ms : des actions très courtes ne font pas clignoter la ligne. */
+const STEADY_MS = 600;
 
-const ICONS = {
-  command: SquareTerminal,
-  edit: Pencil,
-  search: Search,
-  read: BookOpen,
-  list: Folder,
-  think: Brain,
-  delegate: Bot,
-  other: Wrench,
-} as const;
+const titleOf = ({ verb, object }: AgentActivityProps) => (object ? `${verb} ${object}` : verb);
 
-/** Icônes de la ligne repliée : un type par outil appelé, dans l'ordre du premier appel, 6 au plus (D-394). */
-const SUMMARY_ICONS = 6;
+function hasDetail({ visual, detail, attachments, facts, onObjectPress, object, onOpenAgent }: AgentActivityProps): boolean {
+  return Boolean(visual || detail?.trim() || attachments || facts?.length || onOpenAgent || (object && onObjectPress));
+}
 
-/** Ligne : 28 px de haut au moins, texte `--fs-sm` en `--fg-2`, icône de 15 px. */
-const line = "flex min-h-7 min-w-0 items-center gap-2 py-0.5 text-sm text-fg-2";
-
-function Label({ kind = "other", verb, object, status = "done", onObjectPress, linked }: AgentActivityProps & { linked: boolean }) {
+/** Détail d'une action : lien vers l'objet, visuel ou texte, pièces, faits, « Ouvrir l'agent ». */
+function Detail({ item, id }: { item: AgentActivityProps; id: string }) {
   const m = useMessages();
-  const Icon = ICONS[kind];
-  const title = object ? `${verb} ${object}` : verb;
+  const { visual, detail, attachments, facts, object, onObjectPress, onOpenAgent } = item;
+  const title = titleOf(item);
+  const text = visual ? undefined : detail?.trim() ? detail : undefined;
   return (
+    <div
+      id={id}
+      role="region"
+      aria-label={m.activityDetail(title)}
+      data-activity-detail=""
+      className="socle-box mt-1 me-2 mb-2.5 ms-8 flex min-w-0 flex-col gap-2 rounded-[7px] border border-line bg-soft px-3 py-2.5 text-sm leading-5 text-fg"
+    >
+      {object && onObjectPress && (
+        <span className="min-w-0 truncate">
+          <Link onPress={onObjectPress}>{object}</Link>
+        </span>
+      )}
+      {visual}
+      {text && <ActivityVisual type="lines" text={text} label={m.activityToggle(title)} />}
+      {facts && facts.length > 0 && (
+        <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+          {facts.map((f) => (
+            <div key={f.label} className="contents">
+              <dt className="text-fg-2">{f.label}</dt>
+              <dd className="m-0 min-w-0 [overflow-wrap:anywhere]">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {attachments && (
+        <div role="group" aria-label={m.activityAttachments(title)} data-activity-attachments="" className="flex min-w-0 flex-wrap gap-2">
+          {attachments}
+        </div>
+      )}
+      {onOpenAgent && (
+        <div>
+          <SocleButton size="sm" onPress={onOpenAgent}>
+            {m.agentOpen}
+          </SocleButton>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const rowLine = "socle-box flex h-[26px] w-full min-w-0 items-center gap-2.5 rounded-[5px] px-2 text-start text-sm text-fg-2";
+
+/** Une action : icône, verbe et objet, durée ; son détail s'ouvre dessous. */
+function RowView({ item, open, onToggle }: { item: AgentActivityProps; open: boolean; onToggle: () => void }) {
+  const m = useMessages();
+  const panel = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const { kind = "other", status = "done", verb, object, durationMs, visualIcon } = item;
+  const Icon = KIND_ICON[kind];
+  const title = titleOf(item);
+  // Le détail ouvert sous la saisie ou sous le bord de la liste : juste ce qu'il faut de défilement pour le voir.
+  useEffect(() => {
+    if (open) root.current?.scrollIntoView({ block: "nearest" });
+  }, [open]);
+  const content = (
     <>
-      {/* Pas de roue : WorkStatus montre déjà le travail en cours ; « En cours » est lu (D-391). */}
-      <Icon size={15} />
-      <span className="min-w-0 truncate" title={title}>
+      {visualIcon ?? <Icon size={14} />}
+      <span className="min-w-0 flex-1 truncate" title={title}>
         {verb}
         {object && (
           <>
             {" "}
-            <span className="font-mono">{linked && onObjectPress ? <Link onPress={onObjectPress}>{object}</Link> : object}</span>
+            <span className={kind === "delegate" ? agentName : undefined}>{object}</span>
           </>
         )}
       </span>
@@ -136,163 +178,114 @@ function Label({ kind = "other", verb, object, status = "done", onObjectPress, l
       ) : (
         <span className="sr-only">{status === "running" ? m.activityRunning : m.activityDone}</span>
       )}
+      {durationMs !== undefined && durationMs >= 1000 && <span className="shrink-0 text-fg-3 tabular-nums">{m.workDuration(Math.round(durationMs / 1000))}</span>}
     </>
   );
-}
-
-/** Sortie d'un outil : zone de texte en lecture seule, de 2 à 12 lignes, puis les pièces (D-384). */
-function Output({ text, attachments, title, id }: { text: string | undefined; attachments: ReactNode; title: string; id: string }) {
-  const m = useMessages();
-  const rows = text ? Math.min(12, Math.max(2, text.split("\n").length)) : 0;
   return (
-    <div id={id} className="mt-1 mb-3 flex flex-col gap-2">
-      {text && (
-        <textarea
-          readOnly
-          aria-label={m.activityDetail(title)}
-          rows={rows}
-          value={text}
-          className={cx(
-            "socle-box block max-h-[320px] w-full resize-none overflow-auto rounded-md border-0 bg-surface-side p-3 font-mono text-sm leading-[1.6] whitespace-pre-wrap text-fg [overflow-wrap:anywhere]",
-            nativeFocusRing,
-          )}
-        />
+    <div ref={root} data-activity={status} data-activity-kind={kind} className="min-w-0 font-sans">
+      {hasDetail(item) ? (
+        <Button
+          aria-expanded={open}
+          {...(open ? { "aria-controls": panel } : {})}
+          onPress={onToggle}
+          className={cx(buttonReset, rowLine, "group/row cursor-default data-hovered:bg-hover data-hovered:text-fg", open && "text-fg", focusRing)}
+        >
+          {content}
+          <Chevron open={open} group="row" />
+        </Button>
+      ) : (
+        <div className={rowLine}>{content}</div>
       )}
-      {attachments && (
-        <div role="group" aria-label={m.activityAttachments(title)} data-activity-attachments="" className="flex min-w-0 flex-wrap gap-2">
-          {attachments}
-        </div>
-      )}
+      {open && <Detail id={panel} item={item} />}
     </div>
   );
 }
 
-const chevron = (open: boolean) => <ChevronDown size={12} className={cx("shrink-0 text-fg-3", !open && "-rotate-90")} />;
-
-/** Un outil appelé par l'agent, sur une ligne ; avec `detail` ou `attachments`, la ligne s'ouvre sur sa sortie. */
-export function AgentActivity(props: AgentActivityProps) {
-  if (props.kind === "delegate") return <DelegateActivity {...props} />;
-  return <ToolActivity {...props} />;
-}
-
-/** État d'une délégation, après le nom : seuls « Échec » et « Arrêté » se voient (comme un outil). */
-function StatusText({ status = "done" }: { status?: ActivityStatus }) {
-  const m = useMessages();
-  if (status === "error") return <span className="font-medium text-danger">{m.activityFailed}</span>;
-  if (status === "stopped") return <span className="font-medium text-fg-3">{m.activityStopped}</span>;
-  return <span className="sr-only">{status === "running" ? m.activityRunning : m.activityDone}</span>;
-}
-
-/**
- * Délégation : « Confié à **nom** », robot, repliée. Dépliée : la sortie éventuelle, les faits (mission, cible, modèle)
- * et « Ouvrir l'agent » (D-444). Pas de roue pendant le travail de l'agent (D-391).
- */
-function DelegateActivity({ verb, object, status = "done", detail, facts, onOpenAgent, attachments }: AgentActivityProps) {
-  const m = useMessages();
-  const text = detail?.trim() ? detail : undefined;
-  const title = object ? `${verb} ${object}` : verb;
-  const failedOrStopped = status === "error" || status === "stopped";
-  const body =
-    text || facts?.length || onOpenAgent || attachments ? (
-      <>
-        {text && <p className="m-0 whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p>}
-        {facts && facts.length > 0 && (
-          <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
-            {facts.map((f) => (
-              <div key={f.label} className="contents">
-                <dt className="text-fg-2">{f.label}</dt>
-                <dd className="m-0 min-w-0 [overflow-wrap:anywhere]">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {attachments && (
-          <div role="group" aria-label={m.activityAttachments(title)} className="flex min-w-0 flex-wrap gap-2">
-            {attachments}
-          </div>
-        )}
-        {onOpenAgent && (
-          <div className="flex flex-wrap items-center gap-2">
-            <SocleButton size="sm" onPress={onOpenAgent}>
-              {m.agentOpen}
-            </SocleButton>
-          </div>
-        )}
-      </>
-    ) : undefined;
+/** Ligne d'un groupe : elle ne se redessine que si son action ou son ouverture change (D-572). */
+const GroupRow = memo(function GroupRow({ item, open, onToggle }: { item: ActivityItem; open: boolean; onToggle: (id: string) => void }) {
   return (
-    <AgentRow
-      data={{ "data-activity": status, "data-activity-kind": "delegate" }}
-      title={title}
-      label={
-        <>
-          {verb}
-          {object && (
-            <>
-              {" "}
-              <span className={agentName}>{object}</span>
-            </>
-          )}
-          {failedOrStopped ? " · " : null}
-          <StatusText status={status} />
-        </>
-      }
-    >
-      {body}
-    </AgentRow>
+    <li className="min-w-0">
+      <RowView item={item} open={open} onToggle={() => onToggle(item.id)} />
+    </li>
   );
-}
+});
 
-/** Outil : ligne d'outil, repliable sur sa sortie. */
-function ToolActivity(props: AgentActivityProps) {
-  const m = useMessages();
-  const { verb, object, detail, attachments, onObjectPress } = props;
+function AgentActivityView(props: AgentActivityProps): ReactNode {
   const [open, setOpen] = useState(false);
-  const panel = useId();
-  const title = object ? `${verb} ${object}` : verb;
-  const text = detail?.trim() ? detail : undefined;
-  const openable = Boolean(text || attachments);
-  const linked = Boolean(object && onObjectPress);
-  const label = <Label {...props} linked={linked} />;
-  const toggle = { "aria-expanded": open, ...(open ? { "aria-controls": panel } : {}), onPress: () => setOpen(!open) };
-  if (!openable || linked)
-    return (
-      <div data-activity={props.status ?? "done"} className="min-w-0 font-sans">
-        <div className={line}>
-          {label}
-          {openable && (
-            // L'objet est un lien : la sortie s'ouvre par un chevron à part, de 24 px (D-384, Q1 A).
-            <Button
-              {...toggle}
-              aria-label={m.activityToggle(title)}
-              className={cx(buttonReset, "-ms-1 inline-grid size-6 shrink-0 cursor-default place-items-center rounded-sm text-fg-3 data-hovered:bg-hover data-hovered:text-fg", focusRing)}
-            >
-              {chevron(open)}
-            </Button>
-          )}
-        </div>
-        {open && <Output id={panel} text={text} attachments={attachments} title={title} />}
-      </div>
-    );
+  return <RowView item={props} open={open} onToggle={() => setOpen(!open)} />;
+}
+
+/** Une action de l'agent, seule sur une ligne ; son détail s'ouvre dessous. */
+export const AgentActivity: MemoExoticComponent<(props: AgentActivityProps) => ReactNode> = memo(AgentActivityView);
+
+/** Liste des actions : 212 px au plus, 360 px quand un détail est ouvert ; elle suit l'action en cours, en bas. */
+function ActivityList({ id, items, label, isRunning }: { id: string; items: readonly ActivityItem[]; label: string; isRunning: boolean }) {
+  const list = useRef<HTMLOListElement>(null);
+  const atBottom = useRef(isRunning);
+  const [opened, setOpened] = useState<string>();
+  const [toggle] = useState(() => (itemId: string) => setOpened((current) => (current === itemId ? undefined : itemId)));
+  const count = items.length;
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (el && count && atBottom.current && opened === undefined) el.scrollTop = el.scrollHeight;
+  }, [count, opened]);
   return (
-    <div data-activity={props.status ?? "done"} className="min-w-0 font-sans">
-      <Button {...toggle} className={cx(buttonReset, line, "-mx-0.5 max-w-full cursor-default rounded-sm px-0.5 text-start data-hovered:text-fg", focusRing)}>
-        {label}
-        {chevron(open)}
-      </Button>
-      {open && <Output id={panel} text={text} attachments={attachments} title={title} />}
+    <div className="socle-unfold">
+      <ol
+        ref={list}
+        id={id}
+        aria-label={label}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          atBottom.current = isRunning && el.scrollHeight - el.scrollTop - el.clientHeight < 30;
+        }}
+        className={cx(
+          "relative mt-1 mb-1.5 box-border list-none overflow-y-auto border-0 border-s-2 border-solid border-track py-0 ps-[7px] transition-[max-height] duration-[var(--dur-slow)]",
+          opened === undefined ? "max-h-[212px]" : "max-h-[360px]",
+        )}
+      >
+        {items.map((item) => (
+          <GroupRow key={item.id} item={item} open={opened === item.id} onToggle={toggle} />
+        ))}
+      </ol>
     </div>
   );
 }
 
-/**
- * Suite d'outils. Jusqu'à 3, une ligne chacun ; au-delà, un résumé repliable
- * (« 5 outils exécutés · 1 en cours · 1 en échec · 1 arrêté »), déplié tant qu'un outil tourne.
- * Replié, aucun outil ne se voit, même en échec : le résumé, en rouge, compte les échecs (D-471).
- */
-export function ActivityGroup(props: ActivityGroupProps) {
-  if (props.exchange) return <ExchangeGroup {...props} exchange={props.exchange} />;
-  return <ToolGroup {...props} />;
+function WorkGroup({ items = [], isRunning, startedAt, durationMs, defaultExpanded = false }: ActivityGroupProps) {
+  const m = useMessages();
+  const panel = useId();
+  const [open, setOpen] = useState(defaultExpanded);
+  const active = items.findLast((item) => item.status === "running");
+  const live = isRunning ?? active !== undefined;
+  const shownId = useSteady((active ?? items.at(-1))?.id, STEADY_MS);
+  const elapsed = useElapsed(live ? startedAt : undefined);
+  if (!items.length) return null;
+  const shown = items.find((item) => item.id === shownId) ?? items.at(-1);
+  const count = (status: ActivityStatus) => items.filter((item) => item.status === status).length;
+  const seconds = live ? (startedAt === undefined ? undefined : elapsed) : durationMs === undefined ? undefined : Math.max(0, Math.round(durationMs / 1000));
+  const time = seconds ? m.workDuration(seconds) : undefined;
+  const summary = [m.activityGroup(items.length, live ? Math.max(1, count("running")) : 0, count("error"), count("stopped")), live ? undefined : time].filter(Boolean).join(" · ");
+  return (
+    <div data-activity-group="" data-running={live || undefined} className="min-w-0 font-sans">
+      <WorkLine label={summary} isOpen={open} panelId={panel} isLive={live} onToggle={() => setOpen(!open)}>
+        {live ? (
+          <>
+            <WorkSquares move={active ? KIND_MOVE[shown?.kind ?? "other"] : "turn"} />
+            <span className="h-[22px] min-w-0 overflow-hidden leading-[22px] text-fg">
+              <span key={shown?.id} data-activity-current="" className="socle-swap block truncate">
+                {shown && titleOf(shown)}
+              </span>
+            </span>
+          </>
+        ) : (
+          <WorkCounts items={items} />
+        )}
+        {time && <span className="shrink-0 text-fg-3">{time}</span>}
+      </WorkLine>
+      {open && <ActivityList id={panel} items={items} label={summary} isRunning={live} />}
+    </div>
+  );
 }
 
 /**
@@ -333,53 +326,15 @@ function ExchangeGroup({ exchange, children, defaultExpanded = true }: ActivityG
   );
 }
 
-function ToolGroup({ items = [], defaultExpanded, groupAbove = GROUP_ABOVE }: ActivityGroupProps) {
-  const m = useMessages();
-  const panel = useId();
-  const [choice, setChoice] = useState<boolean | undefined>(defaultExpanded);
-  const running = items.filter((i) => i.status === "running").length;
-  const failed = items.filter((i) => i.status === "error").length;
-  const stopped = items.filter((i) => i.status === "stopped").length;
-  if (items.length <= groupAbove)
-    return (
-      <div className="min-w-0">
-        {items.map(({ id, ...item }) => (
-          <AgentActivity key={id} {...item} />
-        ))}
-      </div>
-    );
-  const open = choice ?? running > 0;
-  const summary = m.activityGroup(items.length, running, failed, stopped);
-  return (
-    <div data-activity-group="" className="min-w-0 font-sans">
-      <Button
-        aria-expanded={open}
-        {...(open ? { "aria-controls": panel } : {})}
-        onPress={() => setChoice(!open)}
-        className={cx(buttonReset, line, "-mx-0.5 max-w-full cursor-default rounded-sm px-0.5 text-start data-hovered:text-fg", focusRing)}
-      >
-        <span aria-hidden="true" data-activity-kinds="" className="inline-flex shrink-0 items-center gap-1">
-          {[...new Set(items.map((i) => i.kind ?? "other"))].slice(0, SUMMARY_ICONS).map((kind) => {
-            const Icon = ICONS[kind];
-            return <Icon key={kind} size={15} />;
-          })}
-        </span>
-        <span className={cx("min-w-0 truncate", failed > 0 && !open && "text-danger")}>{summary}</span>
-        <ChevronDown size={12} className={cx("shrink-0 text-fg-3", !open && "-rotate-90")} />
-      </Button>
-      {open && (
-        <ol id={panel} aria-label={summary} className="relative m-0 max-h-[280px] list-none overflow-y-auto overscroll-contain p-0 ps-1">
-          {items.map(({ id, ...item }) => (
-            <li key={id}>
-              <AgentActivity {...item} />
-            </li>
-          ))}
-        </ol>
-      )}
-    </div>
-  );
+function ActivityGroupView(props: ActivityGroupProps): ReactNode {
+  if (props.exchange) return <ExchangeGroup {...props} exchange={props.exchange} />;
+  return <WorkGroup {...props} />;
 }
+
+/** Travail de l'agent : une seule ligne, quel que soit le nombre d'actions ; un clic ouvre la liste (D-741). */
+export const ActivityGroup: MemoExoticComponent<(props: ActivityGroupProps) => ReactNode> = memo(ActivityGroupView);
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 AgentActivity.displayName = "AgentActivity";
 ActivityGroup.displayName = "ActivityGroup";
+GroupRow.displayName = "ActivityGroup.Row";

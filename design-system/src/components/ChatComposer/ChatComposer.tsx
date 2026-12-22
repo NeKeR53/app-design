@@ -1,11 +1,11 @@
 /*
  * Zone de saisie d'un chat avec un agent (D-371). Spec : ChatComposer.spec.md.
  * Validation : docs/validation/components/Chat-v1.html (Q1 B, Q5 A, Q6 A, Q9 A).
- * Cadre de 6 px de marge : la file, les pièces jointes, puis la ligne « + », texte à pastilles, emplacement de l'app,
- * puis l'envoi ; pendant une réponse, zone vide, « Arrêter » prend sa place (D-653). Entrée envoie, Maj+Entrée va à la ligne, ⌘/Ctrl+Entrée met en file
+ * Cadre de 46 px au moins, rayon 10 px : les pièces jointes, puis la ligne « + », texte à pastilles, emplacement de l'app,
+ * puis l'envoi ; pendant une réponse, zone vide, le carré rouge « Arrêter » prend sa place (D-653, D-746). Entrée envoie, Maj+Entrée va à la ligne, ⌘/Ctrl+Entrée met en file
  * pendant une réponse, Échap arrête. Collage d'images et de longs textes, dépôt de fichiers.
  */
-import { useImperativeHandle, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { memo, type MemoExoticComponent, useEffect, useImperativeHandle, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { cx } from "../../lib/cx";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { ArrowUp, Paperclip, Plus, Square } from "../../icons";
@@ -30,6 +30,14 @@ export interface ChatComposerHandle {
   focus: () => void;
   /** Insère du texte au curseur (une citation, un déclencheur). */
   insertText: (text: string) => void;
+}
+
+/** Voix entendue pendant une dictée. */
+export interface ChatComposerVoice {
+  /** Niveau du son, de 0 à 1. */
+  level: number;
+  /** Lu par le lecteur d'écran. Défaut : « Dictée en cours » (i18n). */
+  label?: string;
 }
 
 export interface ChatComposerProps {
@@ -69,17 +77,12 @@ export interface ChatComposerProps {
   onPasteLongText?: (text: string) => void;
   /** Entrées du menu « + » après les fichiers et les déclencheurs. */
   addMenu?: ChatAddMenuItem[];
-  /** `MessageQueue`, en tête du cadre (ou au-dessus, avec `queuePlacement="above"`). */
-  queue?: ReactNode;
-  /**
-   * `inside` (défaut) : la file en tête du cadre (`MessageQueue` `list`). `above` : décollée, 8 px au-dessus du
-   * cadre, pour la pile `MessageQueue` `variant="stack"` (D-443).
-   */
-  queuePlacement?: "inside" | "above";
   /** Des `AttachmentChip`, au-dessus du texte. */
   attachments?: ReactNode;
-  /** Emplacement avant l'envoi : dictée, par exemple. */
+  /** Emplacement avant l'envoi : le micro, par exemple. */
   trailing?: ReactNode;
+  /** Dictée en cours : l'onde de la voix prend la place du texte, qui revient intact à la fin (D-746). */
+  voice?: ChatComposerVoice;
   ref?: Ref<ChatComposerHandle>;
 }
 
@@ -97,7 +100,7 @@ export function clipboardImages(data: Pick<DataTransfer, "items" | "files">): Fi
   return images.length ? images : [...data.files].filter((file) => file.type.startsWith("image/"));
 }
 
-export function ChatComposer({
+function ChatComposerView({
   label,
   value,
   references,
@@ -118,12 +121,11 @@ export function ChatComposer({
   accept,
   onPasteLongText,
   addMenu = [],
-  queue,
-  queuePlacement = "inside",
   attachments,
   trailing,
+  voice,
   ref,
-}: ChatComposerProps) {
+}: ChatComposerProps): ReactNode {
   const m = useMessages();
   const { isMac } = useSocle();
   const mention = useRef<MentionInputHandle>(null);
@@ -207,12 +209,11 @@ export function ChatComposer({
   const hasMenu = Boolean(onAddFiles) || triggers.length > 0 || addMenu.length > 0;
   const shownPlaceholder = dragging ? m.composerDropHere : isRunning ? (runningPlaceholder ?? m.composerQueueHint(isMac ? "⌘↩" : "Ctrl+↩")) : placeholder;
 
-  const above = queuePlacement === "above" && queue;
-  const frame = (
+  return (
     <div
       data-dragging={dragging || undefined}
       className={cx(
-        "socle-box flex min-w-0 flex-col gap-1 rounded-md border bg-surface p-1.5 font-sans text-fg shadow-md transition-colors duration-[var(--dur-fast)] ease-standard",
+        "socle-composer socle-box flex min-h-[46px] min-w-0 flex-col justify-end gap-1 rounded-composer border bg-surface p-1.5 font-sans text-fg shadow-sm transition-colors duration-[var(--dur-fast)] ease-standard",
         dragging ? "border-dashed border-accent" : "border-line-strong focus-within:border-[color-mix(in_oklch,var(--accent)_55%,var(--line-strong))]",
       )}
       onDragOver={onDragOver}
@@ -221,9 +222,8 @@ export function ChatComposer({
       }}
       onDrop={onDrop}
     >
-      {above ? null : queue}
       {attachments ? <AttachmentList>{attachments}</AttachmentList> : null}
-      <div className="flex min-w-0 items-end gap-1">
+      <div className="flex min-w-0 items-end gap-0.5">
         {hasMenu && (
           <Slot>
           <DropdownMenu label={m.composerAdd} placement="top start" trigger={<IconButton icon={<Plus />} label={m.composerAdd} tooltipPlacement="top" isDisabled={isDisabled} />}>
@@ -238,6 +238,8 @@ export function ChatComposer({
           </DropdownMenu>
           </Slot>
         )}
+        {voice && <VoiceWave level={voice.level} label={voice.label ?? m.composerListening} />}
+        <div className={cx("min-w-0 flex-1", voice ? "hidden" : "flex")}>
         <MentionInput
           ref={mention}
           variant="plain"
@@ -251,11 +253,12 @@ export function ChatComposer({
           onKeyDown={onKeyDown}
           onPaste={onPaste}
         />
+        </div>
         {trailing && <Slot>{trailing}</Slot>}
         <Slot>
-          <span className={cx("contents", !stopping && "socle-send")}>
+          <span className={cx("ms-1 contents", stopping ? "socle-stop" : "socle-send")}>
             <IconButton
-              icon={stopping ? <Square size={14} /> : <ArrowUp />}
+              icon={stopping ? <Square size={12} fill="currentColor" /> : <ArrowUp />}
               label={stopping ? m.composerStop : sendLabel}
               shortcut={stopping ? "Escape" : "Enter"}
               tooltipPlacement="top"
@@ -283,24 +286,44 @@ export function ChatComposer({
       )}
     </div>
   );
-  // Enveloppe toujours rendue, file au-dessus ou non (D-627) : l'arbre garde sa forme quand `queue` ou
-  // `queuePlacement` change, React ne remonte pas le cadre et le champ garde le focus.
+}
+
+/** Barres de l'onde, et pas d'une barre à la suivante. */
+const WAVE_BARS = 56;
+const WAVE_STEP = 90;
+
+/** Onde de la voix : le son le plus récent à droite, il glisse vers la gauche. Le niveau est relevé à pas régulier. */
+function VoiceWave({ level, label }: { level: number; label: string }) {
+  const [levels, setLevels] = useState<readonly number[]>(() => Array.from({ length: WAVE_BARS }, () => 0));
+  const latest = useRef(level);
+  useEffect(() => {
+    latest.current = level;
+  }, [level]);
+  useEffect(() => {
+    const timer = setInterval(() => setLevels((all) => [...all.slice(1), Math.min(1, Math.max(0, latest.current))]), WAVE_STEP);
+    return () => clearInterval(timer);
+  }, []);
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      {above ? queue : null}
-      {frame}
-    </div>
+    <span role="status" data-composer-voice="" className="flex h-8 min-w-0 flex-1 items-center justify-end gap-[2.5px] overflow-hidden px-1.5">
+      <span className="sr-only">{label}</span>
+      {levels.map((value, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: barres à place fixe, seule leur hauteur change.
+        <i key={i} aria-hidden="true" className="h-7 w-[2.5px] shrink-0 rounded-[2px] bg-fg" style={{ transform: `scaleY(${(0.07 + value * 0.93).toFixed(2)})` }} />
+      ))}
+    </span>
   );
 }
 
 /**
- * Case d'un bouton de la ligne de saisie : la hauteur d'une ligne du champ (28 px, `min-h-7` de `MentionInput`
+ * Case d'un bouton de la ligne de saisie : la hauteur d'une ligne du champ (32 px, `min-h-8` de `MentionInput`
  * `plain`), bouton centré dedans. Avec la ligne calée en bas (`items-end`), les boutons restent centrés sur la
- * dernière ligne du texte, quelle que soit la densité (bouton-icône de 24 ou 28 px) (D-388).
+ * dernière ligne du texte, quelle que soit la densité ; les boutons font 32 px (D-746) (D-388).
  */
 function Slot({ children }: { children: ReactNode }) {
-  return <span className="flex h-7 shrink-0 items-center gap-1">{children}</span>;
+  return <span className="flex h-8 shrink-0 items-center gap-0.5 [--icon-btn:32px]">{children}</span>;
 }
 
+/** Zone de saisie d'un chat avec un agent (D-371, D-746). */
+export const ChatComposer: MemoExoticComponent<(props: ChatComposerProps) => ReactNode> = memo(ChatComposerView);
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 ChatComposer.displayName = "ChatComposer";

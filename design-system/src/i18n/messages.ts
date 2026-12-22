@@ -525,6 +525,7 @@ export interface SocleMessages {
   composerStop: string;
   composerQueueHint: (keys: string) => string;
   composerDropHere: string;
+  composerListening: string;
   /* MentionInput (D-372) */
   mentionSearching: string;
   mentionEmpty: string;
@@ -532,8 +533,6 @@ export interface SocleMessages {
   mentionSuggestions: (label: string) => string;
   /* MessageQueue (D-373) */
   queueLabel: (n: number) => string;
-  queueMove: (n: number) => string;
-  queueMoveHint: string;
   queueMoved: (position: number, total: number) => string;
   sectionMove: (title: string, position: number, total: number) => string;
   sectionMoved: (title: string, position: number, total: number) => string;
@@ -550,9 +549,7 @@ export interface SocleMessages {
   queueEdit: (n: number) => string;
   queueRemove: (n: number) => string;
   queueSendNow: (n: number) => string;
-  /** Pile repliée : nombre de messages derrière la prochaine carte (« +2 »). */
-  queueMore: (n: number) => string;
-  /** Carte de la pile : comment la déplacer et la modifier. */
+  /** Ligne de la file : comment la déplacer et la modifier. */
   queueCardHint: string;
   queueCardEditHint: string;
   /* AttachmentChip (D-374) */
@@ -585,6 +582,9 @@ export interface SocleMessages {
   /* ChatTranscript, ChatMessage, MessageActions (D-375) */
   transcriptLabel: string;
   transcriptNewMessages: string;
+  /** Repères des messages de l'utilisateur, à gauche (D-747). */
+  transcriptMarks: string;
+  transcriptToBottom: string;
   /* ChatPage (D-382) */
   chatPageDropHere: string;
   /* SourceList (D-411) */
@@ -617,6 +617,12 @@ export interface SocleMessages {
   activityFailed: string;
   /** Outil interrompu (D-384). */
   activityStopped: string;
+  /** Échecs comptés sur la ligne de travail : « 2 échecs » (D-741). */
+  activityFailures: (n: number) => string;
+  /* ActivityVisual (D-743) */
+  activityOutput: string;
+  activityWritten: string;
+  activityChecks: (passed: number, failed: number) => string;
   activityDetail: (title: string) => string;
   /** Nom du chevron quand l'objet est un lien (D-384). */
   activityToggle: (title: string) => string;
@@ -735,6 +741,8 @@ export interface SocleMessages {
   planPending: string;
   planRunning: string;
   planDone: string;
+  planPaused: string;
+  planResume: string;
   /* Thèmes, langue, taille du texte (D-632 à D-636) */
   languageLabel: string;
   textScaleLabel: string;
@@ -1280,13 +1288,12 @@ export const frenchMessages: SocleMessages = {
   composerStop: "Arrêter",
   composerQueueHint: (keys) => `${keys} pour mettre en file`,
   composerDropHere: "Déposez vos fichiers ici",
+  composerListening: "Dictée en cours",
   mentionSearching: "Recherche…",
   mentionEmpty: "Aucun résultat",
   mentionError: "Recherche indisponible. Fermez puis réessayez.",
   mentionSuggestions: (l) => `Suggestions : ${l}`,
   queueLabel: (n) => `${n} message${s(n)} en file`,
-  queueMove: (n) => `Déplacer le message ${n}`,
-  queueMoveHint: "Flèches haut et bas pour réordonner",
   queueMoved: (p, n) => `Message déplacé en position ${p} sur ${n}`,
   sectionMove: (t, p, n) => `Déplacer la section ${t}, position ${p} sur ${n}`,
   sectionMoved: (t, p, n) => `Section ${t} déplacée en position ${p} sur ${n}`,
@@ -1300,7 +1307,6 @@ export const frenchMessages: SocleMessages = {
   queueEdit: (n) => `Modifier le message ${n}`,
   queueRemove: (n) => `Retirer le message ${n}`,
   queueSendNow: (n) => `Envoyer le message ${n} maintenant`,
-  queueMore: (n) => `+${n}`,
   queueCardHint: "Glisser ou Alt + flèches haut et bas pour déplacer, Entrée pour modifier",
   queueCardEditHint: "Entrée pour modifier",
   attachmentList: "Pièces jointes",
@@ -1329,6 +1335,8 @@ export const frenchMessages: SocleMessages = {
   imageMoreLabel: (n, g) => (n > 1 ? `Voir ${n} autres images de ${g}` : `Voir 1 autre image de ${g}`),
   transcriptLabel: "Conversation",
   transcriptNewMessages: "Nouveaux messages",
+  transcriptMarks: "Vos messages",
+  transcriptToBottom: "Revenir en bas",
   chatPageDropHere: "Déposez les fichiers pour les joindre",
   sourcesLabel: "Sources",
   sourceName: (n, t, d) => `Source ${n} : ${t}${d ? `, ${d}` : ""}`,
@@ -1352,6 +1360,10 @@ export const frenchMessages: SocleMessages = {
   activityDone: "Terminé",
   activityFailed: "Échec",
   activityStopped: "Arrêté",
+  activityFailures: (n) => `${n} échec${s(n)}`,
+  activityOutput: "Sortie",
+  activityWritten: "Texte écrit",
+  activityChecks: (ok, ko) => `${ok} essai${s(ok)} réussi${s(ok)}, ${ko} en échec`,
   activityDetail: (t) => `Détail de ${t}`,
   activityToggle: (t) => `Sortie de ${t}`,
   activityAttachments: (t) => `Pièces de ${t}`,
@@ -1440,6 +1452,8 @@ export const frenchMessages: SocleMessages = {
   planPending: "À faire",
   planRunning: "En cours",
   planDone: "Faite",
+  planPaused: "Arrêté",
+  planResume: "Reprendre",
   languageLabel: "Langue",
   textScaleLabel: "Taille du texte",
   themeLabel: "Thème",

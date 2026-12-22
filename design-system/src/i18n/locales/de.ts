@@ -560,6 +560,7 @@ export const germanMessages: SocleMessages = {
 	composerStop: "Beenden",
 	composerQueueHint: (keys) => `${keys}, um in die Warteschlange zu stellen`,
 	composerDropHere: "Dateien hier ablegen",
+	composerListening: "Diktat läuft",
 	/* MentionInput */
 	mentionSearching: "Suche…",
 	mentionEmpty: "Keine Ergebnisse",
@@ -569,8 +570,6 @@ export const germanMessages: SocleMessages = {
 	/* MessageQueue */
 	queueLabel: (n) =>
 		`${n} ${pl(n, "Nachricht", "Nachrichten")} in der Warteschlange`,
-	queueMove: (n) => `Nachricht ${n} verschieben`,
-	queueMoveHint: "Pfeiltasten nach oben und unten zum Umsortieren",
 	queueMoved: (p, n) => `Nachricht an Position ${p} von ${n} verschoben`,
 	sectionMove: (t, p, n) =>
 		`Abschnitt ${t} verschieben, Position ${p} von ${n}`,
@@ -590,7 +589,6 @@ export const germanMessages: SocleMessages = {
 	queueEdit: (n) => `Nachricht ${n} bearbeiten`,
 	queueRemove: (n) => `Nachricht ${n} entfernen`,
 	queueSendNow: (n) => `Nachricht ${n} jetzt senden`,
-	queueMore: (n) => `+${n}`,
 	queueCardHint:
 		"Ziehen oder Alt + Pfeil nach oben/unten zum Verschieben, Eingabe zum Bearbeiten",
 	queueCardEditHint: "Eingabe zum Bearbeiten",
@@ -627,6 +625,8 @@ export const germanMessages: SocleMessages = {
 	/* ChatTranscript */
 	transcriptLabel: "Unterhaltung",
 	transcriptNewMessages: "Neue Nachrichten",
+	transcriptMarks: "Ihre Nachrichten",
+	transcriptToBottom: "Nach unten",
 	chatPageDropHere: "Dateien ablegen, um sie anzuhängen",
 	sourcesLabel: "Quellen",
 	sourceName: (n, t, d) => `Quelle ${n}: ${t}${d ? `, ${d}` : ""}`,
@@ -651,6 +651,10 @@ export const germanMessages: SocleMessages = {
 	activityDone: "Abgeschlossen",
 	activityFailed: "Fehlgeschlagen",
 	activityStopped: "Angehalten",
+	activityFailures: (n) => `${n} fehlgeschlagen`,
+	activityOutput: "Ausgabe",
+	activityWritten: "Geschriebener Text",
+	activityChecks: (ok, ko) => `${ok} bestanden, ${ko} fehlgeschlagen`,
 	activityDetail: (t) => `Details zu ${t}`,
 	activityToggle: (t) => `Ausgabe von ${t}`,
 	activityAttachments: (t) => `Anlagen von ${t}`,
@@ -758,6 +762,8 @@ export const germanMessages: SocleMessages = {
 	planPending: "Ausstehend",
 	planRunning: "Läuft",
 	planDone: "Erledigt",
+	planPaused: "Angehalten",
+	planResume: "Fortsetzen",
 	languageLabel: "Sprache",
 	textScaleLabel: "Textgröße",
 	themeLabel: "Thema",

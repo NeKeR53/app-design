@@ -15,13 +15,13 @@ export interface ChatOptionsProps {
   label?: string;
 }
 
-/** Sous le cadre de ChatComposer : 4 px au-dessus, 4 px entre les contrôles, une seule ligne. */
+/** Sous le cadre de ChatComposer : 5 px au-dessus, 2 px entre les contrôles, une seule ligne ; à gauche où, à droite comment (D-746). */
 export function ChatOptions({ start, children, label }: ChatOptionsProps) {
   return (
-    <div role="group" aria-label={label} className="socle-box mt-1 flex min-w-0 flex-nowrap items-center gap-1 font-sans text-sm text-fg">
-      {start && <div className="flex min-w-0 items-center gap-1 truncate text-fg-2">{start}</div>}
+    <div role="group" aria-label={label} className="socle-box mt-[5px] flex min-w-0 flex-nowrap items-center gap-0.5 px-1.5 font-sans text-sm text-fg">
+      {start && <div className="flex min-w-0 items-center gap-0.5 truncate text-fg-2">{start}</div>}
       <span className="min-w-0 flex-1" />
-      <div className="flex shrink-0 items-center gap-1">{children}</div>
+      <div className="flex shrink-0 items-center gap-0.5">{children}</div>
     </div>
   );
 }
@@ -40,7 +40,7 @@ export interface ChatOptionButtonProps {
 }
 
 /**
- * Bouton texte de la rangée : sans cadre, hauteur `--btn-h-sm`, fond `--hover` au survol et quand son menu est ouvert.
+ * Bouton texte de la rangée : sans cadre, 28 px de haut, fond `--hover` au survol et quand son menu est ouvert.
  * Il sert de déclencheur à `DropdownMenu` et à `Popover`.
  */
 export function ChatOptionButton({ label, value, icon, onPress, isDisabled = false, "aria-label": ariaLabel }: ChatOptionButtonProps) {
@@ -51,7 +51,7 @@ export function ChatOptionButton({ label, value, icon, onPress, isDisabled = fal
       isDisabled={isDisabled}
       className={cx(
         buttonReset,
-        "inline-flex h-(--btn-h-sm) max-w-60 min-w-0 shrink-0 cursor-default items-center gap-1.5 rounded-md px-2 font-sans text-sm whitespace-nowrap text-fg",
+        "inline-flex h-7 max-w-60 min-w-0 shrink-0 cursor-default items-center gap-[7px] rounded-[6px] px-2 font-sans text-sm whitespace-nowrap text-fg",
         "transition-colors duration-[var(--dur-fast)] ease-standard",
         "data-hovered:bg-hover not-aria-expanded:data-pressed:bg-selected aria-expanded:bg-hover data-disabled:opacity-40 data-disabled:data-hovered:bg-transparent",
         focusRing,

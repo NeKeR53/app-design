@@ -89,6 +89,9 @@ export const ICON_NAMES = [
   "GitPullRequest",
   "VolumeX",
   "ArrowRight",
+  "Globe",
+  "FolderInput",
+  "Play",
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -503,3 +506,19 @@ export const VolumeX = icon(
   <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM22 9l-6 6M16 9l6 6" />,
   "VolumeX",
 );
+
+/** Consultation d'une page du Web par un agent (D-741). */
+export const Globe = icon(
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" />
+  </>,
+  "Globe",
+);
+/** Rangement par un agent (D-741). */
+export const FolderInput = icon(
+  <path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1M2 13h10m-3 3 3-3-3-3" />,
+  "FolderInput",
+);
+/** Reprise d'un travail arrêté (D-742). */
+export const Play = icon(<path d="M6 3.5v17l14-8.5z" />, "Play");

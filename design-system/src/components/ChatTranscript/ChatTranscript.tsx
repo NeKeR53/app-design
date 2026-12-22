@@ -1,19 +1,30 @@
 /*
  * Relevé d'une conversation avec un agent. Spec : ChatTranscript.spec.md. Décisions : D-375, D-697.
- * Comportement repris du relevé des apps de référence : colonne de 760 px, collé en bas à moins de 100 px,
+ * Comportement repris du relevé des apps de référence : colonne de 720 px, collé en bas à moins de 100 px,
  * recollé à chaque envoi ; « Nouveaux messages » et l'annonce de fin de réponse sont nouveaux (Chat-v1, Q10 A).
  * Relevé virtualisé comme celui de T3 Code (D-697) : tout le fil est donné, seuls les éléments à l'écran et à ses
  * abords sont montés, le dernier l'est toujours. Les hauteurs mesurées sont gardées par conversation ; un élément qui
  * change de hauteur au-dessus de la lecture est compensé, la lecture ne saute pas.
+ * D-747 : un trait par message de l'utilisateur, à gauche ; il y remonte d'un clic, ou par Alt + flèches.
+ * D-748 : bouton « Revenir en bas » dans la marge de droite ; ouvrir une ligne de travail ne déplace pas la page.
  */
-import { Children, isValidElement, startTransition, useContext, useLayoutEffect, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { Children, isValidElement, memo, type MemoExoticComponent, startTransition, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Focusable } from "react-aria-components/Focusable";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { ArrowDown } from "../../icons";
-import { ChatScrollbarContext } from "../../lib/chatScrollbar";
+import { ChatMarksContext, ChatScrollbarContext } from "../../lib/chatScrollbar";
 import { buttonReset, cx, focusRing, nativeInsetFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
+import { WorkSquares } from "../WorkSquares/WorkSquares";
+
+/** Message de l'utilisateur, repéré par un trait à gauche du relevé (D-747). */
+export interface TranscriptMark {
+  /** `key` de l'enfant du relevé qui commence par ce message. */
+  key: string;
+  /** Texte du message, sur une ligne. */
+  label: string;
+}
 
 export interface ChatTranscriptProps {
   /**
@@ -37,6 +48,13 @@ export interface ChatTranscriptProps {
    * Laisser vide pendant que la réponse s'écrit : rien n'est lu mot à mot.
    */
   announce?: string;
+  /**
+   * Messages de l'utilisateur, dans l'ordre. À partir de deux, un trait chacun à gauche ; le survol ouvre la liste, un
+   * clic y remonte. Alt + flèches passe de l'un à l'autre (D-747). Un relevé de moins de 480 px de large ne les montre pas.
+   */
+  marks?: readonly TranscriptMark[];
+  /** L'agent travaille : « Revenir en bas » porte les neuf carrés au lieu de la flèche (D-748). */
+  isWorking?: boolean;
   /** Contenu d'une conversation vide, en général un `EmptyState`. */
   empty?: ReactNode;
   /** Ligne de contexte en tête du relevé, au-dessus du premier message : « Depuis Notes · 24/11/2026 09:03 » (D-382). */
@@ -81,6 +99,34 @@ const OVERSCAN = 600;
 type Range = { start: number; end: number; estimate: number };
 /** Élément en tête de lecture et son haut, dans le contenu de la zone : il ne bouge pas quand une hauteur change. */
 type Anchor = { key: string; top: number };
+/** Endroit lu : rang du message repéré, relevé quitté par le bas, et suite arrivée entre-temps. */
+type Reading = { mark: number; away: boolean; unseen: boolean };
+const AT_BOTTOM: Reading = { mark: -1, away: false, unseen: false };
+/** Part de la hauteur visible où se juge le message lu. */
+const READ_LINE = 0.4;
+/** Air gardé au-dessus d'un message rejoint par son trait. */
+const MARK_GAP = 10;
+/** Durée pendant laquelle un message rejoint reste calé, le temps que ses voisins se montent. */
+const GOAL_MS = 700;
+/** Une ligne ouverte par un geste change de hauteur dans ce délai. */
+const TOGGLE_MS = 500;
+
+const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Clé donnée par l'app, retrouvée dans celle que `Children.toArray` compose (« .$cle », « .0:$cle »). */
+function ownKey(key: string): string {
+  const nested = key.lastIndexOf(":$");
+  return nested >= 0 ? key.slice(nested + 2) : key.startsWith(".$") ? key.slice(2) : key;
+}
+const escapedKey = (key: string) => key.replace(/=/g, "=0").replace(/:/g, "=2");
+
+/** Rang, parmi les éléments, de chaque message repéré ; ceux qui ne sont plus au relevé sont ignorés. */
+function markIndexes(marks: readonly TranscriptMark[], keys: readonly string[]): number[] {
+  if (marks.length < 2) return [];
+  const at = new Map(keys.map((key, i) => [ownKey(key), i]));
+  return marks.map((mark) => at.get(escapedKey(mark.key)) ?? -1);
+}
+
 /** Éléments montés, et le moteur qui les a choisis : ceux d'une conversation quittée ne valent plus. */
 type RangeState = { owner: TranscriptEngine | null; range: Range };
 
@@ -184,7 +230,14 @@ class TranscriptEngine {
   private followKey: string | number | undefined;
 
   private setRange: (state: RangeState) => void = () => {};
-  private setUnseen: (unseen: boolean) => void = () => {};
+  /** Endroit lu, donné aux repères et au bouton sans redessiner le relevé (D-747). */
+  private reading: Reading = AT_BOTTOM;
+  private readonly readers = new Set<() => void>();
+  private marks: readonly number[] = [];
+  /** Message à rejoindre : il reste calé en haut tant que ses voisins se montent. */
+  private goal: { index: number; mark: number; until: number; smooth: boolean } | null = null;
+  /** Ligne qu'un geste vient d'ouvrir ou de fermer, et son haut à ce moment. */
+  private toggled: { key: string; top: number; at: number } | null = null;
 
   /** Éléments montés au dernier rendu ; `range` est le dernier choix, qui peut attendre son rendu (D-699). */
   private rendered: Range;
@@ -196,6 +249,108 @@ class TranscriptEngine {
   ) {
     this.rendered = range;
   }
+
+  readonly subscribe = (reader: () => void) => {
+    this.readers.add(reader);
+    return () => {
+      this.readers.delete(reader);
+    };
+  };
+
+  readonly getReading = () => this.reading;
+
+  private setReading(next: Partial<Reading>) {
+    const now = { ...this.reading, ...next };
+    if (now.mark === this.reading.mark && now.away === this.reading.away && now.unseen === this.reading.unseen) return;
+    this.reading = now;
+    for (const reader of this.readers) reader();
+  }
+
+  private setUnseen(unseen: boolean) {
+    this.setReading({ unseen });
+  }
+
+  /** Message lu : le dernier qui commence au-dessus des deux cinquièmes de l'écran ; en bas, le dernier. */
+  private updateReading() {
+    const el = this.scroller;
+    const list = this.list;
+    if (!el || !list) return;
+    let mark = -1;
+    if (this.goal) mark = this.goal.mark;
+    else if (this.marks.length) {
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < 8) mark = this.marks.length - 1;
+      else {
+        const offsets = offsetsOf(this.keys, this.heights, this.rendered.estimate);
+        const line = el.scrollTop + el.clientHeight * READ_LINE - list.offsetTop;
+        mark = 0;
+        for (let i = 0; i < this.marks.length; i++) if ((this.marks[i] ?? -1) >= 0 && offsetAt(offsets, this.marks[i] as number) < line) mark = i;
+      }
+    }
+    this.setReading({ mark, away: !this.pinned });
+  }
+
+  /** Remonte (ou descend) à un message de l'utilisateur : son haut en haut de l'écran, puis un éclat bref (D-747). */
+  readonly toMark = (mark: number) => {
+    const el = this.scroller;
+    const list = this.list;
+    const index = this.marks[mark] ?? -1;
+    if (!el || !list || index < 0) return;
+    this.pinned = false;
+    this.toggled = null;
+    const item = this.items.get(this.keys[index] as string);
+    const smooth = Boolean(item) && !calm();
+    this.goal = { index, mark, until: performance.now() + GOAL_MS, smooth };
+    if (item) el.scrollTo({ top: this.topOf(item, el.getBoundingClientRect().top) - MARK_GAP, behavior: smooth ? "smooth" : "auto" });
+    else {
+      // Pas encore monté : on saute à sa place supposée, il s'y monte, puis se cale à sa vraie hauteur.
+      el.scrollTop = list.offsetTop + offsetAt(offsetsOf(this.keys, this.heights, this.rendered.estimate), index) - MARK_GAP;
+      this.updateRange();
+    }
+    this.updateReading();
+    const goal = this.goal;
+    setTimeout(() => {
+      if (this.goal === goal) this.reachGoal(true);
+    }, GOAL_MS);
+    setTimeout(() => this.flash(index), 260);
+  };
+
+  /** Cale le message rejoint ; à la fin, la lecture reprend son cours ordinaire. */
+  private reachGoal(end: boolean) {
+    const el = this.scroller;
+    const goal = this.goal;
+    if (!el || !goal) return;
+    const item = this.items.get(this.keys[goal.index] as string);
+    if (item && (end || !goal.smooth)) {
+      el.scrollTop = this.topOf(item, el.getBoundingClientRect().top) - MARK_GAP;
+      this.lastTop = el.scrollTop;
+    }
+    if (!end) return;
+    this.goal = null;
+    this.pinned = el.scrollHeight - el.scrollTop - el.clientHeight < 8;
+    this.captureAnchor();
+    this.setReading({ away: !this.pinned });
+    this.remember();
+  }
+
+  private flash(index: number) {
+    const item = this.items.get(this.keys[index] as string);
+    const body = item?.querySelector<HTMLElement>('[data-role="user"] [data-message-body]');
+    if (!body || calm() || typeof body.animate !== "function") return;
+    const ring = (width: number) => ({ boxShadow: `inset 0 0 0 ${width}px var(--accent)` });
+    body.animate([ring(0), { ...ring(2), offset: 0.25 }, ring(0)], { duration: 900 });
+  }
+
+  /** Alt + flèches : le message d'avant, ou d'après. Remonter commence par le haut du message qu'on lit. */
+  readonly step = (delta: -1 | 1): boolean => {
+    const el = this.scroller;
+    if (!el || !this.marks.length) return false;
+    this.updateReading();
+    const now = this.reading.mark;
+    const item = this.items.get(this.keys[this.marks[now] ?? -1] as string);
+    const above = !this.goal && item !== undefined && item.getBoundingClientRect().top < el.getBoundingClientRect().top - 1;
+    this.toMark(Math.max(0, Math.min(this.marks.length - 1, delta < 0 && above ? now : now + delta)));
+    return true;
+  };
 
   private byUser() {
     return this.pointerDown || performance.now() - this.lastInput < USER_INPUT_MS;
@@ -241,6 +396,17 @@ class TranscriptEngine {
   private settle() {
     const el = this.scroller;
     if (!el) return;
+    if (this.goal) {
+      this.reachGoal(false);
+      return;
+    }
+    // Une ligne de travail ouverte par un geste : elle reste sous le doigt, la page ne saute pas en bas (D-748).
+    const toggled = this.toggled;
+    if (this.pinned && toggled && performance.now() - toggled.at < TOGGLE_MS) {
+      this.pinned = false;
+      this.anchor = { key: toggled.key, top: toggled.top };
+      this.setReading({ away: true });
+    }
     if (this.pinned) {
       this.toBottom();
       return;
@@ -389,8 +555,10 @@ class TranscriptEngine {
     this.followSeen = true;
     this.followKey = key;
     if (first) return;
+    this.goal = null;
+    this.toggled = null;
     this.pinned = true;
-    this.setUnseen(false);
+    this.setReading({ unseen: false, away: false });
     this.toBottom();
     this.remember();
   }
@@ -406,12 +574,21 @@ class TranscriptEngine {
     // La mesure prise ici, le ResizeObserver ne verra plus rien changer : la fin qui grandit se signale d'ici aussi.
     if (this.measure().lastGrew && !this.pinned) this.setUnseen(true);
     this.settle();
+    if (previous && count > previous.count && last !== previous.last && this.pinned) this.enter(last);
     if (!this.pinned && !this.anchor) {
       // Élément de tête trouvé après un saut au-delà des éléments montés : la position gardée le nomme aussitôt.
       this.captureAnchor();
       this.remember();
     }
     this.updateRange();
+    this.updateReading();
+  }
+
+  /** Un message envoyé monte de la saisie à sa place. La bulle seule bouge : les hauteurs mesurées restent justes. */
+  private enter(key: string | undefined) {
+    const body = key === undefined ? null : this.items.get(key)?.querySelector<HTMLElement>('[data-role="user"] [data-message-body]');
+    if (!body || calm() || typeof body.animate !== "function") return;
+    body.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.22,1,.3,1)" });
   }
 
   /**
@@ -436,6 +613,7 @@ class TranscriptEngine {
     if (lastGrew && !this.pinned) this.setUnseen(true);
     // Rendu à la tâche suivante : monter des éléments pendant la boucle du ResizeObserver la ferait déborder.
     this.updateRange();
+    this.updateReading();
   };
 
   /**
@@ -474,6 +652,12 @@ class TranscriptEngine {
     if (!el) return;
     const movedUp = el.scrollTop < this.lastTop - 1;
     this.lastTop = el.scrollTop;
+    if (this.goal) {
+      // En route vers un message : ni suivi, ni ancrage. Un geste de l'utilisateur l'abandonne.
+      this.updateRange();
+      this.updateReading();
+      return;
+    }
     if (el.scrollHeight - el.scrollTop - el.clientHeight < stickDistance(el.clientHeight)) {
       // Revenu en bas (ou resté en bas) : le suivi reprend.
       this.pinned = true;
@@ -488,12 +672,24 @@ class TranscriptEngine {
     }
     this.captureAnchor();
     this.updateRange();
+    this.updateReading();
     this.remember();
   };
 
   readonly markInput = () => {
     this.lastInput = performance.now();
+    if (this.goal) this.reachGoal(true);
   };
+
+  /** Un geste sur un bouton qui ouvre ou ferme : sa place est notée. Pas pour le travail en cours, qui se suit en bas. */
+  private noteToggle(target: EventTarget) {
+    const el = this.scroller;
+    const button = target instanceof Element ? target.closest<HTMLElement>("[aria-expanded]") : null;
+    const item = button?.closest<HTMLElement>("[data-transcript-item]");
+    const key = item?.dataset.transcriptItem;
+    this.toggled =
+      el && button && item && key !== undefined && !button.closest("[data-running]") ? { key, top: this.topOf(item, el.getBoundingClientRect().top), at: performance.now() } : null;
+  }
 
   /** Un clic ou une touche dans un élément (groupe qui se déplie) : cet élément reste en place, pas celui du dessus. */
   private anchorOn(target: EventTarget) {
@@ -510,9 +706,10 @@ class TranscriptEngine {
     this.anchorOn(event.target);
   };
 
-  readonly onPointerUp = () => {
+  readonly onPointerUp = (event: PointerEvent) => {
     this.pointerDown = false;
     this.markInput();
+    this.noteToggle(event.target);
   };
 
   readonly onPointerCancel = () => {
@@ -522,11 +719,17 @@ class TranscriptEngine {
   readonly onKeyDown = (event: KeyboardEvent) => {
     this.markInput();
     this.anchorOn(event.target);
+    if (event.key === "Enter" || event.key === " ") this.noteToggle(event.target);
+    // Dans une `ChatPage`, la page entière écoute Alt + flèches ; seul, le relevé s'en charge.
+    if (!event.defaultPrevented && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && (event.key === "ArrowUp" || event.key === "ArrowDown") && this.step(event.key === "ArrowUp" ? -1 : 1))
+      event.preventDefault();
   };
 
   readonly showNew = () => {
+    this.goal = null;
+    this.toggled = null;
     this.pinned = true;
-    this.setUnseen(false);
+    this.setReading({ unseen: false, away: false });
     this.toBottom();
     this.updateRange();
     // Le bouton disparaît : le focus reste dans la conversation.
@@ -547,18 +750,18 @@ class TranscriptEngine {
     rendered: Range,
     reportScrollbar: ((width: number) => void) | null,
     setRange: (state: RangeState) => void,
-    setUnseen: (unseen: boolean) => void,
+    marks: readonly number[],
   ) {
     this.keys = keys;
     this.rendered = rendered;
     this.reportScrollbar = reportScrollbar;
     this.setRange = setRange;
-    this.setUnseen = setUnseen;
+    this.marks = marks;
   }
 
   handlers() {
-    const { observe, setScroller, setList, onScroll, markInput, onKeyDown, onPointerDown, onPointerUp, onPointerCancel, showNew } = this;
-    return { observe, setScroller, setList, onScroll, markInput, onKeyDown, onPointerDown, onPointerUp, onPointerCancel, showNew };
+    const { observe, setScroller, setList, onScroll, markInput, onKeyDown, onPointerDown, onPointerUp, onPointerCancel, showNew, toMark, step, subscribe, getReading } = this;
+    return { observe, setScroller, setList, onScroll, markInput, onKeyDown, onPointerDown, onPointerUp, onPointerCancel, showNew, toMark, step, subscribe, getReading };
   }
 }
 
@@ -572,31 +775,37 @@ function openView(scrollKey: string | undefined, keys: readonly string[]) {
 
 const NO_RANGE: RangeState = { owner: null, range: { start: 0, end: -1, estimate: ESTIMATED_HEIGHT } };
 
-export function ChatTranscript({ children, label, followKey, scrollKey, announce, empty, context, contextDetail }: ChatTranscriptProps) {
+const NO_MARKS: readonly TranscriptMark[] = [];
+
+function ChatTranscriptView({ children, label, followKey, scrollKey, announce, empty, context, contextDetail, marks = NO_MARKS, isWorking = false }: ChatTranscriptProps): ReactNode {
   const m = useMessages();
   /** Dans une `ChatPage` : la largeur de la barre de défilement, pour aligner le pied sur la colonne (D-647). */
   const reportScrollbar = useContext(ChatScrollbarContext);
+  const registerStep = useContext(ChatMarksContext);
   const nodes = Children.toArray(children);
   const keys = nodes.map((node, i) => (isValidElement(node) && node.key !== null ? String(node.key) : `#${i}`));
   const count = keys.length;
   const isEmpty = count === 0;
   const [opened, setOpened] = useState(() => openView(scrollKey, keys));
   const [rangeState, setRangeState] = useState(NO_RANGE);
-  const [unseen, setUnseen] = useState(false);
   // Une autre conversation : son moteur, sa position gardée et ses hauteurs, sans remonter la zone (D-397, D-697).
   let view = opened;
   if (opened.scrollKey !== scrollKey) {
     view = openView(scrollKey, keys);
     setOpened(view);
-    setUnseen(false);
   }
-  const { engine, heights, observe, setScroller, setList, onScroll, markInput, onKeyDown, onPointerDown, onPointerUp, onPointerCancel, showNew } = view;
+  const { engine, heights, observe, setScroller, setList, onScroll, markInput, onKeyDown, onPointerDown, onPointerUp, onPointerCancel, showNew, toMark, step, subscribe, getReading } = view;
+  const indexes = markIndexes(marks, keys);
   const range = rangeState.owner === engine ? rangeState.range : view.opening;
 
-  useLayoutEffect(() => engine.update(keys, range, reportScrollbar ?? null, setRangeState, setUnseen));
+  useLayoutEffect(() => engine.update(keys, range, reportScrollbar ?? null, setRangeState, indexes));
   useLayoutEffect(() => engine.mount(), [engine]);
   useLayoutEffect(() => engine.follow(followKey), [engine, followKey]);
   useLayoutEffect(() => engine.afterRender());
+  useEffect(() => {
+    registerStep?.(step);
+    return () => registerStep?.(null);
+  }, [registerStep, step]);
 
   const offsets = offsetsOf(keys, heights, range.estimate);
   const start = Math.max(0, Math.min(range.start, count - 1));
@@ -619,7 +828,7 @@ export function ChatTranscript({ children, label, followKey, scrollKey, announce
   }
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col font-sans text-fg">
+    <div className="@container relative flex h-full min-h-0 flex-col font-sans text-fg">
       <section
         ref={setScroller}
         aria-label={label ?? m.transcriptLabel}
@@ -637,35 +846,87 @@ export function ChatTranscript({ children, label, followKey, scrollKey, announce
           // relative : la zone qui défile est le bloc de référence des éléments en position absolue du relevé (textes
           // pour lecteur d’écran, `sr-only`). Sans cela, ils se placent hors d’elle et allongent la page entière, qui
           // défile alors avec la saisie (D-387). L'ancrage du navigateur est coupé : seul le relevé décide (D-697).
-          "socle-focus-scroll relative min-h-0 flex-1 overflow-auto overscroll-contain px-4 pt-3 pb-4 [overflow-anchor:none]",
+          "socle-focus-scroll relative min-h-0 flex-1 overflow-auto overscroll-contain px-7 pt-5 pb-6 [overflow-anchor:none] @max-[480px]:px-4",
           nativeInsetFocusRing,
         )}
       >
-        <div className={cx("mx-auto max-w-[760px] [overflow-wrap:anywhere]", isEmpty && "flex min-h-full flex-col justify-center")}>
+        <div className={cx("mx-auto max-w-[720px] [overflow-wrap:anywhere]", isEmpty && "flex min-h-full flex-col justify-center")}>
           {context && !isEmpty && <ContextLine text={context} detail={contextDetail} />}
           {isEmpty ? empty : <div ref={setList}>{shown}</div>}
         </div>
       </section>
-      {unseen && (
-        <RACButton
-          onPress={showNew}
-          className={cx(
-            buttonReset,
-            "absolute bottom-3 left-1/2 inline-flex h-7 -translate-x-1/2 cursor-default items-center gap-1.5 rounded-full border border-line bg-surface-raised px-3 text-sm font-medium text-fg shadow-md",
-            "data-hovered:bg-hover",
-            focusRing,
-          )}
-        >
-          {m.transcriptNewMessages}
-          <ArrowDown size={14} />
-        </RACButton>
-      )}
+      {indexes.length > 0 && <MarkRail marks={marks} subscribe={subscribe} getReading={getReading} onGo={toMark} />}
+      <ToBottom subscribe={subscribe} getReading={getReading} isWorking={isWorking} onPress={showNew} />
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {announce}
       </div>
     </div>
   );
 }
+
+type ReadingStore = { subscribe: (reader: () => void) => () => void; getReading: () => Reading };
+
+/** Un trait par message de l'utilisateur, à gauche ; l'endroit lu en foncé. Le survol et le focus ouvrent la liste (D-747). */
+const MarkRail = memo(function MarkRail({ marks, subscribe, getReading, onGo }: ReadingStore & { marks: readonly TranscriptMark[]; onGo: (mark: number) => void }) {
+  const m = useMessages();
+  const { mark: current } = useSyncExternalStore(subscribe, getReading, () => AT_BOTTOM);
+  const rail = useRef<HTMLOListElement>(null);
+  // Plus de messages que de place : l'endroit lu reste dans la colonne de traits.
+  useEffect(() => {
+    const el = rail.current;
+    const line = el?.children[current] as HTMLElement | undefined;
+    if (!el || !line || el.matches(":hover, :focus-within")) return;
+    el.scrollTop = line.offsetTop - el.clientHeight / 2;
+  }, [current]);
+  return (
+    <nav aria-label={m.transcriptMarks} className="pointer-events-none absolute inset-y-0 left-0 z-[5] flex items-center @max-[480px]:hidden">
+      <ol ref={rail} data-transcript-marks="" className="socle-marks socle-box pointer-events-auto relative ms-1 my-0 max-h-[80%] list-none">
+        {marks.map((mark, i) => (
+          <li key={mark.key}>
+            <button
+              type="button"
+              aria-current={i === current ? "true" : undefined}
+              onClick={() => onGo(i)}
+              className={cx(
+                "socle-btn socle-mark socle-box flex w-full cursor-default items-center gap-[11px] rounded-[6px] px-2 text-md text-fg-2 hover:text-fg aria-[current]:font-medium aria-[current]:text-fg",
+                "outline-focus focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid",
+              )}
+            >
+              <span className="min-w-0 truncate">{mark.label}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+});
+
+/** « Revenir en bas », dans la marge de droite : il ne couvre pas le texte. Les neuf carrés disent que l'agent travaille (D-748). */
+const ToBottom = memo(function ToBottom({ subscribe, getReading, isWorking, onPress }: ReadingStore & { isWorking: boolean; onPress: () => void }) {
+  const m = useMessages();
+  const { away, unseen } = useSyncExternalStore(subscribe, getReading, () => AT_BOTTOM);
+  if (!away) return null;
+  return (
+    <span className="absolute right-[calc(var(--chat-scrollbar,0px)+5px)] bottom-2.5 z-[4]">
+      <Tooltip content={unseen ? m.transcriptNewMessages : m.transcriptToBottom} placement="start">
+        <RACButton
+          aria-label={unseen ? m.transcriptNewMessages : m.transcriptToBottom}
+          aria-describedby=""
+          onPress={onPress}
+          data-unseen={unseen || undefined}
+          className={cx(
+            buttonReset,
+            "socle-swap grid size-7 cursor-default place-items-center rounded-[7px] border border-line-strong bg-surface-raised text-fg shadow-md data-hovered:bg-soft",
+            unseen && !isWorking && "text-accent-text",
+            focusRing,
+          )}
+        >
+          {isWorking ? <WorkSquares /> : <ArrowDown size={16} />}
+        </RACButton>
+      </Tooltip>
+    </span>
+  );
+});
 
 /** Ligne de contexte centrée ; avec un détail, focusable pour montrer l'info-bulle au clavier (D-382, comme BadgeDot). */
 function ContextLine({ text, detail }: { text: string; detail?: string | undefined }) {
@@ -689,5 +950,9 @@ function ContextLine({ text, detail }: { text: string; detail?: string | undefin
   );
 }
 
+/** Relevé d'une conversation avec un agent (D-375, D-697, D-747). */
+export const ChatTranscript: MemoExoticComponent<(props: ChatTranscriptProps) => ReactNode> = memo(ChatTranscriptView);
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */
 ChatTranscript.displayName = "ChatTranscript";
+MarkRail.displayName = "ChatTranscript.MarkRail";
+ToBottom.displayName = "ChatTranscript.ToBottom";

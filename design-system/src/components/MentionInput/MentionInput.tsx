@@ -110,7 +110,7 @@ function useSuggestions(query: MentionQuery | undefined): SuggestionState {
 const NO_ITEMS: MentionItem[] = [];
 
 const VARIANTS = {
-  plain: "min-h-7 max-h-60 flex-1 p-1 text-lg leading-5",
+  plain: "min-h-8 max-h-60 flex-1 px-1.5 py-[5px] text-lg leading-[22px]",
   field:
     "min-h-(--row-h) max-h-60 w-full rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-md leading-(--lh) transition-colors duration-[var(--dur-fast)] ease-standard hover:border-fg-3 outline-none focus:border-focus focus:hover:border-focus forced-colors:focus:border-[Highlight]",
 };

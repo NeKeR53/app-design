@@ -174,6 +174,12 @@ export { formatShortcut, isUsableShortcut, matchesShortcut, shortcutFromEvent } 
 export type { KeyNames, ShortcutKeys } from "./lib/shortcut";
 export { Page, PageSection, PageGrid } from "./templates/Page/Page";
 export type { PageProps, PageSectionProps, PageGridProps, PageGridColumns, PageEmpty, PageWidth } from "./templates/Page/Page";
+export { ChatDock } from "./components/ChatDock/ChatDock";
+export type { ChatDockProps } from "./components/ChatDock/ChatDock";
+export { WorkSquares } from "./components/WorkSquares/WorkSquares";
+export type { WorkSquaresProps, WorkMove } from "./components/WorkSquares/WorkSquares";
+export { ActivityVisual } from "./components/AgentActivity/ActivityVisual";
+export type { ActivityVisualProps, ActivityChange, ActivityFinding } from "./components/AgentActivity/ActivityVisual";
 export { ChatPage } from "./templates/ChatPage/ChatPage";
 export type { ChatPageProps } from "./templates/ChatPage/ChatPage";
 export { DetailPage } from "./templates/DetailPage/DetailPage";
@@ -349,7 +355,7 @@ export type { UsageMeterProps } from "./components/UsageRing/UsageMeter";
 export type { UsageTone } from "./components/UsageRing/usage";
 /* Zone de saisie du chat (D-371 à D-374). */
 export { ChatComposer, isLongPaste, clipboardImages } from "./components/ChatComposer/ChatComposer";
-export type { ChatComposerProps, ChatComposerHandle, ChatAddMenuItem, ChatSubmitMode } from "./components/ChatComposer/ChatComposer";
+export type { ChatComposerProps, ChatComposerHandle, ChatComposerVoice, ChatAddMenuItem, ChatSubmitMode } from "./components/ChatComposer/ChatComposer";
 export { ChatOptions, ChatOptionButton } from "./components/ChatComposer/ChatOptions";
 export type { ChatOptionsProps, ChatOptionButtonProps } from "./components/ChatComposer/ChatOptions";
 export { MentionInput, MentionText } from "./components/MentionInput/MentionInput";
