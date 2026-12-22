@@ -28,7 +28,7 @@ import {
 } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { ListBox, ListBoxItem } from "react-aria-components/ListBox";
-import { BookOpen, Check, Clock, ExternalArrow, FileText, Mic, Pencil, Search, X } from "../../icons";
+import { BookOpen, Check, Clock, ExternalArrow, FileText, Mic, Pencil, Search, VolumeX, X } from "../../icons";
 import { buttonReset, cx, focusRing, insetFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { Avatar } from "../Avatar/Avatar";
@@ -253,6 +253,12 @@ export interface FloatingPillProps {
   isFaceSelected?: boolean;
   /** Questions en attente derrière celle-ci : « +2 » à droite, dans la ligne. */
   pending?: number;
+  /**
+   * La voix de l'assistant est coupée, et pourquoi (D-723) : « Je me tais : du son sort des haut-parleurs ». Un
+   * haut-parleur barré à droite de la barre ; la phrase dans une bulle au-dessus, au survol, au focus ou au clic.
+   * Sans elle, rien.
+   */
+  muted?: string;
   /** Clic sur une action : états `ask` et `activity`, ou actions de `listening`, `thinking` et `speaking` (D-694). */
   onAction?: (id: string) => void;
   /** Échap, quand le focus est dans la pastille. */
@@ -612,11 +618,35 @@ function PillContent({ state, onAction }: { state: FloatingPillContent; onAction
   }
 }
 
-function FloatingPillView({ name, avatarSrc, state, isWorking, background, onBackgroundAction, onFace, isFaceSelected = false, pending = 0, onAction, onDismiss }: FloatingPillProps) {
+/** Bulle de la voix coupée : la surface de la pastille, en petit, dans le flux pour que la fenêtre ajustée la garde (D-723). */
+const MUTED_BUBBLE =
+  "max-w-full rounded-md border border-solid border-(--float-line) bg-float-bg px-2 py-[3px] font-sans text-[length:var(--float-fs-2)] leading-[1.4] text-fg forced-colors:border-[CanvasText]";
+
+/** Haut-parleur barré : la voix est coupée. La raison se lit au survol, au focus ou au clic (D-723). */
+function MutedSign({ reason, onShow }: { reason: string; onShow: (part: "hover" | "focus" | "pin", on?: boolean) => void }) {
+  return (
+    <RACButton
+      aria-label={reason}
+      onHoverChange={(on) => onShow("hover", on)}
+      onFocusChange={(on) => onShow("focus", on)}
+      onPress={() => onShow("pin")}
+      className={cx("socle-btn grid size-6 shrink-0 cursor-default place-items-center self-center rounded-full bg-(--float-btn) text-fg-2 data-hovered:text-fg data-pressed:bg-(--float-btn-hover) [&>svg]:size-[13px]", insetFocusRing)}
+    >
+      <VolumeX aria-hidden="true" />
+    </RACButton>
+  );
+}
+
+function FloatingPillView({ name, avatarSrc, state, isWorking, background, onBackgroundAction, onFace, isFaceSelected = false, pending = 0, muted, onAction, onDismiss }: FloatingPillProps) {
   const m = useMessages();
+  // La bulle de la voix coupée : survol, focus, ou épinglée par un clic. Une nouvelle raison repart fermée.
+  const [shown, setShown] = useState({ hover: false, focus: false, pin: false, reason: muted });
+  if (shown.reason !== muted) setShown({ hover: false, focus: false, pin: false, reason: muted });
+  const onShow = (part: "hover" | "focus" | "pin", on?: boolean) => setShown((was) => ({ ...was, [part]: part === "pin" ? !was.pin : on === true }));
+  const isMutedShown = muted !== undefined && (shown.hover || shown.focus || shown.pin);
   const works = isWorking ?? (state.kind === "thinking" || (state.kind === "activity" && state.activity.kind === "working"));
   const isWave = state.kind === "idle" || (state.kind === "listening" && !state.transcript && !state.placeholder && !state.actions?.length) || (state.kind === "speaking" && !state.message && !state.actions?.length);
-  const isBare = isWave && !background && pending <= 0;
+  const isBare = isWave && !background && pending <= 0 && muted === undefined;
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== "Escape" || !onDismiss) return;
     e.preventDefault();
@@ -624,32 +654,45 @@ function FloatingPillView({ name, avatarSrc, state, isWorking, background, onBac
     onDismiss();
   };
   return (
-    <section
-      aria-label={name}
-      data-socle-scheme="dark"
-      data-state={state.kind}
-      data-working={works || undefined}
-      onKeyDown={onKeyDown}
-      className={cx(surface, line, state.kind === "typing" && "w-[var(--float-w)]", "flex gap-2.5 px-2 py-[7px] text-md", state.kind === "activity" || state.kind === "idle" ? "items-center" : "items-start")}
-    >
-      <span className={cx("relative flex shrink-0 rounded-full", isFaceSelected && "socle-agent-chosen")}>
-        {onFace ? (
-          <RACButton aria-label={m.floatingTasksOf(name)} aria-pressed={isFaceSelected} onPress={onFace} className={cx(buttonReset, "inline-flex cursor-default rounded-full data-hovered:brightness-110", focusRing)}>
+    // Toujours la même pile autour de la barre : la voix qui se coupe ou revient ne remonte pas la barre (une saisie y
+    // garde son focus). La bulle se pose au-dessus de la barre, sur son bord de fin ; dessous si la fenêtre grandit vers le bas.
+    <div data-floating-bar="" className="flex w-fit shrink-0 flex-col items-end gap-1.5 in-data-[grows=down]:flex-col-reverse">
+      {/* La bulle prend au plus la largeur de la barre, sans l'élargir : la barre ne bouge pas. */}
+      {isMutedShown && (
+        <span aria-hidden="true" className="flex justify-end self-stretch [contain:inline-size]">
+          <span data-socle-scheme="dark" className={MUTED_BUBBLE}>
+            {muted}
+          </span>
+        </span>
+      )}
+      <section
+        aria-label={name}
+        data-socle-scheme="dark"
+        data-state={state.kind}
+        data-working={works || undefined}
+        onKeyDown={onKeyDown}
+        className={cx(surface, line, state.kind === "typing" && "w-[var(--float-w)]", "flex gap-2.5 px-2 py-[7px] text-md", state.kind === "activity" || state.kind === "idle" ? "items-center" : "items-start")}
+      >
+        <span className={cx("relative flex shrink-0 rounded-full", isFaceSelected && "socle-agent-chosen")}>
+          {onFace ? (
+            <RACButton aria-label={m.floatingTasksOf(name)} aria-pressed={isFaceSelected} onPress={onFace} className={cx(buttonReset, "inline-flex cursor-default rounded-full data-hovered:brightness-110", focusRing)}>
+              <Face name={name} avatarSrc={avatarSrc} icon={state.icon} />
+            </RACButton>
+          ) : (
             <Face name={name} avatarSrc={avatarSrc} icon={state.icon} />
-          </RACButton>
-        ) : (
-          <Face name={name} avatarSrc={avatarSrc} icon={state.icon} />
-        )}
-        {works && <Ring />}
-      </span>
-      <div className="flex min-h-6 min-w-0 flex-1 items-center gap-x-2.5">
-        <PillContent state={state} onAction={onAction} />
-      </div>
-      {background && <Background activity={background} isShort={state.kind !== "idle"} onAction={onBackgroundAction} />}
-      <PendingCount n={pending} />
-      {/* Les points et le flux de la voix restent au milieu de la barre : la place de l'avatar, à droite. */}
-      {isBare && <span aria-hidden="true" className="w-6 shrink-0" />}
-    </section>
+          )}
+          {works && <Ring />}
+        </span>
+        <div className="flex min-h-6 min-w-0 flex-1 items-center gap-x-2.5">
+          <PillContent state={state} onAction={onAction} />
+        </div>
+        {background && <Background activity={background} isShort={state.kind !== "idle"} onAction={onBackgroundAction} />}
+        <PendingCount n={pending} />
+        {muted !== undefined && <MutedSign reason={muted} onShow={onShow} />}
+        {/* Les points et le flux de la voix restent au milieu de la barre : la place de l'avatar, à droite. */}
+        {isBare && <span aria-hidden="true" className="w-6 shrink-0" />}
+      </section>
+    </div>
   );
 }
 
@@ -1116,6 +1159,7 @@ FloatingDock.displayName = "FloatingDock";
 Face.displayName = "Face";
 Ring.displayName = "Ring";
 Background.displayName = "Background";
+MutedSign.displayName = "MutedSign";
 AgentFace.displayName = "AgentFace";
 FloatingTasks.displayName = "FloatingTasks";
 TaskRow.displayName = "TaskRow";

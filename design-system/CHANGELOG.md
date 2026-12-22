@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.13.0] — 2026-12-22
+
+### Ajouté
+- `FloatingPill` : `muted`, la voix coupée et sa raison. Haut-parleur barré au bout de la barre ; la raison dans une bulle au-dessus, au survol, au focus ou au clic. La barre est désormais enveloppée dans une pile (`data-floating-bar`) (D-723).
+
 ## [7.12.0] — 2026-12-22
 
 ### Ajouté

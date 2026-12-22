@@ -630,6 +630,32 @@ export const AgentEnEchec: StoryObj<typeof FloatingAgents> = {
   },
 };
 
+/** Voix coupée : haut-parleur barré à droite ; la raison au survol, au focus ou au clic, au-dessus de la barre, qui ne bouge pas (D-723). */
+export const VoixCoupee: StoryObj<typeof FloatingPill> = {
+  args: { name: "Alfred", state: { kind: "idle", message: "Je vous écoute" }, muted: "Je me tais : du son sort des haut-parleurs" },
+  render: (args) => (
+    <FloatingDock>
+      <FloatingAgents agents={[{ id: "mails", name: "Mails", icon: <Pencil /> }]} />
+      <FloatingPill {...args} />
+    </FloatingDock>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const sign = c.getByRole("button", { name: "Je me tais : du son sort des haut-parleurs" });
+    const bar = c.getByRole("region", { name: "Alfred" });
+    const before = bar.getBoundingClientRect();
+    await expect(c.queryByText("Je me tais : du son sort des haut-parleurs")).toBeNull();
+    await userEvent.click(sign);
+    await expect(c.getByText("Je me tais : du son sort des haut-parleurs")).toBeVisible();
+    const after = bar.getBoundingClientRect();
+    await expect([after.left, after.width]).toEqual([before.left, before.width]);
+    await userEvent.click(sign);
+    await userEvent.unhover(sign);
+    sign.blur();
+    await waitFor(() => expect(c.queryByText("Je me tais : du son sort des haut-parleurs")).toBeNull());
+  },
+};
+
 /** Tâches d'un agent, au clic sur son avatar : ce qu'il fait, où il en est, « Ouvrir » et « Fermer » (D-709). */
 export const TachesDUnAgent: StoryObj<typeof FloatingTasks> = {
   args: {

@@ -5525,3 +5525,12 @@
 - Raison : un agent lié à un service (Telegram, Gmail, Jira) doit pouvoir porter le logo de la marque, et chaque agent sa couleur. Demande de l'utilisateur, maquette validée le 2026-12-22 (dépôt Alfred, output/personnalisation-agent/).
 - Options écartées : image qui remplit le cercle (`src`) : un logo carré est rogné ; logo sur le fond de la pastille : une marque sombre disparaît ; couleur libre : hors des teintes d'identité (D-466).
 - Validation : docs/validation/components/Personnalisation-agent-v1/ (captures de la maquette d’Alfred, validée par l’utilisateur le 2026-12-22)
+
+## D-723 — Voix coupée dans la barre de la pastille
+- Date : 2026-12-22
+- Portée : FloatingPill
+- Décision : `muted` (la raison, en texte) : un haut-parleur barré au bout de la barre. La raison se lit au survol, au focus ou au clic (épinglée), dans une bulle au-dessus de la barre, sur son bord de fin, à la surface de la pastille. La bulle est dans le flux : la fenêtre de la pastille, ajustée à son contenu, la garde ; elle ne dépasse pas la largeur de la barre, qui ne bouge pas. La barre est toujours enveloppée dans la même pile (`data-floating-bar`) : la voix qui se coupe ou revient ne remonte pas la barre. Nouvelle icône interne `VolumeX`.
+- Raison : demande de l'utilisateur du 2026-12-22 (Alfred se taisait pendant un son sans le dire) ; maquette validée par l'utilisateur.
+- Options écartées : `Tooltip` (en couche du dessus, coupé par la fenêtre ajustée au contenu) ; `title` natif (absent d'un panneau non activant sous macOS) ; la raison sur la carte de la réponse (ne dit rien quand Alfred n'a rien à dire).
+- Validation : docs/validation/components/FloatingPill-v11-voix-coupee.html
+

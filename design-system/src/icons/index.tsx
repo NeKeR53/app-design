@@ -87,6 +87,7 @@ export const ICON_NAMES = [
   "Folder",
   "GitCommit",
   "GitPullRequest",
+  "VolumeX",
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -494,4 +495,9 @@ export const GitCommit = icon(<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 12h
 export const GitPullRequest = icon(
   <path d="M18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM13 6h3a2 2 0 0 1 2 2v7M6 9v12" />,
   "GitPullRequest",
+);
+/** Voix coupée : l'assistant se tait (FloatingPill, D-723). */
+export const VolumeX = icon(
+  <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM22 9l-6 6M16 9l6 6" />,
+  "VolumeX",
 );
