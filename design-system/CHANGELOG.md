@@ -4,6 +4,12 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.15.1] — 2026-12-23
+
+### Corrigé
+- `Companion` : 8 px entre la phrase d'une bulle et son contenu, même sans `lead`.
+- `Companion` : Échap marque la touche comme traitée (`preventDefault`) ; une app qui l'écoute aussi sur la fenêtre ne ferme plus deux fois.
+
 ## [7.15.0] — 2026-12-22
 
 ### Ajouté

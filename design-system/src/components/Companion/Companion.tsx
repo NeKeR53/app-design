@@ -597,7 +597,7 @@ function Ask({
           {state.question}
           {state.content && (
             // biome-ignore lint/a11y/noNoninteractiveTabindex: zone qui défile, lue au clavier.
-            <div className="socle-cp-content" tabIndex={0}>
+            <div className="socle-cp-content" data-alone={state.lead || state.question ? undefined : ""} tabIndex={0}>
               {state.content}
             </div>
           )}
@@ -811,7 +811,10 @@ function CompanionView({ name, place, state, face, isWorking = false, onFace, on
   });
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Escape" && !event.nativeEvent.isComposing) onDismiss?.();
+    if (event.key !== "Escape" || event.nativeEvent.isComposing || !onDismiss) return;
+    // Traitée ici : l'app qui écoute aussi la fenêtre ne ferme pas deux fois.
+    event.preventDefault();
+    onDismiss();
   };
   const mark = face ?? <Tuxedo />;
   return (
