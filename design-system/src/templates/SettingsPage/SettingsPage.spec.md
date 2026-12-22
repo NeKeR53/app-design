@@ -65,7 +65,8 @@ Ne pas l'utiliser pour :
 |---|---|---|---|
 | `id` | `string` | — (obligatoire) | Identifiant stable. |
 | `title` | `string` | aucun | Titre de la section (`h3`). |
-| `description` | `string` | aucune | Une phrase sous le titre. |
+| `hint` | `string` | aucune | Une explication, dans l'info-bulle d'un « ? » après le titre ; il faut un `title` (D-810). Une section qui porte le nom de sa rubrique n'affiche pas son titre : son « ? » suit celui de la rubrique. |
+| `description` | `string` | aucune | Un fait qui change, en note sous les lignes : un compte, une panne. Pas une explication (D-810). |
 | `actions` | `Action[]` | aucune | Actions de la section, `ActionBar` zone `section` (D-113, D-206). |
 | `settings` | `Setting[]` | `[]` | Les lignes. |
 | `emptyMessage` | `string` | aucun | Phrase affichée quand `settings` est vide (D-206). |

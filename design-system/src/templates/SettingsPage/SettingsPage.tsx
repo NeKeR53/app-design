@@ -19,6 +19,7 @@ import { Badge, type StatusTone } from "../../components/Badge/Badge";
 import { Toggle } from "../../components/Toggle/Toggle";
 import { TextInput } from "../../components/TextInput/TextInput";
 import { Check, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleInfo, ExternalArrow, RotateCcw } from "../../icons";
+import { HintMark } from "../../lib/hintMark";
 import { hueStyle, type Hue } from "../../lib/hue";
 import { useConfirmFn } from "../../lib/confirm";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
@@ -199,6 +200,9 @@ export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSettin
 export interface SettingsSection {
   id: string;
   title?: string;
+  /** Une explication, dans l'info-bulle d'un « ? » après le titre (D-810). La plupart des titres n'en ont pas. */
+  hint?: string;
+  /** Un fait qui change, sous les lignes : un compte, une panne. Pas une explication : `hint` (D-810). */
   description?: string;
   /** Actions de la section, à droite du titre (D-113, D-206). */
   actions?: Action[];
@@ -1007,11 +1011,15 @@ function SkeletonLine({ width }: { width: number }) {
   );
 }
 
-function Section({ section, narrow }: { section: SettingsSection; narrow: boolean }) {
+/** Une section qui porte le nom de sa rubrique n'écrit pas son titre une seconde fois (D-810). */
+const repeatsCategory = (section: SettingsSection, category: SettingsCategory) => !section.advanced && section.title === category.label;
+
+function Section({ section, narrow, untitled = false }: { section: SettingsSection; narrow: boolean; untitled?: boolean }) {
   const m = useMessages();
   const notify = useNotify();
   const settings = section.settings ?? [];
-  const hasHead = Boolean(section.title || section.actions?.length);
+  const shownTitle = untitled ? undefined : section.title;
+  const hasHead = Boolean(shownTitle || section.actions?.length);
   const empty = settings.length === 0 && section.emptyMessage && !section.content;
   const hasIsland = section.isLoading || settings.length > 0 || Boolean(empty);
   // La phrase de la section suit son groupe, en note (D-673) ; sans groupe, elle suit le titre.
@@ -1022,7 +1030,10 @@ function Section({ section, narrow }: { section: SettingsSection; narrow: boolea
     <section className={cx("mt-6 first:mt-0", offscreenSection)} aria-label={section.title}>
       {hasHead && (
         <div className="flex min-h-(--btn-h-sm) items-end gap-3 px-(--island-px) pb-1.5">
-          <div className="min-w-0 flex-1">{section.title && <h3 className="m-0 text-sm font-semibold text-fg-2">{section.title}</h3>}</div>
+          <div className="flex min-w-0 flex-1 items-center gap-x-1">
+            {shownTitle && <h3 className="m-0 text-sm font-semibold text-fg-2">{shownTitle}</h3>}
+            {shownTitle && section.hint && <HintMark text={section.hint} />}
+          </div>
           {section.actions?.length ? (
             <ActionBar
               actions={section.actions}
@@ -1113,7 +1124,7 @@ function CategoryBody({ category, narrow }: { category: SettingsCategory; narrow
   return (
     <>
       {essential.map((s) => (
-        <Section key={s.id} section={s} narrow={narrow} />
+        <Section key={s.id} section={s} narrow={narrow} untitled={repeatsCategory(s, category)} />
       ))}
       {advanced.length > 0 && (
         // Repli « Avancé » (D-643) : en bas, replié par défaut, mémorisé par rubrique ; ses sections ne sont créées
@@ -1176,13 +1187,18 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
 /** En-tête d'une rubrique (D-675) : tuile, titre, intro, état ou progression, centrés. */
 function CategoryHeader({ category, titleId, back }: { category: SettingsCategory; titleId: string; back: ReactNode }) {
   const tone = category.status?.tone ?? "neutral";
+  // Le « ? » d'une section sans titre visible suit le titre de la rubrique (D-810).
+  const hint = category.sections.find((s) => repeatsCategory(s, category))?.hint;
   return (
     <header className="mb-6 flex flex-col items-center text-center">
       {back && <div className="mb-1 self-start">{back}</div>}
       <IconTile icon={category.icon} hue={category.hue} size="lg" />
-      <h2 id={titleId} className="m-0 mt-3 text-2xl font-bold tracking-[-0.01em] [overflow-wrap:anywhere]">
-        {category.label}
-      </h2>
+      <div className="mt-3 flex items-center gap-1">
+        <h2 id={titleId} className="m-0 text-2xl font-bold tracking-[-0.01em] [overflow-wrap:anywhere]">
+          {category.label}
+        </h2>
+        {hint && <HintMark text={hint} />}
+      </div>
       {category.intro && <p className="m-0 mt-1.5 max-w-[52ch] text-md text-fg-2">{category.intro}</p>}
       {category.progress ? (
         <ProgressRing done={category.progress.done} total={category.progress.total} />

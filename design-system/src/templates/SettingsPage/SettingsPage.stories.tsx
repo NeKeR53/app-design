@@ -509,7 +509,7 @@ function assistantGroups(h: Partial<Record<string, (...a: never[]) => unknown>> 
             {
               id: "services",
               title: "Services",
-              description: "Les fournisseurs branchés sur cet appareil.",
+              hint: "Les fournisseurs branchés sur cet appareil.",
               isLoading: Boolean(over.checking),
               ...(over.statusColumn ? { statusColumn: true } : {}),
               settings: over.statusColumn
@@ -527,7 +527,7 @@ function assistantGroups(h: Partial<Record<string, (...a: never[]) => unknown>> 
             {
               id: "defaults",
               title: "Par défaut",
-              description: "Pour toute nouvelle conversation ; chacune peut les changer.",
+              hint: "Pour toute nouvelle conversation ; chacune peut les changer.",
               settings: [
                 {
                   type: "selects",
@@ -554,7 +554,7 @@ function assistantGroups(h: Partial<Record<string, (...a: never[]) => unknown>> 
             {
               id: "autonomy",
               title: "Autonomie",
-              description: "Ce que l'assistant fait sans vous demander.",
+              hint: "Ce que l'assistant fait sans vous demander.",
               settings: [
                 {
                   type: "choice",
@@ -741,7 +741,7 @@ export const SectionEnChargement: Story = {
     await expect(within(services).getByRole("status", { name: "Chargement des réglages" })).toHaveAttribute("aria-busy", "true");
     await expect(within(services).queryByText("Fournisseur A")).not.toBeInTheDocument();
     // Sa phrase reste : la page ne bouge pas à l'arrivée des lignes.
-    await expect(within(services).getByText("Les fournisseurs branchés sur cet appareil.")).toBeInTheDocument();
+    await expect(within(services).getByRole("button", { name: "Les fournisseurs branchés sur cet appareil." })).toBeInTheDocument();
     await expect(c.getByRole("radiogroup", { name: "Autonomie par défaut" })).toBeInTheDocument();
   },
 };
@@ -812,7 +812,7 @@ function ShortcutBox({ onChange, onAppKey }: { onChange: (id: string, v: string 
             {
               id: "app",
               title: "Application",
-              description: "Cliquez sur un raccourci, puis appuyez sur les touches.",
+              hint: "Cliquez sur un raccourci, puis appuyez sur les touches.",
               settings: Object.keys(keys).map((id) => ({
                 type: "shortcut" as const,
                 id,
@@ -1109,6 +1109,48 @@ function fullGroups(): SettingsGroup[] {
     },
   ];
 }
+
+/**
+ * Une section du même nom que sa rubrique ne l'écrit pas une seconde fois ; son « ? » suit le titre de la rubrique,
+ * et elle garde son nom pour les lecteurs d'écran (D-810).
+ */
+export const NomEcritUneFois: Story = {
+  render: () => (
+    <Box height={420}>
+      <SettingsPage
+        groups={[
+          {
+            id: "g",
+            categories: [
+              {
+                id: "memory",
+                label: "Mémoire",
+                icon: <Server />,
+                sections: [
+                  {
+                    id: "memory",
+                    title: "Mémoire",
+                    hint: "Ce que l'assistant retient d'une conversation à l'autre.",
+                    settings: [{ type: "switch", id: "x", label: "Retenir les échanges", value: true, onChange: () => {} }],
+                  },
+                  { id: "sources", title: "Sources", settings: [{ type: "switch", id: "y", label: "Documents", value: true, onChange: () => {} }] },
+                ],
+              },
+            ],
+          },
+        ]}
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getAllByRole("heading", { name: "Mémoire" })).toHaveLength(1);
+    await expect(c.getByRole("heading", { name: "Sources" })).toBeInTheDocument();
+    const section = c.getAllByRole("region", { name: "Mémoire" }).at(-1)!;
+    await expect(within(section).getByRole("switch", { name: "Retenir les échanges" })).toBeInTheDocument();
+    await expect(c.getByRole("button", { name: "Ce que l'assistant retient d'une conversation à l'autre." })).toBeInTheDocument();
+  },
+};
 
 /**
  * `content` d'une rubrique (D-644) : une liste qu'on cherche prend toute la zone de la rubrique, avec son propre
