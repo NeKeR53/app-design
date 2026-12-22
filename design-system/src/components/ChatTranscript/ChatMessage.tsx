@@ -138,7 +138,7 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
         aria-busy={pending === "sending" || undefined}
         className={cx(
           "group/msg relative font-sans [overflow-wrap:anywhere]",
-          user ? "ms-auto mt-2 mb-7 w-fit max-w-[80%]" : "pt-1.5 pb-6 text-md leading-[1.6] text-fg",
+          user ? "ms-auto mt-2 mb-7 w-fit max-w-[80%]" : "pt-1.5 pb-7 text-md leading-[1.6] text-fg",
         )}
       >
         {user ? (

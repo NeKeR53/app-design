@@ -154,7 +154,7 @@ function ChatPageView({
               "box-border flex w-[calc(100%-var(--chat-scrollbar))] shrink-0 flex-col gap-2",
               container
                 ? "px-3 pb-2"
-                : "ml-[max(0px,calc((100%-var(--chat-scrollbar)-776px)/2))] max-w-[calc(720px+56px)] px-7 pb-2",
+                : "ml-[max(0px,calc((100%-var(--chat-scrollbar)-776px)/2))] max-w-[calc(720px+56px)] px-7 pb-2 @max-[480px]:px-4",
             )}
           >
             {alerts && <div className="flex flex-col gap-2 empty:hidden">{alerts}</div>}

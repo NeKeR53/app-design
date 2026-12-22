@@ -1,6 +1,6 @@
 # ChatMessage
-Statut : validé (2026-11-23) — Version : depuis la version qui suit 1.0.0
-Validation : docs/validation/components/Chat-v1.html (Q8 A, actions près du texte ; Q11 A) ; docs/validation/components/ChatMessage-v2.html (états d'envoi, D-442) ; docs/validation/components/ChatMessage-v3.html (envoi sans roue, D-457)
+Statut : validé (2026-12-22) — Version : bulle bordée, espaces resserrés depuis 8.0.0
+Validation : validé par l'utilisateur le 2026-12-22 (maquette) — dépôt Alfred, output/socle-nouveau/ (`6-conversation.png`) ; docs/validation/components/Chat-v1.html (Q8 A, actions près du texte ; Q11 A) ; docs/validation/components/ChatMessage-v2.html (états d'envoi, D-442) ; docs/validation/components/ChatMessage-v3.html (envoi sans roue, D-457)
 
 ## Rôle
 Un message d'une conversation dans `ChatTranscript` : la bulle de l'utilisateur ou la réponse de l'assistant, avec ses pièces jointes et ses actions (D-375).
@@ -11,7 +11,7 @@ Ne pas l'utiliser pour :
 ## Anatomie
 1. Pièces jointes (facultatif) : au-dessus de la bulle, alignées comme elle, espacées de 8 px.
 2. Corps (obligatoire, sauf un message de l'utilisateur fait seulement de pièces jointes : pas de bulle, D-615) :
-   - utilisateur : bulle à droite, 85 % de la colonne au plus, `--surface-side`, rayon `--radius-md`, marges 8 × 12 px, texte `--fs-md`, retours à la ligne gardés ;
+   - utilisateur : bulle à droite, 80 % de la colonne au plus, fond `--bubble`, filet `--line`, rayon `--radius-md`, marges 7 × 12 px, texte `--fs-md`, retours à la ligne gardés ;
    - assistant : sans bulle, pleine largeur, texte `--fs-md`, interligne 1,6 (l'app passe `Markdown`).
 3. Sources (facultatif, assistant seulement) : `SourceList`, 8 px sous le texte (D-411).
 4. Rangée d'actions (facultatif) : `actions` (un `MessageActions`) puis `meta` en `--fg-3`, `--fs-sm`.
@@ -21,8 +21,8 @@ Ne pas l'utiliser pour :
 ## Variantes
 | Rôle | Rendu |
 |---|---|
-| `user` | Bulle à droite ; marges 16 px au-dessus, 28 px dessous. |
-| `assistant` | Texte pleine largeur ; marges internes 12 px au-dessus, 28 px dessous. |
+| `user` | Bulle à droite ; marges 8 px au-dessus, 28 px dessous (la place des actions). |
+| `assistant` | Texte pleine largeur ; marges internes 6 px au-dessus, 28 px dessous (la place des actions). |
 
 ## Options
 | Option | Type | Défaut | Description |
@@ -56,14 +56,14 @@ Ne pas l'utiliser pour :
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
-| Bulle de l'utilisateur à droite, 85 % au plus, `--surface-side`, rayon 8 px | verrouillé | `Utilisateur` |
+| Bulle de l'utilisateur à droite, 80 % au plus, `--bubble`, rayon 6 px | verrouillé | `Utilisateur` |
 | Actions de l'utilisateur 4 px sous la bulle, à droite ; pièces jointes au-dessus | verrouillé | `Utilisateur` |
 | Actions de l'assistant dans sa marge basse, à gauche, 4 px sous le texte | verrouillé | `Assistant` |
 | Actions visibles au survol et dès que le focus entre dans le message | verrouillé | `ActionsAuFocus` |
 | « Modifier » remplace le corps par un champ (voir `MessageActions`) | réglable par l'app (`onEdit`) | `Modifier` |
 | Sources sous le texte de la réponse, 8 px d'écart (D-411) | réglable par l'app (`sources`) | `AvecSources` |
 | Un message pas encore remis garde sa rangée affichée, sans survol, et dit son état par une icône avant `meta` (D-442) | réglable par l'app (`delivery`) | `EtatsDEnvoi` |
-| Un message qui part ne fait pas tourner de roue : une seule roue dans le relevé, celle de `WorkStatus` (D-457) | verrouillé | `EtatsDEnvoi`, `ChatTranscript` › `EnvoiSansRoue` |
+| Un message qui part ne fait pas tourner de roue : un seul signe de travail dans le relevé, les neuf carrés (D-457) | verrouillé | `EtatsDEnvoi`, `ChatTranscript` › `EnvoiSansRoue` |
 | Sans texte, pas de bulle : les pièces jointes forment le message, et passent seules des pointillés au plein (D-615) | verrouillé | `PiecesSeules` |
 | Un message en file se modifie, part tout de suite ou se retire depuis sa rangée (D-442) | réglable par l'app (`onEdit`, `onSendNow`, `onRemove` de `MessageActions`) | `MessageEnFile` |
 
@@ -82,13 +82,13 @@ Tab entre dans la barre d'actions du message (un seul arrêt) ; voir `MessageAct
 - La rangée cachée reste dans l'ordre du focus : le focus la rend visible (2.4.7, 2.4.11).
 
 ## Taille d'écran
-Sur écran tactile, actions toujours visibles. La bulle garde 85 % au plus.
+Sur écran tactile, actions toujours visibles. La bulle garde 80 % au plus.
 
 ## Erreurs
 L'état « Non envoyé » passe par `delivery="failed"` et `meta` ; la cause et « Réessayer » vont dans un `Alert` sous le message, dans le relevé.
 
 ## Placement
-Dans `ChatTranscript` seulement. Avec `MessageQueue` `stack`, un message en file ne se montre pas dans le relevé : il y entre quand il part, en pointillés (D-443). Avec `list`, les messages en file (`delivery="queued"`, déconseillé) se placent à la fin du relevé, dans l'ordre de la file (D-442).
+Dans `ChatTranscript` seulement. Un message en attente est dans `MessageQueue`, pas dans le relevé : il y entre quand il part, en pointillés (D-443, D-744).
 
 ## Composition
 Contient `Button` (modification) et les icônes internes `Clock` et `CircleAlert` (états d'envoi). Reçoit `MessageActions`, `Markdown`, `AttachmentChip`, `SourceList`.
@@ -97,7 +97,7 @@ Contient `Button` (modification) et les icônes internes `Clock` et `CircleAlert
 Avec `SocleProvider color="tinted"` : bulle de l'utilisateur en accent à 12 % (D-469). Sans elle, rendu inchangé.
 
 ## Décisions
-D-375, D-411, D-442, D-443, D-457, D-461
+D-375, D-411, D-442, D-443, D-457, D-461, D-749
 
 ## Questions ouvertes
 Aucune.

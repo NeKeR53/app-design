@@ -21,7 +21,7 @@ Ne pas l'utiliser pour :
 | Variante | Usage |
 |---|---|
 | `field` (défaut) | Champ seul dans une page (commentaire, note). |
-| `plain` | Dans un conteneur qui porte le cadre : `ChatComposer`. Une ligne de 20 px dans 28 px, texte `--fs-lg`, 240 px au plus. |
+| `plain` | Dans un conteneur qui porte le cadre : `ChatComposer`. Une ligne de 22 px dans 32 px, texte `--fs-md` + 1 px, 240 px au plus. |
 
 ## Options
 | Option | Type | Défaut | Description |

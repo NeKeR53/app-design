@@ -1,16 +1,16 @@
 # WorkSummary
-Statut : validé (2026-11-23) — Version : depuis la version qui suit 1.0.0
-Validation : docs/validation/components/Chat-v1.html (Q7 A)
+Statut : validé (2026-12-22) — Version : ligne de travail depuis 8.0.0
+Validation : validé par l'utilisateur le 2026-12-22 (maquette) — dépôt Alfred, output/socle-nouveau/ (`6-conversation.png`)
 
 ## Rôle
-Résumé du travail d'un tour terminé : « A travaillé pendant 42 s · 4 outils appelés », replié ; il s'ouvre sur les outils. La réponse de l'agent reste visible, hors du résumé (D-376).
+Travail d'un tour fini, avec les messages écrits entre les actions, sur une ligne (D-741). La réponse de l'agent reste visible, dehors.
 Ne pas l'utiliser pour :
-- le travail en cours : prendre `ActivityGroup` et `WorkStatus` ;
-- un bloc repliable sans rapport avec un agent : prendre `Accordion`.
+- le travail en cours : prendre `ActivityGroup` ou `WorkStatus` ;
+- un bloc repliable sans agent : prendre `Accordion`.
 
 ## Anatomie
-1. Titre (obligatoire) : titre d'`Accordion` (`--fs-sm`, `--fg-3`, chevron de 12 px).
-2. Contenu (si fourni) : outils et messages intermédiaires, créés à l'ouverture.
+1. La ligne d'`ActivityGroup` finie : une icône et un nombre par sorte, les échecs, la durée.
+2. Contenu (à l'ouverture) : `ActivityGroup` et messages, à droite d'un trait `--track`.
 
 ## Variantes
 Aucune.
@@ -19,49 +19,50 @@ Aucune.
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `durationMs` | `number` | — (obligatoire) | Durée du travail. |
-| `toolCount` | `number` | — (obligatoire) | Nombre d'outils appelés. |
-| `children` | `ReactNode` | aucun | Travail replié ; sans lui, le résumé est un texte simple. |
-| `defaultExpanded` | `boolean` | `false` | Déplié au premier affichage. |
+| `items` | `{ kind?, status? }[]` | — (obligatoire) | Actions du tour, comptées par sorte. Remplace `toolCount`. |
+| `children` | `ReactNode` | aucun | Travail replié. Sans lui, la ligne ne s'ouvre pas. |
+| `defaultExpanded` | `boolean` | `false` | Ouvert au premier affichage. |
 
 ## Exclus
-- La réponse finale n'entre pas dans le résumé.
+- La réponse finale n'y entre pas.
+- Pas de phrase visible (« A travaillé pendant… ») : elle est le nom lu.
 - Pas de `className` ni de `style`.
 
 ## États
-Ceux d'`Accordion` ; sans contenu, texte simple en `--fg-3`.
+Ceux de la ligne d'`ActivityGroup`.
 
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
-| Replié par défaut ; clic, Entrée ou Espace l'ouvrent | verrouillé | `Replie` |
-| Sans contenu, pas de bouton | verrouillé | `SansOutil` |
+| Fermé par défaut ; clic, Entrée ou Espace l'ouvrent | verrouillé | `Replie` |
+| Sans contenu, pas de bouton | verrouillé | `SansContenu` |
 
 ## Contenu
-Texte interne (i18n), durée à la seconde : « A travaillé pendant 1 min 4 s · 1 outil appelé ».
+Sans texte propre.
 
 ## Densité
-Celle d'`Accordion`.
+28 px dans les deux densités.
 
 ## Clavier
-Celui d'`Accordion`.
+Tab atteint la ligne ; Entrée ou Espace l'ouvre.
 
 ## Accessibilité
-Celle d'`Accordion` : bouton avec `aria-expanded`, contenu nommé par le titre.
+Bouton avec `aria-expanded`, nommé « A travaillé pendant 42 s · 4 outils appelés ».
 
 ## Taille d'écran
 Identique.
 
 ## Erreurs
-Sans objet : un outil en échec est compté dans le résumé de son `ActivityGroup` (D-471).
+Les échecs sont comptés en rouge sur la ligne.
 
 ## Placement
-Dans `ChatTranscript`, au-dessus de la réponse finale d'un tour terminé.
+Dans `ChatTranscript`, au-dessus de la réponse finale.
 
 ## Composition
-`Accordion`.
+La ligne interne d'`ActivityGroup`.
 
 ## Décisions
-D-320, D-376
+D-741. Remplacées : D-320, D-376.
 
 ## Questions ouvertes
 Aucune.

@@ -5680,3 +5680,82 @@
 - Raison : la fenêtre couvre un coin de l'écran : elle ne doit gêner ni la souris ni la batterie.
 - Options écartées : une fenêtre redimensionnée à chaque phrase (elle clignote sous Windows)
 - Validation : stories `Repos`, `Phrase`, `Demande`, `BeaucoupDAgents`.
+
+## D-740 — Neuf carrés : un agent travaille
+- Date : 2026-12-22
+- Portée : WorkSquares (nouveau), WorkStatus.
+- Décision : neuf petits carrés en accent remplacent la roue et la phrase « Réflexion en cours ». Leur mouvement dit ce que l'agent fait : réfléchir, chercher, lire, écrire, lancer, regarder, confier. Un seul par travail. Un mot reste seulement s'il apprend quelque chose.
+- Remplace : l'affichage de D-376.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : dépôt Alfred, output/socle-nouveau/ (`proposition.html`, `6-conversation.png`). Stories `WorkSquares`, `WorkStatus`.
+
+## D-741 — Le travail de l'agent tient sur une ligne
+- Date : 2026-12-22
+- Portée : ActivityGroup, AgentActivity, WorkSummary. Version majeure : `groupAbove` et `toolCount` retirés.
+- Décision : une ligne de 28 px, pour 3 actions comme pour 70. En cours : les neuf carrés, l'action, le temps ; l'action change au plus toutes les 600 ms. Fini : une icône et un nombre par sorte, les échecs en rouge, la durée. Un clic ouvre la liste, qui défile dans 212 px. Aucune case colorée, aucune autre animation au centre de la conversation.
+- Remplace : D-390, D-391, D-394, D-471, le seuil de D-376.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : dépôt Alfred, output/socle-nouveau/ (`proposition.html`, `6-conversation.png`). Stories `AgentActivity` › `EnCours`, `Fini`, `Echecs`.
+
+## D-742 — Tout ce qui attend est posé sur la saisie
+- Date : 2026-12-22
+- Portée : ChatDock (nouveau), ChatPage (`queue`), PlanTracker (`isPaused`, `onResume`, `durationMs`).
+- Décision : plan, messages en attente, question, saisie : un seul tenant, dans cet ordre. Le plan est une ligne : l'étape en cours et un petit carré par étape. Au survol, il s'agrandit vers le haut, par-dessus la conversation. Une étape finie se coche, puis la suivante monte.
+- Remplace : la présentation de D-610, D-650 et D-726.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : dépôt Alfred, output/socle-nouveau/ (`proposition.html`, `6-conversation.png`). Stories `ChatDock`, `PlanTracker`, `ChatPage` › `ToutSurLaSaisie`.
+
+## D-743 — Le visuel d'une action s'ouvre dans la conversation
+- Date : 2026-12-22
+- Portée : ActivityVisual (nouveau), AgentActivity (`visual`).
+- Décision : un clic sur une action ouvre ce qu'elle a donné, sous sa ligne, un seul à la fois, sans animation : lignes trouvées, texte lu ou écrit, essais, pages. Jamais dans un panneau ni un onglet à droite. L'objet s'ouvre ailleurs par un lien, dans le détail.
+- Remplace : l'objet en lien sur la ligne de D-384.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : dépôt Alfred, output/socle-nouveau/ (`proposition.html`, `6-conversation.png`). Story `AgentActivity` › `VisuelsSurPlace`.
+
+## D-744 — Messages en attente : une ligne chacun
+- Date : 2026-12-22
+- Portée : MessageQueue. Version majeure : `variant` retiré ; `queue` et `queuePlacement` de ChatComposer passent à ChatPage et ChatDock.
+- Décision : une ligne de 36 px par message, sous le plan. Envoyer maintenant, modifier et retirer sont toujours visibles. La ligne entière se tire. À son tour, le message devient une bulle.
+- Remplace : D-443 (pile), D-650, la file dans le cadre de D-373, D-442.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : dépôt Alfred, output/socle-nouveau/ (`proposition.html`, `6-conversation.png`). Stories `MessageQueue`.
+
+## D-745 — Une question courte tient sur une ligne
+- Date : 2026-12-22
+- Portée : ChoicePrompt (`isPrimary`).
+- Décision : un ou deux choix courts, sans détail : la question et ses boutons sur une ligne, posée sur la saisie. Sinon, la liste numérotée. Le titre « Question de l'agent » n'est plus écrit : la marque le dit.
+- Remplace : l'en-tête de D-377.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : dépôt Alfred, output/socle-nouveau/ (`proposition.html`, `6-conversation.png`). Story `ChoicePrompt` › `SurUneLigne`.
+
+## D-746 — La saisie : une barre seule
+- Date : 2026-12-22
+- Portée : ChatComposer (`voice`), ChatOptions.
+- Décision : une barre de 46 px, rayon 10 px : « + », texte, dictée, envoi. Pendant une dictée, l'onde de la voix remplace le texte. « Arrêter » est un carré rouge. Dessous, à gauche où l'agent travaille (dossier, branche), à droite comment (modèle, réflexion, permission).
+- Remplace : « Arrêter » sans fond (D-654), pour ce bouton.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : dépôt Alfred, output/socle-nouveau/ (`proposition.html`, `6-conversation.png`). Stories `ChatComposer` › `Anatomie`, `Arreter`, `VoixEntendue`.
+
+## D-747 — Repères de mes messages
+- Date : 2026-12-22
+- Portée : ChatTranscript (`marks`), ChatPage.
+- Décision : un trait par message de l'utilisateur, dans la marge de gauche ; l'endroit lu est marqué. Le survol ouvre la liste ; un clic remonte au message. Alt + flèches passent de l'un à l'autre, depuis toute la page.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : dépôt Alfred, output/socle-nouveau/ (`proposition.html`, `6-conversation.png`). Stories `ChatTranscript` › `Reperes`, `ChatPage` › `RemonterAMesMessages`.
+
+## D-748 — Revenir en bas, sans cacher le texte ni sauter
+- Date : 2026-12-22
+- Portée : ChatTranscript (`isWorking`).
+- Décision : le bouton est dans la marge de droite, dès que l'utilisateur a remonté. Il porte les neuf carrés si l'agent travaille. Ouvrir une ligne de travail la garde sous le pointeur : la page ne saute pas. La zone de reprise du suivi reste celle de D-396.
+- Remplace : la pastille centrée « Nouveaux messages ».
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : dépôt Alfred, output/socle-nouveau/ (`proposition.html`, `6-conversation.png`). Stories `ChatTranscript` › `RevenirEnBas`, `OuvrirSansSaut`.
+
+## D-749 — Conversation : colonne de 720 px, bulle bordée
+- Date : 2026-12-22
+- Portée : ChatMessage, ChatTranscript, ChatPage.
+- Décision : colonne de 720 px (760), marges de 28 px (16). La bulle de l'utilisateur a un filet et 80 % de la largeur au plus. Les espaces entre messages sont resserrés à la place de leurs actions.
+- Remplace : les mesures de D-375 et de D-382.
+- Raison : validé par l'utilisateur le 2026-12-22 (maquette).
+- Validation : dépôt Alfred, output/socle-nouveau/ (`proposition.html`, `6-conversation.png`). Story `ChatPage` › `ConversationComplete`.

@@ -148,17 +148,17 @@ function PlanTrackerView({ steps, label, isPaused = false, onResume }: PlanTrack
               style={{ height: STEP }}
             >
               <StepMark status={step.status} isPaused={isPaused} label={statusLabel[step.status]} />
-              <span className={cx("min-w-0 flex-1 truncate", index === row && !open && "pe-36")} title={step.label}>
+              <span className={cx("min-w-0 flex-1 truncate", index === row && !open && "pe-36 @max-[480px]:pe-16")} title={step.label}>
                 {step.label}
               </span>
-              <span className={cx("min-w-11 text-end text-sm font-normal text-fg-2 tabular-nums", resumable && "invisible")}>{step.durationMs ? m.workDuration(Math.round(step.durationMs / 1000)) : ""}</span>
+              <span className={cx("min-w-11 text-end text-sm font-normal text-fg-2 tabular-nums", resumable && "invisible", !open && "@max-[480px]:hidden")}>{step.durationMs ? m.workDuration(Math.round(step.durationMs / 1000)) : ""}</span>
             </li>
           ))}
         </ol>
       </div>
       {/* Avancement : un petit carré par étape, sur la ligne repliée seulement. */}
       {!open && !resumable && (
-        <span aria-hidden="true" data-plan-progress="" className="pointer-events-none absolute right-[76px] bottom-4 flex max-w-32 gap-[3px]">
+        <span aria-hidden="true" data-plan-progress="" className="pointer-events-none absolute right-[76px] bottom-4 flex max-w-32 gap-[3px] @max-[480px]:right-3.5 @max-[480px]:max-w-14">
           {steps.map((step, index) => (
             <span key={step.id ?? index} data-status={index === row && step.status !== "done" ? "in_progress" : step.status} className="socle-plan-segment" />
           ))}

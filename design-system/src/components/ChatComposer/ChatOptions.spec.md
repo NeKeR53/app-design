@@ -1,9 +1,9 @@
 # ChatOptions
-Statut : validé (2026-11-23) — Version : prochaine version mineure (non publiée)
-Validation : docs/validation/components/Chat-v1.html (Q2 A, sans le résumé Git dans Socle) ; docs/validation/components/ChatModelChoice-v1.html (D-450, par délégation de l'utilisateur, 2026-12-01)
+Statut : validé (2026-12-22) — Version : dossier à gauche, modèle à droite depuis 8.0.0
+Validation : validé par l'utilisateur le 2026-12-22 (maquette) — dépôt Alfred, output/socle-nouveau/ (`6-conversation.png`) ; docs/validation/components/Chat-v1.html (Q2 A, sans le résumé Git dans Socle) ; docs/validation/components/ChatModelChoice-v1.html (D-450, par délégation de l'utilisateur, 2026-12-01)
 
 ## Rôle
-Rangée de réglages sous `ChatComposer` : à gauche un état court, à droite les contrôles de la conversation (modèle, autonomie, jauge de contexte), en boutons texte.
+Rangée de réglages sous `ChatComposer` : à gauche où l'agent travaille (dossier, branche), à droite comment (modèle, réflexion, permission) (D-746).
 Ne pas l'utiliser pour :
 - une barre d'outils au-dessus d'un contenu : prendre `ActionBar` ;
 - des actions sur un message : prendre les actions de `ChatMessage`.
@@ -11,9 +11,9 @@ Ne pas l'utiliser pour :
 ## Anatomie
 1. **Emplacement gauche** (`start`, facultatif) : texte en `--fg-2`, coupé si la place manque.
 2. **Espace** qui pousse les contrôles à droite.
-3. **Contrôles** (`children`) : des `ChatOptionButton`, seuls ou en déclencheur d'un `DropdownMenu` ou d'un `Popover`, 4 px d'écart.
+3. **Contrôles** (`children`) : des `ChatOptionButton`, seuls ou en déclencheur d'un `DropdownMenu` ou d'un `Popover`, 2 px d'écart.
 
-`ChatOptionButton` : texte `--fs-sm`, hauteur `--btn-h-sm`, marges de 8 px, rayon `--radius-md`, sans bord ni fond ; icône facultative en `--fg-2` ; valeur secondaire en `--fg-3` (« Modèle avancé Moyen »).
+`ChatOptionButton` : texte `--fs-sm`, hauteur 28 px, marges de 8 px, rayon 6 px, sans bord ni fond ; icône facultative en `--fg-2` ; valeur secondaire en `--fg-3` (« Modèle avancé Moyen »).
 
 ## Variantes
 Une seule.
@@ -22,7 +22,7 @@ Une seule.
 `ChatOptions` :
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `start` | `ReactNode` | aucun | État à gauche (fichiers modifiés, dossier). Le résumé Git est fourni par l'app. |
+| `start` | `ReactNode` | aucun | Où l'agent travaille : des `ChatOptionButton` (dossier, branche). Jamais de résumé Git. |
 | `children` | `ReactNode` | aucun | Contrôles, alignés à droite. |
 | `label` | `string` | aucun | Nom du groupe (« Réglages de la conversation »). |
 
@@ -68,16 +68,16 @@ Stories : `Simulations › Choix du modèle (D-450)`, dont `NouvelAgentHarnais` 
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
-| 4 px sous le cadre de `ChatComposer`, une seule ligne, contrôles alignés à droite, `start` à gauche (D-371) | verrouillé | `ChatComposer` › `Options` |
+| 5 px sous le cadre de `ChatComposer`, une seule ligne, contrôles alignés à droite, `start` à gauche (D-371) | verrouillé | `ChatComposer` › `Options` |
 | Boutons sans bord ni fond ; `--hover` au survol et quand le menu est ouvert ; valeur en `--fg-3` (Q2 A) | verrouillé | `ChatComposer` › `Options` |
 | `ChatOptionButton` ouvre un `DropdownMenu` (`aria-expanded`) | verrouillé | `ChatComposer` › `Options` |
 
 ## Contenu
 - Texte d'un bouton : la valeur choisie, pas le nom du réglage (« Modèle avancé », pas « Modèle : avancé »).
-- `start` : quelques mots (« 3 fichiers modifiés »).
+- `start` : le nom du dossier, celui de la branche.
 
 ## Densité
-Hauteur `--btn-h-sm` : 26 px en web, 24 px en desktop.
+28 px dans les deux densités.
 
 ## Clavier
 Chaque bouton est un arrêt de Tab. Entrée ou Espace l'active ou ouvre son menu.
@@ -99,7 +99,7 @@ Juste sous `ChatComposer`, dans la même colonne, sans écart ajouté par l'app.
 `Button` de React Aria ; compatible avec `DropdownMenu`, `Popover` et `UsageRing`.
 
 ## Décisions
-D-001, D-101, D-371, D-450, D-557.
+D-001, D-101, D-371, D-450, D-557, D-746.
 
 ## Questions ouvertes
 Aucune.

@@ -1,80 +1,74 @@
 # WorkStatus
-Statut : validé (2026-11-23) — Version : depuis la version qui suit 1.0.0
-Validation : docs/validation/components/Chat-v1.html (Q7 A)
+Statut : validé (2026-12-22) — Version : neuf carrés depuis 8.0.0
+Validation : validé par l'utilisateur le 2026-12-22 (maquette) — dépôt Alfred, output/socle-nouveau/ (`6-conversation.png`)
 
 ## Rôle
-Ligne d'état pendant que l'agent travaille : l'étape en cours et le temps écoulé (D-376).
+L'agent travaille sans action en cours : il réfléchit, il écrit, il attend (D-740).
 Ne pas l'utiliser pour :
-- un chargement court sans étape : prendre `Spinner` ;
-- le résumé après le tour : prendre `WorkSummary`.
+- une suite d'actions en cours : `ActivityGroup` porte déjà les neuf carrés ; jamais les deux ensemble ;
+- un chargement : prendre `Spinner`.
 
 ## Anatomie
-1. Roue (obligatoire) : `Spinner` `sm`, décorative.
-2. Libellé (obligatoire) : l'étape, `--fs-md` en `--fg-2`.
-3. Temps écoulé (obligatoire) : « · depuis 12 s », chiffres tabulaires, mis à jour chaque seconde.
+1. `WorkSquares`, au mouvement de l'étape.
+2. Un mot, seulement s'il apprend quelque chose : `tool`, `approval`, ou `label`.
+3. Temps écoulé, `--fs-sm`, `--fg-3`, chiffres tabulaires.
 
 ## Variantes
-| Étape (`phase`) | Libellé |
-|---|---|
-| `thinking` | « Réflexion en cours » |
-| `tool` | « Outil en cours : X » |
-| `writing` | « Rédaction en cours » |
-| `approval` | « Autorisation requise » |
-| `working` (défaut) | « Travail en cours » |
+| `phase` | Mouvement | Texte |
+|---|---|---|
+| `thinking` | `turn` | Lu, pas écrit : « Réflexion en cours ». |
+| `writing` | `fill` | Lu, pas écrit : « Rédaction en cours ». |
+| `working` (défaut) | `turn` | Lu, pas écrit : « Travail en cours ». |
+| `tool` | `rise` | « Outil en cours : X ». |
+| `approval` | arrêté | « Autorisation requise ». |
 
 ## Options
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `phase` | `WorkPhase` | `"working"` | Étape. |
 | `toolName` | `string` | aucun | Nom de l'outil pour `tool`. |
-| `label` | `string` | aucun | Libellé propre à l'app ; remplace celui de `phase`. |
+| `label` | `string` | aucun | Libellé de l'app, toujours visible. |
 | `startedAt` | `number \| Date` | — (obligatoire) | Début du travail. |
 
 ## Exclus
-- Pas de barre d'avancement : la durée n'est pas connue.
 - Pas de bouton « Arrêter » : il est dans `ChatComposer`.
 - Pas de `className` ni de `style`.
 
 ## États
-Un seul état, qui change de libellé.
+Ceux des variantes.
 
 ## Comportement
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
-| Le temps écoulé avance chaque seconde : « 12 s », « 2 min 5 s », « 1 h 2 min 5 s » | verrouillé | `Etapes`, `Annonce` |
-| Seul le libellé est dans la région `status` : il est lu quand il change, pas à chaque seconde | verrouillé | `Annonce` |
+| Le mouvement dit l'étape ; le mot se voit seulement pour `tool`, `approval` et `label` | verrouillé | `Etapes` |
+| Le temps avance chaque seconde ; seul le nom de l'étape est annoncé | verrouillé | `Annonce` |
 
 ## Contenu
-`label` : un groupe nominal suivi de « en cours » ; pas de point final.
+`label` : quelques mots, sans point.
 
 ## Densité
-Marges 12 px au-dessus et dessous dans les deux densités.
+28 px dans les deux densités.
 
 ## Clavier
 Rien à atteindre.
 
 ## Accessibilité
-- Libellé dans `role="status"` (poli).
-- Temps écoulé dans `role="timer"` : non annoncé, lisible à la demande.
-- Roue cachée aux lecteurs d'écran.
+Nom de l'étape dans `role="status"` ; temps dans `role="timer"`, non annoncé.
 
 ## Taille d'écran
-Le temps passe à la ligne si la place manque.
+Le mot passe à la ligne si la place manque.
 
 ## Erreurs
 Sans objet.
 
 ## Placement
-En bas de `ChatTranscript`, sous le dernier outil, pendant la réponse seulement.
+En bas de `ChatTranscript`, pendant la réponse seulement.
 
 ## Composition
-`Spinner`.
-
-## Couleur teintée
-Avec `SocleProvider color="tinted"` : roue en accent (D-469). Sans elle, rendu inchangé.
+`WorkSquares`.
 
 ## Décisions
-D-360, D-376
+D-740. Remplacée : D-376.
 
 ## Questions ouvertes
 Aucune.
