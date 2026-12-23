@@ -93,6 +93,8 @@ export interface Notifications {
   remove(id: string): void;
   /** Vide le centre. */
   clear(): void;
+  /** Marque ces lignes comme lues et ferme leur toast : l'utilisateur les a lues ailleurs dans l'app (D-875). */
+  markRead(...ids: string[]): void;
   /** Marque toutes les lignes comme lues. */
   markAllRead(): void;
   /** Lignes du centre, la plus récente en premier. */
@@ -225,6 +227,11 @@ export function createNotifications(options: NotificationsOptions = {}): Notific
     },
     clear() {
       setItems([]);
+    },
+    markRead(...ids) {
+      const unread = (i: NotificationRecord) => !i.read && ids.includes(i.id);
+      if (items.some(unread)) setItems(items.map((i) => (unread(i) ? { ...i, read: true } : i)));
+      ids.forEach(dismiss);
     },
     markAllRead() {
       if (items.some((i) => !i.read)) setItems(items.map((i) => (i.read ? i : { ...i, read: true })));

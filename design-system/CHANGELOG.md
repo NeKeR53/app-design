@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.11.0] — 2026-12-23
+
+### Ajouté
+- `notifications.markRead(...ids)` : marque des lignes de la cloche comme lues, quand l'utilisateur les a lues ailleurs dans l'app (D-875).
+
 ## [9.10.1] — 2026-12-23
 
 ### Corrigé

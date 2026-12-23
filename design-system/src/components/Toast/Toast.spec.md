@@ -40,7 +40,7 @@ Options de `notify()` (sur la file ou par `useNotify()`) :
 | `source` | `string` | aucune | Origine, affichée dans le centre. |
 | `onOpen` | `() => void` | aucun | Ouvre l'élément lié depuis le centre (D-156). |
 
-`notify()` renvoie l'identifiant ; `notifications.dismiss(id)` ferme le toast.
+`notify()` renvoie l'identifiant ; `notifications.dismiss(id)` ferme le toast. `notifications.markRead(...ids)` marque des lignes de la cloche comme lues et ferme leur toast (D-875).
 
 Options de `createNotifications()` : `maxVisible` est fixé à 3 (D-154) ; `initial` et `onChange` servent la persistance (voir `NotificationCenter`, D-158).
 

@@ -134,6 +134,22 @@ export const Compteur: Story = {
   },
 };
 
+/** Lue ailleurs dans l'app : la ligne n'est plus comptée et son toast se ferme ; elle reste, avec son action (D-875). */
+export const LueAilleurs: Story = {
+  render: () => <Host initial={[]} />,
+  play: async () => {
+    await expect(bell()).toHaveAccessibleName("Notifications");
+    const mail = current.notify({ title: "Mail de Paul", action: { label: "Ouvrir", onAction: () => {} } });
+    current.notify({ title: "Relevé fait", toast: false });
+    await waitFor(() => expect(bell()).toHaveAccessibleName("Notifications, 2 non lues"));
+    await body().findByRole("alertdialog", { name: /Mail de Paul/ });
+    current.markRead(mail, "inconnue");
+    await waitFor(() => expect(bell()).toHaveAccessibleName("Notifications, 1 non lue"));
+    await waitFor(() => expect(body().queryByRole("alertdialog", { name: /Mail de Paul/ })).toBeNull());
+    await expect(current.getItems().map((i) => [i.title, i.read, Boolean(i.action)])).toEqual([["Relevé fait", false, false], ["Mail de Paul", true, true]]);
+  },
+};
+
 /** Ouvrir marque tout comme lu ; les points restent jusqu'à la fermeture ; Échap ferme et rend le focus (D-157). */
 export const Ouverture: Story = {
   render: () => <Host />,

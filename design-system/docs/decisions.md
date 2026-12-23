@@ -6680,3 +6680,12 @@
 - Raison : dans une feuille étroite, les colonnes s'écrasaient et les mots se coupaient lettre par lettre. Rien ne disait qu'il restait des colonnes, et le texte défilé touchait le titre.
 - Options écartées : réduire la police du tableau ; couper le texte avec des points de suspension, qui cache le contenu.
 - Validation : demande d'Alexandre du 2026-12-23, « tableau large » lisible ; story `TableauLarge`.
+
+## D-875 — Une notification lue ailleurs est lue dans la cloche
+- Date : 2026-12-23
+- Portée : Toast (`notifications.markRead`), NotificationCenter
+- Décision : `markRead(...ids)` marque les lignes données comme lues et ferme leur toast. La ligne et ses actions restent : la cloche est un historique.
+- Raison : une app peut montrer la même notification ailleurs, par exemple dans son assistant flottant. Sans cela, le compteur de la cloche annonçait encore ce que l'utilisateur venait de lire.
+- Options écartées : retirer la ligne (`remove`), qui perd l'historique ; tout marquer comme lu, qui cache les autres.
+- Compatibilité : une méthode de plus. Rien ne change sans elle.
+- Validation : défaut constaté dans Alfred pendant la refonte des notifications demandée par l'utilisateur
