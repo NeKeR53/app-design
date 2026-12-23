@@ -145,6 +145,8 @@ export const Pile: Story = {
   play: async () => {
     for (let k = 1; k <= 5; k++) current.notify({ title: `Élément ${k} traité`, duration: null });
     await waitFor(() => expect(toasts()).toHaveLength(3));
+    // Les cartes glissent vers leur place : on les mesure posées.
+    await Promise.allSettled(toasts().flatMap((t) => t.getAnimations().map((a) => a.finished)));
     const shown = toasts().map((t) => t.getBoundingClientRect().top);
     const names = toasts().map((t) => t.textContent ?? "");
     await expect(names.some((n) => n.includes("Élément 1"))).toBe(false);
@@ -261,6 +263,8 @@ export const TempsRestant: Story = {
 
     await userEvent.hover(error);
     await waitFor(() => expect(ring(success)).toHaveAttribute("data-held"));
+    // La pause prend effet à l'image suivante : on lit l'avancement une fois l'animation vraiment arrêtée.
+    await ring(success)?.querySelector("i")?.getAnimations()[0]?.ready;
     const stopped = progress(success);
     await wait(400);
     await expect(progress(success)).toBe(stopped);

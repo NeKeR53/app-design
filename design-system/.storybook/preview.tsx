@@ -27,8 +27,15 @@ const withTheme: Decorator = (Story, context) => {
   );
 };
 
+/** Un test mesure la vraie police : sans cette attente, une largeur change quand Inter remplace la police de secours. */
+const fontLoaded = async () => {
+  if (import.meta.env.MODE === "test") await document.fonts.load('400 14px "Inter Variable"');
+  return {};
+};
+
 const preview: Preview = {
   decorators: [withTheme],
+  loaders: [fontLoaded],
   globalTypes: {
     theme: {
       description: "Mode clair ou sombre",

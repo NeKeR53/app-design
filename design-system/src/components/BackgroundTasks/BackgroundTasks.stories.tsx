@@ -4,7 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ActivityGroup } from "../AgentActivity/AgentActivity";
 import { Copy } from "../../../.storybook/story-icons";
 import { Code } from "../Code/Code";
-import { type BackgroundTask, BackgroundTasks } from "./BackgroundTasks";
+import { type BackgroundTask, BackgroundTasks, type BackgroundTasksProps } from "./BackgroundTasks";
 
 const meta: Meta<typeof BackgroundTasks> = {
   title: "Composants/BackgroundTasks",
@@ -15,10 +15,17 @@ const meta: Meta<typeof BackgroundTasks> = {
 export default meta;
 type Story = StoryObj<typeof BackgroundTasks>;
 
-const ago = (seconds: number) => Date.now() - seconds * 1000;
+const LOADED = Date.now();
+const ago = (seconds: number) => LOADED - seconds * 1000;
+/** Les heures partent du montage, pas du chargement du fichier : sinon un poste chargé ajoute ses secondes. */
+function FromMount({ tasks, ...rest }: BackgroundTasksProps) {
+  const [late] = useState(() => Date.now() - LOADED);
+  return <BackgroundTasks {...rest} tasks={tasks.map((t) => ({ ...t, startedAt: Number(t.startedAt) + late }))} />;
+}
 
 /** Trois tâches en cours : la durée avance chaque seconde. */
 export const EnCours: Story = {
+  render: (args) => <FromMount {...args} />,
   args: {
     tasks: [
       { id: "1", kind: "command", title: "npm run dev -- --port 5173 --host 127.0.0.1", startedAt: ago(60), onStop: () => undefined },
