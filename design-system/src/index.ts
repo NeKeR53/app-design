@@ -446,6 +446,7 @@ export type {
   CompanionItem,
   CompanionPlace,
   CompanionProps,
+  CompanionRecording,
   CompanionState,
   CompanionTool,
   CompanionUndo,
@@ -524,6 +525,19 @@ export { ThemePreview } from "./components/ThemePreview/ThemePreview";
 export type { ThemePreviewProps } from "./components/ThemePreview/ThemePreview";
 export { LevelScale } from "./components/LevelScale/LevelScale";
 export type { LevelScaleProps, Level } from "./components/LevelScale/LevelScale";
+export { MeetingTime, MeetingTranscript } from "./components/MeetingTranscript/MeetingTranscript";
+export type {
+  MeetingAction,
+  MeetingPassage,
+  MeetingPhase,
+  MeetingSample,
+  MeetingSpeaker,
+  MeetingSummary,
+  MeetingTimeProps,
+  MeetingTranscriptProps,
+  MeetingView,
+} from "./components/MeetingTranscript/MeetingTranscript";
+export type { SoundMeter, SoundMeterReading } from "./lib/soundMeter";
 export { SoundWave } from "./components/SoundWave/SoundWave";
 export type { SoundWaveProps } from "./components/SoundWave/SoundWave";
 export { VoicePreview } from "./components/VoicePreview/VoicePreview";

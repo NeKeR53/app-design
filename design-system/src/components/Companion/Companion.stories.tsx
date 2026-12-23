@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ComponentProps, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Clock, FileText, Folder, Pencil, Square, Wrench } from "../../icons";
+import type { SoundMeter } from "../../lib/soundMeter";
 import { Companion, type CompanionAgent, type CompanionPlace, type CompanionState, agentSpots } from "./Companion";
 import type { CompanionSheet } from "./sheets";
 import { Tuxedo } from "./Tuxedo";
@@ -459,5 +460,131 @@ export const Visage: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getAllByRole("img")).toHaveLength(5);
+  },
+};
+
+/* ---------- Un enregistrement en cours (D-861) ---------- */
+
+function meterOf(elapsedMs: number) {
+  const listeners = new Set<() => void>();
+  let now = elapsedMs;
+  let reads = 0;
+  const meter: SoundMeter & { tick: (ms: number) => void } = {
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    read: () => ({ elapsedMs: now, levels: Array.from({ length: 64 }, (_, i) => 0.15 + 0.75 * Math.abs(Math.sin((i + reads++ / 640) * 0.55) * Math.sin(i * 0.23 + 1))) }),
+    tick: (ms) => {
+      now += ms;
+      for (const listener of listeners) listener();
+    },
+  };
+  return meter;
+}
+const recordingOf = (meter: SoundMeter, phase: "opening" | "on" | "muted" = "on") => ({ phase, meter, label: "Réunion : Chantier de la médiathèque", onStop: fn() });
+const signOf = (root: HTMLElement) => root.querySelector<HTMLElement>(".socle-cp-sign") as HTMLElement;
+
+/** Au repos : arrêter, la durée, une petite onde, le visage pile sur l'icône. La fenêtre reste ouverte. */
+export const Enregistrement: Story = {
+  args: { recording: recordingOf(meterOf(733_000)) },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const sign = signOf(canvasElement);
+    await settled(canvasElement);
+    await expect(boxOf(sign).height).toBe(36);
+    await expect(boxOf(sign).right).toBe(918);
+    await expect(boxOf(canvas.getByRole("button", { name: "Alfred" })).x + 13).toBeCloseTo(900, 0);
+    await expect(sign).toHaveTextContent("12:13");
+    // Le son avance : la durée change une fois par seconde, l'onde cinq fois au plus, et rien ne tourne en boucle.
+    const path = sign.querySelector("path") as SVGPathElement;
+    let drawn = 0;
+    const watcher = new MutationObserver((all) => (drawn += all.length));
+    watcher.observe(path, { attributes: true });
+    const meter = args.recording?.meter as ReturnType<typeof meterOf>;
+    for (let i = 0; i < 10; i++) {
+      meter.tick(100);
+      await new Promise((done) => setTimeout(done, 100));
+    }
+    watcher.disconnect();
+    await expect(drawn).toBeGreaterThan(2);
+    await expect(drawn).toBeLessThanOrEqual(6);
+    await expect(sign).toHaveTextContent("12:14");
+    await expect(canvasElement.getAnimations({ subtree: true })).toHaveLength(0);
+    await new Promise((done) => setTimeout(done, 700));
+    await expect(args.onRest).not.toHaveBeenCalled();
+    await expect(args.onAreas).toHaveBeenLastCalledWith([expect.objectContaining({ y: 758, height: 36 })]);
+    await userEvent.click(canvas.getByRole("button", { name: "Arrêter : Réunion : Chantier de la médiathèque" }));
+    await expect(args.recording?.onStop).toHaveBeenCalled();
+  },
+};
+export const EnregistrementMac: Story = { args: { place: mac, recording: recordingOf(meterOf(733_000)) }, play: async ({ canvasElement }) => void (await expect(boxOf(signOf(canvasElement)).height).toBe(26)) };
+/** Plus d'une heure, et peu de place dans la barre : l'onde s'efface, pas la durée. */
+export const EnregistrementSansPlace: Story = {
+  args: { place: { ...windows, room: 140 }, recording: recordingOf(meterOf(3_743_000)) },
+  play: async ({ canvasElement }) => {
+    await expect(signOf(canvasElement)).toHaveTextContent("1:02:23");
+    await expect(signOf(canvasElement).querySelector("[data-sound-wave]")).toBeNull();
+  },
+};
+export const EnregistrementMicroCoupe: Story = { args: { recording: recordingOf(meterOf(733_000), "muted") }, play: async ({ canvasElement }) => void (await expect(within(canvasElement).getByRole("img", { name: "Micro sans son" })).toBeVisible()) };
+
+/** Il parle : la pastille recouvre le signe, puis il revient à sa place. */
+export const EnregistrementEtPhrase: Story = {
+  args: { recording: recordingOf(meterOf(733_000)) },
+  render: function Render(args) {
+    const [state, setState] = useState<CompanionState>({ kind: "saying", text: "Je garde sa voix" });
+    return (
+      <Desk place={args.place}>
+        <Companion {...args} state={state} />
+        <button type="button" data-end="" onClick={() => setState({ kind: "rest" })}>
+          Fin
+        </button>
+      </Desk>
+    );
+  },
+  play: async ({ canvasElement, args }) => {
+    await settled(canvasElement);
+    await expect(signOf(canvasElement)).not.toBeVisible();
+    await expect(args.onAreas).toHaveBeenLastCalledWith([expect.anything()]);
+    (canvasElement.querySelector("[data-end]") as HTMLElement).click();
+    await waitFor(() => expect(signOf(canvasElement)).toBeVisible());
+    await waitFor(() => expect(canvasElement.querySelector(".socle-cp-pill")).toBeNull());
+    await expect(args.onRest).not.toHaveBeenCalled();
+  },
+};
+/** Il demande : la bulle est au-dessus, le signe reste dans la barre. */
+export const EnregistrementEtQuestion: Story = {
+  args: { recording: recordingOf(meterOf(733_000)), state: { kind: "asking", id: "who", lead: "Claire l’appelle Paul à 12:03", question: "Qui est Locuteur 2 ?", answers: [{ id: "paul", label: "C’est Paul", isPrimary: true }, { id: "listen", label: "Réécouter" }] } },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    await expect(signOf(canvasElement)).toBeVisible();
+    await expect(boxOf(within(canvasElement).getByRole("alertdialog")).bottom).toBeLessThan(boxOf(signOf(canvasElement)).y);
+  },
+};
+/** Hors de la barre : le signe reste sur l'icône, le reste se pose au-dessus de lui. */
+export const EnregistrementHorsBarre: Story = {
+  args: { place: above, recording: recordingOf(meterOf(733_000)), state: { kind: "saying", text: "Je garde sa voix" } },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const sign = boxOf(signOf(canvasElement));
+    await expect(signOf(canvasElement)).toBeVisible();
+    await expect(sign.x + sign.width / 2).toBeCloseTo(900, 0);
+    await expect(boxOf(pillOf(canvasElement)).bottom).toBeLessThanOrEqual(sign.y - 8);
+  },
+};
+export const EnregistrementHorsBarreAgents: Story = {
+  args: { place: { ...above, room: 0 }, recording: recordingOf(meterOf(733_000)), state: { kind: "agents", agents } },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const sign = boxOf(signOf(canvasElement));
+    for (const agent of canvasElement.querySelectorAll(".socle-cp-agent")) await expect(boxOf(agent).bottom).toBeLessThan(sign.y);
+  },
+};
+export const EnregistrementHorsBarreMac: Story = {
+  args: { place: below, recording: recordingOf(meterOf(733_000)), state: { kind: "asking", id: "q", question: "Qui est Locuteur 2 ?", answers: [{ id: "paul", label: "C’est Paul", isPrimary: true }] } },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    await expect(boxOf(within(canvasElement).getByRole("alertdialog")).y).toBeGreaterThan(boxOf(signOf(canvasElement)).bottom);
   },
 };

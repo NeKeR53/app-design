@@ -1,0 +1,89 @@
+/*
+ * MeetingTranscript (D-859) : la carte d'une conversation, et la même en grand dans une feuille. En grand, les tailles
+ * suivent celle de la feuille : les cotes sont en em.
+ */
+.socle-mt { display: flex; flex-direction: column; min-width: 0; line-height: 1.5; container-type: inline-size; }
+.socle-mt[data-variant="card"] { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
+.socle-mt[data-variant="sheet"] { flex: 0 1 auto; min-height: 0; }
+
+.socle-mt-head { display: flex; flex: none; align-items: center; gap: 12px; height: 48px; padding: 0 8px 0 14px; }
+.socle-mt-wave { flex: none; width: 92px; }
+.socle-mt-clock { font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.socle-mt-title { flex: 1; min-width: 0; overflow: hidden; color: var(--fg-2); text-overflow: ellipsis; white-space: nowrap; }
+@container (max-width: 460px) {
+  .socle-mt-head > .socle-mt-wave { display: none; }
+}
+
+/* Qui a parlé quand. */
+.socle-mt-ribbon { position: relative; flex: none; height: 8px; margin: 0 14px 10px; overflow: hidden; border-radius: 3px; background: color-mix(in oklab, var(--line) 60%, transparent); contain: strict; }
+.socle-mt[data-variant="sheet"] > .socle-mt-ribbon { height: 0.65em; margin: 0.1em 0 1.5em; }
+.socle-mt-ribbon > i { position: absolute; top: 0; bottom: 0; background: var(--hue); transition: background-color 0.6s var(--ease); }
+.socle-mt-ribbon > i[data-unknown] { background: repeating-linear-gradient(135deg, var(--fg-3) 0 2px, transparent 2px 5px); }
+.socle-mt-ribbon[data-searching]::after { content: ""; position: absolute; inset: 0; width: 30%; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--surface) 70%, transparent), transparent); animation: socle-mt-pass 1.4s linear infinite; }
+@keyframes socle-mt-pass { from { transform: translateX(-100%); } to { transform: translateX(430%); } }
+
+/* Ce qui ne va pas : au-dessus des phrases, qui gardent leur hauteur. */
+.socle-mt-tracks { display: grid; flex: none; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 4px 12px; padding: 8px 14px 12px; color: var(--fg-2); }
+.socle-mt[data-variant="sheet"] > .socle-mt-tracks { padding: 0 0 1.2em; font-size: 0.9em; }
+.socle-mt-alert { flex: none; padding: 8px 14px 12px; }
+.socle-mt[data-variant="sheet"] > .socle-mt-alert { padding: 0 0 1.2em; }
+
+/* Les phrases. */
+.socle-mt-body { position: relative; display: flex; flex-direction: column; min-height: 0; }
+.socle-mt[data-variant="card"] > .socle-mt-body { border-top: 1px solid var(--line); }
+.socle-mt-scroll { overflow-y: auto; overflow-anchor: none; scrollbar-width: thin; }
+.socle-mt[data-variant="card"] .socle-mt-scroll { height: 300px; padding: 14px 14px 10px; }
+.socle-mt[data-variant="sheet"] .socle-mt-scroll { min-height: 0; border-radius: 4px; scrollbar-width: none; }
+.socle-mt-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; column-gap: 12px; padding-bottom: 12px; }
+.socle-mt[data-variant="sheet"] .socle-mt-row { grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 1em; padding-bottom: 0.9em; }
+.socle-mt-face { grid-row: 1 / 3; padding-top: 1px; }
+.socle-mt-who { display: flex; align-items: center; min-width: 0; min-height: 21px; font-weight: var(--fw-semibold); }
+.socle-mt[data-variant="sheet"] .socle-mt-who { min-height: 1.5em; }
+/* Le bouton d'une voix à nommer : son texte à la place exacte du nom, sans agrandir la ligne. */
+.socle-mt-who > button { margin: -8px 0 -8px -8px; }
+.socle-mt-time { color: var(--fg-3); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.socle-mt-text { grid-column: 2 / 4; margin: 0; overflow-wrap: anywhere; text-wrap: pretty; }
+/* La même voix continue : la phrase se rapproche. */
+.socle-mt-row[data-next] > .socle-mt-text { margin-top: -6px; }
+.socle-mt-name { min-width: 0; overflow: hidden; border-radius: 4px; text-overflow: ellipsis; white-space: nowrap; }
+.socle-mt-name[data-unnamed] { text-decoration: underline dashed var(--fg-3) 1px; text-underline-offset: 4px; }
+.socle-mt-name[data-taken] { animation: socle-mt-taken 1.2s var(--ease); }
+@keyframes socle-mt-taken { from { background: var(--track); } }
+.socle-mt-unknown { display: grid; place-items: center; box-sizing: border-box; width: 24px; height: 24px; border: 1.5px dashed var(--line-strong); border-radius: 50%; color: var(--fg-2); font-size: 12px; line-height: 1; font-weight: var(--fw-semibold); }
+.socle-mt[data-variant="sheet"] .socle-mt-unknown { width: 32px; height: 32px; font-size: 14px; }
+.socle-mt-unknown[data-waiting] { border-style: solid; border-color: var(--line); border-top-color: var(--fg-3); animation: socle-mt-turn 1.2s linear infinite; }
+@keyframes socle-mt-turn { to { transform: rotate(1turn); } }
+.socle-mt-blank { width: 92px; height: 9px; border-radius: 3px; background: var(--track); opacity: 0.8; }
+.socle-mt-missing { display: flex; align-items: center; gap: 10px; color: var(--fg-2); }
+.socle-mt-missing::before { content: ""; width: 120px; height: 10px; border-radius: 3px; background: repeating-linear-gradient(135deg, var(--line-strong) 0 2px, transparent 2px 6px); }
+.socle-mt-tail { width: 120px; margin-inline-start: 36px; }
+.socle-mt[data-variant="sheet"] .socle-mt-tail { width: 160px; margin-inline-start: calc(32px + 1em); }
+.socle-mt-back { position: absolute; bottom: 12px; left: 50%; z-index: 1; border-radius: var(--radius-md); background: var(--surface-raised); box-shadow: var(--shadow-md); transform: translateX(-50%); }
+
+.socle-mt-empty { display: grid; place-content: center; justify-items: center; gap: 14px; color: var(--fg-2); }
+.socle-mt[data-variant="card"] > .socle-mt-empty { height: 300px; border-top: 1px solid var(--line); }
+.socle-mt[data-variant="sheet"] > .socle-mt-empty { height: 16em; }
+.socle-mt-wide { width: 260px; max-width: 70cqi; }
+
+/* Le compte rendu. */
+.socle-mt-line { flex: none; height: 1px; background: var(--line); }
+.socle-mt-summary { display: flex; flex-direction: column; gap: 20px; padding: 16px 14px 18px; }
+.socle-mt[data-variant="card"] > .socle-mt-summary { border-top: 1px solid var(--line); }
+.socle-mt[data-variant="sheet"] > .socle-mt-summary { gap: 1.6em; padding: 0; }
+.socle-mt-summary > p { margin: 0; overflow-wrap: anywhere; text-wrap: pretty; white-space: pre-line; }
+.socle-mt-summary > ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.socle-mt-summary li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; overflow-wrap: anywhere; animation: socle-mt-in 0.4s var(--ease) both; }
+.socle-mt[data-variant="sheet"] .socle-mt-summary li { grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 1em; }
+.socle-mt-summary li > svg { justify-self: center; color: var(--accent-text); }
+.socle-mt-due { color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.socle-mt-bone { height: 0.8em; border-radius: 3px; background: var(--track); animation: socle-mt-breath 1.2s ease-in-out infinite alternate; }
+@keyframes socle-mt-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes socle-mt-breath { to { opacity: 0.45; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .socle-mt :is(.socle-mt-unknown, .socle-mt-name, .socle-mt-bone, li), .socle-mt-ribbon::after { animation: none !important; }
+  .socle-mt-ribbon > i { transition: none; }
+}
+@media (forced-colors: active) {
+  .socle-mt-ribbon { forced-color-adjust: none; }
+}

@@ -3,8 +3,10 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { FloatingPill } from "../../components/FloatingPill/FloatingPill";
 import { Mark } from "../../components/Mark/Mark";
+import { MeetingTime, MeetingTranscript, type MeetingPassage } from "../../components/MeetingTranscript/MeetingTranscript";
 import { Stack } from "../../components/Stack/Stack";
 import { Text } from "../../components/Text/Text";
+import type { SoundMeter } from "../../lib/soundMeter";
 import { PreviewOverlay, type PreviewSheet, type PreviewSheetsProps } from "./PreviewOverlay";
 
 /**
@@ -349,5 +351,65 @@ export const PresentationLongue: Story = {
     await expect(within(canvasElement).getByRole("article", { name: "Ticket 21" })).toBeInTheDocument();
     await userEvent.keyboard("{Home}");
     await expect(label(canvasElement)).toBe("1 / 30");
+  },
+};
+
+const VOICES = [
+  { id: "claire", name: "Claire Fournier", isNamed: true },
+  { id: "thomas", name: "Thomas Leroy", isNamed: true },
+  { id: "v2", name: "Locuteur 2", isNamed: false },
+];
+const SAID = ["On commence par la façade. L’échafaudage est monté depuis lundi.", "Les vitres arrivent jeudi matin. J’y serai à huit heures, avec les clés.", "Je préviens le gardien pour l’entrée sud.", "Le devis passe à 48 200 €, livraison comprise. La date reste le 16 février.", "Il reste la formation. Je propose deux groupes de six, le même jour."];
+const PASSAGES: MeetingPassage[] = Array.from({ length: 60 }, (_, i) => ({ id: `p${i}`, startMs: i * 12_000, endMs: i * 12_000 + 5000 + ((i * 7919) % 6) * 1000, text: SAID[i % SAID.length] as string, speaker: i === 59 ? null : (["claire", "v2", "thomas", "v2", "claire", "thomas"][i % 6] as string) }));
+const METER: SoundMeter = { subscribe: () => () => {}, read: () => ({ elapsedMs: 740_000, levels: Array.from({ length: 64 }, (_, i) => 0.15 + 0.7 * Math.abs(Math.sin(i * 0.55) * Math.sin(i * 0.13 + 1))) }) };
+const MEETING = { title: "Chantier de la médiathèque", passages: PASSAGES, speakers: VOICES };
+
+/** Une réunion en direct, en grand : l'en-tête reste, les phrases défilent seules et suivent la fin (D-860). */
+export const Reunion: Story = {
+  args: { sheets: [{ id: "live", title: MEETING.title, caption: <MeetingTime meter={METER} label="En direct" />, fill: true, children: <MeetingTranscript {...MEETING} variant="sheet" phase="live" meter={METER} /> }], onDismiss: fn() } as PreviewSheetsProps,
+  play: async ({ canvasElement }) => {
+    const sheet = canvasElement.querySelector(".socle-sheet") as HTMLElement;
+    const zone = sheet.querySelector("[data-sheet-scroll]") as HTMLElement;
+    await waitFor(() => expect(zone.scrollHeight - zone.clientHeight - zone.scrollTop).toBeLessThan(2));
+    await expect(zone.scrollHeight).toBeGreaterThan(zone.clientHeight);
+    // La feuille elle-même ne défile pas, et ne dépasse pas.
+    await expect(sheet.scrollHeight - sheet.clientHeight).toBeLessThanOrEqual(1);
+    await expect(zone.getBoundingClientRect().bottom).toBeLessThanOrEqual(sheet.getBoundingClientRect().bottom);
+    await expect(within(canvasElement).getByText("En direct · 12:20")).toBeVisible();
+    await expect(within(sheet).queryByRole("button")).toBeNull();
+    // Les touches du calque remontent dans les phrases : le direct ne les reprend pas.
+    await userEvent.keyboard("{PageUp}");
+    await waitFor(() => expect(within(canvasElement).getByRole("button", { name: "Revenir au direct" })).toBeVisible());
+  },
+};
+
+/** Après : le compte rendu et la transcription, côte à côte. */
+export const ReunionEtCompteRendu: Story = {
+  args: {
+    arrangement: "row",
+    sheets: [
+      {
+        id: "summary",
+        title: MEETING.title,
+        caption: "Compte rendu",
+        children: (
+          <MeetingTranscript
+            {...MEETING}
+            variant="sheet"
+            view="summary"
+            phase="ready"
+            summary={{ text: "La façade avance comme prévu. Le mobilier arrive le 16 février, pour 48 200 €.", decisions: ["Livraison du mobilier le 16 février", "Formation en deux groupes de six"], actions: [{ task: "Ouvrir pour la pose des vitres", owner: "Paul Meunier", due: "jeudi, 8 h" }, { task: "Envoyer l’invitation à la formation", owner: "Thomas Leroy", due: "demain" }] }}
+          />
+        ),
+      },
+      { id: "text", title: "Transcription", caption: "12:31 · 3 personnes", fill: true, children: <MeetingTranscript {...MEETING} variant="sheet" phase="ready" /> },
+    ],
+    onDismiss: fn(),
+  } as PreviewSheetsProps,
+  play: async ({ canvasElement }) => {
+    const [left, right] = [...canvasElement.querySelectorAll<HTMLElement>(".socle-sheet")] as [HTMLElement, HTMLElement];
+    await expect(within(left).getByRole("list", { name: "Décisions" })).toBeVisible();
+    await expect(within(right).getByRole("list", { name: "Phrases" })).toBeVisible();
+    await expect(Math.round(left.getBoundingClientRect().height)).toBe(Math.round(right.getBoundingClientRect().height));
   },
 };

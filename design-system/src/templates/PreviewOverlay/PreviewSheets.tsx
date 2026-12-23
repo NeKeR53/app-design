@@ -13,13 +13,15 @@ import { SheetsPresentation } from "./SheetsPresentation";
 export interface PreviewSheet {
   id: string;
   title: string;
-  /** Petite ligne au-dessus du titre : « Claire Fournier, aujourd'hui à 16:52 ». */
-  caption?: string;
+  /** Petite ligne au-dessus du titre : « Claire Fournier, aujourd'hui à 16:52 ». En direct : `MeetingTime`. */
+  caption?: ReactNode;
   /** Image à juger : la feuille s'élargit si elle est seule. */
   image?: PreviewOverlayImage;
   /** Vignette de la bande en présentation, plus légère que l'image. Défaut : l'image. */
   thumbnail?: string;
   children?: ReactNode;
+  /** L'en-tête reste en place, le contenu défile seul : `MeetingTranscript` (D-860). */
+  fill?: boolean;
   sources?: { label?: string; items: readonly string[] };
 }
 
@@ -58,7 +60,7 @@ function Sheet({
   onPick: (() => void) | undefined;
 }) {
   const m = useMessages();
-  const { title, caption, image, children, sources } = sheet;
+  const { title, caption, image, children, fill, sources } = sheet;
   const isFront = place === "front";
   const hasSources = Boolean(sources && sources.items.length > 0);
   return (
@@ -69,6 +71,7 @@ function Sheet({
       aria-hidden={isFront ? undefined : true}
       data-place={place}
       {...(isWide ? { "data-wide": "" } : {})}
+      {...(fill ? { "data-fill": "" } : {})}
       className="socle-sheet socle-box border border-solid border-line bg-surface-raised text-md text-fg forced-colors:border-[CanvasText]"
       onClick={onPick}
     >
@@ -133,7 +136,8 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", clearEdge =
       event.preventDefault();
       browse(front + (event.key === "ArrowRight" ? 1 : -1));
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "PageDown" || event.key === "PageUp") {
-      const sheet = event.currentTarget.querySelector('[data-place="front"]');
+      const front = event.currentTarget.querySelector('[data-place="front"]');
+      const sheet = front?.querySelector("[data-sheet-scroll]") ?? front;
       if (!sheet || sheet.scrollHeight <= sheet.clientHeight) return;
       event.preventDefault();
       const step = event.key.startsWith("Page") ? sheet.clientHeight * 0.9 : 56;

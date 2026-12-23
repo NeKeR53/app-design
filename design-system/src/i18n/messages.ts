@@ -565,6 +565,29 @@ export interface SocleMessages {
   accessRemove: (access: string, owner: string) => string;
   voicePlay: string;
   voiceStop: string;
+  meetingLive: string;
+  meetingOpening: string;
+  meetingListening: string;
+  meetingSeparating: string;
+  meetingStop: string;
+  meetingExpand: string;
+  meetingView: string;
+  meetingSummary: string;
+  meetingTranscript: string;
+  meetingPhrases: string;
+  meetingMissing: string;
+  meetingUnknownVoice: string;
+  meetingFresh: (n: number) => string;
+  meetingBackToLive: string;
+  meetingWho: (name: string) => string;
+  meetingNameVoice: (name: string) => string;
+  meetingName: string;
+  meetingNewName: string;
+  meetingKeepVoice: string;
+  meetingDecisions: string;
+  meetingActions: string;
+  meetingWriting: string;
+  meetingMuted: string;
   composerMessage: string;
   composerAdd: string;
   composerAttachFiles: string;
@@ -1389,6 +1412,29 @@ export const frenchMessages: SocleMessages = {
   accessRemove: (a, o) => `Retirer ${a} à ${o}`,
   voicePlay: "Écouter",
   voiceStop: "Arrêter la lecture",
+  meetingLive: "En direct",
+  meetingOpening: "J’ouvre le micro",
+  meetingListening: "J’écoute",
+  meetingSeparating: "Je reconnais les voix",
+  meetingStop: "Arrêter",
+  meetingExpand: "Afficher en grand",
+  meetingView: "Vue",
+  meetingSummary: "Compte rendu",
+  meetingTranscript: "Transcription",
+  meetingPhrases: "Phrases",
+  meetingMissing: "Pas transcrit",
+  meetingUnknownVoice: "Voix pas encore reconnue",
+  meetingFresh: (n) => n > 1 ? `${num(n)} nouvelles phrases` : "1 nouvelle phrase",
+  meetingBackToLive: "Revenir au direct",
+  meetingWho: (n) => `Qui est ${n} ?`,
+  meetingNameVoice: (n) => `${n} : nommer`,
+  meetingName: "Nommer",
+  meetingNewName: "Nouveau nom",
+  meetingKeepVoice: "Garder sa voix",
+  meetingDecisions: "Décisions",
+  meetingActions: "Actions",
+  meetingWriting: "Rédaction du compte rendu",
+  meetingMuted: "Micro sans son",
   composerMessage: "Message",
   composerAdd: "Ajouter au message",
   composerAttachFiles: "Joindre des fichiers…",

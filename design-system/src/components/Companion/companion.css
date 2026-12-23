@@ -175,6 +175,36 @@
 .socle-cp-link { padding: 0 6px; border: 0; background: none; color: var(--accent-text); font-size: inherit; line-height: 20px; font-weight: 540; white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
 .socle-cp-link[data-hovered] { text-decoration: underline; }
 
+/*
+ * Un enregistrement en cours (D-861) : arrêter, durée, petite onde, visage. Il reste des heures dans une fenêtre
+ * transparente : ni animation, ni ombre dans la barre ; seule son onde se redessine, dans sa boîte.
+ */
+.socle-cp-sign {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  padding: 0 5px;
+  background: var(--cp-bg);
+  box-shadow: 0 0 0 1px var(--cp-line);
+  font-size: 14px;
+  font-weight: 520;
+  transition: opacity 0.2s 0.35s, visibility 0s;
+}
+.socle-cp[data-layout="outside"] .socle-cp-sign { padding-inline-end: 14px; box-shadow: 0 0 0 1px var(--cp-line), var(--cp-shadow); }
+.socle-cp[data-side="top"][data-layout="inline"] .socle-cp-sign { gap: 6px; padding: 0 4px; font-size: 13px; }
+.socle-cp-sign[data-leaving] { opacity: 0; visibility: hidden; transition: opacity 0.12s, visibility 0s 0.12s; }
+.socle-cp-clock { font-variant-numeric: tabular-nums; }
+.socle-cp-sign[data-phase="opening"] > .socle-cp-clock { color: var(--cp-fg-2); }
+.socle-cp-level { display: block; width: 46px; height: 28px; contain: strict; }
+.socle-cp[data-side="top"][data-layout="inline"] .socle-cp-level { width: 40px; height: 20px; }
+.socle-cp-stop { color: var(--cp-fg); }
+.socle-cp-stop > svg { width: 11px; height: 11px; }
+.socle-cp-stop[data-hovered] { color: var(--danger); }
+.socle-cp-mute { display: grid; place-items: center; width: 26px; color: var(--danger); }
+.socle-cp-mute > svg { width: 16px; height: 16px; }
+
 /* ---------- Il demande : l'objet dépasse, la phrase, vos réponses ---------- */
 .socle-cp-ask { position: absolute; display: flex; flex-direction: column; align-items: center; width: 344px; max-width: calc(100% - 24px); }
 .socle-cp-ask[data-wide] { width: 420px; }
@@ -421,6 +451,6 @@ button.socle-cp-object[data-hovered] { margin-bottom: -6px; }
 }
 .socle-cp[data-still] *, .socle-cp[data-still] *::before, .socle-cp[data-still] *::after { animation: none !important; transition: none !important; }
 @media (forced-colors: active) {
-  .socle-cp :is(.socle-cp-pill, .socle-cp-bubble, .socle-cp-answer, .socle-cp-caption, .socle-cp-paper) { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+  .socle-cp :is(.socle-cp-pill, .socle-cp-sign, .socle-cp-bubble, .socle-cp-answer, .socle-cp-caption, .socle-cp-paper) { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
   .socle-cp-face, .socle-cp-agent { forced-color-adjust: none; }
 }

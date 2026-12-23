@@ -9,6 +9,7 @@
 @import "./theme.css";
 @import "./conversation.css";
 @import "./components/Companion/companion.css";
+@import "./components/MeetingTranscript/meeting.css";
 
 @source "./";
 @source not "./**/*.stories.tsx";
@@ -610,6 +611,11 @@
   margin-inline: auto;
   padding: 2.2em 2.5em 2.4em;
 }
+/* Un contenu qui défile seul, sous un en-tête fixe (D-860). */
+.socle-sheet[data-fill], .socle-sheet[data-fill] > .socle-sheet-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.socle-sheet[data-fill] > .socle-sheet-body { width: 100%; }
+.socle-sheet[data-fill] > .socle-sheet-body > * { flex: none; }
+.socle-sheet[data-fill] > .socle-sheet-body > .socle-mt { flex: 0 1 auto; }
 .socle-sheet:not([data-place="front"]) { cursor: pointer; overflow: hidden; }
 .socle-sheet:not([data-place="front"]) > .socle-sheet-body { opacity: 0; }
 

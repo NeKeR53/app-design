@@ -72,6 +72,8 @@ export const ICON_NAMES = [
   "FileArchive",
   "File",
   "Upload",
+  "MicOff",
+  "MonitorSpeaker",
   "Square",
   "Paperclip",
   "GripVertical",
@@ -551,3 +553,18 @@ export const Pause = icon(
   "Pause",
 );
 export const Play = icon(<path d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z" />, "Play");
+/** Un micro qui ne donne plus de son (D-859, D-861). */
+export const MicOff = icon(
+  <path d="M12 19v3M15 9.34V5a3 3 0 0 0-5.68-1.33M16.95 16.95A7 7 0 0 1 5 12v-2M18.89 13.23A7 7 0 0 0 19 12v-2M2 2l20 20M9 9v3a3 3 0 0 0 5.12 2.12" />,
+  "MicOff",
+);
+/** Le son de l'ordinateur : ce que disent les autres (D-859). */
+export const MonitorSpeaker = icon(
+  <>
+    <path d="M5.5 20H8M17 9h.01" />
+    <rect width="10" height="16" x="12" y="4" rx="2" />
+    <path d="M8 6H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h4" />
+    <circle cx="17" cy="15" r="1" />
+  </>,
+  "MonitorSpeaker",
+);

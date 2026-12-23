@@ -1,6 +1,6 @@
 /*
  * Companion : l'assistant près de l'heure. Une icône du système, et autour d'elle, dans une fenêtre transparente, tout ce
- * qu'il dit, demande et montre. Spec : Companion.spec.md. Décisions : D-728 à D-733.
+ * qu'il dit, demande et montre. Spec : Companion.spec.md. Décisions : D-728 à D-733, D-861.
  * - La scène remplit la fenêtre ; l'app donne la place de l'icône (`place`). Rien ne se déplace à la main.
  * - Une seule forme, la pastille, se déroule à gauche de l'icône dans la barre ; sans place, elle se pose à côté.
  * - Six gestes communs : l'action en choisit un, elle n'apporte pas le sien.
@@ -15,14 +15,17 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
-import { X } from "../../icons";
+import { MicOff, Square, X } from "../../icons";
 import { cx } from "../../lib/cx";
 import type { Hue } from "../../lib/hue";
+import { type SoundMeter, useMeterClock } from "../../lib/soundMeter";
 import { useMessages } from "../../provider/SocleProvider";
+import { LiveWave } from "../SoundWave/SoundWave";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import { GESTURE_MS, playGesture } from "./gestures";
 import { type CompanionSheet, Sheet } from "./sheets";
@@ -160,6 +163,17 @@ export type CompanionState =
       onAgentTool?: (id: string, tool: string) => void;
     };
 
+/** Un enregistrement en cours : un signe permanent, à part de `state` (D-861). */
+export interface CompanionRecording {
+  /** `opening` : le son s'ouvre. `muted` : le micro ne donne plus de son. */
+  phase: "opening" | "on" | "muted";
+  /** Le son en direct. Garder le même objet. */
+  meter: SoundMeter;
+  /** Ce qui s'enregistre : « Réunion : Chantier de la médiathèque ». Nom accessible. */
+  label: string;
+  onStop: () => void;
+}
+
 export interface CompanionArea {
   x: number;
   y: number;
@@ -172,6 +186,8 @@ export interface CompanionProps {
   name: string;
   place: CompanionPlace;
   state: CompanionState;
+  /** Enregistrement en cours : arrêter, durée, petite onde. Il reste au repos, et `onRest` l'attend (D-861). */
+  recording?: CompanionRecording;
   /** Visage de l'assistant, en une couleur. Défaut : `Tuxedo`. */
   face?: ReactNode;
   /** Il travaille : l'anneau tourne autour de son visage, quand la pastille est ouverte. */
@@ -228,6 +244,11 @@ function metricsOf({ layout, side, room }: CompanionPlace): Metrics {
     min: Math.min(room, FIELD_W.inline),
   };
 }
+
+/** Hauteur du signe d'enregistrement hors de la barre, et l'air au-dessus de lui. */
+const SIGN = { h: 36, gap: 8 } as const;
+/** Place qu'il faut dans la barre pour montrer aussi son onde. */
+const SIGN_ROOM = { bottom: 172, top: 146 } as const;
 
 /** Un bord posé sur un pixel de l'écran, même à 125 et 150 %. */
 const snap = (value: number) => {
@@ -527,6 +548,74 @@ function Pill({
   );
 }
 
+function SignClock({ meter }: { meter: SoundMeter }) {
+  return <span className="socle-cp-clock">{useMeterClock(meter)}</span>;
+}
+
+/**
+ * Le signe d'enregistrement (D-861). Il peut rester des heures : aucune animation, un tracé redessiné cinq fois par
+ * seconde au plus, une durée par seconde. La pastille ouverte le recouvre, et il se tait.
+ */
+const Sign = memo(function Sign({ recording, place, name, face, isCovered, onFace }: { recording: CompanionRecording; place: CompanionPlace; name: string; face: ReactNode; isCovered: boolean; onFace?: (() => void) | undefined }) {
+  const m = useMessages();
+  const node = useRef<HTMLDivElement>(null);
+  const { layout, side, x, y, bar, room, width } = place;
+  const isInline = layout === "inline";
+  const size = metricsOf(place);
+  const h = isInline ? size.h : SIGN.h;
+  useLayoutEffect(() => {
+    const sign = node.current;
+    if (!sign) return;
+    const fit = () => {
+      const w = sign.offsetWidth;
+      sign.style.left = `${isInline ? snap(x + h / 2) - w : Math.max(EDGE, Math.min(snap(x - w / 2), width - EDGE - w))}px`;
+    };
+    fit();
+    // « 59:59 », puis « 1:00:00 » : il s'élargit.
+    const watcher = new ResizeObserver(fit);
+    watcher.observe(sign);
+    return () => watcher.disconnect();
+  }, [isInline, x, h, width]);
+  const { phase, meter, label, onStop } = recording;
+  const edge = isInline ? (side === "top" ? { top: snap(y - h / 2) } : { bottom: `calc(100% - ${snap(y + h / 2)}px)` }) : side === "top" ? { top: bar + 8 } : { bottom: bar + 10 };
+  return (
+    <div
+      ref={node}
+      role="group"
+      aria-label={label}
+      data-cp-area=""
+      data-leaving={isCovered || undefined}
+      data-phase={phase}
+      inert={isCovered}
+      className="socle-cp-sign"
+      style={{ ...edge, height: h, borderRadius: isInline ? size.round : 12 }}
+    >
+      <span title={m.meetingStop} style={{ display: "inline-flex" }}>
+        <RACButton className="socle-cp-tool socle-cp-stop" aria-label={`${m.meetingStop} : ${label}`} onPress={onStop}>
+          <Square size={11} fill="currentColor" />
+        </RACButton>
+      </span>
+      <SignClock meter={meter} />
+      {phase === "muted" ? (
+        <span role="img" aria-label={m.meetingMuted} title={m.meetingMuted} className="socle-cp-mute">
+          <MicOff />
+        </span>
+      ) : (
+        !isCovered && (!isInline || room >= SIGN_ROOM[side]) && (
+          <span className="socle-cp-level">
+            <LiveWave meter={meter} bars={14} every={190} height="h-full" />
+          </span>
+        )
+      )}
+      {isInline && (
+        <RACButton aria-label={name} {...(onFace ? { onPress: onFace } : {})} className="socle-cp-face" style={{ width: size.face, height: size.face, marginInlineStart: 0 }}>
+          {face}
+        </RACButton>
+      )}
+    </div>
+  );
+});
+
 type Asking = Extract<CompanionState, { kind: "asking" }>;
 
 /** La demande : l'objet dépasse, la bulle, les réponses. Au oui, l'objet joue son geste. */
@@ -760,8 +849,15 @@ function AgentRow({ place, state }: { place: CompanionPlace; state: Agents }) {
 const isPill = (state: CompanionState): state is PillState =>
   state.kind === "listening" || state.kind === "typing" || state.kind === "saying" || state.kind === "agents";
 
-function CompanionView({ name, place, state, face, isWorking = false, onFace, onTool, onDismiss, onAreas, onRest, isStill = false }: CompanionProps) {
+function CompanionView({ name, place: icon, state, recording, face, isWorking = false, onFace, onTool, onDismiss, onAreas, onRest, isStill = false }: CompanionProps) {
   const stage = useRef<HTMLElement>(null);
+  const isRecording = recording !== undefined;
+  // Hors de la barre, le signe reste sur l'icône : la pastille, la bulle et les agents se posent au-delà de lui.
+  const place = useMemo(() => {
+    if (!isRecording || icon.layout !== "outside") return icon;
+    const lift = SIGN.h + SIGN.gap;
+    return { ...icon, bar: icon.bar + lift, y: icon.y + (icon.side === "top" ? lift : -lift) };
+  }, [icon, isRecording]);
   // Le geste déjà joué : sa phrase peut venir.
   const [played, setPlayed] = useState<string | null>(null);
   // La dernière phrase, tant qu'elle rentre dans l'icône ; la dernière demande, tant que son geste joue.
@@ -793,8 +889,8 @@ function CompanionView({ name, place, state, face, isWorking = false, onFace, on
     return () => window.clearTimeout(id);
   }, [isRest, isStill, place.layout]);
   useEffect(() => {
-    if (isRest && isGone) onRest?.();
-  }, [isRest, isGone, onRest]);
+    if (isRest && isGone && !isRecording) onRest?.();
+  }, [isRest, isGone, isRecording, onRest]);
 
   const onPlayed = useCallback((id: string) => setPlayed(id), []);
 
@@ -836,7 +932,7 @@ function CompanionView({ name, place, state, face, isWorking = false, onFace, on
     event.preventDefault();
     onDismiss();
   };
-  const mark = face ?? <Tuxedo />;
+  const mark = useMemo(() => face ?? <Tuxedo />, [face]);
   return (
     <section
       ref={stage}
@@ -849,6 +945,7 @@ function CompanionView({ name, place, state, face, isWorking = false, onFace, on
       onKeyDown={onKeyDown}
       onTransitionEnd={measure}
     >
+      {recording && <Sign recording={recording} place={icon} name={name} face={mark} isCovered={pillOpen && icon.layout === "inline"} onFace={onFace} />}
       {lastPill && !(isRest && isGone) && (
         <Pill
           name={name}
@@ -875,6 +972,8 @@ export const Companion: MemoExoticComponent<(props: CompanionProps) => ReactNode
 export const COMPANION_GESTURE_MS = GESTURE_MS;
 
 Companion.displayName = "Companion";
+Sign.displayName = "Companion.Sign";
+SignClock.displayName = "Companion.SignClock";
 Pill.displayName = "Companion.Pill";
 Ask.displayName = "Companion.Ask";
 AgentRow.displayName = "Companion.AgentRow";
