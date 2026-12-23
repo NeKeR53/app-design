@@ -287,6 +287,15 @@ export const LongueReponse: Story = {
   },
 };
 
+/** Une phrase, puis son contenu : 8 px entre les deux, avec ou sans `lead`. */
+export const PhraseEtContenu: Story = {
+  args: { state: { kind: "asking", id: "fini", question: "Le travail est fini", content: <p>Le tableau est à jour.</p> } },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    await expect(getComputedStyle(canvasElement.querySelector(".socle-cp-content") as HTMLElement).marginTop).toBe("8px");
+  },
+};
+
 /** « Annuler · 5 s » dans la pastille : elle s'en va avec le délai. */
 export const Annuler: Story = {
   args: { state: { kind: "saying", text: "C’est parti", undo: { onUndo: fn(), expiresAt: 0 } } },

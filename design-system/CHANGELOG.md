@@ -50,6 +50,12 @@ Nouvelle direction : carrée, aérée, un dessin avant un texte, aucun titre ré
 - `ListPage` `states`, `headers`, `rowNotice`, `statusText` ; `Chart` `figure` et `reference` ; `ActionBar` zone `panel` ; `Badge` `icon`.
 - `Drawer` `mark`, `figure`, `breakdown`, `deadline`, `note`, `isArriving`.
 
+## [7.15.1] — 2026-12-23
+
+### Corrigé
+- `Companion` : 8 px entre la phrase d'une bulle et son contenu, même sans `lead`.
+- `Companion` : Échap marque la touche comme traitée (`preventDefault`) ; une app qui l'écoute aussi sur la fenêtre ne ferme plus deux fois.
+
 ## [7.15.0] — 2026-12-22
 
 ### Ajouté

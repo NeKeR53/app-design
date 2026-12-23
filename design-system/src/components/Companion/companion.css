@@ -202,7 +202,7 @@
   user-select: text;
   scrollbar-width: thin;
 }
-.socle-cp-content:first-child { margin-top: 0; }
+.socle-cp-content[data-alone] { margin-top: 0; }
 .socle-cp-close { position: absolute; top: 8px; right: 8px; }
 .socle-cp-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 9px; }
 .socle-cp-answers[data-stacked] { flex-direction: column; align-self: stretch; }
