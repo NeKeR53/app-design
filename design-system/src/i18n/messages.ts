@@ -170,6 +170,8 @@ export interface SocleMessages {
   /* Notifications (Toast, NotificationCenter) */
   notifications: string;
   notificationsUnread: (n: number) => string;
+  /** Une alerte ou une erreur répétée, après son titre (D-821). */
+  notificationTimes: (n: number) => string;
   closeNotification: string;
   removeNotification: string;
   noNotifications: string;
@@ -1000,6 +1002,7 @@ export const frenchMessages: SocleMessages = {
   confirmQuestion: (l) => `${l} ?`,
   notifications: "Notifications",
   notificationsUnread: (n) => `Notifications, ${n} non lue${s(n)}`,
+  notificationTimes: (n) => `${n} fois`,
   closeNotification: "Fermer la notification",
   removeNotification: "Retirer la notification",
   noNotifications: "Aucune notification",

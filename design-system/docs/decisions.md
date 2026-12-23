@@ -1000,6 +1000,7 @@
 - Raison : style monochrome (D-001) ; même surface que tout ce qui flotte.
 - Options écartées : fond teinté par le ton ; sombre constant comme l'info-bulle.
 - Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/Notifications-v1.html
+- Complétée par D-820 : un anneau autour de la croix montre le temps restant ; `mark` remplace l'icône.
 
 ## D-152 — Notifications : quatre tons
 - Date : 2026-11-23
@@ -1016,6 +1017,7 @@
 - Raison : temps de lecture suffisant (WCAG 2.2.1) ; une erreur ne disparaît pas avant d'être lue.
 - Options écartées : 8 s pour toute erreur (Alfred).
 - Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/Notifications-v1.html
+- Remplacée en partie par D-820 : 12 s pour une erreur, 8 s pour une alerte, arrêt vrai quand la fenêtre est inactive.
 
 ## D-154 — Toasts : pile de trois, en bas à droite
 - Date : 2026-11-23
@@ -1024,6 +1026,7 @@
 - Raison : une pile courte ne cache pas le contenu ; le centre garde ce qui sort.
 - Options écartées : quatre ou cinq visibles ; file d'attente qui ressort les anciens toasts.
 - Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/Notifications-v1.html
+- Remplacée en partie par D-820 : la sortie est animée.
 
 ## D-155 — Toasts : une action au plus
 - Date : 2026-11-23
@@ -1032,6 +1035,7 @@
 - Raison : un toast reste lisible d'un coup d'œil ; plus d'actions demandent une page ou un dialogue.
 - Options écartées : deux actions (Alfred).
 - Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/Notifications-v1.html
+- Complétée par D-822 : une seconde action existe, au centre seulement.
 
 ## D-156 — Notifications : toast et centre liés
 - Date : 2026-11-23
@@ -1040,6 +1044,7 @@
 - Raison : une seule fonction pour l'app ; un « Annuler » tardif depuis le centre serait trompeur.
 - Options écartées : reprendre l'action dans le centre ; deux fonctions séparées.
 - Validation : par délégation de l'utilisateur, 2026-11-23 — docs/validation/components/Notifications-v1.html
+- Remplacée en partie par D-822 : la ligne du centre garde l'action.
 
 ## D-157 — Centre de notifications : cloche, compteur et panneau
 - Date : 2026-11-23
@@ -6075,3 +6080,40 @@
 - Raison : demande de l'utilisateur, transmise le 2026-12-23 : les animations rendent l'app vivante.
 - Options écartées : animer la largeur du panneau (une mise en page par image) ; animer les outils au centre de la conversation (« trop d'animation », D-741) ; faire apparaître la réponse mot à mot (chaque fragment redessine le texte).
 - Validation : mouvements de la maquette validée le 2026-12-22. Stories `ArriveeLigneParLigne`, `LaZoneEntreParSonBord`, `LeMessageDevientSaBulle`.
+
+## D-820 — Le temps d'un toast se voit
+- Date : 2026-12-23
+- Portée : Toast (`duration`, `mark`)
+- Décision :
+  - Un anneau autour de la croix montre le temps qui reste. Il ne change ni la taille de la carte ni la place du texte.
+  - Durées : 5 s ; 8 s avec une action ou pour une alerte ; 12 s pour une erreur. Une question (`duration: null`) attend : pas d'anneau, un bouton plein, et le carré de qui parle (`mark`).
+  - Le temps de toute la pile s'arrête sous la souris, au focus au clavier et quand la fenêtre est inactive. L'anneau prend l'accent. Il reprend où il en était.
+  - Un toast arrivé quand la fenêtre est inactive attend lui aussi. Avant, son temps courait et il partait sans être vu.
+  - Entrée 240 ms, sortie 180 ms, glissement des voisins 240 ms. Avec moins d'animations, rien ne glisse et l'anneau avance par huitièmes.
+  - L'anneau est une animation CSS de `transform` : aucun rendu React, aucune minuterie de plus par toast. Tant qu'un toast est affiché, l'état de la fenêtre est relu toutes les 500 ms : une page dans un cadre peut garder le focus sans que la fenêtre soit prévenue. Sans toast, rien ne tourne.
+- Remplace : D-153 pour les durées et l'erreur sans durée ; D-154 pour la sortie immédiate.
+- Raison : demande de l'utilisateur : « il manque un timer pour les notifications ».
+- Options écartées : un trait en bas de la carte ; les secondes en chiffres ; un compte à rebours en React.
+- Validation : choix de l'orchestrateur, à confirmer par Alexandre. Stories `Duree`, `TempsRestant`, `Pause`, `FenetreInactive`, `PileQuestion`, `Sortie`.
+
+## D-821 — Une alerte répétée compte ses fois
+- Date : 2026-12-23
+- Portée : Toast, NotificationCenter (`dedupeKey`, `count`)
+- Décision :
+  - Une alerte ou une erreur identique (même texte, même source), sans action, garde une seule carte et une seule ligne, avec « 2 fois ». La carte reprend tout son temps ; la ligne remonte et redevient non lue.
+  - Avec une action, deux erreurs de même texte peuvent réparer deux choses : elles restent séparées, sauf si l'app donne la même `dedupeKey`.
+  - Un succès ou une information n'est regroupé que par `dedupeKey`, et ne compte pas.
+- Raison : la répétition d'une erreur est une information ; la perdre cache un problème qui dure.
+- Options écartées : une carte par répétition ; remplacer la ligne sans compter (Alfred).
+- Validation : choix de l'orchestrateur, à confirmer par Alexandre. Story `Repetee`.
+
+## D-822 — Le centre garde les actions
+- Date : 2026-12-23
+- Portée : NotificationCenter, Toast (`action`, `secondaryAction`)
+- Décision :
+  - La ligne du centre garde l'action du toast, et une seconde action s'il y en a une. Le toast n'en montre toujours qu'une (D-155).
+  - Une action ne se fait qu'une fois : elle part du toast et de la ligne, la ligne devient lue, le toast et le panneau se ferment.
+- Remplace : D-156, pour l'action qui expirait avec le toast.
+- Raison : un toast parti seul emportait son bouton ; il ne restait aucun moyen d'agir.
+- Hors de ce travail : une app qui ne donne pas `initial` et `onChange` perd son centre au redémarrage, et une action ne se persiste pas ; deux fenêtres de la même app ont chacune leur liste.
+- Validation : choix de l'orchestrateur, à confirmer par Alexandre. Story `Actions`.

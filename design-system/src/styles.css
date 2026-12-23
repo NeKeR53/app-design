@@ -193,6 +193,55 @@
   }
 }
 
+/*
+ * Temps qui reste à un toast (D-820) : un anneau de 22 px autour de la croix, qui se vide. Chaque moitié est un cache, et
+ * le demi-anneau tourne derrière lui : `transform` seul. La durée vient du toast ; les deux moitiés la partagent.
+ */
+@layer base {
+  .socle-toast-time {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    color: var(--fg-2);
+    pointer-events: none;
+  }
+  .socle-toast-time > span {
+    position: absolute;
+    top: 0;
+    width: 11px;
+    height: 22px;
+    overflow: hidden;
+  }
+  .socle-toast-time > :first-child { left: 0; }
+  .socle-toast-time > :last-child { right: 0; }
+  .socle-toast-time i {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid;
+    animation: socle-toast-time-left linear forwards;
+    animation-duration: inherit;
+  }
+  .socle-toast-time > :first-child i { border-right: 0; border-radius: 11px 0 0 11px; transform-origin: right; }
+  .socle-toast-time > :last-child i { border-left: 0; border-radius: 0 11px 11px 0; transform-origin: left; animation-name: socle-toast-time-right; }
+  .socle-toast-time > span { animation-duration: inherit; }
+  @keyframes socle-toast-time-left {
+    50%, to { transform: rotate(-180deg); }
+  }
+  @keyframes socle-toast-time-right {
+    0%, 50% { transform: none; }
+    to { transform: rotate(-180deg); }
+  }
+  /* Arrêté : l'anneau prend l'accent. */
+  .socle-toast-time[data-held] { color: var(--accent); }
+  .socle-toast-time[data-held] i { animation-play-state: paused; }
+  /* Moins de mouvement : l'anneau avance par huit pas. */
+  @media (prefers-reduced-motion: reduce) {
+    .socle-toast-time i { animation-timing-function: steps(4); }
+  }
+}
+
 /* Modal (D-014, D-122) : fondu du fond, léger zoom de la fenêtre, rebond d'une fermeture refusée. */
 @layer base {
   @keyframes socle-fade {

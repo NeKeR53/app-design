@@ -215,3 +215,35 @@ export const Ouvrir: Story = {
     await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
   },
 };
+
+/** La ligne garde les actions du toast parti ; une action ne se fait qu'une fois, et ferme son toast (D-822). */
+const onRetry = fn();
+const onJournal = fn();
+export const Actions: Story = {
+  render: () => <Host initial={[]} />,
+  play: async () => {
+    onRetry.mockClear();
+    onJournal.mockClear();
+    current.notify({
+      tone: "danger",
+      title: "Relance non envoyée",
+      description: "Le serveur ne répond pas.",
+      source: "Mails",
+      action: { label: "Réessayer", onAction: onRetry },
+      secondaryAction: { label: "Journal", onAction: onJournal },
+    });
+    const toast = await waitFor(() => body().getByRole("alertdialog", { name: /Relance/ }));
+    // Le toast n'en porte qu'une (D-155).
+    await expect(within(toast).queryByRole("button", { name: "Journal" })).toBeNull();
+    await userEvent.click(bell());
+    await userEvent.click(within(await waitFor(() => panel())).getByRole("button", { name: "Réessayer" }));
+    await expect(onRetry).toHaveBeenCalledOnce();
+    await waitFor(() => expect(body().queryByRole("alertdialog")).toBeNull());
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+    await userEvent.click(bell());
+    const again = await waitFor(() => panel());
+    await expect(within(again).queryByRole("button", { name: "Réessayer" })).toBeNull();
+    await userEvent.click(within(again).getByRole("button", { name: "Journal" }));
+    await expect(onJournal).toHaveBeenCalledOnce();
+  },
+};

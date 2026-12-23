@@ -147,6 +147,7 @@ export const englishMessages: SocleMessages = {
 	moreActions: "More actions",
 	confirmQuestion: (l) => `${l}?`,
 	notifications: "Notifications",
+	notificationTimes: (n) => (n === 2 ? "twice" : `${n} times`),
 	notificationsUnread: (n) => `Notifications, ${n} unread`,
 	closeNotification: "Close notification",
 	removeNotification: "Remove notification",

@@ -4,7 +4,8 @@
  * Elle alimente les toasts (moteur React Aria, D-150) et le centre de notifications (D-156).
  * Elle s'utilise aussi hors de React : `notifications.notify({...})`.
  */
-import { UNSTABLE_ToastQueue as ToastQueue } from "react-aria-components/Toast";
+import type { ReactNode } from "react";
+import { ToastTimers } from "./timers";
 
 export type NotificationTone = "success" | "info" | "warning" | "danger";
 
@@ -20,10 +21,22 @@ export interface NotifyOptions {
   description?: string;
   /** Ton (D-152). Défaut : `info`. */
   tone?: NotificationTone;
-  /** Action unique du toast ; la choisir ferme le toast (D-155). Elle n'est pas reprise dans le centre (D-156). */
+  /** Action unique du toast ; la choisir ferme le toast (D-155). La ligne du centre la garde (D-822). */
   action?: NotificationAction;
-  /** Durée en ms, 5 000 au minimum ; `null` : jusqu'à fermeture. Défaut : 5 000, 8 000 avec action, `null` pour `danger` (D-153). */
+  /** Seconde action, montrée dans le centre seulement : le toast n'en porte qu'une (D-155, D-822). */
+  secondaryAction?: NotificationAction;
+  /**
+   * Durée en ms, 5 000 au minimum ; `null` : jusqu'à fermeture, pour ce qui attend une réponse. Défaut : 5 000, 8 000 avec
+   * une action ou pour `warning`, 12 000 pour `danger` (D-820).
+   */
   duration?: number | null;
+  /** Carré de qui parle (`Sidebar.Mark`), à la place de l'icône du ton : un agent qui attend une réponse (D-820). */
+  mark?: ReactNode;
+  /**
+   * Même clé, même ton et même texte : la notification remplace la précédente. Sans clé, seules une alerte et une erreur
+   * identiques, sans action, se regroupent ; elles comptent leurs fois (D-821).
+   */
+  dedupeKey?: string;
   /** `false` : ligne du centre seule, sans toast (D-156). */
   toast?: boolean;
   /** `false` : toast seul, hors du centre (D-156). */
@@ -45,6 +58,13 @@ export interface NotificationRecord {
   at: number;
   read: boolean;
   onOpen?: () => void;
+  /** Actions encore à faire (D-822). Des fonctions : elles ne se persistent pas. */
+  action?: NotificationAction;
+  secondaryAction?: NotificationAction;
+  mark?: ReactNode;
+  dedupeKey?: string;
+  /** Nombre de fois, à partir de 2, pour une alerte ou une erreur répétée (D-821). */
+  count?: number;
 }
 
 /** Contenu d'un toast dans la file React Aria. */
@@ -54,6 +74,7 @@ export interface ToastContent {
   description?: string;
   tone: NotificationTone;
   action?: NotificationAction;
+  mark?: ReactNode;
 }
 
 export interface NotificationsOptions {
@@ -78,8 +99,10 @@ export interface Notifications {
   getItems(): NotificationRecord[];
   /** Suit les changements du centre ; renvoie la fonction de désabonnement. */
   subscribe(listener: () => void): () => void;
-  /** @internal File React Aria des toasts. */
-  readonly toastQueue: ToastQueue<ToastContent>;
+  /** Exécute une action d'une ligne du centre, ferme son toast et retire l'action : elle ne se fait qu'une fois (D-822). */
+  runAction(id: string, which?: "action" | "secondaryAction"): void;
+  /** @internal File React Aria des toasts, et leur temps. */
+  readonly toastQueue: ToastTimers<ToastContent>;
 }
 
 /** Toasts visibles en même temps (D-154). */
@@ -88,19 +111,32 @@ export const MAX_VISIBLE_TOASTS = 3;
 export const MAX_HISTORY = 100;
 /** Durée minimale d'un toast (D-153). */
 export const MIN_DURATION = 5_000;
+/** Durée avec une action, ou pour une alerte (D-153, D-820). */
+export const LONG_DURATION = 8_000;
+/** Durée d'une erreur (D-820). */
+export const DANGER_DURATION = 12_000;
 
-/** Durée d'un toast selon D-153 ; `null` : jusqu'à fermeture. */
+/** Durée d'un toast selon D-820 ; `null` : jusqu'à fermeture. */
 export function toastDuration(tone: NotificationTone, hasAction: boolean, duration?: number | null): number | null {
   if (duration === null) return null;
   if (duration !== undefined) return Math.max(MIN_DURATION, duration);
-  if (tone === "danger") return null;
-  return hasAction ? 8_000 : MIN_DURATION;
+  if (tone === "danger") return DANGER_DURATION;
+  return hasAction || tone === "warning" ? LONG_DURATION : MIN_DURATION;
 }
 
 let counter = 0;
 
+/** La notification déjà au centre que celle-ci répète (D-821). */
+function repeated(items: NotificationRecord[], o: NotifyOptions, tone: NotificationTone): NotificationRecord | undefined {
+  // Deux erreurs de même texte peuvent porter deux « Réessayer » différents : sans clé, elles restent séparées.
+  if (o.dedupeKey === undefined && ((tone !== "danger" && tone !== "warning") || o.action || o.secondaryAction)) return undefined;
+  return items.find(
+    (i) => i.dedupeKey === o.dedupeKey && i.tone === tone && i.title === o.title && i.description === o.description && i.source === o.source && !(o.dedupeKey === undefined && i.action),
+  );
+}
+
 export function createNotifications(options: NotificationsOptions = {}): Notifications {
-  const toastQueue = new ToastQueue<ToastContent>({ maxVisibleToasts: MAX_VISIBLE_TOASTS });
+  const toastQueue = new ToastTimers<ToastContent>({ maxVisibleToasts: MAX_VISIBLE_TOASTS });
   let items: NotificationRecord[] = (options.initial ?? []).slice(0, MAX_HISTORY);
   const listeners = new Set<() => void>();
   /** Toasts ouverts, du plus ancien au plus récent : identifiant → clé React Aria et durée (`null` : jusqu'à fermeture). */
@@ -112,31 +148,50 @@ export function createNotifications(options: NotificationsOptions = {}): Notific
     for (const l of listeners) l();
   };
 
+  const dismiss = (id: string) => {
+    const entry = open.get(id);
+    if (entry) toastQueue.close(entry.key);
+  };
+
   return {
     toastQueue,
     notify(o) {
-      const id = `n${Date.now().toString(36)}-${(counter++).toString(36)}`;
       const tone = o.tone ?? "info";
+      const previous = o.history === false ? undefined : repeated(items, o, tone);
+      const id = previous?.id ?? `n${Date.now().toString(36)}-${(counter++).toString(36)}`;
       if (o.history !== false) {
         const record: NotificationRecord = { id, title: o.title, tone, at: Date.now(), read: false };
         if (o.description !== undefined) record.description = o.description;
         if (o.source !== undefined) record.source = o.source;
         if (o.onOpen) record.onOpen = o.onOpen;
-        setItems([record, ...items].slice(0, MAX_HISTORY));
+        if (o.action) record.action = o.action;
+        if (o.secondaryAction) record.secondaryAction = o.secondaryAction;
+        if (o.mark) record.mark = o.mark;
+        if (o.dedupeKey !== undefined) record.dedupeKey = o.dedupeKey;
+        if (previous && (tone === "danger" || tone === "warning")) record.count = (previous.count ?? 1) + 1;
+        setItems([record, ...items.filter((i) => i !== previous)].slice(0, MAX_HISTORY));
       }
       if (o.toast !== false) {
         const content: ToastContent = { id, title: o.title, tone };
         if (o.description !== undefined) content.description = o.description;
         if (o.action) content.action = o.action;
+        if (o.mark) content.mark = o.mark;
         const timeout = toastDuration(tone, Boolean(o.action), o.duration);
+        // Encore à l'écran : la même carte compte une fois de plus et reprend tout son temps (D-821).
+        const shown = open.get(id);
+        if (shown && shown.timeout === timeout) {
+          toastQueue.restart(shown.key, content);
+          return id;
+        }
+        if (shown) toastQueue.close(shown.key);
         const key = toastQueue.add(content, {
           ...(timeout === null ? {} : { timeout }),
           onClose: () => open.delete(id),
         });
         open.set(id, { key, timeout });
         // Pile limitée : au-delà de trois, le plus ancien se ferme (D-154).
-        // Un toast sans minuterie (une erreur) reste jusqu'à sa fermeture (D-153, WCAG 2.2.1) :
-        // on ferme d'abord le plus ancien toast à minuterie, hors du nouveau toast, qui reste affiché.
+        // Un toast sans minuterie attend une réponse : il reste jusqu'à sa fermeture (D-820).
+        // On ferme d'abord le plus ancien toast à minuterie, hors du nouveau toast, qui reste affiché.
         // Si les toasts plus anciens sont tous sans minuterie, le plus ancien se ferme ; il reste dans le centre.
         while (open.size > MAX_VISIBLE_TOASTS) {
           const older = [...open.entries()].filter(([k]) => k !== id);
@@ -147,10 +202,24 @@ export function createNotifications(options: NotificationsOptions = {}): Notific
       }
       return id;
     },
-    dismiss(id) {
-      const entry = open.get(id);
-      if (entry) toastQueue.close(entry.key);
+    runAction(id, which = "action") {
+      // Hors du centre (`history: false`, ou liste effacée) : l'action est encore sur le toast.
+      const shown = which === "action" ? toastQueue.visibleToasts.find((t) => t.content.id === id)?.content.action : undefined;
+      const chosen = items.find((i) => i.id === id)?.[which] ?? shown;
+      if (!chosen) return;
+      if (items.some((i) => i.id === id))
+        setItems(
+          items.map((i) => {
+            if (i.id !== id) return i;
+            const rest = { ...i, read: true };
+            delete rest[which];
+            return rest;
+          }),
+        );
+      dismiss(id);
+      chosen.onAction();
     },
+    dismiss,
     remove(id) {
       setItems(items.filter((i) => i.id !== id));
     },

@@ -14,7 +14,7 @@ Ne pas l'utiliser pour :
 3. Panneau (à l'ouverture) :
    1. en-tête : titre « Notifications », bouton « Tout effacer » (s'il y a des lignes) ;
    2. groupes par jour : « Aujourd'hui », « Hier », puis la date (D-158) ;
-   3. lignes : icône du ton, titre, texte (facultatif), « heure · source », point de non-lu, × « Retirer » ;
+   3. lignes : icône du ton ou carré de qui parle, titre et « 2 fois » si l'alerte ou l'erreur s'est répétée (D-821), texte (facultatif), une ou deux actions (facultatives, D-822), « heure · source », point de non-lu, × « Retirer » ;
    4. état vide : icône, « Aucune notification ».
 
 ## Variantes
@@ -35,7 +35,7 @@ Options de la file `createNotifications(options)` :
 Une ligne peut s'ouvrir si sa notification a `onOpen` (D-156) : un clic ou Entrée appelle `onOpen` et ferme le panneau.
 
 ## Exclus
-- L'action d'un toast (« Annuler ») n'est pas reprise dans le centre (D-156).
+- Les actions ne se gardent pas après un redémarrage : ce sont des fonctions (D-822).
 - Pas de filtre ni de recherche dans le centre.
 - Pas de marquage « lu / non lu » ligne par ligne : ouvrir le centre marque tout comme lu (D-157).
 - Pas de `className` ni de `style`. Pas de placement hors de la barre du haut.
@@ -53,6 +53,7 @@ Une ligne peut s'ouvrir si sa notification a `onOpen` (D-156) : un clic ou Entr�
 | Lignes groupées par jour, la plus récente en haut (D-158) | verrouillé | `Groupes` |
 | × retire la ligne ; « Tout effacer » vide la liste et montre l'état vide (D-158) | verrouillé | `Effacer` |
 | La file garde 100 notifications au plus ; `onChange` reçoit la liste à chaque changement (D-158) | réglable par app (`initial`, `onChange`) | `Persistance` |
+| Une ligne garde ses actions ; en choisir une l'exécute une seule fois, la retire, ferme son toast et le panneau (D-822) | réglable par appel | `Actions` |
 | Une ligne avec `onOpen` s'ouvre au clic ou avec Entrée et ferme le panneau (D-156) | réglable par appel | `Ouvrir` |
 
 ## Contenu
@@ -65,7 +66,7 @@ Texte `--fs-md` (titre), `--fs-sm` (texte), `--fs-xs` (méta, groupes). La cloch
 
 ## Clavier
 - Tab atteint la cloche ; Entrée ou Espace ouvre le panneau, et le focus va à la première ligne.
-- Flèches haut et bas parcourent les lignes ; Tab atteint le × de la ligne puis « Tout effacer ».
+- Flèches haut et bas parcourent les lignes ; Tab atteint les actions et le × de la ligne puis « Tout effacer ».
 - Échap ferme le panneau et rend le focus à la cloche.
 
 ## Accessibilité
@@ -90,7 +91,7 @@ Dans les `actions` de la barre du haut d'`AppShell`, une seule fois par fenêtre
 Contient `IconButton`, `Button` (« Tout effacer »), les icônes internes (D-028) et un `Popover` React Aria. Partage la file avec `Toast`.
 
 ## Décisions
-D-028, D-035, D-040, D-044, D-089, D-152, D-156, D-157, D-158, D-159
+D-028, D-035, D-040, D-044, D-089, D-152, D-156, D-157, D-158, D-159, D-821, D-822
 
 ## Questions ouvertes
 Aucune.

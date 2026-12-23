@@ -167,6 +167,7 @@ export const germanMessages: SocleMessages = {
 	confirmQuestion: (l) => `${l}?`,
 	/* Benachrichtigungen */
 	notifications: "Benachrichtigungen",
+	notificationTimes: (n) => `${n}-mal`,
 	notificationsUnread: (n) => `Benachrichtigungen, ${n} ungelesen`,
 	closeNotification: "Benachrichtigung schließen",
 	removeNotification: "Benachrichtigung entfernen",

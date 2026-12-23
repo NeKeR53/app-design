@@ -161,6 +161,7 @@ export const spanishMessages: SocleMessages = {
 	confirmQuestion: (l) => `¿${l}?`,
 	/* Notificaciones */
 	notifications: "Notificaciones",
+	notificationTimes: (n) => `${n} veces`,
 	notificationsUnread: (n) => `Notificaciones, ${n} no leída${s(n)}`,
 	closeNotification: "Cerrar la notificación",
 	removeNotification: "Quitar la notificación",

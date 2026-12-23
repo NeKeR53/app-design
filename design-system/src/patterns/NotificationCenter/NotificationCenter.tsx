@@ -12,7 +12,7 @@ import { useMessages, useNotifications } from "../../provider/SocleProvider";
 import { Bell, ChevronLeft, X } from "../../icons";
 import { Button } from "../../components/Button/Button";
 import { IconButton } from "../../components/IconButton/IconButton";
-import { SrOnly, ToneIcon, toneLabel } from "../../components/Toast/Toast";
+import { SrOnly, Times, ToneIcon, toneLabel } from "../../components/Toast/Toast";
 import { groupByDay, type NotificationRecord, type Notifications } from "../../components/Toast/notifications";
 
 const EMPTY: NotificationRecord[] = [];
@@ -107,6 +107,10 @@ export function NotificationCenter() {
               item.onOpen?.();
               close();
             }}
+            onAct={(id, which) => {
+              notifications?.runAction(id, which);
+              close();
+            }}
             onRemove={(id) => notifications?.remove(id)}
           />
         </>
@@ -137,11 +141,13 @@ function Rows({
   items,
   unreadAtOpen,
   onOpenItem,
+  onAct,
   onRemove,
 }: {
   items: NotificationRecord[];
   unreadAtOpen: Set<string>;
   onOpenItem: (item: NotificationRecord) => void;
+  onAct: (id: string, which: "action" | "secondaryAction") => void;
   onRemove: (id: string) => void;
 }) {
   const m = useMessages();
@@ -183,17 +189,33 @@ function Rows({
                 )}
               >
                 {isUnread ? <span aria-hidden="true" data-unread className="absolute top-[15px] left-0.5 size-1.5 rounded-full bg-highlight" /> : null}
-                <ToneIcon tone={item.tone} />
+                {item.mark ? <span className="inline-grid">{item.mark}</span> : <ToneIcon tone={item.tone} />}
                 <div className="min-w-0">
                   <span className="block font-medium break-words">
                     <SrOnly>{`${toneLabel(m, item.tone)}${isUnread ? `, ${m.unreadNotification}` : ""} : `}</SrOnly>
                     {item.title}
+                    <Times count={item.count} />
                   </span>
                   {item.description ? <span className="block text-sm whitespace-pre-line text-fg-2 break-words">{item.description}</span> : null}
                   <span className="mt-0.5 block text-xs text-fg-3">
                     {time(item.at, m.locale)}
                     {item.source ? ` · ${item.source}` : ""}
                   </span>
+                  {item.action || item.secondaryAction ? (
+                    // Ce que le toast proposait reste à faire (D-822).
+                    <span className="mt-1.5 flex flex-wrap gap-1.5">
+                      {item.action ? (
+                        <Button size="sm" onPress={() => onAct(item.id, "action")}>
+                          {item.action.label}
+                        </Button>
+                      ) : null}
+                      {item.secondaryAction ? (
+                        <Button size="sm" onPress={() => onAct(item.id, "secondaryAction")}>
+                          {item.secondaryAction.label}
+                        </Button>
+                      ) : null}
+                    </span>
+                  ) : null}
                 </div>
                 <span className="opacity-0 group-focus-within:opacity-100 group-data-focused:opacity-100 group-data-hovered:opacity-100 pointer-coarse:opacity-100">
                   <IconButton icon={<X size={14} />} label={m.removeNotification} tooltipPlacement="start" onPress={() => onRemove(item.id)} />

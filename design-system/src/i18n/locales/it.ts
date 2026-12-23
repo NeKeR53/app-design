@@ -161,6 +161,7 @@ export const italianMessages: SocleMessages = {
 	confirmQuestion: (l) => `${l}?`,
 	/* Notifiche */
 	notifications: "Notifiche",
+	notificationTimes: (n) => `${n} volte`,
 	notificationsUnread: (n) =>
 		`Notifiche, ${n} ${pl(n, "non letta", "non lette")}`,
 	closeNotification: "Chiudi la notifica",
