@@ -34,5 +34,10 @@ const midnight = () => new Date(read()).setHours(0, 0, 0, 0);
 /** L'instant présent, en ms, à la seconde. */
 export const useSecond = () => useSyncExternalStore(subscribe, read, read);
 
+const minute = () => Math.floor(read() / 60_000) * 60_000;
+
+/** L'instant présent, à la minute : redessine une fois par minute. */
+export const useMinute = () => useSyncExternalStore(subscribe, minute, minute);
+
 /** Le début du jour, en ms : redessine seulement à minuit. */
 export const useToday = () => useSyncExternalStore(subscribe, midnight, midnight);

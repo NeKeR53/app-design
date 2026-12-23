@@ -23,7 +23,7 @@ Ne pas l'utiliser pour :
 | `isActive` | `boolean` | `false` | Quelque chose passe en ce moment : les tirets avancent. |
 | `ChainPoint.state` | `"on" \| "off" \| "missing" \| "error"` | `on` | Il marche ; il est coupé ; il n'est pas là (tirets) ; il est en panne (rouge). |
 | `ChainPoint.onPress` | `() => void` | aucune | Le point est un bouton : « Ajouter un disque ». |
-| `ChainPoint.action` | `{ label, icon, onPress }` | aucune | Petit bouton du point : « Changer de disque ». |
+| `ChainPoint.action` | `{ label, icon, onPress }` | aucune | Petit bouton, à droite du nom : « Changer de disque ». |
 
 Exclus : `className`, `style` ; des flèches ; des points à déplacer ; un texte sur un lien.
 
@@ -47,7 +47,7 @@ Un arrêt de Tab par point qui est un bouton, et par `action`.
 `group` nommé par `label` : la phrase remplace le dessin. Les icônes et les liens sont décoratifs.
 
 ## Taille d'écran
-Les liens raccourcissent jusqu'à 16 px. Trois étapes tiennent à partir de 380 px.
+Les liens raccourcissent jusqu'à 16 px. Trois étapes tiennent à partir de 380 px. Deux étapes ne dépassent pas 500 px (D-844).
 
 ## Erreurs
 Un point en panne se dit aussi par une phrase, avec ce qu'on peut faire (`Alert` dessous).

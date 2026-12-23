@@ -194,6 +194,10 @@ Une page qui ne ressemble à aucune recette suit les gabarits et la règle « Vu
 | une valeur continue, approximative (volume, seuil, opacité, taille du texte) | `Slider`, ligne `slider` (D-835) |
 | un silence avant d'agir, en secondes ; plusieurs à comparer | `PauseScale` (D-837) |
 | un raccourci clavier | ligne `shortcut` de `SettingsPage` (D-463), avec le clavier dessiné au-dessus (ligne `keyboard`, D-838) |
+| plusieurs choix à la fois, courts | `CheckTiles`, ligne `checks` (D-845) |
+| une durée de conservation | `RetentionBars` (D-843) ; `SegmentedControl` si rien ne se dessine |
+| un jour où revenir | `HistoryBars` (D-844) |
+| des travaux qui partent seuls | `JobList` (D-842) |
 | une voix | `VoicePreview` pour l'écouter, puis des tuiles (`ChoiceTiles`, D-836) |
 | une valeur exacte (quantité, montant, durée) | `NumberField` |
 

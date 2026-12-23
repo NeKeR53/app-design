@@ -2,6 +2,7 @@
 import { Fragment, memo, useEffect, useState, type MemoExoticComponent, type ReactNode } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Button } from "../../components/Button/Button";
+import { CheckTiles } from "../../components/CheckTiles/CheckTiles";
 import { ChoiceTiles } from "../../components/ChoiceTiles/ChoiceTiles";
 import { DropdownMenu, MenuFooterItem, PinnedMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { LevelScale } from "../../components/LevelScale/LevelScale";
@@ -16,7 +17,7 @@ import { buttonReset, cx, focusRing } from "../../lib/cx";
 import type { Action } from "../../patterns/ActionBar/ActionBar";
 import { useMessages } from "../../provider/SocleProvider";
 import { FieldRow, useApplied, useRunAction } from "./parts";
-import type { Apply, ChoiceSetting, LevelSetting, PlaceSetting, SelectsSetting, SettingLevels, SettingMenuOption, SettingMenuSection, SettingPlaceDetail, SettingSelectPart, SliderSetting } from "./SettingsPage";
+import type { Apply, ChecksSetting, ChoiceSetting, LevelSetting, PlaceSetting, SelectsSetting, SettingLevels, SettingMenuOption, SettingMenuSection, SettingPlaceDetail, SettingSelectPart, SliderSetting } from "./SettingsPage";
 
 /* ---------- Choix visibles (D-451, D-829) ---------- */
 
@@ -200,7 +201,7 @@ function SelectsRowView({ setting, untitled }: FieldProps<SelectsSetting>) {
   }, [count, setting.label]);
   const isDisabled = Boolean(setting.isDisabled);
   return (
-    <FieldRow setting={setting} untitled={untitled}>
+    <FieldRow setting={setting} untitled={untitled || Boolean(setting.hideLabel)}>
       <div role="group" aria-label={setting.label} className="flex min-w-0 flex-wrap items-center gap-x-7 gap-y-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {setting.selects.slice(0, 2).map((p) => (
@@ -339,3 +340,17 @@ function PlaceRowView({ setting, narrow }: PlaceRowProps) {
 
 export const PlaceRow: MemoExoticComponent<(props: PlaceRowProps) => ReactNode> = memo(PlaceRowView);
 PlaceRow.displayName = "PlaceRow";
+
+/* ---------- Plusieurs choix (D-845) ---------- */
+
+function ChecksRowView({ setting, untitled }: FieldProps<ChecksSetting>) {
+  const [value, apply] = useApplied<string[]>(setting.value, setting.onChange);
+  return (
+    <FieldRow setting={setting} untitled={untitled}>
+      <CheckTiles label={setting.label} hideLabel options={setting.options} value={value} onChange={(next) => void apply(next)} {...(setting.isDisabled ? { isDisabled: true } : {})} />
+    </FieldRow>
+  );
+}
+
+export const ChecksRow: MemoExoticComponent<(props: FieldProps<ChecksSetting>) => ReactNode> = memo(ChecksRowView);
+ChecksRow.displayName = "ChecksRow";

@@ -4,6 +4,21 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.3.0] — 2026-12-23
+
+Le temps dans les Réglages (D-842 à D-845). Même maquette, validée le 2026-12-23.
+
+### Ajouté
+- `JobList` : des travaux, leur journée de 24 heures, lancer, arrêter, mettre en pause, réparer (D-842).
+- `RetentionBars` : des barres dans le temps et une poignée (D-843).
+- `HistoryBars` : une barre par jour, à choisir (D-844).
+- `CheckTiles`, et la ligne `checks` de `SettingsPage` : plusieurs choix en tuiles (D-845).
+- `SettingsPage` : `hideLabel` d'une ligne `selects`, pour un menu parmi des boutons (D-845).
+- Messages `jobRun`, `jobAgain`, `jobPause`, `jobResume`, `jobRemove`, `jobStopping`, `jobPaused`.
+
+### Changé
+- `LinkChain` : le bouton d'un point est à droite de son nom ; à deux points, 500 px de large au plus (D-844).
+
 ## [9.2.1] — 2026-12-23
 
 ### Corrigé

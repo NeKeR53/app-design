@@ -1112,6 +1112,14 @@
 @keyframes socle-link-flow {
   to { transform: translateX(14px); }
 }
+/* Barres qu'on range (D-843) : une vague d'opacité, de la plus ancienne à la plus récente. */
+@media (prefers-reduced-motion: no-preference) {
+  .socle-bar-wave > * { animation: socle-bar-wave 1.6s calc(var(--n) * 22ms) ease-in-out infinite; }
+}
+@keyframes socle-bar-wave {
+  0%, 30%, 100% { opacity: 1; }
+  12% { opacity: 0.25; }
+}
 /* Curseur natif à la forme du curseur de Socle (D-835, D-837) : piste de 5 px, poignée carrée de 15 × 20 px. */
 .socle-range {
   appearance: none;

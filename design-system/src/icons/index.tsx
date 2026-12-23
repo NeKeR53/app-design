@@ -94,6 +94,7 @@ export const ICON_NAMES = [
   "Globe",
   "FolderInput",
   "Play",
+  "Pause",
   "Settings2",
   "ArrowUpDown",
 ] as const;
@@ -541,4 +542,12 @@ export const FolderInput = icon(
   "FolderInput",
 );
 /** Reprise d'un travail arrêté (D-742). */
+/** Pause : deux barres. */
+export const Pause = icon(
+  <>
+    <rect x="5.5" y="4" width="4.5" height="16" rx="1" />
+    <rect x="14" y="4" width="4.5" height="16" rx="1" />
+  </>,
+  "Pause",
+);
 export const Play = icon(<path d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z" />, "Play");

@@ -5,6 +5,7 @@
  * Le menu et la barre du haut sont dans SettingsFrame.tsx, la recherche dans settingsSearch.ts.
  */
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MemoExoticComponent, type ReactNode, type RefObject } from "react";
+import type { CheckTile } from "../../components/CheckTiles/CheckTiles";
 import { Accordion } from "../../components/Accordion/Accordion";
 import { Badge, type StatusTone } from "../../components/Badge/Badge";
 import { Button } from "../../components/Button/Button";
@@ -28,7 +29,7 @@ import { offscreenSection } from "../../lib/offscreen";
 import { CenterMessage, RetryButton, norm } from "../../lib/results";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useMessages, useNotify, useStoredState } from "../../provider/SocleProvider";
-import { ChoiceRow, LevelRow, PlaceRow, SelectsRow, SliderRow } from "./choiceRows";
+import { ChecksRow, ChoiceRow, LevelRow, PlaceRow, SelectsRow, SliderRow } from "./choiceRows";
 import { FieldRow, IconTile, Row, errorText, useApplied, useRunAction } from "./parts";
 import { KeyboardRow, ShortcutLight, ShortcutRow } from "./shortcutRows";
 import { SettingsBar, SettingsNav } from "./SettingsFrame";
@@ -171,6 +172,15 @@ export interface ChoiceSetting extends SettingBase {
   create?: { label: string; onPress: () => void };
 }
 
+/** Plusieurs choix à la fois, en tuiles à cocher (D-845). */
+export interface ChecksSetting extends SettingBase {
+  type: "checks";
+  /** Les choix cochés. */
+  value: string[];
+  options: CheckTile[];
+  onChange: Apply<string[]>;
+}
+
 /** Une échelle de niveaux nommés, du plus bas au plus haut (D-831). */
 export interface SettingLevels {
   /** Ce qu'on dose : « Réflexion ». */
@@ -269,6 +279,8 @@ export interface SettingSelectPart {
 /** Une valeur faite d'une ou deux parties (modèle et effort) : des pastilles à cadre côte à côte (D-452). */
 export interface SelectsSetting extends SettingBase {
   type: "selects";
+  /** Le nom ne s'écrit pas, il reste lu : le menu est un bouton parmi ceux qui l'entourent (« Ranger maintenant ») (D-845). */
+  hideLabel?: boolean;
   /** 1 ou 2 parties. */
   selects: SettingSelectPart[];
   /** Échelle après les menus, sur la même rangée : la réflexion du modèle choisi (D-831). */
@@ -302,7 +314,7 @@ export interface KeyboardSetting extends SettingBase {
 }
 
 /** Une ligne de réglage ; le type choisit le contrôle (D-200). */
-export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSetting | ItemSetting | InfoSetting | ChoiceSetting | SelectsSetting | ShortcutSetting | StepSetting | LevelSetting | PlaceSetting | SliderSetting | KeyboardSetting;
+export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSetting | ItemSetting | InfoSetting | ChoiceSetting | SelectsSetting | ShortcutSetting | StepSetting | LevelSetting | PlaceSetting | SliderSetting | KeyboardSetting | ChecksSetting;
 
 export interface SettingsSection {
   id: string;
@@ -716,7 +728,7 @@ const isBareAction = (s: Setting) => s.type === "action" && !s.description && no
 function kindOf(setting: Setting): LineKind {
   if (setting.type === "switch") return "switch";
   if (setting.type === "item" || setting.type === "info" || setting.type === "shortcut" || setting.type === "step" || setting.type === "place") return "list";
-  return isBareAction(setting) ? "button" : "field";
+  return isBareAction(setting) || (setting.type === "selects" && setting.hideLabel && !setting.scale) ? "button" : "field";
 }
 
 /** Les lignes qui se suivent et sont de la même sorte. */
@@ -777,6 +789,8 @@ function SettingLine({ setting, narrow, statusColumn, said }: { setting: Setting
       return <InfoRow setting={setting} narrow={narrow} />;
     case "choice":
       return <ChoiceRow setting={setting} untitled={untitled} />;
+    case "checks":
+      return <ChecksRow setting={setting} untitled={untitled} />;
     case "selects":
       return <SelectsRow setting={setting} untitled={untitled} />;
     case "shortcut":

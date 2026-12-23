@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "9.2.1";
+export const SOCLE_VERSION = "9.3.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -164,6 +164,7 @@ export type {
   InfoSetting,
   ChoiceSetting, LevelSetting,
   SliderSetting,
+  ChecksSetting,
   KeyboardSetting, PlaceSetting, SettingLevels, SettingPlaceDetail,
   SettingChoiceOption,
   SelectsSetting,
@@ -536,5 +537,13 @@ export type { KeyboardProps } from "./components/Keyboard/Keyboard";
 export type { KeyboardLayout } from "./components/Keyboard/layouts";
 export { KeyCaps } from "./components/Keyboard/KeyCaps";
 export type { KeyCapsProps } from "./components/Keyboard/KeyCaps";
+export { JobList } from "./components/JobList/JobList";
+export type { JobListProps, Job, JobRun } from "./components/JobList/JobList";
+export { RetentionBars } from "./components/RetentionBars/RetentionBars";
+export type { RetentionBarsProps, RetentionStop } from "./components/RetentionBars/RetentionBars";
+export { HistoryBars } from "./components/HistoryBars/HistoryBars";
+export type { HistoryBarsProps, HistoryBar } from "./components/HistoryBars/HistoryBars";
+export { CheckTiles } from "./components/CheckTiles/CheckTiles";
+export type { CheckTilesProps, CheckTile } from "./components/CheckTiles/CheckTiles";
 export { KeyForm } from "./components/KeyForm/KeyForm";
 export type { KeyFormProps } from "./components/KeyForm/KeyForm";

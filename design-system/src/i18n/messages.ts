@@ -537,6 +537,14 @@ export interface SocleMessages {
   keySpace: string;
   /** Verrouillage des majuscules, sur une touche : 4 lettres. */
   keyCaps: string;
+  /* JobList (D-842) */
+  jobRun: (title: string) => string;
+  jobAgain: (title: string) => string;
+  jobPause: (title: string) => string;
+  jobResume: (title: string) => string;
+  jobRemove: (title: string) => string;
+  jobStopping: string;
+  jobPaused: string;
   voicePlay: string;
   voiceStop: string;
   composerMessage: string;
@@ -1336,6 +1344,13 @@ export const frenchMessages: SocleMessages = {
   keyEscape: "Échap",
   keySpace: "Espace",
   keyCaps: "Verr",
+  jobRun: (t) => `Lancer ${t}`,
+  jobAgain: (t) => `Recommencer ${t}`,
+  jobPause: (t) => `Mettre en pause ${t}`,
+  jobResume: (t) => `Reprendre ${t}`,
+  jobRemove: (t) => `Enlever ${t}`,
+  jobStopping: "S'arrête",
+  jobPaused: "En pause",
   voicePlay: "Écouter",
   voiceStop: "Arrêter la lecture",
   composerMessage: "Message",

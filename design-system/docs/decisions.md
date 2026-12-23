@@ -6343,3 +6343,48 @@
 - Options écartées : demander à l'app des groupes stables (chaque app le referait, et l'oubli ne se voit pas) ; comparer les groupes en profondeur (coûteux, et les sections contiennent des fonctions).
 - Compatibilité : aucune option changée, 9.2.1.
 - Validation : défaut mesuré dans une app qui essaie la 9.2.0 ; correction sans effet visible ; stories `ChangerOnglet`, `OngletGarde`, `MenuAJour`.
+
+## D-842 — Des travaux et leur journée
+- Date : 2026-12-23
+- Portée : `JobList`
+- Décision :
+  - La journée de 24 heures et la liste sont une seule pièce : survoler l'une éclaire l'autre, sans que l'app s'en occupe.
+  - Une ligne dit tout : barre, durée, arrêt ; ou l'heure et « lancer » ; ou la raison d'un échec et ce qui le répare. Deux places de bouton, alignées.
+  - La durée a une seule unité. La journée est un dessin pour la souris ; le clavier et les lecteurs d'écran ont la liste.
+- Raison : on veut savoir ce qui tourne et ce qui part ensuite, sans lire des horaires.
+- Options écartées : `BackgroundTasks` avec des heures (fait pour un panneau étroit, sans travaux à venir) ; deux composants à relier par l'app ; `ScheduleGrid` (des jours, pas des heures).
+- Compatibilité : nouveaux composants et options facultatives, 9.3.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Temps-v1.html ; stories de `JobList`, `Automatisations`, `AutomatisationEnPanne`.
+
+## D-843 — Une poignée dans le temps
+- Date : 2026-12-23
+- Portée : `RetentionBars`
+- Décision :
+  - On voit ce qu'on garde en entier, et on tire la limite. La poignée ne s'arrête qu'aux durées permises.
+  - L'app n'apprend la durée qu'au relâché : raccourcir peut effacer. Un clic sur une barre ne change rien.
+- Raison : « 90 jours » ne dit rien ; les barres montrent ce que cela représente.
+- Options écartées : un menu de durées ; `Slider` (un second dessin sous les barres).
+- Compatibilité : nouveaux composants et options facultatives, 9.3.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Temps-v1.html ; stories de `RetentionBars`, `Memoire`.
+
+## D-844 — Choisir un jour parmi des barres
+- Date : 2026-12-23
+- Portée : `HistoryBars`, `LinkChain`
+- Décision :
+  - Une barre par jour, un trait sur celles d'avant une mise à jour. La ligne du dessous montre les deux bouts, puis le jour survolé, puis le jour choisi et ses boutons, sans changer de hauteur.
+  - `LinkChain` : le bouton d'un point est à droite de son nom ; à deux points, la chaîne ne dépasse pas 500 px.
+- Raison : une liste de dates ne montre ni la taille, ni les jours qui manquent.
+- Options écartées : `DatePicker` (des jours sans sauvegarde) ; `Chart` avec sélection (un graphique se lit, il ne se choisit pas).
+- Compatibilité : nouveaux composants et options facultatives, 9.3.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Temps-v1.html ; stories de `HistoryBars`, `Sauvegardes`, `SauvegardesEnPanne`.
+
+## D-845 — Des tuiles à cocher
+- Date : 2026-12-23
+- Portée : `CheckTiles`, `SettingsPage` (`checks`, `selects` `hideLabel`)
+- Décision :
+  - Plusieurs choix courts se cochent en tuiles. `sm` pour des mots qui se suivent.
+  - Un menu peut se poser parmi des boutons, sans nom écrit au-dessus.
+- Raison : une colonne d'interrupteurs prend dix lignes pour dix noms.
+- Options écartées : `ChoiceTiles` à plusieurs choix (un rôle et des tuiles différents) ; `SegmentedControl` multiple (illisible à dix choix).
+- Compatibilité : nouveaux composants et options facultatives, 9.3.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Temps-v1.html ; stories de `CheckTiles`, `Memoire`.

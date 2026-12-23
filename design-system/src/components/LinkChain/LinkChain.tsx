@@ -51,7 +51,8 @@ function Point({ point }: { point: ChainPoint }) {
       <span className="max-w-36 truncate text-md font-medium text-fg">{point.label}</span>
     </>
   );
-  const box = "flex w-26 shrink-0 flex-col items-center gap-2.5 text-center";
+  // Le bouton d'un point est à droite de son nom ; la même place à gauche garde le nom sous l'icône.
+  const box = cx("flex w-max min-w-26 shrink-0 flex-col items-center gap-2.5 text-center", point.action && "px-7");
   return (
     <div data-point={point.id} data-state={state} className="relative shrink-0">
       {point.onPress ? (
@@ -62,7 +63,7 @@ function Point({ point }: { point: ChainPoint }) {
         <div className={box}>{face}</div>
       )}
       {point.action && (
-        <span className="absolute top-10 left-1/2 ml-5 rounded-md bg-surface">
+        <span className="absolute right-0 -bottom-1">
           <IconButton icon={point.action.icon} label={point.action.label} onPress={point.action.onPress} />
         </span>
       )}
@@ -87,7 +88,7 @@ function Link({ isLit, isMoving }: { isLit: boolean; isMoving: boolean }) {
 
 function LinkChainView({ label, steps, isActive = false }: LinkChainProps) {
   return (
-    <div role="group" aria-label={label} className="socle-box flex w-full min-w-0 items-center py-3 font-sans">
+    <div role="group" aria-label={label} className={cx("socle-box flex w-full min-w-0 items-center py-3 font-sans", steps.length === 2 && "max-w-[500px]")}>
       {steps.map((step, i) => {
         const points = listOf(step);
         const next = steps[i + 1];
