@@ -6511,3 +6511,12 @@
 - Options écartées : aucune limite (un nom de modèle peut faire cent caractères) ; la précision sous la pastille (une ligne de plus pour deux mots).
 - Compatibilité : correction, 9.5.1. Au bout d'une ligne de liste, la limite de 280 px reste.
 - Validation : défaut décrit par la session Alfred des Réglages ; story `ValeurEtPrecision`.
+
+## D-862 — Une tuile à cliquer garde de l'air
+- Date : 2026-12-23
+- Portée : `IconButton` avec `hue`
+- Décision : la tuile fait 4 px de moins que le bouton, dans la même place. L'air est le bord du bouton : il se clique, et il se colore au survol.
+- Raison : dans une `SortableList`, la tuile prenait toute la hauteur de la ligne. Les teintes formaient une colonne continue.
+- Options écartées : des lignes plus hautes dans `SortableList` (toutes les listes changent pour une tuile) ; une tuile réduite seulement dans une liste (deux tailles pour le même objet).
+- Compatibilité : correction, 9.5.2. La hauteur et la largeur prises ne changent pas. Les numéros D-858 à D-861 sont ceux de la réunion en direct (9.6.0).
+- Validation : défaut vu par la session Alfred des Réglages, image à l'appui ; choix socle-ui délégués par l'utilisateur ; stories `TuileDUnElement`, `TuilesDansUneListe`.

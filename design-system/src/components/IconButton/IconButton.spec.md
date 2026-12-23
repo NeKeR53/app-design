@@ -53,7 +53,7 @@ Ne pas l'utiliser pour :
 | Sélectionné + survol | Fond `--selected` (plus foncé), icône en `--accent-text` : le survol reste visible (D-034, D-476). |
 | Désactivé | Opacité 40 %, aucun survol, pas d'info-bulle. |
 | Inactif avec une raison | Opacité 40 %, ni survol ni pression ; anneau de focus visible ; info-bulle `label` puis la raison, en `--tip-fg-2`. |
-| Tuile (`hue`) | Fond de la teinte, icône `--tile-fg` ; survol : liseré `--selected` de 2 px autour ; pressé : liseré `--line-strong` ; focus clavier : anneau à 2 px de la tuile. |
+| Tuile (`hue`) | 4 px de moins que le bouton, dans la même place : 2 px d'air de chaque côté, qui se cliquent aussi (D-862). Fond de la teinte, icône `--tile-fg` ; survol : liseré `--selected` de 2 px autour ; pressé : liseré `--line-strong` ; focus clavier : anneau à 2 px de la tuile. |
 | Chargement | Une roue de 14 px remplace l'icône ; aucun survol ; `aria-disabled` (D-107). |
 
 ## Comportement
@@ -68,7 +68,7 @@ Ne pas l'utiliser pour :
 | Changements d'état sans transition de couleur supérieure à 120 ms (D-014) | verrouillé | `Etats` |
 | `buttonRef` reçoit l'élément bouton, à côté de la référence de l'info-bulle (`aria-keyshortcuts` gardé) ; sans elle, rien ne change (D-485) | réglable par l'app | `ReferenceDuBouton` |
 | `activity="playing"` fait battre l'icône ; `activity="recording"` met l'anneau `--danger` dont l'épaisseur suit `level` (D-578) | réglable par l'app | `Activite` |
-| `hue` : tuile de teinte, de la taille des autres boutons ; la teinte reste au survol (D-853) | réglable par l'app | `TuileDUnElement` |
+| `hue` : tuile de teinte, dans la place des autres boutons ; deux lignes qui se suivent ne se touchent pas ; la teinte reste au survol (D-853, D-862) | réglable par l'app | `TuileDUnElement` |
 
 ## Contenu
 - Pas de texte visible : le `label` est obligatoire, et TypeScript refuse un IconButton sans `label`.
@@ -101,7 +101,7 @@ Barre supérieure (zone `actions` d'AppShell), actions d'une ligne de liste, pie
 Contient `Tooltip` et une icône. Les boutons-icônes voisins sont espacés de 2 px.
 
 ## Décisions
-D-001, D-011, D-014, D-028, D-030, D-031, D-032, D-033, D-034, D-035, D-036, D-037, D-040, D-107 ; D-485 ; D-578 ; D-853
+D-001, D-011, D-014, D-028, D-030, D-031, D-032, D-033, D-034, D-035, D-036, D-037, D-040, D-107 ; D-485 ; D-578 ; D-853, D-862
 
 ## Questions ouvertes
 Aucune.

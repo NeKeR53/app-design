@@ -230,8 +230,12 @@ export const TuileDUnElement: Story = {
     recolor.mockClear();
     const tile = c.getByRole("button", { name: "Changer l'icône de Courrier" });
     const plain = c.getByRole("button", { name: "Masquer Courrier" });
-    // Même place que les autres boutons, et un fond de teinte.
-    await expect(tile.getBoundingClientRect().width).toBe(plain.getBoundingClientRect().width);
+    // Même place que les autres boutons, 2 px d'air autour de la teinte, et l'air se clique (D-862).
+    const [box, other] = [tile.getBoundingClientRect(), plain.getBoundingClientRect()];
+    await expect([box.width, box.height, box.top]).toEqual([other.width, other.height, other.top]);
+    await expect(tile.clientHeight).toBe(other.height - 4);
+    await expect(getComputedStyle(tile).backgroundClip).toBe("padding-box");
+    await expect(document.elementFromPoint(box.left + box.width / 2, box.top + 1)).toBe(tile);
     await expect(getComputedStyle(plain).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     const colors = [...canvasElement.querySelectorAll<HTMLElement>("[data-hue]")].map((el) => getComputedStyle(el).backgroundColor);
     await expect(new Set(colors).size).toBe(4);

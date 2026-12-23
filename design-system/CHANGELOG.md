@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.5.2] — 2026-12-23
+
+### Corrigé
+- `IconButton` avec `hue` : la tuile garde 2 px d'air de chaque côté. Dans une liste, deux tuiles ne se touchent plus ; la hauteur des lignes ne change pas (D-862).
+
 ## [9.5.1] — 2026-12-23
 
 ### Corrigé
