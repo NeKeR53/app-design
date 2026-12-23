@@ -6,7 +6,7 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [8.0.0] — 2026-12-23
 
-Nouvelle direction : carrée, aérée, un dessin avant un texte, aucun titre répété, aucun texte de remplissage (`docs/principles.md`). Maquette validée le 2026-12-22 (D-740 à D-815).
+Nouvelle direction : carrée, aérée, un dessin avant un texte, aucun titre répété, aucun texte de remplissage (`docs/principles.md`). Maquette validée le 2026-12-22 (D-740 à D-823).
 
 ### Rupture, et quoi faire
 **Conversation**
@@ -40,6 +40,7 @@ Nouvelle direction : carrée, aérée, un dessin avant un texte, aucun titre ré
 
 - Mouvements : une liste arrive ligne par ligne, un panneau entre par son bord, un message devient sa bulle, le plan et la question se replient (D-816).
 - `SettingsPage` : un nom de rubrique s'écrit une fois ; `hint` sur une section (D-810).
+- Notifications : l'anneau de la croix montre le temps restant ; il s'arrête sous la souris et quand la fenêtre est inactive (D-820). Une alerte répétée compte ses fois (D-821). Le centre garde les actions (D-822).
 
 ### Ajouté
 - `WorkSquares`, `ChatDock`, `ActivityVisual` ; `AgentActivity` `visual`, `visualIcon`, `durationMs`, sortes `web`, `image` et `move`.
@@ -49,6 +50,7 @@ Nouvelle direction : carrée, aérée, un dessin avant un texte, aucun titre ré
 - `StateBar`, `Breakdown`, `DateScale`, `BarList`, `UnitGrid`, `DecisionList`, `StartPrompt` ; recette « Création par la conversation ».
 - `ListPage` `states`, `headers`, `rowNotice`, `statusText` ; `Chart` `figure` et `reference` ; `ActionBar` zone `panel` ; `Badge` `icon`.
 - `Drawer` `mark`, `figure`, `breakdown`, `deadline`, `note`, `isArriving`.
+- `Stack` `height="window"` : une page seule prend toute la fenêtre (D-823).
 
 ## [7.15.1] — 2026-12-23
 

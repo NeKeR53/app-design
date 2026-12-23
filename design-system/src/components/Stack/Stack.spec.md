@@ -20,7 +20,7 @@ Ne pas l'utiliser pour : une page (gabarits `Page`, `ListPage`…), une grille d
 | `width` | `"full" \| "reading"` | `"full"` | `reading` : 760 px au plus, centrée. |
 | `divided` | `boolean` | `false` | Trait `--line` entre deux enfants, 8 px de part et d'autre. |
 | `collapseEmpty` | `boolean` | `false` | Caché sans enfant rendu. |
-| `height` | `number` | aucun | Hauteur mesurée par l'app. |
+| `height` | `number \| "window"` | aucun | Hauteur mesurée par l'app ; `"window"` : toute la fenêtre, pour une page seule, sans `AppShell` (D-823). |
 | `as` | `div`, `section`, `main`, `aside`, `ul`, `ol`, `li`, `span`, `header`, `footer` | `div` | Élément rendu ; `ul`, `ol` sans puce. |
 | `rootRef` | `Ref<HTMLElement>` | aucun | Élément rendu (mesure, dépôt, focus). |
 | `aria-label`, `aria-labelledby`, `role`, `hidden`, `data-test` | | | Passés à l'élément. |
@@ -35,10 +35,11 @@ Pas de couleur, de fond, de bord ni d'ombre (une surface est un composant : `Car
 | Largeur minimale nulle : un texte long se coupe | verrouillé | `Ecarts` |
 | `fill` prend la hauteur restante | verrouillé | `Remplir` |
 | `fill` en ligne, dans une zone qui défile | verrouillé | `RemplirEnLigne` |
+| `height="window"` prend toute la fenêtre (D-823) | verrouillé | `TouteLaFenetre` |
 | `divided` sépare les lignes | verrouillé | `Lignes` |
 
 ## Accessibilité
 Éléments natifs ; noms accessibles passés par l'app.
 
 ## Décisions
-D-576
+D-576, D-823

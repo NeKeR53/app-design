@@ -32,8 +32,11 @@ export interface StackProps {
   divided?: boolean;
   /** Disparaît quand il n'a aucun enfant rendu (`:empty`). */
   collapseEmpty?: boolean;
-  /** Hauteur mesurée par l'app (px), quand la place se calcule (modale qui défile). */
-  height?: number;
+  /**
+   * Hauteur mesurée par l'app (px), quand la place se calcule (modale qui défile).
+   * `"window"` : toute la fenêtre, pour une page seule, sans `AppShell` autour (D-823).
+   */
+  height?: number | "window";
   /** Élément rendu. Défaut : `div`. `ul` et `ol` n'ont ni puce ni retrait. */
   as?: "div" | "section" | "main" | "aside" | "ul" | "ol" | "li" | "span" | "header" | "footer";
   /** Élément rendu, pour l'app : mesure, dépôt, focus. Jamais pour changer son rendu. */
@@ -88,7 +91,7 @@ function StackView({
   ...rest
 }: StackProps) {
   const row = direction === "row";
-  const style: CSSProperties | undefined = height === undefined ? undefined : { height };
+  const style: CSSProperties | undefined = typeof height === "number" ? { height } : undefined;
   return createElement(
     Element,
     {
@@ -106,6 +109,7 @@ function StackView({
         fill && "h-full min-h-0 flex-1 self-stretch",
         scroll && "min-h-0 overflow-y-auto",
         height !== undefined && "min-h-0",
+        height === "window" && "h-dvh",
         width === "reading" && "mx-auto box-border w-full max-w-[760px]",
         (Element === "ul" || Element === "ol") && "m-0 list-none p-0",
         divided && (row ? "divide-x divide-line [&>*]:px-2" : "divide-y divide-line [&>*]:py-2"),

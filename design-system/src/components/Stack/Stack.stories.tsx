@@ -64,6 +64,24 @@ export const RemplirEnLigne: Story = {
   },
 };
 
+/** `height="window"` : une page seule, sans `AppShell` autour, prend toute la fenêtre. */
+export const TouteLaFenetre: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <Stack height="window" data-test="fenetre">
+      <Stack fill scroll data-test="contenu">
+        <Text>Conversation</Text>
+      </Stack>
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = canvasElement.querySelector("[data-test=fenetre]") as HTMLElement;
+    const content = canvasElement.querySelector("[data-test=contenu]") as HTMLElement;
+    await expect(page.getBoundingClientRect().height).toBe(window.innerHeight);
+    await expect(content.getBoundingClientRect().height).toBe(window.innerHeight);
+  },
+};
+
 /** `divided` : un trait entre deux lignes d'une liste. */
 export const Lignes: Story = {
   render: () => (

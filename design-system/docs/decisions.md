@@ -6117,3 +6117,11 @@
 - Raison : un toast parti seul emportait son bouton ; il ne restait aucun moyen d'agir.
 - Hors de ce travail : une app qui ne donne pas `initial` et `onChange` perd son centre au redémarrage, et une action ne se persiste pas ; deux fenêtres de la même app ont chacune leur liste.
 - Validation : choix de l'orchestrateur, à confirmer par Alexandre. Story `Actions`.
+
+## D-823 — Une page seule prend toute la fenêtre
+- Date : 2026-12-23
+- Portée : `Stack` (`height`)
+- Décision : `height="window"` donne à une pile la hauteur de la fenêtre. Pour une page ouverte seule, sans `AppShell` autour.
+- Raison : la fenêtre détachée des conversations d'Alfred n'avait plus que la hauteur de son contenu depuis le retrait du CSS de l'app.
+- Options écartées : une hauteur posée par l'app ; un `AppShell` vide.
+- Validation : correction d'un défaut. Story `TouteLaFenetre`.
