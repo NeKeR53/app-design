@@ -5697,6 +5697,19 @@
 - Options écartées : une fenêtre redimensionnée à chaque phrase (elle clignote sous Windows)
 - Validation : stories `Repos`, `Phrase`, `Demande`, `BeaucoupDAgents`.
 
+## D-734 — Companion en carré arrondi, comme l'application
+- Date : 2026-12-23
+- Portée : Companion
+- Décision :
+  - Avatars des agents et visage de l'assistant : carrés arrondis, coin de 28 % du côté (7 px pour 26 px).
+  - Le contour les épouse : pastille à 12 px (9 px dans la barre des menus), bulle à 12 px, réponses et phrase d'un agent à 8 px.
+  - L'anneau de travail a la même forme ; la lumière en fait le tour, l'anneau ne tourne pas.
+  - L'app dessine l'anneau de l'icône du système avec le même coin, sous Windows et sur le Mac.
+  - Précise D-728, D-730 et D-732 : seules les formes changent.
+- Raison : question de l'utilisateur (2026-12-23) : l'application va vers des avatars carrés, le rond « dénote ». Un même agent garde une seule forme partout.
+- Options écartées : tout rond (deux formes pour un agent) ; avatars carrés dans une pastille ronde (les coins et les bouts se gênent)
+- Validation : trois rendus du vrai composant côte à côte ; l'utilisateur a choisi « tout carré » le 2026-12-23.
+
 ## D-740 — Neuf carrés : un agent travaille
 - Date : 2026-12-22
 - Portée : WorkSquares (nouveau), WorkStatus.

@@ -45,7 +45,7 @@ export interface CompanionPlace {
   width: number;
 }
 
-/** Une action de la pastille : un bouton rond avec une icône, dont `label` est le nom. */
+/** Une action de la pastille : un bouton avec une icône, dont `label` est le nom. */
 export interface CompanionTool {
   id: string;
   label: string;
@@ -88,7 +88,7 @@ export interface CompanionAgent {
   /** Anneau rouge fixe : il n'a pas pu finir. */
   isFailed?: boolean;
   icon?: ReactNode;
-  /** Logo de marque, dans ses couleurs, sur un disque clair. */
+  /** Logo de marque, dans ses couleurs, sur un fond clair. */
   logo?: string;
   hue?: Hue;
   /** Au survol de l'agent : « Arrêter ». Un seul. */
@@ -195,13 +195,15 @@ const MAX_W = 420;
 const FIELD_W = { inline: 320, outside: 420 } as const;
 /** Marge au bord de l'écran. */
 const EDGE = 12;
-const LEAVE_MS = { inline: 400, outside: 120 } as const;
+const LEAVE_MS = { inline: 600, outside: 520 } as const;
 const CAPTION_MS = 2600;
 
 interface Metrics {
   /** Hauteur de la pastille sur une ligne. */
   h: number;
-  /** Disque de l'assistant. */
+  /** Coin de la pastille : le coin d'un avatar, plus la marge autour de lui. */
+  round: number;
+  /** Visage de l'assistant. */
   face: number;
   font: number;
   start: number;
@@ -213,9 +215,10 @@ interface Metrics {
 
 function metricsOf({ layout, side, room }: CompanionPlace): Metrics {
   const top = side === "top";
-  if (layout === "outside") return { h: 44, face: 0, font: 16, start: 20, end: 20, agent: 38, max: MAX_W, min: FIELD_W.outside };
+  if (layout === "outside") return { h: 44, round: 12, face: 0, font: 16, start: 20, end: 20, agent: 38, max: MAX_W, min: FIELD_W.outside };
   return {
     h: top ? 26 : 36,
+    round: top ? 9 : 12,
     face: top ? 18 : 26,
     font: top ? 13 : 14,
     start: top ? 12 : 15,
@@ -351,7 +354,7 @@ export function agentSpots(place: CompanionPlace, count: number): { isInline: bo
   const { x, y, side, room, width } = place;
   const { agent, h } = metricsOf(place);
   const step = agent + 13;
-  // Le contour épouse les disques : le premier agent et le visage sont au centre des deux arrondis.
+  // Le contour épouse les avatars : même marge autour du premier agent et du visage.
   const w = count * step + h;
   if (place.layout === "inline" && w - h / 2 <= room)
     return { isInline: true, d: agent, w, spots: Array.from({ length: count }, (_, i) => ({ x: snap(x) - (count - i) * step, y })) };
@@ -378,7 +381,6 @@ function Pill({
   place,
   state,
   isLeaving,
-  isHidden,
   face,
   isWorking,
   onFace,
@@ -388,7 +390,6 @@ function Pill({
   place: CompanionPlace;
   state: PillState;
   isLeaving: boolean;
-  isHidden: boolean;
   face: ReactNode;
   isWorking: boolean;
   onFace?: (() => void) | undefined;
@@ -398,6 +399,7 @@ function Pill({
   const pill = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLSpanElement>(null);
   const text = useRef<HTMLSpanElement>(null);
+  const entered = useRef(false);
   const { layout, side, x, y, bar, width } = place;
   const size = metricsOf(place);
   const isField = state.kind === "listening" || state.kind === "typing";
@@ -442,8 +444,24 @@ function Pill({
       shape.style.transformOrigin = `${x - left}px ${side === "top" ? 0 : tall}px`;
     };
     fit();
+    // Première image : elle part de l'icône, puis se déroule. Le navigateur doit voir ce départ une fois.
+    if (!entered.current) {
+      entered.current = true;
+      const { width: w, left } = shape.style;
+      shape.dataset.entering = "";
+      if (layout === "inline") {
+        shape.style.width = `${h}px`;
+        shape.style.left = `${snap(x + h / 2) - h}px`;
+      }
+      shape.getBoundingClientRect();
+      delete shape.dataset.entering;
+      shape.style.width = w;
+      shape.style.left = left;
+    }
     const watcher = new ResizeObserver(fit);
     watcher.observe(words.firstElementChild ?? words);
+    // « Annuler » disparaît seul à la fin de son délai : la forme se resserre.
+    if (words.nextElementSibling) watcher.observe(words.nextElementSibling);
     return () => watcher.disconnect();
   }, [place, state, isField, row, isCollapsed, layout, side, x, width]);
 
@@ -457,11 +475,10 @@ function Pill({
     <div
       ref={pill}
       data-cp-area=""
-      data-hidden={isHidden || undefined}
       data-leaving={isLeaving || undefined}
       data-clickable={press ? "" : undefined}
       className="socle-cp-pill"
-      style={{ ...edge, borderRadius: size.h / 2 }}
+      style={{ ...edge, borderRadius: size.round }}
     >
       {state.kind === "listening" && <Waves level={state.level} />}
       <span ref={box} className="socle-cp-box">
@@ -665,7 +682,7 @@ function AgentRow({ place, state }: { place: CompanionPlace; state: Agents }) {
   const index = agents.findIndex((agent) => agent.id === saidId);
   const top = place.side === "top";
   const spot = spots[index];
-  // En arcs, la phrase se pose au-delà du dernier disque.
+  // En arcs, la phrase se pose au-delà du dernier agent.
   const anchor = isInline ? spot : { x: place.x, y: top ? Math.max(...spots.map((s) => s.y)) : Math.min(...spots.map((s) => s.y)) };
   const ax = anchor?.x ?? place.x;
   const phrase = said ? `${said.name} ${said.doing}` : "";
@@ -787,14 +804,17 @@ function CompanionView({ name, place, state, face, isWorking = false, onFace, on
     const root = stage.current;
     if (!root || !onAreas) return;
     const areas = [...root.querySelectorAll<HTMLElement>("[data-cp-area]")].flatMap((node) => {
-      if (node.dataset.hidden !== undefined || node.closest("[data-leaving]")) return [];
+      if (node.closest("[data-leaving]")) return [];
+      // La forme d'arrivée, pas celle de l'image en cours : la pastille se déroule, l'app l'apprend une fois.
+      const width = Number.parseFloat(node.style.width) || node.offsetWidth;
+      const height = Number.parseFloat(node.style.height) || node.offsetHeight;
       let x = 0;
-      let y = 0;
+      let y = node.style.bottom ? node.offsetHeight - height : 0;
       for (let at: HTMLElement | null = node; at && at !== root; at = at.offsetParent as HTMLElement | null) {
-        x += at.offsetLeft;
+        x += at.style.left ? Number.parseFloat(at.style.left) : at.offsetLeft;
         y += at.offsetTop;
       }
-      return [{ x: Math.floor(x), y: Math.floor(y), width: Math.ceil(node.offsetWidth), height: Math.ceil(node.offsetHeight) }];
+      return [{ x: Math.floor(x), y: Math.floor(y), width: Math.ceil(width), height: Math.ceil(height) }];
     });
     const key = JSON.stringify(areas);
     if (key === told.current) return;
@@ -835,7 +855,6 @@ function CompanionView({ name, place, state, face, isWorking = false, onFace, on
           place={place}
           state={shown && isRow ? shown : lastPill}
           isLeaving={!pillOpen}
-          isHidden={!pillOpen && (place.layout === "outside" || isGone || !isRest || isStill)}
           face={mark}
           isWorking={isWorking}
           onFace={onFace}

@@ -114,6 +114,39 @@ export const Phrase: Story = {
   },
 };
 
+/** Première phrase : la pastille part de l'icône et se déroule. À la fin, elle rentre, s'efface, puis la scène se vide. */
+export const Deroule: Story = {
+  render: function Render(args) {
+    const [state, setState] = useState<CompanionState>({ kind: "rest" });
+    return (
+      <>
+        <button type="button" onClick={() => setState({ kind: "saying", text: "Claire attend votre accord" })}>Dire</button>
+        <button type="button" onClick={() => setState({ kind: "rest" })}>Finir</button>
+        <Desk place={args.place}>
+          <Companion {...args} state={state} />
+        </Desk>
+      </>
+    );
+  },
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Dire" }));
+    const pill = pillOf(canvasElement);
+    const moves = pill.getAnimations().map((a) => (a as CSSTransition).transitionProperty);
+    await expect(moves).toEqual(expect.arrayContaining(["width", "left", "opacity"]));
+    await settled(canvasElement);
+    await expect(boxOf(pill).right).toBe(918);
+    // Les zones de la souris : la forme d'arrivée, pas chaque image (deux fois au plus : la police peut arriver après).
+    const said = (args.onAreas as ReturnType<typeof fn>).mock.calls.filter(([areas]) => areas.length > 0);
+    await expect(said.length).toBeLessThanOrEqual(2);
+    await expect(said.at(-1)?.[0][0].width).toBe(Math.ceil(boxOf(pill).width));
+    await userEvent.click(c.getByRole("button", { name: "Finir" }));
+    await expect(pillOf(canvasElement)).toBe(pill);
+    await waitFor(() => expect(canvasElement.querySelector(".socle-cp-pill")).toBeNull(), { timeout: 2000 });
+    await waitFor(() => expect(args.onRest).toHaveBeenCalled());
+  },
+};
+
 /** Au-dessus de la barre : 44 px de haut, à 10 px d'elle, centrée sur l'icône, à 12 px au moins du bord. */
 export const PhraseAuDessus: Story = {
   args: { place: { ...above, x: 1060 }, state: { kind: "saying", text: "Claire attend votre accord" } },
@@ -379,7 +412,7 @@ export const Agents: Story = {
     await expect(centres).toEqual([[744, 776], [783, 776], [822, 776], [861, 776]]);
     const pill = boxOf(pillOf(canvasElement));
     await expect(pill.right).toBe(918);
-    // Le contour épouse le premier disque : 5 px à gauche, en haut et en bas, comme autour du visage.
+    // Le contour épouse le premier agent : 5 px à gauche, en haut et en bas, comme autour du visage.
     const first = boxOf(discs[0] as HTMLElement);
     await expect([first.left - pill.left, first.top - pill.top, pill.bottom - first.bottom]).toEqual([5, 5, 5]);
     await userEvent.hover(discs[0] as HTMLElement);

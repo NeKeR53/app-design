@@ -1,7 +1,7 @@
 # Companion et Tuxedo
-Statut : validé (2026-12-22) — Version : depuis 7.15.0
+Statut : validé (2026-12-22) — Version : depuis 7.15.0, carré arrondi depuis 7.16.0
 Stabilité : expérimental (D-708)
-Validation : docs/validation/components/Companion-v1.html ; maquette et film validés par l'utilisateur le 2026-12-22 (D-728 à D-733)
+Validation : docs/validation/components/Companion-v1.html ; maquette et film validés par l'utilisateur le 2026-12-22 (D-728 à D-733) ; formes carrées choisies par l'utilisateur le 2026-12-23 (D-734)
 
 ## Rôle
 L'assistant vit **près de l'heure** : une icône du système, et autour d'elle, dans une fenêtre transparente, tout ce qu'il dit, demande et montre. Au repos, seule l'icône reste. L'app dessine l'icône du système ; `Companion` dessine le reste. Remplace `FloatingWindow`, `FloatingDock` et leurs voisins dans une app qui a une icône près de l'heure.
@@ -16,7 +16,7 @@ Ne pas l'utiliser pour :
 ## Anatomie
 La scène remplit la fenêtre (`position: fixed`), sans fond, et laisse passer la souris. L'app donne la place de l'icône (`place`) ; rien ne se déplace à la main.
 
-**Pastille** (`listening`, `typing`, `saying`) : une seule forme qui s'allonge depuis l'icône.
+**Pastille** (`listening`, `typing`, `saying`) : une seule forme qui s'allonge depuis l'icône, et rentre dans l'icône.
 | | Barre des tâches (`bottom`, `inline`) | Barre des menus (`top`, `inline`) | Hors de la barre (`outside`) |
 |---|---|---|---|
 | Hauteur d'une ligne | 36 px | 26 px | 44 px |
@@ -25,17 +25,17 @@ La scène remplit la fenêtre (`position: fixed`), sans fond, et laisse passer l
 | Largeur | 420 px au plus, et la place libre | la même | 420 px au plus |
 | Place | bord droit autour de l'icône ; milieu de la barre | la même | centrée sur l'icône, à 10 px de la barre, à 12 px au moins du bord de l'écran |
 
-Fond `--cp-surface`, trait `--cp-line` à l'accent, rayon : la moitié de la hauteur. Un long texte prend des lignes et grandit vers le milieu de l'écran, jamais hors de lui.
+Fond `--cp-surface`, trait `--cp-line` à l'accent, rayon 12 px (9 px dans la barre des menus) : le coin de l'avatar, plus la marge autour de lui. Un long texte prend des lignes et grandit vers le milieu de l'écran, jamais hors de lui.
 
-**Bulle** (`asking`) : 344 px de large, 420 px avec un contenu long ; à 10 px de la barre.
+**Bulle** (`asking`) : rayon 12 px, 344 px de large, 420 px avec un contenu long ; à 10 px de la barre.
 1. Objet (`sheet`, facultatif) : il dépasse de la bulle, 18 px cachés dessous, penché de 2°. Clic : le voir en grand.
 2. Ce qui se passe (`lead`), en `--fg-2`, puis la question, en `--fw-semibold`, au centre.
 3. Contenu long (`content`) : 320 px de haut au plus, puis il défile. Le texte se sélectionne.
 4. Éléments (`items`) : une ligne chacun, sous la bulle.
-5. Réponses (`answers`) : sous la bulle, hors du cadre, en pastilles. La principale est à l'accent.
+5. Réponses (`answers`) : sous la bulle, hors du cadre, rayon 8 px. La principale est à l'accent.
 Près de la barre des menus, la bulle est dessous, dans le même ordre.
 
-**Agents** (`agents`) : sur une ligne horizontale, dans la pastille, à gauche du visage, 39 px d'axe en axe (31 px dans la barre des menus). Le contour épouse les disques : 5 px autour du premier agent comme autour du visage, à gauche, en haut et en bas (4 px dans la barre des menus). Pas de place dans la barre : en arc autour de l'icône, disques de 38 px, rayon 104 px puis 54 px de plus par arc. Tous sont visibles, aucun ne se touche. À côté, une phrase : ce que fait l'un d'eux. Au travail : anneau qui tourne. En échec : anneau rouge fixe.
+**Agents** (`agents`) : sur une ligne horizontale, dans la pastille, à gauche du visage, 39 px d'axe en axe (31 px dans la barre des menus). Un avatar est un carré arrondi (28 % de son côté), comme dans l'app. Le contour épouse les avatars : 5 px autour du premier agent comme autour du visage, à gauche, en haut et en bas (4 px dans la barre des menus). Pas de place dans la barre : en arc autour de l'icône, avatars de 38 px, rayon 104 px puis 54 px de plus par arc. Tous sont visibles, aucun ne se touche. À côté, une phrase : ce que fait l'un d'eux. Au travail : anneau à la même forme, dont la lumière fait le tour. En échec : anneau rouge fixe.
 
 ## États
 | `state.kind` | Ce qu'on voit |
