@@ -17,6 +17,7 @@ La réunion en direct (D-858 à D-861). Maquette validée le 2026-12-23.
 
 ### Corrigé
 - `FolderCards` : l'anneau du dossier ouvert suit le contour entier, onglet compris. L'onglet de la première rangée n'est plus coupé (D-863).
+- Sur Mac, le cadre d'un choix au bord d'une section n'est plus coupé : `SettingsPage`, `Page`, `FormPage`, `Drawer`, `List` (D-864).
 
 ## [9.5.2] — 2026-12-23
 

@@ -107,11 +107,23 @@ function Look() {
   );
 }
 
+/** Vrai si toute règle `content-visibility: auto` attend un moteur qui laisse dépasser les cadres (D-864). */
+function everySkipIsGuarded(rules: CSSRuleList, isGuarded = false): boolean {
+  return [...rules].every((rule) => {
+    const guarded = isGuarded || (rule instanceof CSSSupportsRule && rule.conditionText.includes("overflow-clip-margin"));
+    if (rule instanceof CSSStyleRule && rule.style.getPropertyValue("content-visibility") === "auto" && !guarded) return false;
+    return "cssRules" in rule ? everySkipIsGuarded(rule.cssRules as CSSRuleList, guarded) : true;
+  });
+}
+
 /** Images à choisir, thèmes en petite taille, segments : le choix se voit avant de se lire. */
 export const Apparence: Story = {
   render: () => <Look />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
+    // Ici, la section saute hors écran ; WebKit, sans marge de découpe, la dessine entière : le cadre n'est pas coupé.
+    await expect(getComputedStyle(canvasElement.querySelector("[data-section]") as HTMLElement).contentVisibility).toBe("auto");
+    await expect([...document.styleSheets].every((sheet) => everySkipIsGuarded(sheet.cssRules))).toBe(true);
     await userEvent.click(within(c.getByRole("radiogroup", { name: "Thème" })).getByText("Forêt"));
     await waitFor(() => expect(c.getByRole("radio", { name: "Forêt" })).toBeChecked());
     await userEvent.click(within(c.getByRole("radiogroup", { name: "Lignes" })).getByText("Serrées"));

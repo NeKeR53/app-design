@@ -6579,3 +6579,13 @@
 - Options écartées : l'anneau sur le corps seul (l'onglet semble alors ne pas être au dossier) ; un dessin SVG (sa largeur suit la grille, il faudrait la mesurer).
 - Compatibilité : correction. Un dossier descend de 16 px dans sa carte ; l'écart entre deux rangées passe de 28 à 24 px.
 - Validation : défaut vu par la session Alfred des Réglages, images à l'appui ; choix socle-ui délégués par l'utilisateur ; story `ParDefaut`.
+
+## D-864 — Une section ne coupe jamais ce qui dépasse d'elle
+- Date : 2026-12-23
+- Portée : `lib/offscreen` : sections de `SettingsPage`, `Page`, `FormPage` et `Drawer`, groupes de `List`. Complète D-573.
+- Décision : `content-visibility: auto` seulement si le moteur connaît `overflow-clip-margin`. WebKit ne la connaît pas : il dessine la section entière.
+- Raison : sur Mac, le cadre du choix actif était coupé à gauche, et en haut pour la première ligne.
+- Mesure, dans le WebKit de macOS 27, page Apparence, sans et avec le confinement : ouvrir prend 2 ms au lieu de 1 ; avec 12 sections, 13 au lieu de 7 ; avec 60, 65 au lieu de 40. WebView2 (Windows) garde tout le gain.
+- Options écartées : 8 px de marge intérieure repris en marge extérieure (cinq usages, dont certains ont déjà leur marge, leur bordure ou leur cadre) ; un cadre dessiné à l'intérieur du choix (il change le dessin validé).
+- Compatibilité : correction, 9.6.0. Aucun élément ne bouge.
+- Validation : défaut vu à l'essai final d'Alfred, cause trouvée par la session Stabilité ; images dans WebKit, clair et sombre ; story `Apparence`.
