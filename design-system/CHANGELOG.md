@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.8.2] — 2026-12-23
+
+### Ajouté
+- `PreviewOverlay`, `sheets` : `isLeaving`, les feuilles s'effacent pendant que la fenêtre se ferme (D-871).
+
 ## [9.8.0] — 2026-12-23
 
 La grande vue, direction A « La feuille » (D-867 à D-870).

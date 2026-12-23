@@ -56,6 +56,7 @@ Avec `sheets`, à la place des options ci-dessus :
 | `clearEdge` | `"top" \| "bottom"` | `"bottom"` | Le bord où l'app garde sa pastille. |
 | `onBrowse` | `(id) => void` | aucune | La feuille à mettre devant : flèches, clic derrière. |
 | `onDismiss` | `() => void` | aucune | Échap, clic sur le fond. |
+| `isLeaving` | `boolean` | `false` | La fenêtre se ferme : les feuilles s'effacent d'un fondu (`--dur-base`) et ne répondent plus à la souris. L'app les garde jusqu'à la fin. |
 
 Une feuille (`PreviewSheet`) :
 

@@ -299,6 +299,17 @@ export const DeuxFeuilles: Story = {
 };
 
 /** Un message reçu : qui, quand, « + 2 en copie » ; l'en-tête, la signature et les messages précédents s'ouvrent sur place (D-867). */
+/** La fenêtre se ferme : la feuille s'efface et laisse passer les clics (D-871). */
+export const Fermeture: Story = {
+  render: () => <Feuilles sheets={[MAIL]} isLeaving />,
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector<HTMLElement>(".socle-sheets");
+    await expect(root).toHaveAttribute("data-leaving");
+    await waitFor(() => expect(getComputedStyle(root as HTMLElement).opacity).toBe("0"));
+    await expect(getComputedStyle(root as HTMLElement).pointerEvents).toBe("none");
+  },
+};
+
 export const Message: Story = {
   render: () => <Feuilles sheets={[RECU]} />,
   play: async ({ canvasElement }) => {

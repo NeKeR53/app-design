@@ -29,6 +29,8 @@ export interface PreviewSheetsProps {
   onBrowse?: (id: string) => void;
   /** Échap, ou clic sur le fond. */
   onDismiss?: () => void;
+  /** La fenêtre se ferme : les feuilles s'effacent d'un fondu et ne répondent plus. L'app les garde jusqu'à la fin. */
+  isLeaving?: boolean;
 }
 
 /** Assez large pour trois feuilles lisibles. */
@@ -51,7 +53,7 @@ function placed(count: number, front: number, isRow: boolean, max: number): { in
   ];
 }
 
-function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, clearEdge = "bottom", onBrowse, onDismiss }: PreviewSheetsProps) {
+function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, clearEdge = "bottom", onBrowse, onDismiss, isLeaving = false }: PreviewSheetsProps) {
   const max = useMedia(LARGE_SCREEN) ? 3 : 2;
   const root = useRef<HTMLDivElement>(null);
   // Les touches répondent dès l'ouverture, sans clic.
@@ -105,6 +107,7 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
         clearEdge={clearEdge}
         onBrowse={onBrowse}
         onDismiss={onDismiss}
+        isLeaving={isLeaving}
         renderSheet={(sheet, position) => (
           <Sheet key={sheet.id} sheet={sheet} place="front" isWide={sheet.image !== undefined} position={position} count={count} onPick={undefined} />
         )}
@@ -143,6 +146,7 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
       data-arrangement={isRow ? "row" : main ? "recall" : isList ? "list" : "stack"}
       data-clear={clearEdge}
       data-count={isRow ? Math.min(count, max) : 1}
+      data-leaving={isLeaving || undefined}
       className="socle-sheets socle-box fixed inset-0 overflow-hidden bg-transparent font-sans text-fg outline-none"
     >
       {content}

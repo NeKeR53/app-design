@@ -6643,3 +6643,11 @@
 - Raison : surligner obligeait à montrer le texte brut ; listes et tableaux se perdaient.
 - Options écartées : une balise dans le Markdown ; un second composant.
 - Validation : docs/validation/components/PreviewOverlay-v3-la-feuille.html
+
+## D-871 — Les feuilles s'effacent avec leur fenêtre
+- Date : 2026-12-23
+- Portée : PreviewOverlay (`isLeaving`)
+- Décision : `isLeaving` efface les feuilles d'un fondu de `--dur-base`. L'app garde les feuilles montées et baisse son flou pendant ce temps, puis détruit la fenêtre.
+- Raison : les feuilles disparaissaient d'un coup et le flou restait seul un instant : sous Windows, le fond clignotait.
+- Options écartées : l'app retarde seule la destruction, sans fondu ; un voile dessiné par socle-ui, qui doublerait celui du système.
+- Validation : demande d'Alexandre du 2026-12-23, « un seul fondu ».
