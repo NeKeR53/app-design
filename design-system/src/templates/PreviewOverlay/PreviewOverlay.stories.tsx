@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { FloatingPill } from "../../components/FloatingPill/FloatingPill";
+import { Markdown } from "../../components/Markdown/Markdown";
 import { Mark } from "../../components/Mark/Mark";
 import { MeetingTime, MeetingTranscript, type MeetingPassage } from "../../components/MeetingTranscript/MeetingTranscript";
 import { Stack } from "../../components/Stack/Stack";
@@ -347,12 +348,36 @@ export const MessageAEnvoyer: Story = {
     const file = c.getByText("Devis 2026-118 version 4, avec la maintenance.pdf");
     await expect(file.scrollWidth).toBeLessThanOrEqual(file.clientWidth + 1);
     const zone = canvasElement.querySelector("[data-sheet-scroll]") as HTMLElement;
-    await waitFor(() => expect(zone).toHaveAttribute("data-goes-on"));
+    await waitFor(() => expect(zone).toHaveAttribute("data-goes-on", "end"));
     zone.scrollTo({ top: zone.scrollHeight });
-    await waitFor(() => expect(zone).not.toHaveAttribute("data-goes-on"));
+    await waitFor(() => expect(zone).toHaveAttribute("data-goes-on", "start"));
     await expect(c.queryByText("claire.fournier@ateliervega.example")).toBeNull();
     await userEvent.click(c.getByRole("button", { name: "Adresses" }));
     await waitFor(() => expect(c.getByText("claire.fournier@ateliervega.example")).toBeVisible());
+  },
+};
+
+/** Un tableau de six colonnes élargit sa feuille : il se lit entier, sans défiler de côté (D-874). */
+export const GrandTableau: Story = {
+  render: () => (
+    <Feuilles
+      sheets={[
+        {
+          id: "couts",
+          title: "Coûts du chantier",
+          children: (
+            <Markdown>{"| Lot | Entreprise | Prévu | Engagé | Payé | Fin prévue |\n|---|---|---:|---:|---:|---|\n| Maçonnerie | Martin et fils | 18 200 € | 18 900 € | 18 900 € | 12 décembre |\n| Toiture | Toits du Rhône | 9 400 € | 9 400 € | 4 700 € | 20 décembre |"}</Markdown>
+          ),
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const region = await c.findByRole("region", { name: "Tableau" });
+    await waitFor(() => expect(region.closest(".socle-sheet")).toHaveAttribute("data-columns"));
+    await expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth);
+    await expect(region).not.toHaveAttribute("data-goes-on");
   },
 };
 

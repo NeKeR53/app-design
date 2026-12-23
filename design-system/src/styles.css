@@ -582,6 +582,11 @@
   --float-w: min(100vw - 2rem, var(--overlay-sheet-w));
 }
 
+/* Tableau de `Markdown` : il s'efface du côté où il continue (D-874), sauf au clavier, où l'anneau se voit entier. */
+.socle-md-table:not(:focus-visible)[data-goes-on="end"] { mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent); }
+.socle-md-table:not(:focus-visible)[data-goes-on="start"] { mask-image: linear-gradient(to right, transparent, #000 3em); }
+.socle-md-table:not(:focus-visible)[data-goes-on="both"] { mask-image: linear-gradient(to right, transparent, #000 3em, #000 calc(100% - 3em), transparent); }
+
 /*
  * Feuilles du calque, à lire d'un coup d'œil (D-718, D-867). Le texte suit la taille de l'écran : les tailles de
  * l'échelle sont redéfinies dans la feuille, ses composants les suivent. Les places viennent de la maquette validée.
@@ -620,9 +625,11 @@
 .socle-sheet-head { flex: none; padding: 1.4em var(--sheet-pad) 0; }
 .socle-sheet-title { margin: 0; font-size: var(--fs-2xl); line-height: 1.3; font-weight: 600; letter-spacing: -0.012em; text-wrap: balance; }
 .socle-sheet-head[data-message] > .socle-sheet-title { margin-top: 0.7em; }
-/* La tête et les pièces jointes restent ; le contenu défile, et s'efface en bas quand il continue. */
+/* La tête et les pièces jointes restent ; le contenu défile, et s'efface du côté où il continue. */
 .socle-sheet-scroll { flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; }
-.socle-sheet-scroll[data-goes-on] { mask-image: linear-gradient(#000 calc(100% - 3em), transparent); }
+.socle-sheet-scroll[data-goes-on="end"] { mask-image: linear-gradient(#000 calc(100% - 3em), transparent); }
+.socle-sheet-scroll[data-goes-on="start"] { mask-image: linear-gradient(transparent, #000 1.6em); }
+.socle-sheet-scroll[data-goes-on="both"] { mask-image: linear-gradient(transparent, #000 1.6em, #000 calc(100% - 3em), transparent); }
 .socle-sheet-body { box-sizing: border-box; padding: 0.9em var(--sheet-pad) 1.6em; }
 /* Un contenu qui défile seul, sous un en-tête fixe (D-860). */
 .socle-sheet[data-fill] { --sheet-w: 46em; }
@@ -631,6 +638,9 @@
 .socle-sheet[data-fill] .socle-sheet-body > .socle-mt { flex: 0 1 auto; }
 .socle-sheet:is([data-place="before"], [data-place="after"], [data-place="next"]) { cursor: pointer; }
 .socle-sheet:is([data-place="before"], [data-place="after"], [data-place="next"]) > .socle-sheet-inside { opacity: 0; }
+
+/* Un tableau de cinq colonnes ou plus élargit sa feuille (D-874). */
+.socle-sheet[data-columns] { --sheet-w: 54em; }
 
 /* Les parties d'une feuille (D-867). */
 .socle-sheet-button { margin: 0; border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; border-radius: 6px; }

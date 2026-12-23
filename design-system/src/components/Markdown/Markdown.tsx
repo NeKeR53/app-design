@@ -14,6 +14,7 @@ import { Mark } from "../Mark/Mark";
 import { Check, Copy } from "../../icons";
 import { cx, nativeFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
+import { useScrollEdges } from "../../lib/scrollEdges";
 import { codeRendererFor } from "../../lib/codeRenderers";
 import { splitMarkdownBlocks } from "../../lib/markdownBlocks";
 import { type MarkdownMark, rehypeMarks } from "../../lib/markdownMarks";
@@ -157,10 +158,13 @@ function TaskBox({ checked, type }: { checked?: boolean | undefined; type?: stri
   ) : null;
 }
 
+/** Le tableau défile seul ; il s'efface du côté où il continue (D-874). */
 function Table({ children: content }: { children?: ReactNode }) {
   const m = useMessages();
+  const zone = useRef<HTMLDivElement>(null);
+  const goesOn = useScrollEdges(zone, "x");
   return (
-    <div role="region" aria-label={m.table} tabIndex={0} className={cx("mb-3 max-w-full overflow-auto rounded-sm", nativeFocusRing)}>
+    <div ref={zone} role="region" aria-label={m.table} tabIndex={0} data-goes-on={goesOn} className={cx("socle-md-table mb-3 max-w-full overflow-auto rounded-sm", nativeFocusRing)}>
       <table className="min-w-full border-separate border-spacing-0">{content}</table>
     </div>
   );
@@ -175,6 +179,15 @@ function Image({ src, alt }: { src?: unknown; alt?: string | undefined }) {
   if (address && renderImage) return <>{renderImage(address, alt ?? "")}</>;
   return address ? link(address, text) : <>{text}</>;
 }
+
+/**
+ * Une cellule ne coupe jamais un mot (D-874) : c'est le tableau qui défile. Un texte long garde une largeur lisible, une
+ * cellule alignée à droite (un nombre, un montant) reste sur une ligne.
+ */
+const cellClass = "border-b border-line px-2.5 py-1.5 [overflow-wrap:break-word]";
+const LONG_CELL = 24;
+const cellWidth = (align: unknown, node: unknown) =>
+  align === "right" ? "whitespace-nowrap" : textOf(node as HastNode | undefined).length > LONG_CELL ? "min-w-[12em]" : "";
 
 /** Composants du texte : les mêmes pour toutes les instances, ce qui rend l'analyse d'un bloc partageable (D-699). */
 const components: Components = {
@@ -211,10 +224,10 @@ const components: Components = {
   input: TaskBox,
   table: Table,
   th: ({ children: content, style }) => (
-    <th className={cx("border-b border-line px-2.5 py-1.5 align-bottom text-sm font-medium whitespace-nowrap text-fg-2", alignClass(style?.textAlign))}>{content}</th>
+    <th className={cx(cellClass, "align-bottom text-sm font-medium whitespace-nowrap text-fg-2", alignClass(style?.textAlign))}>{content}</th>
   ),
-  td: ({ children: content, style }) => (
-    <td className={cx("border-b border-line px-2.5 py-1.5 align-top", alignClass(style?.textAlign))}>{content}</td>
+  td: ({ children: content, style, node }) => (
+    <td className={cx(cellClass, "align-top", cellWidth(style?.textAlign, node), alignClass(style?.textAlign))}>{content}</td>
   ),
   img: Image,
   // Seul `marks` crée cet élément (D-870) : le HTML du texte est ignoré.

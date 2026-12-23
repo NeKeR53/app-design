@@ -6672,3 +6672,11 @@
 - Raison : demande de l'utilisateur. Un clic sur la notification couvrait l'écran sans qu'il le veuille : « il faut qu'il y ait vraiment une action ».
 - Options écartées : un grand bouton sous la bulle, trop lourd ; l'objet cliquable, pris pour la carte elle-même.
 - Validation : demande directe de l'utilisateur le 2026-12-23
+
+## D-874 — Un tableau large se lit : mots entiers, et un fondu là où il continue
+- Date : 2026-12-23
+- Portée : Markdown (tableau), PreviewOverlay (`sheets`)
+- Décision : un mot reste entier. Une cellule alignée à droite tient sur une ligne. Un texte de plus de 24 caractères garde 12 em. Quand la place manque, le tableau défile seul et s'efface du côté où il continue. Dans une feuille, cinq colonnes ou plus élargissent la feuille à 54 em. Le texte d'une feuille s'efface aussi en haut quand on a défilé.
+- Raison : dans une feuille étroite, les colonnes s'écrasaient et les mots se coupaient lettre par lettre. Rien ne disait qu'il restait des colonnes, et le texte défilé touchait le titre.
+- Options écartées : réduire la police du tableau ; couper le texte avec des points de suspension, qui cache le contenu.
+- Validation : demande d'Alexandre du 2026-12-23, « tableau large » lisible ; story `TableauLarge`.

@@ -19,7 +19,7 @@ Ne pas l'utiliser pour :
 
 ## Variantes
 - **Une feuille et sa pastille d'action** (défaut) : l'anatomie ci-dessus.
-- **Des feuilles à lire** (`sheets`, D-718, D-867), sans bouton d'action ni pastille : l'app garde sa propre pastille, dans une fenêtre posée par-dessus. Chaque feuille a le même cadre, rayon 10 px, 38 em de large : la tête reste en haut, le contenu défile, les pièces jointes restent en bas. Un fondu en bas dit que le texte continue.
+- **Des feuilles à lire** (`sheets`, D-718, D-867), sans bouton d'action ni pastille : l'app garde sa propre pastille, dans une fenêtre posée par-dessus. Chaque feuille a le même cadre, rayon 10 px, 38 em de large : la tête reste en haut, le contenu défile, les pièces jointes restent en bas. Un fondu dit de quel côté le texte continue, en bas comme en haut. Un tableau de cinq colonnes ou plus élargit sa feuille à 54 em (D-874).
   - Tête : l'en-tête d'un message (`message`), le titre, la petite ligne (`caption`), les champs courts en colonnes (`fields`).
   - Message reçu : `Avatar`, nom, date courte. Destinataires et nombre de copies seulement s'il y en a plusieurs. Un clic ouvre l'en-tête entier (`details`).
   - Message à envoyer (`isDraft`) : chaque destinataire, copie et copie cachée se voit toujours, une ligne par rôle. Un clic ouvre les adresses ; `isAddressShown` en montre une d'office.
@@ -105,6 +105,7 @@ Une feuille (`PreviewSheet`) :
 | `row` : 2 ou 3 selon l'écran ; en trop, la flèche fait venir la suivante | verrouillé | `TroisFeuilles` |
 | `stack` : flèches et clic derrière changent celle de devant ; un clic derrière ne ferme pas | verrouillé | `Pile` |
 | `fill` : la feuille ne défile pas, son contenu défile ; Page haut remonte dans les phrases | verrouillé | `Reunion` |
+| Tableau de cinq colonnes ou plus : feuille de 54 em (D-874) | verrouillé | `GrandTableau` |
 | Message reçu : l'en-tête entier, la signature et chaque message précédent s'ouvrent d'un clic | verrouillé | `Message` |
 | Message à envoyer : destinataires, copies, copies cachées et pièces jointes visibles sans clic ; les adresses s'ouvrent | verrouillé | `MessageAEnvoyer` |
 | `recall` : au centre ; la ligne, ou la flèche gauche, ouvre à côté sans rétrécir ; la flèche droite referme | verrouillé | `Rappel` |
@@ -140,7 +141,7 @@ Fenêtre plein écran sur l'écran actif, transparente, sans bordure, toujours a
 `FloatingPill` en bas ; `Text`, `Mark`, `Markdown` dans le corps ; `Avatar` et `DescriptionList` dans l'en-tête d'un message.
 
 ## Décisions
-D-869, D-868, D-867, D-866, D-860, D-720, D-718, D-712, D-687, D-686, D-683
+D-874, D-869, D-868, D-867, D-866, D-860, D-720, D-718, D-712, D-687, D-686, D-683
 
 ## Questions ouvertes
 Aucune.

@@ -4,6 +4,12 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.10.1] — 2026-12-23
+
+### Corrigé
+- `Markdown`, tableau large : aucun mot coupé, montants sur une ligne, le tableau défile seul et s'efface du côté où il continue (D-874).
+- `PreviewOverlay`, `sheets` : le texte défilé s'efface sous le titre ; un tableau de cinq colonnes ou plus élargit sa feuille (D-874).
+
 ## [9.10.0] — 2026-12-23
 
 ### Modifié

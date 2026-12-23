@@ -1,5 +1,6 @@
 /* Une feuille à lire du calque (D-718, D-867) : sa tête et ses pièces jointes restent, son contenu défile. */
-import { type MemoExoticComponent, type ReactNode, memo, useEffect, useRef, useState } from "react";
+import { type MemoExoticComponent, type ReactNode, memo, useEffect, useRef } from "react";
+import { useScrollEdges } from "../../lib/scrollEdges";
 import { useMessages } from "../../provider/SocleProvider";
 import type { PreviewSheet } from "./sheetTypes";
 import { SheetImage } from "./SheetImage";
@@ -7,31 +8,26 @@ import { SheetFiles, SheetHeader, SheetHistory, SheetMore } from "./SheetParts";
 
 export type SheetPlace = "front" | "before" | "after" | "next" | "aside";
 
-/** Il reste au moins une ligne à lire plus bas. */
-const REST_PX = 12;
+/** Un tableau de cinq colonnes ou plus : la feuille s'élargit (D-874). */
+const MANY_COLUMNS = ":is(th, td):nth-child(5)";
 
-/** Le contenu : il défile, et s'efface en bas quand il continue. */
+/** Le contenu : il défile, et s'efface du côté où il continue. */
 function SheetScroll({ sheet }: { sheet: PreviewSheet }) {
   const m = useMessages();
   const zone = useRef<HTMLDivElement>(null);
-  const [goesOn, setGoesOn] = useState(false);
   const { image, children, fill, sources, extras = [], earlier = [] } = sheet;
+  // Un attribut posé sur la feuille, pas un `:has()` (D-569) ; l'observateur répond avant l'affichage.
   useEffect(() => {
     const el = zone.current;
-    const inside = el?.firstElementChild;
-    if (!el || !inside || fill) return;
-    const read = () => setGoesOn(el.scrollHeight - el.scrollTop - el.clientHeight > REST_PX);
-    const observer = new ResizeObserver(read);
-    observer.observe(el);
-    observer.observe(inside);
-    el.addEventListener("scroll", read, { passive: true });
-    return () => {
-      observer.disconnect();
-      el.removeEventListener("scroll", read);
-    };
+    const sheetElement = el?.closest(".socle-sheet");
+    if (!el?.firstElementChild || !sheetElement || fill) return;
+    const observer = new ResizeObserver(() => sheetElement.toggleAttribute("data-columns", el.querySelector(MANY_COLUMNS) !== null));
+    observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
   }, [fill]);
+  const goesOn = useScrollEdges(zone, "y", Boolean(fill));
   return (
-    <div ref={zone} {...(fill ? {} : { "data-sheet-scroll": "" })} data-goes-on={goesOn || undefined} className="socle-sheet-scroll">
+    <div ref={zone} {...(fill ? {} : { "data-sheet-scroll": "" })} data-goes-on={goesOn} className="socle-sheet-scroll">
       <div className="socle-sheet-body">
         {image && (
           <div className="mb-[1em] overflow-hidden rounded-md">

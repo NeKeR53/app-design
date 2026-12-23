@@ -174,6 +174,35 @@ export const Tableau: Story = {
   },
 };
 
+/** Tableau large dans une petite place : aucun mot ne se coupe, le tableau défile seul (D-874). */
+export const TableauLarge: Story = {
+  args: {
+    children:
+      "| Lot | Entreprise | Contact | Avancement | Montant |\n|---|---|---|---|---:|\n| Maçonnerie | Établissements Delacroix | contact@delacroix.example | Terminé, réserves levées le 12 décembre | 18 200 € |\n| Électricité | Lumen | bonjour@lumen.example | En cours | 9 450 € |",
+  },
+  render: (args) => (
+    <div style={{ width: 360 }}>
+      <Markdown {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const region = c.getByRole("region", { name: "Tableau" });
+    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
+    await expect(region.clientWidth).toBeLessThanOrEqual(360);
+    // Un fondu dit qu'il continue à droite, puis à gauche.
+    await waitFor(() => expect(region).toHaveAttribute("data-goes-on", "end"));
+    region.scrollLeft = region.scrollWidth;
+    await waitFor(() => expect(region).toHaveAttribute("data-goes-on", "start"));
+    // Une seule ligne : le mot et le montant sont entiers.
+    for (const text of ["Maçonnerie", "contact@delacroix.example", "18 200 €"]) {
+      const range = document.createRange();
+      range.selectNodeContents(c.getByText(text));
+      await expect(range.getClientRects().length).toBe(1);
+    }
+  },
+};
+
 /** Cases statiques, nommées « Fait » ou « À faire » (D-304). */
 export const Taches: Story = {
   args: { children: "- [x] Prévenir les clients\n- [ ] Mettre à jour la FAQ" },
