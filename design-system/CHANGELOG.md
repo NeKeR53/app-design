@@ -4,6 +4,19 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.8.0] — 2026-12-23
+
+La grande vue, direction A « La feuille » (D-867 à D-870).
+
+### Ajouté
+- `PreviewOverlay`, `sheets` : `message`, `fields`, `excerpt`, `extras`, `earlier` et `files` ; types `SheetMessage`, `SheetPerson`, `SheetEarlier`, `SheetExtra`, `SheetFile` (D-867).
+- `PreviewOverlay` : `arrangement="recall"` avec `mainId`, et `arrangement="list"` (D-868, D-869).
+- `Markdown` : `marks`, type `MarkdownMark` (D-870).
+- Icône `FileSpreadsheet`. Messages `sheet*`.
+
+### Modifié
+- `PreviewOverlay`, `sheets` : texte de 13 à 16 px au lieu de 13 à 24 px, feuille de 38 em, rayon 10 px. La petite ligne passe sous le titre. La tête reste en place, le contenu défile. Une image seule porte son nom (D-867).
+
 ## [9.7.1] — 2026-12-23
 
 ### Corrigé

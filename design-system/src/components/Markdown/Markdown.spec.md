@@ -33,6 +33,7 @@ Aucune.
 | `onLinkPress` | `(href: string) => void` | — | Reçoit chaque lien et annule la navigation du navigateur (D-303). |
 | `renderImage` | `(src: string, alt: string) => ReactNode` | — | Affiche une image. Sans lui, l'image devient un lien (D-303). Le paragraphe qui la porte devient un bloc (`div`, même marge), pour que son rendu (vignette) puisse contenir des `div` (D-494). |
 | `renderCode` | `(language: string, text: string) => ReactNode \| undefined` | — | Rendu propre d'un bloc d'un langage (un schéma) ; `undefined` garde le bloc (D-304). |
+| `marks` | `{ text, source? }[]` | aucun | Passages à surligner, une fois chacun, sans perdre la mise en forme (D-870). `source` : d'où il vient. |
 
 ## Exclus
 - Pas de HTML brut : il est ignoré (D-303).
@@ -59,6 +60,7 @@ Aucune.
 | Avec `renderImage`, un paragraphe qui porte une image est un bloc (`div`), jamais un `p` : aucun `div` dans un `p` ; les autres paragraphes restent des `p`, et rien ne change sans `renderImage` (D-494) | verrouillé | `ImageEnBloc` |
 | « Copier le bloc » : copie sans le retour final, coche 2 s (D-304) | verrouillé | `CopierLeBloc` |
 | `renderCode` remplace un bloc d'un langage (D-304) | par page | `RenduDeCode` |
+| `marks` : un passage se surligne à sa première place, même à travers du gras ou un lien ; il s'arrête à la fin d'un bloc ; introuvable, rien ne change (D-870) | par page | `PassagesSurlignes` |
 | Tableau statique, région « Tableau », alignement GFM (D-304) | verrouillé | `Tableau` |
 | Cases de tâches statiques, « Fait » ou « À faire » (D-304) | verrouillé | `Taches` |
 | Le texte se lit par blocs (paragraphe, liste, code, tableau) ; le rendu est celui du document entier, à chaque étape de l'écriture (D-655) | verrouillé | `RenduParBlocs` |
@@ -100,7 +102,7 @@ Corps d'une `DetailPage`, section du `Drawer`, corps d'une `Modal`, message d'un
 Contient `Link`, `Code`, `Separator`, `IconButton`. Ne contient pas de `Table` (D-304) ni de `Checkbox`.
 
 ## Décisions
-D-089, D-167, D-168, D-300, D-301, D-302, D-303, D-304 ; D-494 ; D-655 ; D-699
+D-089, D-167, D-168, D-300, D-301, D-302, D-303, D-304 ; D-494 ; D-655 ; D-699 ; D-870
 
 ## Questions ouvertes
 Aucune.

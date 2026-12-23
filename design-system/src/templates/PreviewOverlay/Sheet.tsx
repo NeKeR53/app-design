@@ -52,7 +52,7 @@ function SheetScroll({ sheet }: { sheet: PreviewSheet }) {
 }
 
 /** Tête, contenu, pièces jointes. */
-export function SheetContent({ sheet }: { sheet: PreviewSheet }) {
+function SheetContentView({ sheet }: { sheet: PreviewSheet }) {
   return (
     <>
       <SheetHeader sheet={sheet} />
@@ -61,6 +61,8 @@ export function SheetContent({ sheet }: { sheet: PreviewSheet }) {
     </>
   );
 }
+export const SheetContent: MemoExoticComponent<(props: { sheet: PreviewSheet }) => ReactNode> = memo(SheetContentView);
+SheetContent.displayName = "SheetContent";
 
 export interface SheetProps {
   sheet: PreviewSheet;

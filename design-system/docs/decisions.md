@@ -6611,3 +6611,35 @@
 - Mesure, dans WebKit, avec 18 courriels : 100 px d'écart sur 1 440 × 900, 64 sur 1 512 × 982, 180 sur 1 280 × 720 ; 0 après.
 - Compatibilité : correction, 9.7.1.
 - Validation : défaut vu par l'utilisateur dans Alfred ; story `PresentationLongue`.
+
+## D-867 — La feuille d'un message, et des tailles plus petites
+- Date : 2026-12-23
+- Portée : PreviewOverlay (`sheets`)
+- Décision : une feuille connaît l'en-tête d'un message (`message`), les champs courts (`fields`), les messages précédents (`earlier`), les plis (`extras`) et les pièces jointes (`files`). La tête et les pièces jointes restent en place, le contenu défile. Un message à envoyer montre toujours chaque destinataire, copie et copie cachée. Le texte passe de 16 à 14 px sur 1 440 × 900, la feuille à 38 em, le rayon à 10 px. Une image seule porte son nom dessous.
+- Raison : un mail affichait son en-tête sur une ligne de 80 caractères, puis toute sa citation et sa signature. Alexandre trouve la vue trop grosse et choisit la direction A, « La feuille ».
+- Options écartées : B, tout le fil dans une colonne ; un résumé du message ; des boutons « Envoyer » et « Modifier ».
+- Validation : docs/validation/components/PreviewOverlay-v3-la-feuille.html
+
+## D-868 — Un contenu à juger, ceux dont il parle sur une ligne
+- Date : 2026-12-23
+- Portée : PreviewOverlay (`arrangement="recall"`)
+- Décision : la réponse à juger est seule, au centre. Le mail d'origine tient sur une ligne en tête de sa feuille ; un clic, ou la flèche gauche, l'ouvre à gauche à la même taille.
+- Raison : côte à côte, le regard hésite entre deux feuilles égales. Seule la réponse attend un oui.
+- Options écartées : les deux feuilles toujours ouvertes ; le mail d'origine sous la réponse.
+- Validation : docs/validation/components/PreviewOverlay-v3-la-feuille.html
+
+## D-869 — Une suite de textes a sa liste à gauche
+- Date : 2026-12-23
+- Portée : PreviewOverlay (`arrangement="list"`)
+- Décision : la liste à gauche, un contenu à droite, dans une seule feuille de taille fixe. Pas de boucle. Ce qui n'est pas lu ne donne que sa ligne.
+- Raison : 18 mails ouverts l'un après l'autre, avec une bande de numéros, ne disent ni qui écrit ni ce qui reste. `present` reste pour les images.
+- Options écartées : la bande de numéros ; une pile de feuilles.
+- Validation : docs/validation/components/PreviewOverlay-v3-la-feuille.html
+
+## D-870 — Des passages surlignés dans un texte mis en forme
+- Date : 2026-12-23
+- Portée : Markdown (`marks`)
+- Décision : `marks` surligne des passages du texte lu, une fois chacun, sans toucher à la mise en forme. Un passage traverse le gras et les liens, pas les blocs.
+- Raison : surligner obligeait à montrer le texte brut ; listes et tableaux se perdaient.
+- Options écartées : une balise dans le Markdown ; un second composant.
+- Validation : docs/validation/components/PreviewOverlay-v3-la-feuille.html

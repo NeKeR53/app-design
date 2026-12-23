@@ -305,7 +305,7 @@ export const Message: Story = {
     fermer.mockClear();
     const c = within(canvasElement);
     await waitFor(() => expect(c.getByText("à Alexandre Dubois, Paul Morel · + 2 en copie")).toBeVisible());
-    await expect(c.getByText("Devis 2026-118 v3.pdf")).toBeVisible();
+    await waitFor(() => expect(c.getByText("Devis 2026-118 v3.pdf")).toBeVisible());
     // Ce qui est replié n'est pas monté.
     await expect(c.queryByText(/nadia\.benali@/)).toBeNull();
     await expect(c.queryByText("Responsable achats, Atelier Vega")).toBeNull();
@@ -341,7 +341,7 @@ export const MessageAEnvoyer: Story = {
     await waitFor(() => expect(zone).not.toHaveAttribute("data-goes-on"));
     await expect(c.queryByText("claire.fournier@ateliervega.example")).toBeNull();
     await userEvent.click(c.getByRole("button", { name: "Adresses" }));
-    await expect(c.getByText("claire.fournier@ateliervega.example")).toBeVisible();
+    await waitFor(() => expect(c.getByText("claire.fournier@ateliervega.example")).toBeVisible());
   },
 };
 
@@ -353,7 +353,10 @@ export const Rappel: Story = {
     const line = c.getByRole("button", { name: /Claire Fournier.*C'est bon pour nous/ });
     await expect(line).toHaveAttribute("aria-expanded", "false");
     await expect(c.queryByRole("article", { name: "RE: Devis 2026-118" })).toBeNull();
-    const width = c.getByRole("article", { name: "Re : Devis 2026-118" }).getBoundingClientRect().width;
+    const alone = c.getByRole("article", { name: "Re : Devis 2026-118" }).getBoundingClientRect();
+    const { width } = alone;
+    // Seul, le contenu à juger est au centre.
+    await expect(Math.abs(alone.left + width / 2 - document.documentElement.clientWidth / 2)).toBeLessThan(1);
     await userEvent.click(line);
     const mail = await c.findByRole("article", { name: "RE: Devis 2026-118" });
     const reply = c.getByRole("article", { name: "Re : Devis 2026-118" });
@@ -379,6 +382,8 @@ export const Liste: Story = {
     const reading = () => c.getByRole("article").getAttribute("aria-label");
     const size = () => (canvasElement.querySelector(".socle-sheet-list") as HTMLElement).getBoundingClientRect().height;
     const before = size();
+    const box = (canvasElement.querySelector(".socle-sheet-list") as HTMLElement).getBoundingClientRect();
+    await expect(Math.abs(box.left + box.width / 2 - document.documentElement.clientWidth / 2)).toBeLessThan(1);
     await expect(reading()).toBe(RECU.title);
     await userEvent.keyboard("{ArrowRight}{ArrowRight}");
     await expect(reading()).toBe("Ticket 2");
@@ -464,7 +469,19 @@ export const ImageSeule: Story = {
     const box = img.getBoundingClientRect();
     await expect(box.bottom).toBeLessThan(root.getBoundingClientRect().bottom - 64);
     await expect(Math.abs(box.width / box.height - 400 / 600)).toBeLessThan(0.02);
-    await expect(c.getByText("samedi")).toBeVisible();
+    await waitFor(() => expect(c.getByText("samedi")).toBeVisible());
+  },
+};
+/** L'image se lit encore : son cadre et son nom se voient déjà, sur leur surface (la fenêtre est transparente). */
+export const ImageEnLecture: Story = {
+  render: () => <Feuilles sheets={[{ id: "photo", title: "La cascade", caption: "samedi", image: { alt: "La cascade" } }]} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await waitFor(() => expect(c.getByRole("figure", { name: "La cascade" })).toBeVisible());
+    await waitFor(() => expect(c.getByText("samedi")).toBeVisible());
+    const box = canvasElement.querySelector(".socle-present-box") as HTMLElement;
+    await expect(getComputedStyle(box).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    await waitFor(() => expect((box.querySelector("i") as HTMLElement).getBoundingClientRect().height).toBeGreaterThan(200));
   },
 };
 const PAGE_HAUTE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="4000"><rect width="900" height="4000" fill="#f6f7f9"/><rect x="40" y="40" width="400" height="40" fill="#c9d0da"/></svg>')}`;

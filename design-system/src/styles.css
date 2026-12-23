@@ -665,9 +665,9 @@
 
 /* Rappel (D-868) : un contenu à juger ; ceux dont il parle sur une ligne, ouverts à côté. */
 .socle-sheets[data-arrangement="recall"], .socle-sheets[data-arrangement="list"] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
-.socle-recall { display: flex; align-items: flex-start; max-width: 100%; min-height: 0; animation: socle-sheet-in var(--dur-base) var(--ease); }
+.socle-recall { display: flex; align-items: flex-start; justify-content: center; max-width: 100%; min-height: 0; animation: socle-sheet-in var(--dur-base) var(--ease); }
 .socle-recall .socle-sheet { width: min(var(--sheet-w), 50vw - 34px); max-height: var(--sheet-max-h); box-shadow: var(--shadow-lg); }
-.socle-recall:not([data-open]) > .socle-sheet { width: min(var(--sheet-w), 100%); }
+.socle-recall:not([data-open]) > .socle-sheet { width: min(var(--sheet-w), 100vw - 48px); }
 .socle-recall-aside { width: 0; max-height: 0; overflow: hidden; opacity: 0; transition: width 0.34s var(--ease), max-height 0.34s var(--ease), margin 0.34s var(--ease), opacity 0.26s; }
 .socle-recall[data-open] > .socle-recall-aside { width: min(var(--sheet-w), 50vw - 34px); max-height: var(--sheet-max-h); margin-inline-end: 20px; opacity: 1; }
 .socle-recall-aside > .socle-sheet { box-shadow: none; }
@@ -675,13 +675,14 @@
 .socle-recall-lines > .socle-sheet-line { padding: 0.65em var(--sheet-pad); border-radius: 0; }
 
 /* Liste (D-869) : une suite de textes, un seul ouvert. La hauteur ne bouge pas d'un contenu à l'autre. */
-.socle-sheet-list { width: min(60em, 100%); height: min(var(--sheet-max-h), 34em); box-shadow: var(--shadow-lg); animation: socle-sheet-in var(--dur-base) var(--ease); }
+.socle-sheet-list { width: min(60em, 100%); height: min(var(--sheet-max-h), 40em); box-shadow: var(--shadow-lg); animation: socle-sheet-in var(--dur-base) var(--ease); }
 .socle-list { flex: none; width: 21em; max-width: 40%; margin: 0; padding: 0.5em; overflow: auto; scrollbar-width: thin; border-inline-end: 1px solid var(--line); background: var(--surface-side); list-style: none; }
 .socle-list > li { scroll-margin: 0.5em; }
 .socle-list-item { display: flex; align-items: center; gap: 0.7em; width: 100%; padding: 0.55em 0.65em; line-height: 1.35; transition: background-color var(--dur-base); }
 .socle-list-item:hover { background: var(--hover); }
 .socle-list-item[aria-current] { background: var(--surface-raised); box-shadow: 0 0 0 1px var(--line); }
 .socle-list-reading { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; animation: socle-sheet-next 0.26s var(--ease); }
+.socle-list-reading > .socle-sheet-files { margin-top: auto; }
 @keyframes socle-sheet-next {
   from { opacity: 0; transform: translateX(10px); }
 }

@@ -37,7 +37,8 @@ function SheetPhotoView({ sheet, position, count, hasName }: SheetPhotoProps) {
           <SheetImage {...image} />
         </div>
       ) : (
-        <div className="socle-present-box">
+        // Sur sa surface : dans une fenêtre transparente, le squelette seul ne se voit pas.
+        <div className="socle-present-box socle-box border border-solid border-line bg-surface-raised [&>div]:size-full">
           <SkeletonGroup label={m.imageLoading(image.alt)}>
             <Skeleton shape="rect" width="100%" height="100%" />
           </SkeletonGroup>

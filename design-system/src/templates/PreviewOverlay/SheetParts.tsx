@@ -21,16 +21,7 @@ function Fold({ id, isOpen, children }: { id: string; isOpen: boolean; children:
   );
 }
 
-/** Un contenu sur une ligne : qui, ses premiers mots, quand. */
-export function SheetLine({
-  name,
-  hasFace = true,
-  excerpt,
-  date,
-  isOpen,
-  controls,
-  onPress,
-}: {
+interface SheetLineProps {
   name: string;
   hasFace?: boolean;
   excerpt: string | undefined;
@@ -38,7 +29,18 @@ export function SheetLine({
   isOpen: boolean;
   controls?: string;
   onPress: () => void;
-}) {
+}
+
+/** Un contenu sur une ligne : qui, ses premiers mots, quand. */
+function SheetLineView({
+  name,
+  hasFace = true,
+  excerpt,
+  date,
+  isOpen,
+  controls,
+  onPress,
+}: SheetLineProps) {
   return (
     <button type="button" aria-expanded={isOpen} aria-controls={controls} onClick={onPress} className={cx(button, "socle-sheet-line")}>
       {hasFace && <Avatar name={name} size="sm" />}
@@ -49,6 +51,8 @@ export function SheetLine({
     </button>
   );
 }
+export const SheetLine: MemoExoticComponent<(props: SheetLineProps) => ReactNode> = memo(SheetLineView);
+SheetLine.displayName = "SheetLine";
 
 function EarlierLine({ earlier }: { earlier: SheetEarlier }) {
   const [isOpen, setOpen] = useState(false);
@@ -64,7 +68,7 @@ function EarlierLine({ earlier }: { earlier: SheetEarlier }) {
 }
 
 /** Les messages précédents, une ligne chacun. */
-export function SheetHistory({ earlier }: { earlier: readonly SheetEarlier[] }) {
+function SheetHistoryView({ earlier }: { earlier: readonly SheetEarlier[] }) {
   const m = useMessages();
   return (
     <ul aria-label={m.sheetEarlier} className="socle-sheet-earlier">
@@ -74,9 +78,11 @@ export function SheetHistory({ earlier }: { earlier: readonly SheetEarlier[] }) 
     </ul>
   );
 }
+export const SheetHistory: MemoExoticComponent<(props: { earlier: readonly SheetEarlier[] }) => ReactNode> = memo(SheetHistoryView);
+SheetHistory.displayName = "SheetHistory";
 
 /** Ce qui se replie sous le contenu. */
-export function SheetMore({ extra }: { extra: SheetExtra }) {
+function SheetMoreView({ extra }: { extra: SheetExtra }) {
   const [isOpen, setOpen] = useState(false);
   const id = useId();
   return (
@@ -91,6 +97,8 @@ export function SheetMore({ extra }: { extra: SheetExtra }) {
     </div>
   );
 }
+export const SheetMore: MemoExoticComponent<(props: { extra: SheetExtra }) => ReactNode> = memo(SheetMoreView);
+SheetMore.displayName = "SheetMore";
 
 function People({ label, people, hasFaces, areAddressesShown }: { label: string; people: readonly SheetPerson[]; hasFaces: boolean; areAddressesShown: boolean }) {
   return (
@@ -201,7 +209,7 @@ SheetHeader.displayName = "SheetHeader";
 const ICONS = { image: FileImage, sheet: FileSpreadsheet } as const;
 
 /** Les pièces jointes, nom entier et taille. */
-export function SheetFiles({ files }: { files: readonly SheetFile[] }) {
+function SheetFilesView({ files }: { files: readonly SheetFile[] }) {
   const m = useMessages();
   return (
     <ul aria-label={m.attachmentList} className="socle-sheet-files">
@@ -219,3 +227,5 @@ export function SheetFiles({ files }: { files: readonly SheetFile[] }) {
     </ul>
   );
 }
+export const SheetFiles: MemoExoticComponent<(props: { files: readonly SheetFile[] }) => ReactNode> = memo(SheetFilesView);
+SheetFiles.displayName = "SheetFiles";
