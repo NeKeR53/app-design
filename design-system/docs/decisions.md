@@ -6559,3 +6559,23 @@
 - Options écartées : un état de plus dans `state` (une question le cacherait) ; un point sur l'icône (1B : il ne dit ni la durée, ni comment arrêter).
 - Compatibilité : option facultative, 9.6.0. Le composant reste expérimental.
 - Validation : maquette de la réunion en direct validée par l'utilisateur le 2026-12-23 (choix 1A, 2A, 3A, 4A), transmise par la session Alfred « Réunion en direct » ; page docs/validation/components/Reunion-v1.html ; stories `Enregistrement*`.
+
+## D-862 — Une tuile à cliquer garde de l'air
+- Date : 2026-12-23
+- Portée : `IconButton` avec `hue`
+- Décision : la tuile fait 4 px de moins que le bouton, dans la même place. L'air est le bord du bouton : il se clique, et il se colore au survol.
+- Raison : dans une `SortableList`, la tuile prenait toute la hauteur de la ligne. Les teintes formaient une colonne continue.
+- Options écartées : des lignes plus hautes dans `SortableList` (toutes les listes changent pour une tuile) ; une tuile réduite seulement dans une liste (deux tailles pour le même objet).
+- Compatibilité : correction, 9.5.2. La hauteur et la largeur prises ne changent pas. Les numéros D-858 à D-861 sont ceux de la réunion en direct (9.6.0).
+- Validation : défaut vu par la session Alfred des Réglages, image à l'appui ; choix socle-ui délégués par l'utilisateur ; stories `TuileDUnElement`, `TuilesDansUneListe`.
+
+## D-863 — L'anneau suit la forme du dossier
+- Date : 2026-12-23
+- Portée : `FolderCards`
+- Décision :
+  - L'anneau du dossier ouvert fait le tour du corps et de l'onglet, d'un seul trait.
+  - La carte réserve en haut la place de l'onglet et de l'anneau.
+- Raison : l'anneau croisait l'onglet, et une zone qui défile coupait l'onglet de la première rangée. La marge prévue pour lui s'annulait dans une pile (D-560).
+- Options écartées : l'anneau sur le corps seul (l'onglet semble alors ne pas être au dossier) ; un dessin SVG (sa largeur suit la grille, il faudrait la mesurer).
+- Compatibilité : correction. Un dossier descend de 16 px dans sa carte ; l'écart entre deux rangées passe de 28 à 24 px.
+- Validation : défaut vu par la session Alfred des Réglages, images à l'appui ; choix socle-ui délégués par l'utilisateur ; story `ParDefaut`.

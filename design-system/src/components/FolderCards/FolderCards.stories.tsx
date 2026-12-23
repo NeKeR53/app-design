@@ -34,6 +34,14 @@ export const ParDefaut: Story = {
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     await expect(c.getByRole("img", { name: "Contient Devis, Agenda et Photos" })).toBeVisible();
+    // L'onglet et l'anneau tiennent dans la place de la carte : une zone qui défile ne les coupe pas (D-863).
+    for (const card of canvasElement.querySelectorAll<HTMLElement>("[data-folder]")) {
+      const body = card.querySelector(".socle-folder") as HTMLElement;
+      await expect(body.getBoundingClientRect().top - card.getBoundingClientRect().top).toBeGreaterThanOrEqual(15);
+    }
+    // L'onglet du dossier ouvert porte le même anneau que son corps.
+    const open = canvasElement.querySelector("[data-current] > .socle-folder") as HTMLElement;
+    await expect(getComputedStyle(open, "::before").boxShadow).toBe(getComputedStyle(open).boxShadow);
     await userEvent.click(c.getByRole("button", { name: "Ouvrir Association" }));
     await expect(args.folders[1]!.onOpen).toHaveBeenCalledOnce();
   },

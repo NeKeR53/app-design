@@ -15,6 +15,14 @@ La réunion en direct (D-858 à D-861). Maquette validée le 2026-12-23.
 - `SoundWave` : `meter`, un son en direct sans rendu React ; types `SoundMeter` et `SoundMeterReading` (D-858).
 - Icônes `MicOff` et `MonitorSpeaker`. Messages `meeting*`.
 
+### Corrigé
+- `FolderCards` : l'anneau du dossier ouvert suit le contour entier, onglet compris. L'onglet de la première rangée n'est plus coupé (D-863).
+
+## [9.5.2] — 2026-12-23
+
+### Corrigé
+- `IconButton` avec `hue` : la tuile garde 2 px d'air de chaque côté. Dans une liste, deux tuiles ne se touchent plus ; la hauteur des lignes ne change pas (D-862).
+
 ## [9.5.1] — 2026-12-23
 
 ### Corrigé

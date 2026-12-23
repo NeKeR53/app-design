@@ -31,7 +31,7 @@ Ne pas l'utiliser pour :
 Exclus : `className`, `style` ; un menu « … » ; des actions au survol ; déplacer un élément d'un dossier à l'autre.
 
 ## États
-Repos, survol (fond plus soutenu), focus, ouvert (anneau d'accent), nom en saisie.
+Repos, survol (fond plus soutenu), focus, ouvert (anneau d'accent autour de la forme entière, onglet compris), nom en saisie.
 
 ## Comportement
 - Un nom vide est refusé (`InlineEdit`).
@@ -64,7 +64,7 @@ Contenu (`content`) d'une rubrique.
 `InlineEdit`, `Button`, `IconButton`.
 
 ## Décisions
-D-848
+D-848, D-863
 
 ## Questions ouvertes
 Aucune.

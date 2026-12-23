@@ -60,16 +60,20 @@ const base = cx(
   "data-disabled:opacity-40 data-disabled:data-hovered:bg-transparent",
   focusRing,
 );
-/** Tuile de teinte (D-853) : le fond reste celui de la tuile ; le survol et la pression passent par un liseré. */
+/**
+ * Tuile de teinte (D-853) : le fond reste celui de la tuile ; le survol et la pression passent par un liseré.
+ * 2 px d'air de chaque côté, dans la place du bouton : d'une ligne à l'autre, les tuiles ne se touchent pas (D-862).
+ * L'air est le bord du bouton, transparent au repos : il se clique, et il devient le liseré.
+ */
 const tile = cx(
   buttonReset,
-  "socle-tile inline-grid size-(--icon-btn) shrink-0 cursor-default place-items-center rounded-md [&_svg]:size-4",
-  "transition-shadow duration-[var(--dur-fast)] ease-standard data-hovered:shadow-[0_0_0_2px_var(--selected)] data-pressed:shadow-[0_0_0_2px_var(--line-strong)]",
+  "socle-tile inline-grid size-(--icon-btn) shrink-0 cursor-default place-items-center rounded-[calc(var(--radius-md)+2px)] border-2 border-solid border-transparent bg-clip-padding [&_svg]:size-4",
+  "transition-[border-color] duration-[var(--dur-fast)] ease-standard data-hovered:border-selected data-pressed:border-line-strong",
   "data-disabled:opacity-40 [--spinner-fg:currentColor]",
   // Hors de la tuile : sur une teinte, l'anneau ne se verrait pas.
-  "outline-none outline-focus data-focus-visible:outline-1 data-focus-visible:outline-solid data-focus-visible:outline-offset-2",
+  "outline-none outline-focus data-focus-visible:outline-1 data-focus-visible:outline-solid data-focus-visible:outline-offset-0",
 );
-const tileInactive = "opacity-40 data-hovered:shadow-none data-pressed:shadow-none";
+const tileInactive = "opacity-40 data-hovered:border-transparent data-pressed:border-transparent";
 /** Inactif avec une raison : rendu désactivé, sans survol ni pression, mais focusable. */
 const inactive = "opacity-40 data-hovered:bg-transparent data-hovered:text-fg-2 data-pressed:bg-transparent";
 /** En attente (D-107) : pas d'opacité de désactivation, pas de survol. */

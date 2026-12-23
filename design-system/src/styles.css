@@ -886,7 +886,7 @@
 /* Dossier dessiné (D-848) : neutre, ou de sa teinte en couleur `tinted`. L'onglet dépasse au-dessus. */
 .socle-folder {
   --folder: var(--fg-3);
-  border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) var(--radius-lg);
   background-color: color-mix(in oklab, var(--folder) 16%, var(--surface));
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--folder) 34%, var(--surface));
   transition: background-color var(--dur-fast) var(--ease);
@@ -903,7 +903,12 @@
   background-color: color-mix(in oklab, var(--folder) 34%, var(--surface));
 }
 .socle-folder[data-hovered] { background-color: color-mix(in oklab, var(--folder) 22%, var(--surface)); }
-[data-current] > .socle-folder { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-text); }
+/*
+ * Dossier ouvert : l'anneau suit le contour, onglet compris (D-863). L'onglet a le même anneau, coupé là où il rejoint
+ * celui du corps ; l'onglet, posé devant, cache le trait du corps qui passerait dessous.
+ */
+[data-current] > .socle-folder, [data-current] > .socle-folder::before { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-text); }
+[data-current] > .socle-folder::before { clip-path: polygon(-4px -4px, calc(100% + 4px) -4px, calc(100% + 4px) calc(100% - 3px), 100% calc(100% - 3px), 100% 100%, -4px 100%); }
 /* Réglage trouvé par la recherche (D-826) : entouré, puis le trait s'efface. */
 [data-found] {
   border-radius: var(--radius-lg);
