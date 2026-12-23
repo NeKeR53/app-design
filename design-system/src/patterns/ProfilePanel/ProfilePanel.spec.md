@@ -27,7 +27,8 @@ Aucune. Sans fonction de réglage, chaque bloc se lit seulement.
 ## Options
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `name`, `icon` | `string`, `ReactNode` | — (obligatoires) | Identité. |
+| `name`, `icon` | `string`, `ReactNode` | — (obligatoires) | Identité. Sans teinte, couleur ni logo, le carré est à l'encre du texte, comme `Sidebar.Mark` (D-785). |
+| `logo` | `boolean` | `false` | L'icône est un logo ou un avatar : aucun fond. |
 | `status` | `string` | aucun | État en mots. |
 | `description`, `onDescriptionChange` | `string`, `(text) => void \| Promise` | aucun | Mission ; avec la fonction, elle se modifie sur place. |
 | `color`, `onColorChange`, `colors` | `string`, `(hex) => void`, `ColorOption[]` | aucun ; nuancier de `ColorPicker` | Couleur de l'identité. |

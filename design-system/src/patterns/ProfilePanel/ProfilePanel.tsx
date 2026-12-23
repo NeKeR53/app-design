@@ -37,8 +37,10 @@ export interface ProfileGauge {
 
 export interface ProfilePanelProps {
   name: string;
-  /** Icône ou avatar, dans un carré de 44 px. Avec `color`, une icône au trait, sur un fond de cette couleur. */
+  /** Icône ou avatar, dans un carré de 44 px. Sans `hue`, `color` ni `logo` : à l'encre, comme `Sidebar.Mark`. */
   icon: ReactNode;
+  /** L'icône est un logo ou un avatar : aucun fond. */
+  logo?: boolean;
   /** État en mots, à l'accent : « Au travail ». */
   status?: string;
   /** Mission, sous l'identité. */
@@ -86,7 +88,7 @@ function Gauge({ gauge }: { gauge: ProfileGauge }) {
   );
 }
 
-function ProfilePanelView({ name, icon, status, description, onDescriptionChange, color, onColorChange, colors, hue, onHueChange, gauge, children }: ProfilePanelProps) {
+function ProfilePanelView({ name, icon, logo = false, status, description, onDescriptionChange, color, onColorChange, colors, hue, onHueChange, gauge, children }: ProfilePanelProps) {
   const m = useMessages();
   const titleId = useId();
   return (
@@ -99,7 +101,7 @@ function ProfilePanelView({ name, icon, status, description, onDescriptionChange
           aria-hidden
           className={cx(
             "inline-grid size-11 shrink-0 place-items-center rounded-lg",
-            hue ? "socle-tile [&_svg]:size-6" : color ? "text-[#fff] [&_svg]:size-6" : "text-accent-text [&>svg]:size-7",
+            hue ? "socle-tile [&_svg]:size-6" : color ? "text-[#fff] [&_svg]:size-6" : logo ? "[&>svg]:size-7" : "bg-fg text-surface [&_svg]:size-6",
           )}
           {...(hue ? { ...hueStyle(hue), "data-hue": hue } : color ? { style: { background: color } } : {})}
         >

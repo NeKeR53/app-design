@@ -5937,6 +5937,7 @@
   - `caption`, `action`, `Items`, `Schedule`, `More` et `Stats` sont retirés. `Hours`, `Tags` et `Rules` arrivent. `Section` reste pour un contenu propre à l'app.
   - `gauge` devient une barre fine en bas, avec son action.
   - `hue` et `onHueChange` : une app dont l'identité est une teinte (D-466) la règle ici, par `HuePicker` ; le carré est celui de la bande.
+  - Sans teinte, couleur ni logo, le carré est à l'encre du texte, comme `Sidebar.Mark` (D-764). `logo` : aucun fond.
 - Décision contredite : D-706 (condensé avec travaux, rendez-vous, anneau et sujets à déplier). Travaux et rendez-vous vont dans `ActivityPanel` (D-783).
 - Raison : on ouvre une fiche pour régler. Lire un condensé, puis chercher le réglage ailleurs, faisait deux trajets.
 - Options écartées : un formulaire dans une modale ; garder l'ancien condensé à côté du nouveau.
