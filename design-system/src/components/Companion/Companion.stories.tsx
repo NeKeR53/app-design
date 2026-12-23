@@ -58,7 +58,7 @@ const ask = (sheet: CompanionSheet, more: Partial<Extract<CompanionState, { kind
 const agents: CompanionAgent[] = [
   { id: "mail", name: "Mails", doing: "cherche le devis de Claire", isWorking: true, hue: "blue", icon: <FileText />, tool: { id: "stop", label: "Arrêter", icon: <Square size={14} /> } },
   { id: "ticket", name: "Tickets", doing: "relit les demandes du chantier", isWorking: true, hue: "violet", icon: <Folder /> },
-  { id: "agenda", name: "Agenda", doing: "se repose", hue: "orange", icon: <Clock /> },
+  { id: "agenda", name: "Agenda", hue: "orange", icon: <Clock /> },
   { id: "builder", name: "Builder", doing: "n’a pas pu finir", isFailed: true, hue: "green", icon: <Wrench /> },
 ];
 
@@ -401,7 +401,11 @@ export const GesteSansDemande: Story = {
   },
 };
 
-/** Les agents, en ligne dans la barre : la phrase passe de l'un à l'autre, puis suit la souris. */
+/** La souris, avec sa place à l'écran : la première position ne sert que de repère (D-865). */
+const moveTo = (target: Element, x: number) => userEvent.pointer({ target, coords: { clientX: x, clientY: 0, screenX: x, screenY: 0 } });
+const captionOf = (root: HTMLElement) => root.querySelector(".socle-cp-caption");
+
+/** Les agents, en ligne dans la barre : rien n'est choisi, l'étiquette suit la souris. */
 export const Agents: Story = {
   args: { state: { kind: "agents", agents, onAgent: fn(), onAgentTool: fn() }, isWorking: true },
   play: async ({ canvasElement, args }) => {
@@ -416,11 +420,78 @@ export const Agents: Story = {
     // Le contour épouse le premier agent : 5 px à gauche, en haut et en bas, comme autour du visage.
     const first = boxOf(discs[0] as HTMLElement);
     await expect([first.left - pill.left, first.top - pill.top, pill.bottom - first.bottom]).toEqual([5, 5, 5]);
-    await userEvent.hover(discs[0] as HTMLElement);
+    await expect(captionOf(canvasElement)).toBeNull();
+    await moveTo(canvasElement, 1);
+    await moveTo(discs[0] as HTMLElement, 2);
     await userEvent.click(await c.findByRole("button", { name: "Arrêter" }));
     await expect(state.onAgentTool).toHaveBeenCalledWith("mail", "stop");
     await userEvent.click(discs[1] as HTMLElement);
     await expect(state.onAgent).toHaveBeenCalledWith("ticket");
+  },
+};
+
+/** Ouverte sous une souris immobile, au clavier, puis quittée : une étiquette ne vient jamais seule et ne reste pas (D-865). */
+export const AgentsSansChoix: Story = {
+  args: { state: { kind: "agents", agents, onAgent: fn() }, onAreas: fn() },
+  render: function Render(args) {
+    const [isOpen, setOpen] = useState(true);
+    const [isAway, setAway] = useState(false);
+    return (
+      <>
+        <Desk place={args.place}>
+          <Companion {...args} state={isOpen ? args.state : { kind: "rest" }} isPointerAway={isAway} />
+        </Desk>
+        <button type="button" onClick={() => setOpen(!isOpen)}>Ouvrir ou fermer</button>
+        <button type="button" onMouseEnter={() => setAway(true)} onMouseLeave={() => setAway(false)}>Hors de la fenêtre</button>
+      </>
+    );
+  },
+  play: async ({ canvasElement, args }) => {
+    await settled(canvasElement);
+    const c = within(canvasElement);
+    const agenda = c.getByRole("button", { name: "Agenda" });
+    const later = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    // La souris était déjà là : le navigateur annonce un survol, sans déplacement.
+    await moveTo(agenda, 822);
+    await moveTo(agenda, 822);
+    await expect(captionOf(canvasElement)).toBeNull();
+    // Elle bouge : le nom, seul, et sa zone.
+    await moveTo(agenda, 823);
+    await waitFor(() => expect(captionOf(canvasElement)?.textContent).toBe("Agenda"));
+    const areas = () => (args.onAreas as ReturnType<typeof fn>).mock.lastCall?.[0].length;
+    await expect(areas()).toBe(6);
+    // Un vide de moins de 0,2 s ne la coupe pas ; un départ, si.
+    await moveTo(canvasElement, 824);
+    await later(60);
+    await moveTo(c.getByRole("button", { name: "Builder, en échec" }), 825);
+    await later(260);
+    await expect(captionOf(canvasElement)?.textContent).toBe("Builder n’a pas pu finir");
+    await moveTo(canvasElement, 826);
+    await waitFor(() => expect(captionOf(canvasElement)).toBeNull());
+    await expect(areas()).toBe(5);
+    // La fenêtre laisse passer les clics : la page n'apprend le départ que par l'app.
+    await moveTo(agenda, 827);
+    await expect(captionOf(canvasElement)).not.toBeNull();
+    c.getByText("Hors de la fenêtre").dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    await waitFor(() => expect(captionOf(canvasElement)).toBeNull());
+    // Fermée sous la souris, puis rouverte : rien ne reste.
+    await moveTo(canvasElement, 828);
+    await moveTo(agenda, 829);
+    await expect(captionOf(canvasElement)).not.toBeNull();
+    const toggle = c.getByText("Ouvrir ou fermer");
+    toggle.click();
+    await waitFor(() => expect(captionOf(canvasElement)).toBeNull());
+    toggle.click();
+    await c.findByRole("button", { name: "Agenda" });
+    await expect(captionOf(canvasElement)).toBeNull();
+    // Au clavier.
+    const first = c.getByRole("button", { name: "Mails, au travail" });
+    for (let i = 0; i < 9 && document.activeElement !== first; i++) await userEvent.tab();
+    await expect(captionOf(canvasElement)?.textContent).toBe("Mails cherche le devis de Claire");
+    await userEvent.tab();
+    await expect(captionOf(canvasElement)?.textContent).toBe("Tickets relit les demandes du chantier");
+    (document.activeElement as HTMLElement).blur();
+    await waitFor(() => expect(captionOf(canvasElement)).toBeNull());
   },
 };
 

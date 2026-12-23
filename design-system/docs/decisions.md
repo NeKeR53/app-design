@@ -6589,3 +6589,16 @@
 - Options écartées : 8 px de marge intérieure repris en marge extérieure (cinq usages, dont certains ont déjà leur marge, leur bordure ou leur cadre) ; un cadre dessiné à l'intérieur du choix (il change le dessin validé).
 - Compatibilité : correction, 9.6.0. Aucun élément ne bouge.
 - Validation : défaut vu à l'essai final d'Alfred, cause trouvée par la session Stabilité ; images dans WebKit, clair et sombre ; story `Apparence`.
+
+## D-865 — Rien n'est choisi à l'ouverture, un repos ne s'écrit pas
+- Date : 2026-12-23
+- Portée : `Companion`, état `agents`. Remplace la phrase qui passe d'un agent à l'autre (D-728 à D-733).
+- Décision :
+  - À l'ouverture, aucun agent n'a d'étiquette. Elle paraît quand la souris bouge sur lui, ou au clavier par Tab.
+  - Elle part 0,2 s après la souris, et à la fermeture. Ce délai sert à atteindre « Arrêter » ou le voisin.
+  - `doing` est facultatif : un agent au repos montre son nom seul.
+  - `isPointerAway` : dans une fenêtre qui laisse passer les clics, l'app dit que la souris est partie.
+- Raison : sans agent au travail, le premier de la ligne parlait d'office. L'utilisateur lisait « Builder se repose » sans avoir rien choisi. Le dernier agent survolé gardait aussi son étiquette.
+- Options écartées : garder le passage d'un agent au travail à l'autre (un choix que personne n'a fait) ; un survol simple (il se déclenche sous une souris immobile quand la ligne s'ouvre).
+- Compatibilité : 9.7.0. Une app qui donne encore `doing` au repos la voit écrite, au survol seulement.
+- Validation : demande de l'utilisateur ; stories `Agents`, `AgentsSansChoix`.

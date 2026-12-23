@@ -4,6 +4,17 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.7.0] — 2026-12-23
+
+### Ajouté
+- `Companion` : `isPointerAway`, la souris a quitté les zones de la fenêtre (D-865).
+
+### Modifié
+- `CompanionAgent.doing` est facultatif : un agent au repos montre seulement son nom (D-865).
+
+### Corrigé
+- `Companion`, agents : aucun agent n'est choisi à l'ouverture. Son étiquette paraît sous une souris qui bouge, ou au clavier, et part avec elles (D-865).
+
 ## [9.6.0] — 2026-12-23
 
 La réunion en direct (D-858 à D-861). Maquette validée le 2026-12-23.
