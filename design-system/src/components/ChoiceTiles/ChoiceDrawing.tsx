@@ -69,11 +69,11 @@ function Taskbar({ mark, markAt }: { mark: ReactNode; markAt: "clock" | "apps" }
         <span className="w-[30%] bg-track" />
       </span>
       <span className="absolute inset-x-px bottom-px flex h-[27px] items-center justify-center gap-1.5 rounded-b-[5px] border-t border-line-strong bg-surface">
-        <span className="relative grid size-[13px] grid-cols-2 gap-[1.5px]">
+        {markAt === "apps" && <span className="absolute top-1/2 left-[16%] grid size-[18px] -translate-1/2 place-items-center rounded-[5px] bg-fg text-surface [&_svg]:size-[11px]">{mark}</span>}
+        <span className="grid size-[13px] grid-cols-2 gap-[1.5px]">
           {[0, 1, 2, 3].map((i) => (
             <span key={i} className="rounded-[1px] bg-fg-3" />
           ))}
-          {markAt === "apps" && <span className="absolute top-1/2 right-full mr-2 grid size-[18px] -translate-y-1/2 place-items-center rounded-[5px] bg-fg text-surface [&_svg]:size-[11px]">{mark}</span>}
         </span>
         {[0, 1, 2, 3].map((i) => (
           <span key={i} className="size-[13px] rounded-[3.5px] bg-line-strong" />
