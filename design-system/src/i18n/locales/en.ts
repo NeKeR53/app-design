@@ -380,6 +380,8 @@ export const englishMessages: SocleMessages = {
 	sheetTotal: (n) => `${num(n)} sheet${s(n)}`,
 	mediaPause: "Pause",
 	mediaUnreadable: "This computer can't play this file.",
+	narrationMuted: "Sound off",
+	narrationPaused: "Paused",
 	slideOf: (n, t) => `Slide ${n} / ${t}`,
 	documentSlides: (l, n) => `${l}, ${n} slide${s(n)}`,
 	sheetList: "Workbook sheets",

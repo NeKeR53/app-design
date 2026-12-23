@@ -4,6 +4,14 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.13.0] — 2026-12-23
+
+### Ajouté
+- `PreviewOverlay`, `sheets` en `present` : `narration`, les mots de l'app sous l'élément montré, au rythme de la voix ; pause, son coupé, avancée sur la vignette (D-877).
+
+### Modifié
+- `PreviewOverlay`, `present` : un petit classeur ou un petit CSV grandit pour se lire de loin (D-877).
+
 ## [9.12.0] — 2026-12-23
 
 ### Ajouté

@@ -421,6 +421,8 @@ export const germanMessages: SocleMessages = {
 	sheetTotal: (n) => `${num(n)} ${n === 1 ? "Tabelle" : "Tabellen"}`,
 	mediaPause: "Pause",
 	mediaUnreadable: "Dieser Computer kann diese Datei nicht wiedergeben.",
+	narrationMuted: "Ton aus",
+	narrationPaused: "Pausiert",
 	slideOf: (n, t) => `Folie ${n} / ${t}`,
 	documentSlides: (l, n) => `${l}, ${n} ${pl(n, "Folie", "Folien")}`,
 	sheetList: "Tabellenblätter",

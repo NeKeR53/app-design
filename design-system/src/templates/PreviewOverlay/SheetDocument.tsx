@@ -1,6 +1,6 @@
 /* Un document à lire en grand (D-876) : ses pages défilent sans barre d'outils ; un classeur garde ses feuilles en onglets. */
 import { type MemoExoticComponent, memo, type ReactNode, useRef, useState } from "react";
-import { OfficePages, SheetGrid, sheetWidth } from "../../components/DocumentViewer/OfficeView";
+import { OfficePages, ROW_HEIGHT, SheetGrid, sheetWidth } from "../../components/DocumentViewer/OfficeView";
 import type { OpenedDocument } from "../../components/DocumentViewer/openDocument";
 import { PdfPage } from "../../components/DocumentViewer/PdfPage";
 import type { SheetData } from "../../components/DocumentViewer/office";
@@ -13,6 +13,11 @@ const READING_EM = 56;
 /** Le texte d'une grille est à 13 px : elle suit la taille de lecture de l'écran, sans descendre sous 70 %. */
 const GRID_PX = 13;
 const GRID_MIN = 0.7;
+/** Un petit tableau grandit jusqu'à remplir la place, au plus de ce facteur sur la taille de lecture (D-877). */
+const GRID_GROWS = 1.8;
+/** La barre des onglets, et l'air autour d'un petit tableau. */
+const TABS_PX = 48;
+const AIR = 0.94;
 const ignore = () => {};
 
 interface SheetDocumentProps {
@@ -49,7 +54,10 @@ function Workbook({ sheets, title }: { sheets: readonly SheetData[]; title: stri
   const sheet = sheets[Math.min(chosen, sheets.length - 1)];
   const natural = sheet ? sheetWidth(sheet) : 0;
   const reading = room ? room.em / GRID_PX : 1;
-  const scale = room && natural ? Math.min(reading, Math.max(GRID_MIN, room.width / natural)) : reading;
+  // En-tête compris ; un grand classeur ne tient pas en hauteur : il garde sa taille et défile.
+  const tall = ((sheet?.rows.length ?? 0) + 1) * ROW_HEIGHT;
+  const fits = room && natural ? AIR * Math.min(room.width / natural, (room.height - (sheets.length > 1 ? TABS_PX : 0)) / tall) : 0;
+  const scale = !room || !natural ? reading : fits > reading ? Math.min(fits, reading * GRID_GROWS) : Math.min(reading, Math.max(GRID_MIN, room.width / natural));
   return (
     <div ref={frame} className="socle-present-room">
       <article aria-label={title} data-place="front" className="socle-sheet socle-present-book socle-box border border-solid border-line bg-surface-raised text-fg">

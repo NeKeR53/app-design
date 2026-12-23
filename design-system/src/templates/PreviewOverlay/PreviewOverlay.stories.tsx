@@ -674,6 +674,53 @@ export const CentDiapositives: Story = {
   },
 };
 
+const RECIT = "Côté coûts, la maçonnerie dépasse de sept cents euros. Les autres lots tiennent. La toiture est finie depuis le vingt décembre, et l’électricien revient lundi avec le tableau. Il reste la peinture : elle commence le cinq janvier.";
+const REPRISE = RECIT.indexOf("La toiture");
+const tale = (canvas: HTMLElement) => canvas.querySelector(".socle-tale") as HTMLElement;
+
+/** Alfred raconte : les mots s'éclairent sous l'image, la vignette de devant se remplit (D-877). */
+export const Racontee: Story = {
+  render: () => <Feuilles arrangement="present" sheets={ALBUM} narration={{ text: RECIT, lasts: 4, state: "speaking" }} />,
+  play: async ({ canvasElement }) => {
+    const passages = () => [...canvasElement.querySelectorAll<HTMLElement>(".socle-tale-passage")];
+    await expect(passages()).toHaveLength(2);
+    await expect(getComputedStyle(passages()[0] as HTMLElement).opacity).toBe("1");
+    await expect(getComputedStyle(passages()[1] as HTMLElement).opacity).toBe("0");
+    await waitFor(() => expect(getComputedStyle(passages()[1] as HTMLElement).opacity).toBe("1"), { timeout: 6000 });
+    await expect(getComputedStyle(passages()[0] as HTMLElement).opacity).toBe("0");
+    await expect(canvasElement.querySelectorAll(".socle-tale-progress")).toHaveLength(1);
+  },
+};
+
+/** Le son est coupé et le récit attend : deux icônes ; il reprend au début d'une phrase (D-877). */
+export const RaconteeEnPause: Story = {
+  render: () => <Feuilles arrangement="present" sheets={ALBUM} narration={{ text: RECIT, said: REPRISE, lasts: 8, state: "paused", isMuted: true }} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("img", { name: "Son coupé" })).toBeVisible();
+    await expect(c.getByRole("img", { name: "En pause" })).toBeVisible();
+    const words = [...canvasElement.querySelectorAll(".socle-tale-word")];
+    await expect(words.find((word) => !word.hasAttribute("data-said"))?.textContent).toBe("La ");
+    await expect(getComputedStyle(tale(canvasElement).querySelector(".socle-tale-word:not([data-said])") as HTMLElement).animationPlayState).toBe("paused");
+  },
+};
+
+const LIGNES = (count: number) => octets(`Lot;Prévu;Engagé\n${Array.from({ length: count }, (_, index) => `Lot ${index + 1};18 200 €;18 900 €`).join("\n")}\n`);
+const zoomOf = (canvas: HTMLElement, name: string) => Number.parseFloat(getComputedStyle(within(within(canvas).getByRole("article", { name })).getByRole("table").parentElement as HTMLElement).zoom);
+
+/** Un petit tableau grandit pour se lire de loin ; un grand garde sa taille et défile (D-877). */
+export const PetitTableau: Story = {
+  render: () => <Feuilles arrangement="present" sheets={[doc("petit", "Petit.csv", { data: LIGNES(4) }, <FileSpreadsheet />), doc("grand", "Grand.csv", { data: LIGNES(400) }, <FileSpreadsheet />)]} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await waitFor(() => expect(c.getByText("Lot 4")).toBeVisible(), { timeout: 8000 });
+    const small = zoomOf(canvasElement, "Petit.csv");
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(c.getByText("Lot 9")).toBeVisible(), { timeout: 8000 });
+    await expect(small / zoomOf(canvasElement, "Grand.csv")).toBeGreaterThan(1.2);
+  },
+};
+
 /** Un son que ce poste ne lit pas : sa fiche, comme un format inconnu (D-876). */
 export const SonIllisible: Story = {
   render: () => <Feuilles arrangement="present" sheets={[{ id: "son", title: "Appel.m4a", file: { icon: <File />, gestures: GESTES, media: { kind: "audio", src: "data:audio/mp4;base64,AAAA" } } }]} />,
