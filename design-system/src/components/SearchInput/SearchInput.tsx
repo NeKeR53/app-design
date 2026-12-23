@@ -7,6 +7,7 @@ import { Popover } from "react-aria-components/Popover";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { buttonReset, cx } from "../../lib/cx";
 import { fieldFocusBorder } from "../Field/Field";
+import { useSearchShortcut } from "../../lib/searchShortcut";
 import { ariaShortcut, formatShortcut } from "../../lib/shortcut";
 import { TruncatedText } from "../../lib/truncated";
 import { Search, X } from "../../icons";
@@ -202,18 +203,7 @@ export function SearchInput({
     [],
   );
 
-  /* ---------- Mod+F (D-083) ---------- */
-  useEffect(() => {
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if ((isMac ? e.metaKey : e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "f") {
-        e.preventDefault();
-        inputRef.current?.focus();
-        inputRef.current?.select();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isMac]);
+  useSearchShortcut(inputRef, isMac); // Mod+F (D-083)
 
   /* ---------- « +n » : les étiquettes ne sont jamais coupées (D-078) ---------- */
   // 3 étiquettes visibles au focus, 2 sinon ; puis une de moins tant que la rangée déborde.

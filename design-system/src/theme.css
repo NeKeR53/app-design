@@ -19,9 +19,6 @@
   --color-surface: var(--surface);
   --color-surface-side: var(--surface-side);
   --color-surface-raised: var(--surface-raised);
-  --color-surface-inset: var(--surface-inset);
-  --color-surface-group: var(--surface-group);
-  --color-step-current: var(--step-current);
   --color-tile-fg: var(--tile-fg);
   --color-field: var(--field);
   --color-hover: var(--hover);

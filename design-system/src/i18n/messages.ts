@@ -249,7 +249,14 @@ export interface SocleMessages {
   /* SettingsPage */
   settingsSections: string;
   /** Ce que cherche la recherche des réglages : « Rechercher dans {…} ». */
-  settingsSearchScope: string;
+  /** Nom du champ de recherche des Réglages (D-826). */
+  settingsSearch: string;
+  /** Flèche qui quitte les Réglages. */
+  settingsBack: string;
+  /** Nombre d’une entrée du menu : ce qui attend l’utilisateur. */
+  settingsToSee: (n: number) => string;
+  settingOn: string;
+  settingOff: string;
   noSettingsFound: string;
   backToSections: string;
   /** Titre du repli des sections avancées d'une rubrique (D-642). */
@@ -1071,8 +1078,12 @@ export const frenchMessages: SocleMessages = {
   numberTooSmall: (min) => `Saisissez un nombre supérieur ou égal à ${min}.`,
   numberTooLarge: (max) => `Saisissez un nombre inférieur ou égal à ${max}.`,
   settingsSections: "Rubriques des réglages",
-  settingsSearchScope: "les réglages",
-  noSettingsFound: "Aucune rubrique trouvée.",
+  settingsSearch: "Rechercher un réglage",
+  settingsBack: "Revenir",
+  settingsToSee: (n) => `${num(n)} à voir`,
+  settingOn: "Activé",
+  settingOff: "Coupé",
+  noSettingsFound: "Aucun réglage",
   backToSections: "Retour aux rubriques",
   settingsAdvanced: "Avancé",
   settingNotSaved: "Le réglage n'a pas été enregistré.",

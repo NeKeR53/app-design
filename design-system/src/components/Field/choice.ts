@@ -7,8 +7,8 @@ import { cx } from "../../lib/cx";
 export const choiceRow = "socle-box socle-field group/choice flex min-h-(--target-min) w-fit max-w-full cursor-default items-start gap-2 py-0.5 font-sans text-md text-fg outline-none select-none data-disabled:opacity-40";
 
 /** Décalage qui centre un indicateur de `size` px sur la première ligne du libellé. */
-export const alignFirstLine = (size: 16 | 18) =>
-  size === 16 ? "mt-[calc((var(--fs-md)*var(--lh)_-_16px)/2)]" : "mt-[calc((var(--fs-md)*var(--lh)_-_18px)/2)]";
+export const alignFirstLine = (size: 16 | 19) =>
+  size === 16 ? "mt-[calc((var(--fs-md)*var(--lh)_-_16px)/2)]" : "mt-[calc((var(--fs-md)*var(--lh)_-_19px)/2)]";
 
 /** Anneau de focus clavier autour de l'indicateur ; couleur posée au repos, sans fondu depuis le blanc de la coche (D-425). */
 export const indicatorFocus =

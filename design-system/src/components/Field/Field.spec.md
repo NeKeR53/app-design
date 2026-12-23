@@ -36,7 +36,7 @@ Aucune.
 
 ## Exclus
 - Pas d'astérisque, pas de marque « obligatoire » (D-022).
-- Pas de libellé à gauche du champ : le placement à gauche est celui des lignes de réglage (`SettingsPage`), qui masquent le libellé du champ (`hideLabel`).
+- Pas de libellé à gauche du champ : une ligne de réglage (`SettingsPage`) écrit aussi son nom au-dessus, et masque le libellé du champ (`hideLabel`) (D-827).
 - Pas d'icône décorative dans le cadre, pas de préfixe ni de suffixe dans cette version.
 - Pas de `className` ni de `style`.
 

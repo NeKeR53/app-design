@@ -89,7 +89,7 @@ Aucune variante visuelle : fond `--surface`, bord `--line-strong` ; au survol, b
 Hauteur `--row-h` (34 px en web, 28 px en desktop) ; étiquettes de `--row-h` moins 10 px ; texte `--fs-md`, étiquettes `--fs-sm`.
 
 ## Clavier
-Voir Comportement. Flèches gauche et droite depuis le début du texte : passent d'une étiquette à l'autre. Mod+F place le curseur dans la barre et sélectionne son texte, seulement sur une page qui a une barre de recherche (D-083).
+Voir Comportement. Flèches gauche et droite depuis le début du texte : passent d'une étiquette à l'autre. Mod+F place le curseur dans la barre et sélectionne son texte, seulement sur une page qui a une barre de recherche (D-083). Deux recherches montées (une page, et les Réglages par-dessus) : la dernière montée et non masquée répond (D-826).
 
 ## Accessibilité
 - Rôle `combobox` (React Aria `ComboBox`) si des suggestions existent, sinon `searchbox` (React Aria `SearchField`).
@@ -104,7 +104,7 @@ Bureau et tablette : 320 px dans la `toolbar`. Mobile : le champ prend toute la 
 Seules les erreurs de suggestions sont gérées ici : une ligne « Suggestions indisponibles » avec « Réessayer » ; la recherche par le texte reste possible (D-082). Les erreurs de résultats relèvent de `Table`, `List` et `ListPage` (D-077).
 
 ## Placement
-`toolbar` des gabarits `ListPage` et `SettingsPage`, au-dessus d'un tableau ou d'une liste. Une seule barre de recherche par page.
+`toolbar` du gabarit `ListPage`, au-dessus d'un tableau ou d'une liste. Une seule barre de recherche par page.
 
 ## Composition
 Contient une icône interne (D-028), des `IconButton` (×) et une liste au style du `DropdownMenu`. Se combine avec `Table` ou `List`, sans les contenir.

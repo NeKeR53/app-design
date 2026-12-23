@@ -22,14 +22,12 @@
   --dlg-pad: 16px;        /* marge intérieure d'une modale (Modal) */
   --icon-btn: 28px;       /* bouton-icône (D-035) */
   --btn-h-sm: round(calc(24px * var(--text-scale, 1)), 1px);       /* bouton à texte, taille sm (D-101) */
-  --settings-nav-w: 248px; /* navigation de SettingsPage (D-201, D-702) */
-  --settings-pad: 24px;   /* marge du contenu de SettingsPage (D-207) */
-  --setting-py: 10px;     /* marge verticale d'une ligne de réglage (D-203) */
-  --settings-column: 760px; /* colonne du contenu de toute rubrique, marges comprises (D-673, D-702) */
-  --settings-column-wide: 960px; /* colonne d'une rubrique large, à tableau (D-681) */
-  --island-px: 14px;      /* marge intérieure d'un groupe de lignes (D-674) */
+  --settings-nav-w: 252px; /* menu de SettingsPage (D-825) */
+  --settings-pad: 44px;   /* marge du contenu de SettingsPage (D-825) */
+  --setting-py: 10px;     /* marge verticale d'une ligne de réglage (D-827) */
+  --settings-column: 920px; /* colonne du contenu de toute rubrique, marges comprises (D-825) */
+  --settings-column-wide: 1120px; /* colonne d'une rubrique large, à tableau (D-681) */
   --tile-md: 30px;        /* tuile d'icône d'une ligne (D-676) */
-  --tile-lg: 56px;        /* tuile d'icône d'un en-tête de rubrique (D-675) */
   /* Cotes validées de la pastille (D-803), indépendantes de l'échelle de l'app. */
   --float-fs-xs: calc(10.5px * var(--text-scale, 1));
   --float-fs-sm: calc(11.5px * var(--text-scale, 1));

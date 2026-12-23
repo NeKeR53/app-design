@@ -9,7 +9,8 @@ import { Table } from "../../components/Table/Table";
 import { createNotifications } from "../../components/Toast/notifications";
 import { SocleProvider } from "../../provider/SocleProvider";
 import { ListPage } from "../ListPage/ListPage";
-import { SettingsPage, filterGroups, type SettingsGroup } from "./SettingsPage";
+import { SettingsPage, type SettingsGroup } from "./SettingsPage";
+import { searchSettings } from "./settingsSearch";
 
 const body = () => within(document.body);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -174,15 +175,15 @@ const Box = ({ children, width, height = 640 }: { children: ReactNode; width?: n
   </div>
 );
 
-/** Dans un `Modal` `xl` : bureau et tablette (D-015, D-120). */
+/** Dans un `Modal` `window` : par-dessus l'app, sans la démonter ; Échap et la flèche y reviennent (D-825). */
 export const DansUneModale: Story = {
   render: () => {
     const [open, setOpen] = useState(true);
     return (
       <div className="p-4">
         <Button onPress={() => setOpen(true)}>Ouvrir les réglages</Button>
-        <Modal isOpen={open} onOpenChange={setOpen} title="Réglages" size="xl">
-          <SettingsPage groups={sampleGroups()} footerLink={{ label: "Centre d'aide", href: "https://exemple.fr/aide" }} />
+        <Modal isOpen={open} onOpenChange={setOpen} title="Réglages" size="window">
+          <SettingsPage groups={sampleGroups()} onBack={() => setOpen(false)} footerLink={{ label: "Centre d'aide", href: "https://exemple.fr/aide" }} />
         </Modal>
       </div>
     );
@@ -190,12 +191,25 @@ export const DansUneModale: Story = {
   play: async () => {
     const dialog = await waitFor(() => body().getByRole("dialog", { name: "Réglages" }));
     await expect(within(dialog).getByRole("navigation", { name: "Rubriques des réglages" })).toBeInTheDocument();
-    // Focus d'abord dans la recherche (D-125).
-    await waitFor(() => expect(within(dialog).getByRole("combobox", { name: "Rechercher dans les réglages" })).toHaveFocus());
+    // Toute la fenêtre, sans titre ni croix en plus.
+    const box = dialog.getBoundingClientRect();
+    await expect([Math.round(box.width), Math.round(box.height)]).toEqual([window.innerWidth, window.innerHeight]);
+    await expect(within(dialog).queryByRole("button", { name: "Fermer" })).toBeNull();
+    // Focus d'abord dans la recherche (D-125). Échap la vide, puis quitte.
+    const search = within(dialog).getByRole("searchbox", { name: "Rechercher un réglage" });
+    await waitFor(() => expect(search).toHaveFocus());
+    await userEvent.type(search, "sons{Escape}");
+    await expect(search).toHaveValue("");
+    await expect(dialog).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+    await userEvent.click(body().getByRole("button", { name: "Ouvrir les réglages" }));
+    await userEvent.click(await waitFor(() => body().getByRole("button", { name: "Revenir" })));
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
   },
 };
 
-/** En pleine page, dans la zone `main` (D-208). */
+/** Seule dans sa fenêtre (D-825). */
 export const PleinePage: Story = {
   render: () => (
     <Box>
@@ -218,38 +232,52 @@ export const Navigation: Story = {
     await userEvent.click(within(nav).getByRole("button", { name: "Notifications" }));
     await expect(args.onSelectionChange).toHaveBeenCalledWith("notif");
     await expect(within(nav).getByRole("button", { name: "Notifications" })).toHaveAttribute("aria-current", "page");
-    await expect(c.getByRole("heading", { level: 2, name: "Notifications" })).toBeInTheDocument();
+    await expect(c.getByRole("heading", { level: 1, name: "Notifications" })).toBeInTheDocument();
     await expect(within(nav).getByRole("group", { name: "Administration" })).toBeInTheDocument();
     // Retour à Général pour les autres stories (rubrique mémorisée, D-007).
     await userEvent.click(within(nav).getByRole("button", { name: "Général" }));
   },
 };
 
-/** Recherche : libellés de réglage, sans accents ; Entrée ouvre la première rubrique ; aucun résultat (D-202). */
+/** Recherche : la rubrique puis ses réglages ; Entrée ouvre le premier et l'entoure ; aucun résultat (D-826). */
 export const Recherche: Story = {
-  render: () => (
+  render: (args) => (
     <Box>
-      <SettingsPage groups={sampleGroups()} />
+      <SettingsPage groups={sampleGroups()} searchFallback={{ label: "Demander à l'assistant", onPress: args.onSelectionChange as (text: string) => void }} />
     </Box>
   ),
-  play: async ({ canvasElement }) => {
+  args: { onSelectionChange: fn() },
+  play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     const nav = c.getByRole("navigation", { name: "Rubriques des réglages" });
-    const search = within(nav).getByRole("combobox", { name: "Rechercher dans les réglages" });
+    const search = within(nav).getByRole("searchbox", { name: "Rechercher un réglage" });
     await userEvent.type(search, "resume");
-    await waitFor(() => expect(within(nav).queryByRole("button", { name: "Général" })).toBeNull());
-    await expect(within(nav).getByRole("button", { name: "Notifications" })).toBeInTheDocument();
+    await expect(within(nav).queryByRole("button", { name: "Général" })).toBeNull();
+    const found = within(nav).getByRole("group", { name: "Notifications" });
+    await expect(within(found).getAllByRole("button").map((e) => e.textContent)).toEqual(["Notifications", "Résumé hebdomadaire"]);
     await userEvent.keyboard("{Enter}");
-    await expect(c.getByRole("heading", { level: 2, name: "Notifications" })).toBeInTheDocument();
+    await expect(c.getByRole("heading", { level: 1, name: "Notifications" })).toBeInTheDocument();
+    await waitFor(() => expect(canvasElement.querySelector('[data-setting="digest"]')).toHaveAttribute("data-found"));
+    // Flèches : du champ à la liste, et retour.
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(within(found).getByRole("button", { name: "Notifications" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(within(found).getByRole("button", { name: "Résumé hebdomadaire" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+    await expect(search).toHaveFocus();
     await userEvent.clear(search);
     await userEvent.type(search, "zzz");
-    await waitFor(() => expect(within(nav).getByText("Aucune rubrique trouvée.")).toBeInTheDocument());
+    await expect(within(nav).getByText("Aucun réglage")).toBeInTheDocument();
+    await userEvent.click(within(nav).getByRole("button", { name: "Demander à l'assistant" }));
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith("zzz");
     await userEvent.clear(search);
-    await waitFor(() => expect(within(nav).getByRole("button", { name: "Général" })).toBeInTheDocument());
     await userEvent.click(within(nav).getByRole("button", { name: "Général" }));
-    // La règle seule : mots-clés et titres de section comptent aussi.
-    await expect(filterGroups(sampleGroups(), "serveur").flatMap((g) => g.categories.map((x) => x.id))).toEqual(["env"]);
-    await expect(filterGroups(sampleGroups(), "Archivés").flatMap((g) => g.categories.map((x) => x.id))).toEqual(["env"]);
+    // La règle seule : mots-clés, titres de section, plusieurs mots dans le désordre ; une syllabe au milieu ne suffit pas.
+    const ids = (text: string) => searchSettings(sampleGroups(), text).map((h) => h.category.id);
+    await expect(ids("serveur")).toEqual(["env"]);
+    await expect(ids("Archivés")).toEqual(["env"]);
+    await expect(ids("courriel rappel")).toEqual(["notif"]);
+    await expect(ids("ne")).toEqual([]);
   },
 };
 
@@ -456,33 +484,15 @@ export const PetiteLargeur: Story = {
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await waitFor(() => expect(c.queryByRole("heading", { level: 2 })).toBeNull());
+    await waitFor(() => expect(c.queryByRole("heading", { level: 1 })).toBeNull());
     await userEvent.click(c.getByRole("button", { name: "Environnements" }));
     await expect(c.queryByRole("navigation")).toBeNull();
-    await expect(c.getByRole("heading", { level: 2, name: /Environnements/ })).toBeInTheDocument();
+    await expect(c.getByRole("heading", { level: 1, name: /Environnements/ })).toBeInTheDocument();
     await userEvent.click(c.getByRole("button", { name: "Retour aux rubriques" }));
     await expect(c.getByRole("navigation", { name: "Rubriques des réglages" })).toBeInTheDocument();
     await userEvent.click(c.getByRole("button", { name: "Général" }));
   },
 };
-
-/** Dans une modale, un réglage changé ne bloque pas le clic hors (D-208, D-122). */
-export const ClicHorsModale: Story = {
-  render: (args) => (
-    <Modal isOpen onOpenChange={args.onSelectionChange as unknown as (o: boolean) => void} title="Réglages" size="xl">
-      <SettingsPage groups={sampleGroups()} selectedId="general" />
-    </Modal>
-  ),
-  args: { onSelectionChange: fn() },
-  play: async ({ args }) => {
-    const dialog = await waitFor(() => body().getByRole("dialog", { name: "Réglages" }));
-    await userEvent.click(within(dialog).getByRole("switch", { name: "Sons" }));
-    const overlay = dialog.parentElement!.parentElement!;
-    await userEvent.pointer({ keys: "[MouseLeft]", target: overlay, coords: { clientX: 4, clientY: 4 } });
-    await waitFor(() => expect(args.onSelectionChange).toHaveBeenCalledWith(false));
-  },
-};
-
 
 /* ---------- 1.34.0 : choix visibles, pastilles, section en chargement (D-451 à D-454) ---------- */
 
@@ -1041,7 +1051,7 @@ export const SectionsAvancees: Story = {
     // Ouvert : les sections avancées, dans leur ordre.
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    const titles = [...canvasElement.querySelectorAll("h3")].map((e) => e.textContent);
+    const titles = [...canvasElement.querySelectorAll("h2")].map((e) => e.textContent);
     await expect(titles).toEqual(["Où tourne l'IA", "Par fonctionnalité", "Stockage"]);
     await expect(c.getByText("2,1 Go")).toBeVisible();
     // Au clavier : Entrée replie.
@@ -1111,7 +1121,7 @@ function fullGroups(): SettingsGroup[] {
 }
 
 /**
- * Une section du même nom que sa rubrique ne l'écrit pas une seconde fois ; son « ? » suit le titre de la rubrique,
+ * Une section du même nom que sa rubrique ne l'écrit pas une seconde fois ; son « ? » suit le nom, dans la barre du haut,
  * et elle garde son nom pour les lecteurs d'écran (D-810).
  */
 export const NomEcritUneFois: Story = {
@@ -1153,8 +1163,8 @@ export const NomEcritUneFois: Story = {
 };
 
 /**
- * `content` d'une rubrique (D-644) : une liste qu'on cherche prend toute la zone, sous le même en-tête et sur le même
- * fond que les autres rubriques (D-824) ; la liste n'écrit pas de titre, ses actions vont au bout de sa barre d'outils.
+ * `content` d'une rubrique (D-644) : une liste qu'on cherche prend toute la hauteur, dans la colonne des autres
+ * rubriques (D-824) ; la liste n'écrit pas de titre, ses actions vont au bout de sa barre d'outils.
  * La recherche des rubriques la trouve par son nom et ses mots-clés.
  */
 export const RubriquePleine: Story = {
@@ -1165,24 +1175,17 @@ export const RubriquePleine: Story = {
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    // Une rubrique à sections a son en-tête centré (D-675) ; la marge de la rubrique pleine est `--settings-pad` (D-671).
-    const general = await c.findByRole("region", { name: "Général" });
+    // La marge de la rubrique pleine est `--settings-pad` (D-671).
     const pad = Number.parseFloat(getComputedStyle(canvasElement).getPropertyValue("--settings-pad"));
     await expect(pad).toBeGreaterThan(20);
-    const inset = getComputedStyle(general).backgroundColor;
-    const head = within(general).getByRole("heading", { name: "Général", level: 2 }).getBoundingClientRect();
     await userEvent.click(c.getByRole("button", { name: "Modules" }));
     // La liste, sa recherche et ses actions sont là.
     const region = await c.findByRole("region", { name: "Modules" });
     await waitFor(() => expect(within(region).getByText("Réunions")).toBeVisible());
     await expect(within(region).getByRole("search")).toBeInTheDocument();
-    // Un seul titre : celui de la rubrique, à la même place que dans les autres (D-824).
-    await expect([...region.querySelectorAll("h1, h2")].map((e) => e.textContent)).toEqual(["Modules"]);
-    const title = within(region).getByRole("heading", { name: "Modules", level: 2 }).getBoundingClientRect();
-    await expect(Math.round(title.top)).toBe(Math.round(head.top));
-    await expect(Math.abs(title.left + title.width / 2 - (head.left + head.width / 2))).toBeLessThan(1);
-    // Le même fond d'un bord à l'autre : aucune surface posée entre la rubrique et le tableau.
-    await expect(getComputedStyle(region).backgroundColor).toBe(inset);
+    // Un seul nom : celui de la rubrique, dans la barre du haut (D-825).
+    await expect([...canvasElement.querySelectorAll("h1, h2")].map((e) => e.textContent)).toEqual(["Modules"]);
+    // Aucune surface posée entre la rubrique et le tableau.
     const table = within(region).getByRole("grid").closest<HTMLElement>("[data-edge-content]")!;
     for (let el = table.parentElement!; el !== region; el = el.parentElement!) {
       await expect(getComputedStyle(el).backgroundColor).toBe("rgba(0, 0, 0, 0)");
@@ -1234,12 +1237,13 @@ export const MemeColonne: Story = {
     const short = await column("Courte");
     await expect(await column("Longue")).toEqual(short);
     await expect(await column("Pleine")).toEqual(short);
-    nav.scrollTop = 200;
-    await expect(nav.scrollTop).toBeGreaterThan(0);
-    const before = nav.scrollTop;
+    const list = nav.querySelector<HTMLElement>(".socle-focus-scroll")!;
+    list.scrollTop = 200;
+    await expect(list.scrollTop).toBeGreaterThan(0);
+    const before = list.scrollTop;
     await userEvent.click(within(nav).getByRole("button", { name: "Rubrique 12" }));
     await c.findByRole("region", { name: "Rubrique 12" });
-    await expect(nav.scrollTop).toBe(before);
+    await expect(list.scrollTop).toBe(before);
   },
 };
 
@@ -1249,7 +1253,7 @@ const services = [
   { id: "c", name: "Stockage", owner: "Équipe Socle", since: "21 sept." },
 ];
 
-function joinedGroups(joined: boolean): SettingsGroup[] {
+function tableGroups(): SettingsGroup[] {
   return [
     {
       id: "g",
@@ -1264,7 +1268,6 @@ function joinedGroups(joined: boolean): SettingsGroup[] {
               title: "Accès accordés",
               description: "Les services qui lisent vos données.",
               actions: [{ id: "add", label: "Ajouter", onPress: () => {} }],
-              joined,
               content: (
                 <>
                   <Alert tone="warning">La dernière lecture date d'hier.</Alert>
@@ -1293,13 +1296,13 @@ function joinedGroups(joined: boolean): SettingsGroup[] {
 }
 
 /**
- * Un tableau dans une section garde la marge de la rubrique, aligné sur le titre (D-671). `joined` (déprécié) est sans
- * effet : rien ne touche les bords des Réglages.
+ * Un tableau dans une section garde la marge de la rubrique, aligné sur le titre (D-671) : rien ne touche les bords des
+ * Réglages.
  */
 export const TableauDansUneSection: Story = {
   render: () => (
     <Box height={520}>
-      <SettingsPage groups={joinedGroups(true)} />
+      <SettingsPage groups={tableGroups()} />
     </Box>
   ),
   play: async ({ canvasElement }) => {
@@ -1307,10 +1310,8 @@ export const TableauDansUneSection: Story = {
     const region = await c.findByRole("region", { name: "Accès" });
     const zone = { left: region.getBoundingClientRect().left, right: region.getBoundingClientRect().left + region.clientWidth };
     const table = c.getByRole("grid").closest<HTMLElement>("[data-edge-content]")!.getBoundingClientRect();
-    const title = c.getByRole("heading", { name: "Accès accordés", level: 3 }).getBoundingClientRect();
-    // Le tableau s'aligne sur le bord des groupes ; le titre de section est en retrait de `--island-px` (D-673, D-674).
-    const inset = Number.parseFloat(getComputedStyle(canvasElement).getPropertyValue("--island-px"));
-    await expect(Math.round(title.left - table.left)).toBe(Math.round(inset));
+    const title = c.getByRole("heading", { name: "Accès accordés", level: 2 }).getBoundingClientRect();
+    await expect(Math.round(title.left)).toBe(Math.round(table.left));
     await expect(table.left - zone.left).toBeGreaterThan(20);
     await expect(zone.right - table.right).toBeGreaterThan(20);
   },
@@ -1320,7 +1321,7 @@ export const TableauDansUneSection: Story = {
 export const TableauDansUneSectionEtroite: Story = {
   render: () => (
     <Box height={520} width={480}>
-      <SettingsPage groups={joinedGroups(true)} />
+      <SettingsPage groups={tableGroups()} />
     </Box>
   ),
   play: async ({ canvasElement }) => {
@@ -1333,15 +1334,15 @@ export const TableauDansUneSectionEtroite: Story = {
   },
 };
 
-/* ---------- Îlots (D-673 à D-678) ---------- */
+/* ---------- Lignes, étapes (D-676, D-677, D-827) ---------- */
 
 const Folder = () => icon("M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z");
 const Archive = () => icon("M2 3h20v5H2zM4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4");
 const ListChecks = () => icon("M3 17l2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8");
 const Pencil = () => icon("M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z");
 
-/** Rubriques en îlots : en-tête à tuile teintée, groupes arrondis, éléments à tuile, parcours d'étapes. */
-function islandGroups(h: { onStep?: (id: string) => void; onOpen?: (id: string) => void } = {}): SettingsGroup[] {
+/** Éléments à tuile, parcours d'étapes, nombre dans le menu. */
+function workGroups(h: { onStep?: (id: string) => void; onOpen?: (id: string) => void } = {}): SettingsGroup[] {
   const step = (id: string) => () => h.onStep?.(id);
   return [
     {
@@ -1351,8 +1352,6 @@ function islandGroups(h: { onStep?: (id: string) => void; onOpen?: (id: string) 
           id: "start",
           label: "Bien démarrer",
           icon: <ListChecks />,
-          hue: "orange",
-          intro: "Quelques étapes pour que l'outil travaille pour vous. Chacune se reprend plus tard.",
           progress: { done: 2, total: 4 },
           sections: [
             {
@@ -1381,9 +1380,6 @@ function islandGroups(h: { onStep?: (id: string) => void; onOpen?: (id: string) 
           id: "projects",
           label: "Projets",
           icon: <Folder />,
-          hue: "blue",
-          intro: "Chaque projet garde ses tableaux, ses sources et son historique.",
-          status: { label: "« Ventes » est ouvert", tone: "success" },
           sections: [
             {
               id: "list",
@@ -1410,9 +1406,6 @@ function islandGroups(h: { onStep?: (id: string) => void; onOpen?: (id: string) 
           label: "Sauvegardes",
           icon: <Archive />,
           count: 2,
-          hue: "teal",
-          intro: "Une copie chaque jour, et avant chaque changement important.",
-          status: { label: "Sauvegardé ce matin, sur cet appareil seulement", tone: "warning" },
           sections: [{ id: "keep", title: "Réglage", settings: [{ type: "action", id: "copy", label: "Copie dans un autre dossier", description: "Un disque externe vous protège d'une panne.", action: { id: "choose", label: "Choisir un dossier…", onPress: () => h.onOpen?.("choose") } }] }],
         },
       ],
@@ -1421,50 +1414,47 @@ function islandGroups(h: { onStep?: (id: string) => void; onOpen?: (id: string) 
 }
 
 const tinted = (children: ReactNode) => (
-  <SocleProvider color="tinted" storageKey="ilots-demo" density="desktop">
+  <SocleProvider color="tinted" storageKey="lignes-demo" density="desktop">
     {children}
   </SocleProvider>
 );
 
-/** Îlots : colonne centrée, en-tête à tuile teintée et état, groupes arrondis, contrôle dans le groupe (D-673 à D-676). */
-export const Ilots: Story = {
+/** Lignes à trait fin, sans fond ; interrupteur à gauche de son nom ; champ sous le sien (D-827). */
+export const Lignes: Story = {
   render: (args) => tinted(
     <Box height={720}>
-      <SettingsPage groups={islandGroups({ onOpen: args.onSelectionChange as (id: string) => void })} selectedId="projects" />
+      <SettingsPage groups={workGroups({ onOpen: args.onSelectionChange as (id: string) => void })} selectedId="projects" />
     </Box>,
   ),
   args: { onSelectionChange: fn() },
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     const region = c.getByRole("region", { name: "Projets" });
-    await expect(within(region).getByRole("heading", { level: 2, name: "Projets" })).toBeInTheDocument();
-    await expect(within(region).getByText("Chaque projet garde ses tableaux, ses sources et son historique.")).toBeInTheDocument();
-    await expect(within(region).getByRole("status")).toHaveTextContent("« Ventes » est ouvert");
-    // Colonne bornée, centrée (D-673).
-    const column = region.firstElementChild as HTMLElement;
-    const max = Number.parseFloat(getComputedStyle(column).maxWidth);
-    await expect(column.getBoundingClientRect().width).toBeLessThanOrEqual(max);
-    await expect(max).toBeLessThanOrEqual(800);
-    // Tuile teintée de l'en-tête, et d'un élément (D-676).
+    // Tuile teintée d'un élément (D-676).
     const tiles = region.querySelectorAll(".socle-tile[data-hue]");
-    await expect(tiles.length).toBe(3);
+    await expect(tiles.length).toBe(2);
     await expect(getComputedStyle(tiles[0] as Element).color).toBe("rgb(255, 255, 255)");
-    // Groupe arrondi : lignes dans le groupe, trait entre elles (D-674).
-    const groups = region.querySelectorAll(".socle-island");
-    await expect(groups.length).toBe(2);
-    await expect(groups[0]?.querySelectorAll("[data-setting]").length).toBe(2);
-    // Le contrôle reste dans le groupe, proche du libellé.
-    const toggle = within(region).getByRole("switch", { name: "Mode compact" });
-    const group = groups[1] as HTMLElement;
-    await expect(toggle.getBoundingClientRect().right).toBeLessThanOrEqual(group.getBoundingClientRect().right);
+    // Un trait entre deux lignes, aucun avant la première.
+    const line = (id: string) => getComputedStyle(region.querySelector(`[data-setting="${id}"]`)!).borderTopWidth;
+    await expect(line("sales")).toBe("0px");
+    await expect(line("stock")).not.toBe("0px");
+    // L'interrupteur touche le bord de la colonne, son nom est à droite de lui.
+    const left = (el: Element) => Math.round(el.getBoundingClientRect().left);
+    const row = region.querySelector<HTMLElement>('[data-setting="compact"]')!;
+    const title = within(region).getByRole("heading", { level: 2, name: "Affichage" });
+    await expect(Math.abs(left(row.querySelector("label > span")!) - left(title))).toBeLessThanOrEqual(1);
+    await expect(left(within(row).getByText("Mode compact"))).toBeGreaterThan(left(title) + 32);
+    // Le champ est sous son nom, au même bord.
+    const field = region.querySelector<HTMLElement>('[data-setting="start"]')!;
+    const name = within(field).getAllByText("Page d'accueil")[0]!;
+    const button = within(field).getByRole("button", { name: /Page d'accueil/ });
+    await expect(Math.abs(left(button) - left(name))).toBeLessThanOrEqual(1);
+    await expect(button.getBoundingClientRect().top).toBeGreaterThan(name.getBoundingClientRect().bottom - 1);
     // L'action principale d'un élément est un bouton à texte visible, avant ses icônes (D-679).
     const open = within(region).getByRole("button", { name: "Ouvrir" });
     await expect(open).toHaveTextContent("Ouvrir");
     await userEvent.click(open);
     await waitFor(() => expect(args.onSelectionChange).toHaveBeenCalledWith("stock"));
-    // Le compteur de la rubrique est dans le menu, à droite du libellé (D-680).
-    const entry = canvasElement.querySelector('[data-category="backups"]') as HTMLElement;
-    await expect(entry).toHaveTextContent(/^Sauvegardes\s*2$/);
   },
 };
 
@@ -1472,15 +1462,15 @@ export const Ilots: Story = {
 export const BienDemarrer: Story = {
   render: (args) => tinted(
     <Box height={760}>
-      <SettingsPage groups={islandGroups({ onStep: args.onSelectionChange as (id: string) => void })} selectedId="start" />
+      <SettingsPage groups={workGroups({ onStep: args.onSelectionChange as (id: string) => void })} selectedId="start" />
     </Box>,
   ),
   args: { onSelectionChange: fn() },
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     const region = c.getByRole("region", { name: "Bien démarrer" });
-    const progress = within(region).getByRole("progressbar", { name: "2 étapes sur 4 faites" });
-    await expect(progress).toHaveAttribute("aria-valuenow", "2");
+    // L'avancée est dans le menu, à la place d'un nombre (D-825).
+    await expect(c.getByRole("button", { name: /^Bien démarrer.*2 étapes sur 4 faites$/ })).toHaveTextContent("2/4");
     // Étape en cours : bouton principal sous le texte ; l'état se lit avant le libellé.
     await expect(within(region).getByText("À faire maintenant :", { exact: false })).toBeInTheDocument();
     await userEvent.click(within(region).getByRole("button", { name: "Choisir une source" }));
@@ -1491,22 +1481,21 @@ export const BienDemarrer: Story = {
     // Étape à faire et facultative : bouton secondaire à droite.
     await expect(within(region).getByRole("button", { name: "Régler" })).toBeInTheDocument();
     await expect(region.querySelector('[data-step="optional"]')).not.toBeNull();
-    await expect(within(region).getByRole("heading", { level: 3, name: "Facultatif" })).toBeInTheDocument();
+    await expect(within(region).getByRole("heading", { level: 2, name: "Facultatif" })).toBeInTheDocument();
   },
 };
 
-/** Îlots en petite largeur : retour aux rubriques au-dessus de l'en-tête, contrôles sous le texte (D-208). */
-export const IlotsEtroits: Story = {
+/** En petite largeur : la flèche du menu devant le nom, sans le nombre (D-208). */
+export const LignesEtroites: Story = {
   render: () => tinted(
     <Box width={420} height={720}>
-      <SettingsPage groups={islandGroups()} />
+      <SettingsPage groups={workGroups()} />
     </Box>,
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await userEvent.click(await c.findByRole("button", { name: /^Sauvegardes/ }));
-    // L'en-tête garde le libellé seul, sans le compteur du menu (D-680).
-    await expect(c.getByRole("heading", { level: 2 })).toHaveTextContent(/^Sauvegardes$/);
+    await expect(c.getByRole("heading", { level: 1 })).toHaveTextContent(/^Sauvegardes$/);
     await expect(c.getByRole("button", { name: "Retour aux rubriques" })).toBeInTheDocument();
   },
 };
@@ -1522,8 +1511,7 @@ export const RubriqueLarge: Story = {
             id: "outils",
             label: "Outils connectés",
             icon: <Server />,
-            intro: "Une connexion par outil, partagée par tous vos produits.",
-            wide: true,
+              wide: true,
             sections: [
               {
                 id: "liste",
@@ -1582,7 +1570,7 @@ export const RubriqueLarge: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const grid = canvas.getByRole("grid", { name: "Connexions" });
-    // Plus large que la colonne des îlots (620 px, marges comprises) : le tableau tient sans défiler.
+    // Le tableau tient sans défiler.
     await waitFor(() => expect(grid.getBoundingClientRect().width).toBeGreaterThan(700));
     await userEvent.click(canvas.getByRole("button", { name: "Préférences" }));
     const field = await waitFor(() => canvas.getByRole("textbox", { name: "Commande de lancement" }));

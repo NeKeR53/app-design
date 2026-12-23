@@ -10,6 +10,7 @@ import { createContext, useContext, type ReactNode, type SVGProps } from "react"
 /** Noms des icônes internes ; un thème les cite pour les remplacer (`SocleTheme.icons`). */
 export const ICON_NAMES = [
   "ChevronRight",
+  "ArrowLeft",
   "ChevronLeft",
   "ChevronDown",
   "ChevronsUpDown",
@@ -154,6 +155,7 @@ function icon(paths: ReactNode, name: IconName) {
 }
 
 export const ChevronRight = icon(<path d="m9 18 6-6-6-6" />, "ChevronRight");
+export const ArrowLeft = icon(<path d="m12 19-7-7 7-7M19 12H5" />, "ArrowLeft");
 export const ChevronLeft = icon(<path d="m15 18-6-6 6-6" />, "ChevronLeft");
 export const ChevronDown = icon(<path d="m6 9 6 6 6-6" />, "ChevronDown");
 export const ChevronsUpDown = icon(<path d="m7 15 5 5 5-5M7 9l5-5 5 5" />, "ChevronsUpDown");

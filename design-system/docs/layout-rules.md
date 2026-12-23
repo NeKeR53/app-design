@@ -25,7 +25,7 @@ Ces règles s'appliquent à toutes les apps. Si aucune règle ne couvre un cas, 
 - **Panneau de détail** : colonne sur bureau, état mémorisé ; overlay à droite sur tablette ; plein écran sur mobile (D-018). La page choisit sa largeur de départ : `default` pour des sections, `form` pour un formulaire (D-240). Agrandir, facultatif, l'ouvre en grand : 960 px au plus, le contenu garde 360 px (D-241).
 - **Onglets de vues** : chaque page déclare ses vues, et retient la dernière vue ouverte. Ouvrir un élément ajoute une vue fermable (D-021).
 - **Mobile** : barre d'onglets en bas. « Plus » ouvre une feuille sans les entrées déjà présentes dans les onglets (D-003, D-019).
-- **Réglages** : modale sur bureau et tablette, plein écran sur mobile (D-015).
+- **Réglages** : toute la fenêtre, à la place de l'app (`Modal` `window`) ; la flèche ou Échap ramène où l'on était (D-015, D-825).
 - **Points de rupture** : 640 et 1024 px (D-013).
 - **Messages** (D-159) : le résultat d'une action va dans un toast (D-154), avec « Annuler » si l'action se défait (D-007) ; un événement passé va dans le centre de notifications (D-156) ; un état durable de la page ou de l'app (hors ligne, lecture seule) se dit dans le contenu, par un encart local (D-085, D-253) ; rien après le titre de la barre du haut, sauf les vues ; un message local reste un encart dans la zone concernée (D-085). Jamais de bandeau pleine largeur.
 - **Échap** ferme ce qui flotte (feuille, détail en overlay, modale, menu).
@@ -71,6 +71,7 @@ Une app décrit ses actions par des données (`Action`) et les passe à `ActionB
 | `header` | En-tête de ListPage, DetailPage | Bouton à texte, à droite | 3 | « … » |
 | `toolbar` | Barre d'outils (sélection) | Bouton à texte, à droite | 3 | « … » |
 | `section` | Titre de section | Bouton secondaire `sm` (D-113) | 2 | « … » |
+| `bar` | Barre du haut des Réglages | Bouton à texte, au bout (D-825) | 3 boutons à texte en tout | « … » |
 | `row` | Ligne de Table, List | Sans effet | 2 si la ligne n'a pas d'autre action, sinon 1 (D-114, D-807) | « … » |
 | `panel` | Sous le nom d'une fiche (`Drawer`) | Bouton à texte, en premier | 2 boutons à texte en tout ; une suppression seule, à icône, au bord droit (D-811) | « … » |
 | `empty` | État vide | Bouton à texte, seul | 0 | rien |
@@ -142,12 +143,14 @@ Ce qui reste va dans le gabarit. Une collection est une `ListPage` qui prend tou
 - Les champs se décrivent par des données (`FormField`) ; le gabarit les dessine, l'un sous l'autre (D-190, D-191). Sections sur deux colonnes à partir de 800 px de conteneur (D-193). « Annuler » après une saisie est confirmé (D-195).
 - Saisie courte (six champs au plus) : `useOpenForm`, en modale, avec le même modèle de champ (D-197, D-198).
 
-### SettingsPage (D-015)
-- `nav` : recherche, groupes séparés par un trait, éléments de navigation (icône et libellé), lien externe en pied.
-- `content` : titre de section, puis lignes de réglage pleine largeur. Le libellé et la description sont à gauche, le contrôle calé à droite. Les changements s'appliquent immédiatement (D-007).
+### SettingsPage (D-015, D-825)
+- `nav` : retour et recherche, groupes, rubriques (icône, nom, ce qui attend l'utilisateur), lien externe en pied. La recherche trouve chaque réglage et l'entoure (D-826).
+- Barre du haut : le nom de la rubrique, écrit là seulement, ses onglets, puis au bout ses boutons et son interrupteur.
+- `content` : sections sans cadre. Un interrupteur est à gauche de son nom ; un champ est sous le sien ; une liste a ses valeurs et ses actions au bout, avec un trait entre deux lignes (D-827). Aucun contrôle seul au bord droit. Les changements s'appliquent immédiatement (D-007).
+- Un élément qui a ses propres réglages (un module) ouvre sa page dans la rubrique (`page`), avec une flèche de retour ; pas de panneau à droite.
 - L'app décrit ses réglages par des données ; le gabarit choisit le contrôle (D-200). Un texte s'applique à Entrée ou en quittant le champ (D-204).
 - Une liste gérée dans les réglages (environnements, clés) : lignes `item`, actions de ligne par `Action` (D-206).
-- Conteneur : `Modal` `xl` sans pied, ou zone `main` ; sous 640 px de large, liste puis rubrique (D-208).
+- Conteneur : `Modal` `window`, ou une fenêtre à part ; sous 640 px de large, liste puis rubrique (D-208).
 
 ### LoginPage (D-339)
 - Seule dans la fenêtre, avant AppShell : panneau centré de 464 px au plus sur `--surface-side`.
@@ -181,7 +184,7 @@ Une page qui ne ressemble à aucune recette suit les gabarits et la règle « Vu
 |---|---|
 | oui / non, appliqué tout de suite | interrupteur (`Toggle`, ligne `switch`) ; dans un formulaire qu'on envoie : case (D-137) |
 | un choix parmi 2 à 5, qu'on compare, ou avec une phrase chacun | choix radio (`RadioButtonGroup`, ligne `choice`) |
-| un choix parmi 2 à 4 options courtes qui change une vue ou un mode | `SegmentedControl` (jamais dans `SettingsPage`) |
+| un choix parmi 2 à 4 options courtes qui change une vue ou un mode | `SegmentedControl`, aussi dans une ligne de `SettingsPage` (D-827) |
 | un choix parmi plus de 5, ou des valeurs courtes connues (langue, fuseau) | `Select` (ligne `select`) ; plus de 15 : `ComboBox` |
 | une échelle de niveaux nommés (Faible, Moyen, Élevé) | comme un choix ci-dessus ; jamais un curseur |
 | une valeur continue, approximative (volume, seuil, opacité) | `Slider` |

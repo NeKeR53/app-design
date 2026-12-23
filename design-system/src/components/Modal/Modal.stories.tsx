@@ -138,14 +138,14 @@ export const Tailles: Story = {
         <Modal
           isOpen={size !== null}
           onOpenChange={() => setSize(null)}
-          title={size === "xl" ? "Réglages" : `Taille ${size}`}
+          title={`Taille ${size}`}
           size={size ?? "md"}
           {...(size === "xl" ? {} : { footer: <Button onPress={() => setSize(null)}>Fermer</Button> })}
         >
           {size === "xl" ? (
             <div className="grid h-full grid-cols-[220px_1fr]">
-              <nav className="border-r border-line bg-surface-side p-2 text-fg-2">Général · Apparence · Notifications</nav>
-              <div className="p-(--dlg-pad)">Lignes de réglage (SettingsPage, D-015).</div>
+              <nav className="border-r border-line bg-surface-side p-2 text-fg-2">Dossiers</nav>
+              <div className="p-(--dlg-pad)">Un gabarit, contre les bords.</div>
             </div>
           ) : size === "lg" ? (
             <Rows n={6} />
@@ -170,6 +170,39 @@ export const Tailles: Story = {
       await userEvent.keyboard("{Escape}");
       await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
     }
+  },
+};
+
+/** Toute la fenêtre, sans titre ni × : le contenu a sa barre et sa flèche de retour (D-825). */
+export const TouteLaFenetre: Story = {
+  render: () => {
+    const [isOpen, setOpen] = useState(false);
+    return (
+      <>
+        <Button onPress={() => setOpen(true)}>Ouvrir en grand</Button>
+        <Modal isOpen={isOpen} onOpenChange={setOpen} title="Réglages" size="window">
+          <div className="flex h-(--bar-h) items-center gap-2 border-b border-line px-3">
+            <Button onPress={() => setOpen(false)}>Revenir</Button>
+          </div>
+          <div className="p-(--pad)">Contenu d'exemple.</div>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const open = within(canvasElement).getByRole("button", { name: "Ouvrir en grand" });
+    await userEvent.click(open);
+    const dialog = await waitFor(() => body().getByRole("dialog", { name: "Réglages" }));
+    await expect(dialog.offsetWidth).toBe(document.documentElement.clientWidth);
+    await expect(dialog.offsetHeight).toBe(window.innerHeight);
+    await expect(within(dialog).queryByRole("button", { name: "Fermer" })).toBeNull();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Revenir" }));
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(open).toHaveFocus());
+    await userEvent.click(open);
+    await waitFor(() => body().getByRole("dialog"));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
   },
 };
 

@@ -18,7 +18,7 @@ import { Badge, type StatusTone } from "../Badge/Badge";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { captureFocusOrigin, restoreFocusAfterClose, type FocusOrigin, type ReturnFocusTarget } from "./focusFallback";
 
-export type ModalSize = "sm" | "md" | "lg" | "xl";
+export type ModalSize = "sm" | "md" | "lg" | "xl" | "window";
 
 export interface ModalProps {
   /** Ouverte ou fermée : l'app pilote la modale. */
@@ -44,7 +44,8 @@ export interface ModalProps {
   children?: ReactNode;
   /** Pied : des `Button`, « Annuler » puis l'action (D-124). */
   footer?: ReactNode;
-  /** Taille (D-120) : `sm` 400 px, `md` 560 px, `lg` 800 px, `xl` 75 % de la fenêtre (1080 × 720 px au moins), sans marge (D-555). */
+  /** Taille (D-120) : `sm` 400 px, `md` 560 px, `lg` 800 px, `xl` 75 % de la fenêtre (1080 × 720 px au moins), sans marge (D-555).
+   * `window` : toute la fenêtre, sans titre ni croix ; le contenu a sa barre et sa flèche de retour (`SettingsPage`, D-825). */
   size?: ModalSize;
   /** Action en cours : rien ne ferme la modale, le × est désactivé (D-122). */
   isBusy?: boolean;
@@ -84,6 +85,7 @@ export interface ModalProps {
 
 /** Fond : `--scrim`, 32 px de marge ; fondu en 260 ms à l'ouverture, 180 ms à la fermeture (D-014). */
 export function overlayClass(size: ModalSize) {
+  if (size === "window") return "fixed inset-0 z-50 flex";
   return cx(
     "fixed inset-0 z-50 flex items-center justify-center bg-scrim p-8",
     size === "lg" || size === "xl" ? "max-tablet:p-0" : "max-tablet:p-4",
@@ -91,7 +93,7 @@ export function overlayClass(size: ModalSize) {
   );
 }
 
-const widths: Record<ModalSize, string> = {
+const widths: Record<Exclude<ModalSize, "window">, string> = {
   sm: "w-[400px]",
   md: "w-[560px]",
   lg: "w-[800px]",
@@ -101,6 +103,8 @@ const widths: Record<ModalSize, string> = {
 
 /** Fenêtre : surface flottante, rayon 12 px (D-040) ; plein écran sur mobile pour `lg` et `xl` (D-121). */
 export function modalClass(size: ModalSize) {
+  if (size === "window")
+    return "socle-box flex h-full w-full flex-col overflow-hidden bg-surface font-sans text-md text-fg outline-none data-entering:animate-[socle-window-in_var(--dur-slow)_var(--ease)] motion-reduce:data-entering:animate-none";
   return cx(
     "socle-box flex max-h-full max-w-full flex-col overflow-hidden rounded-lg border border-line bg-surface-raised font-sans text-md text-fg shadow-lg outline-none",
     widths[size],
@@ -286,7 +290,8 @@ export function Modal({
     if (e.target instanceof Element && e.target.closest("[data-socle-immediate]")) return;
     edited.current = true;
   };
-  const flush = size === "xl";
+  const isWindow = size === "window";
+  const flush = size === "xl" || isWindow;
   const hasActions = Boolean(actions && actions.some((a) => !a.isHidden));
   const padded = (bodyPadding ?? (flush ? "none" : "standard")) === "standard";
   const [maximized, setMaximized] = useState(isMaximizable && defaultMaximized);
@@ -298,7 +303,7 @@ export function Modal({
 
   const content = (
           <div className="flex min-h-0 flex-1 flex-col" onInputCapture={markEdited} onChangeCapture={markEdited}>
-          <header
+          {!isWindow && <header
             onPointerDown={(e) => drag.current?.(e)}
             onDoubleClick={(e) => {
               if (!(e.target as Element).closest("button")) toggleMax();
@@ -338,7 +343,7 @@ export function Modal({
               />
             )}
             <IconButton icon={<X />} label={m.close} onPress={close} isDisabled={isBusy} tooltipPlacement="bottom" />
-          </header>
+          </header>}
           {toolbar && (
             // Barre d'outils de la modale de travail (D-521) : comme la barre d'une page.
             <div role="toolbar" aria-label={title} className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-(--dlg-pad) py-2">
@@ -401,8 +406,8 @@ export function Modal({
     <ModalOverlay isOpen={isOpen} onOpenChange={onOverlayChange} isDismissable className={overlayClass(size)}>
       <RACModal ref={modalRef} className={cx(modalClass(size), maximized && "h-full! w-full!")}>
         <AriaDialog
-          aria-labelledby={`${id}-title`}
-          {...(description || status ? { "aria-describedby": `${id}-desc` } : {})}
+          {...(isWindow ? { "aria-label": title } : { "aria-labelledby": `${id}-title` })}
+          {...(!isWindow && (description || status) ? { "aria-describedby": `${id}-desc` } : {})}
           ref={dialogRef}
           className="flex min-h-0 flex-1 flex-col outline-none"
         >

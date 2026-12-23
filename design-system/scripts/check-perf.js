@@ -56,8 +56,8 @@ for (const file of files) {
   add("has", file, (withoutPrint(code).match(/:has\(|has-\[/g) ?? []).length);
   if (!file.endsWith(".css")) {
     // Modules partagés : écouteurs de lignes (D-571), et glisser d'une poignée, dont les écouteurs ne vivent que
-    // pendant le geste (lib/pointerDrag.ts).
-    if (!file.endsWith("rowActivity.tsx") && !file.endsWith("truncated.tsx") && !file.endsWith("pointerDrag.ts"))
+    // pendant le geste (lib/pointerDrag.ts) ; Mod+F, un écouteur pour toutes les recherches (lib/searchShortcut.ts).
+    if (!file.endsWith("searchShortcut.ts") && !file.endsWith("rowActivity.tsx") && !file.endsWith("truncated.tsx") && !file.endsWith("pointerDrag.ts"))
       add("globalListeners", file, (code.match(/\b(document|window)\.addEventListener\(/g) ?? []).length);
   }
   if (!file.endsWith(".tsx") || !/src\/(components|patterns|templates)\//.test(file)) continue;

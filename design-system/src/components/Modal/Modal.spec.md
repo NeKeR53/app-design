@@ -1,6 +1,6 @@
 # Modal
 Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.1.0
-Validation : docs/validation/components/Dialog-v1.html, docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05)
+Validation : docs/validation/components/Dialog-v1.html, docs/validation/components/Panneaux-formulaires-v1.html (1.52, choix de l'utilisateur, 2026-12-05) ; taille `window` depuis 9.0.0 : docs/validation/components/SettingsPage-v10.html (choix de l'utilisateur, 2026-12-23, D-825)
 
 Cette spec couvre deux éléments :
 - `Modal`, la modale : titre, contenu, pied d'actions ;
@@ -42,9 +42,10 @@ Ne pas l'utiliser pour :
 | `sm` | 400 px | Une question, un champ ; la confirmation. |
 | `md` (défaut) | 560 px | Un formulaire court. |
 | `lg` | 800 px | Un tableau, un aperçu. |
-| `xl` | 75 % de la fenêtre en largeur et en hauteur, au moins 1080 × 720 px si la fenêtre le permet ; suit le redimensionnement ; corps sans marge (D-555) | Les modales riches : un gabarit (SettingsPage, D-015), un tableau à panneau de détail, une fiche complète. Pas pour un choix simple (une personne, une confirmation). |
+| `xl` | 75 % de la fenêtre en largeur et en hauteur, au moins 1080 × 720 px si la fenêtre le permet ; suit le redimensionnement ; corps sans marge (D-555) | Les modales riches : un tableau à panneau de détail, une fiche complète. Pas pour un choix simple (une personne, une confirmation). |
+| `window` | Toute la fenêtre, sans fond, ni bord, ni titre, ni × (D-825) | Un gabarit qui a sa barre du haut et sa flèche de retour : `SettingsPage`. `title` reste le nom accessible ; `description`, `status`, `actions` et `toolbar` ne s'affichent pas. |
 
-Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
+Les autres tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 
 ## Options
 ### Modal
@@ -59,7 +60,7 @@ Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 | `onActionError` / `onActionDone` | comme `ActionBar` | aucun | Transmis à la rangée d'actions de l'en-tête (D-116). |
 | `children` | `ReactNode` | aucun | Corps. |
 | `footer` | `ReactNode` | aucun | Pied : des `Button`, « Annuler » puis l'action (D-124). |
-| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Taille (D-120). |
+| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "window"` | `"md"` | Taille (D-120). |
 | `isBusy` | `boolean` | `false` | Action en cours : rien ne ferme la modale, le × est désactivé, `aria-busy`. L'app met son bouton en chargement (`Button isPending`). |
 | `returnFocusTo` | `HTMLElement \| () => HTMLElement \| null` | aucun | Élément qui reçoit le focus à la fermeture, à la place du déclencheur. Sans lui : le déclencheur, ou le focus de repli s'il a disparu (voir Comportement). |
 | `isMovable` | `boolean` | `false` | Fenêtre non modale, sans fond, déplaçable (en-tête, Alt+Maj+flèches), position mémorisée (D-516). |
@@ -85,7 +86,7 @@ Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 ## Exclus
 - Pas de position libre ni de glisser pour une modale bloquante : une fenêtre qu'on garde à côté est `isMovable`, non modale (D-516).
 - Pas de saisie du nom de l'élément pour confirmer.
-- Pas de modale sans × (sauf la confirmation) : une modale doit toujours pouvoir se fermer.
+- Pas de modale sans × (sauf la confirmation, et `window`, dont le contenu porte la flèche de retour) : une modale doit toujours pouvoir se fermer.
 - Pas de clic hors désactivable par option : la règle D-122 vaut partout.
 - Pas d'icône dans la confirmation (D-126).
 - Pas d'ordre des boutons selon le système (D-124).
@@ -124,6 +125,7 @@ Toutes les tailles restent à 32 px au moins des bords de la fenêtre (D-120).
 | Sur mobile, `sm` et `md` centrées, `lg` et `xl` en plein écran (D-121) | verrouillé | `Tailles` (selon la largeur de la fenêtre de test), `Mobile` (visuel) |
 | Fenêtre déplaçable : non modale, sans fond ; glisser par l'en-tête, Alt+Maj+flèches ; gardée dans l'écran, position mémorisée ; Échap la ferme, le focus revient au déclencheur (D-516) | réglable par l'app (`isMovable`, `isMaximizable`) | `Deplacable` |
 | Modale de travail : barre d'outils sous le titre, panneau de détail à droite (D-521) | réglable par l'app (`toolbar`, `detail`) | `ModaleDeTravail` |
+| Taille `window` : toute la fenêtre ; Échap appelle `onOpenChange(false)`, le focus revient au déclencheur (D-825) | verrouillé | `TouteLaFenetre` |
 | Marge du corps : `xl` sans marge par défaut, `bodyPadding="standard"` donne celle de `lg` (D-638) | réglable par l'app (`bodyPadding`) | `MargeDuCorps` |
 
 Persistance : aucune. Le contenu n'est rendu que pendant l'ouverture : une saisie abandonnée repart de zéro.
@@ -173,7 +175,7 @@ Tout est verrouillé, sauf ce que l'app passe par props : taille, description, p
 
 ## Placement
 - Au-dessus de l'AppShell, jamais dans une de ses zones.
-- Réglages : `SettingsPage` dans un Modal `xl` (D-015).
+- Réglages : `SettingsPage` dans un Modal `window` (D-015, D-825).
 - Une confirmation peut s'ouvrir au-dessus d'un Modal. Deux Modal empilés sont permis mais à éviter : préférer une seule modale.
 - Jamais à l'ouverture d'un écran sans action de l'utilisateur.
 
@@ -183,7 +185,7 @@ Tout est verrouillé, sauf ce que l'app passe par props : taille, description, p
 - `Action.confirm` (modèle Action, P2) appelle `useConfirm`.
 
 ## Décisions
-D-661, D-662, D-007, D-008, D-013, D-014, D-015, D-022, D-040, D-089, D-105, D-120, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-490, D-516, D-521, D-555
+D-661, D-662, D-007, D-008, D-013, D-014, D-015, D-022, D-040, D-089, D-105, D-120, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-490, D-516, D-521, D-555, D-825
 
 ## Questions ouvertes
 Aucune.

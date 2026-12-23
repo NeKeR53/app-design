@@ -160,9 +160,6 @@
   --hue-teal: #16786f;
 
   /* Réglages en îlots (D-673, D-675, D-676) : fond en retrait sous des groupes arrondis, tuiles d'icône, étape en cours. */
-  --surface-inset: color-mix(in oklab, var(--surface) 95%, var(--fg)); /* fond sous des groupes */
-  --surface-group: var(--surface-raised);  /* groupe arrondi posé sur --surface-inset */
-  --step-current: color-mix(in oklab, var(--accent) 9%, var(--surface-group)); /* étape en cours d'un parcours */
   --tile-fg: #ffffff;           /* icône sur une tuile teintée */
   --tile-shade: #000000;        /* couleur mêlée à la teinte d'une tuile, en sombre */
   --avatar-logo-bg: #ffffff;    /* disque d'un logo de marque dans un avatar (D-722) */
@@ -308,7 +305,6 @@
     --hue-orange: #c59465;
     --hue-green: #77a985;
     --hue-teal: #68a7a1;
-    --surface-inset: color-mix(in oklab, var(--surface) 62%, #000000);
     --soft: color-mix(in oklab, var(--fg) 5%, var(--surface));
     --track: color-mix(in oklab, var(--accent) 32%, var(--surface));
     --tile-mix: 82%;
@@ -390,7 +386,6 @@
   --hue-orange: #c59465;
   --hue-green: #77a985;
   --hue-teal: #68a7a1;
-  --surface-inset: color-mix(in oklab, var(--surface) 62%, #000000);
   --soft: color-mix(in oklab, var(--fg) 5%, var(--surface));
   --track: color-mix(in oklab, var(--accent) 32%, var(--surface));
   --tile-mix: 82%;
@@ -428,8 +423,6 @@
   --focus: var(--accent);
   --highlight: var(--accent);
   --side-highlight: var(--accent-text);
-  --surface-group: var(--surface-raised);
-  --step-current: color-mix(in oklab, var(--accent) 9%, var(--surface-group));
   --row-selected: color-mix(in oklab, var(--fg) 9%, var(--surface));
   --bubble: var(--surface-side);
   --avatar-tint: 30%;

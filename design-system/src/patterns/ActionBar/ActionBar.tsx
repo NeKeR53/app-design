@@ -112,7 +112,7 @@ function useStandardActions(actions: ReadonlyArray<Action>, listenShortcut: bool
 }
 
 /** Zone où se trouve la barre ; elle fixe la règle (D-111). */
-export type ActionZone = "topbar" | "header" | "toolbar" | "section" | "row" | "empty" | "inline" | "panel";
+export type ActionZone = "topbar" | "header" | "toolbar" | "section" | "row" | "empty" | "inline" | "panel" | "bar";
 
 export interface ArrangedActions {
   /** Action principale à texte (absente en `row` ; en `topbar`, seulement sans icône, D-220). */
@@ -125,7 +125,7 @@ export interface ArrangedActions {
   danger: Action[];
 }
 
-const maxIcons: Record<ActionZone, number> = { topbar: 3, header: 3, toolbar: 3, section: 2, row: 1, empty: 0, inline: 3, panel: 2 };
+const maxIcons: Record<ActionZone, number> = { topbar: 3, header: 3, toolbar: 3, section: 2, row: 1, empty: 0, inline: 3, panel: 2, bar: 3 };
 const collapsesWhenNarrow = new Set<ActionZone>(["topbar", "header", "toolbar"]);
 
 /** Repli selon la place, en zone `topbar` (D-221) : ce qui tient encore dans la barre. */
@@ -174,6 +174,9 @@ export function arrangeActions(actions: ReadonlyArray<Action>, zone: ActionZone,
     icons = safe.slice(0, main ? maxIcons.panel - 1 : maxIcons.panel);
     const only = danger[0];
     if (danger.length === 1 && only?.icon && safe.length === icons.length) return { primary, icons: [...icons, only], menu: [], danger: [] };
+  } else if (zone === "bar") {
+    // D-825 : dans la barre du haut des Réglages, trois boutons à texte au plus, l'action principale en dernier.
+    icons = safe.slice(0, main ? maxIcons.bar - 1 : maxIcons.bar);
   } else if (zone === "row") {
     // D-114, D-807 : deux contrôles au plus. Une ou deux actions à icône se voient toutes les deux, la destructrice en
     // dernier ; « … » ne vient qu'à partir de trois actions, ou pour une action sans icône.
@@ -323,6 +326,18 @@ export function ActionBar({ actions: given, zone, subject, onError, onDone }: Ac
       </div>
     );
   }
+  // Zone `bar` (D-825) : des boutons à texte ; l'action principale au bout, « … » avant elle.
+  if (zone === "bar")
+    return (
+      <div role="group" aria-label={subject ? m.actionsOn(subject) : m.rowActions} className="flex shrink-0 items-center gap-1.5" data-zone={zone}>
+        {menu.length + danger.length > 0 && menuOf(menu, danger)}
+        {[...icons, ...(primary ? [primary] : [])].map((a) => (
+          <Button key={a.id} variant={a === primary ? "primary" : "secondary"} isDisabled={Boolean(a.isDisabled)} {...reasonOf(a)} isPending={pending.has(a.id)} onPress={() => void run(a)} {...(a.icon ? { icon: a.icon } : {})}>
+            {a.label}
+          </Button>
+        ))}
+      </div>
+    );
   // Zone `inline` (D-662) : l'action principale d'abord, puis des boutons à texte, à gauche ; « … » en dernier.
   if (zone === "inline")
     return (

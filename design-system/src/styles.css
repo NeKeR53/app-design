@@ -877,17 +877,21 @@
   background-color: color-mix(in oklab, var(--hue) var(--tile-mix), var(--tile-shade));
   color: var(--tile-fg);
 }
-/* Groupe de lignes des Réglages (D-674) : un trait entre deux lignes, depuis le texte (après la tuile, s'il y en a une). */
-.socle-island > [data-setting] + [data-setting]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: var(--island-px);
-  border-top: var(--line-w) solid var(--line);
+/* Réglage trouvé par la recherche (D-826) : entouré, puis le trait s'efface. */
+[data-found] {
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 7%, var(--surface)), 0 0 0 7.5px var(--accent);
 }
-.socle-island > [data-setting][data-lead] + [data-setting][data-lead]::before {
-  left: calc(var(--island-px) * 2 + var(--tile-md));
+@media (prefers-reduced-motion: no-preference) {
+  [data-found] { animation: socle-found 1.9s var(--ease) both; }
+}
+@keyframes socle-found {
+  0%, 60% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 7%, var(--surface)), 0 0 0 7.5px var(--accent); }
+  100% { box-shadow: 0 0 0 6px transparent, 0 0 0 7.5px transparent; }
+}
+/* Réglages en pleine fenêtre (D-825) : ils arrivent de la gauche, comme une page posée devant. */
+@keyframes socle-window-in {
+  from { opacity: 0; transform: translateX(-14px); }
 }
 /* Statut : point et libellé, sans fond, dans tous les modes (D-649). */
 /* Conversation : envoi possible, plein en accent dans tous les modes et tous les thèmes (D-654). */

@@ -4,6 +4,31 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.0.0] — 2026-12-23
+
+Les Réglages prennent toute la fenêtre (D-825 à D-828). Maquette validée le 2026-12-23.
+
+### Rupture, et quoi faire
+- `SettingsPage` prend toute la fenêtre. Remplacer `<Modal size="xl" title="Réglages">` par `<Modal size="window" title="Réglages">`, et donner `onBack` à `SettingsPage` : la modale n'a plus de ×.
+- `SettingsCategory` : `intro` et `hue` retirés, sans remplaçant (le nom est dans la barre du haut). `status` retiré : un état qui compte se dit dans une section, par un encart ou une ligne `item`. Le type `SettingsCategoryStatus` n'existe plus.
+- `SettingsCategory` `count` est ce qui attend l'utilisateur, en couleur d'accent : retirer les totaux. `progress` s'écrit « 2/5 » dans le menu ; l'anneau n'existe plus.
+- Les boutons d'une rubrique vont dans `actions` de la rubrique, plus dans une barre posée par l'app au-dessus du contenu.
+- `SettingsSection` : `joined` retiré (il n'avait plus d'effet depuis 3.10.0).
+- Le contenu d'une rubrique est sur le fond de la page, sans groupe arrondi : une app qui posait son propre cadre l'enlève. Le titre de section est un `h2`, le nom de la rubrique un `h1` (tests qui lisent un niveau de titre).
+- Une ligne `switch` a son interrupteur à gauche ; `select`, `text`, `choice`, `selects` et `action` ont leur contrôle sous leur nom. Rien à changer dans les données.
+- `Toggle` : la description n'est plus dans le nom accessible (tests qui cherchent un interrupteur par son nom complet).
+- Messages : `settingsSearchScope` retiré ; `settingsSearch`, `settingsBack`, `settingsToSee`, `settingOn` et `settingOff` ajoutés.
+- Tokens retirés : `--tile-lg`, `--island-px`, `--surface-inset`, `--surface-group`, `--step-current`. Utiliser `--surface`, `--surface-side` ou `--soft`.
+
+### Ajouté
+- `SettingsPage` : `onBack`, `backLabel`, `searchFallback` ; rubrique `tabs`, `activeTab`, `onTabChange`, `actions`, `mainSwitch`, `page`, `searchEntries` ; section `tab`.
+- La recherche des Réglages trouve chaque réglage, ouvre son onglet et l'entoure (D-826).
+- `Modal` `size="window"` ; `ActionBar` zone `bar`.
+
+### Changé
+- Interrupteur carré de 32 × 19 px, partout (D-828).
+- Mod+F : avec deux recherches à l'écran, celle du dessus répond.
+
 ## [8.1.0] — 2026-12-23
 
 - `SettingsPage` : une rubrique pleine (`content`) a le fond et l'en-tête des autres rubriques. Une `ListPage` posée là n'écrit plus son titre, et ses actions vont au bout de sa barre d'outils (D-824).

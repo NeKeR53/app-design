@@ -138,6 +138,11 @@ export const Regle: Story = {
     await expect(two.primary).toBeUndefined();
     await expect(ids(two.icons)).toEqual(["a", "b"]);
     await expect(two.menu.length + two.danger.length).toBe(0);
+    // Barre des Réglages : trois boutons à texte au plus, la principale au bout (D-825).
+    const bar = arrangeActions(many, "bar");
+    await expect(bar.primary?.id).toBe("p");
+    await expect(ids(bar.icons)).toEqual(["i1", "i2"]);
+    await expect(ids(bar.menu)).toEqual(["t"]);
     // État vide : la principale seule.
     await expect(arrangeActions(actions, "empty")).toEqual({ primary: actions[0], icons: [], menu: [], danger: [] });
   },

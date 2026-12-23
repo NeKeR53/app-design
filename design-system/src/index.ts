@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "8.1.0";
+export const SOCLE_VERSION = "9.0.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -172,7 +172,10 @@ export type {
   ShortcutSetting,
   StepSetting,
   SettingStepState,
-  SettingsCategoryStatus,
+  SettingsTab,
+  SettingsSearchEntry,
+  SettingsMainSwitch,
+  SettingsSubPage,
 } from "./templates/SettingsPage/SettingsPage";
 export { formatShortcut, isUsableShortcut, matchesShortcut, shortcutFromEvent } from "./lib/shortcut";
 export type { KeyNames, ShortcutKeys } from "./lib/shortcut";

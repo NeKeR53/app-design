@@ -99,6 +99,20 @@ export function useArrival(ref: RefObject<HTMLElement | null>, ready: boolean) {
   }, [ref, ready]);
 }
 
+/** Les blocs d'une page des Réglages se posent l'un après l'autre à chaque changement de vue (D-825). `skip` : aucun mouvement. */
+export function useBlocksArrival(ref: RefObject<HTMLElement | null>, view: string, skip: boolean) {
+  const still = useRef(skip);
+  useLayoutEffect(() => {
+    still.current = skip;
+  });
+  useLayoutEffect(() => {
+    if (still.current || prefersLessMotion()) return;
+    [...(ref.current?.children ?? [])].slice(0, 7).forEach((el, i) => {
+      if (typeof el.animate === "function") el.animate([{ opacity: 0, transform: "translateY(8px)" }, {}], { id: ARRIVAL, duration: 260, delay: i * 28, easing: MOTION_EASE, fill: "backwards" });
+    });
+  }, [ref, view]);
+}
+
 /**
  * Ce qui quitte la saisie (plan, message en attente, question) se replie au lieu de disparaître (D-816) : une copie
  * inerte prend sa place, puis s'efface. Elle ne dure que le mouvement ; l'élément, lui, est déjà parti.

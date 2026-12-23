@@ -1,34 +1,39 @@
 /*
- * Gabarit des réglages. Spec : SettingsPage.spec.md (D-015, D-200 à D-209, D-451 à D-453, D-463, D-673 à D-678).
+ * Gabarit des réglages. Spec : SettingsPage.spec.md (D-015, D-200 à D-209, D-451 à D-456, D-463, D-643, D-644, D-825 à D-827).
  * L'app décrit ses rubriques et ses réglages par des données ; le gabarit dessine les contrôles,
  * applique chaque changement tout de suite (D-007) et rétablit la valeur en cas d'échec.
+ * Le menu et la barre du haut sont dans SettingsFrame.tsx, la recherche dans settingsSearch.ts.
  */
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Accordion } from "../../components/Accordion/Accordion";
+import { Badge, type StatusTone } from "../../components/Badge/Badge";
 import { Button } from "../../components/Button/Button";
 import { Code } from "../../components/Code/Code";
 import { DropdownMenu, MenuFooterItem, PinnedMenu } from "../../components/DropdownMenu/DropdownMenu";
 import type { FieldWidth } from "../../components/Field/Field";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { RadioButtonGroup } from "../../components/RadioButtonGroup/RadioButtonGroup";
-import { SearchInput, type SearchCriteria } from "../../components/SearchInput/SearchInput";
 import { Select, type SelectOption, type SelectSection } from "../../components/Select/Select";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
-import { Badge, type StatusTone } from "../../components/Badge/Badge";
-import { Toggle } from "../../components/Toggle/Toggle";
+import { useTabPanelProps } from "../../components/Tabs/Tabs";
 import { TextInput } from "../../components/TextInput/TextInput";
-import { Check, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleInfo, ExternalArrow, RotateCcw } from "../../icons";
-import { HintMark } from "../../lib/hintMark";
-import { hueStyle, type Hue } from "../../lib/hue";
+import { Toggle } from "../../components/Toggle/Toggle";
+import { Check, ChevronRight, RotateCcw } from "../../icons";
 import { useConfirmFn } from "../../lib/confirm";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
-import { CenterMessage, RetryButton, norm } from "../../lib/results";
-import { ActionBar, confirmRequest, type Action } from "../../patterns/ActionBar/ActionBar";
-import { formatShortcut, isUsableShortcut, shortcutFromEvent } from "../../lib/shortcut";
-import { useMessages, useNotify, useSocle, useStoredState } from "../../provider/SocleProvider";
-import { offscreenSection } from "../../lib/offscreen";
 import { SettingsZoneContext } from "../../lib/edgeZone";
+import { HintMark } from "../../lib/hintMark";
+import type { Hue } from "../../lib/hue";
+import { useBlocksArrival } from "../../lib/listMotion";
+import { offscreenSection } from "../../lib/offscreen";
+import { CenterMessage, RetryButton, norm } from "../../lib/results";
+import { formatShortcut, isUsableShortcut, shortcutFromEvent } from "../../lib/shortcut";
+import { ActionBar, confirmRequest, type Action } from "../../patterns/ActionBar/ActionBar";
+import { useMessages, useNotify, useSocle, useStoredState } from "../../provider/SocleProvider";
+import { IconTile, errorText, useApplied } from "./parts";
+import { SettingsBar, SettingsNav } from "./SettingsFrame";
+import type { FoundSetting } from "./settingsSearch";
 
 /* ---------- Modèle (D-200) ---------- */
 
@@ -44,7 +49,7 @@ interface SettingBase {
 }
 
 /** Ce que rend `onChange` : une promesse qui rejette rétablit la valeur précédente (D-204). */
-type Apply<T> = (value: T) => unknown;
+export type Apply<T> = (value: T) => unknown;
 
 export interface SwitchSetting extends SettingBase {
   type: "switch";
@@ -211,11 +216,8 @@ export interface SettingsSection {
   emptyMessage?: string;
   /** Contenu libre sous les lignes : un composant de Socle (`Table`, `List`). */
   content?: ReactNode;
-  /**
-   * @deprecated Sans effet depuis 3.10.0 (D-671) : dans les Réglages, un tableau ou une liste garde la marge de la
-   * rubrique, comme le reste. Retiré à la prochaine version majeure.
-   */
-  joined?: boolean;
+  /** Onglet de la rubrique qui montre la section (D-825). Sans lui, elle est dans tous. */
+  tab?: string;
   /** Squelettes à la place des lignes et du contenu ; le titre et les actions restent (D-453). */
   isLoading?: boolean;
   /**
@@ -231,36 +233,85 @@ export interface SettingsSection {
   advanced?: boolean;
 }
 
-/** Une rubrique de la navigation. */
+/** Un onglet d'une rubrique, dans la barre du haut (D-825). */
+export interface SettingsTab {
+  id: string;
+  label: string;
+}
+
+/** Un réglage que la recherche doit trouver, même si sa rubrique n'est pas ouverte (D-826). */
+export interface SettingsSearchEntry {
+  /** Réglage ou section à entourer : son `id`. */
+  id: string;
+  /** Ce qui s'affiche dans le menu. */
+  label: string;
+  /** Mots de plus pour la recherche. */
+  keywords?: string[];
+  /** Onglet à ouvrir. */
+  tab?: string;
+  /** Ce que l'app fait en plus : ouvrir la page d'un module, déplier une ligne. */
+  onSelect?: () => void;
+}
+
+/** Interrupteur de toute la rubrique, à droite de la barre du haut (D-825). */
+export interface SettingsMainSwitch {
+  /** Ce qu'il coupe ; nom accessible. */
+  label: string;
+  value: boolean;
+  onChange: Apply<boolean>;
+  /** État écrit à côté de lui, accordé avec son nom : « Activée », « Coupée ». Défaut : « Activé », « Coupé ». */
+  onText?: string;
+  offText?: string;
+  isDisabled?: boolean;
+}
+
+/** Page d'un élément de la rubrique (un module) : son nom prend la place de celui de la rubrique (D-825). */
+export interface SettingsSubPage {
+  id: string;
+  title: string;
+  /** Icône de l'élément, dans une tuile. */
+  icon?: ReactNode;
+  hue?: Hue;
+  /** Nom de la flèche de retour : « Tous les modules ». */
+  backLabel: string;
+  onBack: () => void;
+  /** Boutons de la page, à la place de ceux de la rubrique. */
+  actions?: Action[];
+}
+
+/** Une rubrique du menu. */
 export interface SettingsCategory {
   id: string;
   label: string;
   /** Icône de l'app, 16 px (D-011). */
   icon: ReactNode;
-  /** Mots de plus pour la recherche (D-202). */
+  /** Mots de plus pour trouver la rubrique (D-826). */
   keywords?: string[];
-  /** Compteur gris de l'entrée du menu, « 99+ » au-delà de 99, comme dans `Sidebar` (D-044). Jamais dans l'en-tête (D-680). */
+  /** Réglages que la recherche trouve en plus de ceux de `sections` (D-826). */
+  searchEntries?: SettingsSearchEntry[];
+  /** Ce qui attend l'utilisateur dans la rubrique : « 2 à voir », en accent (D-766, D-825). Zéro ne s'affiche pas. */
   count?: number;
-  /** Teinte de la tuile de l'en-tête, en couleur `tinted` (D-675, D-676). La navigation ne change pas. */
-  hue?: Hue;
-  /** Une phrase sous le titre de l'en-tête : ce que la rubrique règle (D-675). */
-  intro?: string;
-  /** État de la rubrique sous l'intro : ce qui marche ou ce qui manque, en une phrase (D-675). */
-  status?: SettingsCategoryStatus;
-  /** Progression d'un parcours d'étapes, à la place de `status` (D-677). */
+  /** Avancée d'un parcours, « 2/5 » à la place de `count` (D-677, D-825). */
   progress?: { done: number; total: number };
+  /** Onglets de la rubrique, dans la barre du haut, à partir de deux (D-825). */
+  tabs?: SettingsTab[];
+  /** Onglet ouvert, si l'app le pilote. Défaut : le premier à chaque ouverture de la rubrique. */
+  activeTab?: string;
+  /** Aussi appelé quand la recherche ouvre un réglage d'un onglet. */
+  onTabChange?: (id: string) => void;
+  /** Boutons de la rubrique, dans la barre du haut : trois au plus, l'action principale au bout (D-825). */
+  actions?: Action[];
+  /** Coupe toute la rubrique ; coupée, son contenu est estompé mais reste réglable (D-825). */
+  mainSwitch?: SettingsMainSwitch;
+  /** Page d'un élément de la rubrique : `sections` et `content` sont alors les siens (D-825). */
+  page?: SettingsSubPage;
   sections: SettingsSection[];
-  /**
-   * Rubrique large (D-681) : la colonne des îlots s'élargit à `--settings-column-wide` au lieu de `--settings-column`.
-   * Pour une rubrique dont une section porte un `Table` de plusieurs colonnes : le tableau tient sans défilement
-   * horizontal. L'en-tête reste centré, les lignes de réglage restent en îlots.
-   */
+  /** Rubrique large (D-681), pour un tableau à plusieurs colonnes : `--settings-column-wide` au lieu de `--settings-column`. */
   wide?: boolean;
   /**
-   * Rubrique pleine (D-644) : un contenu qui prend toute la zone de la rubrique, à la place des sections. Pour une
-   * liste qu'on cherche et qui ouvre une fiche : `ListPage`, ou un `Workspace` avec la liste au centre et un `Drawer`
-   * à droite. Il défile seul, sous l'en-tête de la rubrique, avec la marge des autres (D-671) ; il n'écrit pas de titre
-   * (D-824).
+   * Rubrique pleine (D-644) : un contenu qui prend toute la hauteur, à la place des sections. Pour une liste qu'on
+   * cherche et qui ouvre une fiche : `ListPage`, ou un `Workspace`. Il défile seul, avec la marge des autres rubriques
+   * (D-671) ; il n'écrit pas de titre (D-824).
    */
   content?: ReactNode;
   /** Squelettes à la place des sections (D-209). */
@@ -268,13 +319,6 @@ export interface SettingsCategory {
   /** Message d'erreur à la place des sections (D-209). */
   hasError?: boolean;
   onRetry?: () => void;
-}
-
-/** État d'une rubrique, dans son en-tête (D-675). */
-export interface SettingsCategoryStatus {
-  label: string;
-  /** `success` : tout marche ; `warning` : un geste attend ; `danger` : en panne. Défaut : `neutral`. */
-  tone?: StatusTone;
 }
 
 export interface SettingsGroup {
@@ -288,108 +332,41 @@ export interface SettingsPageProps {
   /** Rubrique courante, si l'app la pilote. Défaut : la dernière ouverte, sinon la première. */
   selectedId?: string;
   onSelectionChange?: (id: string) => void;
-  /** Lien externe en pied de navigation (nouvel onglet). */
+  /** Quitte les Réglages : flèche en haut du menu, et Échap (D-825). */
+  onBack?: () => void;
+  /** Nom de la flèche. Défaut : « Revenir ». */
+  backLabel?: string;
+  /** Bouton d'une recherche sans résultat : « Demander à l'assistant » reçoit le texte tapé (D-826). */
+  searchFallback?: { label: string; icon?: ReactNode; onPress: (text: string) => void };
+  /** Lien externe en pied de menu (nouvel onglet). */
   footerLink?: { label: string; href: string };
-}
-
-/* ---------- Règles pures ---------- */
-
-/** Une rubrique reste si son libellé, ses mots-clés, un titre de section ou un libellé de réglage contient le texte (D-202). */
-export function matchesCategory(category: SettingsCategory, text: string): boolean {
-  const q = norm(text.trim());
-  if (!q) return true;
-  const words = [
-    category.label,
-    ...(category.keywords ?? []),
-    ...category.sections.flatMap((s) => [s.title ?? "", ...(s.settings ?? []).map((r) => r.label)]),
-  ];
-  return words.some((w) => norm(w).includes(q));
-}
-
-/** Les groupes filtrés ; un groupe vide disparaît (D-202). */
-export function filterGroups(groups: SettingsGroup[], text: string): SettingsGroup[] {
-  return groups
-    .map((g) => ({ ...g, categories: g.categories.filter((c) => matchesCategory(c, text)) }))
-    .filter((g) => g.categories.length > 0);
 }
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const URL_RE = /^https?:\/\/\S+$/;
 
-function errorText(error: unknown): string | undefined {
-  if (error instanceof Error && error.message) return error.message;
-  if (typeof error === "string" && error) return error;
-  return undefined;
-}
-
-/* ---------- Application immédiate (D-204) ---------- */
-
-/** Valeur affichée : suit la valeur de l'app, change tout de suite, revient si l'enregistrement échoue. */
-function useApplied<T>(value: T, onChange: Apply<T>) {
-  const m = useMessages();
-  const notify = useNotify();
-  const [shown, setShown] = useState(value);
-  const [source, setSource] = useState(value);
-  // Dernière valeur enregistrée, et numéro du dernier envoi : les réponses peuvent
-  // arriver dans le désordre quand l'utilisateur change vite plusieurs fois.
-  const saved = useRef(value);
-  const sent = useRef(0);
-  const settled = useRef(0);
-  if (!Object.is(value, source)) {
-    setSource(value);
-    saved.current = value;
-    // Pendant un envoi, la valeur affichée reste celle que l'utilisateur a choisie.
-    if (settled.current === sent.current) setShown(value);
-  }
-  const apply = async (next: T) => {
-    const id = ++sent.current;
-    setShown(next);
-    try {
-      await onChange(next);
-      if (id === sent.current) saved.current = next;
-    } catch (error) {
-      // Seul l'échec du dernier envoi rétablit la dernière valeur enregistrée.
-      if (id === sent.current) setShown(saved.current);
-      const description = errorText(error);
-      notify({ tone: "danger", title: m.settingNotSaved, ...(description ? { description } : {}) });
-      return false;
-    } finally {
-      settled.current = Math.max(settled.current, id);
-    }
-    return true;
-  };
-  return [shown, apply] as const;
-}
-
 /* ---------- Lignes (D-203, D-674) ---------- */
 
-/** Tuile d'icône (D-676) : neutre, ou pleine de la teinte en couleur `tinted`. */
-function IconTile({ icon, hue, size }: { icon: ReactNode; hue?: Hue | undefined; size: "md" | "lg" }) {
+/** Une ligne de liste : trait au-dessus dès la deuxième, sans marge de côté ni fond. */
+const listRow = "relative min-h-(--row2-h) items-center gap-x-3 gap-y-2 py-(--setting-py)";
+
+/** Texte d'une ligne : son nom, puis sa phrase s'il en a une. */
+function RowText({ setting, title }: { setting: Setting; title?: ReactNode }) {
   return (
-    <span
-      aria-hidden
-      data-hue={hue}
-      {...hueStyle(hue)}
-      className={cx(
-        "socle-tile inline-grid shrink-0 place-items-center",
-        size === "lg" ? "size-(--tile-lg) rounded-lg [&_svg]:size-7" : "size-(--tile-md) rounded-md [&_svg]:size-4",
-      )}
-    >
-      {icon}
-    </span>
+    <>
+      <div className="flex flex-wrap items-center gap-1.5 text-md font-medium text-fg [overflow-wrap:anywhere]">{title ?? setting.label}</div>
+      {setting.description && <div className="max-w-[72ch] text-sm text-fg-2">{setting.description}</div>}
+    </>
   );
 }
 
-/** Ligne d'un groupe (D-674) : marge du groupe, trait au-dessus dès la deuxième ligne (styles.css, `.socle-island`). */
-const rowBox = "relative px-(--island-px) py-(--setting-py)";
-
+/** Ligne d'une liste (`item`, `info`, `shortcut`) : le nom à gauche, ce qu'on en fait au bout (D-827). */
 function Row({
   setting,
   title,
   below,
   control,
   wraps,
-  stack,
   narrow,
   status,
   lead,
@@ -400,40 +377,17 @@ function Row({
   control: ReactNode;
   /** Colonne d'état (D-456) : la ligne prend les colonnes de sa section (texte, état, actions). */
   status?: ReactNode;
-  /** Le contrôle passe sous le texte en petite largeur (`select`, `text`). */
+  /** Le contrôle passe sous le texte en petite largeur. */
   wraps?: boolean;
-  /** Le contrôle va toujours sous le texte, pleine largeur (`choice`). */
-  stack?: boolean;
   narrow: boolean;
   /** Tuile d'icône à gauche du texte (D-676). */
   lead?: ReactNode;
 }) {
-  const id = useId();
-  const text = (
-    <>
-      <div id={`${id}-label`} className="flex flex-wrap items-center gap-1.5 text-md text-fg [overflow-wrap:anywhere]">
-        {title ?? setting.label}
-      </div>
-      {setting.description && (
-        <div id={`${id}-desc`} className="max-w-[72ch] text-sm text-fg-2">
-          {setting.description}
-        </div>
-      )}
-    </>
-  );
-  const leadProps = lead ? { "data-lead": "" } : {};
-  if (stack) {
-    return (
-      <div data-setting={setting.id} {...leadProps} className={cx(rowBox, "flex flex-col gap-2.5")}>
-        <div className="min-w-0">{text}</div>
-        {control}
-      </div>
-    );
-  }
+  const text = <RowText setting={setting} title={title} />;
   if (status !== undefined) {
     return (
-      <div data-setting={setting.id} {...leadProps} className={cx(rowBox, "col-span-full grid grid-cols-subgrid items-center")}>
-        <div className="flex min-w-0 items-center gap-(--island-px)">
+      <div data-setting={setting.id} className={cx(listRow, "col-span-full grid grid-cols-subgrid")}>
+        <div className="flex min-w-0 items-center gap-3">
           {lead}
           <div className="min-w-0 flex-1">{text}</div>
         </div>
@@ -445,17 +399,28 @@ function Row({
     );
   }
   return (
-    <div
-      data-setting={setting.id}
-      {...leadProps}
-      className={cx(rowBox, "flex min-h-(--row2-h) items-center gap-x-(--island-px) gap-y-2", wraps && narrow && "flex-wrap")}
-    >
+    <div data-setting={setting.id} className={cx(listRow, "flex", wraps && narrow && "flex-wrap")}>
       {lead}
       <div className="min-w-0 flex-1">
         {text}
         {below}
       </div>
       <div className={cx("flex shrink-0 items-center", wraps && narrow && "w-full [&>*]:w-full")}>{control}</div>
+    </div>
+  );
+}
+
+/** Réglage à champ (`select`, `text`, `choice`, `selects`, `action`) : le nom, puis le contrôle dessous (D-827). */
+function FieldRow({ setting, untitled, children }: { setting: Setting; untitled: boolean; children: ReactNode }) {
+  return (
+    <div data-setting={setting.id} className="flex min-w-0 flex-col items-start gap-2">
+      {(!untitled || setting.description) && (
+        <div className="min-w-0">
+          {!untitled && <div className="text-md font-medium text-fg [overflow-wrap:anywhere]">{setting.label}</div>}
+          {setting.description && <div className="max-w-[72ch] text-sm text-fg-2">{setting.description}</div>}
+        </div>
+      )}
+      {children}
     </div>
   );
 }
@@ -468,46 +433,38 @@ const textControlWidths: Record<Exclude<FieldWidth, "full">, string> = {
   lg: "w-90",
 };
 
-function SwitchRow({ setting, narrow }: { setting: SwitchSetting; narrow: boolean }) {
+/** L'interrupteur est à gauche de son nom (D-827). */
+function SwitchRow({ setting }: { setting: SwitchSetting }) {
   const [on, apply] = useApplied(setting.value, setting.onChange);
   return (
-    <Row
-      setting={setting}
-      narrow={narrow}
-      control={
-        <Toggle hideLabel isSelected={on} onChange={(v) => void apply(v)} {...(setting.isDisabled ? { isDisabled: true } : {})}>
-          {setting.label}
-        </Toggle>
-      }
-    />
+    <div data-setting={setting.id} className="flex min-w-0">
+      <Toggle isSelected={on} onChange={(v) => void apply(v)} {...(setting.description ? { description: setting.description } : {})} {...(setting.isDisabled ? { isDisabled: true } : {})}>
+        {setting.label}
+      </Toggle>
+    </div>
   );
 }
 
-function SelectRow({ setting, narrow }: { setting: SelectSetting; narrow: boolean }) {
+function SelectRow({ setting, narrow, untitled }: { setting: SelectSetting; narrow: boolean; untitled: boolean }) {
   const [value, apply] = useApplied<string | null>(setting.value, setting.onChange as Apply<string | null>);
   return (
-    <Row
-      setting={setting}
-      narrow={narrow}
-      wraps
-      control={
-        <Select
-          label={setting.label}
-          hideLabel
-          width={narrow ? "full" : (setting.width ?? "md")}
-          options={setting.options}
-          value={value}
-          onChange={(id) => {
-            if (id !== null && id !== value) void apply(id);
-          }}
-          {...(setting.isDisabled ? { isDisabled: true } : {})}
-        />
-      }
-    />
+    <FieldRow setting={setting} untitled={untitled}>
+      <Select
+        label={setting.label}
+        hideLabel
+        width={narrow ? "full" : (setting.width ?? "md")}
+        options={setting.options}
+        value={value}
+        onChange={(id) => {
+          if (id !== null && id !== value) void apply(id);
+        }}
+        {...(setting.isDisabled ? { isDisabled: true } : {})}
+      />
+    </FieldRow>
   );
 }
 
-function TextRow({ setting, narrow }: { setting: TextSetting; narrow: boolean }) {
+function TextRow({ setting, narrow, untitled }: { setting: TextSetting; narrow: boolean; untitled: boolean }) {
   const m = useMessages();
   const [saved, apply] = useApplied(setting.value, setting.onChange);
   const [draft, setDraft] = useState(saved);
@@ -541,7 +498,7 @@ function TextRow({ setting, narrow }: { setting: TextSetting; narrow: boolean })
       e.preventDefault();
       commit();
     } else if (e.key === "Escape" && (draft !== saved || error)) {
-      // Premier Échap : rétablit la valeur ; le suivant ferme la modale.
+      // Premier Échap : rétablit la valeur ; le suivant quitte les Réglages.
       e.stopPropagation();
       e.preventDefault();
       setDraft(saved);
@@ -549,32 +506,26 @@ function TextRow({ setting, narrow }: { setting: TextSetting; narrow: boolean })
     }
   };
   return (
-    <Row
-      setting={setting}
-      narrow={narrow}
-      wraps
-      control={
-        // Le champ prend la largeur annoncée (D-682) : la case du contrôle se règle sur son contenu, où le `w-full`
-        // du champ se réduisait à son texte.
-        <div onKeyDown={onKeyDown} className={cx("flex", !narrow && textControlWidths[setting.width ?? "md"])}>
-          <TextInput
-            label={setting.label}
-            hideLabel
-            width={narrow ? "full" : (setting.width ?? "md")}
-            type={setting.inputType ?? "text"}
-            value={draft}
-            onChange={(v) => {
-              setDraft(v);
-              if (error) setError(null);
-            }}
-            onBlur={commit}
-            {...(error ? { error } : {})}
-            {...(setting.placeholder ? { placeholder: setting.placeholder } : {})}
-            {...(setting.isDisabled ? { isDisabled: true } : {})}
-          />
-        </div>
-      }
-    />
+    <FieldRow setting={setting} untitled={untitled}>
+      {/* Le champ prend la largeur annoncée (D-682). */}
+      <div onKeyDown={onKeyDown} className={cx("flex", narrow ? "w-full" : textControlWidths[setting.width ?? "md"])}>
+        <TextInput
+          label={setting.label}
+          hideLabel
+          width={narrow ? "full" : (setting.width ?? "md")}
+          type={setting.inputType ?? "text"}
+          value={draft}
+          onChange={(v) => {
+            setDraft(v);
+            if (error) setError(null);
+          }}
+          onBlur={commit}
+          {...(error ? { error } : {})}
+          {...(setting.placeholder ? { placeholder: setting.placeholder } : {})}
+          {...(setting.isDisabled ? { isDisabled: true } : {})}
+        />
+      </div>
+    </FieldRow>
   );
 }
 
@@ -601,20 +552,16 @@ function useRunAction(action: Action | undefined) {
   return [pending, run] as const;
 }
 
-function ActionRow({ setting, narrow }: { setting: ActionSetting; narrow: boolean }) {
+function ActionRow({ setting, untitled }: { setting: ActionSetting; untitled: boolean }) {
   const { action } = setting;
   const [pending, run] = useRunAction(action);
   if (action.isHidden) return null;
   return (
-    <Row
-      setting={setting}
-      narrow={narrow}
-      control={
-        <Button isPending={pending} isDisabled={Boolean(action.isDisabled || setting.isDisabled)} onPress={() => void run()} {...(action.icon ? { icon: action.icon } : {})}>
-          {action.label}
-        </Button>
-      }
-    />
+    <FieldRow setting={setting} untitled={untitled}>
+      <Button isPending={pending} isDisabled={Boolean(action.isDisabled || setting.isDisabled)} onPress={() => void run()} {...(action.disabledReason ? { disabledReason: action.disabledReason } : {})} {...(action.icon ? { icon: action.icon } : {})}>
+        {action.label}
+      </Button>
+    </FieldRow>
   );
 }
 
@@ -686,35 +633,30 @@ function InfoRow({ setting, narrow }: { setting: InfoSetting; narrow: boolean })
   return <Row setting={setting} narrow={narrow} control={setting.isCode ? <Code>{setting.value}</Code> : <span className="text-fg-2">{setting.value}</span>} />;
 }
 
-function ChoiceRow({ setting, narrow }: { setting: ChoiceSetting; narrow: boolean }) {
+function ChoiceRow({ setting, untitled }: { setting: ChoiceSetting; untitled: boolean }) {
   const [value, apply] = useApplied<string | null>(setting.value, setting.onChange as Apply<string | null>);
   const count = setting.options.length;
   useEffect(() => {
     if (count < 2 || count > 5) console.warn(`[socle-ui] SettingsPage : la ligne « ${setting.label} » a ${count} choix ; « choice » en prend 2 à 5, sinon « select » (D-451).`);
   }, [count, setting.label]);
   return (
-    <Row
-      setting={setting}
-      narrow={narrow}
-      stack
-      control={
-        <RadioButtonGroup
-          label={setting.label}
-          hideLabel
-          value={value}
-          onChange={(id) => {
-            if (id !== value) void apply(id);
-          }}
-          {...(setting.isDisabled ? { isDisabled: true } : {})}
-        >
-          {setting.options.map((o) => (
-            <RadioButtonGroup.Option key={o.id} value={o.id} {...(o.description ? { description: o.description } : {})} {...(o.isDisabled ? { isDisabled: true } : {})}>
-              {o.label}
-            </RadioButtonGroup.Option>
-          ))}
-        </RadioButtonGroup>
-      }
-    />
+    <FieldRow setting={setting} untitled={untitled}>
+      <RadioButtonGroup
+        label={setting.label}
+        hideLabel
+        value={value}
+        onChange={(id) => {
+          if (id !== value) void apply(id);
+        }}
+        {...(setting.isDisabled ? { isDisabled: true } : {})}
+      >
+        {setting.options.map((o) => (
+          <RadioButtonGroup.Option key={o.id} value={o.id} {...(o.description ? { description: o.description } : {})} {...(o.isDisabled ? { isDisabled: true } : {})}>
+            {o.label}
+          </RadioButtonGroup.Option>
+        ))}
+      </RadioButtonGroup>
+    </FieldRow>
   );
 }
 
@@ -745,7 +687,7 @@ function SelectPart({ part, isDisabled }: { part: SettingSelectPart; isDisabled:
     // Sous la pastille, toujours (D-452) : la liste défile, l'action de pied reste visible (1.34.1).
     <PinnedMenu
       label={part.label}
-      placement="bottom end"
+      placement="bottom start"
       trigger={
         <RACButton aria-label={`${text} : ${part.label}`} isDisabled={isDisabled} className={pillClass}>
           <span className="min-w-0 truncate">{text}</span>
@@ -780,24 +722,19 @@ function SelectPart({ part, isDisabled }: { part: SettingSelectPart; isDisabled:
   );
 }
 
-function SelectsRow({ setting, narrow }: { setting: SelectsSetting; narrow: boolean }) {
+function SelectsRow({ setting, untitled }: { setting: SelectsSetting; untitled: boolean }) {
   const count = setting.selects.length;
   useEffect(() => {
     if (count < 1 || count > 2) console.warn(`[socle-ui] SettingsPage : la ligne « ${setting.label} » a ${count} parties ; « selects » en prend 1 ou 2 (D-452).`);
   }, [count, setting.label]);
   return (
-    <Row
-      setting={setting}
-      narrow={narrow}
-      wraps
-      control={
-        <div role="group" aria-label={setting.label} className="flex min-w-0 flex-wrap items-center gap-1">
-          {setting.selects.slice(0, 2).map((p) => (
-            <SelectPart key={p.id} part={p} isDisabled={Boolean(setting.isDisabled)} />
-          ))}
-        </div>
-      }
-    />
+    <FieldRow setting={setting} untitled={untitled}>
+      <div role="group" aria-label={setting.label} className="flex min-w-0 flex-wrap items-center gap-1">
+        {setting.selects.slice(0, 2).map((p) => (
+          <SelectPart key={p.id} part={p} isDisabled={Boolean(setting.isDisabled)} />
+        ))}
+      </div>
+    </FieldRow>
   );
 }
 
@@ -816,7 +753,7 @@ function ShortcutRow({ setting, narrow }: { setting: ShortcutSetting; narrow: bo
   const latest = useRef({ setting, value, apply });
   latest.current = { setting, value, apply };
 
-  // Pendant la saisie, aucune touche ne va plus loin : ni raccourci de l'app, ni fermeture de la modale.
+  // Pendant la saisie, aucune touche ne va plus loin : ni raccourci de l'app, ni retour hors des Réglages.
   useEffect(() => {
     if (!recording) return;
     latest.current.setting.onRecordingChange?.(true);
@@ -934,14 +871,12 @@ function StepRow({ setting }: { setting: StepSetting }) {
     <div
       data-setting={setting.id}
       data-step={state}
-      data-lead=""
       className={cx(
-        "relative flex gap-x-(--island-px) gap-y-2 px-(--island-px)",
-        current ? "items-start bg-step-current py-3.5" : "min-h-(--row2-h) items-center py-(--setting-py)",
+        "relative flex gap-x-3 gap-y-2",
+        current ? "items-start py-3.5" : "min-h-(--row2-h) items-center py-(--setting-py)",
       )}
     >
-      {/* Même largeur que la tuile d'une ligne : les traits partent du texte (D-674). */}
-      <span className="flex w-(--tile-md) shrink-0 justify-center">
+      <span className="flex shrink-0 justify-center">
         <StepMark state={state} />
       </span>
       <div className="min-w-0 flex-1">
@@ -968,24 +903,57 @@ function StepRow({ setting }: { setting: StepSetting }) {
   );
 }
 
-function SettingLine({ setting, narrow, statusColumn }: { setting: Setting; narrow: boolean; statusColumn?: boolean }) {
+/** Une ligne de liste (trait), un interrupteur, un champ ou un bouton seul : chaque sorte a son écart (D-827). */
+type LineKind = "list" | "switch" | "button" | "field";
+
+/** Un bouton dont le nom est celui de la ligne s'écrit une seule fois ; plusieurs se suivent sur une rangée. */
+const isBareAction = (s: Setting) => s.type === "action" && !s.description && norm(s.label) === norm(s.action.label);
+
+function kindOf(setting: Setting): LineKind {
+  if (setting.type === "switch") return "switch";
+  if (setting.type === "item" || setting.type === "info" || setting.type === "shortcut" || setting.type === "step") return "list";
+  return isBareAction(setting) ? "button" : "field";
+}
+
+/** Les lignes qui se suivent et sont de la même sorte. */
+function runsOf(settings: readonly Setting[]): { kind: LineKind; items: Setting[] }[] {
+  const runs: { kind: LineKind; items: Setting[] }[] = [];
+  for (const setting of settings) {
+    const kind = kindOf(setting);
+    const last = runs.at(-1);
+    if (last?.kind === kind) last.items.push(setting);
+    else runs.push({ kind, items: [setting] });
+  }
+  return runs;
+}
+
+const runClass: Record<LineKind, string> = {
+  list: "flex flex-col [&>*+*]:border-t [&>*+*]:border-line",
+  switch: "flex flex-col gap-2.5",
+  button: "flex flex-wrap items-center gap-2",
+  field: "flex flex-col gap-6",
+};
+
+function SettingLine({ setting, narrow, statusColumn, said }: { setting: Setting; narrow: boolean; statusColumn?: boolean; said: readonly string[] }) {
+  // Le nom de la section ou de la rubrique, repris par sa ligne, s'écrit une seule fois (D-810).
+  const untitled = said.includes(norm(setting.label)) || isBareAction(setting);
   switch (setting.type) {
     case "switch":
-      return <SwitchRow setting={setting} narrow={narrow} />;
+      return <SwitchRow setting={setting} />;
     case "select":
-      return <SelectRow setting={setting} narrow={narrow} />;
+      return <SelectRow setting={setting} narrow={narrow} untitled={untitled} />;
     case "text":
-      return <TextRow setting={setting} narrow={narrow} />;
+      return <TextRow setting={setting} narrow={narrow} untitled={untitled} />;
     case "action":
-      return <ActionRow setting={setting} narrow={narrow} />;
+      return <ActionRow setting={setting} untitled={untitled} />;
     case "item":
       return <ItemRow setting={setting} narrow={narrow} statusColumn={statusColumn ?? false} />;
     case "info":
       return <InfoRow setting={setting} narrow={narrow} />;
     case "choice":
-      return <ChoiceRow setting={setting} narrow={narrow} />;
+      return <ChoiceRow setting={setting} untitled={untitled} />;
     case "selects":
-      return <SelectsRow setting={setting} narrow={narrow} />;
+      return <SelectsRow setting={setting} untitled={untitled} />;
     case "shortcut":
       return <ShortcutRow setting={setting} narrow={narrow} />;
     case "step":
@@ -993,45 +961,40 @@ function SettingLine({ setting, narrow, statusColumn }: { setting: Setting; narr
   }
 }
 
-/* ---------- Contenu (D-207, D-209, D-673) ---------- */
+/* ---------- Contenu (D-207, D-209, D-827) ---------- */
 
-/** Groupe arrondi (D-673) : les lignes d'une section, sur `--surface-group`. */
-const island = "socle-island overflow-hidden rounded-lg bg-surface-group";
-
-/** Ligne de squelette : libellé, description, contrôle (D-209, D-453). */
-function SkeletonLine({ width }: { width: number }) {
+/** Ligne de squelette : un nom, sa phrase (D-209, D-453). */
+function SkeletonLines({ widths }: { widths: number[] }) {
+  const m = useMessages();
   return (
-    <div data-setting="" className={cx(rowBox, "flex items-center gap-4 py-4")}>
-      <div className="flex flex-1 flex-col gap-2">
-        <Skeleton width={`${width}%`} />
-        <Skeleton width={`${width - 20}%`} height={8} />
+    <SkeletonGroup label={m.loadingSettings}>
+      <div className="flex flex-col gap-6">
+        {widths.map((w, i) => (
+          <div key={i} className="flex flex-col gap-2.5">
+            <Skeleton width={`${w}%`} />
+            <Skeleton width={`${w - 20}%`} height={8} />
+          </div>
+        ))}
       </div>
-      <Skeleton shape="rect" width={120} height={20} />
-    </div>
+    </SkeletonGroup>
   );
 }
 
-/** Une section qui porte le nom de sa rubrique n'écrit pas son titre une seconde fois (D-810). */
-const repeatsCategory = (section: SettingsSection, category: SettingsCategory) => !section.advanced && section.title === category.label;
-
-function Section({ section, narrow, untitled = false }: { section: SettingsSection; narrow: boolean; untitled?: boolean }) {
+function Section({ section, narrow, name }: { section: SettingsSection; narrow: boolean; name: string }) {
   const m = useMessages();
   const notify = useNotify();
   const settings = section.settings ?? [];
-  const shownTitle = untitled ? undefined : section.title;
+  // Le nom de la rubrique est déjà dans la barre : la section qui le reprend ne l'écrit pas (D-810).
+  const shownTitle = section.title === name ? undefined : section.title;
+  const said = [norm(name), ...(section.title ? [norm(section.title)] : [])];
   const hasHead = Boolean(shownTitle || section.actions?.length);
-  const empty = settings.length === 0 && section.emptyMessage && !section.content;
-  const hasIsland = section.isLoading || settings.length > 0 || Boolean(empty);
-  // La phrase de la section suit son groupe, en note (D-673) ; sans groupe, elle suit le titre.
-  const description = section.description && (
-    <p className={cx("m-0 max-w-[72ch] px-(--island-px) text-sm text-fg-3", hasIsland ? "pt-1.5" : "pb-1.5")}>{section.description}</p>
-  );
+  const isEmpty = settings.length === 0 && section.emptyMessage && !section.content;
   return (
-    <section className={cx("mt-6 first:mt-0", offscreenSection)} aria-label={section.title}>
+    <section data-section={section.id} aria-label={section.title} className={cx("flex min-w-0 flex-col gap-3.5", offscreenSection)}>
       {hasHead && (
-        <div className="flex min-h-(--btn-h-sm) items-end gap-3 px-(--island-px) pb-1.5">
+        <div className="flex min-h-(--btn-h-sm) items-center gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-x-1">
-            {shownTitle && <h3 className="m-0 text-sm font-semibold text-fg-2">{shownTitle}</h3>}
+            {shownTitle && <h2 className="m-0 text-md font-heading [overflow-wrap:anywhere]">{shownTitle}</h2>}
             {shownTitle && section.hint && <HintMark text={section.hint} />}
           </div>
           {section.actions?.length ? (
@@ -1047,178 +1010,50 @@ function Section({ section, narrow, untitled = false }: { section: SettingsSecti
           ) : null}
         </div>
       )}
-      {!hasIsland && description}
       {section.isLoading ? (
-        // La phrase de la section reste pendant le chargement : la page ne bouge pas à l'arrivée des lignes (D-453).
-        <>
-          <div className={island}>
-            <SkeletonGroup label={m.loadingSettings}>
-              {[45, 60, 50].map((w, i) => (
-                <SkeletonLine key={i} width={w} />
-              ))}
-            </SkeletonGroup>
-          </div>
-          {description}
-        </>
+        <SkeletonLines widths={[45, 60, 50]} />
       ) : (
         <>
-          {settings.length > 0 &&
-            (section.statusColumn && !narrow ? (
-              // Colonne d'état (D-456) : les lignes partagent les colonnes texte, état, actions.
-              <div className={cx(island, "grid grid-cols-[minmax(0,1fr)_max-content_max-content] gap-x-4")}>
-                {settings.map((s) =>
-                  s.type === "item" ? (
-                    <SettingLine key={s.id} setting={s} narrow={narrow} statusColumn />
-                  ) : (
-                    <div key={s.id} data-setting={s.id} className="relative col-span-full min-w-0">
-                      <SettingLine setting={s} narrow={narrow} />
+          {runsOf(settings).map((run) => {
+            // Colonne d'état (D-456) : les lignes partagent les colonnes texte, état, actions.
+            const inColumns = run.kind === "list" && section.statusColumn && !narrow;
+            return (
+              <div key={run.items[0]!.id} className={inColumns ? "grid grid-cols-[minmax(0,1fr)_max-content_max-content] gap-x-4 [&>*+*]:border-t [&>*+*]:border-line" : runClass[run.kind]}>
+                {run.items.map((s) =>
+                  inColumns && s.type !== "item" ? (
+                    <div key={s.id} className="col-span-full min-w-0">
+                      <SettingLine setting={s} narrow={narrow} said={said} />
                     </div>
+                  ) : (
+                    <SettingLine key={s.id} setting={s} narrow={narrow} said={said} statusColumn={section.statusColumn ?? false} />
                   ),
                 )}
               </div>
-            ) : (
-              <div className={island}>
-                {settings.map((s) => (
-                  <SettingLine key={s.id} setting={s} narrow={narrow} statusColumn={section.statusColumn ?? false} />
-                ))}
-              </div>
-            ))}
-          {empty && (
-            <div className={island}>
-              <p className="m-0 px-(--island-px) py-3 text-sm text-fg-3">{section.emptyMessage}</p>
-            </div>
-          )}
-          {hasIsland && description}
-          {section.content && (
-            // Dans les Réglages, un tableau garde la marge de la rubrique (D-671) : `joined` est sans effet.
-            <div className={hasIsland || hasHead ? "mt-2" : undefined}>{section.content}</div>
-          )}
+            );
+          })}
+          {isEmpty && <p className="m-0 text-md text-fg-2">{section.emptyMessage}</p>}
+          {section.content && <div className="min-w-0">{section.content}</div>}
         </>
       )}
+      {/* La phrase reste pendant le chargement : la page ne bouge pas à l'arrivée des lignes (D-453). */}
+      {section.description && <p className="m-0 max-w-[72ch] text-sm text-fg-2">{section.description}</p>}
     </section>
   );
 }
 
-function CategoryBody({ category, narrow }: { category: SettingsCategory; narrow: boolean }) {
+/** Repli « Avancé » (D-643) : en bas, replié par défaut, mémorisé par rubrique ; la recherche l'ouvre si elle y mène. */
+function Advanced({ category, sections, narrow, name, isSought }: { category: SettingsCategory; sections: SettingsSection[]; narrow: boolean; name: string; isSought: boolean }) {
   const m = useMessages();
-  if (category.hasError) {
-    return (
-      <div className="py-12">
-        <CenterMessage alert title={m.settingsLoadError} text={m.settingsLoadErrorText} action={<RetryButton onRetry={category.onRetry} />} />
-      </div>
-    );
-  }
-  if (category.isLoading) {
-    return (
-      <div className={island}>
-        <SkeletonGroup label={m.loadingSettings}>
-          {[40, 70, 55, 65].map((w, i) => (
-            <SkeletonLine key={i} width={w} />
-          ))}
-        </SkeletonGroup>
-      </div>
-    );
-  }
-  const essential = category.sections.filter((s) => !s.advanced);
-  const advanced = category.sections.filter((s) => s.advanced);
   return (
-    <>
-      {essential.map((s) => (
-        <Section key={s.id} section={s} narrow={narrow} untitled={repeatsCategory(s, category)} />
-      ))}
-      {advanced.length > 0 && (
-        // Repli « Avancé » (D-643) : en bas, replié par défaut, mémorisé par rubrique ; ses sections ne sont créées
-        // qu'à l'ouverture (Accordion, D-320).
-        <div className="mt-6">
-          <Accordion id={`settings-advanced:${category.id}`} title={m.settingsAdvanced}>
-            {advanced.map((s) => (
-              <Section key={s.id} section={s} narrow={narrow} />
-            ))}
-          </Accordion>
-        </div>
-      )}
-    </>
+    <Accordion key={String(isSought)} title={m.settingsAdvanced} {...(isSought ? { defaultExpanded: true } : { id: `settings-advanced:${category.id}` })}>
+      <div className="flex flex-col gap-10 pt-3">
+        {sections.map((s) => (
+          <Section key={s.id} section={s} narrow={narrow} name={name} />
+        ))}
+      </div>
+    </Accordion>
   );
 }
-
-const STATUS_ICON: Partial<Record<StatusTone, ReactNode>> = {
-  success: <CircleCheck size={16} />,
-  warning: <CircleAlert size={16} />,
-  danger: <CircleAlert size={16} />,
-  info: <CircleInfo size={16} />,
-  running: <CircleInfo size={16} />,
-};
-const STATUS_TEXT: Record<StatusTone, string> = {
-  neutral: "text-fg-2",
-  pending: "text-fg-2",
-  info: "text-accent-text",
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
-  running: "text-running",
-};
-
-/** Anneau de progression d'un parcours (D-677) : 32 px, piste `--line`, arc `--success`. */
-function ProgressRing({ done, total }: { done: number; total: number }) {
-  const m = useMessages();
-  const r = 13;
-  const c = 2 * Math.PI * r;
-  const part = total > 0 ? Math.min(1, Math.max(0, done / total)) : 0;
-  const text = m.settingsProgress(done, total);
-  return (
-    <div
-      role="progressbar"
-      aria-valuemin={0}
-      aria-valuemax={total}
-      aria-valuenow={done}
-      aria-valuetext={text}
-      aria-label={text}
-      className="mt-3 inline-flex items-center gap-3 text-sm font-medium text-fg-2"
-    >
-      <svg viewBox="0 0 32 32" aria-hidden className="size-8 -rotate-90">
-        <circle cx="16" cy="16" r={r} fill="none" stroke="var(--line)" strokeWidth="4" />
-        {part > 0 && <circle cx="16" cy="16" r={r} fill="none" stroke="var(--success)" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${c * part} ${c}`} />}
-      </svg>
-      <span>{text}</span>
-    </div>
-  );
-}
-
-/** En-tête d'une rubrique (D-675) : tuile, titre, intro, état ou progression, centrés. */
-function CategoryHeader({ category, titleId, back }: { category: SettingsCategory; titleId: string; back: ReactNode }) {
-  const tone = category.status?.tone ?? "neutral";
-  // Le « ? » d'une section sans titre visible suit le titre de la rubrique (D-810).
-  const hint = category.sections.find((s) => repeatsCategory(s, category))?.hint;
-  return (
-    <header className="mb-6 flex flex-col items-center text-center">
-      {back && <div className="mb-1 self-start">{back}</div>}
-      <IconTile icon={category.icon} hue={category.hue} size="lg" />
-      <div className="mt-3 flex items-center gap-1">
-        <h2 id={titleId} className="m-0 text-2xl font-bold tracking-[-0.01em] [overflow-wrap:anywhere]">
-          {category.label}
-        </h2>
-        {hint && <HintMark text={hint} />}
-      </div>
-      {category.intro && <p className="m-0 mt-1.5 max-w-[52ch] text-md text-fg-2">{category.intro}</p>}
-      {category.progress ? (
-        <ProgressRing done={category.progress.done} total={category.progress.total} />
-      ) : category.status ? (
-        <p role="status" className={cx("m-0 mt-2.5 inline-flex items-center gap-1.5 text-sm font-medium [&_svg]:shrink-0", STATUS_TEXT[tone])}>
-          {STATUS_ICON[tone]}
-          {category.status.label}
-        </p>
-      ) : null}
-    </header>
-  );
-}
-
-/* ---------- Navigation (D-201, D-202) ---------- */
-
-const navItem = cx(
-  "socle-btn flex h-(--row-h) w-full min-w-0 shrink-0 cursor-default items-center gap-2 rounded-md px-2 text-left text-md text-fg-2 outline-none select-none",
-  "hover:bg-hover hover:text-fg aria-[current=page]:bg-selected aria-[current=page]:text-fg",
-  "focus-visible:outline-1 focus-visible:-outline-offset-1 outline-focus focus-visible:outline-solid",
-);
 
 /** Largeur du gabarit : la requête de conteneur de D-208. */
 function useNarrow(ref: React.RefObject<HTMLElement | null>, limit = 640) {
@@ -1238,132 +1073,186 @@ function useNarrow(ref: React.RefObject<HTMLElement | null>, limit = 640) {
   return narrow;
 }
 
-/** Gabarit des réglages : navigation par rubriques et lignes à application immédiate (D-015, D-200). */
-export function SettingsPage({ groups, selectedId, onSelectionChange, footerLink }: SettingsPageProps) {
+const FOUND_MS = 1900;
+/** Attente d'un réglage que l'app charge encore. */
+const FOUND_WAIT = 5000;
+
+/** Amène au centre le réglage trouvé et l'entoure (D-826). Il peut arriver après le clic : sa rubrique charge encore. */
+function useFoundSetting(root: RefObject<HTMLElement | null>, sought: FoundSetting | null) {
+  useEffect(() => {
+    const box = root.current;
+    if (!box || !sought) return;
+    const id = CSS.escape(sought.id);
+    const place = sought.section === undefined ? "" : `[data-section="${CSS.escape(sought.section)}"]`;
+    const query = `${place} [data-setting="${id}"], [data-section="${id}"]`;
+    let marked: HTMLElement | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const show = () => {
+      marked = box.querySelector<HTMLElement>(query);
+      if (!marked) return false;
+      marked.scrollIntoView({ block: "center" });
+      marked.dataset.found = "";
+      clearTimeout(timer);
+      timer = setTimeout(() => marked?.removeAttribute("data-found"), FOUND_MS);
+      return true;
+    };
+    let late: MutationObserver | undefined;
+    if (!show()) {
+      late = new MutationObserver(() => show() && late?.disconnect());
+      late.observe(box, { childList: true, subtree: true });
+      timer = setTimeout(() => late?.disconnect(), FOUND_WAIT);
+    }
+    return () => {
+      late?.disconnect();
+      clearTimeout(timer);
+      marked?.removeAttribute("data-found");
+    };
+  }, [root, sought]);
+}
+
+/** Contenu d'une vue : remonté à chaque rubrique, onglet ou page d'élément ; ses blocs se posent l'un après l'autre. */
+function View({ category, sections, name, narrow, sought }: { category: SettingsCategory; sections: SettingsSection[]; name: string; narrow: boolean; sought: FoundSetting | null }) {
   const m = useMessages();
+  const ref = useRef<HTMLDivElement>(null);
+  const isWaiting = Boolean(category.hasError || category.isLoading);
+  useBlocksArrival(ref, String(isWaiting), sought !== null);
+  const isOff = category.mainSwitch?.value === false && !category.page;
+  const advanced = sections.filter((s) => s.advanced);
+  return (
+    <div
+      ref={ref}
+      className={cx(
+        "mx-auto flex w-full flex-col gap-10",
+        category.wide ? "max-w-(--settings-column-wide)" : "max-w-(--settings-column)",
+        narrow ? "px-4 pt-5 pb-10" : "px-(--settings-pad) pt-10 pb-18",
+        isOff && "[&>*]:opacity-45 [&>*]:transition-opacity [&>*]:focus-within:opacity-100 [&>*]:hover:opacity-100",
+      )}
+    >
+      {category.hasError ? (
+        <div className="py-12">
+          <CenterMessage alert title={m.settingsLoadError} text={m.settingsLoadErrorText} action={<RetryButton onRetry={category.onRetry} />} />
+        </div>
+      ) : category.isLoading ? (
+        <SkeletonLines widths={[40, 70, 55, 65]} />
+      ) : (
+        <>
+          {sections
+            .filter((s) => !s.advanced)
+            .map((s) => (
+              <Section key={s.id} section={s} narrow={narrow} name={name} />
+            ))}
+          {advanced.length > 0 && (
+            <Advanced category={category} sections={advanced} narrow={narrow} name={name} isSought={sought !== null && advanced.some((s) => s.id === (sought.section ?? sought.id) || s.settings?.some((r) => r.id === sought.id))} />
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Gabarit des Réglages : toute la fenêtre, menu à gauche, nom et boutons de la rubrique dans la barre du haut (D-825). */
+export function SettingsPage({ groups, selectedId, onSelectionChange, onBack, backLabel, searchFallback, footerLink }: SettingsPageProps) {
   const titleId = useId();
+  const tabsId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
   const narrow = useNarrow(rootRef);
   const [stored, setStored] = useStoredState<string | null>("settings:category", null);
-  const [query, setQuery] = useState("");
   const [view, setView] = useState<"nav" | "content">("nav");
+  const [ownTab, setOwnTab] = useState<string | undefined>();
+  const [sought, setSought] = useState<FoundSetting | null>(null);
 
   const all = groups.flatMap((g) => g.categories);
   const pick = (id: string | null | undefined) => (id ? all.find((c) => c.id === id) : undefined);
   const current = pick(selectedId) ?? pick(stored) ?? all[0];
-  const shownGroups = filterGroups(groups, query);
+  const page = current?.page;
+  const name = page?.title ?? current?.label ?? "";
 
-  const open = (id: string) => {
+  const tabs = !page && current?.tabs && current.tabs.length > 1 ? current.tabs : [];
+  const asked = current?.activeTab ?? ownTab;
+  const tab = tabs.find((t) => t.id === asked)?.id ?? tabs[0]?.id;
+  const panelProps = useTabPanelProps(tab === undefined ? undefined : tabsId);
+  const sections = current?.sections.filter((s) => page || !s.tab || s.tab === tab) ?? [];
+  const viewKey = [current?.id, page?.id, tab].join("/");
+
+  const openTab = (id: string) => {
+    setSought(null);
+    setOwnTab(id);
+    current?.onTabChange?.(id);
+  };
+  const open = (category: SettingsCategory, entry?: FoundSetting) => {
     setView("content");
-    if (id === current?.id) return;
-    if (selectedId === undefined) setStored(id);
-    onSelectionChange?.(id);
+    setSought(entry ? { ...entry } : null);
+    if (category.id !== current?.id) {
+      if (selectedId === undefined) setStored(category.id);
+      setOwnTab(entry?.tab);
+      onSelectionChange?.(category.id);
+    } else {
+      // Sa propre entrée ramène de la page d'un élément à la rubrique.
+      if (page && !entry?.onSelect) page.onBack();
+      if (entry?.tab) setOwnTab(entry.tab);
+    }
+    if (entry?.tab) category.onTabChange?.(entry.tab);
+    entry?.onSelect?.();
   };
 
-  // Changer de rubrique remonte le contenu en haut (D-207).
-  useEffect(() => {
+  // Changer de vue remonte le contenu en haut (D-207).
+  useLayoutEffect(() => {
     contentRef.current?.scrollTo?.({ top: 0 });
-  }, [current?.id]);
+  }, [viewKey]);
+  useFoundSetting(contentRef, sought);
 
-  const onSearchKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== "Enter" || !(e.target instanceof HTMLInputElement)) return;
-    const first = filterGroups(groups, e.target.value)[0]?.categories[0];
-    if (first) open(first.id);
+  // Échap quitte les Réglages, sauf depuis un menu ou une fenêtre ouverts par-dessus, hors de cet élément.
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Escape" || e.defaultPrevented || !onBack || !(e.target instanceof Node) || !e.currentTarget.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    onBack();
   };
 
   const showNav = !narrow || view === "nav";
   const showContent = !narrow || view === "content";
-  const back = narrow ? <IconButton icon={<ChevronLeft />} label={m.backToSections} onPress={() => setView("nav")} /> : null;
-
   return (
     <div
       ref={rootRef}
       data-socle-immediate=""
-      className={cx("socle-box flex h-full min-h-0 w-full font-sans text-md text-fg", !narrow && "grid grid-cols-[var(--settings-nav-w)_minmax(0,1fr)]")}
+      onKeyDown={onKeyDown}
+      className={cx("socle-box flex h-full min-h-0 w-full bg-surface font-sans text-md text-fg", !narrow && "grid grid-cols-[var(--settings-nav-w)_minmax(0,1fr)]")}
     >
       {showNav && (
-        <nav
-          aria-label={m.settingsSections}
-          className={cx("socle-focus-scroll flex min-h-0 min-w-0 flex-col gap-0.5 overflow-auto px-2 py-3", narrow ? "w-full bg-surface" : "border-r border-line bg-surface-side")}
-        >
-          {/* La recherche prend la largeur de la navigation, pas ses 320 px de barre d'outils (D-202). */}
-          <div className="mb-2.5 min-w-0 shrink-0 [&_[role=search]]:w-full" onKeyDown={onSearchKey}>
-            <SearchInput label={m.settingsSearchScope} onChange={(c: SearchCriteria) => setQuery(c.text)} />
-          </div>
-          {shownGroups.length === 0 && <p className="m-0 px-2 py-1.5 text-sm text-fg-3">{m.noSettingsFound}</p>}
-          {shownGroups.map((g, i) => (
-            <Fragment key={g.id}>
-              {i > 0 && <hr aria-hidden className="mx-2 my-2 shrink-0 border-0 border-t border-line" />}
-              <div role="group" aria-label={g.title} className="flex flex-col gap-0.5">
-                {g.title && <div className="px-2 pt-1.5 pb-0.5 text-sm font-medium text-fg-3">{g.title}</div>}
-                {g.categories.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    data-category={c.id}
-                    aria-current={c.id === current?.id && !narrow ? "page" : undefined}
-                    onClick={() => open(c.id)}
-                    className={cx(navItem, narrow && "h-11")}
-                  >
-                    <span aria-hidden className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-4">
-                      {c.icon}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate">{c.label}</span>
-                    {c.count !== undefined && (
-                      <span className="px-1 text-sm text-fg-3 tabular-nums">{c.count > 99 ? "99+" : c.count}</span>
-                    )}
-                    {narrow && <ChevronRight size={16} className="shrink-0 text-fg-3" />}
-                  </button>
-                ))}
+        <SettingsNav
+          groups={groups}
+          currentId={current?.id}
+          narrow={narrow}
+          onOpen={open}
+          {...(onBack ? { onBack } : {})}
+          {...(backLabel ? { backLabel } : {})}
+          {...(searchFallback ? { searchFallback } : {})}
+          {...(footerLink ? { footerLink } : {})}
+        />
+      )}
+      {showContent && current && (
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <SettingsBar category={current} titleId={titleId} tabs={tabs} tab={tab} tabsId={tabsId} onTab={openTab} narrow={narrow} onMenu={() => setView("nav")} />
+          {current.content !== undefined ? (
+            // Rubrique pleine (D-644) : le contenu prend la hauteur et défile seul, dans la colonne des autres rubriques.
+            <section ref={contentRef} aria-labelledby={titleId} {...panelProps} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden outline-none [scrollbar-gutter:stable]">
+              <div
+                className={cx(
+                  "mx-auto flex min-h-0 w-full min-w-0 flex-1 flex-col pt-5",
+                  current.wide ? "max-w-(--settings-column-wide)" : "max-w-(--settings-column)",
+                  narrow ? "[--settings-zone-pad:16px]" : "[--settings-zone-pad:var(--settings-pad)]",
+                )}
+              >
+                <SettingsZoneContext.Provider value={true}>{current.content}</SettingsZoneContext.Provider>
               </div>
-            </Fragment>
-          ))}
-          {footerLink && (
-            <div className="mt-auto shrink-0 pt-2">
-              <a href={footerLink.href} target="_blank" rel="noopener noreferrer" className={cx(navItem, "text-sm no-underline")}>
-                <span className="min-w-0 flex-1 truncate">{footerLink.label}</span>
-                <ExternalArrow size={14} className="shrink-0" />
-              </a>
-            </div>
+            </section>
+          ) : (
+            <section ref={contentRef} aria-labelledby={titleId} {...panelProps} className="socle-focus-scroll min-h-0 min-w-0 flex-1 overflow-auto outline-none [scrollbar-gutter:stable]">
+              <View key={viewKey} category={current} sections={sections} name={name} narrow={narrow} sought={sought} />
+            </section>
           )}
-        </nav>
-      )}
-      {showContent && current?.content !== undefined && (
-        // Rubrique pleine (D-644) : le même fond et le même en-tête que les autres (D-824) ; le contenu prend le reste de
-        // la hauteur et défile seul.
-        <section ref={contentRef} aria-labelledby={titleId} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface-inset [scrollbar-gutter:stable]">
-          {/* La marge des autres rubriques (D-671) : une `ListPage` posée ici la prend pour sa barre d'outils et sa liste ;
-              rien ne touche les bords. Même colonne centrée que les îlots (D-702) : changer de rubrique ne décale rien,
-              barre de défilement comprise. */}
-          <div className={cx("mx-auto flex min-h-0 w-full max-w-(--settings-column) min-w-0 flex-1 flex-col", narrow ? "[--settings-zone-pad:16px]" : "[--settings-zone-pad:var(--settings-pad)]")}>
-            <div className={cx("shrink-0 px-(--settings-zone-pad)", narrow ? "pt-3" : "pt-7")}>
-              <CategoryHeader category={current} titleId={titleId} back={back} />
-            </div>
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <SettingsZoneContext.Provider value={true}>{current.content}</SettingsZoneContext.Provider>
-            </div>
-          </div>
-        </section>
-      )}
-      {showContent && current && current.content === undefined && (
-        // Rubrique en îlots (D-673) : fond en retrait, colonne centrée bornée, en-tête centré (D-675), groupes arrondis.
-        <section ref={contentRef} aria-labelledby={titleId} className="socle-focus-scroll min-h-0 min-w-0 flex-1 overflow-auto bg-surface-inset [scrollbar-gutter:stable]">
-          <div
-            className={cx(
-              "mx-auto w-full pb-10",
-              current.wide ? "max-w-(--settings-column-wide)" : "max-w-(--settings-column)",
-              narrow ? "px-4 pt-3" : "px-(--settings-pad) pt-7",
-            )}
-          >
-            <CategoryHeader
-              category={current}
-              titleId={titleId}
-              back={back}
-            />
-            <CategoryBody category={current} narrow={narrow} />
-          </div>
-        </section>
+        </div>
       )}
     </div>
   );

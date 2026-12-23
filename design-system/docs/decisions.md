@@ -6151,3 +6151,53 @@
 - Options écartées : étendre `--surface` sur toute la zone (les bandes partent, la rubrique reste différente) ; un titre dans la liste en plus de celui de la rubrique.
 - Compatibilité : seul le rendu change. Version mineure.
 - Validation : demande de l'orchestrateur pour Alexandre, 2026-12-23, à confirmer par Alexandre. Story `RubriquePleine`.
+
+## D-825 — Les Réglages prennent toute la fenêtre
+- Date : 2026-12-23
+- Portée : `SettingsPage` (cadre), `Modal` (`size="window"`), `ActionBar` (zone `bar`), tokens `--settings-*`
+- Décision :
+  - `SettingsPage` prend toute la fenêtre : menu teinté de 252 px à gauche, barre du haut, contenu sur `--surface`, colonne de 920 px (1120 px pour `wide`). Conteneur : `Modal` `window`, sans titre ni ×. `onBack` donne la flèche en haut du menu, et Échap.
+  - Le nom de la rubrique s'écrit une seule fois, dans la barre. Après lui : ses onglets (`tabs`, à partir de deux) ; au bout : ses boutons (`actions`, trois au plus, à texte) et son interrupteur (`mainSwitch`), avec son état écrit. Une rubrique coupée est estompée, jamais bloquée.
+  - Un élément qui a ses réglages ouvre sa page dans la rubrique (`page`) : flèche, tuile, nom et boutons à lui.
+  - Le menu montre ce qui attend l'utilisateur (`count`), ou l'avancée d'un parcours (`progress`, « 2/5 »), en accent. Le fond choisi glisse.
+  - Retirés : `intro`, `status` et `hue` de rubrique, `joined` de section, les tokens `--tile-lg`, `--island-px`, `--surface-inset`, `--surface-group`, `--step-current`.
+- Remplace : D-120 et D-208 pour le conteneur des Réglages ; D-201 et D-702 pour les largeurs ; D-675 (en-tête à tuile) ; D-677 pour l'anneau de progression ; D-680 pour le compteur gris ; D-824 pour le fond et l'en-tête d'une rubrique pleine.
+- Raison : une fenêtre dans la fenêtre laissait peu de place aux réglages dessinés, et chaque rubrique répétait son nom au-dessus de son contenu. La barre du haut est à la même place que dans le reste de l'app.
+- Options écartées : garder la modale à 75 % ; une fenêtre système à part (deux fenêtres à ranger) ; une option par app (OneApp et Alfred ont le même rendu) ; une fiche à droite pour un module.
+- Compatibilité : version majeure, 9.0.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/SettingsPage-v10.html ; stories `Onglets`, `PageDUnElement`, `Mac`, `Etroite`, `TouteLaFenetre`.
+
+## D-826 — Chercher un réglage, pas seulement une rubrique
+- Date : 2026-12-23
+- Portée : `SettingsPage` (recherche, `searchEntries`, `searchFallback`), `lib/searchShortcut`
+- Décision :
+  - La recherche lit les noms des rubriques, les titres et les noms de réglage de leurs sections, et les `searchEntries` données par l'app pour ce qui n'est pas encore chargé. Le menu montre les rubriques trouvées et, dessous, six réglages au plus.
+  - Un clic ouvre la rubrique, l'onglet et le repli s'il le faut, amène le réglage au centre et l'entoure pendant 1,9 s. Une rubrique qui charge est attendue 5 s.
+  - Sans résultat : « Aucun réglage », et un bouton de l'app (`searchFallback`) qui reçoit le texte tapé.
+  - Mod+F : un seul écouteur pour toutes les recherches ; la dernière montée et non masquée répond.
+- Remplace : D-202, qui ne trouvait que les rubriques.
+- Raison : l'utilisateur cherche « micro », pas « Voix ».
+- Options écartées : une page de résultats à droite (un écran de plus) ; une recherche floue (des réponses sans rapport).
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/SettingsPage-v10.html ; story `ReglageTrouve`.
+
+## D-827 — Réglages sans îlots, interrupteur à gauche
+- Date : 2026-12-23
+- Portée : `SettingsPage` (sections et lignes)
+- Décision :
+  - Plus de groupe arrondi ni de fond en retrait : des sections à 40 px, sur le fond de la page.
+  - Un interrupteur est à gauche, son nom et sa phrase à sa droite. Un champ, un choix ou un bouton est sous son nom. Une ligne de liste (`item`, `info`, `shortcut`, `step`) garde ses actions au bout, avec un trait entre deux lignes.
+  - Un nom déjà écrit par la rubrique, la section ou le bouton n'est pas répété. Plusieurs boutons seuls se suivent sur une rangée.
+  - Un contrôle segmenté est permis dans une ligne de réglage.
+- Remplace : D-673, D-674 ; D-203 pour la place du contrôle ; D-137 et D-454 pour l'interdit du contrôle segmenté.
+- Raison : le contrôle calé au bord droit était loin de son nom ; les cadres ajoutaient des lignes sans rien dire.
+- Options écartées : garder les îlots dans la pleine fenêtre ; le nom et le contrôle toujours sur une ligne (les noms longs les séparent).
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/SettingsPage-v10.html ; stories `Lignes`, `LignesEtroites`.
+
+## D-828 — Interrupteur carré
+- Date : 2026-12-23
+- Portée : `Toggle`, partout
+- Décision : 32 × 19 px, coins de 6 px, un carré de 11 px qui glisse. Éteint : contour et carré en `--fg-3` sur `--surface`. Allumé : fond d'accent. La description est liée au contrôle, elle n'est plus dans son nom.
+- Remplace : D-136, pour la forme et la taille.
+- Raison : la direction de la 8.0 est carrée (D-800) ; éteint, le contour se voit mieux que le fond gris.
+- Options écartées : le garder rond dans les formulaires (deux formes pour un même contrôle).
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/SettingsPage-v10.html ; story `Etats` de `Toggle`.
