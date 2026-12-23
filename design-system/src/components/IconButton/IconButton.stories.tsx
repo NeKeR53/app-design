@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { IconButton } from "./IconButton";
-import { ListDetail, PanelLeft, Search, Settings, X } from "../../icons";
+import { SocleProvider } from "../../provider/SocleProvider";
+import { Eye, Folder, Globe, ListDetail, PanelLeft, Search, Settings, X } from "../../icons";
 
 const meta: Meta<typeof IconButton> = {
   title: "Composants/IconButton",
@@ -204,5 +205,40 @@ export const Activite: Story = {
     await expect(canvas.getByRole("button", { name: "Arrêter la lecture" }).querySelector(".socle-pulse")).not.toBeNull();
     const ring = canvas.getByRole("button", { name: "Terminer la dictée" }).parentElement as HTMLElement;
     await expect(ring.style.getPropertyValue("--socle-level")).toBe("0.60");
+  },
+};
+
+const recolor = fn();
+/** L'icône d'un élément, dans sa tuile : un clic la change (D-853). À côté, une action garde le bouton transparent. */
+export const TuileDUnElement: Story = {
+  render: () => (
+    <SocleProvider color="tinted" storageKey="icon-button-tile">
+      <div className="flex w-64 flex-col gap-2">
+        {([["Courrier", "blue", <Globe key="i" />], ["Dossiers", "orange", <Folder key="i" />], ["Recherche", "teal", <Search key="i" />]] as const).map(([name, hue, icon]) => (
+          <div key={name} className="flex items-center gap-2">
+            <IconButton icon={icon} hue={hue} label={`Changer l'icône de ${name}`} onPress={recolor} />
+            <span className="flex-1">{name}</span>
+            <IconButton icon={<Eye />} label={`Masquer ${name}`} onPress={fn()} />
+          </div>
+        ))}
+        <IconButton icon={<Globe />} hue="violet" label="Changer l'icône" disabledReason="Module désactivé" />
+      </div>
+    </SocleProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    recolor.mockClear();
+    const tile = c.getByRole("button", { name: "Changer l'icône de Courrier" });
+    const plain = c.getByRole("button", { name: "Masquer Courrier" });
+    // Même place que les autres boutons, et un fond de teinte.
+    await expect(tile.getBoundingClientRect().width).toBe(plain.getBoundingClientRect().width);
+    await expect(getComputedStyle(plain).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    const colors = [...canvasElement.querySelectorAll<HTMLElement>("[data-hue]")].map((el) => getComputedStyle(el).backgroundColor);
+    await expect(new Set(colors).size).toBe(4);
+    // La teinte reste au survol.
+    await userEvent.hover(tile);
+    await expect(getComputedStyle(tile).backgroundColor).toBe(colors[0]);
+    await userEvent.click(tile);
+    await expect(recolor).toHaveBeenCalledOnce();
   },
 };

@@ -1,5 +1,5 @@
 /*
- * Barre de progression. Spec : ProgressBar.spec.md. Décisions : D-164, D-496, D-586.
+ * Barre de progression. Spec : ProgressBar.spec.md. Décisions : D-164, D-496, D-586, D-851.
  */
 import { ProgressBar as RACProgressBar } from "react-aria-components/ProgressBar";
 import { cx } from "../../lib/cx";
@@ -46,7 +46,7 @@ export function ProgressBar({ label, value, max = 100, showValue = true, tone = 
           {!hideLabel && (
             <span className="flex min-w-0 justify-between gap-2 text-sm text-fg-2">
               <span className="min-w-0 truncate">{label}</span>
-              {showValue && !indeterminate && <span className="shrink-0 text-fg-3 tabular-nums">{fraction ?? valueText}</span>}
+              {showValue && !indeterminate && <span className="shrink-0 text-fg-3 tabular-nums">{spoken ?? fraction ?? valueText}</span>}
             </span>
           )}
           <span className="relative block h-1 overflow-hidden rounded-full bg-field">

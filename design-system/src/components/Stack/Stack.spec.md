@@ -14,7 +14,7 @@ Ne pas l'utiliser pour : une page (gabarits `Page`, `ListPage`…), une grille d
 | `align` | `"start" \| "center" \| "end" \| "stretch" \| "baseline"` | `stretch` en colonne, `center` en ligne | Axe secondaire. |
 | `justify` | `"start" \| "center" \| "end" \| "between"` | aucun | Axe principal. |
 | `wrap` | `boolean` | `false` | Passe à la ligne. |
-| `fill` | `boolean` | `false` | Prend la place restante du parent et toute sa hauteur, en colonne comme en ligne, y compris dans un parent qui n'est pas flex. |
+| `fill` | `boolean` | `false` | Prend la place restante du parent et toute sa hauteur, en colonne comme en ligne, y compris dans un parent qui n'est pas flex. Dans une rangée, une colonne `fill` a la hauteur de la rangée : son contenu part du haut. Pour le centrer : `justify="center"` sur cette colonne. |
 | `scroll` | `boolean` | `false` | Défile verticalement. |
 | `padding` | écart ou `{ x, y, top, bottom }` | aucun | Marge intérieure. |
 | `width` | `"full" \| "reading"` | `"full"` | `reading` : 760 px au plus, centrée. |
@@ -35,6 +35,7 @@ Pas de couleur, de fond, de bord ni d'ombre (une surface est un composant : `Car
 | Largeur minimale nulle : un texte long se coupe | verrouillé | `Ecarts` |
 | `fill` prend la hauteur restante | verrouillé | `Remplir` |
 | `fill` en ligne, dans une zone qui défile | verrouillé | `RemplirEnLigne` |
+| `fill` en colonne dans une rangée : toute la hauteur, contenu en haut ; centré avec `justify="center"`. L'`align` de la rangée ne le place pas (D-855) | réglable par l'app | `ColonneDansUneRangee` |
 | `height="window"` prend toute la fenêtre (D-823) | verrouillé | `TouteLaFenetre` |
 | `divided` sépare les lignes | verrouillé | `Lignes` |
 
@@ -42,4 +43,4 @@ Pas de couleur, de fond, de bord ni d'ombre (une surface est un composant : `Car
 Éléments natifs ; noms accessibles passés par l'app.
 
 ## Décisions
-D-576, D-823
+D-576, D-823, D-855

@@ -4,7 +4,7 @@ import { Button as RACButton } from "react-aria-components/Button";
 import { Button } from "../../components/Button/Button";
 import { CheckTiles } from "../../components/CheckTiles/CheckTiles";
 import { ChoiceTiles } from "../../components/ChoiceTiles/ChoiceTiles";
-import { DropdownMenu, MenuFooterItem, PinnedMenu } from "../../components/DropdownMenu/DropdownMenu";
+import { DropdownMenu, MenuFooterItem, MenuLoadingItem, PinnedMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { LevelScale } from "../../components/LevelScale/LevelScale";
 import { ProgressBar } from "../../components/ProgressBar/ProgressBar";
 import { RadioButtonGroup } from "../../components/RadioButtonGroup/RadioButtonGroup";
@@ -147,12 +147,15 @@ function SelectPart({ part, isDisabled, look }: { part: SettingSelectPart; isDis
         </RACButton>
       </Tooltip>
     );
-  if (all.length === 0) return null;
+  if (all.length === 0 && !part.onOpen) return null;
   return (
     // Sous le bouton, toujours (D-452) : la liste défile, l'action de pied reste visible (1.34.1).
     <PinnedMenu
       label={part.label}
       placement="bottom start"
+      // Une liste qui s'allonge garde le même menu : son filtre est là dès l'ouverture (D-852).
+      {...(part.onOpen ? { searchable: true, onOpenChange: (open: boolean) => open && part.onOpen?.() } : {})}
+      isLoading={part.isLoading}
       trigger={
         <RACButton
           aria-label={`${text} : ${part.label}`}
@@ -189,6 +192,7 @@ function SelectPart({ part, isDisabled, look }: { part: SettingSelectPart; isDis
           </DropdownMenu.Section>
         </Fragment>
       ))}
+      {part.isLoading && <MenuLoadingItem />}
       {part.footerAction && <MenuFooterItem label={part.footerAction.label} onAction={part.footerAction.onPress} />}
     </PinnedMenu>
   );

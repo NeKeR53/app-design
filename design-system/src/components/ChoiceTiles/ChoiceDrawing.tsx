@@ -18,6 +18,7 @@ export type ChoiceDrawingProps =
   | { type: "window"; window: "open" | "closed" | "none"; mark?: ReactNode }
   /** Ce que le choix donne, en une rangée d'icônes. */
   | { type: "icons"; icons: readonly ReactNode[] }
+  /** Une grande icône, ou l'icône de l'app : un `svg` ou une `img`, à la même taille (D-854). */
   | { type: "icon"; icon: ReactNode };
 
 function Path({ icon, stops }: { icon: ReactNode; stops: readonly ChoiceStop[] }) {
@@ -73,7 +74,7 @@ function ChoiceDrawingView(props: ChoiceDrawingProps) {
           ))}
         </span>
       )}
-      {props.type === "icon" && <span className="grid size-7 place-items-center text-accent-text [&_svg]:size-6">{props.icon}</span>}
+      {props.type === "icon" && <span className="grid size-7 place-items-center text-accent-text [&_img]:size-6 [&_img]:object-contain [&_svg]:size-6">{props.icon}</span>}
     </span>
   );
 }

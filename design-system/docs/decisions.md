@@ -6441,3 +6441,53 @@
 - Options écartées : `TagGroup` (ni icône, ni mode, ni bouton) ; une question avant chaque retrait.
 - Compatibilité : nouveaux composants et options facultatives, 9.4.0.
 - Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Objets-v1.html ; stories de `AccessList`, `Acces`, `PageDunModule`.
+
+## D-851 — `valueText` remplace toujours la valeur
+- Date : 2026-12-23
+- Portée : `ProgressBar`
+- Décision : `valueText` passe avant la fraction et le pourcentage, à l'écran comme pour un lecteur d'écran.
+- Raison : D-586 le disait déjà ; avec `max` autre que 100, l'écran montrait « 2 / 5 » et le lecteur d'écran disait « 2 modules sur 5 ».
+- Options écartées : une option de plus pour choisir entre les deux.
+- Compatibilité : correction, 9.5.0.
+- Validation : demande de la session Alfred (lot A2) transmise par l'orchestration, choix socle-ui délégués par l'utilisateur ; page docs/validation/components/Reglages-ajustements-v1.html ; stories `AvancementEnClair`.
+
+## D-852 — Une liste en ligne se lit à l'ouverture du menu
+- Date : 2026-12-23
+- Portée : `SettingsPage` (`SettingSelectPart` : lignes `selects` et `place`)
+- Décision :
+  - `onOpen` part à chaque ouverture ; l'app décide de relire ou non.
+  - `options` contient déjà la valeur choisie. `isLoading` ajoute « Chargement… » après elle, sans la bloquer.
+  - Avec `onOpen`, le filtre est là dès l'ouverture : la liste s'allonge sans refaire le menu, ni perdre le focus ou la saisie.
+- Raison : ouvrir les Réglages ne doit pas interroger un service que l'utilisateur ne regarde pas.
+- Options écartées : lire toutes les listes à l'ouverture de la page ; une option « Plus de modèles… » qui ouvre une fenêtre ; un cache dans socle-ui (l'app a le sien).
+- Compatibilité : options facultatives, 9.5.0.
+- Validation : demande de la session Alfred (lot A2) transmise par l'orchestration, choix socle-ui délégués par l'utilisateur ; page docs/validation/components/Reglages-ajustements-v1.html ; stories `ListeLueALOuverture`.
+
+## D-853 — L'icône d'un élément se change sur sa tuile
+- Date : 2026-12-23
+- Portée : `IconButton`
+- Décision : `hue` donne au bouton la tuile de teinte de l'élément (D-676). Une action garde le bouton transparent.
+- Raison : dans la liste du menu, l'icône colorée fait reconnaître la page ; c'est la même tuile que dans les Modules.
+- Options écartées : une couleur libre (elle sort des huit teintes et du mode sombre) ; un nouveau composant (l'info-bulle, le clavier et la raison d'inactivité existent déjà ici) ; une bascule teintée (deux sens pour un fond).
+- Compatibilité : option facultative, 9.5.0.
+- Validation : demande de la session Alfred (lot A2) transmise par l'orchestration, choix socle-ui délégués par l'utilisateur ; page docs/validation/components/Reglages-ajustements-v1.html ; stories `TuileDUnElement`.
+
+## D-854 — L'app met sa propre icône
+- Date : 2026-12-23
+- Portée : `LinkChain`, `ChoiceDrawing`
+- Décision : la place d'une icône prend un `svg` ou une `img`, à la même taille. Un `svg` en `currentColor` suit la couleur de la place ; une `img` garde ses couleurs.
+- Raison : l'app se montre dans une voix à choisir ou dans une chaîne. Une `img` gardait sa taille d'origine et débordait.
+- Options écartées : une option `logo` à côté de `icon` ; livrer l'icône d'une app dans socle-ui.
+- Compatibilité : correction, 9.5.0.
+- Validation : demande de la session Alfred (lot A2) transmise par l'orchestration, choix socle-ui délégués par l'utilisateur ; page docs/validation/components/Reglages-ajustements-v1.html ; stories `IconeDeLApp` des deux composants.
+
+## D-855 — `fill` dans une rangée prend sa hauteur
+- Date : 2026-12-23
+- Portée : `Stack`
+- Décision :
+  - Une colonne `fill` posée dans un `Stack` en ligne s'étire sur toute la rangée, même quand la rangée prend la hauteur de son contenu.
+  - Son contenu part du haut : c'est l'usage prévu, celui des colonnes d'une page. `justify="center"` sur la colonne le centre.
+- Raison : la spec promettait « toute sa hauteur ». Une hauteur de 100 % sans hauteur de rangée annule l'étirement : le bloc restait petit, en haut, et `justify` ne pouvait rien.
+- Options écartées : centrer le contenu par défaut (une conversation commence en haut) ; retirer `h-full` partout (une zone qui défile n'est pas flex).
+- Compatibilité : correction, 9.5.0. Une rangée à hauteur fixe ne change pas.
+- Validation : demande de la session Alfred (lot A2) transmise par l'orchestration, choix socle-ui délégués par l'utilisateur ; page docs/validation/components/Reglages-ajustements-v1.html ; story `ColonneDansUneRangee`.

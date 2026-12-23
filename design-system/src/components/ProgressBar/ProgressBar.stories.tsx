@@ -78,3 +78,21 @@ export const SansLibelle: Story = {
     await expect(c.queryByText("3 tables sur 5")).toBeNull();
   },
 };
+
+/** `valueText` remplace la valeur affichée et lue, à 100 comme avec un autre `max` (D-586, D-851). */
+export const AvancementEnClair: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <ProgressBar label="Mises à jour" value={2} max={5} valueText="2 modules sur 5" />
+      <ProgressBar label="Copie" value={40} valueText="2 min restantes" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const updates = c.getByRole("progressbar", { name: "Mises à jour" });
+    await expect(updates).toHaveTextContent("2 modules sur 5");
+    await expect(updates).not.toHaveTextContent("2 / 5");
+    await expect(updates).toHaveAttribute("aria-valuetext", "2 modules sur 5");
+    await expect(c.getByRole("progressbar", { name: "Copie" })).toHaveTextContent("2 min restantes");
+  },
+};

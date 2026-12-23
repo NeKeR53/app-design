@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Bot, Folder, Globe, Pencil } from "../../icons";
 import { ThemePreview } from "../ThemePreview/ThemePreview";
 import { ChoiceDrawing } from "./ChoiceDrawing";
@@ -137,5 +137,34 @@ export const Etroit: Story = {
   ),
   play: async ({ canvasElement }) => {
     for (const r of within(canvasElement).getAllByRole("radio")) await expect(r.closest("label")!.getBoundingClientRect().width).toBeGreaterThanOrEqual(149);
+  },
+};
+
+/** Icône de l'app : un dessin à elle, en `svg` (il suit la couleur du texte) ou en `img` (il garde les siennes). */
+const Own = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 2 22 20H2z" />
+  </svg>
+);
+const OWN_SRC = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24"><path fill="#7c3aed" d="M12 2 22 20H2z"/></svg>')}`;
+
+/** L'icône de l'app dans sa tuile, en `svg` comme en `img`, à la taille des autres (D-854). */
+export const IconeDeLApp: Story = {
+  render: () => (
+    <Live
+      label="Voix"
+      start="own"
+      onChange={fn()}
+      options={[
+        { value: "own", label: "L'assistant", description: "Une voix grave", visual: <ChoiceDrawing type="icon" icon={<Own />} /> },
+        { value: "img", label: "Son image", description: "Une voix grave", visual: <ChoiceDrawing type="icon" icon={<img src={OWN_SRC} alt="" />} /> },
+        { value: "bot", label: "L'ordinateur", description: "Paul", visual: <ChoiceDrawing type="icon" icon={<Bot />} /> },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector("img")?.complete).toBe(true));
+    const sizes = [...canvasElement.querySelectorAll("[data-drawing] :is(svg, img)")].map((el) => el.getBoundingClientRect()).map((r) => [r.width, r.height]);
+    await expect(sizes).toEqual([[24, 24], [24, 24], [24, 24]]);
   },
 };

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent } from "storybook/test";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { Bot, FileArchive, Globe, Mic, Pencil, Plus, SquareTerminal } from "../../icons";
 import { LinkChain } from "./LinkChain";
 
@@ -76,5 +76,37 @@ export const Etats: Story = {
     await expect(add).toHaveBeenCalled();
     await userEvent.click(canvas.getByRole("button", { name: "Changer de disque" }));
     await expect(change).toHaveBeenCalled();
+  },
+};
+
+/** Icône de l'app : un dessin à elle, en `svg` (il suit la couleur du texte) ou en `img` (il garde les siennes). */
+const Own = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 2 22 20H2z" />
+  </svg>
+);
+const OWN_SRC = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24"><path fill="#7c3aed" d="M12 2 22 20H2z"/></svg>')}`;
+
+/** L'icône de l'app a la taille des autres, en `svg` comme en `img` (D-854). */
+export const IconeDeLApp: Story = {
+  render: () => (
+    <div className="max-w-3xl">
+      <LinkChain
+        label="L'assistant passe par le micro virtuel jusqu'à la réunion"
+        steps={[
+          [
+            { id: "svg", label: "L'assistant", icon: <Own /> },
+            { id: "img", label: "Son image", icon: <img src={OWN_SRC} alt="" /> },
+          ],
+          { id: "cable", label: "Micro virtuel", icon: <SquareTerminal /> },
+          { id: "call", label: "Votre réunion", icon: <Globe /> },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector("img")?.complete).toBe(true));
+    const sizes = [...canvasElement.querySelectorAll("[data-point] :is(svg, img)")].map((el) => el.getBoundingClientRect()).map((r) => [r.width, r.height]);
+    await expect(sizes).toEqual([[28, 28], [28, 28], [28, 28], [28, 28]]);
   },
 };

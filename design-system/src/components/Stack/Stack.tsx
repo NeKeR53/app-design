@@ -1,5 +1,5 @@
 /*
- * Pile de mise en page. Spec : Stack.spec.md. Décision : D-576.
+ * Pile de mise en page. Spec : Stack.spec.md. Décisions : D-576, D-855.
  * Une app pose ses blocs avec Stack, jamais avec ses propres classes ni son propre CSS.
  */
 import { createElement, type CSSProperties, type ReactNode, type Ref, memo, type MemoExoticComponent } from "react";
@@ -20,7 +20,7 @@ export interface StackProps {
   justify?: "start" | "center" | "end" | "between";
   /** En ligne : passe à la ligne quand la place manque. */
   wrap?: boolean;
-  /** Prend toute la place restante de son parent (flex 1, sans débordement) et toute sa hauteur. */
+  /** Prend toute la place restante de son parent (flex 1, sans débordement) et toute sa hauteur. Son contenu part du haut ; `justify="center"` le centre. */
   fill?: boolean;
   /** Défile verticalement quand le contenu dépasse. */
   scroll?: boolean;
@@ -106,7 +106,9 @@ function StackView({
         justify && justifyClass[justify],
         wrap && "flex-wrap",
         // h-full aussi en ligne : dans un parent qui n'est pas flex (zone qui défile), flex-1 ne donne aucune hauteur.
-        fill && "h-full min-h-0 flex-1 self-stretch",
+        fill && "socle-fill h-full min-h-0 flex-1 self-stretch",
+        // Dans une rangée, l'étirement suffit ; une hauteur en % l'annule quand la rangée n'a pas de hauteur fixe (D-855).
+        row && "[&>.socle-fill]:h-auto",
         scroll && "min-h-0 overflow-y-auto",
         height !== undefined && "min-h-0",
         height === "window" && "h-dvh",

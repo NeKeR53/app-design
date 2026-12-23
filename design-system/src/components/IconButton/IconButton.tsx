@@ -1,11 +1,12 @@
 /*
  * Adapté du starter Tailwind de React Aria (adobe/react-spectrum, starters/tailwind),
- * licence Apache 2.0. Spec : IconButton.spec.md. D-485 : élément bouton donné à l'app (`buttonRef`).
+ * licence Apache 2.0. Spec : IconButton.spec.md. D-485 : élément bouton donné à l'app (`buttonRef`). D-853 : `hue`.
  */
 import { useId, type CSSProperties, type ReactNode, type Ref } from "react";
 import { Button } from "react-aria-components/Button";
 import { ToggleButton } from "react-aria-components/ToggleButton";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
+import { hueStyle, type Hue } from "../../lib/hue";
 import { PendingSpinner } from "../../lib/pending";
 import { Tooltip } from "../Tooltip/Tooltip";
 
@@ -43,6 +44,11 @@ export interface IconButtonProps {
   activity?: "playing" | "recording";
   /** Niveau du signal, de 0 à 1, pour `activity="recording"` : anneau de 1 à 5 px. */
   level?: number;
+  /**
+   * L'icône est celle d'un élément, pas d'une action (D-853) : le bouton prend sa tuile de teinte, comme dans le menu et
+   * les listes. Neutre hors couleur `tinted`. Sans effet sur une bascule.
+   */
+  hue?: Hue;
 }
 
 /** Taille `--icon-btn` (D-035), rayon 8 px (D-036, D-040), une seule variante transparente (D-037) ; au survol, fond `--hover` et icône en `--accent-text` (D-476). */
@@ -54,6 +60,16 @@ const base = cx(
   "data-disabled:opacity-40 data-disabled:data-hovered:bg-transparent",
   focusRing,
 );
+/** Tuile de teinte (D-853) : le fond reste celui de la tuile ; le survol et la pression passent par un liseré. */
+const tile = cx(
+  buttonReset,
+  "socle-tile inline-grid size-(--icon-btn) shrink-0 cursor-default place-items-center rounded-md [&_svg]:size-4",
+  "transition-shadow duration-[var(--dur-fast)] ease-standard data-hovered:shadow-[0_0_0_2px_var(--selected)] data-pressed:shadow-[0_0_0_2px_var(--line-strong)]",
+  "data-disabled:opacity-40 [--spinner-fg:currentColor]",
+  // Hors de la tuile : sur une teinte, l'anneau ne se verrait pas.
+  "outline-none outline-focus data-focus-visible:outline-1 data-focus-visible:outline-solid data-focus-visible:outline-offset-2",
+);
+const tileInactive = "opacity-40 data-hovered:shadow-none data-pressed:shadow-none";
 /** Inactif avec une raison : rendu désactivé, sans survol ni pression, mais focusable. */
 const inactive = "opacity-40 data-hovered:bg-transparent data-hovered:text-fg-2 data-pressed:bg-transparent";
 /** En attente (D-107) : pas d'opacité de désactivation, pas de survol. */
@@ -61,7 +77,7 @@ const pending = "data-pending:opacity-100 data-pending:bg-transparent";
 /** Sélectionné : fond clair, qui fonce au survol (D-034). */
 const selected = "data-selected:bg-hover data-selected:text-fg data-selected:data-hovered:bg-selected data-selected:data-hovered:text-accent-text";
 
-export function IconButton({ icon, label, shortcut, onPress, isDisabled, disabledReason, isPending = false, isSelected, onChange, tooltipPlacement = "bottom", buttonRef, activity, level = 0 }: IconButtonProps) {
+export function IconButton({ icon, label, shortcut, onPress, isDisabled, disabledReason, isPending = false, isSelected, onChange, tooltipPlacement = "bottom", buttonRef, activity, level = 0, hue }: IconButtonProps) {
   const reasonId = useId();
   const off = Boolean(disabledReason);
   // Sans raccourci, l'info-bulle répète le nom accessible : on ne la relie pas par `aria-describedby`,
@@ -73,7 +89,7 @@ export function IconButton({ icon, label, shortcut, onPress, isDisabled, disable
   const ref = buttonRef ? { ref: buttonRef } : {};
   const button =
     isSelected === undefined ? (
-      <Button {...ref} aria-label={label} {...describedBy} className={cx(base, pending, off && inactive)} isPending={isPending} {...(onPress && !off ? { onPress } : {})} {...disabled}>
+      <Button {...ref} aria-label={label} {...describedBy} {...(hue ? { "data-hue": hue, ...hueStyle(hue) } : {})} className={hue ? cx(tile, off && tileInactive) : cx(base, pending, off && inactive)} isPending={isPending} {...(onPress && !off ? { onPress } : {})} {...disabled}>
         {isPending ? <PendingSpinner /> : activity === "playing" ? <span className="socle-pulse inline-grid place-items-center">{icon}</span> : icon}
       </Button>
     ) : (

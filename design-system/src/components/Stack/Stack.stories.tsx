@@ -96,3 +96,26 @@ export const Lignes: Story = {
     await expect(list.children).toHaveLength(2);
   },
 };
+
+/** Une colonne `fill` dans une rangée prend toute sa hauteur : son contenu part du haut, ou se centre par `justify` (D-855). */
+export const ColonneDansUneRangee: Story = {
+  render: () => (
+    <Stack direction="row" gap={16} data-test="rangee">
+      <Stack fill data-test="haut">
+        <Text>En haut</Text>
+      </Stack>
+      <Stack fill justify="center" data-test="centre">
+        <Text>Au centre</Text>
+      </Stack>
+      <div style={{ width: 80, height: 80 }} />
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = (name: string) => canvasElement.querySelector(`[data-test=${name}]`) as HTMLElement;
+    const row = box("rangee").getBoundingClientRect();
+    const text = (name: string) => (box(name).firstElementChild as HTMLElement).getBoundingClientRect();
+    await expect(box("haut").getBoundingClientRect().height).toBe(80);
+    await expect(text("haut").top).toBe(row.top);
+    await expect(Math.abs((text("centre").top + text("centre").bottom) / 2 - (row.top + row.bottom) / 2)).toBeLessThanOrEqual(0.5);
+  },
+};

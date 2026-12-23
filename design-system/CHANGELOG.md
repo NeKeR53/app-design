@@ -4,6 +4,20 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.5.0] — 2026-12-23
+
+Retours du premier essai des nouveaux Réglages dans une app (D-851 à D-855).
+
+### Ajouté
+- `SettingSelectPart` : `onOpen` et `isLoading`, pour lire une longue liste à l'ouverture du menu seulement (D-852). Avec `onOpen`, une partie sans option garde sa pastille.
+- `IconButton` : `hue`, l'icône d'un élément dans sa tuile de teinte, à cliquer (D-853).
+
+### Corrigé
+- `ProgressBar` : `valueText` remplace aussi la valeur affichée quand `max` n'est pas 100 (D-851).
+- `LinkChain` et `ChoiceDrawing` `icon` : une `img` de l'app a la taille des autres icônes (D-854).
+- `Stack` : une colonne `fill` dans une rangée sans hauteur fixe prend enfin toute la hauteur de la rangée. Son contenu part du haut ; `justify="center"` sur la colonne le centre (D-855).
+
+
 ## [9.4.0] — 2026-12-23
 
 Les objets des Réglages (D-846 à D-850). Même maquette, validée le 2026-12-23.

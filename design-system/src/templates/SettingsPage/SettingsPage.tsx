@@ -277,9 +277,16 @@ export interface SettingSelectPart {
   /** Nom du réglage, dans le nom accessible : « <valeur> : <label> ». */
   label: string;
   value: string | null;
-  /** Options, ou sections titrées. Sans option : la pastille disparaît. */
+  /** Options, ou sections titrées. Sans option ni `onOpen` : la pastille disparaît. */
   options: SettingMenuOption[] | SettingMenuSection[];
   onChange: Apply<string>;
+  /**
+   * À chaque ouverture du menu (D-852) : lire la liste à ce moment-là, jamais avant. `options` contient déjà la valeur
+   * choisie ; le reste s'ajoute à son arrivée. Le menu a toujours son filtre.
+   */
+  onOpen?: () => void;
+  /** La suite de la liste arrive (D-852) : « Chargement… » après les options connues, qui se choisissent déjà. */
+  isLoading?: boolean;
   /** Texte de la pastille sans valeur. Défaut : « Choisir… ». */
   placeholder?: string;
   /** Élément d'action en pied du menu, après un trait (« Choisir les modèles affichés… »). */

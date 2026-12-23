@@ -8,10 +8,12 @@ import {
   Fragment,
   createContext,
   isValidElement,
+  memo,
   useContext,
   useEffect,
   useRef,
   useState,
+  type MemoExoticComponent,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -38,6 +40,7 @@ import { Input } from "react-aria-components/Input";
 import { useFilter } from "react-aria-components/Autocomplete";
 import { Popover, PopoverContext } from "react-aria-components/Popover";
 import { Dialog as AriaDialog, DialogTrigger } from "react-aria-components/Dialog";
+import { Spinner } from "../Spinner/Spinner";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { useMessages, useSocle } from "../../provider/SocleProvider";
 import { cx } from "../../lib/cx";
@@ -121,7 +124,7 @@ function isPoint(anchor: DropdownMenuProps["anchor"]): anchor is MenuPoint {
   return Boolean(anchor) && typeof (anchor as MenuPoint).x === "number";
 }
 
-function MenuBody({ label, title, children, onClose, searchable }: { label: string; title?: string | undefined; children: ReactNode; onClose?: () => void; searchable?: boolean | undefined }) {
+function MenuBody({ label, title, children, onClose, searchable, isLoading = false }: { label: string; title?: string | undefined; children: ReactNode; onClose?: () => void; searchable?: boolean | undefined; isLoading?: boolean | undefined }) {
   const m = useMessages();
   const { contains } = useFilter({ sensitivity: "base" });
   const search = searchable ?? countItems(children) >= SEARCH_FROM;
@@ -130,7 +133,7 @@ function MenuBody({ label, title, children, onClose, searchable }: { label: stri
       aria-label={label}
       className="outline-none"
       {...(onClose ? { onClose, ...(search ? {} : { autoFocus: "first" as const }) } : {})}
-      {...(search ? { renderEmptyState: () => <div className="px-2.5 py-1.5 text-fg-3">{m.noResults}</div> } : {})}
+      {...(search ? { renderEmptyState: () => <div className="px-2.5 py-1.5 text-fg-3">{isLoading ? m.loading : m.noResults}</div> } : {})}
     >
       {children}
     </RACMenu>
@@ -236,16 +239,35 @@ export function PinnedMenu({
   trigger,
   label,
   placement,
+  onOpenChange,
+  searchable,
+  isLoading,
   children,
-}: Required<Pick<DropdownMenuProps, "trigger" | "label" | "placement">> & Pick<DropdownMenuProps, "children">) {
+}: Required<Pick<DropdownMenuProps, "trigger" | "label" | "placement">> & Pick<DropdownMenuProps, "children" | "onOpenChange" | "searchable"> & { isLoading?: boolean | undefined }) {
   return (
-    <LazyMenuTrigger trigger={trigger}>
+    <LazyMenuTrigger trigger={trigger} onOpenChange={onOpenChange}>
       <Popover placement={placement} shouldFlip={false} offset={4} containerPadding={8} className={popoverClass}>
-        <MenuBody label={label}>{children}</MenuBody>
+        <MenuBody label={label} searchable={searchable} isLoading={isLoading}>
+          {children}
+        </MenuBody>
       </Popover>
     </LazyMenuTrigger>
   );
 }
+
+/** Usage interne : la suite de la liste arrive (D-852). Après les éléments connus, avant l'action de pied. Non exporté par le paquet. */
+function MenuLoadingItemView() {
+  const m = useMessages();
+  return (
+    <RACMenuItem textValue={m.loading} isDisabled className={cx(itemClass, "text-fg-3 data-disabled:opacity-100")}>
+      <Spinner decorative />
+      {m.loading}
+    </RACMenuItem>
+  );
+}
+
+export const MenuLoadingItem: MemoExoticComponent<() => ReactNode> = memo(MenuLoadingItemView);
+MenuLoadingItem.displayName = "MenuLoadingItem";
 
 /**
  * Usage interne : action de pied d'un `PinnedMenu`, collée en bas de la liste qui défile, sous un trait. Elle reste

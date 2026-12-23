@@ -11,6 +11,7 @@ export interface ChainPoint {
   id: string;
   /** « Votre micro ». */
   label: string;
+  /** Icône, ou l'icône de l'app : un `svg` ou une `img`, à la même taille (D-854). */
   icon: ReactNode;
   /** `on` (défaut) : il marche. `off` : coupé. `missing` : pas là, en tirets. `error` : en panne. */
   state?: "on" | "off" | "missing" | "error";
@@ -39,7 +40,7 @@ function Point({ point }: { point: ChainPoint }) {
       <span
         aria-hidden
         className={cx(
-          "grid size-16 place-items-center rounded-lg [&_svg]:size-7",
+          "grid size-16 place-items-center rounded-lg [&_img]:size-7 [&_img]:object-contain [&_svg]:size-7",
           state === "missing" && "border-[1.5px] border-dashed border-fg-3 text-fg-2 group-data-hovered/point:border-accent-text group-data-hovered/point:text-accent-text",
           state === "error" && "bg-soft text-danger shadow-[inset_0_0_0_1.5px_var(--danger)]",
           (state === "on" || state === "off") && "bg-soft text-fg shadow-[inset_0_0_0_1px_var(--line-strong)]",

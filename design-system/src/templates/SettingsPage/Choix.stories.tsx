@@ -235,6 +235,82 @@ export const Modeles: Story = {
   },
 };
 
+/* ---------- Liste lue à l'ouverture ---------- */
+
+const readModels = fn(() => new Promise<void>((done) => setTimeout(done, 300)));
+
+/** La liste vient d'un service : elle se lit à la première ouverture. Le modèle actuel est déjà là. */
+function Online() {
+  const [model, setModel] = useState<Record<string, string | null>>({ write: "m-3", title: null });
+  const [state, setState] = useState<"unread" | "reading" | "read">("unread");
+  const known = [{ id: "m-3", label: "Modèle 3" }];
+  const all = Array.from({ length: 24 }, (_, i) => ({ id: `m-${i + 1}`, label: `Modèle ${i + 1}` }));
+  const read = () => {
+    if (state !== "unread") return;
+    setState("reading");
+    void readModels().then(() => setState("read"));
+  };
+  const part = (id: string, label: string, first: typeof known) => ({
+    id,
+    label,
+    value: model[id] ?? null,
+    options: state === "read" ? all : first,
+    onChange: (v: string) => setModel((s) => ({ ...s, [id]: v })),
+    onOpen: read,
+    isLoading: state === "reading",
+    footerAction: { label: "Changer de clé…", onPress: fn() },
+  });
+  return (
+    <Frame label="Modèles" glyph={I.chip}>
+      {[
+        {
+          id: "online",
+          settings: [
+            { type: "place", id: "write", label: "Résumer et rédiger", icon: I.pen, value: "online", places: PLACES, onChange: fn(), detail: { type: "menu", menu: part("write", "Modèle de rédaction", known) } },
+            { type: "selects", id: "title", label: "Pour donner un titre", selects: [part("title", "Modèle des titres", [])] },
+          ],
+        },
+      ]}
+    </Frame>
+  );
+}
+
+/**
+ * `onOpen` : rien n'est lu avant l'ouverture ; le menu montre le modèle actuel et « Chargement… », puis la liste arrive
+ * dans le même menu, le filtre garde le focus et la saisie (D-852).
+ */
+export const ListeLueALOuverture: Story = {
+  render: () => <Online />,
+  play: async ({ canvasElement }) => {
+    readModels.mockClear();
+    const c = within(canvasElement);
+    const body = within(document.body);
+    // Sans option encore lue, la pastille reste.
+    await waitFor(() => expect(c.getByRole("button", { name: "Choisir… : Modèle des titres" })).toBeVisible());
+    await expect(readModels).not.toHaveBeenCalled();
+    await userEvent.click(c.getByRole("button", { name: "Modèle 3 : Modèle de rédaction" }));
+    const menu = await body.findByRole("menu");
+    await expect(readModels).toHaveBeenCalledOnce();
+    await expect(within(menu).getByRole("menuitemradio", { name: "Modèle 3" })).toHaveAttribute("aria-checked", "true");
+    await expect(within(menu).getByText("Chargement…")).toBeInTheDocument();
+    const filter = body.getByRole("searchbox", { name: "Filtrer le menu" });
+    await waitFor(() => expect(filter).toHaveFocus());
+    await userEvent.keyboard("24");
+    // La saisie d'avant la réponse trouve ce que la réponse apporte.
+    const last = await within(menu).findByRole("menuitemradio", { name: "Modèle 24" });
+    await expect(filter).toHaveFocus();
+    await expect(filter).toHaveValue("24");
+    await expect(within(menu).queryByText("Chargement…")).toBeNull();
+    await userEvent.click(last);
+    await waitFor(() => expect(c.getByRole("button", { name: "Modèle 24 : Modèle de rédaction" })).toBeVisible());
+    // L'autre menu a la liste déjà lue : l'app décide de relire ou non.
+    await userEvent.click(c.getByRole("button", { name: "Choisir… : Modèle des titres" }));
+    await waitFor(() => expect(within(body.getByRole("menu")).getAllByRole("menuitemradio")).toHaveLength(24));
+    await expect(readModels).toHaveBeenCalledOnce();
+    await userEvent.keyboard("{Escape}");
+  },
+};
+
 /* ---------- Place d'un travail ---------- */
 
 const PLACES = [

@@ -21,6 +21,7 @@ Ne pas l'utiliser pour :
 | `label` | `string` | — (obligatoire) | Ce que montre la chaîne, en une phrase, états compris. |
 | `steps` | `(ChainPoint \| ChainPoint[])[]` | — (obligatoire) | 2 à 4 étapes, de la source à l'arrivée ; un tableau de 2 ou 3 points : plusieurs entrées. |
 | `isActive` | `boolean` | `false` | Quelque chose passe en ce moment : les tirets avancent. |
+| `ChainPoint.icon` | `ReactNode` | — (obligatoire) | Une icône, ou l'icône de l'app (D-854), 28 px : un `svg` en `currentColor` suit la couleur du point ; une `img` garde ses couleurs, lisibles en clair et en sombre. |
 | `ChainPoint.state` | `"on" \| "off" \| "missing" \| "error"` | `on` | Il marche ; il est coupé ; il n'est pas là (tirets) ; il est en panne (rouge). |
 | `ChainPoint.onPress` | `() => void` | aucune | Le point est un bouton : « Ajouter un disque ». |
 | `ChainPoint.action` | `{ label, icon, onPress }` | aucune | Petit bouton, à droite du nom : « Changer de disque ». |
@@ -62,7 +63,7 @@ Contenu (`content`) de la première section d'une rubrique, avant les interrupte
 `IconButton`, bouton de React Aria.
 
 ## Décisions
-D-839
+D-839, D-854
 
 ## Questions ouvertes
 Aucune.

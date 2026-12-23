@@ -11,7 +11,7 @@ Ne pas l'utiliser pour :
 
 ## Anatomie
 1. Libellé (obligatoire), au-dessus, `--fs-sm`, `--fg-2`.
-2. Valeur (facultative), à droite du libellé, `--fg-3`, chiffres tabulaires : « 60 % » ou « 18 / 30 ».
+2. Valeur (facultative), à droite du libellé, `--fg-3`, chiffres tabulaires : « 60 % », « 18 / 30 », ou `valueText`.
 3. Rail de 4 px (obligatoire), `--field`, rayon plein (D-164).
 4. Remplissage, `--accent` par défaut.
 
@@ -31,7 +31,7 @@ Ne pas l'utiliser pour :
 | `showValue` | `boolean` | `true` | Affiche la valeur. |
 | `tone` | `"accent" \| "warning" \| "danger" \| "running"` | `"accent"` | Ton du remplissage. `running` : un travail en cours, de la couleur du statut « au travail » (D-496). |
 | `hideLabel` | `boolean` | `false` | Barre seule, sans ligne de libellé ni valeur : dans une ligne ou une cellule qui nomme déjà la tâche. Le libellé reste le nom accessible (D-586). |
-| `valueText` | `string` | — | Avancement dit en clair (« 3 tables sur 5 ») ; remplace la valeur affichée et lue (D-586). |
+| `valueText` | `string` | — | Avancement dit en clair (« 3 tables sur 5 ») ; remplace la valeur affichée et lue, quel que soit `max` (D-586, D-851). |
 
 ## Exclus
 - Pas de barre circulaire, pas de segments, pas de texte dans la barre.
@@ -45,6 +45,7 @@ Déterminée ; indéterminée (un segment de 30 % défile) ; terminée (100 %).
 |---|---|---|
 | Valeur en % à droite ; rail de 4 px (D-164) | verrouillé | `ParDefaut` |
 | `max` autre que 100 : « 18 / 30 », annoncé « 18 sur 30 » | verrouillé | `Fraction` |
+| `valueText` remplace la valeur, affichée et lue, quel que soit `max` (D-851) | verrouillé | `AvancementEnClair` |
 | Valeur hors bornes ramenée entre 0 et `max` | verrouillé | `Bornes` |
 | Sans valeur : indéterminée, segment qui défile, fixe et à demi opaque si animations réduites | verrouillé | `Indeterminee` |
 | Changement de valeur : largeur animée en `--dur-slow` | verrouillé | `Tons` |
@@ -59,7 +60,7 @@ Le texte suit la densité ; le rail garde 4 px.
 Non focusable.
 
 ## Accessibilité
-`role="progressbar"` (React Aria), `aria-label` = `label`, `aria-valuenow`, `aria-valuemax`, `aria-valuetext` (« 60 % » ou « 18 sur 30 », dictionnaire `progressOf`, D-089). Remplissage accent : contraste 3:1 sur `--field`.
+`role="progressbar"` (React Aria), `aria-label` = `label`, `aria-valuenow`, `aria-valuemax`, `aria-valuetext` (« 60 % » ou « 18 sur 30 », dictionnaire `progressOf`, D-089 ; ou `valueText`). Remplissage accent : contraste 3:1 sur `--field`.
 
 ## Taille d'écran
 Prend toute la largeur de son conteneur.
@@ -74,7 +75,7 @@ Panneau de détail, ligne de réglage, carte de tâche, notification. Jamais dan
 Ne contient rien d'autre. Peut suivre un `Badge`.
 
 ## Décisions
-D-014, D-084, D-089, D-164, D-496, D-586
+D-014, D-084, D-089, D-164, D-496, D-586, D-851
 
 ## Questions ouvertes
 Aucune.
