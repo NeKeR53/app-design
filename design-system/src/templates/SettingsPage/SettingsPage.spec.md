@@ -24,7 +24,7 @@ Ne pas l'utiliser pour :
    2. groupes, séparés par un trait ; titre de groupe facultatif ;
    3. rubriques : icône (obligatoire) et libellé, `aria-current="page"` sur la rubrique courante ;
    4. lien externe en pied (facultatif), avec la flèche externe.
-2. Contenu (`content`, obligatoire), défile seul. Pour une rubrique pleine (D-644), seulement le contenu de l'app, sur `--surface`, avec la marge des autres rubriques (D-671) ; sinon, sur le fond en retrait `--surface-inset`, dans une colonne centrée bornée (`--settings-column`, D-673 ; `--settings-column-wide` pour une rubrique `wide`, D-681) :
+2. Contenu (`content`, obligatoire), défile seul. Sur le fond en retrait `--surface-inset`, dans une colonne centrée bornée (`--settings-column`, D-673 ; `--settings-column-wide` pour une rubrique `wide`, D-681). Une rubrique pleine (D-644) garde ce fond et l'en-tête, puis donne le reste de la hauteur au contenu de l'app (D-824). Sinon :
    1. en-tête centré (D-675) : tuile de la rubrique (`--tile-lg`, teintée par `hue` en `tinted`, D-676), titre (`h2`), intro (facultative), état (facultatif, `status`) ou progression (facultative, `progress`, D-677) ;
    2. sections : titre (`h3`, facultatif) et actions de section (facultatives, `ActionBar` zone `section`) au-dessus d'un groupe arrondi (`--surface-group`) qui porte les lignes ; description (facultative) en note sous le groupe (D-673) ;
    3. repli « Avancé » (facultatif, `Accordion`), en bas, qui contient les sections `advanced` (D-643) ;
@@ -55,7 +55,7 @@ Ne pas l'utiliser pour :
 | `count` | `number` | aucun | Compteur gris de l'entrée du menu (« 99+ » au-delà de 99), comme `Sidebar` (D-044). Jamais dans l'en-tête de la rubrique (D-680). |
 | `wide` | `boolean` | `false` | Rubrique large (D-681) : la colonne des îlots prend `--settings-column-wide` au lieu de `--settings-column`. Pour une section qui porte un `Table` de plusieurs colonnes. L'en-tête reste centré. |
 | `sections` | `SettingsSection[]` | — (obligatoire) | Les sections du contenu. |
-| `content` | `ReactNode` | aucun | Rubrique pleine (D-644) : un contenu qui prend toute la zone de la rubrique, à la place des sections et du titre visible. `ListPage`, ou `Workspace` avec la liste au centre et un `Drawer` à droite (la fiche de l'élément choisi). Il porte son titre et défile seul. |
+| `content` | `ReactNode` | aucun | Rubrique pleine (D-644) : un contenu qui prend toute la zone de la rubrique, à la place des sections, sous l'en-tête de la rubrique (D-824). `ListPage`, ou `Workspace` avec la liste au centre et un `Drawer` à droite (la fiche de l'élément choisi). Il n'écrit pas de titre et défile seul. |
 | `isLoading` | `boolean` | `false` | Squelettes à la place des sections (D-209). |
 | `hasError` | `boolean` | `false` | Message d'erreur à la place des sections (D-209). |
 | `onRetry` | `() => void` | aucun | Bouton « Réessayer » du message d'erreur. |
@@ -139,7 +139,7 @@ Aucune variante visuelle : toutes les apps ont les îlots (D-673). Le conteneur 
 - Îlots (D-673) : la colonne du contenu est centrée et bornée ; sur une large fenêtre, le fond en retrait l'entoure. Une section sans ligne n'a pas de groupe : son titre, sa description puis son contenu.
 - Même colonne partout (D-702) : rubrique en îlots ou pleine, courte ou longue, la colonne a la même largeur et le même centre ; la place de la barre de défilement est réservée. Seule une rubrique `wide` s'élargit. L'app garde `SettingsPage` monté d'une rubrique à l'autre : la navigation garde alors sa position de défilement. Story `MemeColonne`.
 - Parcours (`step`, `progress`, D-677) : l'app calcule l'état de chaque étape et la progression ; le gabarit ne déduit rien. Une étape dont l'app ne connaît pas l'état ne s'affiche pas.
-- Rubrique pleine (`content`, D-644) : le contenu occupe toute la zone, sans titre de rubrique visible (le `h2` reste pour les lecteurs d'écran ; en étroit, il est affiché avec le retour aux rubriques). Les sections de la rubrique sont ignorées. La recherche de la navigation la trouve par son libellé et ses mots-clés. Une `ListPage` y prend la marge des autres rubriques (`--settings-pad`, 16 px en étroit) : son titre tombe à la place du titre d'une rubrique, sa barre d'outils, son tableau et son pied gardent la marge ; rien ne touche les bords (D-671). Story `RubriquePleine`.
+- Rubrique pleine (`content`, D-644, D-824) : le même fond et le même en-tête que les autres rubriques (tuile, titre, état) ; le contenu occupe le reste de la hauteur et défile seul. Les sections de la rubrique sont ignorées. La recherche de la navigation la trouve par son libellé et ses mots-clés. Une `ListPage` y prend la marge des autres rubriques (`--settings-pad`, 16 px en étroit) et n'écrit pas son titre ; ses actions vont au bout de sa barre d'outils ; rien ne touche les bords (D-671). Un `Workspace` y laisse voir le fond de la rubrique. Story `RubriquePleine`.
 - Un `Table` ou une `List` dans le contenu d'une section garde la marge de la rubrique, aligné sur le titre de la section ; `joined` est sans effet (D-671). Stories `TableauDansUneSection`, `TableauDansUneSectionEtroite`.
 - Aucune animation propre.
 

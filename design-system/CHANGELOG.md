@@ -4,6 +4,10 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [8.1.0] — 2026-12-23
+
+- `SettingsPage` : une rubrique pleine (`content`) a le fond et l'en-tête des autres rubriques. Une `ListPage` posée là n'écrit plus son titre, et ses actions vont au bout de sa barre d'outils (D-824).
+
 ## [8.0.0] — 2026-12-23
 
 Nouvelle direction : carrée, aérée, un dessin avant un texte, aucun titre répété, aucun texte de remplissage (`docs/principles.md`). Maquette validée le 2026-12-22 (D-740 à D-823).

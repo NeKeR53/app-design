@@ -1153,9 +1153,9 @@ export const NomEcritUneFois: Story = {
 };
 
 /**
- * `content` d'une rubrique (D-644) : une liste qu'on cherche prend toute la zone de la rubrique, avec son propre
- * titre ; le gabarit ne dessine pas le sien (gardé pour les lecteurs d'écran). La recherche des rubriques la trouve
- * par son nom et ses mots-clés.
+ * `content` d'une rubrique (D-644) : une liste qu'on cherche prend toute la zone, sous le même en-tête et sur le même
+ * fond que les autres rubriques (D-824) ; la liste n'écrit pas de titre, ses actions vont au bout de sa barre d'outils.
+ * La recherche des rubriques la trouve par son nom et ses mots-clés.
  */
 export const RubriquePleine: Story = {
   render: () => (
@@ -1166,27 +1166,33 @@ export const RubriquePleine: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     // Une rubrique à sections a son en-tête centré (D-675) ; la marge de la rubrique pleine est `--settings-pad` (D-671).
-    await c.findByRole("region", { name: "Général" });
+    const general = await c.findByRole("region", { name: "Général" });
     const pad = Number.parseFloat(getComputedStyle(canvasElement).getPropertyValue("--settings-pad"));
     await expect(pad).toBeGreaterThan(20);
+    const inset = getComputedStyle(general).backgroundColor;
+    const head = within(general).getByRole("heading", { name: "Général", level: 2 }).getBoundingClientRect();
     await userEvent.click(c.getByRole("button", { name: "Modules" }));
-    // La liste et sa recherche sont là ; la rubrique garde son nom pour les lecteurs d'écran.
+    // La liste, sa recherche et ses actions sont là.
     const region = await c.findByRole("region", { name: "Modules" });
     await waitFor(() => expect(within(region).getByText("Réunions")).toBeVisible());
     await expect(within(region).getByRole("search")).toBeInTheDocument();
-    // Un seul titre visible : celui de la liste.
-    const visible = [...region.querySelectorAll("h1, h2")].filter((e) => !e.classList.contains("sr-only"));
-    await expect(visible.map((e) => e.textContent)).toEqual(["Modules"]);
-    // La liste prend toute la hauteur de la zone.
+    // Un seul titre : celui de la rubrique, à la même place que dans les autres (D-824).
+    await expect([...region.querySelectorAll("h1, h2")].map((e) => e.textContent)).toEqual(["Modules"]);
+    const title = within(region).getByRole("heading", { name: "Modules", level: 2 }).getBoundingClientRect();
+    await expect(Math.round(title.top)).toBe(Math.round(head.top));
+    await expect(Math.abs(title.left + title.width / 2 - (head.left + head.width / 2))).toBeLessThan(1);
+    // Le même fond d'un bord à l'autre : aucune surface posée entre la rubrique et le tableau.
+    await expect(getComputedStyle(region).backgroundColor).toBe(inset);
+    const table = within(region).getByRole("grid").closest<HTMLElement>("[data-edge-content]")!;
+    for (let el = table.parentElement!; el !== region; el = el.parentElement!) {
+      await expect(getComputedStyle(el).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    }
+    // La liste prend toute la hauteur de la zone, avec la marge de la rubrique (D-671) dans la colonne commune (D-702).
     await expect(region.getBoundingClientRect().height).toBeGreaterThan(400);
-    // La marge de la rubrique (D-671), dans la colonne commune (D-702) : le titre et le tableau ne touchent pas ses bords.
     const zone = region.querySelector(":scope > div")!.getBoundingClientRect();
-    const title = within(region).getByRole("heading", { name: "Modules", level: 1 }).getBoundingClientRect();
-    await expect(Math.round(title.left - zone.left)).toBe(Math.round(pad));
-    // Le tableau s'aligne sur le titre, avec la même marge à droite.
-    const table = within(region).getByRole("grid").closest<HTMLElement>("[data-edge-content]")!.getBoundingClientRect();
-    await expect(Math.round(table.left)).toBe(Math.round(title.left));
-    await expect(Math.round(zone.right - table.right)).toBe(Math.round(title.left - zone.left));
+    const box = table.getBoundingClientRect();
+    await expect(Math.round(box.left - zone.left)).toBe(Math.round(pad));
+    await expect(Math.round(zone.right - box.right)).toBe(Math.round(pad));
   },
 };
 

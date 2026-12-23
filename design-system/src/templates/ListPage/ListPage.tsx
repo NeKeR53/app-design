@@ -454,9 +454,13 @@ export function ListPage<Row extends { id: string }>({
   const headerActions = isForbidden ? [] : isEmpty ? actions.map((a) => (a.primary ? { ...a, isHidden: true } : a)) : actions;
   // La barre du haut de l'app reçoit les actions quand elle le permet : la page n'a plus d'en-tête, son titre est
   // déjà dans la barre du haut (D-561).
-  // Dans une rubrique pleine de SettingsPage, le titre tombe à la hauteur de celui des autres rubriques (D-671).
+  // Dans une rubrique pleine de SettingsPage, la rubrique a déjà son en-tête (D-824) : pas de titre ici, et les actions
+  // vont au bout de la barre d'outils.
   const inSettings = useContext(SettingsZoneContext);
   const { hosted: inTopBar, local: bandActions } = useTopBarActions(headerActions, { subject: title, onError: onActionError, onDone: onActionDone });
+  const settingsActions = inSettings && !inTopBar && headerActions.some((a) => !a.isHidden) && (
+    <ActionBar zone="toolbar" actions={headerActions} subject={title} {...(onActionError ? { onError: onActionError } : {})} {...(onActionDone ? { onDone: onActionDone } : {})} />
+  );
   const stateLabel = (id: string) => states?.labels?.[id] ?? stateColumn?.statuses?.[id]?.label ?? id;
   const activeState = stateId === undefined ? undefined : activeFilters[stateId];
   const terms = [...query.split(/\s+/).filter(Boolean), ...(activeState ? [stateLabel(activeState)] : []), ...filters.flatMap((f) => f.options.filter((o) => o.id === activeFilters[f.id]).map((o) => o.label))];
@@ -736,7 +740,7 @@ export function ListPage<Row extends { id: string }>({
           </BandContext.Provider>
         </span>
       </div>
-    ) : search || filters.length || columnsMenu || sortMenu || (inTopBar && bandActions.some((a) => !a.isHidden)) ? (
+    ) : search || filters.length || columnsMenu || sortMenu || settingsActions || (inTopBar && bandActions.some((a) => !a.isHidden)) ? (
       // Sous un `TopBarActionsProvider` (D-575) : bandeau gris de `AppShell contentBar` (D-533), recherche et filtres à
       // gauche, actions du contenu à droite (D-553). Sinon, la barre d'outils habituelle.
       <div
@@ -775,10 +779,11 @@ export function ListPage<Row extends { id: string }>({
               <ActionBar zone="toolbar" actions={bandActions} subject={title} {...(onActionError ? { onError: onActionError } : {})} {...(onActionDone ? { onDone: onActionDone } : {})} />
             </BandContext.Provider>
           </span>
-        ) : sortMenu || columnsMenu ? (
+        ) : sortMenu || columnsMenu || settingsActions ? (
           <span className="ms-auto flex items-center gap-1">
             {sortMenu}
             {columnsMenu}
+            {settingsActions}
           </span>
         ) : null}
       </div>
@@ -849,8 +854,8 @@ export function ListPage<Row extends { id: string }>({
 
   return (
     <div className="socle-box relative flex h-full min-h-0 flex-col font-sans text-md text-fg" data-dragging={showDrop || undefined} {...dropProps}>
-      {!inTopBar && (
-        <header className={cx("flex flex-wrap items-start gap-3 pb-2", inSettings ? "px-(--settings-zone-pad) pt-5" : "px-(--pad) pt-(--pad)")}>
+      {!inTopBar && !inSettings && (
+        <header className="flex flex-wrap items-start gap-3 px-(--pad) pt-(--pad) pb-2">
           <div className="min-w-0 flex-1">
             <h1 className="m-0 text-lg font-heading">{title}</h1>
           </div>
@@ -859,6 +864,8 @@ export function ListPage<Row extends { id: string }>({
           )}
         </header>
       )}
+      {/* Sans barre d'outils (chargement, liste vide), les actions des Réglages gardent leur place. */}
+      {settingsActions && (firstLoad || isEmpty) && <div className="flex justify-end px-(--settings-zone-pad) pb-2">{settingsActions}</div>}
       {isForbidden ? (
         <EmptyState
           variant="forbidden"
@@ -887,7 +894,7 @@ export function ListPage<Row extends { id: string }>({
           </div>
         ) : (
           <>
-            {!firstLoad && toolbar && <div className={cx("py-2", inSettings ? "px-(--settings-zone-pad)" : "px-(--pad)")}>{toolbar}</div>}
+            {!firstLoad && toolbar && <div className={inSettings ? "px-(--settings-zone-pad) pb-2" : "px-(--pad) py-2"}>{toolbar}</div>}
             {stateBar && <div className={cx("shrink-0 pt-1 pb-3", inSettings ? "px-(--settings-zone-pad)" : "px-(--pad)")}>{stateBar}</div>}
             {/* Dans une rubrique pleine, la marge des autres rubriques (D-671) : rien ne touche les bords. */}
             <div ref={listRef} className={cx("flex min-h-0 flex-1 flex-col", inSettings ? "px-(--settings-zone-pad)" : "px-[calc(var(--pad)-6px)]")}>

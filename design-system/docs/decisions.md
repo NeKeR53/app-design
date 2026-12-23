@@ -6138,3 +6138,16 @@
 - Raison : la fenêtre détachée des conversations d'Alfred n'avait plus que la hauteur de son contenu depuis le retrait du CSS de l'app.
 - Options écartées : une hauteur posée par l'app ; un `AppShell` vide.
 - Validation : correction d'un défaut. Story `TouteLaFenetre`.
+
+## D-824 — Une rubrique pleine ressemble aux autres
+- Date : 2026-12-23
+- Portée : SettingsPage (`content` d'une rubrique, D-644), ListPage et Workspace posés dans cette rubrique
+- Décision :
+  - Une rubrique pleine a le fond en retrait (`--surface-inset`) et l'en-tête centré (tuile, titre, état) des autres rubriques. Le contenu prend le reste de la hauteur et défile seul.
+  - Une `ListPage` posée là n'écrit plus son titre. Ses actions vont au bout de sa barre d'outils ; elles gardent cette place pendant le chargement et sur une liste vide.
+  - Un `Workspace` posé là laisse voir le fond de la rubrique au centre ; sa zone droite garde le sien.
+- Remplace : D-644, pour le titre invisible du gabarit ; D-671, pour la place du titre de la liste ; D-673, pour le fond `--surface` d'une rubrique pleine.
+- Raison : dans Alfred, « Skills » et « Comptes et clés » montraient deux bandes grises de chaque côté de la colonne, sans l'icône des autres rubriques. La colonne bornée (D-702) avait laissé voir la modale derrière.
+- Options écartées : étendre `--surface` sur toute la zone (les bandes partent, la rubrique reste différente) ; un titre dans la liste en plus de celui de la rubrique.
+- Compatibilité : seul le rendu change. Version mineure.
+- Validation : demande de l'orchestrateur pour Alexandre, 2026-12-23, à confirmer par Alexandre. Story `RubriquePleine`.

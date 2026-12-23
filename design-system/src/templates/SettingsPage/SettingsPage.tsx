@@ -259,8 +259,8 @@ export interface SettingsCategory {
   /**
    * Rubrique pleine (D-644) : un contenu qui prend toute la zone de la rubrique, à la place des sections. Pour une
    * liste qu'on cherche et qui ouvre une fiche : `ListPage`, ou un `Workspace` avec la liste au centre et un `Drawer`
-   * à droite. Il porte son propre titre (l'en-tête de `ListPage`) et défile seul. Il a la marge des autres rubriques,
-   * et son titre tombe à la même hauteur (D-671).
+   * à droite. Il défile seul, sous l'en-tête de la rubrique, avec la marge des autres (D-671) ; il n'écrit pas de titre
+   * (D-824).
    */
   content?: ReactNode;
   /** Squelettes à la place des sections (D-209). */
@@ -1274,6 +1274,7 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, footerLink
 
   const showNav = !narrow || view === "nav";
   const showContent = !narrow || view === "content";
+  const back = narrow ? <IconButton icon={<ChevronLeft />} label={m.backToSections} onPress={() => setView("nav")} /> : null;
 
   return (
     <div
@@ -1329,24 +1330,19 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, footerLink
         </nav>
       )}
       {showContent && current?.content !== undefined && (
-        // Rubrique pleine (D-644) : le contenu prend toute la zone ; le titre reste pour les lecteurs d'écran, et en
-        // étroit pour le retour aux rubriques.
-        <section ref={contentRef} aria-labelledby={titleId} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden [scrollbar-gutter:stable]">
-          <h2
-            id={titleId}
-            className={cx(
-              "m-0 flex items-center gap-1.5 text-lg font-heading [overflow-wrap:anywhere]",
-              narrow ? "shrink-0 px-4 pt-3 pb-2" : "sr-only",
-            )}
-          >
-            {narrow && <IconButton icon={<ChevronLeft />} label={m.backToSections} onPress={() => setView("nav")} />}
-            {current.label}
-          </h2>
-          {/* La marge des autres rubriques (D-671) : une `ListPage` posée ici la prend pour son titre, sa barre d'outils
-              et sa liste ; rien ne touche les bords. Même colonne centrée que les îlots (D-702) : changer de rubrique ne
-              décale rien, barre de défilement comprise. */}
+        // Rubrique pleine (D-644) : le même fond et le même en-tête que les autres (D-824) ; le contenu prend le reste de
+        // la hauteur et défile seul.
+        <section ref={contentRef} aria-labelledby={titleId} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface-inset [scrollbar-gutter:stable]">
+          {/* La marge des autres rubriques (D-671) : une `ListPage` posée ici la prend pour sa barre d'outils et sa liste ;
+              rien ne touche les bords. Même colonne centrée que les îlots (D-702) : changer de rubrique ne décale rien,
+              barre de défilement comprise. */}
           <div className={cx("mx-auto flex min-h-0 w-full max-w-(--settings-column) min-w-0 flex-1 flex-col", narrow ? "[--settings-zone-pad:16px]" : "[--settings-zone-pad:var(--settings-pad)]")}>
-            <SettingsZoneContext.Provider value={true}>{current.content}</SettingsZoneContext.Provider>
+            <div className={cx("shrink-0 px-(--settings-zone-pad)", narrow ? "pt-3" : "pt-7")}>
+              <CategoryHeader category={current} titleId={titleId} back={back} />
+            </div>
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <SettingsZoneContext.Provider value={true}>{current.content}</SettingsZoneContext.Provider>
+            </div>
           </div>
         </section>
       )}
@@ -1363,7 +1359,7 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, footerLink
             <CategoryHeader
               category={current}
               titleId={titleId}
-              back={narrow ? <IconButton icon={<ChevronLeft />} label={m.backToSections} onPress={() => setView("nav")} /> : null}
+              back={back}
             />
             <CategoryBody category={current} narrow={narrow} />
           </div>

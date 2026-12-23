@@ -25,6 +25,7 @@ import {
 import { createPortal } from "react-dom";
 import { useMessages, useStoredState } from "../../provider/SocleProvider";
 import { cx, nativeFocusRing } from "../../lib/cx";
+import { SettingsZoneContext } from "../../lib/edgeZone";
 import { MOTION_EASE, prefersLessMotion } from "../../lib/listMotion";
 import { usePointerDrag } from "../../lib/pointerDrag";
 import { Plus, X, ZoneBottom, ZoneRight } from "../../icons";
@@ -154,6 +155,8 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
   // Contenu sans cadre sous AppShell (`contentFrame="none"`, D-608) : la marge `--pad` autour des blocs du centre ; les
   // zones restent accolées, à filets.
   const pad = useContext(JoinedPadContext);
+  // Dans une rubrique pleine des Réglages, le fond est celui de la rubrique (D-824).
+  const inSettings = useContext(SettingsZoneContext);
 
   // Taille du Workspace lue par un ResizeObserver, jamais pendant le rendu (D-570) : bornes des zones et zone flottante.
   const rootRef = useRef<HTMLDivElement>(null);
@@ -209,7 +212,7 @@ function WorkspaceView({ id, children }: WorkspaceProps) {
         ref={rootRef}
         data-workspace=""
         // Sous un contenu sans cadre, le Workspace recouvre la marge `--pad` de la zone : ses zones touchent les bords.
-        className={cx("relative flex min-h-0 min-w-0 overflow-hidden bg-surface", pad ? "-m-(--pad) h-[calc(100%_+_2*var(--pad))]" : "h-full")}
+        className={cx("relative flex min-h-0 min-w-0 overflow-hidden", !inSettings && "bg-surface", pad ? "-m-(--pad) h-[calc(100%_+_2*var(--pad))]" : "h-full")}
       >
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <ZoneFrame zone={zones.center ?? { placement: "center", label: "", header: false }} inset={pad ? "p-(--pad)" : undefined} />
@@ -293,6 +296,7 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose, sett
     }
   };
   const center = zone.placement === "center";
+  const inSettings = useContext(SettingsZoneContext);
   return (
     <section
       ref={frameRef}
@@ -303,7 +307,8 @@ function ZoneFrame({ zone, width, height, floating = false, inset, onClose, sett
       onKeyDown={onKeyDown}
       style={center ? undefined : style}
       className={cx(
-        "flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface",
+        "flex min-h-0 min-w-0 flex-col overflow-hidden",
+        !(center && inSettings) && "bg-surface",
         center && "flex-1",
         inset,
         zone.placement === "bottom" && "shrink-0",
