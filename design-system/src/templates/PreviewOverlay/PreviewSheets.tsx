@@ -5,32 +5,24 @@
  */
 import { type KeyboardEvent, type MemoExoticComponent, type ReactNode, memo, useEffect, useRef } from "react";
 import { useMedia } from "../../lib/media";
-import { useMessages } from "../../provider/SocleProvider";
-import { type PreviewOverlayImage, SheetImage } from "./SheetImage";
+import { Sheet, type SheetPlace } from "./Sheet";
+import type { PreviewSheet } from "./sheetTypes";
+import { isPhoto, SheetPhoto } from "./SheetPhoto";
+import { scrollFront } from "./scrollFront";
 import { SheetsPresentation } from "./SheetsPresentation";
-
-/** Un contenu à lire : un courriel, un ticket, un plan, un calendrier. La feuille ne sait pas lequel. */
-export interface PreviewSheet {
-  id: string;
-  title: string;
-  /** Petite ligne au-dessus du titre : « Claire Fournier, aujourd'hui à 16:52 ». En direct : `MeetingTime`. */
-  caption?: ReactNode;
-  /** Image à juger : la feuille s'élargit si elle est seule. */
-  image?: PreviewOverlayImage;
-  /** Vignette de la bande en présentation, plus légère que l'image. Défaut : l'image. */
-  thumbnail?: string;
-  children?: ReactNode;
-  /** L'en-tête reste en place, le contenu défile seul : `MeetingTranscript` (D-860). */
-  fill?: boolean;
-  sources?: { label?: string; items: readonly string[] };
-}
+import { SheetsList, SheetsRecall } from "./SheetsReading";
 
 export interface PreviewSheetsProps {
   sheets: readonly PreviewSheet[];
   /** La feuille de devant ; la première des feuilles côte à côte s'il y en a trop. Défaut : la première. */
   frontId?: string;
-  /** `row` : à voir ensemble. `stack` : à parcourir. `present` : une suite, un élément en grand. Défaut : `stack`. */
-  arrangement?: "row" | "stack" | "present";
+  /**
+   * `stack` : à parcourir. `row` : à voir ensemble. `recall` : un contenu à juger, les autres sur une ligne. `list` : une
+   * suite de textes, la liste à gauche. `present` : une suite d'images, une en grand. Défaut : `stack`.
+   */
+  arrangement?: "row" | "stack" | "present" | "recall" | "list";
+  /** `recall` : le contenu à juger. `frontId` : lui, ou celui à ouvrir à côté. Défaut : la dernière feuille. */
+  mainId?: string;
   /** Bord où l'app garde sa pastille : les feuilles lui laissent la place. Défaut : `bottom`. */
   clearEdge?: "top" | "bottom";
   /** Flèche gauche ou droite, clic sur une feuille de derrière : celle à mettre devant. */
@@ -42,59 +34,8 @@ export interface PreviewSheetsProps {
 /** Assez large pour trois feuilles lisibles. */
 const LARGE_SCREEN = "(min-width: 1920px)";
 
-type Place = "front" | "before" | "after" | "next";
-
-function Sheet({
-  sheet,
-  place,
-  isWide,
-  position,
-  count,
-  onPick,
-}: {
-  sheet: PreviewSheet;
-  place: Place;
-  isWide: boolean;
-  position: number;
-  count: number;
-  onPick: (() => void) | undefined;
-}) {
-  const m = useMessages();
-  const { title, caption, image, children, fill, sources } = sheet;
-  const isFront = place === "front";
-  const hasSources = Boolean(sources && sources.items.length > 0);
-  return (
-    <article
-      aria-label={title}
-      aria-posinset={position}
-      aria-setsize={count}
-      aria-hidden={isFront ? undefined : true}
-      data-place={place}
-      {...(isWide ? { "data-wide": "" } : {})}
-      {...(fill ? { "data-fill": "" } : {})}
-      className="socle-sheet socle-box border border-solid border-line bg-surface-raised text-md text-fg forced-colors:border-[CanvasText]"
-      onClick={onPick}
-    >
-      {/* Derrière, la feuille n'est qu'une surface : son texte ne se lit pas. */}
-      <div inert={!isFront} className="socle-sheet-body">
-        {caption && <p className="m-0 mb-[0.5em] text-sm text-fg-2">{caption}</p>}
-        <h1 className="m-0 mb-[0.8em] font-heading text-2xl leading-[1.25] font-semibold tracking-[-0.012em] text-balance text-fg">{title}</h1>
-        {image && (
-          <div className="mb-[1em] overflow-hidden rounded-md">
-            <SheetImage {...image} />
-          </div>
-        )}
-        {children}
-        {hasSources && sources && (
-          <p className="m-0 mt-[1.4em] text-sm text-fg-2">{m.overlaySourcesLine(sources.label ?? m.overlaySources, sources.items.join(" · "))}</p>
-        )}
-      </div>
-    </article>
-  );
-}
-
 /** Les feuilles montées et leur place. Les autres attendent sans être montées. */
-function placed(count: number, front: number, isRow: boolean, max: number): { index: number; place: Place }[] {
+function placed(count: number, front: number, isRow: boolean, max: number): { index: number; place: SheetPlace }[] {
   const at = (offset: number) => (front + offset + count) % count;
   if (isRow) {
     // Toutes tiennent : elles gardent leur ordre, quelle que soit celle de devant.
@@ -110,7 +51,7 @@ function placed(count: number, front: number, isRow: boolean, max: number): { in
   ];
 }
 
-function PreviewSheetsView({ sheets, frontId, arrangement = "stack", clearEdge = "bottom", onBrowse, onDismiss }: PreviewSheetsProps) {
+function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, clearEdge = "bottom", onBrowse, onDismiss }: PreviewSheetsProps) {
   const max = useMedia(LARGE_SCREEN) ? 3 : 2;
   const root = useRef<HTMLDivElement>(null);
   // Les touches répondent dès l'ouverture, sans clic.
@@ -127,21 +68,32 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", clearEdge =
     const sheet = sheets[(index + count) % count];
     if (sheet) onBrowse?.(sheet.id);
   };
+  const isRecall = arrangement === "recall" && count > 1;
+  const isList = arrangement === "list" && count > 1;
+  const main = isRecall ? (sheets.find((sheet) => sheet.id === mainId) ?? sheets[count - 1]) : undefined;
+  const recalled = main ? sheets.filter((sheet) => sheet !== main) : [];
+  // Pas de boucle dans une liste ni un rappel : au bout, on y reste.
+  const step = (offset: 1 | -1) => {
+    if (!main && !isList) {
+      if (canBrowse) browse(front + offset);
+      return canBrowse;
+    }
+    // Flèche gauche : le contenu rappelé s'ouvre, à gauche ; droite : retour au contenu à juger.
+    const order = main ? [...recalled, main] : sheets;
+    const at = main && sheets[front] === main ? recalled.length : order.indexOf(sheets[front] as PreviewSheet);
+    const target = order[Math.max(0, Math.min(count - 1, at + offset))];
+    if (target && target !== sheets[front]) onBrowse?.(target.id);
+    return onBrowse !== undefined;
+  };
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.defaultPrevented) return;
     if (event.key === "Escape" && onDismiss) {
       event.preventDefault();
       onDismiss();
-    } else if ((event.key === "ArrowRight" || event.key === "ArrowLeft") && canBrowse) {
-      event.preventDefault();
-      browse(front + (event.key === "ArrowRight" ? 1 : -1));
+    } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      if (step(event.key === "ArrowRight" ? 1 : -1)) event.preventDefault();
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "PageDown" || event.key === "PageUp") {
-      const front = event.currentTarget.querySelector('[data-place="front"]');
-      const sheet = front?.querySelector("[data-sheet-scroll]") ?? front;
-      if (!sheet || sheet.scrollHeight <= sheet.clientHeight) return;
-      event.preventDefault();
-      const step = event.key.startsWith("Page") ? sheet.clientHeight * 0.9 : 56;
-      sheet.scrollBy({ top: event.key.endsWith("Down") ? step : -step });
+      scrollFront(event);
     }
   };
   if (count === 0) return null;
@@ -158,38 +110,46 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", clearEdge =
         )}
       />
     );
+  const [only] = sheets;
+  let content: ReactNode;
+  if (main) content = <SheetsRecall main={main} recalled={recalled} openId={frontId === main.id ? undefined : frontId} onOpen={(id) => onBrowse?.(id)} />;
+  else if (isList) content = <SheetsList sheets={sheets} front={front} onPick={(id) => onBrowse?.(id)} />;
+  else if (count === 1 && only && isPhoto(only)) content = <SheetPhoto key={only.id} sheet={only} position={1} count={1} hasName />;
+  else
+    content = shown.map(({ index, place }) => {
+      const sheet = sheets[index];
+      if (!sheet) return null;
+      return (
+        <Sheet
+          key={sheet.id}
+          sheet={sheet}
+          place={place}
+          isWide={!isRow && sheet.image !== undefined}
+          position={index + 1}
+          count={count}
+          onPick={place === "front" || !onBrowse ? undefined : () => onBrowse(sheet.id)}
+        />
+      );
+    });
   return (
     <div
       ref={root}
       tabIndex={-1}
       onKeyDown={onKeyDown}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onDismiss?.();
+        // Le fond : ni une feuille, ni une image.
+        if (!(event.target as Element).closest(".socle-sheet, .socle-present-frame, .socle-present-box, .socle-present-name")) onDismiss?.();
       }}
-      data-arrangement={isRow ? "row" : "stack"}
+      data-arrangement={isRow ? "row" : main ? "recall" : isList ? "list" : "stack"}
       data-clear={clearEdge}
       data-count={isRow ? Math.min(count, max) : 1}
       className="socle-sheets socle-box fixed inset-0 overflow-hidden bg-transparent font-sans text-fg outline-none"
     >
-      {shown.map(({ index, place }) => {
-        const sheet = sheets[index];
-        if (!sheet) return null;
-        return (
-          <Sheet
-            key={sheet.id}
-            sheet={sheet}
-            place={place}
-            isWide={!isRow && sheet.image !== undefined}
-            position={index + 1}
-            count={count}
-            onPick={place === "front" || !onBrowse ? undefined : () => onBrowse(sheet.id)}
-          />
-        );
-      })}
+      {content}
     </div>
   );
 }
 
-/** Les feuilles à lire du calque, sans bouton (D-718). */
+/** Les feuilles à lire du calque, sans bouton d'action (D-718). */
 export const PreviewSheets: MemoExoticComponent<(props: PreviewSheetsProps) => ReactNode> = memo(PreviewSheetsView);
 PreviewSheets.displayName = "PreviewSheets";

@@ -348,3 +348,20 @@ export const BlocDejaLu: Story = {
     await expect(markdownBlocksRead()).toBe(read);
   },
 };
+
+/** Passages surlignés dans un texte mis en forme : à leur première place, à travers le gras ; la liste reste une liste (D-870). */
+export const PassagesSurlignes: Story = {
+  args: {
+    children: "La remise s'applique : **2 040 €** par an, au lieu de 2 400 €.\n\n1. le devis signé ;\n2. les accès au serveur, le 18 janvier.\n\nRendez-vous le 18 janvier.",
+    marks: [{ text: "**2 040 €** par an", source: "ticket PRJ-412" }, { text: "18 janvier" }, { text: "absent du texte" }],
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const marks = [...canvasElement.querySelectorAll("mark")];
+    await expect(marks.map((mark) => mark.firstChild?.textContent)).toEqual(["2 040 €", " par an", "18 janvier"]);
+    await expect(marks[0]?.closest("strong")).not.toBeNull();
+    await expect(c.getAllByRole("listitem")).toHaveLength(2);
+    await expect(marks[2]?.closest("li")).not.toBeNull();
+    await expect(canvasElement.textContent).toContain("au lieu de 2 400 €");
+  },
+};

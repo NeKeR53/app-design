@@ -69,6 +69,7 @@ export const ICON_NAMES = [
   "FileImage",
   "ImageOff",
   "FileText",
+  "FileSpreadsheet",
   "FileArchive",
   "File",
   "Upload",
@@ -421,6 +422,14 @@ export const FileText = icon(
     <path d="M10 9H8M16 13H8M16 17H8" />
   </>,
   "FileText",
+);
+/* PreviewOverlay : une feuille de calcul jointe (D-867) */
+export const FileSpreadsheet = icon(
+  <>
+    {PAGE}
+    <path d="M8 13h2M14 13h2M8 17h2M14 17h2" />
+  </>,
+  "FileSpreadsheet",
 );
 export const FileArchive = icon(
   <>
