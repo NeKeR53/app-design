@@ -1,0 +1,671 @@
+/*
+ * La pile de `Companion` (D-877) : une carte par notification, celle de devant entière, les autres derrière. La liste
+ * montre tout ; la carte d'un agent montre son plan. Un seul dessin pour tous les genres. Spec : Companion.spec.md.
+ * - Un clic sur le corps d'une carte n'ouvre rien : il déplie seulement un texte long.
+ * - L'app donne les cartes. Celle qui part reste ici le temps de sa sortie, avec « C'est noté » si une réponse le dit.
+ */
+import { type CSSProperties, type KeyboardEvent, type ReactNode, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Button as RACButton } from "react-aria-components/Button";
+import { Check, ChevronLeft, ChevronRight, File as FileIcon, FileImage, FileSpreadsheet, FileText, ListX, Play, X } from "../../icons";
+import { cx } from "../../lib/cx";
+import type { Hue } from "../../lib/hue";
+import { useMessages } from "../../provider/SocleProvider";
+import type { CompanionAnswer, CompanionItem, CompanionTool } from "./Companion";
+
+/** Une réponse dans une carte. */
+export interface CompanionCardAnswer extends CompanionAnswer {
+  /** Les réponses se valent (« 10 h 30 », « 14 h ») : un trait, aucune en avant. */
+  isChoice?: boolean;
+  /** Ouvre un champ dans la carte, au lieu de répondre : `onReply` donne le texte. */
+  hasField?: boolean;
+  /** Dit un instant dans la carte quand elle part : « Réservé à 14 h ». */
+  done?: string;
+}
+
+/** Un geste discret : une petite icône, son nom au survol. */
+export interface CompanionCardTool extends CompanionTool {
+  /** Vient de se faire : une coche. L'app change aussi le nom (« Copié »), puis revient. */
+  isDone?: boolean;
+  /** Une lettre du clavier, sur la carte de devant : « v », « c ». */
+  shortcut?: string;
+}
+
+export interface CompanionFile {
+  id: string;
+  name: string;
+  /** « PDF · 3 pages · 240 Ko ». */
+  detail?: string;
+  kind?: "image" | "pdf" | "text" | "sheet" | "video" | "other";
+  /** Vignette. Sans elle, l'icône du genre. */
+  src?: string;
+  /** Durée d'une vidéo : « 1:24 ». */
+  duration?: string;
+  tools?: readonly CompanionCardTool[];
+}
+
+/** Une étape du plan d'un agent. */
+export interface CompanionStep {
+  id: string;
+  title: string;
+  state: "done" | "current" | "next";
+  /** Ce qu'il fait en ce moment : « 8 catalogues sur 12 ». */
+  detail?: string;
+}
+
+/** Une carte : qui, quoi, le contenu à sa forme, une ligne de gestes. */
+export interface CompanionCard {
+  id: string;
+  /** Celui qui parle. */
+  by: string;
+  /** Ce qu'il fait : « Relève tes mails ». */
+  action?: string;
+  /** « 4 min », « 10:32 ». */
+  time?: string;
+  icon?: ReactNode;
+  logo?: string;
+  hue?: Hue;
+  /** Il n'a pas pu finir : anneau rouge. */
+  isFailed?: boolean;
+  title?: string;
+  /** Un texte long se plie à trois lignes, puis se déplie d'un clic dans la carte. */
+  text?: string;
+  /** Se lit en entier tout de suite : une réponse demandée. */
+  isWhole?: boolean;
+  /** Une commande, sur une ligne. */
+  code?: string;
+  /** Contenu mis en forme par l'app, comme `Markdown`. Il défile. */
+  content?: ReactNode;
+  /** Une ligne chacun : trois mails, ou les éléments d'une question. */
+  items?: readonly CompanionItem[];
+  /** Les lignes se choisissent : `onItem`. */
+  hasItemChoice?: boolean;
+  images?: readonly { id: string; src: string; alt: string }[];
+  files?: readonly CompanionFile[];
+  steps?: readonly CompanionStep[];
+  answers?: readonly CompanionCardAnswer[];
+  /** Champ ouvert par une réponse `hasField`. */
+  field?: { label: string; placeholder?: string };
+  tools?: readonly CompanionCardTool[];
+  /** L'app attend le service : les gestes se taisent. */
+  isBusy?: boolean;
+}
+
+export interface CompanionStack {
+  /** Dans l'ordre de l'app. Toutes : le compte est leur nombre. */
+  cards: readonly CompanionCard[];
+  isOpen: boolean;
+  /** Carte de devant. Défaut : la première. */
+  front?: string;
+  /** Toutes d'un coup, une ligne chacune. */
+  isList?: boolean;
+  /** Un agent choisi : sa carte à la place de la pile. */
+  agent?: { id: string; card: CompanionCard };
+  /** La fenêtre a le clavier : la pile prend le focus. Sinon, elle ne vole rien. */
+  hasKeyboard?: boolean;
+  onFront?: (id: string) => void;
+  onList?: (isList: boolean) => void;
+  onClose?: (id: string) => void;
+  onCloseAll?: () => void;
+  onAnswer?: (card: string, answer: string) => void;
+  onItem?: (card: string, item: string) => void;
+  onReply?: (card: string, answer: string, text: string) => void;
+  onTool?: (card: string, tool: string, file?: string) => void;
+  /** Un champ s'ouvre : l'app donne le clavier à la fenêtre. */
+  onField?: (card: string) => void;
+}
+
+/** Durée de « C'est noté » dans la carte, puis de sa sortie. */
+const DONE_MS = 850;
+const LEAVE_MS = 320;
+/** Au-delà, un texte se plie. */
+const LONG_TEXT = 130;
+
+const FILE_ICONS = { image: FileImage, pdf: FileText, text: FileText, sheet: FileSpreadsheet, video: Play, other: FileIcon } as const;
+
+function Avatar({ card }: { card: CompanionCard }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-hue={card.hue || undefined}
+      data-logo={card.logo ? "" : undefined}
+      className={cx("socle-cp-avatar", card.isFailed && "socle-cp-failed")}
+      style={card.hue ? ({ "--hue": `var(--hue-${card.hue})` } as CSSProperties) : undefined}
+    >
+      {card.logo ? <img src={card.logo} alt="" draggable={false} /> : card.icon}
+    </span>
+  );
+}
+
+function Tool({ tool, isDisabled, onPress }: { tool: CompanionCardTool; isDisabled?: boolean | undefined; onPress: () => void }) {
+  return (
+    <span data-name={tool.label} data-done={tool.isDone || undefined} className="socle-cp-hint">
+      <RACButton className="socle-cp-tool" aria-label={tool.label} isDisabled={isDisabled ?? false} onPress={onPress}>
+        {tool.isDone ? <Check /> : tool.icon}
+      </RACButton>
+    </span>
+  );
+}
+
+function Thumb({ file, isSmall }: { file: CompanionFile; isSmall?: boolean }) {
+  const kind = file.kind ?? "other";
+  const Kind = FILE_ICONS[kind];
+  return (
+    <span aria-hidden="true" data-kind={kind} data-small={isSmall || undefined} className="socle-cp-thumb">
+      {file.src && <img src={file.src} alt="" draggable={false} />}
+      {(!file.src || kind === "video") && <Kind />}
+      {file.duration && !isSmall && <em>{file.duration}</em>}
+    </span>
+  );
+}
+
+const FileName = ({ file }: { file: CompanionFile }) => (
+  <span className="socle-cp-filename">
+    <b title={file.name}>{file.name}</b>
+    {file.detail && <small>{file.detail}</small>}
+  </span>
+);
+
+function Steps({ steps }: { steps: readonly CompanionStep[] }) {
+  return (
+    <ol className="socle-cp-plan">
+      {steps.map((step) => (
+        <li key={step.id} data-step={step.state} aria-current={step.state === "current" ? "step" : undefined}>
+          <i aria-hidden="true">{step.state === "done" && <Check />}</i>
+          <span>
+            {step.title}
+            {step.detail && <small key={step.detail}>{step.detail}</small>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Le contenu, à sa forme. */
+function Content({ card, isFolded, stack }: { card: CompanionCard; isFolded: boolean; stack: CompanionStack }) {
+  const only = card.files?.length === 1 ? card.files[0] : undefined;
+  return (
+    <>
+      {card.text && (
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: une réponse longue défile, lue au clavier.
+        <div className="socle-cp-body" data-folded={isFolded || undefined} data-whole={card.isWhole || undefined} {...(card.isWhole ? { tabIndex: 0 } : {})}>
+          {card.text}
+        </div>
+      )}
+      {card.content && (
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: zone qui défile, lue au clavier.
+        <div className="socle-cp-body" data-whole="" tabIndex={0}>
+          {card.content}
+        </div>
+      )}
+      {card.code && <code className="socle-cp-code">{card.code}</code>}
+      {card.items && card.items.length > 0 && !card.hasItemChoice && (
+        <ul className="socle-cp-lines">
+          {card.items.map((item) => (
+            <li key={item.id}>
+              <b>{item.title}</b>
+              {item.detail && <span>{item.detail}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {card.items && card.items.length > 0 && card.hasItemChoice && (
+        <div className="socle-cp-picks">
+          {card.items.map((item) => (
+            <RACButton key={item.id} className="socle-cp-pick" isDisabled={card.isBusy ?? false} onPress={() => stack.onItem?.(card.id, item.id)}>
+              {item.number !== undefined && <b>{item.number}</b>}
+              <span>
+                {item.title}
+                {item.detail && <small>{item.detail}</small>}
+              </span>
+              {item.status && <b>{item.status}</b>}
+            </RACButton>
+          ))}
+        </div>
+      )}
+      {card.images && card.images.length > 0 && (
+        <div className="socle-cp-images">
+          {card.images.map((image) => (
+            <img key={image.id} src={image.src} alt={image.alt} draggable={false} />
+          ))}
+        </div>
+      )}
+      {only && (
+        <div className="socle-cp-file">
+          <Thumb file={only} />
+          <FileName file={only} />
+        </div>
+      )}
+      {card.steps && card.steps.length > 0 && <Steps steps={card.steps} />}
+    </>
+  );
+}
+
+/** Une seule ligne sous le contenu : un choix en avant, le reste en liens, puis les icônes. */
+function Foot({ card, done, stack }: { card: CompanionCard; done: string | undefined; stack: CompanionStack }) {
+  const m = useMessages();
+  const [asked, setAsked] = useState<string | null>(null);
+  const [text, setText] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  const isWriting = asked !== null;
+  useEffect(() => {
+    if (isWriting) field.current?.focus({ preventScroll: true });
+  }, [isWriting]);
+  if (done)
+    return (
+      <div className="socle-cp-done" role="status">
+        <Check />
+        {done}
+      </div>
+    );
+  if (asked !== null) {
+    const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+      if (event.nativeEvent.isComposing) return;
+      // Les touches de la pile (←, 1, V) sont des lettres ici.
+      event.stopPropagation();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setAsked(null);
+      } else if (event.key === "Enter" && text.trim()) {
+        event.preventDefault();
+        stack.onReply?.(card.id, asked, text.trim());
+        setText("");
+        setAsked(null);
+      }
+    };
+    return (
+      <div className="socle-cp-foot">
+        <input ref={field} value={text} aria-label={card.field?.label ?? m.floatingMessage} placeholder={card.field?.placeholder ?? m.companionReplyHint} onChange={(event) => setText(event.currentTarget.value)} onKeyDown={onKeyDown} />
+      </div>
+    );
+  }
+  const only = card.files?.length === 1 ? card.files[0] : undefined;
+  const { answers = [], tools = [] } = card;
+  if (!answers.length && !tools.length && !only?.tools?.length) return null;
+  return (
+    <div className="socle-cp-foot">
+      {answers.map((answer) => (
+        <RACButton
+          key={answer.id}
+          data-primary={answer.isPrimary || undefined}
+          data-choice={answer.isChoice || undefined}
+          isDisabled={(answer.isDisabled || card.isBusy) ?? false}
+          className="socle-cp-reply"
+          onPress={() => {
+            if (!answer.hasField) return stack.onAnswer?.(card.id, answer.id);
+            setAsked(answer.id);
+            stack.onField?.(card.id);
+          }}
+        >
+          {answer.label}
+        </RACButton>
+      ))}
+      <span className="socle-cp-foot-tools">
+        {only?.tools?.map((tool) => (
+          <Tool key={tool.id} tool={tool} isDisabled={card.isBusy} onPress={() => stack.onTool?.(card.id, tool.id, only.id)} />
+        ))}
+        {tools.map((tool) => (
+          <Tool key={tool.id} tool={tool} isDisabled={card.isBusy} onPress={() => stack.onTool?.(card.id, tool.id)} />
+        ))}
+      </span>
+    </div>
+  );
+}
+
+function Close({ onPress }: { onPress: () => void }) {
+  const m = useMessages();
+  return (
+    <RACButton className="socle-cp-tool socle-cp-x" aria-label={m.floatingClose} onPress={onPress}>
+      <X />
+    </RACButton>
+  );
+}
+
+const nameOf = (card: CompanionCard) => [[card.by, card.action].filter(Boolean).join(" · "), card.title].filter(Boolean).join(". ");
+
+interface CardProps {
+  card: CompanionCard;
+  /** 0 : devant. */
+  rank: number;
+  isLeaving?: boolean | undefined;
+  done?: string | undefined;
+  stack: CompanionStack;
+  onClose: () => void;
+  onHeight?: ((height: number) => void) | undefined;
+}
+
+function Card({ card, rank, isLeaving, done, stack, onClose, onHeight }: CardProps) {
+  const node = useRef<HTMLElement>(null);
+  const [isUnfolded, setUnfolded] = useState(false);
+  const isFront = rank === 0 && !isLeaving;
+  // Celles de derrière prennent la hauteur de celle de devant : seul leur bord dépasse.
+  useLayoutEffect(() => {
+    const shape = node.current;
+    if (!shape || !isFront || !onHeight) return;
+    const read = () => onHeight(shape.offsetHeight);
+    read();
+    const watcher = new ResizeObserver(read);
+    watcher.observe(shape);
+    return () => watcher.disconnect();
+  }, [isFront, onHeight]);
+  const isLong = !card.isWhole && (card.text?.length ?? 0) > LONG_TEXT;
+  const files = card.files && card.files.length > 1 ? card.files : undefined;
+  return (
+    <article
+      ref={node}
+      data-cp-area={isFront ? "" : undefined}
+      data-leaving={isLeaving || undefined}
+      data-rank={Math.min(rank, 3)}
+      inert={!isFront}
+      aria-label={nameOf(card)}
+      className="socle-cp-card"
+    >
+      {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: un confort de souris ; le texte entier est déjà lu par un lecteur d'écran. */}
+      <div className="socle-cp-main" data-long={isLong || undefined} onClick={isLong ? () => setUnfolded((is) => !is) : undefined}>
+        <span className="socle-cp-who">
+          <Avatar card={card} />
+          <span>
+            <b>{card.by}</b>
+            {card.action && ` · ${card.action}`}
+          </span>
+          {card.time && <time>{card.time}</time>}
+        </span>
+        {card.title && <p className="socle-cp-heading">{card.title}</p>}
+        <Content card={card} isFolded={isLong && !isUnfolded} stack={stack} />
+      </div>
+      {files && (
+        <ul className="socle-cp-files">
+          {files.map((file) => (
+            <li key={file.id}>
+              <Thumb file={file} isSmall />
+              <FileName file={file} />
+              <span className="socle-cp-foot-tools">
+                {file.tools?.map((tool) => (
+                  <Tool key={tool.id} tool={tool} isDisabled={card.isBusy} onPress={() => stack.onTool?.(card.id, tool.id, file.id)} />
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Foot card={card} done={done} stack={stack} />
+      <Close onPress={onClose} />
+    </article>
+  );
+}
+
+function Row({ card, isLeaving, done, isOpen, onOpen, stack }: { card: CompanionCard; isLeaving: boolean; done: string | undefined; isOpen: boolean; onOpen: () => void; stack: CompanionStack }) {
+  const files = card.files && card.files.length > 1 ? card.files : undefined;
+  return (
+    <article className="socle-cp-row" data-leaving={isLeaving || undefined} data-open={isOpen || undefined} inert={isLeaving} aria-label={nameOf(card)}>
+      <RACButton className="socle-cp-row-head" aria-expanded={isOpen} onPress={onOpen}>
+        <Avatar card={card} />
+        <span>
+          <small>
+            <span>
+              <b>{card.by}</b>
+              {card.action && ` · ${card.action}`}
+            </span>
+            {card.time && <time>{card.time}</time>}
+          </small>
+          <span className="socle-cp-heading">{card.title ?? card.text}</span>
+        </span>
+      </RACButton>
+      {isOpen && (
+        <div className="socle-cp-row-body">
+          <Content card={card} isFolded={false} stack={stack} />
+          {files?.map((file) => (
+            <div key={file.id} className="socle-cp-file">
+              <Thumb file={file} isSmall />
+              <FileName file={file} />
+              <span className="socle-cp-foot-tools">
+                {file.tools?.map((tool) => (
+                  <Tool key={tool.id} tool={tool} isDisabled={card.isBusy} onPress={() => stack.onTool?.(card.id, tool.id, file.id)} />
+                ))}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+      {(isOpen || done) && <Foot card={card} done={done} stack={stack} />}
+      <Close onPress={() => stack.onClose?.(card.id)} />
+    </article>
+  );
+}
+
+/** Une carte qui n'est plus dans l'app, et reste le temps de sa sortie. */
+interface Gone {
+  card: CompanionCard;
+  /** Son rang dans la pile, avant. */
+  at: number;
+  done: string | undefined;
+}
+
+/** Garde les cartes qui partent : « C'est noté » d'abord, puis la sortie. */
+function useDepartures(cards: readonly CompanionCard[], answered: string | undefined, isStill: boolean) {
+  const [before, setBefore] = useState(cards);
+  const [gone, setGone] = useState<readonly Gone[]>([]);
+  const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set());
+  if (before !== cards) {
+    setBefore(cards);
+    const here = new Set(cards.map((card) => card.id));
+    const left = before.flatMap((card, at): Gone[] => (here.has(card.id) ? [] : [{ card, at, done: answered?.startsWith(`${card.id}\n`) ? answered.slice(card.id.length + 1) || undefined : undefined }]));
+    const back = gone.some(({ card }) => here.has(card.id));
+    if (left.length || back) {
+      setGone(isStill ? [] : [...gone.filter(({ card }) => !here.has(card.id)), ...left]);
+      setLeaving(new Set([...leaving].filter((id) => !here.has(id))));
+    }
+  }
+  const waits = gone.find(({ card, done }) => done && !leaving.has(card.id))?.card.id;
+  const exits = gone.filter(({ card, done }) => !done || leaving.has(card.id)).map(({ card }) => card.id).join("\n");
+  useEffect(() => {
+    if (!waits) return;
+    const id = window.setTimeout(() => setLeaving((known) => new Set([...known, waits])), DONE_MS);
+    return () => window.clearTimeout(id);
+  }, [waits]);
+  useEffect(() => {
+    if (!exits) return;
+    const ids = new Set(exits.split("\n"));
+    const id = window.setTimeout(() => setGone((known) => known.filter(({ card }) => !ids.has(card.id))), LEAVE_MS);
+    return () => window.clearTimeout(id);
+  }, [exits]);
+  return { gone, isLeaving: (id: string) => exits.split("\n").includes(id) };
+}
+
+interface Shown {
+  card: CompanionCard;
+  isLeaving: boolean;
+  done: string | undefined;
+}
+
+/** La pile, la liste, ou la carte d'un agent. `left` et `edge` : sa place, à côté de la barre. */
+export const Stack = memo(function Stack({ stack, left, width, edge, originX, side, isStill, onShown }: { stack: CompanionStack; left: number; width: number; edge: CSSProperties; originX: number; side: "bottom" | "top"; isStill: boolean; onShown: () => void }) {
+  const m = useMessages();
+  const root = useRef<HTMLElement>(null);
+  const [height, setHeight] = useState(150);
+  const [opened, setOpened] = useState<string | null>(null);
+  // La dernière réponse donnée : « carte \n ce qu'on dit d'elle ». Lue quand la carte part.
+  const [answered, setAnswered] = useState<string>();
+  const { cards, agent, isList = false, hasKeyboard = false } = stack;
+  const { gone, isLeaving } = useDepartures(cards, answered, isStill);
+  const isShown = stack.isOpen || gone.some(({ done }) => done);
+  // Repliée, elle ne reste pas montée.
+  const [isFolded, setFolded] = useState(!isShown);
+  if (isShown && isFolded) setFolded(false);
+  useEffect(() => {
+    if (isShown) return;
+    const id = window.setTimeout(() => setFolded(true), isStill ? 0 : LEAVE_MS + 40);
+    return () => window.clearTimeout(id);
+  }, [isShown, isStill]);
+  // La carte de l'agent, tant qu'elle se replie.
+  const [lastAgent, setLastAgent] = useState(agent);
+  if (stack.isOpen && lastAgent !== agent) setLastAgent(agent);
+  const plan = stack.isOpen ? agent : lastAgent;
+
+  const all: Shown[] = cards.map((card) => ({ card, isLeaving: false, done: undefined }));
+  for (const { card, at, done } of [...gone].sort((a, b) => a.at - b.at)) all.splice(Math.min(at, all.length), 0, { card, isLeaving: isLeaving(card.id), done });
+  const ranked = all.filter((one) => !one.isLeaving);
+  const said = ranked.findIndex((one) => one.done);
+  const front = Math.max(0, said >= 0 ? said : ranked.findIndex((one) => one.card.id === stack.front));
+  const current = said >= 0 ? undefined : ranked[front]?.card;
+
+  const acting: CompanionStack = {
+    ...stack,
+    onAnswer: (card, answer) => {
+      setAnswered(`${card}\n${cards.find((one) => one.id === card)?.answers?.find((one) => one.id === answer)?.done ?? ""}`);
+      stack.onAnswer?.(card, answer);
+    },
+    onReply: (card, answer, text) => {
+      setAnswered(`${card}\n${cards.find((one) => one.id === card)?.answers?.find((one) => one.id === answer)?.done ?? ""}`);
+      stack.onReply?.(card, answer, text);
+    },
+    onClose: (card) => {
+      setAnswered(undefined);
+      stack.onClose?.(card);
+    },
+  };
+
+  // Le clavier, quand la fenêtre l'a : le focus suit la carte de devant, sans quitter un champ ouvert.
+  const currentId = plan?.card.id ?? current?.id;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: une autre carte devant emporte le focus de la précédente.
+  useEffect(() => {
+    const node = root.current;
+    if (!node || !hasKeyboard || !stack.isOpen) return;
+    if (!node.contains(document.activeElement)) node.focus({ preventScroll: true });
+  }, [hasKeyboard, stack.isOpen, currentId]);
+  // Une carte de plus, une de moins : les zones de la souris changent.
+  const shape = `${isShown} ${currentId} ${isList} ${opened} ${all.length}`;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: la forme change, les zones aussi.
+  useLayoutEffect(onShown, [shape, onShown]);
+
+  const go = (by: number) => {
+    const next = cards[(cards.findIndex((card) => card.id === current?.id) + by + cards.length) % cards.length];
+    if (next) stack.onFront?.(next.id);
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.nativeEvent.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
+    if ((event.target as HTMLElement).closest("input, textarea")) return;
+    const card = plan?.card ?? current;
+    const isDelete = event.key === "Delete" || event.key === "Backspace";
+    if (isDelete && event.shiftKey) stack.onCloseAll?.();
+    else if (!card) return;
+    else if (isDelete) acting.onClose?.(card.id);
+    else if (!plan && !isList && cards.length > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) go(event.key === "ArrowLeft" ? -1 : 1);
+    else if (isList && !plan) return;
+    else if (/^[1-9]$/.test(event.key)) {
+      const rank = Number(event.key);
+      const item = card.hasItemChoice ? card.items?.find((one, i) => (one.number ?? i + 1) === rank) : undefined;
+      const answer = card.answers?.[rank - 1];
+      if (card.isBusy) return;
+      if (item) stack.onItem?.(card.id, item.id);
+      else if (answer && !answer.isDisabled && !answer.hasField) acting.onAnswer?.(card.id, answer.id);
+      else return;
+    } else {
+      const key = event.key.toLowerCase();
+      const only = card.files?.length === 1 ? card.files[0] : undefined;
+      const ofFile = only?.tools?.find((tool) => tool.shortcut === key);
+      const tool = ofFile ?? card.tools?.find((one) => one.shortcut === key);
+      if (!tool || card.isBusy) return;
+      stack.onTool?.(card.id, tool.id, ...(ofFile && only ? [only.id] : []));
+    }
+    event.preventDefault();
+  };
+
+  const count = ranked.length;
+  if (isFolded) return null;
+  return (
+    <section
+      ref={root}
+      tabIndex={-1}
+      aria-label={plan ? nameOf(plan.card) : m.companionStack}
+      data-leaving={isShown ? undefined : ""}
+      inert={!isShown}
+      className="socle-cp-stack"
+      style={{ left, width, ...edge, "--cp-h": `${height}px`, "--cp-dir": side === "top" ? 1 : -1, "--cp-ox": `${originX - left}px` } as CSSProperties}
+      onKeyDown={onKeyDown}
+    >
+      {plan ? (
+        <Card key={plan.card.id} card={plan.card} rank={0} stack={stack} onClose={() => stack.onClose?.(plan.card.id)} onHeight={setHeight} />
+      ) : isList ? (
+        <div data-cp-area="" className="socle-cp-list">
+          {all.map((one) => (
+            <Row key={one.card.id} {...one} isOpen={opened === one.card.id} onOpen={() => setOpened(opened === one.card.id ? null : one.card.id)} stack={acting} />
+          ))}
+        </div>
+      ) : (
+        all.map((one) => {
+          const rank = one.isLeaving ? 0 : (ranked.indexOf(one) - front + count) % count;
+          // Trois se voient. La précédente reste montée : elle revient d'un geste.
+          if (rank > 3 && rank !== count - 1) return null;
+          return <Card key={one.card.id} {...one} rank={rank} stack={acting} onClose={() => acting.onClose?.(one.card.id)} onHeight={setHeight} />;
+        })
+      )}
+    </section>
+  );
+});
+
+/** Largeur du compte et de ses gestes, dans la barre : au large, serré (« Tout fermer » devient une icône), ou une seule carte. */
+export const NAV = { wide: 216, tight: 144, single: 76 } as const;
+
+/** « 1 sur 3 », ‹ ›, « Tout fermer ». Le compte ouvre la liste. */
+export const StackNav = memo(function StackNav({ stack, isTight = false }: { stack: CompanionStack; isTight?: boolean }) {
+  const m = useMessages();
+  const { cards, isList = false } = stack;
+  const count = cards.length;
+  if (count === 0) return null;
+  const at = Math.max(0, cards.findIndex((card) => card.id === stack.front));
+  const go = (by: number) => {
+    const next = cards[(at + by + count) % count];
+    if (next) stack.onFront?.(next.id);
+  };
+  const isPile = !isList && !stack.agent;
+  const label = stack.agent || isList ? m.companionBack : m.companionList;
+  return (
+    <div role="group" aria-label={m.companionStack} className="socle-cp-nav">
+      {count > 1 || stack.agent ? (
+        <span title={label} style={{ display: "inline-flex" }}>
+          <RACButton className="socle-cp-nav-text" aria-label={`${isPile ? m.companionRank(at + 1, count) : m.companionToSee(count)}, ${label}`} onPress={() => stack.onList?.(isPile)}>
+            {isPile ? <b>{m.companionRank(at + 1, count)}</b> : m.companionToSee(count)}
+          </RACButton>
+        </span>
+      ) : (
+        <span className="socle-cp-nav-text">{m.companionToSee(count)}</span>
+      )}
+      {isPile && count > 1 && (
+        <>
+          <RACButton className="socle-cp-nav-arrow" aria-label={m.companionPrevious} onPress={() => go(-1)}>
+            <ChevronLeft />
+          </RACButton>
+          <RACButton className="socle-cp-nav-arrow" aria-label={m.companionNext} onPress={() => go(1)}>
+            <ChevronRight />
+          </RACButton>
+        </>
+      )}
+      {count > 1 &&
+        (isTight ? (
+          <span title={m.companionCloseAll} style={{ display: "inline-flex" }}>
+            <RACButton className="socle-cp-nav-arrow" aria-label={m.companionCloseAll} {...(stack.onCloseAll ? { onPress: stack.onCloseAll } : {})}>
+              <ListX />
+            </RACButton>
+          </span>
+        ) : (
+          <RACButton className="socle-cp-nav-text" {...(stack.onCloseAll ? { onPress: stack.onCloseAll } : {})}>
+            {m.companionCloseAll}
+          </RACButton>
+        ))}
+    </div>
+  );
+});
+
+Card.displayName = "Companion.Card";
+Row.displayName = "Companion.Row";
+Stack.displayName = "Companion.Stack";
+StackNav.displayName = "Companion.StackNav";
+Foot.displayName = "Companion.Foot";
+Content.displayName = "Companion.Content";
+Avatar.displayName = "Companion.Avatar";
+Tool.displayName = "Companion.CardTool";
+Thumb.displayName = "Companion.Thumb";
+FileName.displayName = "Companion.FileName";
+Steps.displayName = "Companion.Steps";
+Close.displayName = "Companion.Close";

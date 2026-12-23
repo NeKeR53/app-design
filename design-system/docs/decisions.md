@@ -6689,3 +6689,11 @@
 - Options écartées : retirer la ligne (`remove`), qui perd l'historique ; tout marquer comme lu, qui cache les autres.
 - Compatibilité : une méthode de plus. Rien ne change sans elle.
 - Validation : défaut constaté dans Alfred pendant la refonte des notifications demandée par l'utilisateur
+
+## D-877 — Companion : les notifications s'empilent, une carte à la fois
+- Date : 2026-12-23
+- Portée : Companion (`stack`, `count`, `onFaceOpen`, `onAgentOpen`), NotificationCenter (`notifications.setWaiting`)
+- Décision : ce qui attend l'utilisateur est une pile de cartes à côté de la barre. Une seule est entière. Répondre ou fermer passe à la suivante. Le compte ouvre la liste. Un seul dessin de carte sert à tous les genres : l'agent et son action, le titre, le contenu, une ligne de gestes. Le nombre remplace l'anneau de `hasNews`. Un clic sur un agent montre son plan dans la même carte ; un double clic ouvre l'app. La cloche peut porter le même nombre : l'app le donne.
+- Raison : la bulle portait un gros bouton « Ouvrir » seul, et une question empilait lettre, bulle, lignes et boutons. L'anneau ne disait pas combien.
+- Options écartées : la liste d'abord, utile à vingt et lourde à trois ; un centre de notifications dans un panneau ; attendre un second clic avant d'agir au premier.
+- Validation : maquette jouable et film, proposition A choisie par l'utilisateur le 2026-12-23

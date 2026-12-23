@@ -1,5 +1,5 @@
 /*
- * Companion (D-728 à D-733, D-872) : l'assistant près de l'heure. Cotes, courbes et durées de la maquette validée le
+ * Companion (D-728 à D-733, D-872, D-877) : l'assistant près de l'heure. Cotes, courbes et durées de la maquette validée le
  * 2026-12-22. Unités en px : la barre du système ne suit pas la taille du texte de l'app.
  */
 :root {
@@ -125,8 +125,27 @@
 .socle-cp-agent[data-free].socle-cp-works::after { inset: -5px; padding: 2.5px; }
 .socle-cp-failed::after { content: ""; position: absolute; inset: -4px; border-radius: 33%; border: 2px solid var(--danger); }
 
-/* Il a quelque chose à dire, chez lui dans la barre : le même anneau, plein et fixe. */
-.socle-cp-told::after { content: ""; position: absolute; inset: -3.5px; border-radius: 33%; border: 2px solid var(--accent); }
+/* Ce qui attend, chez lui dans la barre : un compteur à l'accent, dans le coin, comme sur l'icône du système. */
+.socle-cp-count {
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: 0 0 0 1.5px var(--cp-bg);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 640;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  animation: socle-cp-count 0.46s both var(--cp-spring);
+}
+@keyframes socle-cp-count { 35% { transform: scale(1.28); } }
 
 /* ---------- Chez lui dans la barre des tâches (D-872) : son visage et son équipe restent là, sans animation ---------- */
 .socle-cp-home { position: absolute; transition: left 0.5s var(--cp-ease), top 0.5s var(--cp-ease); }
@@ -187,7 +206,7 @@
   color: var(--cp-fg-2);
   cursor: pointer;
 }
-.socle-cp[data-side="top"][data-layout="inline"] .socle-cp-tool { width: 18px; height: 18px; }
+.socle-cp[data-side="top"][data-layout="inline"] .socle-cp-tool:not(.socle-cp-stack *) { width: 18px; height: 18px; }
 .socle-cp-tool > svg { width: 14px; height: 14px; }
 .socle-cp-tool[data-hovered] { background: color-mix(in oklab, var(--accent) 14%, transparent); color: var(--cp-fg); }
 .socle-cp-link { padding: 0 6px; border: 0; background: none; color: var(--accent-text); font-size: inherit; line-height: 20px; font-weight: 540; white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
@@ -224,7 +243,7 @@
 .socle-cp-mute > svg { width: 16px; height: 16px; }
 
 /* ---------- Il demande : l'objet dépasse, la phrase, vos réponses ---------- */
-.socle-cp-ask { position: absolute; display: flex; flex-direction: column; align-items: center; width: 344px; max-width: calc(100% - 24px); }
+.socle-cp-ask { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center; width: 344px; max-width: calc(100% - 24px); }
 .socle-cp-ask[data-wide] { width: 420px; }
 .socle-cp-ask > *, .socle-cp-ask .socle-cp-object { animation: socle-cp-out 0.5s both var(--cp-spring); }
 .socle-cp-ask .socle-cp-object { animation-delay: 0.14s; }
@@ -399,9 +418,11 @@
 .socle-cp-ask[data-leaving] > :is(.socle-cp-bubble, .socle-cp-answers) { animation: none; opacity: 0; transform: translateY(8px); transition: opacity 0.18s, transform 0.18s; }
 
 /* ---------- Les agents : sur une ligne dans la pastille, ou libres en arc, et une phrase ---------- */
-.socle-cp-agent {
+.socle-cp-agent, .socle-cp-avatar {
   --cp-hue: var(--hue, var(--cp-hue-default));
   --cp-hue-default: #3d6b7d;
+}
+.socle-cp-agent {
   position: absolute;
   display: grid;
   place-items: center;
@@ -417,7 +438,7 @@
 }
 @keyframes socle-cp-pop { from { transform: translate(var(--fx), var(--fy)) scale(0.3); opacity: 0; } }
 /* La teinte pleine du mode clair, dans les deux modes (D-722). */
-.socle-cp-agent[data-hue] { --hue-steel: #3d6b7d; --hue-blue: #2563c4; --hue-violet: #7a45c2; --hue-pink: #b33c78; --hue-red: #c0392b; --hue-orange: #a65a12; --hue-green: #2e7a43; --hue-teal: #16786f; }
+:is(.socle-cp-agent, .socle-cp-avatar)[data-hue] { --hue-steel: #3d6b7d; --hue-blue: #2563c4; --hue-violet: #7a45c2; --hue-pink: #b33c78; --hue-red: #c0392b; --hue-orange: #a65a12; --hue-green: #2e7a43; --hue-teal: #16786f; }
 .socle-cp-agent > :is(svg, img) { width: 52%; height: 52%; object-fit: contain; }
 .socle-cp-agent[data-rested] { background: color-mix(in oklab, var(--cp-hue) 17%, var(--cp-bg)); color: color-mix(in oklab, var(--cp-hue) 72%, var(--cp-fg)); }
 @media (prefers-color-scheme: dark) {
@@ -463,12 +484,160 @@
 }
 .socle-cp[data-side="top"] .socle-cp-caption[data-pointed]::after { bottom: auto; top: -4px; transform: rotate(225deg); }
 
+/* L'agent dont la carte est ouverte : un trait plein, à la place de la lumière. */
+.socle-cp-agent[data-chosen]::after { content: ""; position: absolute; inset: -4px; padding: 0; border: 2px solid var(--cp-fg); border-radius: 33%; background: none; -webkit-mask: none; mask: none; animation: none; }
+
+/* ---------- La pile (D-877) : une carte devant, deux bords derrière ---------- */
+.socle-cp-stack { position: absolute; z-index: 3; outline: none; transform-origin: var(--cp-ox) 100%; animation: socle-cp-stack 0.42s both var(--cp-ease); transition: opacity 0.2s, transform 0.34s var(--cp-ease); }
+.socle-cp[data-side="top"] .socle-cp-stack { transform-origin: var(--cp-ox) 0; }
+@keyframes socle-cp-stack { from { opacity: 0; transform: translateY(var(--cp-from)) scale(0.5); } }
+.socle-cp-stack[data-leaving] { opacity: 0; transform: translateY(var(--cp-from)) scale(0.5); animation: none; }
+.socle-cp-card, .socle-cp-list { position: absolute; inset-inline: 0; bottom: 0; border-radius: 12px; background: var(--cp-bg); box-shadow: 0 0 0 1px var(--cp-line), var(--cp-shadow); }
+.socle-cp[data-side="top"] :is(.socle-cp-card, .socle-cp-list) { bottom: auto; top: 0; }
+.socle-cp-card { z-index: 5; overflow: hidden; transform-origin: 50% 0; transition: transform 0.44s var(--cp-ease), opacity 0.3s; }
+.socle-cp[data-side="top"] .socle-cp-card { transform-origin: 50% 100%; }
+.socle-cp-card > * { transition: opacity 0.22s 0.06s; }
+.socle-cp-card:not([data-rank="0"]) { height: var(--cp-h); box-shadow: 0 0 0 1px var(--cp-line); }
+.socle-cp-card:not([data-rank="0"]) > * { opacity: 0; }
+.socle-cp-card[data-rank="1"] { z-index: 4; transform: translateY(calc(var(--cp-dir) * 9px)) scale(0.945); }
+.socle-cp-card[data-rank="2"] { z-index: 3; transform: translateY(calc(var(--cp-dir) * 18px)) scale(0.89); }
+.socle-cp-card[data-rank="3"] { z-index: 2; opacity: 0; transform: translateY(calc(var(--cp-dir) * 18px)) scale(0.84); }
+/* Répondue ou fermée : elle s'en va de côté, la suivante avance. */
+.socle-cp-card[data-leaving] { z-index: 6; opacity: 0; transform: translate(70px, calc(var(--cp-dir) * -26px)) scale(0.86); transition: transform 0.32s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.26s 0.04s; }
+
+.socle-cp-main { padding: 13px 16px; }
+.socle-cp-main[data-long] { cursor: pointer; }
+.socle-cp-who { display: flex; align-items: center; gap: 9px; min-width: 0; padding-inline-end: 26px; font-size: 13px; }
+.socle-cp-who > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cp-fg-2); }
+.socle-cp-who b { font-weight: 620; color: var(--cp-fg); }
+.socle-cp-stack time { flex: none; color: var(--cp-fg-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.socle-cp-avatar { position: relative; display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: var(--cp-round); background: var(--cp-fg); color: var(--cp-bg); }
+.socle-cp-avatar[data-hue] { background: var(--cp-hue); color: #fff; }
+.socle-cp-avatar[data-logo] { background: var(--avatar-logo-bg); box-shadow: inset 0 0 0 1px var(--cp-line); }
+.socle-cp-avatar > :is(svg, img) { width: 54%; height: 54%; object-fit: contain; }
+.socle-cp-heading { display: block; margin: 10px 0 0; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.008em; text-wrap: balance; overflow-wrap: anywhere; }
+.socle-cp-body { margin-top: 3px; color: var(--cp-fg-2); white-space: pre-line; overflow-wrap: anywhere; }
+.socle-cp-body[data-folded] { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.socle-cp-body[data-whole] { max-height: 300px; margin-top: 5px; overflow: auto; color: var(--cp-fg); line-height: 21px; user-select: text; scrollbar-width: thin; }
+.socle-cp-code { display: block; margin-top: 8px; padding: 6px 10px; border-radius: 7px; background: color-mix(in oklab, var(--cp-fg) 7%, transparent); font-family: var(--font-mono); font-size: 12.5px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.socle-cp-card .socle-cp-x { position: absolute; top: 12px; right: 9px; width: 28px; height: 28px; }
+
+/* Une ligne de gestes : un choix en avant, des liens, puis de petites icônes. */
+.socle-cp-foot { display: flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 9px 11px 16px; }
+.socle-cp-foot > input { flex: 1; min-width: 0; height: 32px; padding: 0 11px; border: 0; border-radius: 8px; outline: none; background: none; box-shadow: inset 0 0 0 1px var(--accent); color: inherit; font: inherit; user-select: text; }
+.socle-cp-foot > input::placeholder { color: var(--cp-fg-2); opacity: 1; }
+.socle-cp-reply { min-width: 0; height: 28px; padding: 0 9px; border: 0; border-radius: 7px; background: none; color: var(--cp-fg-2); font-size: 13.5px; line-height: 20px; font-weight: 540; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; transition: transform 0.2s var(--cp-spring), background 0.15s, color 0.15s; }
+.socle-cp-reply:first-child:not([data-primary], [data-choice]) { margin-inline-start: -9px; }
+.socle-cp-reply[data-hovered] { background: color-mix(in oklab, var(--cp-fg) 8%, transparent); color: var(--cp-fg); }
+.socle-cp-reply[data-pressed] { transform: scale(0.95); }
+.socle-cp-reply[data-disabled] { cursor: default; opacity: 0.6; }
+.socle-cp-reply[data-primary] { padding: 0 11px; background: color-mix(in oklab, var(--accent) 13%, transparent); color: color-mix(in oklab, var(--accent) 82%, var(--cp-fg)); font-weight: 600; }
+.socle-cp-reply[data-choice] { margin-inline-end: 3px; padding: 0 11px; box-shadow: inset 0 0 0 1px var(--cp-line); color: var(--cp-fg); }
+.socle-cp-reply[data-hovered]:is([data-primary], [data-choice]) { background: var(--accent); box-shadow: none; color: var(--accent-fg); }
+.socle-cp-foot-tools { display: flex; flex: none; gap: 1px; margin-inline-start: auto; }
+.socle-cp-foot-tools .socle-cp-tool { width: 28px; height: 28px; border-radius: 7px; }
+.socle-cp-foot-tools .socle-cp-tool > svg { width: 15px; height: 15px; }
+.socle-cp-hint { position: relative; display: inline-flex; }
+.socle-cp-hint[data-done] .socle-cp-tool { color: var(--success); }
+.socle-cp-hint::after { content: attr(data-name); position: absolute; right: 0; bottom: calc(100% + 5px); z-index: 9; padding: 3px 8px; border-radius: 6px; background: var(--cp-fg); color: var(--cp-bg); font-size: 12px; line-height: 17px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+.socle-cp-hint:is(:hover, :focus-within, [data-done])::after { opacity: 1; transition-delay: 0.15s; }
+.socle-cp-done { display: flex; align-items: center; gap: 8px; height: 32px; margin: 0 16px 15px; font-weight: 560; animation: socle-cp-done 0.34s both var(--cp-spring); }
+.socle-cp-done > svg { width: 17px; height: 17px; color: var(--success); }
+@keyframes socle-cp-done { from { opacity: 0; transform: translateY(6px) scale(0.96); } }
+
+/* Le contenu, à sa forme. */
+.socle-cp-lines, .socle-cp-files, .socle-cp-plan { margin: 8px 0 0; padding: 0; list-style: none; }
+.socle-cp-lines > li { display: flex; gap: 8px; min-width: 0; padding: 3px 0; font-size: 13.5px; }
+.socle-cp-lines b { flex: none; width: 104px; font-weight: 560; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.socle-cp-lines b:only-child { flex: 1; width: auto; }
+.socle-cp-lines span { flex: 1; min-width: 0; color: var(--cp-fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.socle-cp-picks { display: grid; gap: 4px; margin-top: 9px; }
+.socle-cp-pick { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 11px; border: 0; border-radius: 7px; background: none; box-shadow: inset 0 0 0 1px var(--cp-line); color: inherit; font-size: 13.5px; line-height: 18px; text-align: start; cursor: pointer; }
+.socle-cp-pick[data-hovered] { background: color-mix(in oklab, var(--accent) 13%, transparent); }
+.socle-cp-pick[data-disabled] { cursor: default; opacity: 0.6; }
+.socle-cp-pick > span { flex: 1; min-width: 0; font-weight: 540; overflow-wrap: anywhere; }
+.socle-cp-pick > b { flex: none; color: var(--cp-fg-2); font-weight: 540; font-variant-numeric: tabular-nums; }
+.socle-cp-pick small { display: block; color: var(--cp-fg-2); font-size: 12.5px; line-height: 17px; font-weight: 420; }
+.socle-cp-images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.socle-cp-images > img { width: 100%; height: 74px; border-radius: 7px; object-fit: cover; box-shadow: 0 0 0 1px var(--cp-line); }
+.socle-cp-images > img:only-child { grid-column: 1 / -1; height: 150px; }
+.socle-cp-file { display: flex; align-items: center; gap: 12px; min-width: 0; margin-top: 10px; }
+.socle-cp-filename { flex: 1; min-width: 0; }
+.socle-cp-filename > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.socle-cp-filename > b { font-weight: 560; }
+.socle-cp-filename > small { color: var(--cp-fg-2); font-size: 12.5px; line-height: 17px; }
+.socle-cp-files { margin: -3px 0 6px; }
+.socle-cp-files > li { display: flex; align-items: center; gap: 10px; padding: 5px 9px 5px 16px; }
+.socle-cp-files > li:hover { background: color-mix(in oklab, var(--cp-fg) 4%, transparent); }
+.socle-cp-files .socle-cp-filename > b { font-size: 13.5px; line-height: 18px; }
+.socle-cp-files .socle-cp-tool { width: 25px; }
+.socle-cp-thumb { --cp-kind: #2563c4; position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 54px; border-radius: 6px; overflow: hidden; background: color-mix(in oklab, var(--cp-kind) 13%, var(--cp-bg)); color: color-mix(in oklab, var(--cp-kind) 80%, var(--cp-fg)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cp-kind) 24%, transparent); }
+.socle-cp-thumb[data-kind="pdf"] { --cp-kind: #c0392b; }
+.socle-cp-thumb[data-kind="sheet"] { --cp-kind: #1d7a45; }
+.socle-cp-thumb[data-kind="image"] { --cp-kind: #a65a12; }
+.socle-cp-thumb[data-kind="video"] { --cp-kind: #7a45c2; width: 108px; height: 62px; }
+.socle-cp-thumb > * { grid-area: 1 / 1; }
+.socle-cp-thumb > svg { width: 20px; height: 20px; }
+.socle-cp-thumb > img { width: 100%; height: 100%; object-fit: cover; }
+.socle-cp-thumb > img + svg { z-index: 1; width: 32px; height: 32px; padding: 7px; border-radius: 50%; background: rgb(0 0 0 / 0.6); color: #fff; }
+.socle-cp-thumb > em { position: absolute; right: 5px; bottom: 4px; padding: 0 4px; border-radius: 4px; background: rgb(0 0 0 / 0.67); color: #fff; font-size: 11px; line-height: 15px; font-style: normal; font-variant-numeric: tabular-nums; }
+.socle-cp-thumb[data-small] { width: 28px; height: 34px; border-radius: 5px; }
+.socle-cp-thumb[data-small] > svg { width: 15px; height: 15px; padding: 0; background: none; }
+
+/* Le plan d'un agent : fait, en cours, à venir. */
+.socle-cp-plan { margin-top: 11px; }
+.socle-cp-plan > li { position: relative; display: flex; gap: 11px; padding-bottom: 8px; color: var(--cp-fg-2); }
+.socle-cp-plan > li:last-child { padding-bottom: 3px; }
+.socle-cp-plan > li:not(:last-child)::before { content: ""; position: absolute; left: 7.25px; top: 18px; bottom: -2px; width: 1.5px; background: var(--cp-line); }
+.socle-cp-plan i { position: relative; z-index: 1; display: grid; flex: none; place-items: center; width: 16px; height: 16px; margin-top: 2px; border-radius: 5px; background: var(--cp-bg); box-shadow: inset 0 0 0 1.5px var(--cp-line); }
+.socle-cp-plan svg { width: 11px; height: 11px; stroke-width: 3; }
+.socle-cp-plan [data-step="done"] > i { background: color-mix(in oklab, var(--cp-fg) 12%, var(--cp-bg)); box-shadow: none; }
+.socle-cp-plan [data-step="next"] > i { width: 6px; height: 6px; margin: 7px 5px 0; border-radius: 2px; background: color-mix(in oklab, var(--cp-fg) 32%, var(--cp-bg)); box-shadow: 0 0 0 3px var(--cp-bg); }
+.socle-cp-plan > [data-step="current"] { color: var(--cp-fg); font-weight: 600; }
+.socle-cp-plan [data-step="current"] > i { box-shadow: inset 0 0 0 2px var(--accent); }
+.socle-cp-plan > li > span { min-width: 0; overflow-wrap: anywhere; }
+.socle-cp-plan small { display: block; color: var(--cp-fg-2); font-size: 13px; line-height: 18px; font-weight: 420; animation: socle-cp-done 0.3s both var(--cp-ease); }
+
+/* Toutes d'un coup : un seul cadre, une ligne chacune. */
+.socle-cp-list { max-height: min(560px, calc(100vh - 150px)); overflow: auto; scrollbar-width: thin; }
+.socle-cp-row { position: relative; transition: opacity 0.22s, transform 0.28s var(--cp-ease); }
+.socle-cp-row + .socle-cp-row { border-top: 1px solid color-mix(in oklab, var(--cp-line) 60%, transparent); }
+.socle-cp-row[data-leaving] { opacity: 0; transform: translateX(60px); }
+.socle-cp-row-head { display: flex; gap: 10px; width: 100%; padding: 10px 44px 10px 13px; border: 0; background: none; color: inherit; font-size: 14px; line-height: 20px; text-align: start; cursor: pointer; }
+.socle-cp-row-head[data-focus-visible] { outline-offset: -3px; border-radius: 12px; }
+.socle-cp-row-head > span:last-child { flex: 1; min-width: 0; }
+.socle-cp-row-head small { display: flex; gap: 6px; color: var(--cp-fg-2); font-size: 12.5px; line-height: 17px; }
+.socle-cp-row-head small > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.socle-cp-row-head b { font-weight: 620; color: var(--cp-fg); }
+.socle-cp-row-head .socle-cp-heading { margin: 0; font-size: 14px; line-height: 20px; font-weight: 560; text-wrap: auto; }
+.socle-cp-row:not([data-open]) .socle-cp-heading { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.socle-cp-row-body { margin-top: -6px; padding: 0 16px 10px 49px; }
+.socle-cp-row .socle-cp-foot { padding-inline-start: 49px; }
+.socle-cp-row .socle-cp-done { margin-inline-start: 49px; }
+.socle-cp-row .socle-cp-x { position: absolute; top: 8px; right: 9px; width: 28px; height: 28px; opacity: 0; }
+.socle-cp-row:is(:hover, :focus-within) .socle-cp-x { opacity: 1; }
+
+/* Le compte et ses gestes : dans la barre, à gauche des agents ; sans place, entre la barre et la pile. */
+.socle-cp-nav-place { position: absolute; inset-block: 0; display: flex; align-items: center; justify-content: flex-end; }
+.socle-cp-strip { position: absolute; z-index: 3; display: flex; align-items: center; padding: 0 5px; border-radius: 12px; background: var(--cp-bg); box-shadow: 0 0 0 1px var(--cp-line), var(--cp-shadow); animation: socle-cp-rise 0.3s both var(--cp-ease); }
+.socle-cp-nav { display: flex; align-items: center; font-size: 14px; line-height: 20px; white-space: nowrap; }
+.socle-cp-nav-place > .socle-cp-nav { height: 20px; margin-inline-end: 5px; padding-inline-end: 6px; border-inline-end: 1px solid var(--cp-line); }
+.socle-cp-nav-text { padding: 3px 7px; border: 0; border-radius: 7px; background: none; color: var(--cp-fg-2); font-size: inherit; line-height: 20px; font-variant-numeric: tabular-nums; }
+.socle-cp-nav-text > b { font-weight: 620; color: var(--cp-fg); }
+.socle-cp-nav-arrow { display: grid; place-items: center; width: 24px; height: 26px; padding: 0; border: 0; border-radius: 7px; background: none; color: inherit; }
+.socle-cp-nav-arrow > svg { width: 16px; height: 16px; }
+.socle-cp-nav button { cursor: pointer; }
+.socle-cp-nav button[data-hovered] { background: color-mix(in oklab, var(--cp-fg) 9%, transparent); color: var(--cp-fg); }
+.socle-cp[data-side="top"] .socle-cp-nav-place > .socle-cp-nav { font-size: 13px; }
+.socle-cp[data-side="top"] .socle-cp-nav-place .socle-cp-nav-text { padding: 1px 6px; line-height: 18px; }
+.socle-cp[data-side="top"] .socle-cp-nav-place .socle-cp-nav-arrow { width: 20px; height: 20px; }
+
 /* ---------- Moins d'animations : seul le texte apparaît ---------- */
 @media (prefers-reduced-motion: reduce) {
   .socle-cp *, .socle-cp *::before, .socle-cp *::after { animation: none !important; transition: none !important; }
 }
 .socle-cp[data-still] *, .socle-cp[data-still] *::before, .socle-cp[data-still] *::after { animation: none !important; transition: none !important; }
 @media (forced-colors: active) {
-  .socle-cp :is(.socle-cp-pill, .socle-cp-sign, .socle-cp-bubble, .socle-cp-answer, .socle-cp-caption, .socle-cp-paper) { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
-  .socle-cp-face, .socle-cp-agent { forced-color-adjust: none; }
+  .socle-cp :is(.socle-cp-pill, .socle-cp-sign, .socle-cp-bubble, .socle-cp-answer, .socle-cp-caption, .socle-cp-paper, .socle-cp-card, .socle-cp-list, .socle-cp-strip) { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+  .socle-cp-face, .socle-cp-agent, .socle-cp-avatar, .socle-cp-count { forced-color-adjust: none; }
 }

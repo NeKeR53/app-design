@@ -1,10 +1,11 @@
 /*
  * Companion : l'assistant près de l'heure. Une icône du système, et autour d'elle, dans une fenêtre transparente, tout ce
- * qu'il dit, demande et montre. Spec : Companion.spec.md. Décisions : D-728 à D-733, D-861, D-865, D-872.
+ * qu'il dit, demande et montre. Spec : Companion.spec.md. Décisions : D-728 à D-733, D-861, D-865, D-872, D-877.
  * - La scène remplit la fenêtre ; l'app donne la place de l'icône (`place`). Rien ne se déplace à la main.
  * - Une seule forme, la pastille, se déroule à gauche de l'icône dans la barre ; sans place, elle se pose à côté.
  * - Six gestes communs : l'action en choisit un, elle n'apporte pas le sien.
  * - Au repos, la scène est vide : `onRest` le dit, l'app cache la fenêtre.
+ * - Ce qui attend l'utilisateur s'empile à côté de la barre (`stack`, D-877), à part de `state`.
  * - Avec `place.home`, il vit dans la barre des tâches : son visage et son équipe restent là au repos (D-872).
  */
 import {
@@ -32,6 +33,7 @@ import { LiveWave } from "../SoundWave/SoundWave";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import { GESTURE_MS, playGesture } from "./gestures";
 import { type CompanionSheet, Sheet } from "./sheets";
+import { type CompanionStack, NAV, Stack, StackNav } from "./stack";
 import { Tuxedo } from "./Tuxedo";
 
 /** Où est l'icône de l'assistant dans la fenêtre, en px CSS. L'app la lit au système. */
@@ -169,6 +171,8 @@ export type CompanionState =
       kind: "agents";
       agents: readonly CompanionAgent[];
       onAgent?: (id: string) => void;
+      /** Double clic : l'app s'ouvre sur sa conversation. Le premier clic a déjà donné `onAgent` (D-877). */
+      onAgentOpen?: (id: string) => void;
       onAgentTool?: (id: string, tool: string) => void;
     };
 
@@ -176,6 +180,8 @@ export type CompanionState =
 export interface CompanionTeam {
   agents: readonly CompanionAgent[];
   onAgent?: (id: string) => void;
+  /** Double clic sur un agent (D-877). */
+  onAgentOpen?: (id: string) => void;
   onAgentTool?: (id: string, tool: string) => void;
 }
 
@@ -210,10 +216,14 @@ export interface CompanionProps {
   isWorking?: boolean;
   /** Ses agents, visibles au repos. Seulement avec `place.home`. */
   team?: CompanionTeam;
-  /** Il a quelque chose à dire : anneau plein autour de son visage, au repos. Seulement avec `place.home`. */
-  hasNews?: boolean;
+  /** Ce qui attend l'utilisateur, en cartes (D-877). À part de `state` : il peut parler pendant qu'elle est ouverte. */
+  stack?: CompanionStack;
+  /** Ce qui attend, en nombre, sur son visage : « 3 », puis « 9+ ». Seulement avec `place.home` : ailleurs, l'app le dessine sur l'icône. */
+  count?: number;
   /** Clic sur son visage. */
   onFace?: () => void;
+  /** Double clic sur son visage. Le premier clic a déjà donné `onFace` (D-877). */
+  onFaceOpen?: () => void;
   /** Clic droit sur son visage : l'app ouvre son menu. */
   onFaceMenu?: () => void;
   onTool?: (id: string) => void;
@@ -239,6 +249,15 @@ const FIELD_W = { inline: 320, outside: 420 } as const;
 /** Marge au bord de l'écran. */
 const EDGE = 12;
 const LEAVE_MS = { inline: 600, outside: 520 } as const;
+/**
+ * La pile : sa largeur, et l'air entre elle et la barre. `line` : la place d'une ligne entre les deux, quand le compte, les
+ * agents ou la phrase n'entrent pas dans la barre. `strip` : la hauteur du compte seul.
+ */
+const STACK = { width: 380, gap: 10, strip: 36, line: 52 } as const;
+/** « C'est noté », puis la sortie de la dernière carte : la scène attend. */
+const STACK_LEAVE_MS = 900;
+/** Deux clics plus proches que cela sont un double clic. */
+const DOUBLE_MS = 400;
 /** L'étiquette d'un agent survit à ce court passage : vers son voisin, ou vers « Arrêter » (D-865). */
 const CAPTION_LEAVE_MS = 200;
 
@@ -288,6 +307,21 @@ const snap = (value: number) => {
 };
 
 const prefersStill = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Le premier clic agit tout de suite, sans attendre un second. Le second, au même endroit, dit « ouvre ». */
+function useDoublePress(onPress: ((id: string) => void) | undefined, onOpen: ((id: string) => void) | undefined) {
+  const last = useRef({ id: "", at: 0 });
+  return useCallback(
+    (id: string, isMouse: boolean) => {
+      const now = Date.now();
+      const isSecond = isMouse && last.current.id === id && now - last.current.at < DOUBLE_MS;
+      last.current = isSecond ? { id: "", at: 0 } : { id, at: now };
+      if (isSecond && onOpen) onOpen(id);
+      else onPress?.(id);
+    },
+    [onPress, onOpen],
+  );
+}
 
 /** Les mots arrivent l'un après l'autre. Un lecteur d'écran lit la phrase d'un coup. */
 function Words({ text, by }: { text: string; by?: string | undefined }) {
@@ -435,6 +469,8 @@ function Pill({
   isLeaving,
   face,
   isWorking,
+  nav,
+  navWidth,
   onFace,
   onTool,
 }: {
@@ -444,7 +480,10 @@ function Pill({
   isLeaving: boolean;
   face: ReactNode;
   isWorking: boolean;
-  onFace?: (() => void) | undefined;
+  /** Le compte de la pile ouverte, à gauche des agents. */
+  nav?: ReactNode;
+  navWidth: number;
+  onFace?: ((isMouse: boolean) => void) | undefined;
   onTool?: ((id: string) => void) | undefined;
 }) {
   const m = useMessages();
@@ -455,7 +494,8 @@ function Pill({
   const { layout, side, x, y, bar, width } = place;
   const size = metricsOf(place);
   const isField = state.kind === "listening" || state.kind === "typing";
-  const row = state.kind === "agents" ? state.agents.length : 0;
+  const isRow = state.kind === "agents";
+  const row = isRow ? state.agents.length : 0;
   const isCollapsed = isLeaving && layout === "inline";
 
   // La forme suit son contenu : elle se mesure après le rendu, puis se déroule en CSS.
@@ -468,8 +508,8 @@ function Pill({
     const fit = () => {
       let w: number;
       let tall = h;
-      if (row) {
-        w = agentSpots(place, row).w;
+      if (isRow) {
+        w = agentSpots(place, row).w + navWidth;
         delete shape.dataset.long;
         words.style.width = "0";
       } else {
@@ -515,7 +555,7 @@ function Pill({
     // « Annuler » disparaît seul à la fin de son délai : la forme se resserre.
     if (words.nextElementSibling) watcher.observe(words.nextElementSibling);
     return () => watcher.disconnect();
-  }, [place, state, isField, row, isCollapsed, layout, side, x, width]);
+  }, [place, state, isField, isRow, row, navWidth, isCollapsed, layout, side, x, width]);
 
   const isInline = layout === "inline";
   const edge = isInline ? (side === "top" ? { top: snap(y - size.h / 2) } : { bottom: `calc(100% - ${snap(y + size.h / 2)}px)` }) : side === "top" ? { top: bar + 8 } : { bottom: bar + 10 };
@@ -533,11 +573,16 @@ function Pill({
       style={{ ...edge, borderRadius: size.round }}
     >
       {state.kind === "listening" && <Waves level={state.level} />}
+      {nav && (
+        <span className="socle-cp-nav-place" style={{ right: agentSpots(place, row).w, width: navWidth }}>
+          {nav}
+        </span>
+      )}
       <span ref={box} className="socle-cp-box">
         <span
           ref={text}
           className="socle-cp-text"
-          style={{ padding: row ? 0 : `${line}px ${tools?.length || undo ? size.end / 2 : size.end}px ${line}px ${size.start}px`, fontSize: size.font }}
+          style={{ padding: isRow ? 0 : `${line}px ${tools?.length || undo ? size.end / 2 : size.end}px ${line}px ${size.start}px`, fontSize: size.font }}
         >
           {state.kind === "typing" ? (
             <Field state={state} />
@@ -567,7 +612,7 @@ function Pill({
             key={state.kind === "saying" && state.isNew ? `new-${state.id ?? state.text}` : "face"}
             aria-label={name}
             data-rings={(state.kind === "saying" && state.isNew) || undefined}
-            {...(onFace ? { onPress: onFace } : {})}
+            {...(onFace ? { onPress: (event) => onFace(event.pointerType === "mouse") } : {})}
             className={cx("socle-cp-face", isWorking && "socle-cp-works")}
             style={{ width: size.face, height: size.face, margin: (size.h - size.face) / 2 }}
           >
@@ -587,7 +632,7 @@ function SignClock({ meter }: { meter: SoundMeter }) {
  * Le signe d'enregistrement (D-861). Il peut rester des heures : aucune animation, un tracé redessiné cinq fois par
  * seconde au plus, une durée par seconde. La pastille ouverte le recouvre, et il se tait.
  */
-const Sign = memo(function Sign({ recording, place, name, face, isCovered, onFace }: { recording: CompanionRecording; place: CompanionPlace; name: string; face: ReactNode; isCovered: boolean; onFace?: (() => void) | undefined }) {
+const Sign = memo(function Sign({ recording, place, name, face, isCovered, onFace }: { recording: CompanionRecording; place: CompanionPlace; name: string; face: ReactNode; isCovered: boolean; onFace?: ((isMouse: boolean) => void) | undefined }) {
   const m = useMessages();
   const node = useRef<HTMLDivElement>(null);
   const { layout, side, x, y, bar, room, width } = place;
@@ -639,7 +684,7 @@ const Sign = memo(function Sign({ recording, place, name, face, isCovered, onFac
         )
       )}
       {isInline && face && (
-        <RACButton aria-label={name} {...(onFace ? { onPress: onFace } : {})} className="socle-cp-face" style={{ width: size.face, height: size.face, marginInlineStart: 0 }}>
+        <RACButton aria-label={name} {...(onFace ? { onPress: (event) => onFace(event.pointerType === "mouse") } : {})} className="socle-cp-face" style={{ width: size.face, height: size.face, marginInlineStart: 0 }}>
           {face}
         </RACButton>
       )}
@@ -757,7 +802,8 @@ function Ask({
 }
 
 /** Son visage, chez lui dans la barre (D-872). La pastille ouverte pose le sien au même endroit : celui-ci se tait. */
-function HomeFace({ name, place, face, isWorking, hasNews, isCovered, onFace }: { name: string; place: CompanionPlace; face: ReactNode; isWorking: boolean; hasNews: boolean; isCovered: boolean; onFace?: (() => void) | undefined }) {
+function HomeFace({ name, place, face, isWorking, count, isCovered, onFace }: { name: string; place: CompanionPlace; face: ReactNode; isWorking: boolean; count: number; isCovered: boolean; onFace?: ((isMouse: boolean) => void) | undefined }) {
+  const m = useMessages();
   const { face: size } = metricsOf(place);
   return (
     <span
@@ -769,12 +815,18 @@ function HomeFace({ name, place, face, isWorking, hasNews, isCovered, onFace }: 
       style={{ left: snap(place.x - size / 2), top: snap(place.y - size / 2), width: size, height: size }}
     >
       <RACButton
-        aria-label={name}
-        {...(onFace ? { onPress: onFace } : {})}
-        className={cx("socle-cp-face size-full", isWorking ? "socle-cp-works" : hasNews && "socle-cp-told")}
+        aria-label={count > 0 ? `${name}, ${m.companionToSee(count)}` : name}
+        {...(onFace ? { onPress: (event) => onFace(event.pointerType === "mouse") } : {})}
+        className={cx("socle-cp-face size-full", isWorking && "socle-cp-works")}
       >
         {face}
       </RACButton>
+      {count > 0 && (
+        // Une clé par nombre : il rebondit à chaque nouvelle.
+        <span key={count} aria-hidden="true" className="socle-cp-count">
+          {count > 9 ? "9+" : count}
+        </span>
+      )}
     </span>
   );
 }
@@ -782,8 +834,9 @@ function HomeFace({ name, place, face, isWorking, hasNews, isCovered, onFace }: 
 type Agents = Extract<CompanionState, { kind: "agents" }>;
 
 /** Les agents, et la phrase de l'un d'eux : elle passe de l'un à l'autre, puis suit la souris et le clavier. */
-function AgentRow({ place, state, isCovered, isPointerAway, onShape }: { place: CompanionPlace; state: Agents; isCovered: boolean; isPointerAway: boolean; onShape: () => void }) {
+function AgentRow({ place, state, isCovered, isPointerAway, chosen, isQuiet, onShape }: { place: CompanionPlace; state: Agents; isCovered: boolean; isPointerAway: boolean; chosen: string | undefined; isQuiet: boolean; onShape: () => void }) {
   const m = useMessages();
+  const press = useDoublePress(state.onAgent, state.onAgentOpen);
   const { agents } = state;
   // Rien n'est choisi à l'ouverture (D-865) : un agent se nomme sous une souris qui bouge, ou au clavier.
   const [pointed, setPointed] = useState<string | null>(null);
@@ -822,7 +875,8 @@ function AgentRow({ place, state, isCovered, isPointerAway, onShape }: { place: 
     return stay;
   }, [isPointerAway, leave, stay]);
   const { isInline, d, spots } = agentSpots(place, agents.length);
-  const said = isCovered ? undefined : (agents.find((agent) => agent.id === pointed) ?? agents.find((agent) => agent.id === focused));
+  // La pile est ouverte juste au-dessus : aucune étiquette sur elle. Le nom reste dans le bouton et sa bulle d'aide.
+  const said = isCovered || isQuiet ? undefined : (agents.find((agent) => agent.id === pointed) ?? agents.find((agent) => agent.id === focused));
   const saidId = said?.id;
   const index = agents.findIndex((agent) => agent.id === saidId);
   const top = place.side === "top";
@@ -860,6 +914,8 @@ function AgentRow({ place, state, isCovered, isPointerAway, onShape }: { place: 
           <RACButton
             key={agent.id}
             aria-label={label}
+            {...(state.onAgentOpen ? { "aria-pressed": agent.id === chosen } : {})}
+            data-chosen={agent.id === chosen || undefined}
             data-cp-area=""
             data-cp-agent={agent.id}
             data-hue={agent.hue || undefined}
@@ -871,7 +927,7 @@ function AgentRow({ place, state, isCovered, isPointerAway, onShape }: { place: 
             data-leaving={isCovered || undefined}
             onFocus={(event) => setFocused(event.target.matches(":focus-visible") ? agent.id : null)}
             onBlur={(event) => !caption.current?.contains(event.relatedTarget) && setFocused(null)}
-            onPress={() => state.onAgent?.(agent.id)}
+            onPress={(event) => press(agent.id, event.pointerType === "mouse")}
             className={cx("socle-cp-agent", agent.isWorking ? "socle-cp-works" : agent.isFailed && "socle-cp-failed")}
             style={
               {
@@ -913,7 +969,7 @@ function AgentRow({ place, state, isCovered, isPointerAway, onShape }: { place: 
 const isPill = (state: CompanionState): state is PillState =>
   state.kind === "listening" || state.kind === "typing" || state.kind === "saying" || state.kind === "agents";
 
-function CompanionView({ name, place: icon, state, recording, face, isWorking = false, team, hasNews = false, onFace, onFaceMenu, onTool, onDismiss, onAreas, onRest, isStill = false, isPointerAway = false }: CompanionProps) {
+function CompanionView({ name, place: icon, state, recording, face, isWorking = false, team, stack, count: waiting = 0, onFace, onFaceOpen, onFaceMenu, onTool, onDismiss, onAreas, onRest, isStill = false, isPointerAway = false }: CompanionProps) {
   const stage = useRef<HTMLElement>(null);
   const isRecording = recording !== undefined;
   const count = team?.agents.length ?? 0;
@@ -948,7 +1004,6 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
       setLastAsk(state);
       setPlayed(null);
     }
-    if (isGone && state.kind !== "rest") setGone(false);
   }
   const gesture = state.kind === "saying" && state.gesture && state.gesture.id !== played ? state.gesture : null;
   const shown = isPill(state) && !gesture ? state : null;
@@ -963,13 +1018,36 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
   const row = agents ?? (isHome && team && count > 0 ? { ...team, kind: "agents" as const } : null);
   const asked = state.kind === "asking" ? state : gesture && lastAsk?.id === gesture.id ? lastAsk : null;
 
+  // La pile ouverte : son compte se pose dans la barre s'il y tient, sinon entre elle et la barre.
+  const hasStack = stack !== undefined;
+  const isStacked = stack?.isOpen ?? false;
+  const waits = stack?.cards.length ?? 0;
+  const hasNav = isStacked && waits > 0;
+  const isLifted = agents !== null && isStacked && !isHome && !isRow;
+  // Sans place dans la barre, les agents quittent leur arc : une ligne sous la pile, comme dans la barre.
+  const rowPlace = useMemo((): CompanionPlace => {
+    if (!isLifted) return barPlace;
+    const lift = barPlace.bar / 2 + STACK.gap + metricsOf({ ...barPlace, layout: "inline" }).h / 2;
+    return { ...barPlace, layout: "inline", room: Number.MAX_SAFE_INTEGER, y: barPlace.y + (barPlace.side === "top" ? lift : -lift) };
+  }, [barPlace, isLifted]);
+  const isLine = pillOpen || isLifted;
+  const spare = isLifted ? Number.MAX_SAFE_INTEGER : place.room - agentSpots(rowPlace, agents?.agents.length ?? 0).w;
+  const navWidth = !hasNav || isHome || !agents || !isLine ? 0 : waits < 2 ? NAV.single : spare >= NAV.wide ? NAV.wide : spare >= NAV.tight ? NAV.tight : 0;
+  const isOutside = place.layout === "outside";
+  const hasStrip = hasNav && navWidth === 0 && waits > 1 && (isHome ? !(pillOpen && isOutside) : agents !== null);
+  // Selon la place, pas selon ce qu'il dit : la pile ne bouge pas quand il parle.
+  const stackBar = place.bar + STACK.gap + (isOutside || isLifted || (isHome && waits > 1) ? STACK.line : 0);
+  const stackWidth = Math.min(STACK.width, place.width - 2 * EDGE);
+  const stackLeft = Math.max(EDGE, Math.min(snap(place.x - stackWidth / 2), place.width - EDGE - stackWidth));
+
   // Le texte rentre, puis la pastille se retire. L'icône du système reprend sa place.
-  const isRest = state.kind === "rest";
+  const isRest = state.kind === "rest" && !isStacked;
+  if (isGone && !isRest) setGone(false);
   useEffect(() => {
     if (!isRest) return;
-    const id = window.setTimeout(() => setGone(true), isStill || prefersStill() ? 0 : LEAVE_MS[place.layout]);
+    const id = window.setTimeout(() => setGone(true), isStill || prefersStill() ? 0 : LEAVE_MS[place.layout] + (hasStack ? STACK_LEAVE_MS : 0));
     return () => window.clearTimeout(id);
-  }, [isRest, isStill, place.layout]);
+  }, [isRest, isStill, place.layout, hasStack]);
   useEffect(() => {
     if (isRest && isGone && !isRecording && !isHome) onRest?.();
   }, [isRest, isGone, isRecording, isHome, onRest]);
@@ -1020,6 +1098,9 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
     onFaceMenu();
   };
   const mark = useMemo(() => face ?? <Tuxedo />, [face]);
+  const pressFace = useDoublePress(onFace, onFaceOpen);
+  const onFacePress = useMemo(() => (onFace ? (isMouse: boolean) => pressFace("face", isMouse) : undefined), [onFace, pressFace]);
+  const line = shown && (isRow || isLifted) ? shown : lastPill;
   return (
     <section
       ref={stage}
@@ -1034,25 +1115,35 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
       onTransitionEnd={measure}
     >
       {isHome && (
-        <HomeFace name={name} place={barPlace} face={mark} isWorking={isWorking} hasNews={hasNews} isCovered={pillOpen && (isCovered || agents !== null)} onFace={onFace} />
+        <HomeFace name={name} place={barPlace} face={mark} isWorking={isWorking} count={waiting} isCovered={pillOpen && (isCovered || agents !== null)} onFace={onFacePress} />
       )}
-      {recording && <Sign recording={recording} place={signPlace} name={name} face={isHome ? null : mark} isCovered={isHome ? isCovered : pillOpen && icon.layout === "inline"} onFace={onFace} />}
-      {lastPill && !(isRest && isGone) && (
+      {recording && <Sign recording={recording} place={signPlace} name={name} face={isHome ? null : mark} isCovered={isHome ? isCovered : pillOpen && icon.layout === "inline"} onFace={onFacePress} />}
+      {line && !(isRest && isGone) && (
         <Pill
           name={name}
-          place={(shown && isRow ? shown : lastPill).kind === "agents" ? barPlace : place}
-          state={shown && isRow ? shown : lastPill}
-          isLeaving={!pillOpen}
+          place={line.kind === "agents" ? rowPlace : place}
+          state={line}
+          isLeaving={!isLine}
           face={mark}
           isWorking={isWorking}
-          onFace={onFace}
+          nav={stack && navWidth > 0 ? <StackNav stack={stack} isTight={navWidth === NAV.tight} /> : null}
+          navWidth={navWidth}
+          onFace={onFacePress}
           onTool={onTool}
         />
       )}
       {(asked || gesture) && (
         <Ask key={asked?.id ?? gesture?.id} place={place} state={asked} gesture={gesture} isStill={isStill} onPlayed={onPlayed} />
       )}
-      {row && <AgentRow place={barPlace} state={row} isCovered={isCovered} isPointerAway={isPointerAway} onShape={measure} />}
+      {row && <AgentRow place={rowPlace} state={row} isCovered={isCovered} isPointerAway={isPointerAway} chosen={isStacked ? stack?.agent?.id : undefined} isQuiet={isStacked} onShape={measure} />}
+      {stack && !(isRest && isGone) && (
+        <Stack stack={stack} left={stackLeft} width={stackWidth} edge={place.side === "top" ? { top: stackBar } : { bottom: stackBar }} originX={place.x} side={place.side} isStill={isStill || gesture !== null} onShown={measure} />
+      )}
+      {stack && hasStrip && (
+        <div data-cp-area="" className="socle-cp-strip" style={{ right: place.width - stackLeft - stackWidth, height: STACK.strip, ...(place.side === "top" ? { top: place.bar + STACK.gap } : { bottom: place.bar + STACK.gap }) }}>
+          <StackNav stack={stack} />
+        </div>
+      )}
     </section>
   );
 }

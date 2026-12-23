@@ -34,6 +34,11 @@ function useItems(n: Notifications | null): NotificationRecord[] {
   return useSyncExternalStore(n ? n.subscribe : noop, n ? n.getItems : () => EMPTY, n ? n.getItems : () => EMPTY);
 }
 
+function useWaiting(n: Notifications | null): number | null {
+  const read = n ? n.getWaiting : () => null;
+  return useSyncExternalStore(n ? n.subscribe : noop, read, read);
+}
+
 /** Pastille du nombre de non-lus, « 9+ » au-delà de 9 (D-157). */
 export function unreadBadge(n: number): string {
   return n > 9 ? "9+" : String(n);
@@ -54,7 +59,9 @@ export function NotificationCenter() {
   if (isOpen && !seen) setSeen(true);
   // Lignes non lues à l'ouverture : leur point reste jusqu'à la fermeture (D-157).
   const unreadAtOpen = useRef<Set<string>>(new Set());
-  const unread = items.filter((i) => !i.read).length;
+  // L'app tient le compte, le même que sur son icône du système (D-877) ; sinon, les lignes non lues.
+  const waiting = useWaiting(notifications);
+  const unread = waiting ?? items.filter((i) => !i.read).length;
 
   const onOpenChange = (open: boolean) => {
     if (open && notifications) {

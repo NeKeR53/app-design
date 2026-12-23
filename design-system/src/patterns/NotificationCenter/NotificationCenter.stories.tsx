@@ -134,6 +134,23 @@ export const Compteur: Story = {
   },
 };
 
+/** L'app tient le compte : la cloche et l'icône du système montrent le même (D-877). */
+export const CompteDeLApp: Story = {
+  render: () => <Host initial={[]} />,
+  play: async () => {
+    current.notify({ title: "Relevé fait", toast: false });
+    current.setWaiting(3);
+    await waitFor(() => expect(bell()).toHaveAccessibleName("Notifications, 3 non lues"));
+    await userEvent.click(bell());
+    await body().findByRole("dialog", { name: "Notifications" });
+    await expect(body().getByTestId("notification-count")).toHaveTextContent("3");
+    current.setWaiting(0);
+    await waitFor(() => expect(body().queryByTestId("notification-count")).toBeNull());
+    current.setWaiting(null);
+    await userEvent.keyboard("{Escape}");
+  },
+};
+
 /** Lue ailleurs dans l'app : la ligne n'est plus comptée et son toast se ferme ; elle reste, avec son action (D-875). */
 export const LueAilleurs: Story = {
   render: () => <Host initial={[]} />,

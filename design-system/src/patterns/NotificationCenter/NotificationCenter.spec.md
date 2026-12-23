@@ -49,6 +49,7 @@ Une ligne peut s'ouvrir si sa notification a `onOpen` (D-156) : un clic ou Entr�
 |---|---|---|
 | La pastille montre le nombre de non-lus, « 9+ » au-delà de 9 ; elle disparaît à 0 (D-157) | verrouillé | `Compteur` |
 | Un clic sur la cloche ouvre le panneau ancré ; un nouveau clic, Échap ou un clic dehors le ferme (D-157) | verrouillé | `Ouverture` |
+| `notifications.setWaiting(n)` : l'app tient le compte, le même que sur son icône du système ; la cloche le montre au lieu des non-lues, et l'ouvrir ne le change pas. `null` rend le compte à la cloche (D-877) | réglable par app | `CompteDeLApp` |
 | L'ouverture marque tout comme lu ; les points restent jusqu'à la fermeture (D-157) | verrouillé | `Ouverture` |
 | Lignes groupées par jour, la plus récente en haut (D-158) | verrouillé | `Groupes` |
 | × retire la ligne ; « Tout effacer » vide la liste et montre l'état vide (D-158) | verrouillé | `Effacer` |
@@ -91,7 +92,7 @@ Dans les `actions` de la barre du haut d'`AppShell`, une seule fois par fenêtre
 Contient `IconButton`, `Button` (« Tout effacer »), les icônes internes (D-028) et un `Popover` React Aria. Partage la file avec `Toast`.
 
 ## Décisions
-D-028, D-035, D-040, D-044, D-089, D-152, D-156, D-157, D-158, D-159, D-821, D-822
+D-028, D-035, D-040, D-044, D-089, D-152, D-156, D-157, D-158, D-159, D-821, D-822, D-877
 
 ## Questions ouvertes
 Aucune.

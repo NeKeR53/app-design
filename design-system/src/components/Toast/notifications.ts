@@ -99,6 +99,13 @@ export interface Notifications {
   markAllRead(): void;
   /** Lignes du centre, la plus récente en premier. */
   getItems(): NotificationRecord[];
+  /**
+   * L'app compte elle-même ce qui attend, et le montre aussi ailleurs (l'icône du système) : la cloche porte ce nombre au
+   * lieu des non-lues. `null` : la cloche compte ses lignes (D-877).
+   */
+  setWaiting(count: number | null): void;
+  /** Le nombre donné par `setWaiting`. */
+  getWaiting(): number | null;
   /** Suit les changements du centre ; renvoie la fonction de désabonnement. */
   subscribe(listener: () => void): () => void;
   /** Exécute une action d'une ligne du centre, ferme son toast et retire l'action : elle ne se fait qu'une fois (D-822). */
@@ -140,6 +147,7 @@ function repeated(items: NotificationRecord[], o: NotifyOptions, tone: Notificat
 export function createNotifications(options: NotificationsOptions = {}): Notifications {
   const toastQueue = new ToastTimers<ToastContent>({ maxVisibleToasts: MAX_VISIBLE_TOASTS });
   let items: NotificationRecord[] = (options.initial ?? []).slice(0, MAX_HISTORY);
+  let waiting: number | null = null;
   const listeners = new Set<() => void>();
   /** Toasts ouverts, du plus ancien au plus récent : identifiant → clé React Aria et durée (`null` : jusqu'à fermeture). */
   const open = new Map<string, { key: string; timeout: number | null }>();
@@ -237,6 +245,12 @@ export function createNotifications(options: NotificationsOptions = {}): Notific
       if (items.some((i) => !i.read)) setItems(items.map((i) => (i.read ? i : { ...i, read: true })));
     },
     getItems: () => items,
+    setWaiting(count) {
+      if (count === waiting) return;
+      waiting = count;
+      for (const l of listeners) l();
+    },
+    getWaiting: () => waiting,
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

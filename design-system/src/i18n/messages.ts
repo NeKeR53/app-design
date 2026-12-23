@@ -821,6 +821,16 @@ export interface SocleMessages {
   floatingActivityElapsed: (minutes: number) => string;
   /** Clic sur l'objet d'une demande : le voir en grand (Companion, D-730). */
   companionOpen: string;
+  /* La pile de Companion (D-877) */
+  companionStack: string;
+  companionToSee: (n: number) => string;
+  companionRank: (at: number, n: number) => string;
+  companionList: string;
+  companionBack: string;
+  companionPrevious: string;
+  companionNext: string;
+  companionCloseAll: string;
+  companionReplyHint: string;
   /* Mark (D-686) */
   markSource: (source: string) => string;
   /* PreviewOverlay (D-687) */
@@ -1625,6 +1635,15 @@ export const frenchMessages: SocleMessages = {
   floatingActivityElapsed: (minutes) =>
     minutes < 1 ? "À l'instant" : minutes < 60 ? `Depuis ${num(minutes)} min` : `Depuis ${num(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, "0")}`,
   companionOpen: "Voir en grand",
+  companionStack: "Notifications",
+  companionToSee: (n) => `${num(n)} à voir`,
+  companionRank: (at, n) => `${num(at)} sur ${num(n)}`,
+  companionList: "Voir la liste",
+  companionBack: "Revenir à la pile",
+  companionPrevious: "Précédente",
+  companionNext: "Suivante",
+  companionCloseAll: "Tout fermer",
+  companionReplyHint: "Votre réponse, puis Entrée",
   markSource: (source) => `repris de : ${source}`,
   overlaySources: "Sources",
   overlaySourcesLine: (label, items) => `${label} : ${items}`,
