@@ -407,6 +407,8 @@ export const spanishMessages: SocleMessages = {
 	sheetTotal: (n) => `${num(n)} hoja${s(n)}`,
 	mediaPause: "Pausa",
 	mediaUnreadable: "Este equipo no puede reproducir este archivo.",
+	narrationMuted: "Sin sonido",
+	narrationPaused: "En pausa",
 	slideOf: (n, t) => `Diapositiva ${n} / ${t}`,
 	documentSlides: (l, n) => `${l}, ${n} diapositiva${s(n)}`,
 	sheetList: "Hojas del libro",

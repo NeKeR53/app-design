@@ -31,11 +31,12 @@ Ne pas l'utiliser pour :
   - Une image seule, sans texte, se montre nue, son nom dessous. Une page très haute (plus de 2,3 fois sa largeur) garde sa largeur et défile.
   - Le texte suit l'écran : 13 px sur 1 280 × 720, 14 px sur 1 440 × 900, 16 px sur 1 920 × 1 080 ; ses composants (`Text`, `Markdown`) aussi (D-867).
   - `present` (D-720, D-876) : une suite à parcourir, de tout type, ou les pages d'un seul document. Un élément en grand, aussi grand que la place le permet. Tout en haut, la bande des vignettes (72 × 45 px, numéro dessous ; 13 au plus, elle glisse avec celle de devant, cernée d'accent) : le contenu en petit, sinon l'icône de son type. Sous la bande : « 4 / 10 », le nom, la petite ligne, et les gestes d'un fichier en icônes. La bande reste en haut, où que soit la pastille ; un élément seul n'a pas de bande.
+  - Un récit (`narration`, D-877), en `present` : les mots se lisent sous l'élément, dans une carte centrée de 46 em au plus et de deux lignes. Ils s'éclairent un à un pendant `lasts` ; un texte plus long passe à la suite, phrase par phrase. La vignette de devant se remplit d'un filet d'accent. En pause, tout s'arrête sur place et une icône le dit ; une autre icône dit que le son est coupé. La place des mots est réservée : l'image ne bouge pas. Mouvement réduit : ni mot qui s'éclaire, ni filet ; les phrases se remplacent sans fondu.
   - Un fichier (`file`, D-876), en `present`, se montre selon son type :
     - une image, une diapositive ou une vidéo : nue ;
     - un PDF ou un Word en hauteur : ses pages défilent, 56 em de large au plus, sans barre d'outils ;
     - un document en largeur (diapositives), seul : page par page, une vignette par page. Celle de devant se dessine d'abord, puis ses deux voisines, puis les vignettes. Rien d'autre n'est monté ;
-    - un classeur ou un CSV : la grille, ses feuilles en onglets dessous ;
+    - un classeur ou un CSV : la grille, ses feuilles en onglets dessous ; un petit tableau grandit jusqu'à remplir la place, au plus 1,8 fois la taille de lecture (D-877) ;
     - un son ou une vidéo : un bouton, la position ;
     - du texte, du code, une page web : la feuille, sans son nom, déjà au-dessus ;
     - tout le reste, ou un fichier abîmé, protégé ou absent : sa fiche. Icône, nom, raison, et les gestes en toutes lettres.
@@ -64,6 +65,7 @@ Avec `sheets`, à la place des options ci-dessus :
 | `clearEdge` | `"top" \| "bottom"` | `"bottom"` | Le bord où l'app garde sa pastille. |
 | `onBrowse` | `(id) => void` | aucune | La feuille à mettre devant : flèches, clic derrière. |
 | `onDismiss` | `() => void` | aucune | Échap, clic sur le fond. |
+| `narration` | `SheetNarration` | — | En `present` : ce que l'app raconte devant l'élément de devant (D-877). `text` ; `said?` (caractères déjà dits avant une reprise, au début d'une phrase) ; `lasts?` (secondes, pour ce qui reste à dire) ; `state` (`waiting` \| `speaking` \| `paused` \| `done`) ; `isMuted?` (le son est coupé, les mots avancent seuls). |
 | `isLeaving` | `boolean` | `false` | La fenêtre se ferme : les feuilles s'effacent d'un fondu (`--dur-base`) et ne répondent plus à la souris. L'app les garde jusqu'à la fin. |
 
 Une feuille (`PreviewSheet`) :
@@ -155,7 +157,7 @@ Fenêtre plein écran sur l'écran actif, transparente, sans bordure, toujours a
 `FloatingPill` en bas ; `Text`, `Mark`, `Markdown` dans le corps ; `Avatar` et `DescriptionList` dans l'en-tête d'un message.
 
 ## Décisions
-D-876, D-874, D-869, D-868, D-867, D-866, D-860, D-720, D-718, D-712, D-687, D-686, D-683
+D-877, D-876, D-874, D-869, D-868, D-867, D-866, D-860, D-720, D-718, D-712, D-687, D-686, D-683
 
 ## Questions ouvertes
 Aucune.

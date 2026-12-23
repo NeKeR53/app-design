@@ -417,6 +417,8 @@ export const italianMessages: SocleMessages = {
 	sheetTotal: (n) => `${num(n)} ${n === 1 ? "foglio" : "fogli"}`,
 	mediaPause: "Pausa",
 	mediaUnreadable: "Questo computer non può riprodurre questo file.",
+	narrationMuted: "Audio disattivato",
+	narrationPaused: "In pausa",
 	slideOf: (n, t) => `Diapositiva ${n} / ${t}`,
 	documentSlides: (l, n) => `${l}, ${n} ${pl(n, "diapositiva", "diapositive")}`,
 	sheetList: "Fogli della cartella",

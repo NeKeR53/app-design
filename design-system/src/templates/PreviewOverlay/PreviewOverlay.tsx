@@ -11,6 +11,7 @@ import { useMessages } from "../../provider/SocleProvider";
 import { PreviewSheets, type PreviewSheetsProps } from "./PreviewSheets";
 import { type PreviewOverlayImage, SheetImage } from "./SheetImage";
 
+export type { SheetNarration } from "./PresentNarration";
 export type { PreviewSheetsProps } from "./PreviewSheets";
 export type { PreviewSheet, SheetEarlier, SheetExtra, SheetFile, SheetMessage, SheetPerson } from "./sheetTypes";
 export type { SheetDocumentSource, SheetFileView, SheetGesture, SheetMediaSource } from "./sheetFile";

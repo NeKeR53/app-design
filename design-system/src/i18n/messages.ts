@@ -404,6 +404,8 @@ export interface SocleMessages {
   sheetTotal: (n: number) => string;
   mediaPause: string;
   mediaUnreadable: string;
+  narrationMuted: string;
+  narrationPaused: string;
   slideOf: (n: number, total: number) => string;
   documentSlides: (label: string, n: number) => string;
   sheetList: string;
@@ -1302,6 +1304,8 @@ export const frenchMessages: SocleMessages = {
   sheetTotal: (n) => `${num(n)} feuille${s(n)}`,
   mediaPause: "Pause",
   mediaUnreadable: "Ce poste ne sait pas lire ce fichier.",
+  narrationMuted: "Son coupé",
+  narrationPaused: "En pause",
   slideOf: (n, t) => `Diapositive ${n} / ${t}`,
   documentSlides: (l, n) => `${l}, ${n} diapositive${s(n)}`,
   sheetList: "Feuilles du classeur",

@@ -6699,6 +6699,15 @@
 - Compatibilité : `file` est facultatif. La présentation d'une suite d'images change d'aspect : bande en haut même quand la pastille est en haut, vignettes un peu plus larges, nom sans fond.
 - Validation : maquette `maquette-visionneuse.html` validée par l'utilisateur le 2026-12-23 ; stories `SuiteMelangee`, `CentDiapositives`, `SonIllisible`.
 
+## D-877 — L'app raconte ce qu'elle montre : ses mots sous l'image
+- Date : 2026-12-23
+- Portée : PreviewOverlay (`sheets`, `present`, `narration`, classeurs)
+- Décision : les mots de l'app se lisent sous l'élément montré, dans une carte de deux lignes, et s'éclairent au rythme de la voix. La vignette de devant se remplit d'un filet. Voix coupée : les mots avancent seuls, une icône le dit. Un petit tableau grandit jusqu'à remplir la place, au plus 1,8 fois la taille de lecture ; un grand classeur ne change pas.
+- Raison : une présentation racontée doit se suivre sans le son, en réunion ou en silence. Un petit classeur était minuscule au milieu de la vue.
+- Options écartées : les mots sur l'image, qui cachent son bas ; le texte entier affiché, sept lignes qui réduisent l'image ; des boutons pause et suivant, la vue se pilote à la voix et au clavier.
+- Compatibilité : `narration` est facultatif. Sans lui, seul le petit tableau change.
+- Validation : maquette `32-presentation-racontee.png` validée par l'utilisateur le 2026-12-23, mots sous l'image ; petit classeur : retour du même jour ; stories `Racontee`, `RaconteeEnPause`, `PetitTableau`.
+
 ## D-878 — Companion : les notifications s'empilent, une carte à la fois
 - Date : 2026-12-23
 - Portée : Companion (`stack`, `count`, `onFaceOpen`, `onAgentOpen`), NotificationCenter (`notifications.setWaiting`)

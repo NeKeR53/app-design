@@ -7,7 +7,8 @@ import { type KeyboardEvent, type MemoExoticComponent, memo, type MouseEvent, ty
 import { failureText } from "../../components/DocumentViewer/DocumentViewer";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { useMessages } from "../../provider/SocleProvider";
-import { PresentStrip } from "./PresentStrip";
+import { PresentNarration, type SheetNarration } from "./PresentNarration";
+import { PresentStrip, taleKey } from "./PresentStrip";
 import { DeckThumb, SheetDeck } from "./SheetDeck";
 import { SheetDocument } from "./SheetDocument";
 import { SheetFileCard, SheetGestures } from "./SheetFileCard";
@@ -47,6 +48,7 @@ interface SheetsPresentationProps {
   onBrowse: ((id: string) => void) | undefined;
   onDismiss: (() => void) | undefined;
   isLeaving: boolean;
+  narration: SheetNarration | undefined;
   /** La feuille d'un contenu à lire (un courriel) : le même cadre que les autres dispositions. */
   renderSheet: (sheet: PreviewSheet, position: number) => ReactNode;
 }
@@ -93,7 +95,7 @@ function Stage({ sheet, document, deck, page, position, count, onPageDrawn, rend
   return renderSheet(sheet, position);
 }
 
-function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismiss, isLeaving, renderSheet }: SheetsPresentationProps) {
+function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismiss, isLeaving, narration, renderSheet }: SheetsPresentationProps) {
   const m = useMessages();
   const root = useRef<HTMLDivElement>(null);
   const [typed, setTyped] = useState<{ digits: string; at: number }>();
@@ -175,11 +177,12 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
       tabIndex={-1}
       onKeyDown={onKeyDown}
       onClick={(event: MouseEvent) => {
-        if (!(event.target as Element).closest(`${CONTENT}, .socle-present-thumb, .socle-present-name-line`)) onDismiss?.();
+        if (!(event.target as Element).closest(`${CONTENT}, .socle-present-thumb, .socle-present-name-line, .socle-tale-card`)) onDismiss?.();
       }}
       data-arrangement="present"
       data-clear={clearEdge}
       data-leaving={isLeaving || undefined}
+      data-tale={narration ? "" : undefined}
       className="socle-sheets socle-box fixed inset-0 overflow-hidden bg-transparent font-sans text-fg outline-none"
     >
       {count > 1 && (
@@ -189,6 +192,7 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
           keyOf={(index) => (deck ? `page-${index}` : (sheets[index] as PreviewSheet).id)}
           faceOf={(index) => (deck ? isDeckDrawn && <DeckThumb deck={deck} index={index} /> : faceOf(sheets[index] as PreviewSheet))}
           onPick={deck || onBrowse ? go : undefined}
+          narration={narration}
         />
       )}
       <div data-hidden={isCard || undefined} className="socle-present-name-line">
@@ -216,6 +220,7 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
           renderSheet={renderSheet}
         />
       </div>
+      {narration && <PresentNarration key={`${at}:${taleKey(narration)}`} {...narration} />}
     </div>
   );
 }

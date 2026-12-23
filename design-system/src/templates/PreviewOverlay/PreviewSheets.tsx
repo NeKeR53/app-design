@@ -6,6 +6,7 @@
 import { type KeyboardEvent, type MemoExoticComponent, type ReactNode, memo, useEffect, useRef } from "react";
 import { useMedia } from "../../lib/media";
 import { Sheet, type SheetPlace } from "./Sheet";
+import type { SheetNarration } from "./PresentNarration";
 import type { PreviewSheet } from "./sheetTypes";
 import { isPhoto, SheetPhoto } from "./SheetPhoto";
 import { scrollFront } from "./scrollFront";
@@ -27,6 +28,8 @@ export interface PreviewSheetsProps {
   clearEdge?: "top" | "bottom";
   /** Flèche gauche ou droite, clic sur une feuille de derrière : celle à mettre devant. */
   onBrowse?: (id: string) => void;
+  /** `present` : ce que l'app raconte devant l'élément de devant, ses mots sous l'image (D-877). */
+  narration?: SheetNarration;
   /** Échap, ou clic sur le fond. */
   onDismiss?: () => void;
   /** La fenêtre se ferme : les feuilles s'effacent d'un fondu et ne répondent plus. L'app les garde jusqu'à la fin. */
@@ -53,7 +56,7 @@ function placed(count: number, front: number, isRow: boolean, max: number): { in
   ];
 }
 
-function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, clearEdge = "bottom", onBrowse, onDismiss, isLeaving = false }: PreviewSheetsProps) {
+function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, clearEdge = "bottom", onBrowse, onDismiss, isLeaving = false, narration }: PreviewSheetsProps) {
   const max = useMedia(LARGE_SCREEN) ? 3 : 2;
   const root = useRef<HTMLDivElement>(null);
   // Les touches répondent dès l'ouverture, sans clic.
@@ -108,6 +111,7 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
         onBrowse={onBrowse}
         onDismiss={onDismiss}
         isLeaving={isLeaving}
+        narration={narration}
         renderSheet={(sheet, position) => (
           <Sheet key={sheet.id} sheet={sheet} place="front" isWide={sheet.image !== undefined || sheet.file?.isWide === true} position={position} count={count} onPick={undefined} />
         )}

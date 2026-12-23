@@ -836,12 +836,38 @@
 .socle-present-name { display: flex; flex: none; align-items: baseline; gap: 0.7em; max-width: 100%; padding: 0.4em 0.85em; border-radius: 10px; box-shadow: var(--shadow-lg); font-size: var(--fs-md); }
 .socle-present-box { width: min(60vw, 100%); aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; }
 .socle-present-box [data-image-state="error"] { height: 100%; justify-content: center; }
+/* Le récit (D-877) : les mots sous l'élément montré. La place est réservée : l'image ne bouge pas d'un texte à l'autre. */
+.socle-sheets[data-arrangement="present"][data-tale] { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.socle-tale { display: grid; grid-row: 4; place-items: center; box-sizing: border-box; width: 100%; height: 5.8em; padding-top: 12px; }
+.socle-tale-card { display: flex; align-items: center; gap: 0.7em; box-sizing: border-box; max-width: min(46em, 100%); padding: 0.6em 1em; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); box-shadow: var(--shadow-lg); line-height: 1.5; }
+.socle-tale-icon { display: grid; flex: none; place-items: center; color: var(--fg-2); }
+.socle-tale-icon > svg { width: 1.1em; height: 1.1em; }
+.socle-tale-passages { display: grid; align-items: center; min-width: 0; }
+.socle-tale-passage { grid-area: 1 / 1; margin: 0; overflow-wrap: anywhere; animation: socle-tale-show 0.2s linear var(--from) both, socle-tale-hide 0.2s linear var(--to) forwards; }
+.socle-tale-passage[data-first] { animation-name: none, socle-tale-hide; }
+.socle-tale-passage[data-last] { animation-name: socle-tale-show, none; }
+.socle-tale-passage[data-first][data-last] { animation: none; }
+.socle-tale-word { color: var(--fg); animation: socle-tale-word 0.25s linear both; }
+.socle-tale-word[data-said] { animation: none; }
+.socle-tale-progress { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--accent); transform-origin: left; animation: socle-tale-progress var(--tale-lasts) linear both; }
+.socle-tale:not([data-state="speaking"]) :is(.socle-tale-passage, .socle-tale-word), .socle-tale-progress:not([data-state="speaking"]) { animation-play-state: paused; }
+/* La durée arrive avec la voix : la barre attend où elle en était. */
+.socle-tale-progress[data-state="waiting"] { animation: none; transform: scaleX(var(--tale-said)); }
+.socle-tale[data-state="done"] :is(.socle-tale-passage, .socle-tale-word), .socle-tale-progress[data-state="done"] { animation: none; }
+.socle-tale[data-state="done"] .socle-tale-passage:not([data-last]) { visibility: hidden; }
+@keyframes socle-tale-show { from { opacity: 0; } }
+@keyframes socle-tale-hide { to { opacity: 0; } }
+@keyframes socle-tale-word { from { color: var(--fg-3); } }
+@keyframes socle-tale-progress { from { transform: scaleX(var(--tale-said)); } }
 @keyframes socle-sheet-in {
   from { opacity: 0; transform: translateY(8px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .socle-sheets > .socle-sheet, .socle-present-stage .socle-sheet, .socle-present-page, .socle-present-thumb, .socle-present-photo img, .socle-recall, .socle-recall-aside, .socle-list-reading,
   .socle-sheet-fold, .socle-sheet-fold > div, .socle-sheet-chevron { animation: none !important; transition: none !important; }
+  /* Un passage remplace l'autre, sans fondu ni mot qui s'éclaire. */
+  .socle-tale-word, .socle-tale-progress { animation: none !important; }
+  .socle-tale-passage { animation-duration: 1ms !important; }
 }
 
 /*
