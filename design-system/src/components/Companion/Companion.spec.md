@@ -35,7 +35,7 @@ Fond `--cp-surface`, trait `--cp-line` à l'accent, rayon 12 px (9 px dans la ba
 5. Réponses (`answers`) : sous la bulle, hors du cadre, rayon 8 px. La principale est à l'accent.
 Près de la barre des menus, la bulle est dessous, dans le même ordre.
 
-**Agents** (`agents`) : sur une ligne horizontale, dans la pastille, à gauche du visage, 39 px d'axe en axe (31 px dans la barre des menus). Un avatar est un carré arrondi (28 % de son côté), comme dans l'app. Le contour épouse les avatars : 5 px autour du premier agent comme autour du visage, à gauche, en haut et en bas (4 px dans la barre des menus). Pas de place dans la barre : en arc autour de l'icône, avatars de 38 px, rayon 104 px puis 54 px de plus par arc. Tous sont visibles, aucun ne se touche. À côté, une phrase : ce que fait l'un d'eux. Au travail : anneau à la même forme, dont la lumière fait le tour. En échec : anneau rouge fixe.
+**Agents** (`agents`) : sur une ligne horizontale, dans la pastille, à gauche du visage, 39 px d'axe en axe (31 px dans la barre des menus). Un avatar est un carré arrondi (28 % de son côté), comme dans l'app. Le contour épouse les avatars : 5 px autour du premier agent comme autour du visage, à gauche, en haut et en bas (4 px dans la barre des menus). Pas de place dans la barre : en arc autour de l'icône, avatars de 38 px, rayon 104 px puis 54 px de plus par arc. Tous sont visibles, aucun ne se touche. Rien n'est écrit à l'ouverture : l'étiquette d'un agent, son nom et ce qu'il fait, paraît sous la souris (D-865). Au travail : anneau à la même forme, dont la lumière fait le tour. En échec : anneau rouge fixe.
 
 **Signe d'enregistrement** (`recording`, D-861), à part de `state` : arrêter, la durée, une petite onde, le visage. Il est là tant que le son s'enregistre.
 - Au repos, dans la barre : à la place de la pastille, à sa hauteur, le visage sur l'icône. Peu de place : l'onde part d'abord. Encore moins : il se pose hors de la barre.
@@ -52,7 +52,7 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 | `typing` | Un champ sans cadre, qui prend le focus et grandit. Entrée envoie, Maj+Entrée va à la ligne, Échap ferme. À l'envoi, les mots rentrent dans l'icône. |
 | `saying` | Une phrase courte. Les mots arrivent l'un après l'autre. `by` : l'agent qui parle, en gras. `undo` : « Annuler · 5 s ». |
 | `asking` | La bulle, son objet et ses réponses. |
-| `agents` | La ligne, ou les arcs sans place. La phrase passe d'un agent au travail à l'autre toutes les 2,6 s ; au survol ou au focus, elle suit la souris, avec « Arrêter ». |
+| `agents` | La ligne, ou les arcs sans place. À l'ouverture, aucun agent n'est choisi. L'étiquette paraît quand la souris bouge sur un agent, ou au clavier par Tab, avec « Arrêter ». Elle part 0,2 s après la souris : le temps d'atteindre « Arrêter » ou le voisin. Un agent au repos montre seulement son nom : pas de `doing`. |
 
 ## Six gestes (D-731)
 L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'apporte le sien.
@@ -84,6 +84,7 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 | `onTool` | `(id) => void` | aucune | Action de `listening` ou `saying`. |
 | `onDismiss` | `() => void` | aucune | Échap. |
 | `onAreas` | `(areas) => void` | aucune | Zones où la souris agit. Ailleurs, l'app laisse passer les clics. Contient le signe. |
+| `isPointerAway` | `boolean` | `false` | La souris est hors de ces zones, et l'app laisse passer les clics : la page ne voit pas la souris partir. L'étiquette d'un agent s'en va. |
 | `onRest` | `() => void` | aucune | La scène est vide. Ne part pas tant que `recording` est là. |
 | `isStill` | `boolean` | `false` | État final sans animation : captures. |
 
@@ -94,7 +95,7 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 ## Accessibilité
 - Phrase : `role="status"`, lue d'un coup, jamais mot par mot. Demande : `role="alertdialog"`, nommée par sa phrase et sa question ; elle ne prend pas le focus : l'app en cours garde le clavier.
 - Signe : un groupe nommé par `label` ; la durée n'est pas annoncée à chaque seconde.
-- Tout bouton se prend au clavier ; Échap ferme. Le survol d'un agent marche aussi au focus.
+- Tout bouton se prend au clavier ; Échap ferme. L'étiquette d'un agent paraît aussi au focus du clavier, jamais à un focus posé par un clic. Son bouton porte toujours son nom.
 - `prefers-reduced-motion` : ni geste, ni vagues, ni mots qui arrivent : le texte seul. L'anneau est plein, sans tourner.
 - Contraste forcé : traits et anneaux prennent les couleurs du système.
 
@@ -104,5 +105,6 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 
 ## À éviter
 - Une surcharge de couleur, un geste propre à un module, une cloche, une tuile.
+- Un agent choisi d'office, « se repose » ou « en attente » écrit : un état au repos ne s'écrit pas (D-865).
 - Une liste d'agents dans un cadre ; un arc quand la ligne tient dans la barre.
 - Une animation au repos : l'icône du système ne réveille pas la page. Pendant un enregistrement, le signe redessine un seul tracé 5 fois par seconde au plus et sa durée une fois par seconde, sans animation CSS.

@@ -423,7 +423,7 @@ export const FileText = icon(
   </>,
   "FileText",
 );
-/* PreviewOverlay : une feuille de calcul jointe (D-865) */
+/* PreviewOverlay : une feuille de calcul jointe (D-867) */
 export const FileSpreadsheet = icon(
   <>
     {PAGE}

@@ -33,7 +33,7 @@ export interface MarkdownProps {
   renderImage?: (src: string, alt: string) => ReactNode;
   /** Rendu propre d'un bloc de code d'un langage (un schéma) ; `undefined` garde le bloc (D-304). */
   renderCode?: (language: string, text: string) => ReactNode | undefined;
-  /** Passages repris d'une source, surlignés (`Mark`) dans le texte mis en forme, à leur première place (D-868). */
+  /** Passages repris d'une source, surlignés (`Mark`) dans le texte mis en forme, à leur première place (D-870). */
   marks?: readonly MarkdownMark[];
 }
 
@@ -217,7 +217,7 @@ const components: Components = {
     <td className={cx("border-b border-line px-2.5 py-1.5 align-top", alignClass(style?.textAlign))}>{content}</td>
   ),
   img: Image,
-  // Seul `marks` crée cet élément (D-868) : le HTML du texte est ignoré.
+  // Seul `marks` crée cet élément (D-870) : le HTML du texte est ignoré.
   mark: ({ children: content, title }) => <Mark {...(title ? { source: title } : {})}>{String(content ?? "")}</Mark>,
 };
 
@@ -265,7 +265,7 @@ const Block = memo(function Block({ text }: { text: string }) {
   return readBlock(text);
 });
 
-/** Le texte entier avec ses passages surlignés : un passage se cherche dans tout le texte, sans la mémoire des blocs (D-868). */
+/** Le texte entier avec ses passages surlignés : un passage se cherche dans tout le texte, sans la mémoire des blocs (D-870). */
 const Marked = memo(function Marked({ text, marks }: { text: string; marks: readonly MarkdownMark[] }) {
   return ReactMarkdown({ children: text, remarkPlugins: plugins, rehypePlugins: [[rehypeMarks, marks]], components, skipHtml: true });
 });

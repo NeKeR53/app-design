@@ -1,4 +1,4 @@
-/* Ce que porte une feuille à lire du calque (D-718, D-865). Spec : PreviewOverlay.spec.md. */
+/* Ce que porte une feuille à lire du calque (D-718, D-867). Spec : PreviewOverlay.spec.md. */
 import type { ReactNode } from "react";
 import type { PreviewOverlayImage } from "./SheetImage";
 
@@ -53,7 +53,7 @@ export interface PreviewSheet {
   title: string;
   /** Petite ligne sous le titre : « lancement.md, 22 décembre ». En direct : `MeetingTime`. */
   caption?: ReactNode;
-  /** En-tête d'un message, au-dessus du titre (D-865). */
+  /** En-tête d'un message, au-dessus du titre (D-867). */
   message?: SheetMessage;
   /** Champs courts sous le titre, en colonnes : « Statut », « Priorité ». */
   fields?: readonly { label: string; value: ReactNode }[];

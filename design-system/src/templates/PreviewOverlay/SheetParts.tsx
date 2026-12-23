@@ -1,4 +1,4 @@
-/* Les parties d'une feuille du calque (D-865) : pli, ligne de message, en-tête de message, pièces jointes. */
+/* Les parties d'une feuille du calque (D-867) : pli, ligne de message, en-tête de message, pièces jointes. */
 import { type MemoExoticComponent, type ReactNode, memo, useId, useState } from "react";
 import { Avatar } from "../../components/Avatar/Avatar";
 import { DescriptionList } from "../../components/DescriptionList/DescriptionList";

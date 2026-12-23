@@ -1,5 +1,5 @@
 /*
- * Deux façons de lire des contenus qui vont ensemble (D-866, D-867).
+ * Deux façons de lire des contenus qui vont ensemble (D-868, D-869).
  * `recall` : un contenu à juger au centre ; ceux dont il parle tiennent sur une ligne et s'ouvrent à côté.
  * `list` : une suite de textes, la liste à gauche, la lecture à droite. Spec : PreviewOverlay.spec.md.
  */
@@ -59,7 +59,7 @@ function SheetsRecallView({ main, recalled, openId, onOpen }: SheetsRecallProps)
   );
 }
 
-/** Un contenu à juger, et ceux dont il parle sur une ligne (D-866). */
+/** Un contenu à juger, et ceux dont il parle sur une ligne (D-868). */
 export const SheetsRecall: MemoExoticComponent<(props: SheetsRecallProps) => ReactNode> = memo(SheetsRecallView);
 SheetsRecall.displayName = "SheetsRecall";
 
@@ -111,6 +111,6 @@ function SheetsListView({ sheets, front, onPick }: SheetsListProps) {
   );
 }
 
-/** Une suite de textes : la liste à gauche, un seul contenu à droite (D-867). */
+/** Une suite de textes : la liste à gauche, un seul contenu à droite (D-869). */
 export const SheetsList: MemoExoticComponent<(props: SheetsListProps) => ReactNode> = memo(SheetsListView);
 SheetsList.displayName = "SheetsList";

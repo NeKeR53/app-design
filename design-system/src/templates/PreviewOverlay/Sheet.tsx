@@ -1,4 +1,4 @@
-/* Une feuille à lire du calque (D-718, D-865) : sa tête et ses pièces jointes restent, son contenu défile. */
+/* Une feuille à lire du calque (D-718, D-867) : sa tête et ses pièces jointes restent, son contenu défile. */
 import { type MemoExoticComponent, type ReactNode, memo, useEffect, useRef, useState } from "react";
 import { useMessages } from "../../provider/SocleProvider";
 import type { PreviewSheet } from "./sheetTypes";

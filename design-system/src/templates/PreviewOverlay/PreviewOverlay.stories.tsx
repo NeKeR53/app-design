@@ -298,7 +298,7 @@ export const DeuxFeuilles: Story = {
   },
 };
 
-/** Un message reçu : qui, quand, « + 2 en copie » ; l'en-tête, la signature et les messages précédents s'ouvrent sur place (D-865). */
+/** Un message reçu : qui, quand, « + 2 en copie » ; l'en-tête, la signature et les messages précédents s'ouvrent sur place (D-867). */
 export const Message: Story = {
   render: () => <Feuilles sheets={[RECU]} />,
   play: async ({ canvasElement }) => {
@@ -325,7 +325,7 @@ export const Message: Story = {
   },
 };
 
-/** Un message à envoyer : chaque destinataire et chaque pièce jointe restent visibles ; le reste défile, et s'efface en bas (D-865). */
+/** Un message à envoyer : chaque destinataire et chaque pièce jointe restent visibles ; le reste défile, et s'efface en bas (D-867). */
 export const MessageAEnvoyer: Story = {
   render: () => <Feuilles sheets={[A_ENVOYER]} />,
   play: async ({ canvasElement }) => {
@@ -345,7 +345,7 @@ export const MessageAEnvoyer: Story = {
   },
 };
 
-/** Une réponse à juger, au centre ; le message reçu tient sur une ligne et s'ouvre à côté (D-866). */
+/** Une réponse à juger, au centre ; le message reçu tient sur une ligne et s'ouvre à côté (D-868). */
 export const Rappel: Story = {
   render: () => <Feuilles sheets={[RECU, A_ENVOYER]} arrangement="recall" mainId="a-envoyer" frontId="a-envoyer" />,
   play: async ({ canvasElement }) => {
@@ -369,7 +369,7 @@ export const Rappel: Story = {
   },
 };
 
-/** Une suite de textes : la liste à gauche, un seul contenu à droite ; la feuille ne change pas de taille (D-867). */
+/** Une suite de textes : la liste à gauche, un seul contenu à droite ; la feuille ne change pas de taille (D-869). */
 export const Liste: Story = {
   render: () => <Feuilles sheets={[RECU, ...Array.from({ length: 30 }, (_, i) => ({ ...(TICKETS[i % 3] as PreviewSheet), id: `t${i}`, title: `Ticket ${i + 1}` }))]} arrangement="list" />,
   play: async ({ canvasElement }) => {
@@ -453,7 +453,7 @@ const ALBUM: PreviewSheet[] = [
   image: { alt: title, src: photo(index, index === 5) },
 }));
 
-/** Une image seule : entière, sans cadre, son nom dessous. Une page très haute garde sa largeur et défile (D-865). */
+/** Une image seule : entière, sans cadre, son nom dessous. Une page très haute garde sa largeur et défile (D-867). */
 export const ImageSeule: Story = {
   render: () => <Feuilles sheets={[ALBUM[5] as PreviewSheet]} />,
   play: async ({ canvasElement }) => {

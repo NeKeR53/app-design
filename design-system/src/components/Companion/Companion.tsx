@@ -1,6 +1,6 @@
 /*
  * Companion : l'assistant près de l'heure. Une icône du système, et autour d'elle, dans une fenêtre transparente, tout ce
- * qu'il dit, demande et montre. Spec : Companion.spec.md. Décisions : D-728 à D-733, D-861.
+ * qu'il dit, demande et montre. Spec : Companion.spec.md. Décisions : D-728 à D-733, D-861, D-865.
  * - La scène remplit la fenêtre ; l'app donne la place de l'icône (`place`). Rien ne se déplace à la main.
  * - Une seule forme, la pastille, se déroule à gauche de l'icône dans la barre ; sans place, elle se pose à côté.
  * - Six gestes communs : l'action en choisit un, elle n'apporte pas le sien.
@@ -85,8 +85,8 @@ export interface CompanionUndo {
 export interface CompanionAgent {
   id: string;
   name: string;
-  /** Suite de la phrase : « cherche le devis de Claire ». */
-  doing: string;
+  /** Suite de la phrase : « cherche le devis de Claire ». Sans travail ni échec, ne rien donner : le nom suffit (D-865). */
+  doing?: string;
   isWorking?: boolean;
   /** Anneau rouge fixe : il n'a pas pu finir. */
   isFailed?: boolean;
@@ -199,6 +199,11 @@ export interface CompanionProps {
   onDismiss?: () => void;
   /** Zones où la souris agit, en px CSS. Ailleurs, l'app laisse passer les clics. */
   onAreas?: (areas: readonly CompanionArea[]) => void;
+  /**
+   * La souris est hors de ces zones, l'app le sait et laisse passer les clics : la page ne reçoit plus la souris, donc
+   * pas son départ. L'étiquette d'un agent s'en va (D-865).
+   */
+  isPointerAway?: boolean;
   /** La scène est vide : la dernière animation est finie. */
   onRest?: () => void;
   /** Rend l'état final, sans animation : captures et impressions. */
@@ -212,7 +217,8 @@ const FIELD_W = { inline: 320, outside: 420 } as const;
 /** Marge au bord de l'écran. */
 const EDGE = 12;
 const LEAVE_MS = { inline: 600, outside: 520 } as const;
-const CAPTION_MS = 2600;
+/** L'étiquette d'un agent survit à ce court passage : vers son voisin, ou vers « Arrêter » (D-865). */
+const CAPTION_LEAVE_MS = 200;
 
 interface Metrics {
   /** Hauteur de la pastille sur une ligne. */
@@ -750,23 +756,58 @@ function Ask({
 type Agents = Extract<CompanionState, { kind: "agents" }>;
 
 /** Les agents, et la phrase de l'un d'eux : elle passe de l'un à l'autre, puis suit la souris et le clavier. */
-function AgentRow({ place, state }: { place: CompanionPlace; state: Agents }) {
+function AgentRow({ place, state, isPointerAway, onShape }: { place: CompanionPlace; state: Agents; isPointerAway: boolean; onShape: () => void }) {
   const m = useMessages();
   const { agents } = state;
-  const working = agents.filter((agent) => agent.isWorking);
-  const told = working.length > 0 ? working : agents.slice(0, 1);
-  const [turn, setTurn] = useState(0);
-  const [held, setHeld] = useState<string | null>(null);
+  // Rien n'est choisi à l'ouverture (D-865) : un agent se nomme sous une souris qui bouge, ou au clavier.
+  const [pointed, setPointed] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
   const caption = useRef<HTMLDivElement>(null);
-  const turns = told.length;
-  const isHeld = held !== null;
+  const leaving = useRef(0);
+  const leave = useCallback(() => {
+    if (leaving.current) return;
+    leaving.current = window.setTimeout(() => {
+      leaving.current = 0;
+      setPointed(null);
+    }, CAPTION_LEAVE_MS);
+  }, []);
+  const stay = useCallback(() => {
+    window.clearTimeout(leaving.current);
+    leaving.current = 0;
+  }, []);
   useEffect(() => {
-    if (isHeld || turns < 2) return;
-    const id = window.setInterval(() => setTurn((now) => now + 1), CAPTION_MS);
-    return () => window.clearInterval(id);
-  }, [isHeld, turns]);
+    // La ligne s'ouvre parfois sous une souris immobile : le navigateur annonce alors un survol. La première position
+    // sert de repère ; seul un vrai déplacement compte. À l'écran, car la fenêtre aussi peut bouger.
+    let from: string | null = null;
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const at = `${event.screenX},${event.screenY}`;
+      const hasMoved = from !== null && from !== at;
+      from = at;
+      if (!hasMoved || !(event.target instanceof Element)) return;
+      const id = event.target.closest<HTMLElement>("[data-cp-agent]")?.dataset.cpAgent;
+      if (id !== undefined) {
+        stay();
+        setPointed(id);
+      } else if (caption.current?.contains(event.target)) stay();
+      else leave();
+    };
+    const root = document.documentElement;
+    document.addEventListener("pointermove", onMove, true);
+    root.addEventListener("pointerleave", leave);
+    return () => {
+      document.removeEventListener("pointermove", onMove, true);
+      root.removeEventListener("pointerleave", leave);
+      stay();
+    };
+  }, [leave, stay]);
+  useEffect(() => {
+    if (!isPointerAway) return;
+    leave();
+    return stay;
+  }, [isPointerAway, leave, stay]);
   const { isInline, d, spots } = agentSpots(place, agents.length);
-  const said = agents.find((agent) => agent.id === held) ?? told[turn % Math.max(1, turns)];
+  const said = agents.find((agent) => agent.id === pointed) ?? agents.find((agent) => agent.id === focused);
   const saidId = said?.id;
   const index = agents.findIndex((agent) => agent.id === saidId);
   const top = place.side === "top";
@@ -774,23 +815,26 @@ function AgentRow({ place, state }: { place: CompanionPlace; state: Agents }) {
   // En arcs, la phrase se pose au-delà du dernier agent.
   const anchor = isInline ? spot : { x: place.x, y: top ? Math.max(...spots.map((s) => s.y)) : Math.min(...spots.map((s) => s.y)) };
   const ax = anchor?.x ?? place.x;
-  const phrase = said ? `${said.name} ${said.doing}` : "";
-  const hasTool = Boolean(isHeld && said?.tool);
   const { width } = place;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: la phrase et son bouton changent la largeur mesurée.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: un autre agent change la largeur mesurée ; sans agent, l'étiquette part.
   useLayoutEffect(() => {
     const node = caption.current;
-    if (!node) return;
+    if (!node) {
+      onShape();
+      return;
+    }
     const fit = () => {
       const left = Math.max(EDGE, Math.min(ax - node.offsetWidth / 2, width - EDGE - node.offsetWidth));
       node.style.left = `${left}px`;
       node.style.setProperty("--cp-tip", `${ax - left}px`);
+      // Sa zone aussi : « Arrêter » se clique.
+      onShape();
     };
     fit();
     const watcher = new ResizeObserver(fit);
     watcher.observe(node);
     return () => watcher.disconnect();
-  }, [ax, width, phrase, hasTool]);
+  }, [ax, width, saidId, onShape]);
   return (
     <div role="group" aria-label={m.floatingAgents} style={{ display: "contents" }}>
       {agents.map((agent, i) => {
@@ -802,13 +846,14 @@ function AgentRow({ place, state }: { place: CompanionPlace; state: Agents }) {
             key={agent.id}
             aria-label={label}
             data-cp-area=""
+            data-cp-agent={agent.id}
             data-hue={agent.hue || undefined}
             data-logo={agent.logo ? "" : undefined}
             data-rested={!agent.isWorking || undefined}
             data-speaks={agent.id === saidId || undefined}
             data-free={isInline ? undefined : ""}
-            onHoverStart={() => setHeld(agent.id)}
-            onFocus={() => setHeld(agent.id)}
+            onFocus={(event) => setFocused(event.target.matches(":focus-visible") ? agent.id : null)}
+            onBlur={(event) => !caption.current?.contains(event.relatedTarget) && setFocused(null)}
             onPress={() => state.onAgent?.(agent.id)}
             className={cx("socle-cp-agent", agent.isWorking ? "socle-cp-works" : agent.isFailed && "socle-cp-failed")}
             style={
@@ -835,11 +880,13 @@ function AgentRow({ place, state }: { place: CompanionPlace; state: Agents }) {
           data-pointed={isInline || undefined}
           className="socle-cp-caption"
           style={{ top: top ? anchor.y + d / 2 + 12 : anchor.y - d / 2 - 12 - 30 }}
+          onBlur={() => setFocused(null)}
         >
           <span>
-            <span className="socle-cp-strong">{said.name}</span> {said.doing}
+            <span className="socle-cp-strong">{said.name}</span>
+            {said.doing && ` ${said.doing}`}
           </span>
-          {hasTool && said.tool && <ToolButton tool={said.tool} onPress={() => state.onAgentTool?.(said.id, said.tool?.id ?? "")} />}
+          {said.tool && <ToolButton tool={said.tool} onPress={() => state.onAgentTool?.(said.id, said.tool?.id ?? "")} />}
         </div>
       )}
     </div>
@@ -849,7 +896,7 @@ function AgentRow({ place, state }: { place: CompanionPlace; state: Agents }) {
 const isPill = (state: CompanionState): state is PillState =>
   state.kind === "listening" || state.kind === "typing" || state.kind === "saying" || state.kind === "agents";
 
-function CompanionView({ name, place: icon, state, recording, face, isWorking = false, onFace, onTool, onDismiss, onAreas, onRest, isStill = false }: CompanionProps) {
+function CompanionView({ name, place: icon, state, recording, face, isWorking = false, onFace, onTool, onDismiss, onAreas, onRest, isStill = false, isPointerAway = false }: CompanionProps) {
   const stage = useRef<HTMLElement>(null);
   const isRecording = recording !== undefined;
   // Hors de la barre, le signe reste sur l'icône : la pastille, la bulle et les agents se posent au-delà de lui.
@@ -961,7 +1008,7 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
       {(asked || gesture) && (
         <Ask key={asked?.id ?? gesture?.id} place={place} state={asked} gesture={gesture} isStill={isStill} onPlayed={onPlayed} />
       )}
-      {agents && <AgentRow place={place} state={agents} />}
+      {agents && <AgentRow place={place} state={agents} isPointerAway={isPointerAway} onShape={measure} />}
     </section>
   );
 }

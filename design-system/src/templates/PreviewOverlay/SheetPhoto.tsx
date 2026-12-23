@@ -1,4 +1,4 @@
-/* Une image seule, sans texte : elle se montre nue, entière, aussi grande que la place le permet (D-720, D-865). */
+/* Une image seule, sans texte : elle se montre nue, entière, aussi grande que la place le permet (D-720, D-867). */
 import { type MemoExoticComponent, type ReactNode, memo, useState } from "react";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { useMessages } from "../../provider/SocleProvider";

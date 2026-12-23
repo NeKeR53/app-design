@@ -827,7 +827,7 @@ export interface SocleMessages {
   overlaySources: string;
   /** Pied de la feuille : « Sources : a · b ». */
   overlaySourcesLine: (label: string, items: string) => string;
-  /* PreviewOverlay, en-tête d'un message (D-865) */
+  /* PreviewOverlay, en-tête d'un message (D-867) */
   sheetFrom: string;
   sheetTo: string;
   sheetCc: string;

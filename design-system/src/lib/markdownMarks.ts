@@ -1,5 +1,5 @@
 /*
- * Surligne des passages dans un texte Markdown déjà lu (D-868), sans toucher à sa mise en forme. Un passage peut
+ * Surligne des passages dans un texte Markdown déjà lu (D-870), sans toucher à sa mise en forme. Un passage peut
  * traverser du gras ou un lien : chacun de ses morceaux est surligné. Il s'arrête à la fin d'un bloc.
  */
 

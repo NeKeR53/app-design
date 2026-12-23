@@ -349,7 +349,7 @@ export const BlocDejaLu: Story = {
   },
 };
 
-/** Passages surlignés dans un texte mis en forme : à leur première place, à travers le gras ; la liste reste une liste (D-868). */
+/** Passages surlignés dans un texte mis en forme : à leur première place, à travers le gras ; la liste reste une liste (D-870). */
 export const PassagesSurlignes: Story = {
   args: {
     children: "La remise s'applique : **2 040 €** par an, au lieu de 2 400 €.\n\n1. le devis signé ;\n2. les accès au serveur, le 18 janvier.\n\nRendez-vous le 18 janvier.",
