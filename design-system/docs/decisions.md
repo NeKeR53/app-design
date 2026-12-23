@@ -6644,7 +6644,28 @@
 - Options écartées : une balise dans le Markdown ; un second composant.
 - Validation : docs/validation/components/PreviewOverlay-v3-la-feuille.html
 
-## D-871 — Un clic sur une demande n'ouvre rien en grand
+## D-871 — Les feuilles s'effacent avec leur fenêtre
+- Date : 2026-12-23
+- Portée : PreviewOverlay (`isLeaving`)
+- Décision : `isLeaving` efface les feuilles d'un fondu de `--dur-base`. L'app garde les feuilles montées et baisse son flou pendant ce temps, puis détruit la fenêtre.
+- Raison : les feuilles disparaissaient d'un coup et le flou restait seul un instant : sous Windows, le fond clignotait.
+- Options écartées : l'app retarde seule la destruction, sans fondu ; un voile dessiné par socle-ui, qui doublerait celui du système.
+- Validation : demande d'Alexandre du 2026-12-23, « un seul fondu ».
+
+## D-872 — L'assistant peut vivre dans la barre des tâches, avec son équipe
+- Date : 2026-12-23
+- Portée : `Companion` (`place.home`, `team`, `hasNews`, `onFaceMenu`), `ChoiceDrawing` (`taskbar`)
+- Décision :
+  - Sous Windows, son visage et tous ses agents restent en ligne dans la barre, au repos aussi. Aucun bouton de repli.
+  - L'app centre l'ensemble dans la place libre et donne sa place ; le composant y va doucement.
+  - La pastille se déroule toujours vers la gauche. Son visage ne bouge pas, son équipe rentre, puis revient.
+  - Le choix se dessine : l'assistant près de l'heure, ou avec les applications.
+- Raison : l'utilisateur veut un assistant présent dans la barre, pas une icône repliée.
+- Options écartées : dérouler à droite quand Démarrer est à gauche (deux dessins pour une seule forme, et la place libre centrée suffit) ; un repli des agents (refusé par l'utilisateur) ; un cadre au repos (il pèse dans la barre).
+- Compatibilité : options facultatives. Sans `place.home`, rien ne change.
+- Validation : maquette et film validés par l'utilisateur le 2026-12-23, place corrigée par lui le même jour ; stories `ChezLui*`, `BarreDesTaches`.
+
+## D-873 — Un clic sur une demande n'ouvre rien en grand
 - Date : 2026-12-23
 - Portée : Companion (`asking`, `onOpenSheet`)
 - Décision : l'objet et la bulle ne se cliquent pas. « Voir en grand » est une petite icône dans le coin de la bulle, à côté de « Fermer ».

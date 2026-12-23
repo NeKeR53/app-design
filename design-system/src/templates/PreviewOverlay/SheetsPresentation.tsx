@@ -54,11 +54,12 @@ interface SheetsPresentationProps {
   clearEdge: "top" | "bottom";
   onBrowse: ((id: string) => void) | undefined;
   onDismiss: (() => void) | undefined;
+  isLeaving: boolean;
   /** La feuille d'un contenu à lire (un courriel) : le même cadre que les autres dispositions. */
   renderSheet: (sheet: PreviewSheet, position: number) => ReactNode;
 }
 
-function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismiss, renderSheet }: SheetsPresentationProps) {
+function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismiss, isLeaving, renderSheet }: SheetsPresentationProps) {
   const root = useRef<HTMLDivElement>(null);
   const [typed, setTyped] = useState<{ digits: string; at: number }>();
   // Les touches répondent dès l'ouverture, sans clic.
@@ -111,6 +112,7 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
       }}
       data-arrangement="present"
       data-clear={clearEdge}
+      data-leaving={isLeaving || undefined}
       className="socle-sheets socle-box fixed inset-0 overflow-hidden bg-transparent font-sans text-fg outline-none"
     >
       {/* La bande se voit et se touche ; l'étiquette dit la place aux lecteurs d'écran. */}

@@ -1,5 +1,5 @@
 /*
- * Companion (D-728 à D-733) : l'assistant près de l'heure. Cotes, courbes et durées de la maquette validée le
+ * Companion (D-728 à D-733, D-872) : l'assistant près de l'heure. Cotes, courbes et durées de la maquette validée le
  * 2026-12-22. Unités en px : la barre du système ne suit pas la taille du texte de l'app.
  */
 :root {
@@ -124,6 +124,24 @@
 /* En arc, hors de la pastille : avatars plus grands, anneau plus large. */
 .socle-cp-agent[data-free].socle-cp-works::after { inset: -5px; padding: 2.5px; }
 .socle-cp-failed::after { content: ""; position: absolute; inset: -4px; border-radius: 33%; border: 2px solid var(--danger); }
+
+/* Il a quelque chose à dire, chez lui dans la barre : le même anneau, plein et fixe. */
+.socle-cp-told::after { content: ""; position: absolute; inset: -3.5px; border-radius: 33%; border: 2px solid var(--accent); }
+
+/* ---------- Chez lui dans la barre des tâches (D-872) : son visage et son équipe restent là, sans animation ---------- */
+.socle-cp-home { position: absolute; transition: left 0.5s var(--cp-ease), top 0.5s var(--cp-ease); }
+.socle-cp-agent[data-home] {
+  animation-fill-mode: backwards;
+  transition: left 0.5s var(--cp-ease), top 0.5s var(--cp-ease), scale 0.35s var(--cp-spring), translate 0.42s var(--cp-ease), opacity 0.22s, visibility 0s;
+}
+/* Il parle : son équipe rentre près de lui, puis revient. */
+.socle-cp-agent[data-home][data-leaving] {
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.5;
+  translate: var(--fx) var(--fy);
+  transition: scale 0.35s var(--cp-ease), translate 0.42s var(--cp-ease), opacity 0.22s, visibility 0s 0.42s;
+}
 
 /* La voix : des vagues dans la pastille. */
 .socle-cp-waves { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 100%; transform: scaleY(var(--cp-level, 1)); transition: transform 0.12s linear; }

@@ -593,7 +593,10 @@
   --sheet-pad: 2em;
   --sheet-max-h: calc(100vh - var(--sheet-edge) - 44px);
   font-size: calc(var(--sheet-read) * var(--text-scale, 1));
+  transition: opacity var(--dur-base) var(--ease);
 }
+/* La fenêtre se ferme (D-871) : les feuilles s'effacent en même temps que le flou, sans un cadre vide. */
+.socle-sheets[data-leaving] { opacity: 0; pointer-events: none; }
 .socle-sheets[data-clear="bottom"] { padding: 28px 24px calc(var(--sheet-edge) + 16px); }
 .socle-sheets[data-clear="top"] { padding: calc(var(--sheet-edge) + 16px) 24px 28px; }
 .socle-sheet, .socle-present-name {

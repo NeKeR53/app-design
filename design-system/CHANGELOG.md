@@ -4,13 +4,24 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
-## [9.9.0] — 2026-12-23
+## [9.10.0] — 2026-12-23
 
 ### Modifié
-- `Companion`, `asking` : `onOpenSheet` est une icône « Voir en grand » dans le coin de la bulle. Un clic sur l'objet ou sur la bulle n'ouvre plus rien (D-871).
+- `Companion`, `asking` : `onOpenSheet` est une icône « Voir en grand » dans le coin de la bulle. Un clic sur l'objet ou sur la bulle n'ouvre plus rien (D-873).
 
 ### Corrigé
 - `Companion`, agents : la souris s'écoute sur leur groupe, plus sur tout le document (D-569).
+
+## [9.9.0] — 2026-12-23
+
+### Ajouté
+- `Companion` : `place.home`, `team`, `hasNews`, `onFaceMenu`. L'assistant vit dans la barre des tâches avec son équipe, au repos aussi (D-872).
+- `ChoiceDrawing` : `taskbar`, l'assistant près de l'heure ou avec les applications (D-872).
+
+## [9.8.2] — 2026-12-23
+
+### Ajouté
+- `PreviewOverlay`, `sheets` : `isLeaving`, les feuilles s'effacent pendant que la fenêtre se ferme (D-871).
 
 ## [9.8.0] — 2026-12-23
 

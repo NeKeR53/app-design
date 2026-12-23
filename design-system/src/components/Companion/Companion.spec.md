@@ -28,11 +28,11 @@ La scène remplit la fenêtre (`position: fixed`), sans fond, et laisse passer l
 Fond `--cp-surface`, trait `--cp-line` à l'accent, rayon 12 px (9 px dans la barre des menus) : le coin de l'avatar, plus la marge autour de lui. Un long texte prend des lignes et grandit vers le milieu de l'écran, jamais hors de lui.
 
 **Bulle** (`asking`) : rayon 12 px, 344 px de large, 420 px avec un contenu long ; à 10 px de la barre.
-1. Objet (`sheet`, facultatif) : il dépasse de la bulle, 18 px cachés dessous, penché de 2°. Il ne se clique pas (D-871).
+1. Objet (`sheet`, facultatif) : il dépasse de la bulle, 18 px cachés dessous, penché de 2°. Il ne se clique pas (D-873).
 2. Ce qui se passe (`lead`), en `--fg-2`, puis la question, en `--fw-semibold`, au centre.
 3. Contenu long (`content`) : 320 px de haut au plus, puis il défile. Le texte se sélectionne.
 4. Éléments (`items`) : une ligne chacun, sous la bulle.
-5. « Voir en grand » (`onOpenSheet`) : une icône dans le coin de la bulle, à côté de « Fermer ». Seule elle ouvre l'objet : un clic sur la bulle ou sur l'objet n'ouvre rien (D-871).
+5. « Voir en grand » (`onOpenSheet`) : une icône dans le coin de la bulle, à côté de « Fermer ». Seule elle ouvre l'objet : un clic sur la bulle ou sur l'objet n'ouvre rien (D-873).
 6. Réponses (`answers`) : sous la bulle, hors du cadre, rayon 8 px. La principale est à l'accent.
 Près de la barre des menus, la bulle est dessous, dans le même ordre.
 
@@ -44,6 +44,14 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 - Avec une pastille dans la barre (écouter, écrire, dire, agents) : il lui laisse la place, puis revient.
 - Hors de la barre (`outside`) : au-dessus de l'icône, 36 px de haut, sans visage. Il ne part jamais ; la pastille, la bulle ou les agents se posent 44 px plus loin.
 - Micro sans son : une icône de micro barré en `--danger` à la place de l'onde.
+
+**Chez lui dans la barre** (`place.home`, D-872), sous Windows : l'assistant vit à côté des applications, sans icône du système.
+- Son visage (26 px) et toute son équipe (`team`) restent en ligne au repos, sans cadre, l'équipe à sa gauche. Aucun bouton de repli : l'app serre d'abord (`home.step`, de 39 à 34 px), puis le ramène près de l'heure.
+- L'app centre l'ensemble dans la place libre de la barre et donne `x`. Une nouvelle place se rejoint en 0,5 s ; l'app n'en donne pas pendant qu'il parle.
+- Il écoute, écrit ou parle : son équipe rentre, la pastille se déroule vers la gauche depuis son visage, qui ne bouge pas. Hors de la barre (`outside`), l'équipe reste.
+- `hasNews` : anneau plein et fixe à l'accent autour de son visage. `isWorking` : l'anneau tourne, au repos aussi.
+- Signe d'enregistrement : à gauche de l'équipe, sans visage ; sans place, hors de la barre.
+- `onRest` ne part pas : la fenêtre reste.
 
 ## États
 | `state.kind` | Ce qu'on voit |
@@ -76,12 +84,15 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `name` | `string` | — (obligatoire) | Nom de l'assistant : nom accessible. |
-| `place` | `CompanionPlace` | — (obligatoire) | Place de l'icône, en px CSS : `layout`, `side`, `x`, `y`, `bar`, `room`, `width`. |
+| `place` | `CompanionPlace` | — (obligatoire) | Place de l'icône, en px CSS : `layout`, `side`, `x`, `y`, `bar`, `room`, `width` ; `home: { step }` s'il vit dans la barre. |
 | `state` | `CompanionState` | — (obligatoire) | Voir États. |
 | `recording` | `CompanionRecording` | aucun | `phase` (`opening`, `on`, `muted`), `meter`, `label`, `onStop`. Voir Signe d'enregistrement. |
 | `face` | `ReactNode` | `Tuxedo` | Visage, en une couleur. |
 | `isWorking` | `boolean` | `false` | L'anneau tourne autour du visage, pastille ouverte. |
+| `team` | `CompanionTeam` | aucune | `agents`, `onAgent`, `onAgentTool` : son équipe au repos. Seulement avec `place.home`. |
+| `hasNews` | `boolean` | `false` | Il a quelque chose à dire : anneau plein. Seulement avec `place.home`. |
 | `onFace` | `() => void` | aucune | Clic sur le visage. |
+| `onFaceMenu` | `() => void` | aucune | Clic droit sur le visage : l'app ouvre son menu. |
 | `onTool` | `(id) => void` | aucune | Action de `listening` ou `saying`. |
 | `onDismiss` | `() => void` | aucune | Échap. |
 | `onAreas` | `(areas) => void` | aucune | Zones où la souris agit. Ailleurs, l'app laisse passer les clics. Contient le signe. |
@@ -108,4 +119,5 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 - Une surcharge de couleur, un geste propre à un module, une cloche, une tuile.
 - Un agent choisi d'office, « se repose » ou « en attente » écrit : un état au repos ne s'écrit pas (D-865).
 - Une liste d'agents dans un cadre ; un arc quand la ligne tient dans la barre.
+- Un bouton de repli, ou un « +3 », à la place d'un agent (D-872).
 - Une animation au repos : l'icône du système ne réveille pas la page. Pendant un enregistrement, le signe redessine un seul tracé 5 fois par seconde au plus et sa durée une fois par seconde, sans animation CSS.
