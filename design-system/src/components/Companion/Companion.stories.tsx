@@ -849,7 +849,7 @@ export const Pile: Story = {
     await expect(calls.onTool).not.toHaveBeenCalled();
     await userEvent.click(c.getByRole("button", { name: "Suivante" }));
     await expect(frontOf(canvasElement)).toHaveAccessibleName(/Agenda/);
-    await expect(c.getByText("2 sur 7")).toBeVisible();
+    await expect(c.getByRole("button", { name: "2 sur 7, Voir la liste" })).toBeVisible();
     // La forme de la carte et de la pastille arrive à l'app : deux zones, et une par agent.
     await waitFor(() => expect((args.onAreas as ReturnType<typeof fn>).mock.lastCall?.[0]).toHaveLength(6));
   },
@@ -919,6 +919,8 @@ export const PileAgent: Story = {
     await userEvent.click(agent);
     await expect(within(frontOf(canvasElement)).getByText("Trier ce qui te concerne").closest("li")).toHaveAttribute("aria-current", "step");
     await expect(agent).toHaveAttribute("aria-pressed", "true");
+    // Le compte et ses flèches restent : une flèche rend la pile.
+    await expect(within(canvasElement).getByRole("button", { name: "1 sur 7, Voir la liste" })).toBeVisible();
     await new Promise((done) => window.setTimeout(done, 450));
     await userEvent.click(agent);
     await expect(frontOf(canvasElement)).toHaveAccessibleName(/Builder/);
@@ -934,7 +936,7 @@ export const PileFinie: Story = {
   ...pile({ first: cards.slice(1, 2) }),
   play: async ({ canvasElement, args }) => {
     await settled(canvasElement);
-    await expect(within(canvasElement).getByText("1 à voir")).toBeVisible();
+    await expect(within(canvasElement).getByRole("group", { name: "Notifications" })).toHaveTextContent("1 à voir");
     await userEvent.click(within(frontOf(canvasElement)).getByRole("button", { name: "14 h" }));
     await waitFor(() => expect(within(canvasElement).getByText("Réservé à 14 h")).toBeVisible());
     await waitFor(() => expect(args.onRest).toHaveBeenCalled(), { timeout: 3000 });

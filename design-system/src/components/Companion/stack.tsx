@@ -186,19 +186,6 @@ function Content({ card, isFolded, stack }: { card: CompanionCard; isFolded: boo
   const only = card.files?.length === 1 ? card.files[0] : undefined;
   return (
     <>
-      {card.text && (
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: une réponse longue défile, lue au clavier.
-        <div className="socle-cp-body" data-folded={isFolded || undefined} data-whole={card.isWhole || undefined} {...(card.isWhole ? { tabIndex: 0 } : {})}>
-          {card.text}
-        </div>
-      )}
-      {card.content && (
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: zone qui défile, lue au clavier.
-        <div className="socle-cp-body" data-whole="" tabIndex={0}>
-          {card.content}
-        </div>
-      )}
-      {card.code && <code className="socle-cp-code">{card.code}</code>}
       {card.items && card.items.length > 0 && !card.hasItemChoice && (
         <ul className="socle-cp-lines">
           {card.items.map((item) => (
@@ -209,6 +196,19 @@ function Content({ card, isFolded, stack }: { card: CompanionCard; isFolded: boo
           ))}
         </ul>
       )}
+      {card.text && (
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: une réponse longue défile, lue au clavier.
+        <div className="socle-cp-body" data-folded={isFolded || undefined} data-whole={card.isWhole || undefined} {...(card.isWhole ? { tabIndex: 0 } : {})}>
+          {card.text}
+        </div>
+      )}
+      {card.content && (
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: zone qui défile, lue au clavier.
+        <div className="socle-cp-body" data-rich="" data-whole="" tabIndex={0}>
+          {card.content}
+        </div>
+      )}
+      {card.code && <code className="socle-cp-code">{card.code}</code>}
       {card.items && card.items.length > 0 && card.hasItemChoice && (
         <div className="socle-cp-picks">
           {card.items.map((item) => (
@@ -604,34 +604,61 @@ export const Stack = memo(function Stack({ stack, left, width, edge, originX, si
   );
 });
 
-/** Largeur du compte et de ses gestes, dans la barre : au large, serré (« Tout fermer » devient une icône), ou une seule carte. */
+/** Largeur du compte et de ses gestes, dans la barre, avant d'être mesurée : au large, serré (« Tout fermer » devient une icône), ou une seule carte. */
 export const NAV = { wide: 216, tight: 144, single: 76 } as const;
+/** L'air autour d'elle : à gauche, et avant le trait des agents. */
+export const NAV_PAD = 10;
+
+/** Le nombre qui ouvre la phrase est en gras : « **1** sur 3 ». */
+function Count({ text }: { text: string }) {
+  const number = /^\d+/.exec(text)?.[0] ?? "";
+  return (
+    <span>
+      <b>{number}</b>
+      {text.slice(number.length)}
+    </span>
+  );
+}
 
 /** « 1 sur 3 », ‹ ›, « Tout fermer ». Le compte ouvre la liste. */
-export const StackNav = memo(function StackNav({ stack, isTight = false }: { stack: CompanionStack; isTight?: boolean }) {
+export const StackNav = memo(function StackNav({ stack, isTight = false, onWidth }: { stack: CompanionStack; isTight?: boolean; onWidth?: (width: number) => void }) {
   const m = useMessages();
   const { cards, isList = false } = stack;
   const count = cards.length;
+  const root = useRef<HTMLDivElement>(null);
+  // Sa largeur dépend de la langue, de la police et du nombre : la pastille prend la sienne.
+  useLayoutEffect(() => {
+    const shape = root.current;
+    if (!shape || !onWidth) return;
+    const read = () => onWidth(shape.offsetWidth);
+    read();
+    const watcher = new ResizeObserver(read);
+    watcher.observe(shape);
+    return () => watcher.disconnect();
+  }, [onWidth, count]);
   if (count === 0) return null;
   const at = Math.max(0, cards.findIndex((card) => card.id === stack.front));
   const go = (by: number) => {
     const next = cards[(at + by + count) % count];
     if (next) stack.onFront?.(next.id);
   };
-  const isPile = !isList && !stack.agent;
-  const label = stack.agent || isList ? m.companionBack : m.companionList;
+  const isRanked = !isList && count > 1;
+  const label = isRanked ? m.companionList : m.companionBack;
+  const said = isRanked ? m.companionRank(at + 1, count) : m.companionToSee(count);
   return (
-    <div role="group" aria-label={m.companionStack} className="socle-cp-nav">
+    <div ref={root} role="group" aria-label={m.companionStack} className="socle-cp-nav">
       {count > 1 || stack.agent ? (
         <span title={label} style={{ display: "inline-flex" }}>
-          <RACButton className="socle-cp-nav-text" aria-label={`${isPile ? m.companionRank(at + 1, count) : m.companionToSee(count)}, ${label}`} onPress={() => stack.onList?.(isPile)}>
-            {isPile ? <b>{m.companionRank(at + 1, count)}</b> : m.companionToSee(count)}
+          <RACButton className="socle-cp-nav-text" aria-label={`${said}, ${label}`} onPress={() => stack.onList?.(isRanked)}>
+            <Count text={said} />
           </RACButton>
         </span>
       ) : (
-        <span className="socle-cp-nav-text">{m.companionToSee(count)}</span>
+        <span className="socle-cp-nav-text">
+          <Count text={said} />
+        </span>
       )}
-      {isPile && count > 1 && (
+      {isRanked && (
         <>
           <RACButton className="socle-cp-nav-arrow" aria-label={m.companionPrevious} onPress={() => go(-1)}>
             <ChevronLeft />
@@ -668,4 +695,5 @@ Tool.displayName = "Companion.CardTool";
 Thumb.displayName = "Companion.Thumb";
 FileName.displayName = "Companion.FileName";
 Steps.displayName = "Companion.Steps";
+Count.displayName = "Companion.Count";
 Close.displayName = "Companion.Close";

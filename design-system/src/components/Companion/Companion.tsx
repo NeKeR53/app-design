@@ -33,7 +33,7 @@ import { LiveWave } from "../SoundWave/SoundWave";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import { GESTURE_MS, playGesture } from "./gestures";
 import { type CompanionSheet, Sheet } from "./sheets";
-import { type CompanionStack, NAV, Stack, StackNav } from "./stack";
+import { type CompanionStack, NAV, NAV_PAD, Stack, StackNav } from "./stack";
 import { Tuxedo } from "./Tuxedo";
 
 /** Où est l'icône de l'assistant dans la fenêtre, en px CSS. L'app la lit au système. */
@@ -1022,6 +1022,7 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
   const isStacked = stack?.isOpen ?? false;
   const waits = stack?.cards.length ?? 0;
   const hasNav = isStacked && waits > 0;
+  const [navSizes, setNavSizes] = useState<Record<keyof typeof NAV, number>>(NAV);
   const isLifted = agents !== null && isStacked && !isHome && !isRow;
   // Sans place dans la barre, les agents quittent leur arc : une ligne sous la pile, comme dans la barre.
   const rowPlace = useMemo((): CompanionPlace => {
@@ -1031,7 +1032,12 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
   }, [barPlace, isLifted]);
   const isLine = pillOpen || isLifted;
   const spare = isLifted ? Number.MAX_SAFE_INTEGER : place.room - agentSpots(rowPlace, agents?.agents.length ?? 0).w;
-  const navWidth = !hasNav || isHome || !agents || !isLine ? 0 : waits < 2 ? NAV.single : spare >= NAV.wide ? NAV.wide : spare >= NAV.tight ? NAV.tight : 0;
+  const form = waits < 2 ? "single" : spare >= navSizes.wide ? "wide" : spare >= navSizes.tight ? "tight" : null;
+  const navWidth = !hasNav || isHome || !agents || !isLine || !form ? 0 : navSizes[form];
+  // La mesure ne vaut que pour la forme dessinée.
+  const onNavWidth = useCallback((width: number) => {
+    if (form && width > 0) setNavSizes((known) => (known[form] === width + NAV_PAD ? known : { ...known, [form]: width + NAV_PAD }));
+  }, [form]);
   const isOutside = place.layout === "outside";
   const hasStrip = hasNav && navWidth === 0 && waits > 1 && (isHome ? !(pillOpen && isOutside) : agents !== null);
   // Selon la place, pas selon ce qu'il dit : la pile ne bouge pas quand il parle.
@@ -1131,7 +1137,7 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
           isLeaving={!isLine}
           face={mark}
           isWorking={isWorking}
-          nav={stack && navWidth > 0 ? <StackNav stack={stack} isTight={navWidth === NAV.tight} /> : null}
+          nav={stack && navWidth > 0 ? <StackNav stack={stack} isTight={form === "tight"} onWidth={onNavWidth} /> : null}
           navWidth={navWidth}
           onFace={onFacePress}
           onTool={onTool}

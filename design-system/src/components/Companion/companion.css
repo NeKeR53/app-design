@@ -517,6 +517,8 @@
 .socle-cp-avatar > :is(svg, img) { width: 54%; height: 54%; object-fit: contain; }
 .socle-cp-heading { display: block; margin: 10px 0 0; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.008em; text-wrap: balance; overflow-wrap: anywhere; }
 .socle-cp-body { margin-top: 3px; color: var(--cp-fg-2); white-space: pre-line; overflow-wrap: anywhere; }
+.socle-cp-body[data-rich] { white-space: normal; }
+.socle-cp-lines + .socle-cp-body { margin-top: 8px; }
 .socle-cp-body[data-folded] { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .socle-cp-body[data-whole] { max-height: 300px; margin-top: 5px; overflow: auto; color: var(--cp-fg); line-height: 21px; user-select: text; scrollbar-width: thin; }
 .socle-cp-code { display: block; margin-top: 8px; padding: 6px 10px; border-radius: 7px; background: color-mix(in oklab, var(--cp-fg) 7%, transparent); font-family: var(--font-mono); font-size: 12.5px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -623,7 +625,7 @@
 .socle-cp-nav { display: flex; align-items: center; font-size: 14px; line-height: 20px; white-space: nowrap; }
 .socle-cp-nav-place > .socle-cp-nav { height: 20px; margin-inline-end: 5px; padding-inline-end: 6px; border-inline-end: 1px solid var(--cp-line); }
 .socle-cp-nav-text { padding: 3px 7px; border: 0; border-radius: 7px; background: none; color: var(--cp-fg-2); font-size: inherit; line-height: 20px; font-variant-numeric: tabular-nums; }
-.socle-cp-nav-text > b { font-weight: 620; color: var(--cp-fg); }
+.socle-cp-nav-text b { font-weight: 620; color: var(--cp-fg); }
 .socle-cp-nav-arrow { display: grid; place-items: center; width: 24px; height: 26px; padding: 0; border: 0; border-radius: 7px; background: none; color: inherit; }
 .socle-cp-nav-arrow > svg { width: 16px; height: 16px; }
 .socle-cp-nav button { cursor: pointer; }
