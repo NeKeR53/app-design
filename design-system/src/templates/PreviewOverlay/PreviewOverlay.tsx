@@ -11,7 +11,8 @@ import { useMessages } from "../../provider/SocleProvider";
 import { PreviewSheets, type PreviewSheetsProps } from "./PreviewSheets";
 import { type PreviewOverlayImage, SheetImage } from "./SheetImage";
 
-export type { PreviewSheet, PreviewSheetsProps } from "./PreviewSheets";
+export type { PreviewSheetsProps } from "./PreviewSheets";
+export type { PreviewSheet, SheetEarlier, SheetExtra, SheetFile, SheetMessage, SheetPerson } from "./sheetTypes";
 export type { PreviewOverlayImage } from "./SheetImage";
 
 /** Un champ d'en-tête de la feuille : « À », « Objet ». */

@@ -149,7 +149,7 @@ export { SettingsPage } from "./templates/SettingsPage/SettingsPage";
 export { WindowFrame } from "./templates/WindowFrame/WindowFrame";
 export type { WindowFrameProps } from "./templates/WindowFrame/WindowFrame";
 export { PreviewOverlay } from "./templates/PreviewOverlay/PreviewOverlay";
-export type { PreviewOverlayProps, PreviewOverlayField, PreviewOverlayImage, PreviewSheet, PreviewSheetsProps } from "./templates/PreviewOverlay/PreviewOverlay";
+export type { PreviewOverlayProps, PreviewOverlayField, PreviewOverlayImage, PreviewSheet, PreviewSheetsProps, SheetEarlier, SheetExtra, SheetFile, SheetMessage, SheetPerson } from "./templates/PreviewOverlay/PreviewOverlay";
 export type {
   SettingsPageProps,
   SettingsGroup,

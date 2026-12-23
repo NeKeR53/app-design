@@ -830,6 +830,15 @@ export const germanMessages: SocleMessages = {
 	markSource: (source) => `übernommen aus: ${source}`,
 	overlaySources: "Quellen",
 	overlaySourcesLine: (label, items) => `${label}: ${items}`,
+	sheetFrom: "Von",
+	sheetTo: "An",
+	sheetCc: "Kopie",
+	sheetBcc: "Blindkopie",
+	sheetAddresses: "Adressen",
+	sheetRecipients: (names) => `an ${names}`,
+	sheetCopies: (count) => `+ ${num(count)} in Kopie`,
+	sheetEarlier: "Frühere Nachrichten",
+	sheetItems: "Inhalte zum Lesen",
 	/* PlanTracker */
 	planStep: (rank, total, label) =>
 		`Schritt ${num(rank)} von ${num(total)}: ${label}`,
