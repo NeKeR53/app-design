@@ -4,6 +4,21 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.1.0] — 2026-12-23
+
+Des réglages qui se voient avant de se lire (D-829 à D-834). Même maquette, validée le 2026-12-23. Rien à changer dans les apps.
+
+### Ajouté
+- `ChoiceTiles` et `ChoiceDrawing` : un choix parmi des tuiles dessinées (D-829).
+- `ThemePreview` : la miniature d'un thème, en clair, en sombre ou les deux (D-830).
+- `LevelScale` : une échelle de niveaux nommés (D-831).
+- `KeyForm` : donner une clé sur place (D-832).
+- `SettingsPage` : `choice` a `display` (`segments`, `tiles`, `pictures`), `columns`, `create` et `hideLabel` ; lignes `level` et `place` (D-833) ; `selects` a `scale`, et ses parties `meta` et `lockedReason` (D-834) ; options avec `icon` et `meta` ; section `layout: "row"`.
+- `useSocle()` donne `color`.
+
+### Changé
+- `SettingsPage` : le bouton d'un menu `selects` a une flèche.
+
 ## [9.0.0] — 2026-12-23
 
 Les Réglages prennent toute la fenêtre (D-825 à D-828). Maquette validée le 2026-12-23.

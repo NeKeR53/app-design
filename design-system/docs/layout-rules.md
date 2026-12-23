@@ -183,10 +183,14 @@ Une page qui ne ressemble à aucune recette suit les gabarits et la règle « Vu
 | La valeur… | Contrôle |
 |---|---|
 | oui / non, appliqué tout de suite | interrupteur (`Toggle`, ligne `switch`) ; dans un formulaire qu'on envoie : case (D-137) |
-| un choix parmi 2 à 5, qu'on compare, ou avec une phrase chacun | choix radio (`RadioButtonGroup`, ligne `choice`) |
-| un choix parmi 2 à 4 options courtes qui change une vue ou un mode | `SegmentedControl`, aussi dans une ligne de `SettingsPage` (D-827) |
+| un choix parmi quelques-uns, dont la différence se dessine (jusqu'où va un agent, un thème) | tuiles dessinées (`ChoiceTiles`, ligne `choice` en `tiles` ou `pictures`, D-829) |
+| un choix parmi 2 à 5 avec une phrase chacun, sans dessin possible | choix radio (`RadioButtonGroup`, ligne `choice`) |
+| un choix parmi 2 à 7 mots courts | `SegmentedControl`, ligne `choice` en `segments` (D-827, D-829) |
 | un choix parmi plus de 5, ou des valeurs courtes connues (langue, fuseau) | `Select` (ligne `select`) ; plus de 15 : `ComboBox` |
-| une échelle de niveaux nommés (Faible, Moyen, Élevé) | comme un choix ci-dessus ; jamais un curseur |
+| une échelle de niveaux nommés (Faible, Moyen, Élevé) | `LevelScale` (ligne `level`, ou `scale` d'une ligne `selects`, D-831) ; jamais un curseur |
+| l'endroit où un travail se fait (ici, en ligne), puis avec quoi | ligne `place` de `SettingsPage` (D-833) |
+| une clé qui manque | `KeyForm`, sous la ligne qui en a besoin (D-832) ; pas une autre page |
+| une valeur qu'un autre a choisie | la valeur et un cadenas, avec qui l'a choisie (`lockedReason`, D-834) ; pas un contrôle grisé |
 | une valeur continue, approximative (volume, seuil, opacité) | `Slider` |
 | un raccourci clavier | ligne `shortcut` de `SettingsPage` (D-463) |
 | une valeur exacte (quantité, montant, durée) | `NumberField` |

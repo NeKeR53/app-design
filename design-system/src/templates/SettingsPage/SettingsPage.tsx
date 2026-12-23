@@ -4,23 +4,21 @@
  * applique chaque changement tout de suite (D-007) et rétablit la valeur en cas d'échec.
  * Le menu et la barre du haut sont dans SettingsFrame.tsx, la recherche dans settingsSearch.ts.
  */
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Accordion } from "../../components/Accordion/Accordion";
 import { Badge, type StatusTone } from "../../components/Badge/Badge";
 import { Button } from "../../components/Button/Button";
 import { Code } from "../../components/Code/Code";
-import { DropdownMenu, MenuFooterItem, PinnedMenu } from "../../components/DropdownMenu/DropdownMenu";
 import type { FieldWidth } from "../../components/Field/Field";
 import { IconButton } from "../../components/IconButton/IconButton";
-import { RadioButtonGroup } from "../../components/RadioButtonGroup/RadioButtonGroup";
+import type { Level } from "../../components/LevelScale/LevelScale";
 import { Select, type SelectOption, type SelectSection } from "../../components/Select/Select";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { useTabPanelProps } from "../../components/Tabs/Tabs";
 import { TextInput } from "../../components/TextInput/TextInput";
 import { Toggle } from "../../components/Toggle/Toggle";
 import { Check, ChevronRight, RotateCcw } from "../../icons";
-import { useConfirmFn } from "../../lib/confirm";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { SettingsZoneContext } from "../../lib/edgeZone";
 import { HintMark } from "../../lib/hintMark";
@@ -29,9 +27,10 @@ import { useBlocksArrival } from "../../lib/listMotion";
 import { offscreenSection } from "../../lib/offscreen";
 import { CenterMessage, RetryButton, norm } from "../../lib/results";
 import { formatShortcut, isUsableShortcut, shortcutFromEvent } from "../../lib/shortcut";
-import { ActionBar, confirmRequest, type Action } from "../../patterns/ActionBar/ActionBar";
+import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useMessages, useNotify, useSocle, useStoredState } from "../../provider/SocleProvider";
-import { IconTile, errorText, useApplied } from "./parts";
+import { ChoiceRow, LevelRow, PlaceRow, SelectsRow } from "./choiceRows";
+import { FieldRow, IconTile, errorText, useApplied, useRunAction } from "./parts";
 import { SettingsBar, SettingsNav } from "./SettingsFrame";
 import type { FoundSetting } from "./settingsSearch";
 
@@ -137,19 +136,76 @@ export interface SettingChoiceOption {
   /** Une phrase sous le libellé du choix. */
   description?: string;
   isDisabled?: boolean;
+  /** Icône avant le libellé (`segments`, `tiles`, `pictures`). */
+  icon?: ReactNode;
+  /** Dessin du choix (`tiles`, `pictures`) : `ChoiceDrawing`, `ThemePreview`. */
+  visual?: ReactNode;
+  /** Bouton de ce choix (`tiles`, `pictures`) : « Modifier Mon atelier ». */
+  action?: { label: string; icon: ReactNode; onPress: () => void };
 }
 
-/** 2 à 5 choix visibles, chacun avec sa phrase, sous le texte de la ligne (D-451). */
+/** Des choix visibles, sous le texte de la ligne (D-451, D-829). */
 export interface ChoiceSetting extends SettingBase {
   type: "choice";
   value: string | null;
   options: SettingChoiceOption[];
   onChange: Apply<string>;
+  /**
+   * Forme des choix (D-829). `list` (défaut) : 2 à 5 boutons radio, chacun avec sa phrase. `segments` : 2 à 7 mots
+   * courts sur une rangée. `tiles` : des tuiles dessinées. `pictures` : le dessin est la tuile (thèmes).
+   */
+  display?: "list" | "segments" | "tiles" | "pictures";
+  /** Le libellé ne s'écrit pas : les choix se comprennent seuls (« Clair », « Sombre »). Il reste le nom accessible. */
+  hideLabel?: boolean;
+  /** Tuiles par rangée au plus (`tiles`, `pictures`). */
+  columns?: number;
+  /** Dernière tuile, en tirets (`tiles`, `pictures`) : « Créer ». */
+  create?: { label: string; onPress: () => void };
+}
+
+/** Une échelle de niveaux nommés, du plus bas au plus haut (D-831). */
+export interface SettingLevels {
+  /** Ce qu'on dose : « Réflexion ». */
+  label: string;
+  value: string | null;
+  levels: Level[];
+  onChange: Apply<string>;
+  /** Texte à côté de l'échelle. Défaut : « Réflexion élevée ». */
+  formatValue?: (level: Level) => string;
+}
+
+export interface LevelSetting extends SettingBase, Omit<SettingLevels, "label"> {
+  type: "level";
+}
+
+/** Ce qui suit la place d'un travail : son modèle, ce qu'il faut encore faire, ou ce qui se charge. */
+export type SettingPlaceDetail =
+  | { type: "menu"; menu: SettingSelectPart }
+  | { type: "action"; action: Action }
+  | { type: "progress"; value: number; max?: number; /** « 0,8 / 1,5 Go ». */ text: string };
+
+/**
+ * Un travail et l'endroit où il se fait (D-833) : « Transcrire votre voix », ici ou en ligne, puis avec quoi. Les
+ * colonnes s'alignent d'une ligne à l'autre. `below` s'ouvre sous la ligne : `KeyForm`, quand il manque une clé.
+ */
+export interface PlaceSetting extends SettingBase {
+  type: "place";
+  icon: ReactNode;
+  value: string;
+  /** 2 ou 3 places. Une seule : elle s'écrit, sans choix (« Toujours ici »). */
+  places: { id: string; label: string; icon: ReactNode }[];
+  onChange?: Apply<string>;
+  detail?: SettingPlaceDetail;
+  below?: ReactNode;
 }
 
 export interface SettingMenuOption {
   id: string;
   label: string;
+  /** Icône ou logo avant le libellé, aussi montré dans le bouton. */
+  icon?: ReactNode;
+  /** Précision courte au bout de la ligne : « 1,5 Go ». */
+  meta?: string;
   isDisabled?: boolean;
   /** Inactif avec une raison, lue sous le libellé ; reste atteignable aux flèches (D-340). */
   disabledReason?: string;
@@ -174,6 +230,10 @@ export interface SettingSelectPart {
   placeholder?: string;
   /** Élément d'action en pied du menu, après un trait (« Choisir les modèles affichés… »). */
   footerAction?: { label: string; onPress: () => void };
+  /** Précision courte après la valeur, dans le bouton : « comme partout ». */
+  meta?: string;
+  /** Valeur imposée (D-834) : un cadenas à la place du menu, et qui l'a choisie en info-bulle (« Choisi par Courrier »). */
+  lockedReason?: string;
 }
 
 /** Une valeur faite d'une ou deux parties (modèle et effort) : des pastilles à cadre côte à côte (D-452). */
@@ -181,6 +241,8 @@ export interface SelectsSetting extends SettingBase {
   type: "selects";
   /** 1 ou 2 parties. */
   selects: SettingSelectPart[];
+  /** Échelle après les menus, sur la même rangée : la réflexion du modèle choisi (D-831). */
+  scale?: SettingLevels;
 }
 
 /** Un raccourci clavier que l'utilisateur change en appuyant sur les touches (D-463). */
@@ -200,7 +262,7 @@ export interface ShortcutSetting extends SettingBase {
 }
 
 /** Une ligne de réglage ; le type choisit le contrôle (D-200). */
-export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSetting | ItemSetting | InfoSetting | ChoiceSetting | SelectsSetting | ShortcutSetting | StepSetting;
+export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSetting | ItemSetting | InfoSetting | ChoiceSetting | SelectsSetting | ShortcutSetting | StepSetting | LevelSetting | PlaceSetting;
 
 export interface SettingsSection {
   id: string;
@@ -216,6 +278,8 @@ export interface SettingsSection {
   emptyMessage?: string;
   /** Contenu libre sous les lignes : un composant de Socle (`Table`, `List`). */
   content?: ReactNode;
+  /** `row` : les réglages à champ se suivent sur une rangée, s'ils tiennent (deux menus courts). Défaut : l'un sous l'autre. */
+  layout?: "stack" | "row";
   /** Onglet de la rubrique qui montre la section (D-825). Sans lui, elle est dans tous. */
   tab?: string;
   /** Squelettes à la place des lignes et du contenu ; le titre et les actions restent (D-453). */
@@ -410,21 +474,6 @@ function Row({
   );
 }
 
-/** Réglage à champ (`select`, `text`, `choice`, `selects`, `action`) : le nom, puis le contrôle dessous (D-827). */
-function FieldRow({ setting, untitled, children }: { setting: Setting; untitled: boolean; children: ReactNode }) {
-  return (
-    <div data-setting={setting.id} className="flex min-w-0 flex-col items-start gap-2">
-      {(!untitled || setting.description) && (
-        <div className="min-w-0">
-          {!untitled && <div className="text-md font-medium text-fg [overflow-wrap:anywhere]">{setting.label}</div>}
-          {setting.description && <div className="max-w-[72ch] text-sm text-fg-2">{setting.description}</div>}
-        </div>
-      )}
-      {children}
-    </div>
-  );
-}
-
 /** Largeur de la case d'un champ texte, celle que le champ annonce (D-682, D-133). */
 const textControlWidths: Record<Exclude<FieldWidth, "full">, string> = {
   xs: "w-24",
@@ -529,29 +578,6 @@ function TextRow({ setting, narrow, untitled }: { setting: TextSetting; narrow: 
   );
 }
 
-/** Lance une action de ligne : confirmation si `danger` ou `confirm` (D-205), bouton en attente, toast en cas d'échec. */
-function useRunAction(action: Action | undefined) {
-  const m = useMessages();
-  const confirm = useConfirmFn();
-  const notify = useNotify();
-  const [pending, setPending] = useState(false);
-  const run = async () => {
-    if (!action || pending || action.isDisabled) return;
-    const request = confirmRequest(action, m.confirmQuestion);
-    if (request && !(await confirm(request))) return;
-    setPending(true);
-    try {
-      await action.onPress?.();
-    } catch (error) {
-      const description = errorText(error);
-      notify({ tone: "danger", title: m.actionFailed, ...(description ? { description } : {}) });
-    } finally {
-      setPending(false);
-    }
-  };
-  return [pending, run] as const;
-}
-
 function ActionRow({ setting, untitled }: { setting: ActionSetting; untitled: boolean }) {
   const { action } = setting;
   const [pending, run] = useRunAction(action);
@@ -633,41 +659,7 @@ function InfoRow({ setting, narrow }: { setting: InfoSetting; narrow: boolean })
   return <Row setting={setting} narrow={narrow} control={setting.isCode ? <Code>{setting.value}</Code> : <span className="text-fg-2">{setting.value}</span>} />;
 }
 
-function ChoiceRow({ setting, untitled }: { setting: ChoiceSetting; untitled: boolean }) {
-  const [value, apply] = useApplied<string | null>(setting.value, setting.onChange as Apply<string | null>);
-  const count = setting.options.length;
-  useEffect(() => {
-    if (count < 2 || count > 5) console.warn(`[socle-ui] SettingsPage : la ligne « ${setting.label} » a ${count} choix ; « choice » en prend 2 à 5, sinon « select » (D-451).`);
-  }, [count, setting.label]);
-  return (
-    <FieldRow setting={setting} untitled={untitled}>
-      <RadioButtonGroup
-        label={setting.label}
-        hideLabel
-        value={value}
-        onChange={(id) => {
-          if (id !== value) void apply(id);
-        }}
-        {...(setting.isDisabled ? { isDisabled: true } : {})}
-      >
-        {setting.options.map((o) => (
-          <RadioButtonGroup.Option key={o.id} value={o.id} {...(o.description ? { description: o.description } : {})} {...(o.isDisabled ? { isDisabled: true } : {})}>
-            {o.label}
-          </RadioButtonGroup.Option>
-        ))}
-      </RadioButtonGroup>
-    </FieldRow>
-  );
-}
-
-const isSectioned = (options: SettingMenuOption[] | SettingMenuSection[]): options is SettingMenuSection[] =>
-  options.length > 0 && "options" in (options[0] as object);
-
-function menuSections(options: SettingMenuOption[] | SettingMenuSection[]): SettingMenuSection[] {
-  return isSectioned(options) ? options : [{ options }];
-}
-
-/** Pastille à cadre (D-452) : texte de `ChatOptionButton`, cadre de champ, sans chevron. */
+/** Pastille d'un raccourci (D-463). */
 const pillClass = cx(
   buttonReset,
   "inline-flex h-(--btn-h-sm) max-w-60 min-w-0 shrink-0 cursor-default items-center rounded-md border border-line-strong bg-surface px-2 font-sans text-sm whitespace-nowrap text-fg",
@@ -675,68 +667,6 @@ const pillClass = cx(
   "data-hovered:bg-hover aria-expanded:bg-hover data-disabled:opacity-40 data-disabled:data-hovered:bg-surface",
   focusRing,
 );
-
-function SelectPart({ part, isDisabled }: { part: SettingSelectPart; isDisabled: boolean }) {
-  const m = useMessages();
-  const [value, apply] = useApplied<string | null>(part.value, part.onChange as Apply<string | null>);
-  const sections = menuSections(part.options);
-  const all = sections.flatMap((s) => s.options);
-  if (all.length === 0) return null;
-  const text = all.find((o) => o.id === value)?.label ?? part.placeholder ?? m.choose;
-  return (
-    // Sous la pastille, toujours (D-452) : la liste défile, l'action de pied reste visible (1.34.1).
-    <PinnedMenu
-      label={part.label}
-      placement="bottom start"
-      trigger={
-        <RACButton aria-label={`${text} : ${part.label}`} isDisabled={isDisabled} className={pillClass}>
-          <span className="min-w-0 truncate">{text}</span>
-        </RACButton>
-      }
-    >
-      {sections.map((s, i) => (
-        <Fragment key={s.title ?? i}>
-          {i > 0 && <DropdownMenu.Separator />}
-          <DropdownMenu.Section
-            {...(s.title ? { title: s.title } : {})}
-            selectionMode="single"
-            selectedKeys={value === null ? [] : [value]}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined && String(next) !== value) void apply(String(next));
-            }}
-          >
-            {s.options.map((o) => (
-              <DropdownMenu.Item
-                key={o.id}
-                id={o.id}
-                label={o.label}
-                {...(o.disabledReason ? { disabledReason: o.disabledReason } : o.isDisabled ? { isDisabled: true } : {})}
-              />
-            ))}
-          </DropdownMenu.Section>
-        </Fragment>
-      ))}
-      {part.footerAction && <MenuFooterItem label={part.footerAction.label} onAction={part.footerAction.onPress} />}
-    </PinnedMenu>
-  );
-}
-
-function SelectsRow({ setting, untitled }: { setting: SelectsSetting; untitled: boolean }) {
-  const count = setting.selects.length;
-  useEffect(() => {
-    if (count < 1 || count > 2) console.warn(`[socle-ui] SettingsPage : la ligne « ${setting.label} » a ${count} parties ; « selects » en prend 1 ou 2 (D-452).`);
-  }, [count, setting.label]);
-  return (
-    <FieldRow setting={setting} untitled={untitled}>
-      <div role="group" aria-label={setting.label} className="flex min-w-0 flex-wrap items-center gap-1">
-        {setting.selects.slice(0, 2).map((p) => (
-          <SelectPart key={p.id} part={p} isDisabled={Boolean(setting.isDisabled)} />
-        ))}
-      </div>
-    </FieldRow>
-  );
-}
 
 /** Saisie d'un raccourci : un clic, puis les touches (D-463). */
 function ShortcutRow({ setting, narrow }: { setting: ShortcutSetting; narrow: boolean }) {
@@ -911,7 +841,7 @@ const isBareAction = (s: Setting) => s.type === "action" && !s.description && no
 
 function kindOf(setting: Setting): LineKind {
   if (setting.type === "switch") return "switch";
-  if (setting.type === "item" || setting.type === "info" || setting.type === "shortcut" || setting.type === "step") return "list";
+  if (setting.type === "item" || setting.type === "info" || setting.type === "shortcut" || setting.type === "step" || setting.type === "place") return "list";
   return isBareAction(setting) ? "button" : "field";
 }
 
@@ -958,6 +888,10 @@ function SettingLine({ setting, narrow, statusColumn, said }: { setting: Setting
       return <ShortcutRow setting={setting} narrow={narrow} />;
     case "step":
       return <StepRow setting={setting} />;
+    case "level":
+      return <LevelRow setting={setting} untitled={untitled} />;
+    case "place":
+      return <PlaceRow setting={setting} narrow={narrow} />;
   }
 }
 
@@ -1018,7 +952,7 @@ function Section({ section, narrow, name }: { section: SettingsSection; narrow: 
             // Colonne d'état (D-456) : les lignes partagent les colonnes texte, état, actions.
             const inColumns = run.kind === "list" && section.statusColumn && !narrow;
             return (
-              <div key={run.items[0]!.id} className={inColumns ? "grid grid-cols-[minmax(0,1fr)_max-content_max-content] gap-x-4 [&>*+*]:border-t [&>*+*]:border-line" : runClass[run.kind]}>
+              <div key={run.items[0]!.id} className={inColumns ? "grid grid-cols-[minmax(0,1fr)_max-content_max-content] gap-x-4 [&>*+*]:border-t [&>*+*]:border-line" : run.kind === "field" && section.layout === "row" ? "flex flex-wrap gap-x-14 gap-y-6" : runClass[run.kind]}>
                 {run.items.map((s) =>
                   inColumns && s.type !== "item" ? (
                     <div key={s.id} className="col-span-full min-w-0">

@@ -103,6 +103,8 @@ interface SocleContextValue {
   setDensity: (d: Density) => void;
   colorScheme: ColorScheme;
   setColorScheme: (c: ColorScheme) => void;
+  /** Dosage de la couleur (option `color` du provider, D-464). */
+  color: ColorMode;
   messages: SocleMessages;
   notifications: Notifications | null;
   /** Langue des libellés (D-636) : choix de l'utilisateur, sinon option `locale`, sinon `fr`. */
@@ -397,6 +399,7 @@ export function SocleProvider({
       setDensity,
       colorScheme: userScheme,
       setColorScheme,
+      color,
       messages: merged,
       notifications: notifications ?? null,
       locale: currentLocale,
@@ -405,7 +408,7 @@ export function SocleProvider({
       setTextScale,
       localeTag: langTag,
     }),
-    [resolvedPlatform, isFullscreen, windowControls, isMac, storageKey, currentDensity, setDensity, userScheme, setColorScheme, merged, notifications, currentLocale, setLocale, currentScale, setTextScale, langTag],
+    [resolvedPlatform, isFullscreen, windowControls, isMac, storageKey, currentDensity, setDensity, userScheme, setColorScheme, color, merged, notifications, currentLocale, setLocale, currentScale, setTextScale, langTag],
   );
   // La confirmation (D-127) et la région des toasts (D-154) sont affichées ici, une seule fois pour toute l'app.
   // Pas d'I18nProvider ici (D-637) : il ajoutait deux composants à chaque app. La langue passe par le contexte
@@ -432,6 +435,7 @@ const FALLBACK: SocleContextValue = {
   setDensity: () => {},
   colorScheme: "system",
   setColorScheme: () => {},
+  color: "neutral",
   messages: frenchMessages,
   notifications: null,
   locale: "fr",

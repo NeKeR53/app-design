@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "9.0.0";
+export const SOCLE_VERSION = "9.1.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -162,7 +162,7 @@ export type {
   ActionSetting,
   ItemSetting,
   InfoSetting,
-  ChoiceSetting,
+  ChoiceSetting, LevelSetting, PlaceSetting, SettingLevels, SettingPlaceDetail,
   SettingChoiceOption,
   SelectsSetting,
   SettingSelectPart,
@@ -511,3 +511,15 @@ export { SortableList } from "./components/SortableList/SortableList";
 export type { SortableListProps } from "./components/SortableList/SortableList";
 export { ScheduleGrid } from "./components/ScheduleGrid/ScheduleGrid";
 export type { ScheduleGridProps, ScheduleBarProps, ScheduleMilestoneProps } from "./components/ScheduleGrid/ScheduleGrid";
+
+/* Choix dessinés (D-829 à D-834). */
+export { ChoiceTiles } from "./components/ChoiceTiles/ChoiceTiles";
+export type { ChoiceTilesProps, ChoiceTile } from "./components/ChoiceTiles/ChoiceTiles";
+export { ChoiceDrawing } from "./components/ChoiceTiles/ChoiceDrawing";
+export type { ChoiceDrawingProps, ChoiceStop } from "./components/ChoiceTiles/ChoiceDrawing";
+export { ThemePreview } from "./components/ThemePreview/ThemePreview";
+export type { ThemePreviewProps } from "./components/ThemePreview/ThemePreview";
+export { LevelScale } from "./components/LevelScale/LevelScale";
+export type { LevelScaleProps, Level } from "./components/LevelScale/LevelScale";
+export { KeyForm } from "./components/KeyForm/KeyForm";
+export type { KeyFormProps } from "./components/KeyForm/KeyForm";

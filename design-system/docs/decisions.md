@@ -6201,3 +6201,65 @@
 - Raison : la direction de la 8.0 est carrée (D-800) ; éteint, le contour se voit mieux que le fond gris.
 - Options écartées : le garder rond dans les formulaires (deux formes pour un même contrôle).
 - Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/SettingsPage-v10.html ; story `Etats` de `Toggle`.
+
+## D-829 — Un choix qui se voit : tuiles dessinées
+- Date : 2026-12-23
+- Portée : `ChoiceTiles`, `ChoiceDrawing`, `SettingsPage` (`choice`)
+- Décision :
+  - Une tuile porte un dessin, puis un nom. Deux rendus : `card` (le dessin dans une tuile à bord) et `picture` (le dessin est la tuile). Le choix fait a un bord ou un anneau d'accent et un nom semi-gras.
+  - `ChoiceDrawing` donne quatre dessins fixes : un chemin (trait plein : il passe ; « ? » : il demande), un écran, une rangée d'icônes, une icône.
+  - La ligne `choice` a quatre formes (`display`) : `list` par défaut, `segments`, `tiles`, `pictures`. `hideLabel` retire un nom que les choix disent déjà.
+  - Une tuile peut avoir son bouton, toujours visible, et une dernière tuile en tirets peut créer un choix.
+- Remplace : D-451, pour la forme unique du choix ; D-454, pour « 2 à 5 choix : radio ».
+- Raison : les listes de boutons radio avec une phrase chacune se lisaient ; un dessin se compare d'un coup d'œil.
+- Options écartées : une coche dans le coin (un signe de plus) ; un composant par sujet (droits, fenêtre, thème) ; des dessins faits par chaque app (rendus différents).
+- Compatibilité : options facultatives, 9.1.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/ChoiceTiles-v1.html ; stories `Cartes`, `Ecrans`, `Images` de `ChoiceTiles`, `Apparence` et `Droits` de `SettingsPage/Choix`.
+
+## D-830 — Miniature de thème
+- Date : 2026-12-23
+- Portée : `ThemePreview`, `provider/themePreview`
+- Décision : Un dessin de fenêtre fixe, dans les couleurs du thème montré, en clair, en sombre, ou coupé en biais pour « comme l'ordinateur ». Les couleurs viennent du calcul déjà utilisé par `ThemeEditor`.
+- Raison : un nom de thème ne dit rien ; une pastille de couleur ne montre pas le menu teinté.
+- Options écartées : une vraie capture par thème (fausse dès que le thème change) ; une page réelle réduite (lourde, illisible).
+- Compatibilité : options facultatives, 9.1.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/ChoiceTiles-v1.html ; stories `Modes`, `ThemesPrets`, `Accent`.
+
+## D-831 — Échelle de niveaux nommés
+- Date : 2026-12-23
+- Portée : `LevelScale`, `SettingsPage` (`level`, `scale` de `selects`)
+- Décision : Des barres qui montent, de la plus basse au niveau choisi en accent, et le niveau écrit à côté (« Réflexion élevée »). 3 à 7 niveaux. Après le menu du modèle, sur la même rangée.
+- Remplace : D-454, pour « une échelle : comme un choix ».
+- Raison : le mot seul ne dit pas où il se place entre le moins et le plus.
+- Options écartées : un curseur (laisse croire à une valeur continue) ; un second menu (il cache l'échelle).
+- Compatibilité : options facultatives, 9.1.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/ChoiceTiles-v1.html ; stories `ParDefaut`, `Etats` de `LevelScale`, `Modeles`.
+
+## D-832 — La clé se donne sur place
+- Date : 2026-12-23
+- Portée : `KeyForm`
+- Décision : Un champ masqué, un bouton qui essaie et garde, un bouton qui renonce, sous la ligne qui a besoin de la clé. Refusée, la clé reste dans le champ et la raison est dessous. Échap renonce sans quitter la page.
+- Raison : envoyer l'utilisateur dans une autre rubrique lui faisait perdre son geste.
+- Options écartées : une modale (cache la ligne qu'on règle) ; un lien vers « Comptes » ; garder la clé avant de l'essayer.
+- Compatibilité : options facultatives, 9.1.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/ChoiceTiles-v1.html ; story `ParDefaut` de `KeyForm`, `CleDemandee`.
+
+## D-833 — Un travail et l'endroit où il se fait
+- Date : 2026-12-23
+- Portée : `SettingsPage` (`place`)
+- Décision :
+  - Une ligne par travail, nommé par ce que l'utilisateur obtient. Trois colonnes alignées : le travail, sa place, puis son modèle, ou le bouton qui manque, ou le téléchargement en cours.
+  - Une seule place possible s'écrit (« Toujours ici »), sans contrôle grisé. `below` s'ouvre sous la ligne.
+- Raison : chaque travail a sa place : un réglage général « ici ou en ligne » mentait sur ceux qui n'ont pas le choix.
+- Options écartées : un réglage général ; une page par travail ; un tableau (`Table`), trop dense pour cinq à dix lignes à régler.
+- Compatibilité : options facultatives, 9.1.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/ChoiceTiles-v1.html ; stories `Travaux`, `CleDemandee`, `TravauxEtroits`.
+
+## D-834 — Valeur imposée
+- Date : 2026-12-23
+- Portée : `SettingsPage` (`lockedReason` d'une partie de `selects`)
+- Décision : La valeur sur fond `--soft`, un cadenas à la place de la flèche, et qui l'a choisie dans l'info-bulle et dans le nom accessible. Elle reste atteignable au clavier, en pleine lisibilité.
+- Raison : un contrôle grisé à 40 % se lit mal et ne dit pas pourquoi.
+- Options écartées : une phrase sous la ligne (du texte à chaque fois) ; cacher la ligne (l'utilisateur la cherche).
+- Compatibilité : options facultatives, 9.1.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/ChoiceTiles-v1.html ; story `Modeles`.

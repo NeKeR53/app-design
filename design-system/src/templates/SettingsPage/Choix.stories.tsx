@@ -1,0 +1,351 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState, type ReactNode } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { ChoiceDrawing } from "../../components/ChoiceTiles/ChoiceDrawing";
+import { KeyForm } from "../../components/KeyForm/KeyForm";
+import { ThemePreview } from "../../components/ThemePreview/ThemePreview";
+import { Bot, Folder, Globe, Pencil } from "../../icons";
+import { SocleProvider } from "../../provider/SocleProvider";
+import { SettingsPage, type PlaceSetting, type SettingsCategory, type SettingsSection } from "./SettingsPage";
+
+/* Les lignes à choix des Réglages (D-829 à D-834) : tuiles, segments, échelle, valeur imposée, place d'un travail. */
+
+const icon = (d: string) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d={d} />
+  </svg>
+);
+const I = {
+  palette: icon("M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2.3a1.8 1.8 0 0 0-1.3 3 1.8 1.8 0 0 1-1.4 3H12M13.5 6.5h.01M17.5 10.5h.01M6.5 12.5h.01M8.5 7.5h.01"),
+  chip: icon("M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"),
+  laptop: icon("M5 5h14a1 1 0 0 1 1 1v9H4V6a1 1 0 0 1 1-1ZM2 19h20"),
+  cloud: icon("M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"),
+  sun: icon("M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"),
+  moon: icon("M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"),
+  half: icon("M12 3v18M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"),
+  text: icon("M3 5h18v14H3zM7 10h4M7 14h10M15 10h2"),
+  wave: icon("M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"),
+  search: icon("M3 6h18M3 12h7M3 18h7M16 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM21 21l-2.9-2.9"),
+  pen: icon("M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"),
+  route: icon("M6 16a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM18 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"),
+  down: icon("M12 3v12M7 10l5 5 5-5M4 21h16"),
+};
+const logo = (letter: string, color: string) => (
+  <span style={{ background: color }} className="inline-grid size-5 place-items-center rounded-[5px] text-xs font-bold text-[#fff]">
+    {letter}
+  </span>
+);
+
+function Frame({ label, glyph, children, platform = "windows", width }: { label: string; glyph: ReactNode; children: SettingsSection[]; platform?: "windows" | "web"; width?: number }) {
+  const category: SettingsCategory = { id: "one", label, icon: glyph, sections: children };
+  return (
+    <SocleProvider platform={platform} color="tinted" storageKey="choix" windowControls={{ onMinimize: fn(), onToggleMaximize: fn(), onClose: fn(), isMaximized: false }}>
+      <div className={width ? "h-150 border border-line" : "fixed inset-0"} {...(width ? { style: { width } } : {})}>
+        <SettingsPage groups={[{ id: "g", categories: [category] }]} selectedId="one" onBack={fn()} />
+      </div>
+    </SocleProvider>
+  );
+}
+
+const meta: Meta = { title: "Gabarits/SettingsPage/Choix", parameters: { layout: "fullscreen" } };
+export default meta;
+type Story = StoryObj;
+
+/* ---------- Tuiles, images, segments ---------- */
+
+const editTheme = fn();
+
+function Look() {
+  const [mode, setMode] = useState("light");
+  const [theme, setTheme] = useState("neutral");
+  const [lines, setLines] = useState("wide");
+  const dark = mode === "dark" ? "dark" : "light";
+  const accents: [string, string, string | undefined][] = [["neutral", "Neutre", undefined], ["slate", "Ardoise", "#4d6374"], ["forest", "Forêt", "#2a6642"], ["sand", "Sable", "#8a5a14"], ["mine", "Mon atelier", "#a4476f"]];
+  return (
+    <Frame label="Apparence" glyph={I.palette}>
+      {[
+        {
+          id: "look",
+          settings: [
+            {
+              type: "choice",
+              id: "mode",
+              label: "Clair ou sombre",
+              hideLabel: true,
+              display: "pictures",
+              columns: 3,
+              value: mode,
+              onChange: setMode,
+              options: [
+                { id: "light", label: "Clair", icon: I.sun, visual: <ThemePreview scheme="light" /> },
+                { id: "dark", label: "Sombre", icon: I.moon, visual: <ThemePreview scheme="dark" /> },
+                { id: "auto", label: "Comme l'ordinateur", icon: I.half, visual: <ThemePreview scheme="auto" /> },
+              ],
+            },
+            {
+              type: "choice",
+              id: "theme",
+              label: "Thème",
+              hideLabel: true,
+              display: "pictures",
+              columns: 7,
+              value: theme,
+              onChange: setTheme,
+              options: accents.map(([id, label, accent]) => ({
+                id,
+                label,
+                visual: <ThemePreview scheme={dark} size="sm" {...(accent ? { accent } : {})} />,
+                ...(id === "mine" ? { action: { label: "Modifier Mon atelier", icon: <Pencil />, onPress: editTheme } } : {}),
+              })),
+              create: { label: "Créer", onPress: fn() },
+            },
+            { type: "choice", id: "lines", label: "Lignes", display: "segments", value: lines, onChange: setLines, options: [{ id: "tight", label: "Serrées" }, { id: "wide", label: "Aérées" }] },
+          ],
+        },
+      ]}
+    </Frame>
+  );
+}
+
+/** Images à choisir, thèmes en petite taille, segments : le choix se voit avant de se lire. */
+export const Apparence: Story = {
+  render: () => <Look />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(within(c.getByRole("radiogroup", { name: "Thème" })).getByText("Forêt"));
+    await waitFor(() => expect(c.getByRole("radio", { name: "Forêt" })).toBeChecked());
+    await userEvent.click(within(c.getByRole("radiogroup", { name: "Lignes" })).getByText("Serrées"));
+    await waitFor(() => expect(c.getByRole("radio", { name: "Serrées" })).toBeChecked());
+    await userEvent.click(c.getByRole("button", { name: "Modifier Mon atelier" }));
+    await expect(editTheme).toHaveBeenCalled();
+    // Les sept vignettes d'une rangée ont la même taille.
+    const widths = new Set([...c.getByRole("radiogroup", { name: "Thème" }).querySelectorAll("[data-theme-preview]")].map((e) => Math.round(e.getBoundingClientRect().width)));
+    await expect(widths.size).toBe(1);
+  },
+};
+
+const right = (id: string, label: string, asked: [boolean, boolean]) => ({
+  id,
+  label,
+  visual: <ChoiceDrawing type="path" icon={<Bot />} stops={[{ icon: <Folder />, isAsked: asked[0] }, { icon: <Globe />, isAsked: asked[1] }]} />,
+});
+
+/** Tuiles à bord, dans une section. */
+export const Droits: Story = {
+  render: () => (
+    <Frame label="Agents" glyph={<Bot size={16} />}>
+      {[
+        {
+          id: "rights",
+          settings: [
+            {
+              type: "choice",
+              id: "rights",
+              label: "Un nouvel agent est",
+              display: "tiles",
+              value: "free",
+              onChange: fn(),
+              options: [right("ask", "Il demande tout", [true, true]), right("folders", "Libre dans ses dossiers", [false, true]), right("free", "Libre partout", [false, false])],
+            },
+            {
+              type: "choice",
+              id: "close",
+              label: "Quand je ferme la fenêtre",
+              display: "tiles",
+              value: "stay",
+              onChange: fn(),
+              options: [
+                { id: "stay", label: "L'assistant reste là", visual: <ChoiceDrawing type="window" window="closed" mark={<Bot />} /> },
+                { id: "quit", label: "L'assistant s'arrête", visual: <ChoiceDrawing type="window" window="closed" /> },
+              ],
+            },
+          ],
+        },
+      ]}
+    </Frame>
+  ),
+};
+
+/* ---------- Modèle, réflexion, valeur imposée ---------- */
+
+const MODELS = [
+  { id: "large", label: "Grand", icon: logo("A", "#a4532f") },
+  { id: "small", label: "Rapide", icon: logo("A", "#a4532f") },
+  { id: "other", label: "Autre modèle", icon: logo("B", "#33363c") },
+];
+const LEVELS = ["Faible", "Moyenne", "Élevée", "Très élevée", "Maximale"].map((label, i) => ({ value: String(i), label }));
+
+function Answers() {
+  const [model, setModel] = useState<Record<string, string>>({ answer: "large", title: "small", page: "large" });
+  const [level, setLevel] = useState("2");
+  const menu = (id: string, label: string) => ({ id, label, value: model[id] ?? null, options: MODELS, onChange: (v: string) => setModel((s) => ({ ...s, [id]: v })) });
+  return (
+    <Frame label="Modèles" glyph={I.chip}>
+      {[
+        {
+          id: "answer",
+          settings: [{ type: "selects", id: "answer", label: "Pour vous répondre", selects: [menu("answer", "Modèle")], scale: { label: "Réflexion", value: level, levels: LEVELS, onChange: setLevel } }],
+        },
+        {
+          id: "others",
+          layout: "row",
+          settings: [
+            { type: "selects", id: "title", label: "Pour donner un titre", selects: [menu("title", "Modèle des titres")] },
+            { type: "selects", id: "page", label: "Pour vos modules", selects: [menu("page", "Modèle des modules")] },
+          ],
+        },
+        {
+          id: "module",
+          title: "L'agent de Courrier",
+          settings: [
+            {
+              type: "selects",
+              id: "agent",
+              label: "L'agent de Courrier",
+              selects: [
+                { ...menu("answer", "Modèle de Courrier"), lockedReason: "Choisi par Courrier" },
+                { id: "rights", label: "Autorisations", value: "free", meta: "comme partout", options: [{ id: "free", label: "Libre partout" }, { id: "ask", label: "Il demande tout" }], onChange: fn() },
+              ],
+            },
+          ],
+        },
+      ]}
+    </Frame>
+  );
+}
+
+/** Un menu avec logo, son échelle sur la même rangée, deux menus côte à côte, et une valeur imposée. */
+export const Modeles: Story = {
+  render: () => <Answers />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Grand : Modèle" }));
+    await userEvent.click(await within(document.body).findByRole("menuitemradio", { name: "Autre modèle" }));
+    await waitFor(() => expect(c.getByRole("button", { name: "Autre modèle : Modèle" })).toBeVisible());
+    await userEvent.click(c.getByTitle("Maximale"));
+    await waitFor(() => expect(c.getByText("Réflexion maximale")).toBeVisible());
+    // Imposée : elle se lit, elle ne s'ouvre pas.
+    const locked = c.getByRole("button", { name: "Autre modèle : Modèle de Courrier, Choisi par Courrier" });
+    await expect(locked).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(locked);
+    await expect(within(document.body).queryByRole("menu")).toBeNull();
+    // Deux menus courts sur la même rangée.
+    const top = (name: string) => Math.round(c.getByRole("group", { name }).getBoundingClientRect().top);
+    await expect(top("Pour donner un titre")).toBe(top("Pour vos modules"));
+  },
+};
+
+/* ---------- Place d'un travail ---------- */
+
+const PLACES = [
+  { id: "here", label: "Ici", icon: I.laptop },
+  { id: "online", label: "En ligne", icon: I.cloud },
+];
+const giveKey = fn(() => new Promise((r) => setTimeout(r, 40)));
+
+function Works({ width }: { width?: number }) {
+  const [place, setPlace] = useState<Record<string, string>>({ speech: "here", voice: "here", search: "online", photo: "here" });
+  const [hasKey, setHasKey] = useState(false);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [model, setModel] = useState("medium");
+  const work = (id: string, label: string, description: string, glyph: ReactNode, rest: Partial<PlaceSetting>): PlaceSetting => ({
+    type: "place",
+    id,
+    label,
+    description,
+    icon: glyph,
+    places: PLACES,
+    value: place[id] ?? "here",
+    onChange: (to) => {
+      setPlace((s) => ({ ...s, [id]: to }));
+      setAsking(to === "online" && !hasKey ? id : null);
+    },
+    ...rest,
+    ...(asking === id
+      ? {
+          detail: undefined as never,
+          below: (
+            <KeyForm
+              label="Clé du service"
+              placeholder="Sa clé"
+              submitLabel="Essayer et garder"
+              onSubmit={async () => {
+                await giveKey();
+                setHasKey(true);
+                setAsking(null);
+              }}
+              cancelLabel="Rester ici"
+              onCancel={() => {
+                setPlace((s) => ({ ...s, [id]: "here" }));
+                setAsking(null);
+              }}
+            />
+          ),
+        }
+      : {}),
+  });
+  return (
+    <Frame label="Modèles" glyph={I.chip} {...(width ? { width, platform: "web" } : {})}>
+      {[
+        {
+          id: "works",
+          settings: [
+            work("speech", "Transcrire votre voix", "Dictée et réunions", I.text, {
+              detail: { type: "menu", menu: { id: "m", label: "Modèle de transcription", value: model, options: [{ id: "small", label: "Petit", meta: "0,5 Go" }, { id: "medium", label: "Moyen", meta: "1,5 Go" }], onChange: setModel } },
+            }),
+            work("voice", "Lire à voix haute", "La voix de l'assistant", I.wave, { detail: { type: "progress", value: 1.1, max: 2.9, text: "1,1 / 2,9 Go" } }),
+            work("photo", "Comprendre une photo", "Dire ce qu'elle montre", I.search, { detail: { type: "action", action: { id: "get", label: "Télécharger, 1,8 Go", icon: I.down, onPress: fn() } } }),
+            { type: "place", id: "write", label: "Résumer et rédiger", description: "Dans vos modules", icon: I.pen, value: "online", places: [{ id: "online", label: "Toujours en ligne", icon: I.cloud }], detail: { type: "action", action: { id: "key", label: "Ajouter une clé", onPress: fn() } } },
+            { type: "place", id: "route", label: "Choisir le bon agent", icon: I.route, value: "here", places: [{ id: "here", label: "Toujours ici", icon: I.laptop }] },
+          ],
+        },
+      ]}
+    </Frame>
+  );
+}
+
+/** Chaque travail dit où il se fait ; sans clé, elle se donne sous la ligne. Les colonnes s'alignent. */
+export const Travaux: Story = {
+  render: () => <Works />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const speech = c.getByRole("radiogroup", { name: "Transcrire votre voix" });
+    const x = () => c.getAllByRole("radiogroup").map((g) => Math.round(g.getBoundingClientRect().left));
+    await expect(new Set(x()).size).toBe(1);
+    await userEvent.click(within(speech).getByText("En ligne"));
+    // Le champ s'ouvre sous la ligne, prêt à taper ; Échap y renonce, sans quitter les Réglages.
+    const field = await c.findByLabelText("Clé du service", { selector: "input" });
+    await waitFor(() => expect(field).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(within(speech).getByRole("radio", { name: "Ici" })).toBeChecked());
+    await userEvent.click(within(speech).getByText("En ligne"));
+    await userEvent.type(await c.findByLabelText("Clé du service", { selector: "input" }), "abc{Enter}");
+    await waitFor(() => expect(c.queryByRole("form")).toBeNull());
+    await expect(giveKey).toHaveBeenCalled();
+    await expect(within(speech).getByRole("radio", { name: "En ligne" })).toBeChecked();
+    // Une seule place : écrite, sans choix.
+    await expect(c.queryByRole("radiogroup", { name: "Choisir le bon agent" })).toBeNull();
+    await expect(c.getByText("Toujours ici")).toBeVisible();
+  },
+};
+
+/** Le champ de la clé, ouvert. */
+export const CleDemandee: Story = {
+  render: () => <Works />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(within(c.getByRole("radiogroup", { name: "Transcrire votre voix" })).getByText("En ligne"));
+    await c.findByLabelText("Clé du service", { selector: "input" });
+  },
+};
+
+/** Fenêtre étroite : la place et le modèle passent sous le nom. */
+export const TravauxEtroits: Story = {
+  render: () => <Works width={420} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: /Modèles/ }));
+    const row = canvasElement.querySelector<HTMLElement>('[data-setting="speech"]')!;
+    await expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
+  },
+};

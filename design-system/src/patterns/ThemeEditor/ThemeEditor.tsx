@@ -7,6 +7,7 @@ import { memo, useState, type CSSProperties, type MemoExoticComponent, type Reac
 import { useMessages } from "../../provider/SocleProvider";
 import { accentVariables } from "../../provider/SocleProvider";
 import { themeContrastIssues, type SocleTheme, type ThemeMode, type ThemeToken } from "../../provider/theme";
+import { THEME_BASE, themePreviewVariables } from "../../provider/themePreview";
 import { accentIssues } from "../../provider/themeIO";
 import { SOCLE_THEMES, findSocleTheme, themeDisplayName } from "../../themes";
 import type { SocleMessages } from "../../i18n/messages";
@@ -42,73 +43,7 @@ export const THEME_FONT_STACKS = {
 } as const;
 type FontId = keyof typeof THEME_FONT_STACKS;
 
-/* Valeurs neutres de base.css, pour un aperçu complet dans les deux modes, quel que soit le mode de l'app. */
-const BASE: Record<ThemeMode, Partial<Record<ThemeToken, string>>> = {
-  light: {
-    surface: "#ffffff",
-    "surface-side": "#f3f3f3",
-    "surface-raised": "#ffffff",
-    field: "#f2f2f2",
-    hover: "#ececec",
-    selected: "#dedede",
-    line: "#e4e4e4",
-    "line-strong": "#cfcfcf",
-    fg: "#1a1a1a",
-    "fg-2": "#5c5c5c",
-    "fg-3": "#6b6b6b",
-    accent: "#1d4ed8",
-    "accent-fg": "#ffffff",
-    "accent-text": "#1d4ed8",
-    success: "#13743a",
-  },
-  dark: {
-    surface: "#181818",
-    "surface-side": "#222222",
-    "surface-raised": "#262626",
-    field: "#2a2a2a",
-    hover: "#303030",
-    selected: "#3d3d3d",
-    line: "#333333",
-    "line-strong": "#4a4a4a",
-    fg: "#ececec",
-    "fg-2": "#ababab",
-    "fg-3": "#9c9c9c",
-    accent: "#5b8def",
-    "accent-fg": "#0b1630",
-    "accent-text": "#7da4f2",
-    success: "#5cc98a",
-  },
-};
-
-/**
- * Variables complètes de l'aperçu pour un mode : base neutre, valeurs du thème, puis rôles dérivés
- * (sidebar, bouton principal, focus) résolus ici, car un `var()` posé sur `<html>` ne suivrait pas l'aperçu.
- */
-export function themePreviewVariables(theme: SocleTheme, mode: ThemeMode): Record<string, string> {
-  const t: Partial<Record<ThemeToken, string>> = { ...BASE[mode], ...theme[mode] };
-  const get = (k: ThemeToken, fallback: string) => t[k] ?? fallback;
-  const fg = get("fg", "#1a1a1a");
-  const vars: Record<string, string> = {};
-  for (const [k, v] of Object.entries(t)) if (v) vars[`--${k}`] = v;
-  const sideFg = get("side-fg", fg);
-  Object.assign(vars, {
-    "--side-bg": get("side-bg", get("surface-side", "#f3f3f3")),
-    "--side-fg": sideFg,
-    "--side-fg-2": get("side-fg-2", get("fg-2", fg)),
-    "--side-selected": get("side-selected", get("selected", "#dedede")),
-    "--side-selected-fg": get("side-selected-fg", sideFg),
-    "--side-indicator": get("side-indicator", get("accent", "#1d4ed8")),
-    "--side-line": get("side-line", get("line", "#e4e4e4")),
-    "--primary": get("primary", fg),
-    "--primary-fg": get("primary-fg", get("surface", "#ffffff")),
-    "--focus": get("focus", get("accent", "#1d4ed8")),
-    "--table-head-bg": get("table-head-bg", "transparent"),
-    "color-scheme": mode,
-  });
-  if (theme.fonts?.sans) vars["--font-sans"] = theme.fonts.sans;
-  if (theme.typography?.headingWeight) vars["--fw-heading"] = theme.typography.headingWeight;
-  return vars;
-}
+export { themePreviewVariables };
 
 /** Problèmes qui empêchent d'enregistrer un thème : contrastes du thème (`themeContrastIssues`) et de son accent clair. */
 export function themeEditorIssues(theme: SocleTheme, messages?: SocleMessages): string[] {
@@ -144,7 +79,7 @@ function fontOf(theme: SocleTheme): FontId {
 function swatches(themes: readonly SocleTheme[], token: ThemeToken, mode: ThemeMode, m: SocleMessages): ColorOption[] {
   const seen = new Set<string>();
   const out: ColorOption[] = [];
-  const base = BASE[mode][token];
+  const base = THEME_BASE[mode][token];
   if (base) {
     seen.add(base);
     out.push({ value: base, name: themes[0] ? themeDisplayName(themes[0], m) : "—" });
@@ -330,7 +265,7 @@ function ThemeEditorView({ value, onChange, previewMode, defaultPreviewMode = "l
           <ColorPicker
             label={m.themeAccent}
             colors={swatches(themes, "accent", "light", m)}
-            value={value.light?.accent ?? BASE.light.accent ?? ""}
+            value={value.light?.accent ?? THEME_BASE.light.accent ?? ""}
             onChange={setAccent}
             allowsCustom
           />

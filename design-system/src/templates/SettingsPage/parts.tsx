@@ -1,9 +1,11 @@
 /* Pièces communes au cadre et au contenu des Réglages. Module interne de SettingsPage. */
 import { memo, useLayoutEffect, useRef, useState, type MemoExoticComponent, type ReactNode } from "react";
+import { useConfirmFn } from "../../lib/confirm";
 import { cx } from "../../lib/cx";
 import { hueStyle, type Hue } from "../../lib/hue";
+import { confirmRequest, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useMessages, useNotify } from "../../provider/SocleProvider";
-import type { Apply, SettingsCategory, SettingsSection } from "./SettingsPage";
+import type { Apply, Setting, SettingsCategory, SettingsSection } from "./SettingsPage";
 
 export function errorText(error: unknown): string | undefined {
   if (error instanceof Error && error.message) return error.message;
@@ -61,6 +63,29 @@ async function settle(run: () => unknown): Promise<{ ok: true } | { ok: false; e
   }
 }
 
+/** Lance une action de ligne : confirmation si `danger` ou `confirm` (D-205), bouton en attente, toast en cas d'échec. */
+export function useRunAction(action: Action | undefined) {
+  const m = useMessages();
+  const confirm = useConfirmFn();
+  const notify = useNotify();
+  const [pending, setPending] = useState(false);
+  const run = async () => {
+    if (!action || pending || action.isDisabled) return;
+    const request = confirmRequest(action, m.confirmQuestion);
+    if (request && !(await confirm(request))) return;
+    setPending(true);
+    try {
+      await action.onPress?.();
+    } catch (error) {
+      const description = errorText(error);
+      notify({ tone: "danger", title: m.actionFailed, ...(description ? { description } : {}) });
+    } finally {
+      setPending(false);
+    }
+  };
+  return [pending, run] as const;
+}
+
 /** Une section qui porte le nom de sa rubrique n'écrit pas son titre une seconde fois (D-810). */
 export const repeatsCategory = (section: SettingsSection, category: SettingsCategory) => !section.advanced && section.title === category.label;
 
@@ -87,3 +112,28 @@ function IconTileView({ icon, hue, size }: IconTileProps) {
 
 export const IconTile: MemoExoticComponent<(props: IconTileProps) => ReactNode> = memo(IconTileView);
 IconTile.displayName = "IconTile";
+
+interface FieldRowProps {
+  setting: Setting;
+  /** Le nom est déjà écrit au-dessus (D-810). */
+  untitled: boolean;
+  children: ReactNode;
+}
+
+/** Réglage à champ (`select`, `text`, `choice`, `selects`, `action`) : le nom, puis le contrôle dessous (D-827). */
+function FieldRowView({ setting, untitled, children }: FieldRowProps) {
+  return (
+    <div data-setting={setting.id} className="flex min-w-0 flex-col items-start gap-2">
+      {(!untitled || setting.description) && (
+        <div className="min-w-0">
+          {!untitled && <div className="text-md font-medium text-fg [overflow-wrap:anywhere]">{setting.label}</div>}
+          {setting.description && <div className="max-w-[72ch] text-sm text-fg-2">{setting.description}</div>}
+        </div>
+      )}
+      {children}
+    </div>
+  );
+}
+
+export const FieldRow: MemoExoticComponent<(props: FieldRowProps) => ReactNode> = memo(FieldRowView);
+FieldRow.displayName = "FieldRow";

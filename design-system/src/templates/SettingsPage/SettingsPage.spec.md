@@ -9,6 +9,7 @@ Types `choice` et `selects`, `isLoading` de section : depuis 1.34.0 — docs/val
 Îlots (colonne centrée, en-tête à tuile, groupes arrondis), `hue`, `intro`, `status`, `progress` de rubrique, `icon` et `hue` d'un `item`, ligne `step`, `count` de rubrique : depuis 3.11.0 — docs/validation/components/SettingsPage-v7.html, choix de l'utilisateur (Alexandre, direction « Îlots »), détails par délégation, 2026-12-17 (D-673 à D-680).
 Rubrique large (`wide`) et champ texte à sa largeur dans une ligne : depuis 3.12.0 — par délégation de l'utilisateur (Alexandre : « tu peux tout corriger »), 2026-12-18 (D-681, D-682).
 Pleine fenêtre (menu, barre du haut, onglets, boutons, interrupteur de rubrique, page d'un élément, recherche des réglages), lignes sans îlots, interrupteur à gauche : depuis 9.0.0 — docs/validation/components/SettingsPage-v10.html, choix de l'utilisateur (Alexandre), 2026-12-23 (D-825 à D-828). `intro`, `status` et `hue` de rubrique, `joined` de section : retirés en 9.0.0.
+Formes de `choice` (`display`), lignes `level` et `place`, `scale` de `selects`, icône, précision et valeur imposée d'une partie, `layout` de section : depuis 9.1.0 — docs/validation/components/ChoiceTiles-v1.html, choix de l'utilisateur (Alexandre), même maquette, 2026-12-23 (D-829 à D-834).
 
 ## Rôle
 Gabarit des réglages d'une app (D-015) : il prend toute la fenêtre (D-825). À gauche, un menu par rubriques avec la recherche ; en haut, le nom de la rubrique, ses onglets et ses boutons ; dessous, des réglages qui s'appliquent tout de suite (D-007). L'app décrit ses réglages par des données ; le gabarit dessine les contrôles (D-200). Il se pose dans un `Modal` `window`, ou dans la zone `main` d'une fenêtre à part.
@@ -33,9 +34,10 @@ Ne pas l'utiliser pour :
 3. Contenu (obligatoire), sur `--surface`, défile seul, dans une colonne centrée (`--settings-column` ; `--settings-column-wide` pour une rubrique `wide`, D-681). Une rubrique pleine (D-644) donne toute la hauteur au contenu de l'app. Sinon :
    1. sections à 40 px l'une de l'autre : titre facultatif (`h2`) et actions de section sur sa ligne (`ActionBar` zone `section`), puis les réglages, puis la note facultative (`description`) ; ni fond, ni cadre (D-827) ;
    2. `switch` : l'interrupteur, puis son nom et sa phrase à sa droite ;
-   3. `select`, `text`, `choice`, `selects`, `action` : le nom, sa phrase, puis le contrôle dessous ;
+   3. `select`, `text`, `choice`, `level`, `selects`, `action` : le nom, sa phrase, puis le contrôle dessous ;
    4. `item`, `info`, `shortcut`, `step` : une ligne de liste, le texte à gauche, la valeur ou les actions au bout, un trait entre deux lignes ;
-   5. repli « Avancé » (facultatif, `Accordion`), en bas, qui contient les sections `advanced` (D-643).
+   5. `place` : une ligne de liste en colonnes, icône, travail, place, puis son modèle ou ce qu'il reste à faire (D-833) ;
+   6. repli « Avancé » (facultatif, `Accordion`), en bas, qui contient les sections `advanced` (D-643).
 
 ## Le modèle de données (D-200)
 ```ts
@@ -89,6 +91,7 @@ Ne pas l'utiliser pour :
 | `description` | `string` | aucune | Un fait qui change, en note sous les lignes : un compte, une panne. Pas une explication (D-810). |
 | `actions` | `Action[]` | aucune | Actions de la section, `ActionBar` zone `section` (D-113, D-206). |
 | `settings` | `Setting[]` | `[]` | Les lignes. |
+| `layout` | `"stack" \| "row"` | `stack` | `row` : les réglages à champ se suivent sur une rangée, s'ils tiennent (deux menus courts). |
 | `emptyMessage` | `string` | aucun | Phrase affichée quand `settings` est vide (D-206). |
 | `content` | `ReactNode` | aucun | Contenu libre, sous les lignes : un composant de Socle (`Table`, `List`). Un contenu qui dessine lui-même un réglage pose `data-setting="<id>"` sur sa ligne pour que la recherche l'entoure (D-826). |
 | `isLoading` | `boolean` | `false` | Squelettes à la place des lignes et du contenu ; titre, description et actions restent (D-453). |
@@ -107,15 +110,30 @@ Champs communs : `id` (obligatoire), `label` (obligatoire, nom accessible du con
 | `item` | `code?: string`, `tags?: { label: string; tone?: StatusTone }[]`, `actions?: Action[]`, `icon?: ReactNode`, `hue?: Hue` | `ActionBar` zone `row` | Voir D-206. Étiquettes sous la description ; avec `statusColumn` de la section, la première seule, dans la colonne d'état (D-456). `icon` : tuile `--tile-md` à gauche, teintée par `hue` (D-676). L'action `primary` est un bouton à texte secondaire, visible, avant les icônes (D-679). |
 | `step` | `state: "done" \| "current" \| "todo" \| "optional"`, `action?: Action` | Faite : `IconButton` chevron ; en cours : `Button` principal sous le texte ; à faire, facultative : `Button` secondaire à droite (D-677) | L'action mène à l'étape ; confirmée si `danger` ou `confirm` (D-205). |
 | `info` | `value: string`, `isCode?: boolean` | Texte `--fg-2`, ou `Code` | Lecture seule. |
-| `choice` | `value: string \| null`, `options: { id, label, description?, isDisabled? }[]` (2 à 5), `onChange(id)` | `RadioButtonGroup` à libellé masqué, sous le texte, pleine largeur (D-451) | Immédiate, à chaque choix, flèches comprises (D-204). |
-| `selects` | `selects: SettingSelectPart[]` (1 ou 2) | Une pastille à cadre par partie, chacune ouvre un `DropdownMenu` à choix coché (D-452) | Immédiate, par partie (D-204). |
+| `choice` | `value: string \| null`, `options: SettingChoiceOption[]`, `onChange(id)`, `display?` (défaut `list`), `columns?`, `create?`, `hideLabel?` | Selon `display`, voir plus bas (D-451, D-829) | Immédiate, à chaque choix, flèches comprises (D-204). |
+| `level` | `value: string \| null`, `levels: { value, label }[]`, `onChange(value)`, `formatValue?` | `LevelScale` (D-831) | Immédiate (D-204). |
+| `place` | `icon`, `value: string`, `places: { id, label, icon }[]` (1 à 3), `onChange?(id)`, `detail?: SettingPlaceDetail`, `below?: ReactNode` | `SegmentedControl` ; une seule place s'écrit, sans choix (D-833) | Immédiate (D-204). |
+| `selects` | `selects: SettingSelectPart[]` (1 ou 2), `scale?: SettingLevels` | Une pastille à cadre par partie, chacune ouvre un `DropdownMenu` à choix coché (D-452) ; `scale` ajoute une `LevelScale` sur la même rangée (D-831) | Immédiate, par partie (D-204). |
 | `shortcut` | `value: string \| null` (« Mod+Shift+D »), `defaultValue?: string \| null`, `onChange(value \| null)`, `usedBy?: (shortcut) => string \| null`, `isGlobal?: boolean`, `onRecordingChange?: (isRecording) => void` (D-700) | Pastille à cadre, en saisie après un clic (D-463) ; `IconButton` « Rétablir » si la valeur n'est pas celle par défaut | Immédiate, aux touches pressées (D-204). |
 
-`SettingSelectPart` : `id`, `label` (nom du réglage, dans le nom accessible « <valeur> : <label> »), `value: string | null`, `options` (`{ id, label, isDisabled?, disabledReason? }[]`, ou sections `{ title?, options }[]`), `onChange(id)`, `placeholder?` (défaut « Choisir… »), `footerAction?: { label, onPress }` (élément en pied du menu, après un trait). Une partie sans option disparaît.
+`SettingSelectPart` : `id`, `label` (nom du réglage, dans le nom accessible « <valeur> : <label> »), `value: string | null`, `options` (`{ id, label, icon?, meta?, isDisabled?, disabledReason? }[]`, ou sections `{ title?, options }[]`), `onChange(id)`, `placeholder?` (défaut « Choisir… »), `footerAction?: { label, onPress }` (élément en pied du menu, après un trait). Une partie sans option disparaît. `icon` d'une option est aussi dans la pastille ; `meta` d'une option est au bout de sa ligne (« 1,5 Go »), `meta` de la partie suit la valeur (« comme partout »). `lockedReason` : valeur imposée (D-834), un cadenas à la place du menu, et qui l'a choisie en info-bulle (« Choisi par Courrier »).
+
+`display` d'un `choice` (D-829) :
+
+| `display` | Rendu | Choix | Champs d'une option |
+|---|---|---|---|
+| `list` (défaut) | `RadioButtonGroup`, sous le texte, pleine largeur (D-451) | 2 à 5 | `id`, `label`, `description?`, `isDisabled?` |
+| `segments` | `SegmentedControl` | 2 à 7 mots courts | `id`, `label`, `icon?`, `isDisabled?` |
+| `tiles` | `ChoiceTiles` `card` | 2 à 8 | plus `visual` (`ChoiceDrawing`), `icon?`, `action?` |
+| `pictures` | `ChoiceTiles` `picture` | 2 à 24 | plus `visual` (`ThemePreview`), `icon?`, `action?` |
+
+`columns` et `create` : tuiles et images seulement. `hideLabel` : le nom ne s'écrit pas quand les choix se comprennent seuls (« Clair », « Sombre ») ; il reste le nom accessible et celui de la recherche.
+
+`SettingPlaceDetail` (D-833), ce qui suit la place : `{ type: "menu", menu: SettingSelectPart }` (avec quel modèle), `{ type: "action", action: Action }` (« Télécharger, 1,8 Go », « Ajouter une clé »), ou `{ type: "progress", value, max?, text }` (« 0,8 / 1,5 Go »).
 
 `onChange` peut rendre une promesse : si elle rejette, la valeur précédente revient et un toast `danger` s'affiche (D-204).
 
-Quel type pour quelle valeur : le tableau « Quel contrôle pour quelle valeur » de `layout-rules.md` (D-454). Un oui / non : `switch`. 2 à 5 choix à comparer, ou avec une phrase chacun : `choice`. Plus de 5, ou des valeurs courtes connues : `select`. Une valeur faite de deux parties (modèle et effort) : `selects`. Une échelle de niveaux nommés : `choice` ou `select`, jamais un curseur. Un raccourci clavier : `shortcut`.
+Quel type pour quelle valeur : le tableau « Quel contrôle pour quelle valeur » de `layout-rules.md` (D-454). Un oui / non : `switch`. Quelques choix dont la différence se dessine : `choice` en `tiles` ou `pictures`. 2 à 7 mots courts : `choice` en `segments`. 2 à 5 choix avec une phrase chacun : `choice`. Plus de 5, ou des valeurs courtes connues : `select`. Une valeur faite de deux parties (modèle et effort) : `selects`. Une échelle de niveaux nommés : `level`, ou `scale` d'un `selects`. Un travail qui se fait ici ou en ligne : `place`. Un raccourci clavier : `shortcut`.
 
 ## Options
 | Option | Type | Défaut | Description |
@@ -140,6 +158,8 @@ Aucune : toutes les apps ont le même rendu. Le conteneur seul change : `Modal` 
 - Ligne : par défaut ; contrôle désactivé (`isDisabled`, opacité 40 %) ; erreur de saisie sous le champ (`text`, D-132) ; action en attente (bouton en chargement, D-116).
 - `choice` : choix survolé (bord `--fg-3`), coché (accent, D-135), option désactivée ; ligne désactivée : tout le groupe à 40 %.
 - `selects` : pastille survolée et menu ouvert `--hover` ; désactivée à 40 % ; option inactive avec sa raison, atteignable aux flèches (D-340).
+- Valeur imposée (D-834) : fond `--soft`, sans bord, cadenas ; atteignable au clavier, sans menu.
+- `place` : sans place choisie possible, le mot seul en `--fg-2` ; en téléchargement, une barre et son texte ; `below` ouvert sous la ligne.
 - `shortcut` : au repos (« Ctrl+Maj+D », ou « Aucun » en `--fg-3`) ; en saisie, bord accent, « Appuyez sur les touches… », et sous le libellé « Échap annule, Retour arrière retire le raccourci. » ; refusé, la raison en `--danger` à la place (D-463).
 - Section en chargement (`isLoading`) : squelettes de lignes après 200 ms (D-165), `aria-busy` ; titre et actions restent (D-453).
 - Rubrique en chargement : squelettes après 200 ms (D-165, D-209).
@@ -157,7 +177,8 @@ Aucune : toutes les apps ont le même rendu. Le conteneur seul change : `Modal` 
 - Page d'un élément (`page`) : la flèche, ou un clic sur la rubrique dans le menu, revient à la rubrique. Échap quitte les Réglages.
 - Échap ou la flèche appellent `onBack` ; un menu ou une fenêtre ouverts par-dessus se ferment d'abord.
 - `selects` : le menu s'ouvre sous la pastille (`bottom end`), sans se retourner ; une longue liste défile dans la place disponible, et l'action de pied reste visible en bas, sous un trait (1.34.1).
-- `switch`, `select`, `choice`, chaque partie de `selects` : appliqués tout de suite ; `text` : à Entrée ou à la sortie du champ, si la valeur a changé et passe la vérification ; Échap rétablit (D-204). Pas de toast de réussite.
+- `place` (D-833) : les colonnes s'alignent d'une ligne à l'autre. Changer de place s'applique tout de suite. S'il manque une clé, l'app ouvre `KeyForm` dans `below` ; y renoncer remet la place d'avant. L'app calcule `detail` ; le gabarit ne déduit rien. Story `Travaux`.
+- `switch`, `select`, `choice`, `level`, chaque partie de `selects` : appliqués tout de suite ; `text` : à Entrée ou à la sortie du champ, si la valeur a changé et passe la vérification ; Échap rétablit (D-204). Pas de toast de réussite.
 - `shortcut` : un clic ouvre la saisie ; la première combinaison valable est enregistrée. Il faut Mod ou Ctrl, ou une touche de fonction : une lettre seule gênerait la frappe. Avec `isGlobal` (raccourci pris par le système hors de l'app, D-700), Alt suffit aussi ; `onRecordingChange` dit alors à l'app de suspendre ses raccourcis globaux pendant la saisie. Un raccourci déjà pris (`usedBy`) est refusé en nommant l'action ; la saisie continue. Pendant la saisie, aucune touche n'atteint l'app ni la modale. Sortir du bouton annule. L'app garde le raccourci et le déclenche, avec `matchesShortcut` (D-463).
 - Échec d'enregistrement : valeur précédente rétablie, toast `danger` « Le réglage n'a pas été enregistré. » avec le message de l'erreur (D-204).
 - `statusColumn` : les lignes `item` de la section partagent trois colonnes (texte, état, actions) ; l'état s'aligne à gauche dans sa colonne, les actions à droite. Une ligne sans étiquette garde sa cellule vide. Plus d'une étiquette : seule la première s'affiche, avec un avertissement en développement (D-454, D-456).
@@ -198,6 +219,7 @@ Rubriques du menu : 32 px, réglages trouvés : 28 px ; 44 px en étroit. Hauteu
 - Entrée ou Espace sur une rubrique : l'ouvre.
 - `text` : Entrée applique, Échap rétablit la valeur enregistrée (un second Échap quitte les Réglages).
 - `choice` : Tab entre sur le choix coché ; flèches haut et bas changent le choix et l'appliquent ; Tab sort.
+- `choice` en segments, tuiles ou images, `level`, `place` : un arrêt de Tab ; les flèches changent le choix et l'appliquent.
 - `selects` : un arrêt de Tab par pastille ; Entrée, Espace ou flèche bas ouvrent le menu ; flèches, Entrée, Échap dans le menu (DropdownMenu).
 - `shortcut` : Entrée ou Espace ouvre la saisie ; Échap annule ; Retour arrière ou Suppr retire ; Tab annule et passe au contrôle suivant (le clavier n'est jamais piégé).
 - À l'ouverture dans un `Modal` : focus dans la recherche (premier champ, D-125).
@@ -210,6 +232,8 @@ Rubriques du menu : 32 px, réglages trouvés : 28 px ; 44 px en étroit. Hauteu
 - Chaque contrôle porte le libellé de sa ligne comme nom accessible ; la description lui est liée (`aria-describedby`).
 - `choice` : `radiogroup` nommé par le libellé de la ligne ; la phrase de chaque choix en est la description.
 - `selects` : groupe nommé par le libellé de la ligne ; chaque pastille « <valeur> : <label> » (« Modèle avancé : Modèle »), `aria-haspopup` ; options `menuitemradio`, cochée `aria-checked`.
+- Valeur imposée : bouton `aria-disabled`, nommé « <valeur> : <label>, <raison> ».
+- `place` : `radiogroup` nommé par le travail ; barre de progression nommée par le travail, avec son texte.
 - `shortcut` : bouton « <raccourci> : Changer le raccourci : <label> » ; l'aide et le refus sont annoncés (`role="status"`).
 - Section en chargement : `aria-busy`.
 - `step` : l'état est lu avant le libellé (« Fait : », « À faire maintenant : », « À faire : », « Facultatif : »), texte masqué ; le chevron d'une étape faite porte le libellé de son action.
@@ -218,7 +242,7 @@ Rubriques du menu : 32 px, réglages trouvés : 28 px ; 44 px en étroit. Hauteu
 - Cibles : `--row-h` au moins.
 
 ## Taille d'écran (D-208)
-Requête de conteneur sur le gabarit. Sous 640 px de large : menu seul, avec un chevron à droite de chaque rubrique ; choisir une rubrique montre son contenu, avec la flèche « Retour aux rubriques » avant son nom. Les onglets et les boutons ont leur ligne, sous la barre ; l'interrupteur reste dans la barre. Marge de 16 px. Les champs et la saisie d'un raccourci prennent toute la largeur. Avec `statusColumn`, l'état revient sous la description.
+Requête de conteneur sur le gabarit. Sous 640 px de large : menu seul, avec un chevron à droite de chaque rubrique ; choisir une rubrique montre son contenu, avec la flèche « Retour aux rubriques » avant son nom. Les onglets et les boutons ont leur ligne, sous la barre ; l'interrupteur reste dans la barre. Marge de 16 px. Les champs et la saisie d'un raccourci prennent toute la largeur. Avec `statusColumn`, l'état revient sous la description. Une ligne `place` met la place, puis son détail, sous le nom.
 
 ## Erreurs
 - Saisie invalide (`text`) : message sous le champ, bord rouge (D-132) ; la valeur n'est pas envoyée.
@@ -238,7 +262,7 @@ Requête de conteneur sur le gabarit. Sous 640 px de large : menu seul, avec un 
 - Jamais dans le panneau de détail, ni dans une modale plus petite, ni sous la barre d'un `AppShell` (deux barres du haut).
 
 ## Composition
-Contient : `Tabs`, `IconButton` (retour, chevron d'une étape faite), `Toggle`, `Select`, `TextInput`, `Button`, `ActionBar`, `Code`, `Badge`, `Skeleton`, `EmptyState` (message d'erreur), `RadioButtonGroup` (`choice`), `DropdownMenu` (`selects`), `Accordion` (repli « Avancé », D-643).
+Contient : `Tabs`, `IconButton` (retour, chevron d'une étape faite), `Toggle`, `Select`, `TextInput`, `Button`, `ActionBar`, `Code`, `Badge`, `Skeleton`, `EmptyState` (message d'erreur), `RadioButtonGroup`, `SegmentedControl` et `ChoiceTiles` (`choice`), `LevelScale` (`level`, `scale`), `KeyForm` (`below` d'un `place`), `ProgressBar`, `DropdownMenu` (`selects`), `Accordion` (repli « Avancé », D-643).
 Rubrique pleine (D-644) : `ListPage`, ou `Workspace` (liste au centre, `Drawer` à droite).
 Ne se combine pas avec : `FormPage` (pas de pied d'envoi) ; `Drawer` hors d'un `Workspace` de rubrique pleine.
 
