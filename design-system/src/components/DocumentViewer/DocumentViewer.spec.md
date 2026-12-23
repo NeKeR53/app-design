@@ -3,7 +3,7 @@ Statut : validé (2026-11-23) — Version : depuis la version qui suit 0.2.0
 Validation : docs/validation/components/Documents-v1.html (par délégation de l'utilisateur, 2026-11-23) ; docs/validation/components/Documents-v2.html (Word, PowerPoint, classeurs, par délégation de l'utilisateur, 2026-12-14)
 
 ## Rôle
-Montrer l'aperçu d'un document dans une page : PDF (dessiné par pdf.js), image (D-310), document Word (.docx), présentation PowerPoint (.pptx) ou classeur (.xlsx, .ods), dessinés par le moteur `socle-ui/office` (D-645).
+Montrer l'aperçu d'un document dans une page : PDF (dessiné par pdf.js), image (D-310), document Word (.docx), présentation PowerPoint (.pptx), classeur (.xlsx, .ods) ou CSV (.csv, .tsv, D-876), dessinés par le moteur `socle-ui/office` (D-645).
 Ne pas l'utiliser pour :
 - du texte brut ou du code : `Code` en bloc ;
 - du Markdown : `Markdown` ;
@@ -77,6 +77,7 @@ Aucune. Le format choisit le contenu de la zone.
 | Présentation : diapositives à leur format, fond, formes, images, textes hérités du masque, puces, tableaux ; « Diapositive n / N » (D-645) | verrouillé | `PowerPoint` |
 | Classeur : un onglet par feuille visible ; nombres, dates, pourcentages et montants mis en forme d'après le format de la cellule ; fusions ; jamais agrandi au-delà de 100 % ni réduit sous 50 % en mode ajusté (D-645) | verrouillé | `Classeur`, `ClasseurOds` |
 | Feuille longue : seules les lignes proches de la zone visible sont dessinées (D-645) | verrouillé | décrit, non testé |
+| CSV, TSV : une feuille ; séparateur (`;`, `,`, tabulation, `\|`) et encodage (UTF-8, UTF-16, Windows-1252) devinés ; nombres à droite (D-876) | verrouillé | `SuiteMelangee` (PreviewOverlay) |
 | Sans `loadOffice` : erreur « Aperçu Word, Excel et PowerPoint indisponible » ; fichier Office abîmé : « Document illisible », cause, « Réessayer » (D-645) | verrouillé | `SansMoteurOffice`, `OfficeAbime` |
 | PDF invalide : erreur, « Réessayer » relance la lecture (D-316) | verrouillé | `Erreur` |
 | « Télécharger » appelle `onDownload`, présent aussi en erreur (D-312, D-316) | verrouillé | `Erreur` |
@@ -99,7 +100,7 @@ Cadre `section` nommé par `label`. Barre `role="toolbar"`, nommée « Affichage
 Mobile : la barre garde position, zoom et Télécharger ; les actions de l'app passent dans « … » (ActionBar, D-117).
 
 ## Erreurs
-Messages : PDF protégé par mot de passe ; PDF invalide ou abîmé ; aperçu PDF indisponible (pas de `loadPdf`, ou chargement de pdf.js en échec) ; aperçu Word, Excel et PowerPoint indisponible (pas de `loadOffice`, ou chargement du moteur en échec) ; fichier Office abîmé ou illisible ; lecture impossible.
+Messages : PDF ou document Office protégé par mot de passe ; PDF invalide ou abîmé ; aperçu PDF indisponible (pas de `loadPdf`, ou chargement de pdf.js en échec) ; aperçu Word, Excel et PowerPoint indisponible (pas de `loadOffice`, ou chargement du moteur en échec) ; fichier Office abîmé ou illisible ; lecture impossible.
 
 ## Placement
 Corps d'une page de détail, panneau de détail large, modale `xl`. Pas dans une ligne de liste.
@@ -108,7 +109,7 @@ Corps d'une page de détail, panneau de détail large, modale `xl`. Pas dans une
 Contient `IconButton`, `Separator`, `ActionBar`, `SkeletonGroup`, `EmptyState`, `Button`, `Tabs` (feuilles d'un classeur).
 
 ## Décisions
-D-011, D-035, D-089, D-111, D-165, D-166, D-310 à D-316, D-383, D-412, D-558, D-645
+D-011, D-035, D-089, D-111, D-165, D-166, D-310 à D-316, D-383, D-412, D-558, D-645, D-876
 
 ## Questions ouvertes
 Aucune.

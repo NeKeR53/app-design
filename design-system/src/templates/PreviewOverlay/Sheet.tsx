@@ -51,7 +51,8 @@ function SheetScroll({ sheet }: { sheet: PreviewSheet }) {
 function SheetContentView({ sheet }: { sheet: PreviewSheet }) {
   return (
     <>
-      <SheetHeader sheet={sheet} />
+      {/* Un fichier a déjà son nom au-dessus de sa feuille (D-876). */}
+      {!sheet.file && <SheetHeader sheet={sheet} />}
       <SheetScroll key={sheet.id} sheet={sheet} />
       {sheet.files && sheet.files.length > 0 && <SheetFiles files={sheet.files} />}
     </>
@@ -82,6 +83,7 @@ function SheetView({ sheet, place, isWide, position, count, recall, onPick }: Sh
       data-place={place}
       {...(isWide ? { "data-wide": "" } : {})}
       {...(sheet.fill ? { "data-fill": "" } : {})}
+      {...(sheet.file ? { "data-file": "" } : {})}
       className="socle-sheet socle-box border border-solid border-line bg-surface-raised text-md text-fg forced-colors:border-[CanvasText]"
       onClick={onPick}
     >

@@ -3,7 +3,7 @@
  */
 
 /** Ce que la visionneuse sait afficher. Word, PowerPoint et les classeurs passent par `loadOffice` (D-645). */
-export type DocumentFormat = "pdf" | "image" | "docx" | "pptx" | "xlsx" | "ods";
+export type DocumentFormat = "pdf" | "image" | "docx" | "pptx" | "xlsx" | "ods" | "csv";
 
 /** Formats lus octet par octet, puis dessinés par un moteur. */
 type ByteFormat = Exclude<DocumentFormat, "image">;
@@ -28,8 +28,10 @@ const OFFICE_TYPES: Record<string, DocumentFormat> = {
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
   "application/vnd.ms-excel.sheet.macroenabled.12": "xlsx",
   "application/vnd.oasis.opendocument.spreadsheet": "ods",
+  "text/csv": "csv",
+  "text/tab-separated-values": "csv",
 };
-const OFFICE_EXTENSIONS: Record<string, DocumentFormat> = { docx: "docx", docm: "docx", pptx: "pptx", pptm: "pptx", xlsx: "xlsx", xlsm: "xlsx", ods: "ods" };
+const OFFICE_EXTENSIONS: Record<string, DocumentFormat> = { docx: "docx", docm: "docx", pptx: "pptx", pptm: "pptx", xlsx: "xlsx", xlsm: "xlsx", ods: "ods", csv: "csv", tsv: "csv" };
 
 /** Extension en minuscules, sans le point ; `undefined` sans extension. */
 export function extensionOf(name: string | undefined): string | undefined {

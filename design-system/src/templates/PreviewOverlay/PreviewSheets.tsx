@@ -18,7 +18,7 @@ export interface PreviewSheetsProps {
   frontId?: string;
   /**
    * `stack` : à parcourir. `row` : à voir ensemble. `recall` : un contenu à juger, les autres sur une ligne. `list` : une
-   * suite de textes, la liste à gauche. `present` : une suite d'images, une en grand. Défaut : `stack`.
+   * suite de textes, la liste à gauche. `present` : une suite de tout type, ou les pages d'un document, un élément en grand. Défaut : `stack`.
    */
   arrangement?: "row" | "stack" | "present" | "recall" | "list";
   /** `recall` : le contenu à juger. `frontId` : lui, ou celui à ouvrir à côté. Défaut : la dernière feuille. */
@@ -109,7 +109,7 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
         onDismiss={onDismiss}
         isLeaving={isLeaving}
         renderSheet={(sheet, position) => (
-          <Sheet key={sheet.id} sheet={sheet} place="front" isWide={sheet.image !== undefined} position={position} count={count} onPick={undefined} />
+          <Sheet key={sheet.id} sheet={sheet} place="front" isWide={sheet.image !== undefined || sheet.file?.isWide === true} position={position} count={count} onPick={undefined} />
         )}
       />
     );

@@ -1,5 +1,6 @@
 /* Ce que porte une feuille à lire du calque (D-718, D-867). Spec : PreviewOverlay.spec.md. */
 import type { ReactNode } from "react";
+import type { SheetFileView } from "./sheetFile";
 import type { PreviewOverlayImage } from "./SheetImage";
 
 /** Une personne d'un message : son nom, ou son adresse si elle n'a pas de nom. */
@@ -73,4 +74,6 @@ export interface PreviewSheet {
   earlier?: readonly SheetEarlier[];
   /** Pièces jointes, toujours visibles en pied de feuille. */
   files?: readonly SheetFile[];
+  /** Ce contenu est un fichier (D-876), en `present` : son nom et ses gestes sont au-dessus, il se montre selon son type. */
+  file?: SheetFileView;
 }

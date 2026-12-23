@@ -1,6 +1,6 @@
 # PreviewOverlay (calque d'aperçu)
 Statut : validé (2026-12-19) — Version : depuis 3.13.0
-Validation : docs/validation/components/FloatingPill-v1.html, Q5 (par délégation de l'utilisateur, 2026-12-19) ; feuilles : docs/validation/components/PreviewOverlay-v1-feuilles.html (2026-12-21) ; présentation : docs/validation/components/PreviewOverlay-v2-presentation.html (2026-12-22) ; en-tête fixe : docs/validation/components/Reunion-v1.html (2026-12-23) ; la feuille, le rappel et la liste : docs/validation/components/PreviewOverlay-v3-la-feuille.html (2026-12-23)
+Validation : docs/validation/components/FloatingPill-v1.html, Q5 (par délégation de l'utilisateur, 2026-12-19) ; feuilles : docs/validation/components/PreviewOverlay-v1-feuilles.html (2026-12-21) ; présentation : docs/validation/components/PreviewOverlay-v2-presentation.html (2026-12-22) ; en-tête fixe : docs/validation/components/Reunion-v1.html (2026-12-23) ; la feuille, le rappel et la liste : docs/validation/components/PreviewOverlay-v3-la-feuille.html (2026-12-23) ; les fichiers : maquette-visionneuse.html, validée par l'utilisateur dans Alfred (2026-12-23)
 
 ## Rôle
 Montrer un contenu préparé avant d'agir (un courriel, un texte, un ticket), en plein écran, par-dessus tout ce que fait l'utilisateur, dans une fenêtre transparente sans bordure (D-687). Le système floute ce qui est derrière ; une feuille centrée montre le contenu ; la pastille d'action se pose en bas.
@@ -30,7 +30,15 @@ Ne pas l'utiliser pour :
   - `list` (D-869) : une suite de textes. La liste à gauche (qui, quoi, quand, premiers mots), un seul contenu à droite. La feuille garde sa taille d'un contenu à l'autre ; la ligne lue reste visible.
   - Une image seule, sans texte, se montre nue, son nom dessous. Une page très haute (plus de 2,3 fois sa largeur) garde sa largeur et défile.
   - Le texte suit l'écran : 13 px sur 1 280 × 720, 14 px sur 1 440 × 900, 16 px sur 1 920 × 1 080 ; ses composants (`Text`, `Markdown`) aussi (D-867).
-  - `present` (D-720) : une suite à parcourir. Un élément en grand, aussi grand que la place le permet : une image seule se montre nue, entière, rayon 14 px ; un contenu à lire garde la feuille. En haut, la bande des vignettes (64 × 40 px, numéro dessous ; 13 au plus, elle glisse avec celle de devant ; celle de devant cernée de blanc). Sous la bande, l'étiquette au style de la pastille : « 4 / 10 », le nom, la petite ligne. Pastille en haut : la bande passe en bas.
+  - `present` (D-720, D-876) : une suite à parcourir, de tout type, ou les pages d'un seul document. Un élément en grand, aussi grand que la place le permet. Tout en haut, la bande des vignettes (72 × 45 px, numéro dessous ; 13 au plus, elle glisse avec celle de devant, cernée d'accent) : le contenu en petit, sinon l'icône de son type. Sous la bande : « 4 / 10 », le nom, la petite ligne, et les gestes d'un fichier en icônes. La bande reste en haut, où que soit la pastille ; un élément seul n'a pas de bande.
+  - Un fichier (`file`, D-876), en `present`, se montre selon son type :
+    - une image, une diapositive ou une vidéo : nue ;
+    - un PDF ou un Word en hauteur : ses pages défilent, 56 em de large au plus, sans barre d'outils ;
+    - un document en largeur (diapositives), seul : page par page, une vignette par page. Celle de devant se dessine d'abord, puis ses deux voisines, puis les vignettes. Rien d'autre n'est monté ;
+    - un classeur ou un CSV : la grille, ses feuilles en onglets dessous ;
+    - un son ou une vidéo : un bouton, la position ;
+    - du texte, du code, une page web : la feuille, sans son nom, déjà au-dessus ;
+    - tout le reste, ou un fichier abîmé, protégé ou absent : sa fiche. Icône, nom, raison, et les gestes en toutes lettres.
   - `fill` (D-860) : l'en-tête d'une feuille reste en place, son contenu défile seul et suit sa fin s'il est en direct. Pour `MeetingTranscript variant="sheet"`.
   - 80 px restent libres au bord de la pastille (`clearEdge`).
 
@@ -51,7 +59,7 @@ Avec `sheets`, à la place des options ci-dessus :
 |---|---|---|---|
 | `sheets` | `PreviewSheet[]` | — (obligatoire) | Un contenu par feuille ; voir le tableau suivant. |
 | `frontId` | `string` | la première | La feuille de devant ; en `row` avec trop de feuilles, la première montrée. |
-| `arrangement` | `"stack" \| "row" \| "recall" \| "list" \| "present"` | `"stack"` | Un contenu ; à voir ensemble ; un contenu à juger et ceux dont il parle ; une suite de textes ; une suite d'images. |
+| `arrangement` | `"stack" \| "row" \| "recall" \| "list" \| "present"` | `"stack"` | Un contenu ; à voir ensemble ; un contenu à juger et ceux dont il parle ; une suite de textes ; une suite de tout type ou les pages d'un document. |
 | `mainId` | `string` | la dernière | `recall` : le contenu à juger. `frontId` : lui, ou celui ouvert à côté. |
 | `clearEdge` | `"top" \| "bottom"` | `"bottom"` | Le bord où l'app garde sa pastille. |
 | `onBrowse` | `(id) => void` | aucune | La feuille à mettre devant : flèches, clic derrière. |
@@ -74,9 +82,11 @@ Une feuille (`PreviewSheet`) :
 | `earlier` | `{ id, author, date?, excerpt?, children }[]` | Messages précédents, du plus récent au plus ancien. |
 | `files` | `{ name, size? }[]` | Pièces jointes : nom entier et taille, toujours visibles. |
 | `fill` | `boolean` | Le contenu défile lui-même (D-860). |
+| `file` | `SheetFileView` | Ce contenu est un fichier, en `present` (D-876). `icon` ; `gestures` (`{ id, label, icon, onPress }[]`) ; `document` (`{ name, src? \| data?, type?, loadPdf?, loadOffice?, page?, onPageChange?, onOpen? }`, sans source : en préparation) ; `media` (`{ kind, src, isPlaying?, onPlayingChange? }`) ; `isWide` ; `failure`, la raison de sa fiche. |
 
 ## Exclus
-- Pas de bouton d'action dans une feuille de `sheets` : l'action se dit ou s'écrit (D-718). Un clic déplie un détail ou change de contenu, rien d'autre (D-867).
+- Pas de bouton d'action dans une feuille de `sheets` : l'action se dit ou s'écrit (D-718). Un clic déplie un détail ou change de contenu (D-867). Pour un fichier : l'ouvrir ailleurs, le montrer dans son dossier, le copier, lire un son ou une vidéo (D-876).
+- Fichier : pas de zoom, de recherche ni d'annotation ; son application les fait.
 - Pas de résumé : la feuille ne coupe ni un objet, ni un destinataire d'un message à envoyer, ni un nom de fichier.
 - Pas de fond ni de flou CSS : le flou vient de l'effet natif de la fenêtre (macOS : vibrancy ; Windows : Acrylic), réglé par l'app.
 - Pas de barre de titre, pas de bouton de fermeture dans la feuille : les actions sont dans la pastille, Échap ferme.
@@ -90,6 +100,8 @@ Une feuille (`PreviewSheet`) :
 | Image en lecture | Squelette 16:10 à la largeur de la feuille ; la pastille et ses actions sont déjà là. |
 | Image seule en lecture (`sheets`) | Le cadre 16:10 sur sa surface, son squelette, et le nom de l'image dessous. |
 | Image en échec | « Image indisponible » et « Réessayer » dans la feuille ; la pastille reste utilisable. |
+| Document en lecture | Le cadre 16:10 et son squelette ; le nom et la bande sont déjà là. |
+| Son ou vidéo que le poste ne lit pas | Sa fiche : « Ce poste ne sait pas lire ce fichier. » |
 | Mouvements réduits | La feuille apparaît sans montée. |
 
 ## Comportement
@@ -113,6 +125,8 @@ Une feuille (`PreviewSheet`) :
 | Image seule : nue, son nom dessous ; page très haute : elle défile | verrouillé | `ImageSeule`, `ImageEnLecture`, `PageHaute` |
 | Compte rendu et transcription côte à côte, même hauteur | verrouillé | `ReunionEtCompteRendu` |
 | `present` : « 4 / 10 », bande des numéros, aucun bouton ; flèches, Début, Fin, numéro puis Entrée ; pas de boucle ; Échap | verrouillé | `Presentation` |
+| `present`, fichiers : chaque type a son affichage ; abîmé, absent ou inconnu : la fiche et ses gestes | verrouillé | `SuiteMelangee`, `SonIllisible` |
+| `present`, un document de 100 pages : page par page, trois pages et 13 vignettes montées, « 42 » puis Entrée | verrouillé | `CentDiapositives` |
 | `present` : longue suite, 13 vignettes autour de celle de devant ; contenu à lire dans la feuille, au centre même avec une longue petite ligne | verrouillé | `PresentationLongue` |
 
 ## Contenu
@@ -126,7 +140,7 @@ Avec `sheets` : le calque prend le focus à l'ouverture ; gauche et droite parco
 Échap appelle `onDismiss`. Tab va de la feuille (son corps s'il défile) aux actions de la pastille.
 
 ## Accessibilité
-Feuille : `article` nommé par `label` (ou `title`), décrit par les sources. Avec `sheets`, chaque feuille dit son rang ; celles de derrière sont cachées aux lecteurs d'écran, leur texte aussi. En présentation, la bande est cachée aux lecteurs d'écran ; l'étiquette (« 4 / 10 », le nom) est annoncée à chaque changement ; une image seule est une `figure` nommée. L'image porte son texte de remplacement (`alt`). Champs et destinataires : listes de définitions (`dl`). Plis et lignes : boutons avec `aria-expanded` ; un pli fermé est inerte. `list` : la ligne lue porte `aria-current`.
+Feuille : `article` nommé par `label` (ou `title`), décrit par les sources. Avec `sheets`, chaque feuille dit son rang ; celles de derrière sont cachées aux lecteurs d'écran, leur texte aussi. En présentation, la bande est cachée aux lecteurs d'écran ; la ligne du nom (« 4 / 10 », le nom) est annoncée à chaque changement ; une image seule est une `figure` nommée. L'image porte son texte de remplacement (`alt`). Champs et destinataires : listes de définitions (`dl`). Plis et lignes : boutons avec `aria-expanded` ; un pli fermé est inerte. `list` : la ligne lue porte `aria-current`.
 
 ## Taille d'écran
 Toute la fenêtre ; feuille réduite à la largeur moins 32 px sous 592 px (1 232 px avec une image).
@@ -141,7 +155,7 @@ Fenêtre plein écran sur l'écran actif, transparente, sans bordure, toujours a
 `FloatingPill` en bas ; `Text`, `Mark`, `Markdown` dans le corps ; `Avatar` et `DescriptionList` dans l'en-tête d'un message.
 
 ## Décisions
-D-874, D-869, D-868, D-867, D-866, D-860, D-720, D-718, D-712, D-687, D-686, D-683
+D-876, D-874, D-869, D-868, D-867, D-866, D-860, D-720, D-718, D-712, D-687, D-686, D-683
 
 ## Questions ouvertes
 Aucune.

@@ -11,8 +11,8 @@ export const loadPdf = async (): Promise<PdfEngine> => {
   return pdfjs;
 };
 
-/** PDF minimal, fabriqué pour la démo : une page A4 par titre (texte ASCII). */
-export function makePdf(titles: string[]): Uint8Array {
+/** PDF minimal, fabriqué pour la démo : une page A4 par titre (texte ASCII), en largeur pour des diapositives. */
+export function makePdf(titles: string[], isLandscape = false): Uint8Array {
   const objects: string[] = [];
   objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
   objects[2] = `<< /Type /Pages /Kids [${titles.map((_, i) => `${4 + i * 2} 0 R`).join(" ")}] /Count ${titles.length} >>`;
@@ -20,7 +20,7 @@ export function makePdf(titles: string[]): Uint8Array {
   titles.forEach((title, i) => {
     const lines = Array.from({ length: 14 }, (_, k) => `72 ${640 - k * 28} ${k % 3 === 2 ? 300 : 451} 10 re f`).join("\n");
     const stream = `BT /F1 22 Tf 72 740 Td (${title}) Tj ET\nBT /F1 11 Tf 72 700 Td (Page ${i + 1} sur ${titles.length}) Tj ET\n0.82 g\n${lines}`;
-    objects[4 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R >>`;
+    objects[4 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${isLandscape ? "842 595" : "595 842"}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R >>`;
     objects[5 + i * 2] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
   });
   let out = "%PDF-1.4\n";

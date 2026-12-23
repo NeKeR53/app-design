@@ -104,17 +104,25 @@ export async function openSlides(bytes: Uint8Array): Promise<OfficeDocument> {
     slides.push(await renderSlide(context, slide, { width, height, number: index + 1 }));
   }
 
+  const slideStyle = () => {
+    const style = document.createElement("style");
+    style.textContent = SLIDE_STYLE;
+    return style;
+  };
   return {
     width,
     height,
     pageCount: Math.max(1, slides.length),
+    // Une copie : la même diapositive est en grand et en vignette.
+    mountPage(root, index) {
+      const slide = slides[index]?.cloneNode(true);
+      root.replaceChildren(slideStyle(), ...(slide ? [slide] : []));
+    },
     mount(root) {
-      const style = document.createElement("style");
-      style.textContent = SLIDE_STYLE;
       const list = document.createElement("div");
       list.className = "slides";
       list.append(...slides);
-      root.replaceChildren(style, list);
+      root.replaceChildren(slideStyle(), list);
       return slides;
     },
     release() {

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { loadOffice, makeDocx, makePptx, makeXlsx } from "../../../.storybook/story-office";
+import { loadPdf, makePdf } from "../../../.storybook/story-pdf";
 import { FloatingPill } from "../../components/FloatingPill/FloatingPill";
 import { Markdown } from "../../components/Markdown/Markdown";
 import { Mark } from "../../components/Mark/Mark";
@@ -8,7 +10,8 @@ import { MeetingTime, MeetingTranscript, type MeetingPassage } from "../../compo
 import { Stack } from "../../components/Stack/Stack";
 import { Text } from "../../components/Text/Text";
 import type { SoundMeter } from "../../lib/soundMeter";
-import { PreviewOverlay, type PreviewSheet, type PreviewSheetsProps } from "./PreviewOverlay";
+import { Copy, ExternalArrow, File, FileImage, FileSpreadsheet, FileText, Globe } from "../../icons";
+import { PreviewOverlay, type PreviewSheet, type PreviewSheetsProps, type SheetDocumentSource } from "./PreviewOverlay";
 
 /**
  * Dans l'app, la fenêtre est transparente et le système floute ce qui est derrière. Ici, un fond de bureau factice
@@ -532,7 +535,7 @@ export const PageHaute: Story = {
   },
 };
 
-const label = (canvas: HTMLElement) => canvas.querySelector(".socle-present-label b")?.textContent;
+const label = (canvas: HTMLElement) => canvas.querySelector(".socle-present-place")?.textContent;
 
 /** Une suite : un élément en grand, la bande des numéros en haut, « 4 / 10 ». Flèches, Début et Fin, un numéro puis Entrée ; pas de boucle. */
 export const Presentation: Story = {
@@ -575,10 +578,107 @@ export const PresentationLongue: Story = {
     const sheet = within(canvasElement).getByRole("article", { name: "Ticket 21" }).getBoundingClientRect();
     const root = (canvasElement.querySelector(".socle-sheets") as HTMLElement).getBoundingClientRect();
     await expect(Math.abs(sheet.left + sheet.width / 2 - (root.left + root.width / 2))).toBeLessThan(2);
-    await expect(canvasElement.querySelectorAll(".socle-present-thumb")).toHaveLength(13);
+    await expect(canvasElement.querySelectorAll(".socle-present-thumb:not([data-out])")).toHaveLength(13);
     await expect(within(canvasElement).getByRole("article", { name: "Ticket 21" })).toBeInTheDocument();
     await userEvent.keyboard("{Home}");
     await expect(label(canvasElement)).toBe("1 / 30");
+  },
+};
+
+const ouvrir = fn();
+const tourner = fn();
+const GESTES = [
+  { id: "open", label: "Ouvrir avec l’application", icon: <ExternalArrow />, onPress: ouvrir },
+  { id: "reveal", label: "Montrer dans le Finder", icon: <File />, onPress: fn() },
+  { id: "copy", label: "Copier", icon: <Copy />, onPress: fn() },
+];
+const doc = (id: string, name: string, source: Partial<SheetDocumentSource>, icon = <FileText />): PreviewSheet => ({
+  id,
+  title: name,
+  file: { icon, gestures: GESTES, document: { name, loadPdf, loadOffice, ...source } },
+});
+const octets = (text: string) => new TextEncoder().encode(text);
+const CSV = octets('Lot;Entreprise;Prévu\nMaçonnerie;"Martin; et fils";18 200 €\nToiture;Toits du Rhône;9 400 €\n');
+
+/** Une suite de tout type : chacun se montre selon son format, le format inconnu a sa fiche (D-876). */
+export const SuiteMelangee: StoryObj<{ docx: Uint8Array; pptx: Uint8Array; xlsx: Uint8Array }> = {
+  loaders: [async () => ({ docx: await makeDocx(), pptx: await makePptx(), xlsx: await makeXlsx() })],
+  render: (_, { loaded }) => (
+    <Feuilles
+      arrangement="present"
+      sheets={[
+        { ...(ALBUM[0] as PreviewSheet), file: { icon: <FileImage />, gestures: GESTES } },
+        doc("docx", "Rapport.docx", { data: loaded["docx"] }),
+        doc("pptx", "Revue.pptx", { data: loaded["pptx"] }),
+        doc("xlsx", "Budget.xlsx", { data: loaded["xlsx"] }, <FileSpreadsheet />),
+        doc("csv", "Lots.csv", { data: CSV }, <FileSpreadsheet />),
+        doc("casse", "Abimé.docx", { data: octets("pas un document") }),
+        { id: "web", title: "Lettre.html", file: { icon: <Globe />, gestures: GESTES, isWide: true }, children: <Text>Une page</Text> },
+        { id: "dwg", title: "Plan.dwg", caption: "4,2 Mo", file: { icon: <File />, gestures: GESTES } },
+        { id: "absent", title: "Parti.pdf", file: { icon: <FileText />, gestures: GESTES, failure: "Ce fichier n’est plus là." } },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const next = () => userEvent.keyboard("{ArrowRight}");
+    ouvrir.mockClear();
+    await expect(label(canvasElement)).toBe("1 / 9");
+    await userEvent.click(c.getByRole("button", { name: "Ouvrir avec l’application" }));
+    await expect(ouvrir).toHaveBeenCalledOnce();
+    await next();
+    await waitFor(() => expect(c.getByRole("document", { name: /^Rapport.docx, \d+ page/ })).toBeVisible(), { timeout: 8000 });
+    await next();
+    // Dans une suite, les diapositives défilent : la bande reste celle des contenus.
+    await waitFor(() => expect(c.getByRole("document", { name: /^Revue.pptx/ })).toBeVisible(), { timeout: 8000 });
+    await expect(label(canvasElement)).toBe("3 / 9");
+    await next();
+    await waitFor(() => expect(within(c.getByRole("article", { name: "Budget.xlsx" })).getByRole("table")).toBeVisible(), { timeout: 8000 });
+    await next();
+    await waitFor(() => expect(c.getByText("Martin; et fils")).toBeVisible());
+    await next();
+    await waitFor(() => expect(c.getByText("Ce fichier est abîmé, ou son contenu ne se lit pas.")).toBeVisible());
+    // L'icône cliquée au début est partie avec la fiche : les flèches répondent encore.
+    await next();
+    // Son nom est au-dessus : la feuille ne le répète pas.
+    await waitFor(() => expect(label(canvasElement)).toBe("7 / 9"));
+    await expect(within(c.getByRole("article", { name: "Lettre.html" })).queryByText("Lettre.html")).toBeNull();
+    await next();
+    await waitFor(() => expect(within(c.getByRole("article", { name: "Plan.dwg" })).getByRole("button", { name: "Montrer dans le Finder" })).toBeVisible());
+    await next();
+    await waitFor(() => expect(c.getByText("Ce fichier n’est plus là.")).toBeVisible());
+    await expect(label(canvasElement)).toBe("9 / 9");
+  },
+};
+
+const CENT = makePdf(Array.from({ length: 100 }, (_, index) => `Diapositive ${index + 1}`), true);
+
+/** Cent diapositives d'un seul fichier : celle de devant d'abord, treize vignettes autour (D-876). */
+export const CentDiapositives: Story = {
+  render: () => <Feuilles arrangement="present" sheets={[doc("cent", "Bilan annuel.pptx", { data: CENT, type: "application/pdf", onPageChange: tourner })]} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    tourner.mockClear();
+    await waitFor(() => expect(label(canvasElement)).toBe("1 / 100"), { timeout: 8000 });
+    await waitFor(() => expect(c.getByRole("img", { name: "Bilan annuel.pptx, Page 1" }).querySelector("canvas")).not.toBeNull(), { timeout: 8000 });
+    await userEvent.keyboard("42{Enter}");
+    await expect(label(canvasElement)).toBe("42 / 100");
+    await expect(tourner).toHaveBeenLastCalledWith(42);
+    await waitFor(() => expect(c.getByRole("img", { name: "Bilan annuel.pptx, Page 42" }).querySelector("canvas")).not.toBeNull(), { timeout: 8000 });
+    // Devant et ses voisines, pas une de plus.
+    await waitFor(() => expect(canvasElement.querySelectorAll(".socle-present-page")).toHaveLength(3));
+    await expect(canvasElement.querySelectorAll(".socle-present-thumb:not([data-out])")).toHaveLength(13);
+    await waitFor(() => expect(canvasElement.querySelectorAll(".socle-present-thumb canvas").length).toBeGreaterThan(12), { timeout: 8000 });
+    await userEvent.keyboard("{End}{ArrowRight}");
+    await expect(label(canvasElement)).toBe("100 / 100");
+  },
+};
+
+/** Un son que ce poste ne lit pas : sa fiche, comme un format inconnu (D-876). */
+export const SonIllisible: Story = {
+  render: () => <Feuilles arrangement="present" sheets={[{ id: "son", title: "Appel.m4a", file: { icon: <File />, gestures: GESTES, media: { kind: "audio", src: "data:audio/mp4;base64,AAAA" } } }]} />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(within(canvasElement).getByText("Ce poste ne sait pas lire ce fichier.")).toBeVisible(), { timeout: 8000 });
   },
 };
 

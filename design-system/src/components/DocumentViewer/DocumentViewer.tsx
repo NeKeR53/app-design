@@ -2,7 +2,7 @@
  * Aperçu d'un document : PDF (pdf.js, fourni par l'app), image, Word, PowerPoint ou classeur (moteur Office fourni
  * par l'app, D-645). Spec : DocumentViewer.spec.md (D-310 à D-316, D-412, D-645). Repris de DocumentViewer d'Alfred.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Toolbar } from "react-aria-components/Toolbar";
 import { Download, FitPage, FitWidth, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "../../icons";
 import { cx, nativeInsetFocusRing } from "../../lib/cx";
@@ -14,9 +14,11 @@ import { EmptyState } from "../EmptyState/EmptyState";
 import { IconButton } from "../IconButton/IconButton";
 import { Skeleton, SkeletonGroup } from "../Skeleton/Skeleton";
 import { Tabs } from "../Tabs/Tabs";
-import { extensionOf, loadDocument, type DocumentData, type LoadedDocument } from "./documentSource";
-import { DocumentError, openPdf, renderPdfPage, type PdfDocumentHandle, type PdfEngine, type PdfPageSize } from "./pdf";
-import { openOffice, type OfficeDocument, type OfficeEngine, type SheetData } from "./office";
+import { extensionOf, type DocumentData, type LoadedDocument } from "./documentSource";
+import { openDocument, type OpenedDocument } from "./openDocument";
+import { PdfPage } from "./PdfPage";
+import { DocumentError, type PdfDocumentHandle, type PdfEngine, type PdfPageSize } from "./pdf";
+import type { OfficeDocument, OfficeEngine, SheetData } from "./office";
 import { OfficePages, SheetGrid, sheetWidth } from "./OfficeView";
 
 type Source = { src: string; data?: never } | { data: DocumentData; src?: never };
@@ -55,16 +57,7 @@ export type DocumentViewerProps = Source & {
   initialZoom?: "width" | "page";
 };
 
-type Shown =
-  | { state: "loading" }
-  | { state: "failed"; kind: DocumentError["kind"] }
-  | {
-      state: "ready";
-      loaded: LoadedDocument;
-      pdf?: { document: PdfDocumentHandle; sizes: PdfPageSize[] };
-      office?: OfficeDocument;
-      sheets?: SheetData[];
-    };
+type Shown = { state: "loading" } | { state: "failed"; kind: DocumentError["kind"] } | ({ state: "ready" } & OpenedDocument);
 
 /**
  * Délai avant de libérer un document dont la vue a disparu (D-558) : une vue cachée par `<Activity>` qui revient
@@ -121,41 +114,18 @@ export function DocumentViewer(props: DocumentViewerProps) {
     }
     let active = true;
     let done = false;
-    const urls: string[] = [];
-    let destroy: (() => void) | undefined;
-    const release = () => {
-      destroy?.();
-      for (const url of urls) URL.revokeObjectURL(url);
-    };
+    let ready: OpenedDocument | undefined;
+    const release = () => ready?.release();
     const entry: NonNullable<typeof opened.current> = { identity, release };
     opened.current = entry;
     setShown({ state: "loading" });
     const source = props.data !== undefined ? { data: props.data } : { src: props.src };
-    void (async (): Promise<Shown> => {
-      let loaded: LoadedDocument;
-      try {
-        loaded = await loadDocument(source, { name, type, track: (url) => urls.push(url) });
-      } catch {
-        throw new DocumentError("read");
-      }
-      if (loaded.format === null || loaded.format === "image") return { state: "ready", loaded };
-      if (loaded.format !== "pdf") {
-        const office = await openOffice(engines.current.loadOffice, loaded.format, loaded.bytes);
-        if (office.document) {
-          const opened = office.document;
-          destroy = () => opened.release();
-          return { state: "ready", loaded, office: opened };
-        }
-        return { state: "ready", loaded, sheets: office.sheets ?? [] };
-      }
-      const pdf = await openPdf(engines.current.loadPdf, loaded.bytes);
-      destroy = pdf.destroy;
-      return { state: "ready", loaded, pdf: { document: pdf.document, sizes: pdf.sizes } };
-    })().then(
+    void openDocument(source as { data: DocumentData } | { src: string }, { name, type, ...engines.current }).then(
       (next) => {
         done = true;
-        if (active) setShown(next);
-        else if (opened.current !== entry) destroy?.();
+        ready = next;
+        if (active) setShown({ state: "ready", ...next });
+        else if (opened.current !== entry) next.release();
       },
       (cause: unknown) => {
         done = true;
@@ -195,16 +165,7 @@ export function DocumentViewer(props: DocumentViewerProps) {
             <EmptyState
               size="compact"
               title={m.documentUnreadable}
-              description={
-                {
-                  password: m.pdfPassword,
-                  invalid: m.pdfInvalid,
-                  unavailable: m.pdfUnavailable,
-                  read: m.documentReadFailed,
-                  officeUnavailable: m.officeUnavailable,
-                  officeInvalid: m.officeInvalid,
-                }[shown.kind]
-              }
+              description={failureText(m, shown.kind)}
               action={<Button size="sm" onPress={() => setAttempt((a) => a + 1)}>{m.retry}</Button>}
             />
           ) : (
@@ -241,6 +202,19 @@ export function DocumentViewer(props: DocumentViewerProps) {
       initialZoom={initialZoom}
     />
   );
+}
+
+/** La cause d'un échec, dite à l'utilisateur. */
+export function failureText(m: ReturnType<typeof useMessages>, kind: DocumentError["kind"]): string {
+  return {
+    password: m.pdfPassword,
+    invalid: m.pdfInvalid,
+    unavailable: m.pdfUnavailable,
+    read: m.documentReadFailed,
+    officeUnavailable: m.officeUnavailable,
+    officeInvalid: m.officeInvalid,
+    officePassword: m.officePassword,
+  }[kind];
 }
 
 function describeKind(loaded: LoadedDocument): string {
@@ -567,65 +541,6 @@ function Viewer({
 function scrollToPage(element: HTMLElement, pages: Element[], page: number) {
   const target = pages[page - 1];
   if (target) element.scrollTop += target.getBoundingClientRect().top - element.getBoundingClientRect().top - 16;
-}
-
-/** Une page : sa place est réservée ; elle n'est dessinée qu'à l'approche de la zone visible, puis à chaque zoom (D-314). */
-function PdfPage({
-  document,
-  number,
-  size,
-  scale,
-  root,
-}: {
-  document: PdfDocumentHandle;
-  number: number;
-  size: PdfPageSize;
-  scale: number;
-  root: RefObject<HTMLDivElement | null>;
-}) {
-  const m = useMessages();
-  const holder = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(typeof IntersectionObserver === "undefined");
-
-  useEffect(() => {
-    const element = holder.current;
-    if (!element || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => setNear(entries.some((e) => e.isIntersecting)), {
-      root: root.current,
-      rootMargin: "600px 0px",
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [root]);
-
-  useEffect(() => {
-    const element = holder.current;
-    if (!near || !element) return;
-    let live = true;
-    const render = renderPdfPage(document, number, scale);
-    // Le dessin précédent reste jusqu'au nouveau : pas de clignotement pendant le zoom.
-    render.promise.then(
-      (canvas) => {
-        if (live) element.replaceChildren(canvas);
-      },
-      () => undefined,
-    );
-    return () => {
-      live = false;
-      render.cancel();
-    };
-  }, [document, near, number, scale]);
-
-  return (
-    <div
-      ref={holder}
-      role="img"
-      aria-label={m.pageNumber(number)}
-      data-page={number}
-      className="shrink-0 bg-paper shadow-sm [&>canvas]:block [&>canvas]:size-full"
-      style={{ width: Math.floor(size.width * scale), height: Math.floor(size.height * scale) }}
-    />
-  );
 }
 
 /* Noms lus par le profileur de React, y compris en build minifiée (D-568). */

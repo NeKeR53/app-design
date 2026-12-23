@@ -6689,3 +6689,12 @@
 - Options écartées : retirer la ligne (`remove`), qui perd l'historique ; tout marquer comme lu, qui cache les autres.
 - Compatibilité : une méthode de plus. Rien ne change sans elle.
 - Validation : défaut constaté dans Alfred pendant la refonte des notifications demandée par l'utilisateur
+
+## D-876 — La présentation montre tout fichier, ou sa fiche
+- Date : 2026-12-23
+- Portée : PreviewOverlay (`sheets`, `present`, `file`), DocumentViewer (CSV, document Office protégé)
+- Décision : une seule présentation pour tout : images, diapositives, PDF, Word, classeurs, CSV, texte, code, page web, son, vidéo. La bande des vignettes reste en haut ; celle de devant est cernée d'accent ; le nom se lit dessous, sans fond, avec trois gestes en icônes. Un document en largeur, seul, se parcourt page par page. Un format inconnu, abîmé ou protégé a sa fiche : icône, nom, raison, gestes en toutes lettres.
+- Raison : l'utilisateur demande « mes cinq derniers documents » et les voit dans une seule vue. Un aperçu raté vaut moins qu'une fiche claire.
+- Options écartées : un deuxième carrousel pour les documents ; `DocumentViewer` tel quel dans le calque, sa barre d'outils ajoute dix boutons à une vue qui se lit ; monter toutes les pages, trop lent à cent diapositives.
+- Compatibilité : `file` est facultatif. La présentation d'une suite d'images change d'aspect : bande en haut même quand la pastille est en haut, vignettes un peu plus larges, nom sans fond.
+- Validation : maquette `maquette-visionneuse.html` validée par l'utilisateur le 2026-12-23 ; stories `SuiteMelangee`, `CentDiapositives`, `SonIllisible`.
