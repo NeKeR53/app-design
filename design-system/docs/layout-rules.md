@@ -221,6 +221,7 @@ Une app qui parle à l'utilisateur sans sa grande fenêtre (assistant, dictée, 
 | Poser une question avec des éléments ou des choix | La même place ; la carte grandit vers le haut | `FloatingCard` |
 | Montrer un contenu avant d'agir | Calque plein écran, feuille centrée, pastille en bas | `PreviewOverlay` |
 | Montrer un ou plusieurs contenus à lire, sans bouton | Calque plein écran, une feuille par contenu ; la pastille de l'app reste par-dessus (D-718) | `PreviewOverlay` avec `sheets` |
+| Suivre une réunion en grand | Une feuille `fill` : titre et ruban fixes, les phrases défilent ; après, le compte rendu à gauche, les phrases à droite (D-860) | `PreviewOverlay` avec `sheets` et `MeetingTranscript variant="sheet"` |
 | Montrer une suite à parcourir (photos, diapositives, plus de contenus que l'écran n'en tient côte à côte) | Un élément en grand, la bande des numéros, « 4 / 10 » (D-720) | `PreviewOverlay` avec `sheets` et `arrangement="present"` |
 | Montrer un travail en arrière-plan | Deux étages de 400 px : un avatar par agent en haut, l'activité de l'assistant en bas ; elle monte en haut quand on parle à l'assistant (D-707). Un clic sur un avatar montre ses tâches (D-709) | `FloatingAgents`, `FloatingPill`, `FloatingTasks` |
 
@@ -232,6 +233,7 @@ Une app qui a une icône près de l'heure utilise `Companion` à la place de la 
 | Demander un accord ou un choix, montrer une réponse longue | Bulle près de l'icône, réponses hors du cadre (D-730) | `Companion` : `asking` |
 | Montrer que c'est parti | Un des six gestes, sur l'objet de la demande (D-731) | `Companion` : `gesture` |
 | Montrer les agents | Sur une ligne, dans la barre ; sans place, en arc autour de l'icône (D-732) | `Companion` : `agents` |
+| Dire que le son s'enregistre | Un signe permanent près de l'icône : arrêter, durée, onde ; à côté de tout le reste (D-861) | `Companion` avec `recording` |
 | Montrer un contenu en grand | Calque plein écran | `PreviewOverlay` |
 
 - Une seule question à la fois ; les suivantes attendent, comptées par « +n » sur la pastille ou la carte.

@@ -177,7 +177,7 @@ export const Nommer: Story = {
     await expect(dialog.getByRole("checkbox", { name: "Garder sa voix" })).not.toBeChecked();
     await expect(dialog.getByRole("button", { name: "Nommer" })).toBeDisabled();
     await userEvent.click(dialog.getByRole("button", { name: /^Écouter/ }));
-    await expect(args.onSample).toHaveBeenCalledWith("v2", true);
+    await expect(args.onSample).toHaveBeenCalledWith("v2", true, expect.any(String));
     await userEvent.type(dialog.getByRole("textbox", { name: "Nouveau nom" }), "Paul Meunier{Enter}");
     await expect(args.onName).toHaveBeenCalledWith("v2", "Paul Meunier", false);
     await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
@@ -250,7 +250,7 @@ export const SuiviDuDirect: Story = {
   },
 };
 
-/** Deux heures, 2 500 phrases : une quarantaine montées au plus, 300 traits au plus. */
+/** Deux heures, 2 500 phrases : une quarantaine montées au plus, 160 traits au plus. */
 export const DeuxHeures: Story = {
   args: { passages: long, meter: meterOf(7_200_000) },
   render: (args) => <Growing {...args} />,
@@ -259,7 +259,7 @@ export const DeuxHeures: Story = {
     const count = () => canvasElement.querySelectorAll("[data-passage]").length;
     await waitFor(() => expect(toEnd(zone)).toBeLessThan(2));
     await expect(count()).toBeLessThan(60);
-    await expect(canvasElement.querySelectorAll(".socle-mt-ribbon > i").length).toBeLessThanOrEqual(300);
+    await expect(canvasElement.querySelectorAll(".socle-mt-ribbon > i").length).toBeLessThanOrEqual(160);
     await expect(rowOf(canvasElement, "l2499")).not.toBeNull();
     // Le son avance : rien ne se rend, sauf la durée une fois par seconde.
     const meter = args.meter as ReturnType<typeof meterOf>;

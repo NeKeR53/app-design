@@ -493,7 +493,7 @@ export const Enregistrement: Story = {
     const sign = signOf(canvasElement);
     await settled(canvasElement);
     await expect(boxOf(sign).height).toBe(36);
-    await expect(boxOf(sign).right).toBe(918);
+    await expect(boxOf(sign).right).toBeCloseTo(918, 1);
     await expect(boxOf(canvas.getByRole("button", { name: "Alfred" })).x + 13).toBeCloseTo(900, 0);
     await expect(sign).toHaveTextContent("12:13");
     // Le son avance : la durée change une fois par seconde, l'onde cinq fois au plus, et rien ne tourne en boucle.

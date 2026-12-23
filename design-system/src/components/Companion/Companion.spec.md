@@ -1,7 +1,7 @@
 # Companion et Tuxedo
 Statut : validé (2026-12-22) — Version : depuis 7.15.0, carré arrondi depuis 7.16.0
 Stabilité : expérimental (D-708)
-Validation : docs/validation/components/Companion-v1.html ; maquette et film validés par l'utilisateur le 2026-12-22 (D-728 à D-733) ; formes carrées choisies par l'utilisateur le 2026-12-23 (D-734)
+Validation : docs/validation/components/Companion-v1.html ; maquette et film validés par l'utilisateur le 2026-12-22 (D-728 à D-733) ; formes carrées choisies par l'utilisateur le 2026-12-23 (D-734) ; signe d'enregistrement : docs/validation/components/Reunion-v1.html, choix 1A de l'utilisateur le 2026-12-23 (D-861)
 
 ## Rôle
 L'assistant vit **près de l'heure** : une icône du système, et autour d'elle, dans une fenêtre transparente, tout ce qu'il dit, demande et montre. Au repos, seule l'icône reste. L'app dessine l'icône du système ; `Companion` dessine le reste. Remplace `FloatingWindow`, `FloatingDock` et leurs voisins dans une app qui a une icône près de l'heure.
@@ -37,6 +37,13 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 
 **Agents** (`agents`) : sur une ligne horizontale, dans la pastille, à gauche du visage, 39 px d'axe en axe (31 px dans la barre des menus). Un avatar est un carré arrondi (28 % de son côté), comme dans l'app. Le contour épouse les avatars : 5 px autour du premier agent comme autour du visage, à gauche, en haut et en bas (4 px dans la barre des menus). Pas de place dans la barre : en arc autour de l'icône, avatars de 38 px, rayon 104 px puis 54 px de plus par arc. Tous sont visibles, aucun ne se touche. À côté, une phrase : ce que fait l'un d'eux. Au travail : anneau à la même forme, dont la lumière fait le tour. En échec : anneau rouge fixe.
 
+**Signe d'enregistrement** (`recording`, D-861), à part de `state` : arrêter, la durée, une petite onde, le visage. Il est là tant que le son s'enregistre.
+- Au repos, dans la barre : à la place de la pastille, à sa hauteur, le visage sur l'icône. Peu de place : l'onde part d'abord. Encore moins : il se pose hors de la barre.
+- Avec une question : il reste dans la barre, la bulle au-dessus.
+- Avec une pastille dans la barre (écouter, écrire, dire, agents) : il lui laisse la place, puis revient.
+- Hors de la barre (`outside`) : au-dessus de l'icône, 36 px de haut, sans visage. Il ne part jamais ; la pastille, la bulle ou les agents se posent 44 px plus loin.
+- Micro sans son : une icône de micro barré en `--danger` à la place de l'onde.
+
 ## États
 | `state.kind` | Ce qu'on voit |
 |---|---|
@@ -70,13 +77,14 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 | `name` | `string` | — (obligatoire) | Nom de l'assistant : nom accessible. |
 | `place` | `CompanionPlace` | — (obligatoire) | Place de l'icône, en px CSS : `layout`, `side`, `x`, `y`, `bar`, `room`, `width`. |
 | `state` | `CompanionState` | — (obligatoire) | Voir États. |
+| `recording` | `CompanionRecording` | aucun | `phase` (`opening`, `on`, `muted`), `meter`, `label`, `onStop`. Voir Signe d'enregistrement. |
 | `face` | `ReactNode` | `Tuxedo` | Visage, en une couleur. |
 | `isWorking` | `boolean` | `false` | L'anneau tourne autour du visage, pastille ouverte. |
 | `onFace` | `() => void` | aucune | Clic sur le visage. |
 | `onTool` | `(id) => void` | aucune | Action de `listening` ou `saying`. |
 | `onDismiss` | `() => void` | aucune | Échap. |
-| `onAreas` | `(areas) => void` | aucune | Zones où la souris agit. Ailleurs, l'app laisse passer les clics. |
-| `onRest` | `() => void` | aucune | La scène est vide. |
+| `onAreas` | `(areas) => void` | aucune | Zones où la souris agit. Ailleurs, l'app laisse passer les clics. Contient le signe. |
+| `onRest` | `() => void` | aucune | La scène est vide. Ne part pas tant que `recording` est là. |
 | `isStill` | `boolean` | `false` | État final sans animation : captures. |
 
 `Tuxedo` : `size` (16 px par défaut), `isBarred` (il se tait), `label` (nom accessible ; sans lui, décoratif).
@@ -85,6 +93,7 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 
 ## Accessibilité
 - Phrase : `role="status"`, lue d'un coup, jamais mot par mot. Demande : `role="alertdialog"`, nommée par sa phrase et sa question ; elle ne prend pas le focus : l'app en cours garde le clavier.
+- Signe : un groupe nommé par `label` ; la durée n'est pas annoncée à chaque seconde.
 - Tout bouton se prend au clavier ; Échap ferme. Le survol d'un agent marche aussi au focus.
 - `prefers-reduced-motion` : ni geste, ni vagues, ni mots qui arrivent : le texte seul. L'anneau est plein, sans tourner.
 - Contraste forcé : traits et anneaux prennent les couleurs du système.
@@ -96,4 +105,4 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 ## À éviter
 - Une surcharge de couleur, un geste propre à un module, une cloche, une tuile.
 - Une liste d'agents dans un cadre ; un arc quand la ligne tient dans la barre.
-- Une animation au repos : l'icône du système ne réveille pas la page.
+- Une animation au repos : l'icône du système ne réveille pas la page. Pendant un enregistrement, le signe redessine un seul tracé 5 fois par seconde au plus et sa durée une fois par seconde, sans animation CSS.

@@ -4,6 +4,17 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.6.0] — 2026-12-23
+
+La réunion en direct (D-858 à D-861). Maquette validée le 2026-12-23.
+
+### Ajouté
+- `MeetingTranscript` et `MeetingTime` : une réunion à lire pendant qu'elle se dit, puis après (D-859).
+- `Companion` : `recording`, le signe d'un enregistrement en cours (D-861).
+- `PreviewOverlay`, `sheets` : `fill`, l'en-tête reste et le contenu défile ; `caption` accepte un élément (D-860).
+- `SoundWave` : `meter`, un son en direct sans rendu React ; types `SoundMeter` et `SoundMeterReading` (D-858).
+- Icônes `MicOff` et `MonitorSpeaker`. Messages `meeting*`.
+
 ## [9.5.1] — 2026-12-23
 
 ### Corrigé

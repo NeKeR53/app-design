@@ -17,19 +17,20 @@ Ne pas l'utiliser pour :
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `levels` | `number[]` (0 à 1) | une forme dessinée | Niveaux, du plus ancien au plus récent ; les derniers à droite, un silence à gauche. |
+| `meter` | `SoundMeter` | aucun | Le son en direct, à la place de `levels` : l'onde se redessine seule, 10 fois par seconde au plus, sans rendu React (D-858). Garder le même objet. |
 | `seed` | `string` | aucun | Choisit la forme dessinée : la même pour une même voix. |
 | `bars` | `number` | `64` | Nombre de barres. |
 | `tone` | `"accent" \| "muted"` | `accent` | En accent : le son est là. En `--line-strong` : au repos. |
 | `size` | `"sm" \| "md"` | `md` | 28 ou 44 px de haut. |
 | `label` | `string` | aucun | Nom, si l'onde est seule à dire quelque chose. |
 
-Exclus : `className`, `style` ; une animation propre : elle ne bouge que si `levels` change.
+Exclus : `className`, `style` ; une animation propre : elle ne bouge que si `levels` ou `meter` change.
 
 ## États
 Au repos (`muted`), présente (`accent`). Un silence garde une petite barre.
 
 ## Comportement
-- L'app envoie de nouveaux `levels`, 10 à 15 fois par seconde au plus.
+- L'app envoie de nouveaux `levels`, 10 à 15 fois par seconde au plus. Un son qui dure passe par `meter`.
 - Ouvrir une page n'ouvre jamais le micro : sans écoute en cours, donner la forme dessinée ou des niveaux vides.
 
 ## Contenu
@@ -60,7 +61,7 @@ Niveaux, nombre de barres et ton : par page.
 Rien.
 
 ## Décisions
-D-836
+D-858, D-836
 
 ## Questions ouvertes
 Aucune.

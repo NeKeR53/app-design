@@ -6511,3 +6511,51 @@
 - Options écartées : aucune limite (un nom de modèle peut faire cent caractères) ; la précision sous la pastille (une ligne de plus pour deux mots).
 - Compatibilité : correction, 9.5.1. Au bout d'une ligne de liste, la limite de 280 px reste.
 - Validation : défaut décrit par la session Alfred des Réglages ; story `ValeurEtPrecision`.
+
+## D-858 — Un son en direct se lit hors de React
+- Date : 2026-12-23
+- Portée : `SoundMeter`, `SoundWave` (`meter`), `MeetingTime`
+- Décision :
+  - L'app donne un objet stable : `subscribe` et `read`. L'onde écrit son tracé dans le DOM ; la durée rend son seul texte, une fois par seconde.
+  - Rien n'est planifié : sans nouveau niveau, aucun travail.
+- Raison : dix rendus par seconde pendant deux heures ralentissent la page sous WebView2.
+- Options écartées : `levels` en props (un rendu de toute la liste par niveau) ; un `requestAnimationFrame` permanent ; une animation CSS (elle tourne aussi quand personne ne parle).
+- Compatibilité : option facultative, 9.6.0. `levels` ne change pas.
+- Validation : maquette de la réunion en direct validée par l'utilisateur le 2026-12-23 (choix 1A, 2A, 3A, 4A), transmise par la session Alfred « Réunion en direct » ; page docs/validation/components/Reunion-v1.html ; stories `DeuxHeures`, `Enregistrement`.
+
+## D-859 — Une réunion se lit pendant qu'elle se dit
+- Date : 2026-12-23
+- Portée : `MeetingTranscript`
+- Décision :
+  - La vue suit la fin. Un geste de l'utilisateur l'emporte toujours ; un bouton ramène au direct.
+  - Une phrase garde sa place quand sa voix est reconnue ou nommée.
+  - Le ruban montre qui a parlé quand : une couleur par personne, hachuré sans nom, 160 traits au plus.
+  - « Garder sa voix » est décochée au départ.
+- Raison : on relit une phrase pendant que la réunion continue ; perdre sa place oblige à la chercher. Une voix gardée est une donnée biométrique.
+- Options écartées : `Thread` (ses bulles et ses outils sont ceux d'un assistant) ; nommer les voix dans une fenêtre à part (on ne voit plus la phrase) ; relire chaque phrase à voix haute au lecteur d'écran (la réunion parle déjà).
+- Compatibilité : nouveau composant, 9.6.0.
+- Validation : maquette de la réunion en direct validée par l'utilisateur le 2026-12-23 (choix 1A, 2A, 3A, 4A), transmise par la session Alfred « Réunion en direct » ; page docs/validation/components/Reunion-v1.html ; stories `EnDirect`, `SuiviDuDirect`, `DeuxHeures`, `Nommer`, `Clavier`.
+
+## D-860 — Une feuille peut garder son en-tête
+- Date : 2026-12-23
+- Portée : `PreviewOverlay` (`sheets`)
+- Décision :
+  - `fill` : la petite ligne, le titre et le ruban restent, le contenu défile seul. Les touches du calque vont à ce contenu.
+  - `caption` accepte un élément, pour une durée en direct.
+  - La feuille reste sans bouton (D-718).
+- Raison : la fin d'une réunion est en bas ; si toute la feuille défile, on perd le titre et le ruban.
+- Options écartées : un en-tête collant (le texte passe dessous, et la feuille a deux ascenseurs) ; un bouton « Arrêter » dans la feuille (choix 4A : il est dans le signe).
+- Compatibilité : options facultatives, 9.6.0.
+- Validation : maquette de la réunion en direct validée par l'utilisateur le 2026-12-23 (choix 1A, 2A, 3A, 4A), transmise par la session Alfred « Réunion en direct » ; page docs/validation/components/Reunion-v1.html ; stories `Reunion`, `ReunionEtCompteRendu`.
+
+## D-861 — Un enregistrement a son signe, toujours visible
+- Date : 2026-12-23
+- Portée : `Companion` (`recording`)
+- Décision :
+  - Le signe est à part de `state` : une question, une phrase ou des agents peuvent se montrer en même temps.
+  - Dans la barre, une pastille prend sa place un moment, puis il revient. Hors de la barre, il ne part jamais.
+  - Il ne coûte presque rien : un tracé, 5 fois par seconde au plus ; une durée, une fois par seconde ; aucune animation.
+- Raison : on doit savoir à tout moment que le son s'enregistre, et pouvoir l'arrêter d'un clic.
+- Options écartées : un état de plus dans `state` (une question le cacherait) ; un point sur l'icône (1B : il ne dit ni la durée, ni comment arrêter).
+- Compatibilité : option facultative, 9.6.0. Le composant reste expérimental.
+- Validation : maquette de la réunion en direct validée par l'utilisateur le 2026-12-23 (choix 1A, 2A, 3A, 4A), transmise par la session Alfred « Réunion en direct » ; page docs/validation/components/Reunion-v1.html ; stories `Enregistrement*`.

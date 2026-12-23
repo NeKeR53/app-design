@@ -567,8 +567,8 @@ const Sign = memo(function Sign({ recording, place, name, face, isCovered, onFac
     const sign = node.current;
     if (!sign) return;
     const fit = () => {
-      const w = sign.offsetWidth;
-      sign.style.left = `${isInline ? snap(x + h / 2) - w : Math.max(EDGE, Math.min(snap(x - w / 2), width - EDGE - w))}px`;
+      const w = sign.getBoundingClientRect().width;
+      sign.style.left = `${isInline ? snap(x + h / 2) - w : Math.max(EDGE, Math.min(x - w / 2, width - EDGE - w))}px`;
     };
     fit();
     // « 59:59 », puis « 1:00:00 » : il s'élargit.

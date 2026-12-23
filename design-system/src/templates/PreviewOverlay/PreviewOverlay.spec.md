@@ -1,6 +1,6 @@
 # PreviewOverlay (calque d'aperçu)
 Statut : validé (2026-12-19) — Version : depuis 3.13.0
-Validation : docs/validation/components/FloatingPill-v1.html, Q5 (par délégation de l'utilisateur, 2026-12-19) ; feuilles : docs/validation/components/PreviewOverlay-v1-feuilles.html (2026-12-21) ; présentation : docs/validation/components/PreviewOverlay-v2-presentation.html (2026-12-22)
+Validation : docs/validation/components/FloatingPill-v1.html, Q5 (par délégation de l'utilisateur, 2026-12-19) ; feuilles : docs/validation/components/PreviewOverlay-v1-feuilles.html (2026-12-21) ; présentation : docs/validation/components/PreviewOverlay-v2-presentation.html (2026-12-22) ; en-tête fixe : docs/validation/components/Reunion-v1.html (2026-12-23)
 
 ## Rôle
 Montrer un contenu préparé avant d'agir (un courriel, un texte, un ticket), en plein écran, par-dessus tout ce que fait l'utilisateur, dans une fenêtre transparente sans bordure (D-687). Le système floute ce qui est derrière ; une feuille centrée montre le contenu ; la pastille d'action se pose en bas.
@@ -24,6 +24,7 @@ Ne pas l'utiliser pour :
   - `row` : côte à côte, même haut et même hauteur. 2 au plus (44 % chacune), 3 dès 1 920 px (30 %). En trop : la suivante dépasse derrière la dernière.
   - Le texte suit l'écran : 13 px au moins, 16 px sur 1 440 × 900, 24 px sur 2 560 × 1 440 ; ses composants (`Text`, `Markdown`) aussi.
   - `present` (D-720) : une suite à parcourir. Un élément en grand, aussi grand que la place le permet : une image seule se montre nue, entière, rayon 14 px ; un contenu à lire garde la feuille. En haut, la bande des vignettes (64 × 40 px, numéro dessous ; 13 au plus, elle glisse avec celle de devant ; celle de devant cernée de blanc). Sous la bande, l'étiquette au style de la pastille : « 4 / 10 », le nom, la petite ligne. Pastille en haut : la bande passe en bas.
+  - `fill` (D-860) : l'en-tête d'une feuille reste en place, son contenu défile seul et suit sa fin s'il est en direct. Pour `MeetingTranscript variant="sheet"`.
   - 118 px restent libres au bord de la pastille (`clearEdge`).
 
 ## Options
@@ -41,7 +42,7 @@ Avec `sheets`, à la place des options ci-dessus :
 
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `sheets` | `{ id, title, caption?, image?, thumbnail?, children?, sources? }[]` | — (obligatoire) | Un contenu par feuille. `thumbnail` : vignette de la bande en présentation, plus légère que l'image. |
+| `sheets` | `{ id, title, caption?, image?, thumbnail?, children?, fill?, sources? }[]` | — (obligatoire) | Un contenu par feuille. `caption` : un texte, ou `MeetingTime` pour une durée en direct. `fill` : en-tête fixe. `thumbnail` : vignette de la bande en présentation, plus légère que l'image. |
 | `frontId` | `string` | la première | La feuille de devant ; en `row` avec trop de feuilles, la première montrée. |
 | `arrangement` | `"stack" \| "row" \| "present"` | `"stack"` | À parcourir, à voir ensemble, ou une suite en grand. |
 | `clearEdge` | `"top" \| "bottom"` | `"bottom"` | Le bord où l'app garde sa pastille. |
@@ -75,6 +76,8 @@ Avec `sheets`, à la place des options ci-dessus :
 | `row` : même haut, même largeur, sans recouvrement | verrouillé | `DeuxFeuilles` |
 | `row` : 2 ou 3 selon l'écran ; en trop, la flèche fait venir la suivante | verrouillé | `TroisFeuilles` |
 | `stack` : flèches et clic derrière changent celle de devant ; un clic derrière ne ferme pas | verrouillé | `Pile` |
+| `fill` : la feuille ne défile pas, son contenu défile ; Page haut remonte dans les phrases | verrouillé | `Reunion` |
+| Compte rendu et transcription côte à côte, même hauteur | verrouillé | `ReunionEtCompteRendu` |
 | `present` : « 4 / 10 », bande des numéros, aucun bouton ; flèches, Début, Fin, numéro puis Entrée ; pas de boucle ; Échap | verrouillé | `Presentation` |
 | `present` : longue suite, 13 vignettes autour de celle de devant ; contenu à lire dans la feuille | verrouillé | `PresentationLongue` |
 
@@ -104,7 +107,7 @@ Fenêtre plein écran sur l'écran actif, transparente, sans bordure, toujours a
 `FloatingPill` en bas ; `Text`, `Mark`, `Markdown` dans le corps.
 
 ## Décisions
-D-720, D-718, D-712, D-687, D-686, D-683
+D-860, D-720, D-718, D-712, D-687, D-686, D-683
 
 ## Questions ouvertes
 Aucune.

@@ -71,8 +71,8 @@ export interface Turn {
   hue: Hue | null;
 }
 
-/** Traits au plus dans le ruban : au-delà, un trait ferait moins de deux pixels. */
-export const MAX_TURNS = 300;
+/** Traits au plus dans le ruban : au-delà, un trait ferait moins de quatre pixels dans une carte, et le ruban une trame. */
+export const MAX_TURNS = 160;
 
 /** Qui a parlé quand. Une longue réunion se lit par tranches : chacune prend la voix qui y parle le plus. */
 export function turnsOf(passages: readonly MeetingPassage[], voices: Voices): Turn[] {

@@ -375,7 +375,7 @@ export const Reunion: Story = {
     // La feuille elle-même ne défile pas, et ne dépasse pas.
     await expect(sheet.scrollHeight - sheet.clientHeight).toBeLessThanOrEqual(1);
     await expect(zone.getBoundingClientRect().bottom).toBeLessThanOrEqual(sheet.getBoundingClientRect().bottom);
-    await expect(within(canvasElement).getByText("En direct · 12:20")).toBeVisible();
+    await waitFor(() => expect(within(canvasElement).getByText("En direct · 12:20")).toBeVisible());
     await expect(within(sheet).queryByRole("button")).toBeNull();
     // Les touches du calque remontent dans les phrases : le direct ne les reprend pas.
     await userEvent.keyboard("{PageUp}");
@@ -408,7 +408,7 @@ export const ReunionEtCompteRendu: Story = {
   } as PreviewSheetsProps,
   play: async ({ canvasElement }) => {
     const [left, right] = [...canvasElement.querySelectorAll<HTMLElement>(".socle-sheet")] as [HTMLElement, HTMLElement];
-    await expect(within(left).getByRole("list", { name: "Décisions" })).toBeVisible();
+    await waitFor(() => expect(within(left).getByRole("list", { name: "Décisions" })).toBeVisible());
     await expect(within(right).getByRole("list", { name: "Phrases" })).toBeVisible();
     await expect(Math.round(left.getBoundingClientRect().height)).toBe(Math.round(right.getBoundingClientRect().height));
   },

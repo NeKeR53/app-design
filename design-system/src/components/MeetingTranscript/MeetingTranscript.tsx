@@ -55,8 +55,8 @@ export interface MeetingTranscriptProps {
   /** Noms déjà connus, proposés d'un clic. */
   knownNames?: readonly string[];
   sample?: MeetingSample;
-  /** Écouter un extrait d'une voix. Sans elle, la fiche de nom n'a pas de lecture. */
-  onSample?: (speakerId: string, play: boolean) => void;
+  /** Écouter un extrait d'une voix. `passageId` : la phrase d'où la fiche s'est ouverte. Sans elle, la fiche n'a pas de lecture. */
+  onSample?: (speakerId: string, play: boolean, passageId: string) => void;
 }
 
 export type MeetingView = "summary" | "transcript";
@@ -143,14 +143,14 @@ const Row = memo(function Row({ passage, name, isNamed, isNext, isAway, isLarge,
 /** La fiche de nom : l'écouter, puis une voix connue ou un nouveau nom. */
 function NameForm({
   voice,
-  text,
+  passage,
   knownNames,
   sample,
   onSample,
   onGive,
 }: {
   voice: MeetingSpeaker;
-  text: string;
+  passage: MeetingPassage;
   knownNames: readonly string[] | undefined;
   sample: MeetingSample | undefined;
   onSample: MeetingTranscriptProps["onSample"];
@@ -167,10 +167,10 @@ function NameForm({
     <div className="flex flex-col gap-3">
       {onSample && (
         <VoicePreview
-          text={own?.text ?? text}
+          text={own?.text ?? passage.text}
           voice={voice.name}
           isPlaying={own?.isPlaying ?? false}
-          onPlayingChange={(play) => onSample(voice.id, play)}
+          onPlayingChange={(play) => onSample(voice.id, play, passage.id)}
           {...(own?.isPending ? { isPending: true } : {})}
           {...(own?.durationMs === undefined ? {} : { durationMs: own.durationMs })}
         />
@@ -241,7 +241,7 @@ function Phrases({ passages, voices, meter, isLive, isLarge, onName, knownNames,
 
   const isPlaying = Boolean(asked && sample?.isPlaying && sample.speaker === asked.speaker);
   const close = () => {
-    if (asked && isPlaying) onSample?.(asked.speaker, false);
+    if (asked && isPlaying) onSample?.(asked.speaker, false, asked.passage.id);
     setAsked(null);
   };
   // Stable : une phrase ajoutée ne rend que cette phrase.
@@ -316,7 +316,7 @@ function Phrases({ passages, voices, meter, isLive, isLarge, onName, knownNames,
         <Popover label={m.meetingWho(voice.name)} width="md" placement="bottom start" anchorRef={anchor} isOpen onOpenChange={(open) => !open && close()}>
           <NameForm
             voice={voice}
-            text={asked.passage.text}
+            passage={asked.passage}
             knownNames={knownNames}
             sample={sample}
             onSample={onSample}
