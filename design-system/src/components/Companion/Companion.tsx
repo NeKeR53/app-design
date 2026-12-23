@@ -10,6 +10,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type MemoExoticComponent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   memo,
   useCallback,
@@ -775,32 +776,20 @@ function AgentRow({ place, state, isPointerAway, onShape }: { place: CompanionPl
     window.clearTimeout(leaving.current);
     leaving.current = 0;
   }, []);
-  useEffect(() => {
-    // La ligne s'ouvre parfois sous une souris immobile : le navigateur annonce alors un survol. La première position
-    // sert de repère ; seul un vrai déplacement compte. À l'écran, car la fenêtre aussi peut bouger.
-    let from: string | null = null;
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      const at = `${event.screenX},${event.screenY}`;
-      const hasMoved = from !== null && from !== at;
-      from = at;
-      if (!hasMoved || !(event.target instanceof Element)) return;
-      const id = event.target.closest<HTMLElement>("[data-cp-agent]")?.dataset.cpAgent;
-      if (id !== undefined) {
-        stay();
-        setPointed(id);
-      } else if (caption.current?.contains(event.target)) stay();
-      else leave();
-    };
-    const root = document.documentElement;
-    document.addEventListener("pointermove", onMove, true);
-    root.addEventListener("pointerleave", leave);
-    return () => {
-      document.removeEventListener("pointermove", onMove, true);
-      root.removeEventListener("pointerleave", leave);
-      stay();
-    };
-  }, [leave, stay]);
+  // La ligne s'ouvre parfois sous une souris immobile : le navigateur annonce alors un survol. La première position sert
+  // de repère ; seul un vrai déplacement compte. À l'écran, car la fenêtre aussi peut bouger.
+  const from = useRef<string | null>(null);
+  const onPointerMove = (event: ReactPointerEvent) => {
+    if (event.pointerType === "touch") return;
+    const at = `${event.screenX},${event.screenY}`;
+    const hasMoved = from.current !== null && from.current !== at;
+    from.current = at;
+    if (!hasMoved || !(event.target instanceof Element)) return;
+    stay();
+    const id = event.target.closest<HTMLElement>("[data-cp-agent]")?.dataset.cpAgent;
+    if (id !== undefined) setPointed(id);
+  };
+  useEffect(() => stay, [stay]);
   useEffect(() => {
     if (!isPointerAway) return;
     leave();
@@ -836,7 +825,7 @@ function AgentRow({ place, state, isPointerAway, onShape }: { place: CompanionPl
     return () => watcher.disconnect();
   }, [ax, width, saidId, onShape]);
   return (
-    <div role="group" aria-label={m.floatingAgents} style={{ display: "contents" }}>
+    <div role="group" aria-label={m.floatingAgents} style={{ display: "contents" }} onPointerMove={onPointerMove} onPointerLeave={leave}>
       {agents.map((agent, i) => {
         const at = spots[i];
         if (!at) return null;

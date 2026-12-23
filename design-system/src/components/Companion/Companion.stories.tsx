@@ -421,7 +421,7 @@ export const Agents: Story = {
     const first = boxOf(discs[0] as HTMLElement);
     await expect([first.left - pill.left, first.top - pill.top, pill.bottom - first.bottom]).toEqual([5, 5, 5]);
     await expect(captionOf(canvasElement)).toBeNull();
-    await moveTo(canvasElement, 1);
+    await moveTo(discs[0] as HTMLElement, 1);
     await moveTo(discs[0] as HTMLElement, 2);
     await userEvent.click(await c.findByRole("button", { name: "Arrêter" }));
     await expect(state.onAgentTool).toHaveBeenCalledWith("mail", "stop");
