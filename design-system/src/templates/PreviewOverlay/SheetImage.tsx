@@ -9,8 +9,13 @@ import { useMessages } from "../../provider/SocleProvider";
 /** L'image montrée : sans `src`, l'app la lit encore ; `status: "error"` et `onRetry` disent un échec. */
 export type PreviewOverlayImage = Omit<ImageSource, "caption">;
 
+interface SheetImageProps extends PreviewOverlayImage {
+  /** Taille réelle, connue quand l'image est lue. */
+  onSize?: (width: number, height: number) => void;
+}
+
 /** L'image à la largeur de la feuille, jamais agrandie au-delà de sa taille : chargement, image, ou échec. */
-function SheetImageView({ src, alt, status, onRetry }: PreviewOverlayImage) {
+function SheetImageView({ src, alt, status, onRetry, onSize }: SheetImageProps) {
   const m = useMessages();
   const [failedSrc, setFailedSrc] = useState<string>();
   const [attempt, setAttempt] = useState(0);
@@ -49,6 +54,7 @@ function SheetImageView({ src, alt, status, onRetry }: PreviewOverlayImage) {
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailedSrc(src)}
+      onLoad={onSize && ((event) => onSize(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight))}
       data-image-state="ready"
       className="mx-auto block h-auto max-w-full"
     />
@@ -56,5 +62,5 @@ function SheetImageView({ src, alt, status, onRetry }: PreviewOverlayImage) {
 }
 
 /** L'image d'une feuille : chargement, image, ou échec avec « Réessayer ». */
-export const SheetImage: MemoExoticComponent<(props: PreviewOverlayImage) => ReactNode> = memo(SheetImageView);
+export const SheetImage: MemoExoticComponent<(props: SheetImageProps) => ReactNode> = memo(SheetImageView);
 SheetImage.displayName = "SheetImage";

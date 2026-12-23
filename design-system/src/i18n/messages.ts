@@ -827,6 +827,19 @@ export interface SocleMessages {
   overlaySources: string;
   /** Pied de la feuille : « Sources : a · b ». */
   overlaySourcesLine: (label: string, items: string) => string;
+  /* PreviewOverlay, en-tête d'un message (D-867) */
+  sheetFrom: string;
+  sheetTo: string;
+  sheetCc: string;
+  sheetBcc: string;
+  /** Bouton qui montre les adresses des destinataires. */
+  sheetAddresses: string;
+  /** Petite ligne d'un message reçu : « à Paul Morel, Inès Caron ». */
+  sheetRecipients: (names: string) => string;
+  /** « + 2 en copie ». */
+  sheetCopies: (count: number) => string;
+  sheetEarlier: string;
+  sheetItems: string;
   /* PlanTracker (D-610) */
   /** Ligne repliée, pour les lecteurs d'écran : « Étape 2 sur 5 : Clarifier la demande ». */
   planStep: (rank: number, total: number, label: string) => string;
@@ -1615,6 +1628,15 @@ export const frenchMessages: SocleMessages = {
   markSource: (source) => `repris de : ${source}`,
   overlaySources: "Sources",
   overlaySourcesLine: (label, items) => `${label} : ${items}`,
+  sheetFrom: "De",
+  sheetTo: "À",
+  sheetCc: "Copie",
+  sheetBcc: "Copie cachée",
+  sheetAddresses: "Adresses",
+  sheetRecipients: (names) => `à ${names}`,
+  sheetCopies: (count) => `+ ${num(count)} en copie`,
+  sheetEarlier: "Messages précédents",
+  sheetItems: "Contenus à lire",
   planStep: (rank, total, label) => `Étape ${num(rank)} sur ${num(total)} : ${label}`,
   planSteps: "Étapes du plan",
   planPending: "À faire",

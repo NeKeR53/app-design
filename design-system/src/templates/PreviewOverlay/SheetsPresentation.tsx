@@ -5,10 +5,9 @@
  * PreviewOverlay.spec.md.
  */
 import { type KeyboardEvent, type MemoExoticComponent, memo, type ReactNode, useEffect, useRef, useState } from "react";
-import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
-import { useMessages } from "../../provider/SocleProvider";
-import type { PreviewSheet } from "./PreviewSheets";
-import { SheetImage } from "./SheetImage";
+import type { PreviewSheet } from "./sheetTypes";
+import { isPhoto, SheetPhoto } from "./SheetPhoto";
+import { scrollFront } from "./scrollFront";
 
 /** Vignettes montées dans la bande : au-delà, elle glisse avec l'élément de devant. */
 const STRIP = 13;
@@ -20,9 +19,6 @@ function stripWindow(count: number, front: number): [number, number] {
   const from = Math.max(0, Math.min(front - Math.floor(STRIP / 2), count - STRIP));
   return [from, Math.min(count, from + STRIP)];
 }
-
-/** Une image seule, sans texte : elle se montre nue, entière, aussi grande que la place le permet. */
-const isPhoto = (sheet: PreviewSheet) => sheet.image !== undefined && sheet.children == null && !sheet.sources?.items.length;
 
 function Thumb({
   sheet,
@@ -49,30 +45,6 @@ function Thumb({
       </span>
       <span className="socle-present-thumb-number">{index + 1}</span>
     </li>
-  );
-}
-
-function Photo({ sheet, position, count }: { sheet: PreviewSheet; position: number; count: number }) {
-  const m = useMessages();
-  const image = sheet.image;
-  if (!image) return null;
-  const ready = image.src !== undefined && image.status !== "loading" && image.status !== "error";
-  return (
-    <figure aria-label={sheet.title} aria-posinset={position} aria-setsize={count} data-place="front" className="socle-present-photo m-0">
-      {ready ? (
-        <SheetImage {...image} />
-      ) : image.status === "error" ? (
-        <div className="socle-present-box socle-box border border-solid border-line bg-surface-raised text-fg">
-          <SheetImage {...image} />
-        </div>
-      ) : (
-        <div className="socle-present-box">
-          <SkeletonGroup label={m.imageLoading(image.alt)}>
-            <Skeleton shape="rect" width="100%" height="100%" />
-          </SkeletonGroup>
-        </div>
-      )}
-    </figure>
   );
 }
 
@@ -125,11 +97,7 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
       const rank = Number(typed.digits);
       if (event.timeStamp - typed.at < TYPED_MS && rank >= 1 && rank <= count) go(rank - 1);
     } else if (key === "ArrowDown" || key === "ArrowUp" || key === "PageDown" || key === "PageUp") {
-      const shown = event.currentTarget.querySelector('[data-place="front"]');
-      if (!shown || shown.scrollHeight <= shown.clientHeight) return;
-      event.preventDefault();
-      const step = key.startsWith("Page") ? shown.clientHeight * 0.9 : 56;
-      shown.scrollBy({ top: key.endsWith("Down") ? step : -step });
+      scrollFront(event);
     }
   };
   const [from, to] = stripWindow(count, front);
@@ -172,8 +140,8 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
         <span className="truncate">{sheet.title}</span>
         {sheet.caption && <span className="truncate text-fg-2">{sheet.caption}</span>}
       </p>
-      <div className="socle-present-stage" onClick={(event) => event.target === event.currentTarget && onDismiss?.()}>
-        {isPhoto(sheet) ? <Photo key={sheet.id} sheet={sheet} position={front + 1} count={count} /> : renderSheet(sheet, front + 1)}
+      <div className="socle-present-stage" onClick={(event) => !(event.target as Element).closest(".socle-sheet, .socle-present-frame, .socle-present-box") && onDismiss?.()}>
+        {isPhoto(sheet) ? <SheetPhoto key={sheet.id} sheet={sheet} position={front + 1} count={count} hasName={false} /> : renderSheet(sheet, front + 1)}
       </div>
     </div>
   );

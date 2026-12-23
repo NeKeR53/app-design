@@ -1,5 +1,5 @@
 /*
- * Companion (D-728 à D-733, D-868) : l'assistant près de l'heure. Cotes, courbes et durées de la maquette validée le
+ * Companion (D-728 à D-733, D-871) : l'assistant près de l'heure. Cotes, courbes et durées de la maquette validée le
  * 2026-12-22. Unités en px : la barre du système ne suit pas la taille du texte de l'app.
  */
 :root {
@@ -128,7 +128,7 @@
 /* Il a quelque chose à dire, chez lui dans la barre : le même anneau, plein et fixe. */
 .socle-cp-told::after { content: ""; position: absolute; inset: -3.5px; border-radius: 33%; border: 2px solid var(--accent); }
 
-/* ---------- Chez lui dans la barre des tâches (D-868) : son visage et son équipe restent là, sans animation ---------- */
+/* ---------- Chez lui dans la barre des tâches (D-871) : son visage et son équipe restent là, sans animation ---------- */
 .socle-cp-home { position: absolute; transition: left 0.5s var(--cp-ease), top 0.5s var(--cp-ease); }
 .socle-cp-agent[data-home] {
   animation-fill-mode: backwards;

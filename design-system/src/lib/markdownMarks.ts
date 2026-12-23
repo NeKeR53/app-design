@@ -1,0 +1,110 @@
+/*
+ * Surligne des passages dans un texte Markdown déjà lu (D-870), sans toucher à sa mise en forme. Un passage peut
+ * traverser du gras ou un lien : chacun de ses morceaux est surligné. Il s'arrête à la fin d'un bloc.
+ */
+
+/** Un passage à surligner, à sa première place. */
+export interface MarkdownMark {
+  text: string;
+  /** D'où il vient : lu par les lecteurs d'écran (`Mark`). */
+  source?: string;
+}
+
+interface HastText {
+  type: "text";
+  value: string;
+}
+interface HastElement {
+  type: string;
+  tagName?: string;
+  properties?: Record<string, unknown>;
+  children?: HastNode[];
+}
+type HastNode = HastText | HastElement;
+
+const isText = (node: HastNode): node is HastText => node.type === "text";
+/** Éléments dans une ligne : ils ne coupent pas un passage. */
+const INLINE = new Set(["strong", "em", "del", "a", "code", "span"]);
+
+/** Le texte tel qu'il se lit : sans signes de mise en forme, une espace entre les mots. */
+const readable = (text: string) =>
+  text
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\*\*|__|~~|`/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** Extension rehype : `marks` devient des éléments `mark`, une fois chacun. */
+export function rehypeMarks(marks: readonly MarkdownMark[]) {
+  return (root: HastElement) => {
+    // Chaque caractère lu et sa place. Un saut de bloc ne se trouve dans aucun passage.
+    let text = "";
+    const at: { node: HastText; offset: number }[] = [];
+    const push = (char: string, node: HastText, offset: number) => {
+      text += char;
+      at.push({ node, offset });
+    };
+    let last: HastText = { type: "text", value: "" };
+    const walk = (node: HastNode) => {
+      if (isText(node)) {
+        last = node;
+        for (let offset = 0; offset < node.value.length; offset++) {
+          const char = node.value[offset] as string;
+          if (!/\s/.test(char)) push(char, node, offset);
+          else if (!/[ \n]$/.test(text)) push(" ", node, offset);
+        }
+        return;
+      }
+      if (node.tagName === "br") {
+        if (!/[ \n]$/.test(text)) push(" ", last, last.value.length);
+        return;
+      }
+      for (const child of node.children ?? []) walk(child);
+      if (!INLINE.has(node.tagName ?? "") && !text.endsWith("\n")) push("\n", last, last.value.length);
+    };
+    walk(root);
+
+    const cuts = new Map<HastText, { from: number; to: number; source: string | undefined }[]>();
+    const taken = new Set<number>();
+    for (const mark of marks) {
+      const wanted = readable(mark.text);
+      if (!wanted) continue;
+      let start = text.indexOf(wanted);
+      while (start >= 0 && taken.has(start)) start = text.indexOf(wanted, start + 1);
+      if (start < 0) continue;
+      for (let index = start; index < start + wanted.length; index++) {
+        taken.add(index);
+        const { node, offset } = at[index] as { node: HastText; offset: number };
+        if (offset >= node.value.length) continue;
+        const list = cuts.get(node) ?? [];
+        const open = list.at(-1);
+        // Les espaces doublées de la source restent dans le même morceau.
+        if (open && index > start && open.source === mark.source && !node.value.slice(open.to, offset).trim()) open.to = offset + 1;
+        else list.push({ from: offset, to: offset + 1, source: mark.source });
+        cuts.set(node, list);
+      }
+    }
+    if (cuts.size === 0) return;
+
+    const split = (parent: HastElement) => {
+      parent.children = (parent.children ?? []).flatMap((child): HastNode[] => {
+        if (!isText(child)) {
+          split(child);
+          return [child];
+        }
+        const list = cuts.get(child)?.sort((a, b) => a.from - b.from);
+        if (!list) return [child];
+        const parts: HastNode[] = [];
+        let cursor = 0;
+        for (const { from, to, source } of list) {
+          if (from > cursor) parts.push({ type: "text", value: child.value.slice(cursor, from) });
+          parts.push({ type: "element", tagName: "mark", properties: source ? { title: source } : {}, children: [{ type: "text", value: child.value.slice(from, to) }] });
+          cursor = to;
+        }
+        if (cursor < child.value.length) parts.push({ type: "text", value: child.value.slice(cursor) });
+        return parts;
+      });
+    };
+    split(root);
+  };
+}

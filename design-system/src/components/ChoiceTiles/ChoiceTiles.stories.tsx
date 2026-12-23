@@ -34,7 +34,7 @@ const rights = [
 
 const changed = fn();
 
-/** Où vit l'assistant : près de l'heure, ou avec les applications (D-868). */
+/** Où vit l'assistant : près de l'heure, ou avec les applications (D-871). */
 export const BarreDesTaches: Story = {
   args: {
     label: "L'assistant vit",

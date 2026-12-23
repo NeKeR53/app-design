@@ -660,7 +660,7 @@ export const EnregistrementHorsBarreMac: Story = {
   },
 };
 
-/* ---------- Chez lui dans la barre des tâches (D-868) ---------- */
+/* ---------- Chez lui dans la barre des tâches (D-871) ---------- */
 const home: CompanionPlace = { ...windows, home: { step: 39 } };
 const team = { agents, onAgent: fn(), onAgentTool: fn() };
 const homeOf = (root: HTMLElement) => root.querySelector(".socle-cp-home") as HTMLElement;

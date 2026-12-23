@@ -10,11 +10,15 @@ import { Code } from "../Code/Code";
 import { Separator } from "../Separator/Separator";
 import { IconButton } from "../IconButton/IconButton";
 import { Link } from "../Link/Link";
+import { Mark } from "../Mark/Mark";
 import { Check, Copy } from "../../icons";
 import { cx, nativeFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { codeRendererFor } from "../../lib/codeRenderers";
 import { splitMarkdownBlocks } from "../../lib/markdownBlocks";
+import { type MarkdownMark, rehypeMarks } from "../../lib/markdownMarks";
+
+export type { MarkdownMark } from "../../lib/markdownMarks";
 
 export type MarkdownHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -29,6 +33,8 @@ export interface MarkdownProps {
   renderImage?: (src: string, alt: string) => ReactNode;
   /** Rendu propre d'un bloc de code d'un langage (un schéma) ; `undefined` garde le bloc (D-304). */
   renderCode?: (language: string, text: string) => ReactNode | undefined;
+  /** Passages repris d'une source, surlignés (`Mark`) dans le texte mis en forme, à leur première place (D-870). */
+  marks?: readonly MarkdownMark[];
 }
 
 /** Extensions de lecture : GFM seulement (D-309). */
@@ -211,6 +217,8 @@ const components: Components = {
     <td className={cx("border-b border-line px-2.5 py-1.5 align-top", alignClass(style?.textAlign))}>{content}</td>
   ),
   img: Image,
+  // Seul `marks` crée cet élément (D-870) : le HTML du texte est ignoré.
+  mark: ({ children: content, title }) => <Mark {...(title ? { source: title } : {})}>{String(content ?? "")}</Mark>,
 };
 
 /**
@@ -257,8 +265,13 @@ const Block = memo(function Block({ text }: { text: string }) {
   return readBlock(text);
 });
 
+/** Le texte entier avec ses passages surlignés : un passage se cherche dans tout le texte, sans la mémoire des blocs (D-870). */
+const Marked = memo(function Marked({ text, marks }: { text: string; marks: readonly MarkdownMark[] }) {
+  return ReactMarkdown({ children: text, remarkPlugins: plugins, rehypePlugins: [[rehypeMarks, marks]], components, skipHtml: true });
+});
+
 /** Texte Markdown avec la typographie de Socle (D-301). Le HTML écrit dans le texte est ignoré (D-303). */
-export const Markdown = memo(function Markdown({ children, headingLevel = 2, onLinkPress, renderImage, renderCode }: MarkdownProps) {
+export const Markdown = memo(function Markdown({ children, headingLevel = 2, onLinkPress, renderImage, renderCode, marks }: MarkdownProps) {
   const rendering = useMemo<Rendering>(() => ({ headingLevel, renderImage, renderCode }), [headingLevel, renderImage, renderCode]);
   const blocks = useMemo(() => splitMarkdownBlocks(children), [children]);
 
@@ -286,13 +299,17 @@ export const Markdown = memo(function Markdown({ children, headingLevel = 2, onL
   return (
     <RenderingContext.Provider value={rendering}>
       <div ref={root} className="socle-box min-w-0 font-sans text-md leading-[1.6] [overflow-wrap:anywhere] text-fg [&>:first-child]:mt-0 [&>:last-child]:mb-0">
-        {blocks.map((text, index) => (
-          // Un bloc garde sa place : pendant l'écriture, le texte ne fait que s'allonger.
-          <Fragment key={index}>
-            {index > 0 && "\n"}
-            <Block text={text} />
-          </Fragment>
-        ))}
+        {marks && marks.length > 0 ? (
+          <Marked text={children} marks={marks} />
+        ) : (
+          blocks.map((text, index) => (
+            // Un bloc garde sa place : pendant l'écriture, le texte ne fait que s'allonger.
+            <Fragment key={index}>
+              {index > 0 && "\n"}
+              <Block text={text} />
+            </Fragment>
+          ))
+        )}
       </div>
     </RenderingContext.Provider>
   );

@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "9.7.1";
+export const SOCLE_VERSION = "9.8.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -149,7 +149,7 @@ export { SettingsPage } from "./templates/SettingsPage/SettingsPage";
 export { WindowFrame } from "./templates/WindowFrame/WindowFrame";
 export type { WindowFrameProps } from "./templates/WindowFrame/WindowFrame";
 export { PreviewOverlay } from "./templates/PreviewOverlay/PreviewOverlay";
-export type { PreviewOverlayProps, PreviewOverlayField, PreviewOverlayImage, PreviewSheet, PreviewSheetsProps } from "./templates/PreviewOverlay/PreviewOverlay";
+export type { PreviewOverlayProps, PreviewOverlayField, PreviewOverlayImage, PreviewSheet, PreviewSheetsProps, SheetEarlier, SheetExtra, SheetFile, SheetMessage, SheetPerson } from "./templates/PreviewOverlay/PreviewOverlay";
 export type {
   SettingsPageProps,
   SettingsGroup,

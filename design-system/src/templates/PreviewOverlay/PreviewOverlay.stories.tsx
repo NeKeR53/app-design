@@ -19,7 +19,7 @@ const meta: Meta<typeof PreviewOverlay> = {
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story) => (
-      <div className="relative h-[640px] overflow-hidden bg-[linear-gradient(135deg,#5b7fa6,#8fa9c4_45%,#c9b79c)]">
+      <div className="relative h-screen min-h-[640px] overflow-hidden bg-[linear-gradient(135deg,#5b7fa6,#8fa9c4_45%,#c9b79c)]">
         <div className="absolute inset-0 backdrop-blur-md" />
         <div className="absolute inset-0 [transform:translateZ(0)]">{Story()}</div>
       </div>
@@ -205,6 +205,53 @@ const REPONSE: PreviewSheet = {
     </Stack>
   ),
 };
+/** Un courriel reçu, avec son en-tête, ses copies, une pièce jointe, la signature repliée et deux messages précédents. */
+const RECU: PreviewSheet = {
+  id: "recu",
+  title: "RE: Devis 2026-118",
+  excerpt: "C'est bon pour nous. Deux points à régler avant la signature.",
+  message: {
+    from: { name: "Claire Fournier", address: "claire.fournier@ateliervega.example" },
+    to: [{ name: "Alexandre Dubois" }, { name: "Paul Morel" }],
+    cc: [{ name: "Nadia Benali" }, { name: "Compta" }],
+    date: "09:31",
+    details: [
+      { label: "De", value: "Claire Fournier <claire.fournier@ateliervega.example>" },
+      { label: "Cc", value: "Nadia Benali <nadia.benali@ateliervega.example>, Compta <compta@ateliervega.example>" },
+    ],
+  },
+  children: <Text>C'est bon pour nous. Deux points à régler avant la signature.</Text>,
+  extras: [{ id: "signature", label: "Signature et mentions", children: <Text>Responsable achats, Atelier Vega</Text> }],
+  earlier: [
+    { id: "m2", author: "Alexandre Dubois", date: "22 déc. 18:04", excerpt: "Voici la version 3 du devis.", children: <Text>Voici la version 3 du devis, avec la maintenance à part.</Text> },
+    { id: "m1", author: "Paul Morel", date: "22 déc. 11:20", excerpt: "Il manque une ligne.", children: <Text>Il manque la ligne « maintenance ».</Text> },
+  ],
+  files: [{ name: "Devis 2026-118 v3.pdf", size: "184 Ko" }],
+};
+/** La réponse préparée, pas encore partie. */
+const A_ENVOYER: PreviewSheet = {
+  id: "a-envoyer",
+  title: "Re : Devis 2026-118",
+  message: {
+    isDraft: true,
+    to: [{ name: "Claire Fournier", address: "claire.fournier@ateliervega.example" }],
+    cc: [{ name: "Nadia Benali", address: "nadia.benali@ateliervega.example" }],
+    bcc: [{ name: "Karim Haddad", address: "karim@inconnu.example", isAddressShown: true }],
+  },
+  children: (
+    <Stack gap={12}>
+      {Array.from({ length: 24 }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: paragraphes factices.
+        <Text key={i}>Paragraphe {i + 1} : la remise de 15 % s'applique à la maintenance.</Text>
+      ))}
+    </Stack>
+  ),
+  files: [
+    { name: "Devis 2026-118 version 4, avec la maintenance.pdf", size: "186 Ko" },
+    { name: "Planning janvier.xlsx", size: "24 Ko" },
+  ],
+};
+
 const AGENDA: PreviewSheet = { id: "agenda", caption: "Votre calendrier", title: "Mardi 22 décembre", children: <Text>9:00 Point d'équipe</Text> };
 const TICKETS: PreviewSheet[] = ["PORT-214", "PORT-187", "PORT-221"].map((id) => ({
   id,
@@ -248,6 +295,109 @@ export const DeuxFeuilles: Story = {
     await expect(b.left).toBeGreaterThan(a.right);
     await expect(Math.abs(a.width - b.width)).toBeLessThan(1);
     await waitFor(() => expect(within(canvasElement).queryByRole("button")).toBeNull());
+  },
+};
+
+/** Un message reçu : qui, quand, « + 2 en copie » ; l'en-tête, la signature et les messages précédents s'ouvrent sur place (D-867). */
+export const Message: Story = {
+  render: () => <Feuilles sheets={[RECU]} />,
+  play: async ({ canvasElement }) => {
+    fermer.mockClear();
+    const c = within(canvasElement);
+    await waitFor(() => expect(c.getByText("à Alexandre Dubois, Paul Morel · + 2 en copie")).toBeVisible());
+    await waitFor(() => expect(c.getByText("Devis 2026-118 v3.pdf")).toBeVisible());
+    // Ce qui est replié n'est pas monté.
+    await expect(c.queryByText(/nadia\.benali@/)).toBeNull();
+    await expect(c.queryByText("Responsable achats, Atelier Vega")).toBeNull();
+    for (const button of c.getAllByRole("button")) await expect(button).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(c.getByRole("button", { name: /Claire Fournier/ }));
+    await waitFor(() => expect(c.getByText(/nadia\.benali@/)).toBeVisible());
+    await userEvent.click(c.getByRole("button", { name: "Signature et mentions" }));
+    await waitFor(() => expect(c.getByText("Responsable achats, Atelier Vega")).toBeVisible());
+    const earlier = within(c.getByRole("list", { name: "Messages précédents" }));
+    await expect(earlier.getAllByRole("listitem")).toHaveLength(2);
+    await userEvent.click(earlier.getByRole("button", { name: /Paul Morel/ }));
+    await waitFor(() => expect(c.getByText("Il manque la ligne « maintenance ».")).toBeVisible());
+    // Déplier ne ferme pas le calque ; Échap le ferme.
+    await expect(fermer).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    await expect(fermer).toHaveBeenCalledOnce();
+  },
+};
+
+/** Un message à envoyer : chaque destinataire et chaque pièce jointe restent visibles ; le reste défile, et s'efface en bas (D-867). */
+export const MessageAEnvoyer: Story = {
+  render: () => <Feuilles sheets={[A_ENVOYER]} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const root = canvasElement.querySelector(".socle-sheets") as HTMLElement;
+    const inside = (el: Element) => el.getBoundingClientRect().bottom <= root.getBoundingClientRect().bottom && el.getBoundingClientRect().top >= root.getBoundingClientRect().top;
+    for (const text of ["Claire Fournier", "Nadia Benali", "Karim Haddad", "karim@inconnu.example", "Copie cachée", "Planning janvier.xlsx"]) await waitFor(() => expect(inside(c.getByText(text)), text).toBe(true));
+    const file = c.getByText("Devis 2026-118 version 4, avec la maintenance.pdf");
+    await expect(file.scrollWidth).toBeLessThanOrEqual(file.clientWidth + 1);
+    const zone = canvasElement.querySelector("[data-sheet-scroll]") as HTMLElement;
+    await waitFor(() => expect(zone).toHaveAttribute("data-goes-on"));
+    zone.scrollTo({ top: zone.scrollHeight });
+    await waitFor(() => expect(zone).not.toHaveAttribute("data-goes-on"));
+    await expect(c.queryByText("claire.fournier@ateliervega.example")).toBeNull();
+    await userEvent.click(c.getByRole("button", { name: "Adresses" }));
+    await waitFor(() => expect(c.getByText("claire.fournier@ateliervega.example")).toBeVisible());
+  },
+};
+
+/** Une réponse à juger, au centre ; le message reçu tient sur une ligne et s'ouvre à côté (D-868). */
+export const Rappel: Story = {
+  render: () => <Feuilles sheets={[RECU, A_ENVOYER]} arrangement="recall" mainId="a-envoyer" frontId="a-envoyer" />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const line = c.getByRole("button", { name: /Claire Fournier.*C'est bon pour nous/ });
+    await expect(line).toHaveAttribute("aria-expanded", "false");
+    await expect(c.queryByRole("article", { name: "RE: Devis 2026-118" })).toBeNull();
+    const alone = c.getByRole("article", { name: "Re : Devis 2026-118" }).getBoundingClientRect();
+    const { width } = alone;
+    // Seul, le contenu à juger est au centre.
+    await expect(Math.abs(alone.left + width / 2 - document.documentElement.clientWidth / 2)).toBeLessThan(1);
+    await userEvent.click(line);
+    const mail = await c.findByRole("article", { name: "RE: Devis 2026-118" });
+    const reply = c.getByRole("article", { name: "Re : Devis 2026-118" });
+    await waitFor(() => expect(reply.getBoundingClientRect().left).toBeGreaterThan(mail.getBoundingClientRect().right));
+    await expect(reply.getBoundingClientRect().width).toBeLessThanOrEqual(width + 1);
+    await userEvent.click(line);
+    await expect(c.queryByRole("article", { name: "RE: Devis 2026-118" })).toBeNull();
+    // Le clavier : gauche ouvre, droite referme, sans boucle.
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+    await expect(line).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await expect(line).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** Une suite de textes : la liste à gauche, un seul contenu à droite ; la feuille ne change pas de taille (D-869). */
+export const Liste: Story = {
+  render: () => <Feuilles sheets={[RECU, ...Array.from({ length: 30 }, (_, i) => ({ ...(TICKETS[i % 3] as PreviewSheet), id: `t${i}`, title: `Ticket ${i + 1}` }))]} arrangement="list" />,
+  play: async ({ canvasElement }) => {
+    fermer.mockClear();
+    const c = within(canvasElement);
+    const list = c.getByRole("list", { name: "Contenus à lire" });
+    const reading = () => c.getByRole("article").getAttribute("aria-label");
+    const size = () => (canvasElement.querySelector(".socle-sheet-list") as HTMLElement).getBoundingClientRect().height;
+    const before = size();
+    const box = (canvasElement.querySelector(".socle-sheet-list") as HTMLElement).getBoundingClientRect();
+    await expect(Math.abs(box.left + box.width / 2 - document.documentElement.clientWidth / 2)).toBeLessThan(1);
+    await expect(reading()).toBe(RECU.title);
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await expect(reading()).toBe("Ticket 2");
+    await expect(size()).toBe(before);
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}");
+    await expect(reading()).toBe(RECU.title);
+    // La ligne du contenu lu reste visible dans une longue liste.
+    for (let i = 0; i < 31; i++) await userEvent.keyboard("{ArrowRight}");
+    await expect(reading()).toBe("Ticket 30");
+    const row = within(list).getByRole("button", { current: true });
+    await waitFor(() => expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(list.getBoundingClientRect().bottom + 1));
+    await userEvent.click(within(list).getByRole("button", { name: /Ticket 29/ }));
+    await expect(reading()).toBe("Ticket 29");
+    await expect(fermer).not.toHaveBeenCalled();
   },
 };
 
@@ -307,6 +457,44 @@ const ALBUM: PreviewSheet[] = [
   caption: index < 8 ? "samedi" : "dimanche",
   image: { alt: title, src: photo(index, index === 5) },
 }));
+
+/** Une image seule : entière, sans cadre, son nom dessous. Une page très haute garde sa largeur et défile (D-867). */
+export const ImageSeule: Story = {
+  render: () => <Feuilles sheets={[ALBUM[5] as PreviewSheet]} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const root = canvasElement.querySelector(".socle-sheets") as HTMLElement;
+    const img = await c.findByRole("img", { name: "La cascade" });
+    await waitFor(() => expect(img.getBoundingClientRect().height).toBeGreaterThan(200));
+    const box = img.getBoundingClientRect();
+    await expect(box.bottom).toBeLessThan(root.getBoundingClientRect().bottom - 64);
+    await expect(Math.abs(box.width / box.height - 400 / 600)).toBeLessThan(0.02);
+    await waitFor(() => expect(c.getByText("samedi")).toBeVisible());
+  },
+};
+/** L'image se lit encore : son cadre et son nom se voient déjà, sur leur surface (la fenêtre est transparente). */
+export const ImageEnLecture: Story = {
+  render: () => <Feuilles sheets={[{ id: "photo", title: "La cascade", caption: "samedi", image: { alt: "La cascade" } }]} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await waitFor(() => expect(c.getByRole("figure", { name: "La cascade" })).toBeVisible());
+    await waitFor(() => expect(c.getByText("samedi")).toBeVisible());
+    const box = canvasElement.querySelector(".socle-present-box") as HTMLElement;
+    await expect(getComputedStyle(box).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    await waitFor(() => expect((box.querySelector("i") as HTMLElement).getBoundingClientRect().height).toBeGreaterThan(200));
+  },
+};
+const PAGE_HAUTE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="4000"><rect width="900" height="4000" fill="#f6f7f9"/><rect x="40" y="40" width="400" height="40" fill="#c9d0da"/></svg>')}`;
+export const PageHaute: Story = {
+  render: () => <Feuilles sheets={[{ id: "page", title: "Page Builds", image: { alt: "Page Builds", src: PAGE_HAUTE } }]} />,
+  play: async ({ canvasElement }) => {
+    const img = await within(canvasElement).findByRole("img", { name: "Page Builds" });
+    await waitFor(() => expect(canvasElement.querySelector("[data-tall]")).not.toBeNull());
+    await expect(img.getBoundingClientRect().width).toBeGreaterThan(600);
+    await userEvent.keyboard("{PageDown}");
+    await waitFor(() => expect((canvasElement.querySelector("[data-tall]") as HTMLElement).scrollTop).toBeGreaterThan(100));
+  },
+};
 
 const label = (canvas: HTMLElement) => canvas.querySelector(".socle-present-label b")?.textContent;
 
