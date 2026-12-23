@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.6.1] — 2026-12-23
+
+### Corrigé
+- `PreviewOverlay`, `present` : une petite ligne longue ne décale plus la suite vers la droite (D-866).
+
 ## [9.6.0] — 2026-12-23
 
 La réunion en direct (D-858 à D-861). Maquette validée le 2026-12-23.

@@ -6589,3 +6589,12 @@
 - Options écartées : 8 px de marge intérieure repris en marge extérieure (cinq usages, dont certains ont déjà leur marge, leur bordure ou leur cadre) ; un cadre dessiné à l'intérieur du choix (il change le dessin validé).
 - Compatibilité : correction, 9.6.0. Aucun élément ne bouge.
 - Validation : défaut vu à l'essai final d'Alfred, cause trouvée par la session Stabilité ; images dans WebKit, clair et sombre ; story `Apparence`.
+
+## D-866 — Une suite reste au centre, même avec une longue petite ligne
+- Date : 2026-12-23
+- Portée : `PreviewOverlay`, `arrangement="present"`
+- Décision : la colonne de la grille ne dépasse jamais la fenêtre (`minmax(0, 1fr)`). L'étiquette se coupe.
+- Raison : une petite ligne longue élargissait la colonne ; la feuille partait à droite.
+- Mesure, dans WebKit, avec 18 courriels : 100 px d'écart sur 1 440 × 900, 64 sur 1 512 × 982, 180 sur 1 280 × 720 ; 0 après.
+- Compatibilité : correction, 9.6.1.
+- Validation : défaut vu par l'utilisateur dans Alfred ; story `PresentationLongue`.
