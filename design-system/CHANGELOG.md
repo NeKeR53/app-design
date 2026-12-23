@@ -4,6 +4,15 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [7.16.0] — 2026-12-23
+
+### Changé
+- `Companion` : tout est en carré arrondi, comme l'application : avatars, visage, pastille, bulle, réponses, phrase d'un agent. L'anneau de travail suit ce contour (D-734). Aucune option ne change.
+
+### Corrigé
+- `Companion` : la pastille se déroule depuis l'icône dès la première phrase, et s'efface en fondu à la fin. Avant, elle apparaissait et disparaissait d'un coup.
+- `Companion` : la pastille se resserre quand « Annuler » disparaît.
+
 ## [7.15.1] — 2026-12-23
 
 ### Corrigé
