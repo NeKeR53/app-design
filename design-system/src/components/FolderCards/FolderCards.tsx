@@ -1,5 +1,5 @@
 /*
- * Des dossiers qu'on ouvre, dessinés. Spec : FolderCards.spec.md. Décision : D-848.
+ * Des dossiers qu'on ouvre, dessinés. Spec : FolderCards.spec.md. Décisions : D-848, D-863.
  */
 import { memo, type MemoExoticComponent, type ReactNode } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
@@ -38,17 +38,18 @@ export interface FolderCardsProps {
 
 const MAX_CONTENTS = 5;
 
+/** `pt-4` : la place de l'onglet et de l'anneau. En marge du bouton, elle s'annulait dans une pile (D-863). */
 function FolderView({ folder: f }: { folder: FolderCard }) {
   const m = useMessages();
   const { onRename } = f;
   return (
-    <li data-folder={f.id} {...(f.isCurrent ? { "data-current": "" } : {})} className="flex min-w-0 flex-col gap-3">
+    <li data-folder={f.id} {...(f.isCurrent ? { "data-current": "" } : {})} className="flex min-w-0 flex-col gap-3 pt-4">
       <RACButton
         aria-label={f.isCurrent ? `${f.label}, ${m.folderCurrent}` : m.folderOpen(f.label)}
         onPress={f.onOpen}
         data-hue={f.hue}
         {...hueStyle(f.hue)}
-        className={cx(buttonReset, "socle-folder relative mt-3 flex h-33 w-full cursor-default items-end p-4", focusRing)}
+        className={cx(buttonReset, "socle-folder relative flex h-33 w-full cursor-default items-end p-4", focusRing)}
       >
         {f.contents && <ThingRow things={f.contents.slice(0, MAX_CONTENTS)} size={24} describe={m.folderContents} />}
       </RACButton>
@@ -82,7 +83,7 @@ Folder.displayName = "FolderCards.Folder";
 
 function FolderCardsView({ label, folders }: FolderCardsProps) {
   return (
-    <ul aria-label={label} className="socle-box m-0 grid w-full min-w-0 list-none grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))] gap-x-6 gap-y-7 p-0 font-sans text-md text-fg">
+    <ul aria-label={label} className="socle-box m-0 grid w-full min-w-0 list-none grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))] gap-x-6 gap-y-6 p-0 font-sans text-md text-fg">
       {folders.map((f) => (
         <Folder key={f.id} folder={f} />
       ))}

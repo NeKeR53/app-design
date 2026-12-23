@@ -6520,3 +6520,14 @@
 - Options écartées : des lignes plus hautes dans `SortableList` (toutes les listes changent pour une tuile) ; une tuile réduite seulement dans une liste (deux tailles pour le même objet).
 - Compatibilité : correction, 9.5.2. La hauteur et la largeur prises ne changent pas. Les numéros D-858 à D-861 sont ceux de la réunion en direct (9.6.0).
 - Validation : défaut vu par la session Alfred des Réglages, image à l'appui ; choix socle-ui délégués par l'utilisateur ; stories `TuileDUnElement`, `TuilesDansUneListe`.
+
+## D-863 — L'anneau suit la forme du dossier
+- Date : 2026-12-23
+- Portée : `FolderCards`
+- Décision :
+  - L'anneau du dossier ouvert fait le tour du corps et de l'onglet, d'un seul trait.
+  - La carte réserve en haut la place de l'onglet et de l'anneau.
+- Raison : l'anneau croisait l'onglet, et une zone qui défile coupait l'onglet de la première rangée. La marge prévue pour lui s'annulait dans une pile (D-560).
+- Options écartées : l'anneau sur le corps seul (l'onglet semble alors ne pas être au dossier) ; un dessin SVG (sa largeur suit la grille, il faudrait la mesurer).
+- Compatibilité : correction. Un dossier descend de 16 px dans sa carte ; l'écart entre deux rangées passe de 28 à 24 px.
+- Validation : défaut vu par la session Alfred des Réglages, images à l'appui ; choix socle-ui délégués par l'utilisateur ; story `ParDefaut`.

@@ -4,6 +4,9 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+### Corrigé
+- `FolderCards` : l'anneau du dossier ouvert suit le contour entier, onglet compris. L'onglet de la première rangée n'est plus coupé (D-863).
+
 ## [9.5.2] — 2026-12-23
 
 ### Corrigé
