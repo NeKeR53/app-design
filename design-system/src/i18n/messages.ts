@@ -545,6 +545,24 @@ export interface SocleMessages {
   jobRemove: (title: string) => string;
   jobStopping: string;
   jobPaused: string;
+  usedBy: (names: string) => string;
+  copyCommand: (command: string) => string;
+  programChecking: string;
+  programMissing: string;
+  programOutdated: (version: string, needed: string) => string;
+  programDone: string;
+  programChoose: string;
+  programChosen: string;
+  programReset: string;
+  programAbsent: string;
+  programSetup: string;
+  programUnreachable: string;
+  programSite: string;
+  folderOpen: (title: string) => string;
+  folderCurrent: string;
+  folderName: string;
+  folderContents: (names: string) => string;
+  accessRemove: (access: string, owner: string) => string;
   voicePlay: string;
   voiceStop: string;
   composerMessage: string;
@@ -1351,6 +1369,24 @@ export const frenchMessages: SocleMessages = {
   jobRemove: (t) => `Enlever ${t}`,
   jobStopping: "S'arrête",
   jobPaused: "En pause",
+  usedBy: (n) => `Utilisé par ${n}`,
+  copyCommand: (c) => `Copier ${c}`,
+  programChecking: "Vérification",
+  programMissing: "Introuvable",
+  programOutdated: (v, n) => `Version ${v}, il faut la ${n}`,
+  programDone: "C'est fait",
+  programChoose: "Choisir le programme",
+  programChosen: "choisi par vous",
+  programReset: "Reprendre celui de l'ordinateur",
+  programAbsent: "Pas encore sur cet ordinateur",
+  programSetup: "Tapez cette commande dans un terminal",
+  programUnreachable: "Ne répond pas",
+  programSite: "Ouvrir son site",
+  folderOpen: (t) => `Ouvrir ${t}`,
+  folderCurrent: "Ouvert",
+  folderName: "Nom",
+  folderContents: (n) => `Contient ${n}`,
+  accessRemove: (a, o) => `Retirer ${a} à ${o}`,
   voicePlay: "Écouter",
   voiceStop: "Arrêter la lecture",
   composerMessage: "Message",

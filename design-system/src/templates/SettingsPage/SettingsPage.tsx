@@ -19,14 +19,16 @@ import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { useTabPanelProps } from "../../components/Tabs/Tabs";
 import { TextInput } from "../../components/TextInput/TextInput";
 import { Toggle } from "../../components/Toggle/Toggle";
-import { Check, ChevronRight } from "../../icons";
+import { Check, ChevronRight, CircleAlert } from "../../icons";
 import { cx } from "../../lib/cx";
 import { SettingsZoneContext } from "../../lib/edgeZone";
+import { FilterField, useListFilter } from "../../lib/filterField";
 import { HintMark } from "../../lib/hintMark";
 import type { Hue } from "../../lib/hue";
 import { useBlocksArrival } from "../../lib/listMotion";
 import { offscreenSection } from "../../lib/offscreen";
 import { CenterMessage, RetryButton, norm } from "../../lib/results";
+import { ThingRow, type Thing } from "../../lib/thing";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
 import { useMessages, useNotify, useStoredState } from "../../provider/SocleProvider";
 import { ChecksRow, ChoiceRow, LevelRow, PlaceRow, SelectsRow, SliderRow } from "./choiceRows";
@@ -111,6 +113,18 @@ export interface ItemSetting extends SettingBase {
   icon?: ReactNode;
   /** Teinte de la tuile, en couleur `tinted` (D-466, D-676). Sans elle, la tuile reste neutre. */
   hue?: Hue;
+  /** Ce qui le distingue d'un autre du même nom, à sa suite, en plus pâle : « Personnel » (D-846). */
+  detail?: string;
+  /** Ce qui s'en sert, en petites tuiles après le nom : les modules d'un compte, les agents d'un skill (D-846). */
+  usedBy?: Thing[];
+  /** Un fait court, à droite, avant les boutons : « Vérifié ce matin » (coche), « Ne répond pas » (alerte), « Équipe » (D-846). */
+  status?: { text: string; tone?: "success" | "danger" };
+  /** Le mettre en marche ou à l'arrêt, avant son nom. À l'arrêt, la ligne pâlit (D-846). */
+  toggle?: { value: boolean; onChange: Apply<boolean> };
+  /** Pourquoi il ne marche plus, sous la ligne, au-dessus de `below` (D-846). */
+  error?: string;
+  /** Sous la ligne : ce qui le répare sur place, `KeyForm` ou un `Button` (D-846). */
+  below?: ReactNode;
 }
 
 /** État d'une étape d'un parcours (D-677). */
@@ -326,6 +340,8 @@ export interface SettingsSection {
   /** Actions de la section, à droite du titre (D-113, D-206). */
   actions?: Action[];
   settings?: Setting[];
+  /** Au-delà de 12 lignes, un champ les filtre sur place : « Trouver un compte » (D-846). */
+  filterLabel?: string;
   /** Phrase affichée quand la section n'a aucune ligne (D-206). */
   emptyMessage?: string;
   /** Contenu libre sous les lignes : un composant de Socle (`Table`, `List`). */
@@ -585,6 +601,27 @@ function ActionRow({ setting, untitled }: { setting: ActionSetting; untitled: bo
   );
 }
 
+/** L'interrupteur d'un élément, avant son nom (D-846). */
+function ItemToggle({ label, toggle, isDisabled }: { label: string; toggle: NonNullable<ItemSetting["toggle"]>; isDisabled: boolean }) {
+  const [shown, apply] = useApplied(toggle.value, toggle.onChange);
+  return (
+    <Toggle hideLabel isSelected={shown} isDisabled={isDisabled} onChange={(on) => void apply(on)}>
+      {label}
+    </Toggle>
+  );
+}
+
+/** Le fait court d'un élément : une coche ou une alerte, et son texte (D-846). */
+function ItemStatus({ status }: { status: NonNullable<ItemSetting["status"]> }) {
+  return (
+    <span data-item-status={status.tone ?? "neutral"} role="status" className={cx("inline-flex items-center gap-1.5 text-sm font-normal tabular-nums", status.tone === "danger" ? "text-danger" : "text-fg-2")}>
+      {status.tone === "success" && <Check size={15} strokeWidth={2.3} className="shrink-0 text-success" />}
+      {status.tone === "danger" && <CircleAlert size={15} className="shrink-0" />}
+      {status.text}
+    </span>
+  );
+}
+
 function ItemRow({ setting, narrow, statusColumn = false }: { setting: ItemSetting; narrow: boolean; statusColumn?: boolean }) {
   const m = useMessages();
   const notify = useNotify();
@@ -610,20 +647,67 @@ function ItemRow({ setting, narrow, statusColumn = false }: { setting: ItemSetti
       }}
     />
   ) : null;
+  const { toggle, status, usedBy, detail, error, below } = setting;
+  const faded = toggle && !toggle.value && "opacity-50";
+  const tile = setting.icon && <IconTile icon={setting.icon} hue={setting.hue} size="md" />;
+  const buttons = main ? (
+    <div className="flex items-center gap-1">
+      <Button isPending={pending} isDisabled={Boolean(main.isDisabled || setting.isDisabled)} onPress={() => void run()} {...(main.disabledReason ? { disabledReason: main.disabledReason } : {})} {...(main.icon ? { icon: main.icon } : {})}>
+        {main.label}
+      </Button>
+      {bar}
+    </div>
+  ) : (
+    bar
+  );
   return (
     <Row
       setting={setting}
       narrow={narrow}
-      {...(setting.icon ? { lead: <IconTile icon={setting.icon} hue={setting.hue} size="md" /> } : {})}
+      {...(tile || toggle
+        ? {
+            lead: (
+              <>
+                {toggle && <ItemToggle label={setting.label} toggle={toggle} isDisabled={setting.isDisabled ?? false} />}
+                {tile}
+              </>
+            ),
+          }
+        : {})}
+      {...(error || below
+        ? {
+            under: (
+              // Aligné sur le nom, après la tuile.
+              <div className={cx("flex min-w-0 flex-col items-start gap-2 pb-4", Boolean(tile) && !narrow && "pl-[calc(var(--tile-md)+12px)]")}>
+                {error && (
+                  <span role="alert" className="inline-flex items-center gap-1.5 text-md text-danger">
+                    <CircleAlert size={15} className="shrink-0" />
+                    {error}
+                  </span>
+                )}
+                {below}
+              </div>
+            ),
+          }
+        : {})}
       {...(inColumn ? { status: first ? <Badge tone={first.tone ?? "neutral"}>{first.label}</Badge> : null } : {})}
       title={
         <>
-          <span>{setting.label}</span>
+          {/* Avec un interrupteur, les noms gardent une largeur : ce qui les suit s'aligne d'une ligne à l'autre. */}
+          <span className={cx(faded, toggle && usedBy && !narrow && "min-w-52")}>{setting.label}</span>
           {setting.code && <Code>{setting.code}</Code>}
+          {detail && <span className={cx("ml-1.5 text-sm font-normal text-fg-2", faded)}>{detail}</span>}
+          {usedBy && usedBy.length > 0 && (
+            <span className={cx("ml-1.5 inline-flex", faded)}>
+              <ThingRow things={usedBy} size={20} describe={m.usedBy} />
+            </span>
+          )}
         </>
       }
       below={
-        !inColumn && setting.tags?.length ? (
+        narrow && status ? (
+          <ItemStatus status={status} />
+        ) : !inColumn && setting.tags?.length ? (
           <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-sm">
             {setting.tags.map((t) => (
               <Badge key={t.label} tone={t.tone ?? "neutral"}>
@@ -634,15 +718,15 @@ function ItemRow({ setting, narrow, statusColumn = false }: { setting: ItemSetti
         ) : undefined
       }
       control={
-        main ? (
-          <div className="flex items-center gap-1">
-            <Button isPending={pending} isDisabled={Boolean(main.isDisabled || setting.isDisabled)} onPress={() => void run()} {...(main.disabledReason ? { disabledReason: main.disabledReason } : {})} {...(main.icon ? { icon: main.icon } : {})}>
-              {main.label}
-            </Button>
-            {bar}
+        status && !narrow ? (
+          <div className="flex items-center gap-2.5">
+            <span className={cx("inline-flex", faded)}>
+              <ItemStatus status={status} />
+            </span>
+            {buttons}
           </div>
         ) : (
-          bar
+          buttons
         )
       }
     />
@@ -827,15 +911,20 @@ function SkeletonLines({ widths }: { widths: number[] }) {
   );
 }
 
+/** Ce que le filtre d'une section lit d'une ligne : son nom, et ce qui la distingue. */
+const filterText = (s: Setting) => (s.type === "item" ? [s.label, s.detail, s.code].filter(Boolean).join(" ") : s.label);
+
 function Section({ section, narrow, name }: { section: SettingsSection; narrow: boolean; name: string }) {
   const m = useMessages();
   const notify = useNotify();
-  const settings = section.settings ?? [];
+  const all = section.settings ?? [];
+  const filter = useListFilter(all, section.filterLabel, filterText);
+  const settings = filter.shown;
   // Le nom de la rubrique est déjà dans la barre : la section qui le reprend ne l'écrit pas (D-810).
   const shownTitle = section.title === name ? undefined : section.title;
   const said = [norm(name), ...(section.title ? [norm(section.title)] : [])];
   const hasHead = Boolean(shownTitle || section.actions?.length);
-  const isEmpty = settings.length === 0 && section.emptyMessage && !section.content;
+  const isEmpty = all.length === 0 && section.emptyMessage && !section.content;
   return (
     <section data-section={section.id} aria-label={section.title} className={cx("flex min-w-0 flex-col gap-3.5", offscreenSection)}>
       {hasHead && (
@@ -861,6 +950,12 @@ function Section({ section, narrow, name }: { section: SettingsSection; narrow: 
         <SkeletonLines widths={[45, 60, 50]} />
       ) : (
         <>
+          {filter.field && <FilterField {...filter.field} />}
+          {filter.isEmpty && (
+            <p role="status" className="m-0 text-md text-fg-2">
+              {m.noResults}
+            </p>
+          )}
           {runsOf(settings).map((run) => {
             // Colonne d'état (D-456) : les lignes partagent les colonnes texte, état, actions.
             const inColumns = run.kind === "list" && section.statusColumn && !narrow;

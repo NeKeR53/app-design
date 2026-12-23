@@ -12,7 +12,7 @@ Ne pas l'utiliser pour :
 
 ## Anatomie
 1. `md` : tuiles de 46 px en colonnes de 168 px au moins : icône en tuile de 26 px, nom, coche en accent.
-2. `sm` : mots courts qui se suivent, avec leur coche.
+2. `sm` : mots courts qui se suivent, la coche avant le mot ; sans coche, le mot se centre dans la même largeur.
 
 ## Options
 | Option | Type | Défaut | Description |

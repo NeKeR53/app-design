@@ -4,6 +4,23 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.4.0] — 2026-12-23
+
+Les objets des Réglages (D-846 à D-850). Même maquette, validée le 2026-12-23.
+
+### Ajouté
+- Ligne `item` de `SettingsPage` : `detail`, `usedBy`, `status`, `toggle`, `error`, `below` ; `filterLabel` d'une section (D-846).
+- `KeyForm` : `autoFocus` (D-846).
+- `ProgramList`, `ProgramCards`, `CopyCommand` : un programme trouvé, trop ancien, introuvable, et ce qui le répare (D-847).
+- `FolderCards` : des dossiers dessinés, à ouvrir et à renommer (D-848).
+- `TileGrid` : des modules ou des agents par leur icône (D-849).
+- `AccessList`, `AccessChips` : ce que chaque élément peut toucher (D-850).
+- Messages `usedBy`, `copyCommand`, `program*`, `folder*`, `accessRemove`.
+
+### Changé
+- `CheckTiles` `sm` : la coche est avant le mot ; sans coche, le mot se centre dans la même largeur (D-845).
+- La recherche des Réglages distingue deux éléments du même nom par leur `detail`.
+
 ## [9.3.0] — 2026-12-23
 
 Le temps dans les Réglages (D-842 à D-845). Même maquette, validée le 2026-12-23.

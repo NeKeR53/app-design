@@ -36,7 +36,7 @@ export function settingsOf(category: SettingsCategory): FoundSetting[] {
   for (const section of category.sections) {
     const place = { section: section.id, ...(section.tab ? { tab: section.tab } : {}) };
     if (section.title) add({ id: section.id, label: section.title, ...place });
-    for (const setting of section.settings ?? []) add({ id: setting.id, label: setting.label, ...place });
+    for (const setting of section.settings ?? []) add({ id: setting.id, label: setting.type === "item" && setting.detail ? `${setting.label} · ${setting.detail}` : setting.label, ...place });
   }
   return out;
 }

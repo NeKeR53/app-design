@@ -877,6 +877,27 @@
   background-color: color-mix(in oklab, var(--hue) var(--tile-mix), var(--tile-shade));
   color: var(--tile-fg);
 }
+/* Dossier dessiné (D-848) : neutre, ou de sa teinte en couleur `tinted`. L'onglet dépasse au-dessus. */
+.socle-folder {
+  --folder: var(--fg-3);
+  border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+  background-color: color-mix(in oklab, var(--folder) 16%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--folder) 34%, var(--surface));
+  transition: background-color var(--dur-fast) var(--ease);
+}
+:root[data-socle-color="tinted"] .socle-folder[data-hue] { --folder: var(--hue); }
+.socle-folder::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 0;
+  width: 84px;
+  height: 12px;
+  border-radius: 6px 6px 0 0;
+  background-color: color-mix(in oklab, var(--folder) 34%, var(--surface));
+}
+.socle-folder[data-hovered] { background-color: color-mix(in oklab, var(--folder) 22%, var(--surface)); }
+[data-current] > .socle-folder { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-text); }
 /* Réglage trouvé par la recherche (D-826) : entouré, puis le trait s'efface. */
 [data-found] {
   border-radius: var(--radius-lg);

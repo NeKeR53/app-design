@@ -28,6 +28,7 @@ Dessous, en cas d'échec : une icône et le message, en `--danger`.
 | `onSubmit` | `(key: string) => unknown` | — (obligatoire) | Essaie et garde la clé, sans les espaces autour. Une promesse montre l'attente ; un rejet montre son message. |
 | `cancelLabel` | `string` | aucun | « Rester ici », « Plus tard ». Il faut aussi `onCancel`. |
 | `onCancel` | `() => void` | aucune | Renonce. Aussi appelée par Échap. |
+| `autoFocus` | `boolean` | `true` | `false` pour une clé qui manque déjà quand la page s'ouvre, ou plusieurs à la suite (D-846). |
 | `errorText` | `string` | « L'action a échoué. Réessayez. » | Texte d'un échec sans message. |
 
 Exclus : `className`, `style` ; une clé donnée par l'app au départ ; un texte qui explique où trouver la clé.

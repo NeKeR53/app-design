@@ -51,4 +51,13 @@ export const ParDefaut: Story = {
 /** `sm` : des mots courts, l'un après l'autre. */
 export const Petites: Story = {
   render: () => <Demo size="sm" options={["Grand", "Moyen", "Petit"].map((label) => ({ id: label, label }))} start={["Grand", "Petit"]} />,
+  play: async ({ canvasElement }) => {
+    // Cocher ne change pas la largeur : les puces suivantes ne bougent pas.
+    const box = within(canvasElement).getByRole("checkbox", { name: "Moyen" });
+    const width = () => box.closest("label")!.getBoundingClientRect().width;
+    const before = width();
+    await userEvent.click(box);
+    await expect(width()).toBeCloseTo(before, 0);
+    await userEvent.click(box);
+  },
 };

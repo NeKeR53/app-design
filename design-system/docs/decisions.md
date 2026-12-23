@@ -6388,3 +6388,56 @@
 - Options écartées : `ChoiceTiles` à plusieurs choix (un rôle et des tuiles différents) ; `SegmentedControl` multiple (illisible à dix choix).
 - Compatibilité : nouveaux composants et options facultatives, 9.3.0.
 - Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Temps-v1.html ; stories de `CheckTiles`, `Memoire`.
+
+## D-846 — Un élément se répare sur sa ligne
+- Date : 2026-12-23
+- Portée : `SettingsPage` (`item`, `filterLabel`), `KeyForm` (`autoFocus`)
+- Décision :
+  - La ligne `item` dit qui se sert de l'élément, où il en est, et peut porter son interrupteur. Ce qui ne marche plus se répare dessous, sans fenêtre.
+  - Au-delà de 12 lignes, un champ filtre la section.
+- Raison : une clé refusée demandait une fenêtre, et la fenêtre cachait la liste.
+- Options écartées : un composant « ligne de compte » (la ligne `item` existe, et la recherche des Réglages la trouve) ; une `Modal`.
+- Compatibilité : nouveaux composants et options facultatives, 9.4.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Objets-v1.html ; stories `Comptes`, `ComptesARefaire`, `BeaucoupDeComptes`, `Skills`.
+
+## D-847 — Un programme qui manque dit quoi faire
+- Date : 2026-12-23
+- Portée : `ProgramList`, `ProgramCards`, `CopyCommand`
+- Décision :
+  - Trouvé, trop ancien, introuvable, à préparer, muet : chaque état a une phrase et un seul geste.
+  - L'app ne lance pas l'installation : la commande se copie, puis « C'est fait » vérifie.
+- Raison : « Programme introuvable » ne dit pas comment continuer.
+- Options écartées : `Alert` par programme (une pile d'encarts) ; `Code` avec un bouton à côté (deux éléments pour un geste).
+- Compatibilité : nouveaux composants et options facultatives, 9.4.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Objets-v1.html ; stories de `ProgramList`, `ProgramCards`, `CopyCommand` ; `Moteurs`, `MoteursAPreparer`, `PageDunModule`.
+
+## D-848 — Un dossier ressemble à un dossier
+- Date : 2026-12-23
+- Portée : `FolderCards`
+- Décision :
+  - Le dessin montre la teinte, le contenu et le dossier ouvert. Le nom se change sur place. Tous les boutons se voient.
+- Raison : on reconnaît un dossier à son contenu plus vite qu'à son chemin.
+- Options écartées : `Card` (rien ne dit qu'elle s'ouvre comme un dossier) ; une liste de chemins.
+- Compatibilité : nouveaux composants et options facultatives, 9.4.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Objets-v1.html ; stories de `FolderCards`, `Espaces`.
+
+## D-849 — Des éléments par leur icône
+- Date : 2026-12-23
+- Portée : `TileGrid`
+- Décision :
+  - Une grande icône et un nom. Un seul bouton, et seulement si l'élément attend quelque chose. Avec une phrase : `cards`.
+- Raison : un tableau de modules se lit ; une grille se reconnaît.
+- Options écartées : `Card` dans une grille (la page referait l'icône, la barre et l'attente) ; une étiquette « À jour » (elle ne demande rien).
+- Compatibilité : nouveaux composants et options facultatives, 9.4.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Objets-v1.html ; stories de `TileGrid`, `Modules`, `Agents`.
+
+## D-850 — Qui touche à quoi
+- Date : 2026-12-23
+- Portée : `AccessList`, `AccessChips`
+- Décision :
+  - Un trait relie l'élément à ses accès. Un clic retire, et l'app propose d'annuler.
+  - Le mode d'un dossier se change dans sa puce.
+- Raison : un tableau de droits croise trop de colonnes vides.
+- Options écartées : `TagGroup` (ni icône, ni mode, ni bouton) ; une question avant chaque retrait.
+- Compatibilité : nouveaux composants et options facultatives, 9.4.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Objets-v1.html ; stories de `AccessList`, `Acces`, `PageDunModule`.

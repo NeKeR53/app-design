@@ -24,25 +24,30 @@ export interface KeyFormProps {
   cancelLabel?: string;
   /** Aussi appelée par Échap. */
   onCancel?: () => void;
+  /**
+   * `false` : le champ ne prend pas le focus. Pour une clé qui manque déjà quand la page s'ouvre, ou plusieurs à la
+   * suite. Défaut : `true`, l'utilisateur vient de demander ce champ (D-846).
+   */
+  autoFocus?: boolean;
   /** Texte d'un échec sans message. Défaut : « L'action a échoué. Réessayez. » */
   errorText?: string;
 }
 
-function KeyFormView({ label, placeholder, service, submitLabel, onSubmit, cancelLabel, onCancel, errorText }: KeyFormProps) {
+function KeyFormView({ label, placeholder, service, submitLabel, onSubmit, cancelLabel, onCancel, autoFocus = true, errorText }: KeyFormProps) {
   const m = useMessages();
   const [key, setKey] = useState("");
   const [isPending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const field = useRef<HTMLInputElement>(null);
   const isGone = useRef(false);
-  // L'utilisateur vient de demander ce champ : il y arrive tout de suite.
+  // L'utilisateur vient de demander ce champ : il y arrive tout de suite (sauf `autoFocus={false}`).
   useEffect(() => {
     isGone.current = false;
-    field.current?.focus({ preventScroll: true });
+    if (autoFocus) field.current?.focus({ preventScroll: true });
     return () => {
       isGone.current = true;
     };
-  }, []);
+  }, [autoFocus]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

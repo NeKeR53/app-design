@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "9.3.0";
+export const SOCLE_VERSION = "9.4.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -545,5 +545,20 @@ export { HistoryBars } from "./components/HistoryBars/HistoryBars";
 export type { HistoryBarsProps, HistoryBar } from "./components/HistoryBars/HistoryBars";
 export { CheckTiles } from "./components/CheckTiles/CheckTiles";
 export type { CheckTilesProps, CheckTile } from "./components/CheckTiles/CheckTiles";
+export { CopyCommand } from "./components/CopyCommand/CopyCommand";
+export type { CopyCommandProps } from "./components/CopyCommand/CopyCommand";
+export { ProgramList } from "./components/ProgramList/ProgramList";
+export type { ProgramListProps, Program } from "./components/ProgramList/ProgramList";
+export { ProgramCards } from "./components/ProgramCards/ProgramCards";
+export type { ProgramCardsProps, ProgramCard } from "./components/ProgramCards/ProgramCards";
+export { FolderCards } from "./components/FolderCards/FolderCards";
+export type { FolderCardsProps, FolderCard } from "./components/FolderCards/FolderCards";
+export { TileGrid } from "./components/TileGrid/TileGrid";
+export type { TileGridProps, GridTile } from "./components/TileGrid/TileGrid";
+export { AccessList } from "./components/AccessList/AccessList";
+export type { AccessListProps, AccessOwner } from "./components/AccessList/AccessList";
+export { AccessChips } from "./components/AccessList/AccessChips";
+export type { AccessChipsProps, Access } from "./components/AccessList/AccessChips";
+export type { Thing } from "./lib/thing";
 export { KeyForm } from "./components/KeyForm/KeyForm";
 export type { KeyFormProps } from "./components/KeyForm/KeyForm";

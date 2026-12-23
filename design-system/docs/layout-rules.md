@@ -198,6 +198,12 @@ Une page qui ne ressemble à aucune recette suit les gabarits et la règle « Vu
 | une durée de conservation | `RetentionBars` (D-843) ; `SegmentedControl` si rien ne se dessine |
 | un jour où revenir | `HistoryBars` (D-844) |
 | des travaux qui partent seuls | `JobList` (D-842) |
+| un compte, une clé, un skill | ligne `item` : `detail`, `usedBy`, `status`, `toggle` ; réparée dessous par `error` et `below` (D-846) |
+| un programme de l'ordinateur | `ProgramList` ; `ProgramCards` s'il a ses propres réglages (D-847) |
+| une commande à taper | `CopyCommand` (D-847) |
+| des dossiers à ouvrir | `FolderCards` (D-848) |
+| des modules, des agents | `TileGrid` (D-849) |
+| ce qu'un élément peut toucher | `AccessList` ; `AccessChips` sur sa page (D-850) |
 | une voix | `VoicePreview` pour l'écouter, puis des tuiles (`ChoiceTiles`, D-836) |
 | une valeur exacte (quantité, montant, durée) | `NumberField` |
 

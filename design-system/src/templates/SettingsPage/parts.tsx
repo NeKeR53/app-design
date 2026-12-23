@@ -165,6 +165,8 @@ interface RowProps {
   narrow: boolean;
   /** Tuile d'icône à gauche du texte (D-676). */
   lead?: ReactNode;
+  /** Sous la ligne, sur toute sa largeur : ce qui répare l'élément (D-846). */
+  under?: ReactNode;
 }
 
 /** Ligne d'une liste (`item`, `info`, `shortcut`) : le nom à gauche, ce qu'on en fait au bout (D-827). */
@@ -177,6 +179,7 @@ function RowView({
   narrow,
   status,
   lead,
+  under,
 }: RowProps) {
   const text = <RowText setting={setting} title={title} />;
   if (status !== undefined) {
@@ -190,17 +193,25 @@ function RowView({
           {status}
         </div>
         <div className="flex items-center justify-end">{control}</div>
+        {under && <div className="col-span-full min-w-0">{under}</div>}
       </div>
     );
   }
-  return (
-    <div data-setting={setting.id} className={cx(listRow, "flex", wraps && narrow && "flex-wrap")}>
+  const row = (setting: string | undefined) => (
+    <div data-setting={setting} className={cx(listRow, "flex", wraps && narrow && "flex-wrap")}>
       {lead}
       <div className="min-w-0 flex-1">
         {text}
         {below}
       </div>
       <div className={cx("flex shrink-0 items-center", wraps && narrow && "w-full [&>*]:w-full")}>{control}</div>
+    </div>
+  );
+  if (!under) return row(setting.id);
+  return (
+    <div data-setting={setting.id} className="min-w-0">
+      {row(undefined)}
+      {under}
     </div>
   );
 }

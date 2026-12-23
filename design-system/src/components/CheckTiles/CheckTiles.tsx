@@ -32,9 +32,11 @@ export interface CheckTilesProps {
   isDisabled?: boolean;
 }
 
+/** La coche garde sa place : cocher ne déplace rien. */
 const tile = {
   md: "h-[46px] gap-2.5 rounded-lg pr-3 pl-2.5",
-  sm: "h-(--btn-h-sm) gap-1.5 rounded-md px-2.5",
+  // Sans coche, le mot se centre dans la même largeur (13 px de coche et 6 px d'écart, partagés).
+  sm: "h-(--btn-h-sm) gap-1.5 rounded-md px-[18.5px] data-selected:pr-2.5 data-selected:pl-2",
 } as const;
 
 function CheckTilesView({ label, hideLabel, options, value, onChange, size = "md", isDisabled }: CheckTilesProps) {
@@ -69,9 +71,9 @@ function CheckTilesView({ label, hideLabel, options, value, onChange, size = "md
                   {o.icon}
                 </span>
               )}
+              {size === "sm" && <Check size={13} strokeWidth={2.4} className="hidden shrink-0 text-accent-text group-data-selected/check:block" />}
               <span className="min-w-0 flex-1 truncate font-medium text-fg-2 group-data-selected/check:text-fg">{o.label}</span>
-              {/* La coche garde sa place : cocher ne déplace rien. */}
-              <Check size={size === "md" ? 16 : 13} strokeWidth={2.4} className="shrink-0 text-accent-text opacity-0 group-data-selected/check:opacity-100" />
+              {size === "md" && <Check size={16} strokeWidth={2.4} className="shrink-0 text-accent-text opacity-0 group-data-selected/check:opacity-100" />}
             </CheckboxButton>
           </CheckboxField>
         ))}
