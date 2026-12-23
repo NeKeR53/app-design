@@ -6602,3 +6602,12 @@
 - Options écartées : garder le passage d'un agent au travail à l'autre (un choix que personne n'a fait) ; un survol simple (il se déclenche sous une souris immobile quand la ligne s'ouvre).
 - Compatibilité : 9.7.0. Une app qui donne encore `doing` au repos la voit écrite, au survol seulement.
 - Validation : demande de l'utilisateur ; stories `Agents`, `AgentsSansChoix`.
+
+## D-866 — Une suite reste au centre, même avec une longue petite ligne
+- Date : 2026-12-23
+- Portée : `PreviewOverlay`, `arrangement="present"`
+- Décision : la colonne de la grille ne dépasse jamais la fenêtre (`minmax(0, 1fr)`). L'étiquette se coupe.
+- Raison : une petite ligne longue élargissait la colonne ; la feuille partait à droite.
+- Mesure, dans WebKit, avec 18 courriels : 100 px d'écart sur 1 440 × 900, 64 sur 1 512 × 982, 180 sur 1 280 × 720 ; 0 après.
+- Compatibilité : correction, 9.7.1.
+- Validation : défaut vu par l'utilisateur dans Alfred ; story `PresentationLongue`.

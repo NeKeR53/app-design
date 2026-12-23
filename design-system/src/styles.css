@@ -668,6 +668,8 @@
 /* Présentation (D-720) : la bande des numéros, l'étiquette, un élément en grand. Pas de boucle. */
 .socle-sheets[data-arrangement="present"] {
   display: grid;
+  /* Une étiquette longue n'élargit pas la colonne : la suite reste au centre (D-866). */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr);
   justify-items: center;
   row-gap: 12px;

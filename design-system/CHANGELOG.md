@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.7.1] — 2026-12-23
+
+### Corrigé
+- `PreviewOverlay`, `present` : une petite ligne longue ne décale plus la suite vers la droite (D-866).
+
 ## [9.7.0] — 2026-12-23
 
 ### Ajouté

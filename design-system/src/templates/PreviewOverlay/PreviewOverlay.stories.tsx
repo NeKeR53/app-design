@@ -340,13 +340,17 @@ export const Presentation: Story = {
 export const PresentationLongue: Story = {
   render: () => (
     <Feuilles
-      sheets={Array.from({ length: 30 }, (_, index) => ({ ...TICKETS[index % 3], id: `t${index}`, title: `Ticket ${index + 1}` }) as PreviewSheet)}
+      sheets={Array.from({ length: 30 }, (_, index) => ({ ...TICKETS[index % 3], id: `t${index}`, title: `Ticket ${index + 1}`, caption: "Une petite ligne ".repeat(20) }) as PreviewSheet)}
       arrangement="present"
       frontId="t20"
     />
   ),
   play: async ({ canvasElement }) => {
     await expect(label(canvasElement)).toBe("21 / 30");
+    // Une petite ligne très longue ne décale pas la feuille.
+    const sheet = within(canvasElement).getByRole("article", { name: "Ticket 21" }).getBoundingClientRect();
+    const root = (canvasElement.querySelector(".socle-sheets") as HTMLElement).getBoundingClientRect();
+    await expect(Math.abs(sheet.left + sheet.width / 2 - (root.left + root.width / 2))).toBeLessThan(2);
     await expect(canvasElement.querySelectorAll(".socle-present-thumb")).toHaveLength(13);
     await expect(within(canvasElement).getByRole("article", { name: "Ticket 21" })).toBeInTheDocument();
     await userEvent.keyboard("{Home}");

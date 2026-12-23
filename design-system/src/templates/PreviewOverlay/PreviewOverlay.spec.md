@@ -79,7 +79,7 @@ Avec `sheets`, à la place des options ci-dessus :
 | `fill` : la feuille ne défile pas, son contenu défile ; Page haut remonte dans les phrases | verrouillé | `Reunion` |
 | Compte rendu et transcription côte à côte, même hauteur | verrouillé | `ReunionEtCompteRendu` |
 | `present` : « 4 / 10 », bande des numéros, aucun bouton ; flèches, Début, Fin, numéro puis Entrée ; pas de boucle ; Échap | verrouillé | `Presentation` |
-| `present` : longue suite, 13 vignettes autour de celle de devant ; contenu à lire dans la feuille | verrouillé | `PresentationLongue` |
+| `present` : longue suite, 13 vignettes autour de celle de devant ; contenu à lire dans la feuille, au centre même avec une longue petite ligne | verrouillé | `PresentationLongue` |
 
 ## Contenu
 Le contenu tel qu'il partira. Les passages repris d'une source sont dans `Mark` ; leurs sources sont listées dans le pied.
@@ -107,7 +107,7 @@ Fenêtre plein écran sur l'écran actif, transparente, sans bordure, toujours a
 `FloatingPill` en bas ; `Text`, `Mark`, `Markdown` dans le corps.
 
 ## Décisions
-D-860, D-720, D-718, D-712, D-687, D-686, D-683
+D-866, D-860, D-720, D-718, D-712, D-687, D-686, D-683
 
 ## Questions ouvertes
 Aucune.
