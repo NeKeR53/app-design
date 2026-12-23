@@ -828,7 +828,7 @@ export interface SocleMessages {
   floatingActivityElapsed: (minutes: number) => string;
   /** Clic sur l'objet d'une demande : le voir en grand (Companion, D-730). */
   companionOpen: string;
-  /* La pile de Companion (D-877) */
+  /* La pile de Companion (D-878) */
   companionStack: string;
   companionToSee: (n: number) => string;
   companionRank: (at: number, n: number) => string;

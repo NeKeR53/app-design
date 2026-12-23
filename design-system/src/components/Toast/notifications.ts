@@ -101,7 +101,7 @@ export interface Notifications {
   getItems(): NotificationRecord[];
   /**
    * L'app compte elle-même ce qui attend, et le montre aussi ailleurs (l'icône du système) : la cloche porte ce nombre au
-   * lieu des non-lues. `null` : la cloche compte ses lignes (D-877).
+   * lieu des non-lues. `null` : la cloche compte ses lignes (D-878).
    */
   setWaiting(count: number | null): void;
   /** Le nombre donné par `setWaiting`. */

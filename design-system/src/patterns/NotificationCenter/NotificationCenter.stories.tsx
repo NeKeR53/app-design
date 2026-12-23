@@ -134,7 +134,7 @@ export const Compteur: Story = {
   },
 };
 
-/** L'app tient le compte : la cloche et l'icône du système montrent le même (D-877). */
+/** L'app tient le compte : la cloche et l'icône du système montrent le même (D-878). */
 export const CompteDeLApp: Story = {
   render: () => <Host initial={[]} />,
   play: async () => {

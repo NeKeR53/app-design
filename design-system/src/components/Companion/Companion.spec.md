@@ -1,7 +1,7 @@
 # Companion et Tuxedo
 Statut : validé (2026-12-22) — Version : depuis 7.15.0, carré arrondi depuis 7.16.0
 Stabilité : expérimental (D-708)
-Validation : docs/validation/components/Companion-v1.html ; maquette et film validés par l'utilisateur le 2026-12-22 (D-728 à D-733) ; formes carrées choisies par l'utilisateur le 2026-12-23 (D-734) ; signe d'enregistrement : docs/validation/components/Reunion-v1.html, choix 1A de l'utilisateur le 2026-12-23 (D-861) ; pile validée par l'utilisateur le 2026-12-23, proposition A (D-877)
+Validation : docs/validation/components/Companion-v1.html ; maquette et film validés par l'utilisateur le 2026-12-22 (D-728 à D-733) ; formes carrées choisies par l'utilisateur le 2026-12-23 (D-734) ; signe d'enregistrement : docs/validation/components/Reunion-v1.html, choix 1A de l'utilisateur le 2026-12-23 (D-861) ; pile validée par l'utilisateur le 2026-12-23, proposition A (D-878)
 
 ## Rôle
 L'assistant vit **près de l'heure** : une icône du système, et autour d'elle, dans une fenêtre transparente, tout ce qu'il dit, demande et montre. Au repos, seule l'icône reste. L'app dessine l'icône du système ; `Companion` dessine le reste. Remplace `FloatingWindow`, `FloatingDock` et leurs voisins dans une app qui a une icône près de l'heure.
@@ -49,12 +49,12 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 - Son visage (26 px) et toute son équipe (`team`) restent en ligne au repos, sans cadre, l'équipe à sa gauche. Aucun bouton de repli : l'app serre d'abord (`home.step`, de 39 à 34 px), puis le ramène près de l'heure.
 - L'app centre l'ensemble dans la place libre de la barre et donne `x`. Une nouvelle place se rejoint en 0,5 s ; l'app n'en donne pas pendant qu'il parle.
 - Il écoute, écrit ou parle : son équipe rentre, la pastille se déroule vers la gauche depuis son visage, qui ne bouge pas. Hors de la barre (`outside`), l'équipe reste.
-- `count` : ce qui attend l'utilisateur, en nombre, à l'accent, dans le coin bas droit de son visage : 1 à 9, puis « 9+ ». Rien à zéro (D-877). `isWorking` : l'anneau tourne, au repos aussi.
+- `count` : ce qui attend l'utilisateur, en nombre, à l'accent, dans le coin bas droit de son visage : 1 à 9, puis « 9+ ». Rien à zéro (D-878). `isWorking` : l'anneau tourne, au repos aussi.
 - Signe d'enregistrement : à gauche de l'équipe, sans visage ; sans place, hors de la barre.
 - `onRest` ne part pas : la fenêtre reste.
 
-**Pile** (`stack`, D-877), à part de `state` : ce qui attend l'utilisateur, une carte à la fois, à côté de la barre. 380 px de large, rayon 12 px, à 10 px de la barre.
-1. Tête : avatar de 26 px, « **Agent** · Action », l'heure. En échec : anneau rouge.
+**Pile** (`stack`, D-878), à part de `state` : ce qui attend l'utilisateur, une carte à la fois, à côté de la barre. 380 px de large, rayon 12 px, à 10 px de la barre.
+1. Tête : avatar de 26 px, « **Agent** · Action », l'heure (`time` : un texte, ou une fonction de l'heure, relue toutes les 30 s). En échec : anneau rouge.
 2. Titre, 16 px. Puis le contenu à sa forme : texte, commande, lignes, images, un fichier, plusieurs fichiers, étapes d'un plan, ou `content`.
 3. Une seule ligne de gestes : une réponse en avant au plus (`isPrimary`), les autres en liens, puis de petites icônes dont le nom paraît au survol. Des réponses qui se valent portent un trait (`isChoice`).
 4. « Fermer », en haut à droite.
@@ -63,7 +63,7 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 - Une réponse dit son `done` 0,85 s dans la carte, puis la carte part et la suivante avance. L'app retire la carte tout de suite ; si elle la rend, le service a refusé.
 - `hasField` : un champ s'ouvre à la place des gestes. Entrée envoie, Échap le ferme.
 - `isList` : toutes, une ligne chacune, dans un cadre qui défile. Une ligne se déplie.
-- `agent` : la carte d'un agent, avec son plan, à la place de la pile. Son avatar prend un trait plein.
+- `agent` : la carte d'un agent, avec son plan, à la place de la pile. Son avatar prend un trait plein. Le compte et ses flèches restent.
 - Le compte (« 1 sur 3 », ‹ ›, « Tout fermer ») est dans la pastille ouverte, à gauche des agents. Peu de place : « Tout fermer » devient une icône. Encore moins, ou chez lui dans la barre : il se pose entre la barre et la pile. Les agents aussi quittent alors leur arc, pour une ligne.
 - Double clic sur un agent (`onAgentOpen`) ou sur le visage (`onFaceOpen`) : l'app s'ouvre. Le premier clic agit sans attendre.
 

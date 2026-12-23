@@ -1,11 +1,11 @@
 /*
  * Companion : l'assistant près de l'heure. Une icône du système, et autour d'elle, dans une fenêtre transparente, tout ce
- * qu'il dit, demande et montre. Spec : Companion.spec.md. Décisions : D-728 à D-733, D-861, D-865, D-872, D-877.
+ * qu'il dit, demande et montre. Spec : Companion.spec.md. Décisions : D-728 à D-733, D-861, D-865, D-872, D-878.
  * - La scène remplit la fenêtre ; l'app donne la place de l'icône (`place`). Rien ne se déplace à la main.
  * - Une seule forme, la pastille, se déroule à gauche de l'icône dans la barre ; sans place, elle se pose à côté.
  * - Six gestes communs : l'action en choisit un, elle n'apporte pas le sien.
  * - Au repos, la scène est vide : `onRest` le dit, l'app cache la fenêtre.
- * - Ce qui attend l'utilisateur s'empile à côté de la barre (`stack`, D-877), à part de `state`.
+ * - Ce qui attend l'utilisateur s'empile à côté de la barre (`stack`, D-878), à part de `state`.
  * - Avec `place.home`, il vit dans la barre des tâches : son visage et son équipe restent là au repos (D-872).
  */
 import {
@@ -171,7 +171,7 @@ export type CompanionState =
       kind: "agents";
       agents: readonly CompanionAgent[];
       onAgent?: (id: string) => void;
-      /** Double clic : l'app s'ouvre sur sa conversation. Le premier clic a déjà donné `onAgent` (D-877). */
+      /** Double clic : l'app s'ouvre sur sa conversation. Le premier clic a déjà donné `onAgent` (D-878). */
       onAgentOpen?: (id: string) => void;
       onAgentTool?: (id: string, tool: string) => void;
     };
@@ -180,7 +180,7 @@ export type CompanionState =
 export interface CompanionTeam {
   agents: readonly CompanionAgent[];
   onAgent?: (id: string) => void;
-  /** Double clic sur un agent (D-877). */
+  /** Double clic sur un agent (D-878). */
   onAgentOpen?: (id: string) => void;
   onAgentTool?: (id: string, tool: string) => void;
 }
@@ -216,13 +216,13 @@ export interface CompanionProps {
   isWorking?: boolean;
   /** Ses agents, visibles au repos. Seulement avec `place.home`. */
   team?: CompanionTeam;
-  /** Ce qui attend l'utilisateur, en cartes (D-877). À part de `state` : il peut parler pendant qu'elle est ouverte. */
+  /** Ce qui attend l'utilisateur, en cartes (D-878). À part de `state` : il peut parler pendant qu'elle est ouverte. */
   stack?: CompanionStack;
   /** Ce qui attend, en nombre, sur son visage : « 3 », puis « 9+ ». Seulement avec `place.home` : ailleurs, l'app le dessine sur l'icône. */
   count?: number;
   /** Clic sur son visage. */
   onFace?: () => void;
-  /** Double clic sur son visage. Le premier clic a déjà donné `onFace` (D-877). */
+  /** Double clic sur son visage. Le premier clic a déjà donné `onFace` (D-878). */
   onFaceOpen?: () => void;
   /** Clic droit sur son visage : l'app ouvre son menu. */
   onFaceMenu?: () => void;

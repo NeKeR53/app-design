@@ -1,5 +1,5 @@
 /*
- * Companion (D-728 à D-733, D-872, D-877) : l'assistant près de l'heure. Cotes, courbes et durées de la maquette validée le
+ * Companion (D-728 à D-733, D-872, D-878) : l'assistant près de l'heure. Cotes, courbes et durées de la maquette validée le
  * 2026-12-22. Unités en px : la barre du système ne suit pas la taille du texte de l'app.
  */
 :root {
@@ -487,7 +487,7 @@
 /* L'agent dont la carte est ouverte : un trait plein, à la place de la lumière. */
 .socle-cp-agent[data-chosen]::after { content: ""; position: absolute; inset: -4px; padding: 0; border: 2px solid var(--cp-fg); border-radius: 33%; background: none; -webkit-mask: none; mask: none; animation: none; }
 
-/* ---------- La pile (D-877) : une carte devant, deux bords derrière ---------- */
+/* ---------- La pile (D-878) : une carte devant, deux bords derrière ---------- */
 .socle-cp-stack { position: absolute; z-index: 3; outline: none; transform-origin: var(--cp-ox) 100%; animation: socle-cp-stack 0.42s both var(--cp-ease); transition: opacity 0.2s, transform 0.34s var(--cp-ease); }
 .socle-cp[data-side="top"] .socle-cp-stack { transform-origin: var(--cp-ox) 0; }
 @keyframes socle-cp-stack { from { opacity: 0; transform: translateY(var(--cp-from)) scale(0.5); } }

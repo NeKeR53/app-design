@@ -6699,7 +6699,7 @@
 - Compatibilité : `file` est facultatif. La présentation d'une suite d'images change d'aspect : bande en haut même quand la pastille est en haut, vignettes un peu plus larges, nom sans fond.
 - Validation : maquette `maquette-visionneuse.html` validée par l'utilisateur le 2026-12-23 ; stories `SuiteMelangee`, `CentDiapositives`, `SonIllisible`.
 
-## D-877 — Companion : les notifications s'empilent, une carte à la fois
+## D-878 — Companion : les notifications s'empilent, une carte à la fois
 - Date : 2026-12-23
 - Portée : Companion (`stack`, `count`, `onFaceOpen`, `onAgentOpen`), NotificationCenter (`notifications.setWaiting`)
 - Décision : ce qui attend l'utilisateur est une pile de cartes à côté de la barre. Une seule est entière. Répondre ou fermer passe à la suivante. Le compte ouvre la liste. Un seul dessin de carte sert à tous les genres : l'agent et son action, le titre, le contenu, une ligne de gestes. Le nombre remplace l'anneau de `hasNews`. Un clic sur un agent montre son plan dans la même carte ; un double clic ouvre l'app. La cloche peut porter le même nombre : l'app le donne.

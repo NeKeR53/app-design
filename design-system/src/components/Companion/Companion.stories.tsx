@@ -774,7 +774,7 @@ export const ChezLuiEnregistrementSansPlace: Story = {
   },
 };
 
-/* ---------- La pile (D-877) ---------- */
+/* ---------- La pile (D-878) ---------- */
 const see = { id: "see", label: "Voir ici", icon: <Eye />, shortcut: "v" };
 const files = [
   { id: "open", label: "Ouvrir dans Excel", icon: <ExternalArrow /> },

@@ -4,15 +4,15 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
-## [9.13.0] — 2026-12-23
+## [9.14.0] — 2026-12-23
 
 ### Ajouté
-- `Companion` : `stack`, une pile de notifications à côté de la barre. Une carte à la fois, une liste, le plan d'un agent, au clavier aussi (D-877).
-- `Companion` : `count`, `onFaceOpen`, et `onAgentOpen` pour le double clic (D-877).
-- `notifications.setWaiting(n)` : la cloche porte le compte de l'app, le même que sur son icône (D-877).
+- `Companion` : `stack`, une pile de notifications à côté de la barre. Une carte à la fois, une liste, le plan d'un agent, au clavier aussi (D-878).
+- `Companion` : `count`, `onFaceOpen`, et `onAgentOpen` pour le double clic (D-878).
+- `notifications.setWaiting(n)` : la cloche porte le compte de l'app, le même que sur son icône (D-878).
 
 ### Modifié
-- `Companion` (expérimental) : `count` remplace `hasNews`. Migration : `hasNews={n > 0}` devient `count={n}` (D-877).
+- `Companion` (expérimental) : `count` remplace `hasNews`. Migration : `hasNews={n > 0}` devient `count={n}` (D-878).
 
 ## [9.12.0] — 2026-12-23
 

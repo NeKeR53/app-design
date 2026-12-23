@@ -1,5 +1,5 @@
 /*
- * La pile de `Companion` (D-877) : une carte par notification, celle de devant entière, les autres derrière. La liste
+ * La pile de `Companion` (D-878) : une carte par notification, celle de devant entière, les autres derrière. La liste
  * montre tout ; la carte d'un agent montre son plan. Un seul dessin pour tous les genres. Spec : Companion.spec.md.
  * - Un clic sur le corps d'une carte n'ouvre rien : il déplie seulement un texte long.
  * - L'app donne les cartes. Celle qui part reste ici le temps de sa sortie, avec « C'est noté » si une réponse le dit.
@@ -59,8 +59,8 @@ export interface CompanionCard {
   by: string;
   /** Ce qu'il fait : « Relève tes mails ». */
   action?: string;
-  /** « 4 min », « 10:32 ». */
-  time?: string;
+  /** « 10:32 », ou une fonction de l'heure : « 4 min » est relu tant que la carte est là. */
+  time?: string | ((now: number) => string);
   icon?: ReactNode;
   logo?: string;
   hue?: Hue;
@@ -312,6 +312,18 @@ function Foot({ card, done, stack }: { card: CompanionCard; done: string | undef
   );
 }
 
+/** Relue toutes les 30 secondes, seule : le reste de la carte ne se redessine pas. */
+function Age({ of }: { of: string | ((now: number) => string) }) {
+  const [now, setNow] = useState(Date.now);
+  const isLive = typeof of === "function";
+  useEffect(() => {
+    if (!isLive) return;
+    const id = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, [isLive]);
+  return <time>{isLive ? of(now) : of}</time>;
+}
+
 function Close({ onPress }: { onPress: () => void }) {
   const m = useMessages();
   return (
@@ -368,7 +380,7 @@ function Card({ card, rank, isLeaving, done, stack, onClose, onHeight }: CardPro
             <b>{card.by}</b>
             {card.action && ` · ${card.action}`}
           </span>
-          {card.time && <time>{card.time}</time>}
+          {card.time && <Age of={card.time} />}
         </span>
         {card.title && <p className="socle-cp-heading">{card.title}</p>}
         <Content card={card} isFolded={isLong && !isUnfolded} stack={stack} />
@@ -406,7 +418,7 @@ function Row({ card, isLeaving, done, isOpen, onOpen, stack }: { card: Companion
               <b>{card.by}</b>
               {card.action && ` · ${card.action}`}
             </span>
-            {card.time && <time>{card.time}</time>}
+            {card.time && <Age of={card.time} />}
           </small>
           <span className="socle-cp-heading">{card.title ?? card.text}</span>
         </span>
@@ -696,4 +708,5 @@ Thumb.displayName = "Companion.Thumb";
 FileName.displayName = "Companion.FileName";
 Steps.displayName = "Companion.Steps";
 Count.displayName = "Companion.Count";
+Age.displayName = "Companion.Age";
 Close.displayName = "Companion.Close";

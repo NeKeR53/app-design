@@ -59,7 +59,7 @@ export function NotificationCenter() {
   if (isOpen && !seen) setSeen(true);
   // Lignes non lues à l'ouverture : leur point reste jusqu'à la fermeture (D-157).
   const unreadAtOpen = useRef<Set<string>>(new Set());
-  // L'app tient le compte, le même que sur son icône du système (D-877) ; sinon, les lignes non lues.
+  // L'app tient le compte, le même que sur son icône du système (D-878) ; sinon, les lignes non lues.
   const waiting = useWaiting(notifications);
   const unread = waiting ?? items.filter((i) => !i.read).length;
 
