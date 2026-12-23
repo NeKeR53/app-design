@@ -235,6 +235,74 @@ export const Modeles: Story = {
   },
 };
 
+/** La valeur se lit en entier à côté de sa précision, quand la rangée a la place (D-857). */
+export const ValeurEtPrecision: Story = {
+  render: () => (
+    <Frame label="Agenda" glyph={I.chip}>
+      {[
+        {
+          id: "agent",
+          settings: [
+            { type: "selects", id: "model", label: "Le modèle", selects: [{ id: "model", label: "Modèle", value: "large", options: MODELS, onChange: fn() }] },
+            {
+              type: "selects",
+              id: "rights",
+              label: "Ce qu'il peut faire",
+              selects: [{ id: "rights", label: "Autorisations", value: "folders", meta: "comme partout", options: [{ id: "folders", label: "Libre dans ses dossiers seulement" }, { id: "ask", label: "Il demande tout" }], onChange: fn() }],
+            },
+          ],
+        },
+      ]}
+    </Frame>
+  ),
+  play: async ({ canvasElement }) => {
+    const value = within(canvasElement).getByText("Libre dans ses dossiers seulement");
+    await expect(value.scrollWidth).toBeLessThanOrEqual(value.clientWidth);
+    await waitFor(() => expect(within(canvasElement).getByText("comme partout")).toBeVisible());
+  },
+};
+
+/* ---------- Sections qui arrivent ---------- */
+
+function Late() {
+  const [step, setStep] = useState(0);
+  const text = (id: string) => ({ type: "text" as const, id, label: `Texte ${id}`, value: "", onChange: fn() });
+  const section = (id: string, width?: "half") => ({ id, title: `Section ${id}`, ...(width ? { width } : {}), settings: [...(id === "c" && step > 0 ? [text("c0")] : []), text(id)] });
+  return (
+    <>
+      <Frame label="Module" glyph={I.chip}>
+        {[...(step > 0 ? [section("a")] : []), ...(step > 1 ? [section("x", "half")] : []), section("b", "half"), section("c"), section("d")]}
+      </Frame>
+      <button type="button" data-more="" onClick={() => setStep((now) => now + 1)}>
+        Suite
+      </button>
+    </>
+  );
+}
+
+/** Une section arrive devant, puis une autre se met en paire : celles d'après restent les mêmes, leurs lignes aussi, saisie et focus compris (D-856). */
+export const SectionsQuiArrivent: Story = {
+  render: () => <Late />,
+  play: async ({ canvasElement }) => {
+    const section = (id: string) => canvasElement.querySelector(`[data-section="${id}"]`) as HTMLElement;
+    const kept = ["b", "c", "d"].map(section);
+    const field = within(section("c")).getByRole("textbox", { name: "Texte c" });
+    await userEvent.type(field, "en cours");
+    const more = canvasElement.querySelector("[data-more]") as HTMLElement;
+    for (const id of ["a", "x"]) {
+      more.click();
+      await waitFor(() => expect(section(id)).toBeVisible());
+      await expect(["b", "c", "d"].map(section)).toEqual(kept);
+      for (const [i, each] of ["b", "c", "d"].entries()) await expect(section(each)).toBe(kept[i]);
+      await expect(field).toHaveFocus();
+      await expect(field).toHaveValue("en cours");
+    }
+    // « x » et « b » sont côte à côte.
+    await waitFor(() => expect(Math.abs(section("x").getBoundingClientRect().top - section("b").getBoundingClientRect().top)).toBeLessThan(1));
+    await expect(section("x").getBoundingClientRect().right).toBeLessThan(section("b").getBoundingClientRect().left);
+  },
+};
+
 /* ---------- Liste lue à l'ouverture ---------- */
 
 const readModels = fn(() => new Promise<void>((done) => setTimeout(done, 300)));
