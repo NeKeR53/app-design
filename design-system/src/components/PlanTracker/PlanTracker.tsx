@@ -86,8 +86,13 @@ function PlanTrackerView({ steps, label, isPaused = false, onResume }: PlanTrack
   // Un plan plus haut que sa place défile : ouvert, l'étape en cours est à l'écran ; replié, il revient en haut.
   useEffect(() => {
     const el = panel.current;
-    if (el) el.scrollTop = open ? Math.max(0, row * STEP - el.clientHeight / 2) : 0;
-  }, [open, row]);
+    if (!el) return;
+    // La hauteur visée, pas celle du premier instant du dépli : un plan qui tient en entier ne défile pas.
+    const unfolding = el.getAnimations().find((a) => (a as CSSTransition).transitionProperty === "height");
+    const aimed = (unfolding?.effect as KeyframeEffect | undefined)?.getKeyframes().at(-1)?.height;
+    const room = Number.parseFloat(String(aimed ?? "")) || el.clientHeight;
+    el.scrollTop = open ? Math.max(0, Math.min(row * STEP - room / 2, steps.length * STEP + 2 * PAD - room)) : 0;
+  }, [open, row, steps.length]);
 
   if (row < 0) return null;
   const current = steps[row] as PlanTrackerStep;

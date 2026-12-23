@@ -114,6 +114,8 @@
   .socle-plan-panel {
     transition: height 0.34s var(--ease), box-shadow 0.3s;
   }
+  /* Pas de barre de défilement le temps du dépli. */
+  [data-open] > .socle-plan-panel { animation: socle-plan-unfold 0.34s; }
   .socle-plan-steps { transition: transform 0.34s var(--ease); }
   .socle-plan-step:not(:last-child)::after {
     content: "";
@@ -247,9 +249,11 @@
     .socle-step-mark[data-status="in_progress"]:not([data-paused])::before { animation: none; }
     .socle-plan-panel, .socle-plan-steps, .socle-plan-segment::after,
     .socle-marks, .socle-mark { transition: none; }
+    [data-open] > .socle-plan-panel { animation: none; }
     .socle-mark > span { animation: none; }
   }
 }
+@keyframes socle-plan-unfold { from, to { overflow-y: hidden; } }
 @media (forced-colors: active) {
   .socle-squares i, .socle-mark::before, .socle-plan-segment { forced-color-adjust: none; background: CanvasText; }
   .socle-mark[aria-current]::before { background: Highlight; }
