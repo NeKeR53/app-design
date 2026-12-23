@@ -448,6 +448,7 @@ export type {
   CompanionProps,
   CompanionRecording,
   CompanionState,
+  CompanionTeam,
   CompanionTool,
   CompanionUndo,
 } from "./components/Companion/Companion";

@@ -4,6 +4,10 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+### Ajouté
+- `Companion` : `place.home`, `team`, `hasNews`, `onFaceMenu`. L'assistant vit dans la barre des tâches avec son équipe, au repos aussi (D-868).
+- `ChoiceDrawing` : `taskbar`, l'assistant près de l'heure ou avec les applications (D-868).
+
 ## [9.7.1] — 2026-12-23
 
 ### Corrigé

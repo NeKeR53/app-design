@@ -48,6 +48,7 @@ Ne pas l'utiliser pour :
 |---|---|---|
 | `path` | `icon`, `stops: { icon, isAsked? }[]` | Jusqu'où un élément va seul. Trait plein : il passe. Trait en tirets avec « ? » : il demande avant. |
 | `window` | `window: "open" \| "closed" \| "none"`, `mark?` | Un écran : la fenêtre ouverte, fermée (en tirets) ou absente. `mark` reste près de l'heure. |
+| `taskbar` | `mark`, `markAt: "clock" \| "apps"` | La barre des tâches de Windows (D-868) : `mark` près de l'heure, ou avec les applications, à gauche de Démarrer. |
 | `icons` | `icons: ReactNode[]` | Ce que le choix donne, en une rangée. |
 | `icon` | `icon` | Une grande icône, ou l'icône de l'app (D-854) : un `svg` en `currentColor` suit la couleur de la tuile ; une `img` garde ses couleurs, lisibles en clair et en sombre. |
 
@@ -99,7 +100,7 @@ Ligne `choice` de `SettingsPage` (`display: "tiles"` ou `"pictures"`), ou étape
 `RadioGroup` de React Aria, `IconButton`. Contient `ChoiceDrawing` ou `ThemePreview`.
 
 ## Décisions
-D-007, D-204, D-829, D-854
+D-007, D-204, D-829, D-854, D-868
 
 ## Questions ouvertes
 Aucune.

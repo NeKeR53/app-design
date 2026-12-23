@@ -6611,3 +6611,16 @@
 - Mesure, dans WebKit, avec 18 courriels : 100 px d'écart sur 1 440 × 900, 64 sur 1 512 × 982, 180 sur 1 280 × 720 ; 0 après.
 - Compatibilité : correction, 9.7.1.
 - Validation : défaut vu par l'utilisateur dans Alfred ; story `PresentationLongue`.
+
+## D-868 — L'assistant peut vivre dans la barre des tâches, avec son équipe
+- Date : 2026-12-23
+- Portée : `Companion` (`place.home`, `team`, `hasNews`, `onFaceMenu`), `ChoiceDrawing` (`taskbar`)
+- Décision :
+  - Sous Windows, son visage et tous ses agents restent en ligne dans la barre, au repos aussi. Aucun bouton de repli.
+  - L'app centre l'ensemble dans la place libre et donne sa place ; le composant y va doucement.
+  - La pastille se déroule toujours vers la gauche. Son visage ne bouge pas, son équipe rentre, puis revient.
+  - Le choix se dessine : l'assistant près de l'heure, ou avec les applications.
+- Raison : l'utilisateur veut un assistant présent dans la barre, pas une icône repliée.
+- Options écartées : dérouler à droite quand Démarrer est à gauche (deux dessins pour une seule forme, et la place libre centrée suffit) ; un repli des agents (refusé par l'utilisateur) ; un cadre au repos (il pèse dans la barre).
+- Compatibilité : options facultatives. Sans `place.home`, rien ne change.
+- Validation : maquette et film validés par l'utilisateur le 2026-12-23, place corrigée par lui le même jour ; stories `ChezLui*`, `BarreDesTaches`.

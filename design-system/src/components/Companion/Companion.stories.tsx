@@ -659,3 +659,106 @@ export const EnregistrementHorsBarreMac: Story = {
     await expect(boxOf(within(canvasElement).getByRole("alertdialog")).y).toBeGreaterThan(boxOf(signOf(canvasElement)).bottom);
   },
 };
+
+/* ---------- Chez lui dans la barre des tâches (D-868) ---------- */
+const home: CompanionPlace = { ...windows, home: { step: 39 } };
+const team = { agents, onAgent: fn(), onAgentTool: fn() };
+const homeOf = (root: HTMLElement) => root.querySelector(".socle-cp-home") as HTMLElement;
+const teamOf = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>(".socle-cp-agent")];
+const centresOf = (root: HTMLElement) => teamOf(root).map((node) => { const r = boxOf(node); return [r.x + r.width / 2, r.y + r.height / 2]; });
+
+/** Au repos, son visage et son équipe restent dans la barre. Rien n'est choisi, la fenêtre ne se cache pas. */
+export const ChezLui: Story = {
+  args: { place: home, team, hasNews: true, onFaceMenu: fn() },
+  play: async ({ canvasElement, args }) => {
+    await settled(canvasElement);
+    const c = within(canvasElement);
+    await expect(centresOf(canvasElement)).toEqual([[744, 776], [783, 776], [822, 776], [861, 776]]);
+    const face = c.getByRole("button", { name: "Alfred" });
+    await expect([boxOf(face).x, boxOf(face).width]).toEqual([887, 26]);
+    await expect(face).toHaveClass("socle-cp-told");
+    await expect(captionOf(canvasElement)).toBeNull();
+    await expect(canvasElement.querySelector(".socle-cp-pill")).toBeNull();
+    await waitFor(() => expect((args.onAreas as ReturnType<typeof fn>).mock.lastCall?.[0]).toHaveLength(5));
+    await userEvent.click(face);
+    await expect(args.onFace).toHaveBeenCalledOnce();
+    await userEvent.pointer({ target: face, keys: "[MouseRight]" });
+    await expect(args.onFaceMenu).toHaveBeenCalledOnce();
+    await userEvent.click(c.getByRole("button", { name: "Agenda" }));
+    await expect(team.onAgent).toHaveBeenCalledWith("agenda");
+    await new Promise((done) => window.setTimeout(done, 800));
+    await expect(args.onRest).not.toHaveBeenCalled();
+  },
+};
+
+/** Il parle : son équipe rentre, la pastille se déroule de son visage, qui ne bouge pas. Puis l'équipe revient. */
+export const ChezLuiIlParle: Story = {
+  args: { place: home, team },
+  render: function Render(args) {
+    const [state, setState] = useState<CompanionState>({ kind: "saying", text: "Claire attend votre accord" });
+    return (
+      <>
+        <Desk place={args.place}>
+          <Companion {...args} state={state} />
+        </Desk>
+        <button type="button" onClick={() => setState({ kind: "rest" })}>Finir</button>
+      </>
+    );
+  },
+  play: async ({ canvasElement, args }) => {
+    await settled(canvasElement);
+    const c = within(canvasElement);
+    await expect(boxOf(pillOf(canvasElement)).right).toBe(918);
+    await expect(boxOf(homeOf(canvasElement)).x).toBe(887);
+    await expect(c.getAllByRole("button", { name: "Alfred" })).toHaveLength(1);
+    for (const agent of teamOf(canvasElement)) await expect(agent).not.toBeVisible();
+    await waitFor(() => expect((args.onAreas as ReturnType<typeof fn>).mock.lastCall?.[0]).toHaveLength(1));
+    await userEvent.click(c.getByRole("button", { name: "Finir" }));
+    await waitFor(() => expect(canvasElement.querySelector(".socle-cp-pill")).toBeNull(), { timeout: 2000 });
+    await settled(canvasElement);
+    for (const agent of teamOf(canvasElement)) await expect(agent).toBeVisible();
+    await expect(args.onRest).not.toHaveBeenCalled();
+  },
+};
+
+/** Peu de place : l'équipe se serre, tous restent visibles. Le texte sort au-dessus, l'équipe ne rentre pas. */
+export const ChezLuiSerre: Story = {
+  args: { place: { ...home, layout: "outside", room: 160, home: { step: 34 } }, team, state: { kind: "saying", text: "Claire attend votre accord" } },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    await expect(centresOf(canvasElement).map(([x]) => x)).toEqual([764, 798, 832, 866]);
+    for (const agent of teamOf(canvasElement)) await expect(agent).toBeVisible();
+    await expect(boxOf(pillOf(canvasElement)).bottom).toBeLessThan(752);
+  },
+};
+
+/** La ligne des agents ouverte : le même rang, au même endroit, dans la pastille. */
+export const ChezLuiLigneOuverte: Story = {
+  args: { place: { ...home, home: { step: 34 } }, team, state: { kind: "agents", agents } },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const pill = boxOf(pillOf(canvasElement));
+    const [first] = teamOf(canvasElement);
+    await expect([boxOf(first as HTMLElement).x - pill.x, pill.right]).toEqual([5, 918]);
+  },
+};
+
+/** Une réunion s'enregistre : le signe se pose à gauche de l'équipe, qui reste visible. Sans place, il sort de la barre. */
+export const ChezLuiEnregistrement: Story = {
+  args: { place: home, team, recording: recordingOf(meterOf(733_000)) },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const sign = boxOf(signOf(canvasElement));
+    await expect(sign.right).toBeLessThanOrEqual(boxOf(teamOf(canvasElement)[0] as HTMLElement).x - 8);
+    await expect(sign.height).toBe(36);
+    for (const agent of teamOf(canvasElement)) await expect(agent).toBeVisible();
+  },
+};
+export const ChezLuiEnregistrementSansPlace: Story = {
+  args: { place: { ...home, room: 200 }, team, recording: recordingOf(meterOf(733_000)) },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    await expect(boxOf(signOf(canvasElement)).bottom).toBeLessThan(752);
+    await expect(boxOf(homeOf(canvasElement)).y).toBe(763);
+  },
+};

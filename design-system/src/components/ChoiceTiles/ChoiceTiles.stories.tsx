@@ -34,6 +34,21 @@ const rights = [
 
 const changed = fn();
 
+/** Où vit l'assistant : près de l'heure, ou avec les applications (D-868). */
+export const BarreDesTaches: Story = {
+  args: {
+    label: "L'assistant vit",
+    value: "clock",
+    options: [
+      { value: "clock", label: "Près de l'heure", visual: <ChoiceDrawing type="taskbar" mark={<Bot />} markAt="clock" /> },
+      { value: "apps", label: "Avec mes applications", visual: <ChoiceDrawing type="taskbar" mark={<Bot />} markAt="apps" /> },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    await expect([...canvasElement.querySelectorAll("[data-mark-at]")].map((node) => node.getAttribute("data-mark-at"))).toEqual(["clock", "apps"]);
+  },
+};
+
 /** Tuiles à bord : le dessin dit la différence. Un clic, ou les flèches. */
 export const Cartes: Story = {
   render: () => <Live label="Un nouvel agent est" options={rights} start="free" onChange={changed} />,
