@@ -4,7 +4,7 @@
  * applique chaque changement tout de suite (D-007) et rétablit la valeur en cas d'échec.
  * Le menu et la barre du haut sont dans SettingsFrame.tsx, la recherche dans settingsSearch.ts.
  */
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MemoExoticComponent, type ReactNode, type RefObject } from "react";
 import { Accordion } from "../../components/Accordion/Accordion";
 import { Badge, type StatusTone } from "../../components/Badge/Badge";
 import { Button } from "../../components/Button/Button";
@@ -989,6 +989,42 @@ function View({ category, sections, name, narrow, sought }: { category: Settings
   );
 }
 
+const NO_TABS: SettingsTab[] = [];
+
+/** Une fonction qui ne change pas, et qui appelle toujours la dernière reçue (D-841). */
+function useStable<Args extends unknown[]>(run: (...args: Args) => void): (...args: Args) => void {
+  const latest = useRef(run);
+  useLayoutEffect(() => {
+    latest.current = run;
+  });
+  return useCallback((...args: Args) => latest.current(...args), []);
+}
+
+interface PanelProps {
+  tabs: string | undefined;
+  titleId: string;
+  panelRef: RefObject<HTMLElement | null>;
+  isFull: boolean;
+  children: ReactNode;
+}
+
+/** Zone du contenu : elle seule suit l'arrivée de l'onglet ; ce qu'elle contient n'est pas redessiné (D-841). */
+function PanelView({ tabs, titleId, panelRef, isFull, children }: PanelProps) {
+  return (
+    <section
+      ref={panelRef}
+      aria-labelledby={titleId}
+      {...useTabPanelProps(tabs)}
+      className={cx("min-h-0 min-w-0 flex-1 outline-none [scrollbar-gutter:stable]", isFull ? "flex flex-col overflow-hidden" : "socle-focus-scroll overflow-auto")}
+    >
+      {children}
+    </section>
+  );
+}
+
+const Panel: MemoExoticComponent<(props: PanelProps) => ReactNode> = memo(PanelView);
+Panel.displayName = "SettingsPage.Panel";
+
 /** Gabarit des Réglages : toute la fenêtre, menu à gauche, nom et boutons de la rubrique dans la barre du haut (D-825). */
 export function SettingsPage({ groups, selectedId, onSelectionChange, onBack, backLabel, searchFallback, footerLink }: SettingsPageProps) {
   const titleId = useId();
@@ -999,6 +1035,7 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, onBack, ba
   const [stored, setStored] = useStoredState<string | null>("settings:category", null);
   const [view, setView] = useState<"nav" | "content">("nav");
   const [ownTab, setOwnTab] = useState<string | undefined>();
+  const [isSearching, setSearching] = useState(false);
   const [sought, setSought] = useState<FoundSetting | null>(null);
 
   const all = groups.flatMap((g) => g.categories);
@@ -1007,33 +1044,42 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, onBack, ba
   const page = current?.page;
   const name = page?.title ?? current?.label ?? "";
 
-  const tabs = !page && current?.tabs && current.tabs.length > 1 ? current.tabs : [];
+  const tabs = !page && current?.tabs && current.tabs.length > 1 ? current.tabs : NO_TABS;
   const asked = current?.activeTab ?? ownTab;
   const tab = tabs.find((t) => t.id === asked)?.id ?? tabs[0]?.id;
-  const panelProps = useTabPanelProps(tab === undefined ? undefined : tabsId);
   const sections = current?.sections.filter((s) => page || !s.tab || s.tab === tab) ?? [];
   const viewKey = [current?.id, page?.id, tab].join("/");
 
-  const openTab = (id: string) => {
-    setSought(null);
-    setOwnTab(id);
-    current?.onTabChange?.(id);
+  // L'app qui pilote l'onglet (`activeTab`) le garde seule : le retenir ici redessinerait la page une fois de trop (D-841).
+  // Reposer la même valeur ferait aussi rappeler la page pour rien.
+  const keepTab = (category: SettingsCategory, id: string | undefined) => {
+    const next = category.activeTab === undefined ? id : undefined;
+    if (next !== ownTab) setOwnTab(next);
   };
-  const open = (category: SettingsCategory, entry?: FoundSetting) => {
+  const openTab = useStable((id: string) => {
+    if (sought) setSought(null);
+    if (current) keepTab(current, id);
+    current?.onTabChange?.(id);
+  });
+  const open = useStable((categoryId: string, entry?: FoundSetting) => {
+    const category = pick(categoryId);
+    if (!category) return;
     setView("content");
     setSought(entry ? { ...entry } : null);
     if (category.id !== current?.id) {
       if (selectedId === undefined) setStored(category.id);
-      setOwnTab(entry?.tab);
+      keepTab(category, entry?.tab);
       onSelectionChange?.(category.id);
     } else {
       // Sa propre entrée ramène de la page d'un élément à la rubrique.
       if (page && !entry?.onSelect) page.onBack();
-      if (entry?.tab) setOwnTab(entry.tab);
+      if (entry?.tab) keepTab(category, entry.tab);
     }
     if (entry?.tab) category.onTabChange?.(entry.tab);
     entry?.onSelect?.();
-  };
+  });
+  const goBack = useStable(() => onBack?.());
+  const showMenu = useStable(() => setView("nav"));
 
   // Changer de vue remonte le contenu en haut (D-207).
   useLayoutEffect(() => {
@@ -1064,7 +1110,9 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, onBack, ba
           currentId={current?.id}
           narrow={narrow}
           onOpen={open}
-          {...(onBack ? { onBack } : {})}
+          isSearching={isSearching}
+          onSearching={setSearching}
+          {...(onBack ? { onBack: goBack } : {})}
           {...(backLabel ? { backLabel } : {})}
           {...(searchFallback ? { searchFallback } : {})}
           {...(footerLink ? { footerLink } : {})}
@@ -1072,10 +1120,10 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, onBack, ba
       )}
       {showContent && current && (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <SettingsBar category={current} titleId={titleId} tabs={tabs} tab={tab} tabsId={tabsId} onTab={openTab} narrow={narrow} onMenu={() => setView("nav")} />
+          <SettingsBar category={current} titleId={titleId} tabs={tabs} tab={tab} tabsId={tabsId} onTab={openTab} narrow={narrow} onMenu={showMenu} />
           {current.content !== undefined ? (
             // Rubrique pleine (D-644) : le contenu prend la hauteur et défile seul, dans la colonne des autres rubriques.
-            <section ref={contentRef} aria-labelledby={titleId} {...panelProps} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden outline-none [scrollbar-gutter:stable]">
+            <Panel panelRef={contentRef} titleId={titleId} tabs={tab === undefined ? undefined : tabsId} isFull>
               <div
                 className={cx(
                   "mx-auto flex min-h-0 w-full min-w-0 flex-1 flex-col pt-5",
@@ -1085,13 +1133,13 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, onBack, ba
               >
                 <SettingsZoneContext.Provider value={true}>{current.content}</SettingsZoneContext.Provider>
               </div>
-            </section>
+            </Panel>
           ) : (
-            <section ref={contentRef} aria-labelledby={titleId} {...panelProps} className="socle-focus-scroll min-h-0 min-w-0 flex-1 overflow-auto outline-none [scrollbar-gutter:stable]">
+            <Panel panelRef={contentRef} titleId={titleId} tabs={tab === undefined ? undefined : tabsId} isFull={false}>
               <ShortcutLight sections={sections}>
                 <View key={viewKey} category={current} sections={sections} name={name} narrow={narrow} sought={sought} />
               </ShortcutLight>
-            </section>
+            </Panel>
           )}
         </div>
       )}

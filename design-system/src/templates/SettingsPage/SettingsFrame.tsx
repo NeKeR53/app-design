@@ -17,6 +17,7 @@ import { ActionBar } from "../../patterns/ActionBar/ActionBar";
 import { WindowButtons } from "../../patterns/AppShell/WindowButtons";
 import { useMessages, useNotify, useSocle } from "../../provider/SocleProvider";
 import { IconTile, errorText, repeatsCategory, useApplied } from "./parts";
+import { sameMenu, sameNode } from "./menuEquality";
 import type { SettingsCategory, SettingsMainSwitch, SettingsPageProps, SettingsTab } from "./SettingsPage";
 import { searchSettings, type FoundSetting } from "./settingsSearch";
 
@@ -135,16 +136,42 @@ function useSlidingRow(list: RefObject<HTMLElement | null>, selectedId: string |
 interface SettingsNavProps extends Pick<SettingsPageProps, "groups" | "footerLink" | "onBack" | "backLabel" | "searchFallback"> {
   currentId: string | undefined;
   narrow: boolean;
-  onOpen: (category: SettingsCategory, entry?: FoundSetting) => void;
+  /** Un texte est cherché : le menu lit alors les sections, et suit chaque réponse de l'app. */
+  isSearching: boolean;
+  onSearching: (isSearching: boolean) => void;
+  /** Par identifiant : la rubrique que tient le menu peut dater d'une réponse précédente. */
+  onOpen: (categoryId: string, entry?: FoundSetting) => void;
 }
 
-function SettingsNavView({ groups, footerLink, onBack, backLabel, searchFallback, currentId, narrow, onOpen }: SettingsNavProps) {
+/** Les fonctions reçues sont stables et appellent la dernière de l'app : seul ce qui se voit est comparé (D-841). */
+function sameNav(a: SettingsNavProps, b: SettingsNavProps): boolean {
+  return (
+    a.currentId === b.currentId &&
+    a.narrow === b.narrow &&
+    a.isSearching === b.isSearching &&
+    a.onOpen === b.onOpen &&
+    a.onSearching === b.onSearching &&
+    a.onBack === b.onBack &&
+    a.backLabel === b.backLabel &&
+    a.footerLink?.href === b.footerLink?.href &&
+    a.footerLink?.label === b.footerLink?.label &&
+    (b.isSearching
+      ? a.groups === b.groups && a.searchFallback === b.searchFallback
+      : a.searchFallback?.label === b.searchFallback?.label && sameNode(a.searchFallback?.icon, b.searchFallback?.icon) && sameMenu(a.groups, b.groups))
+  );
+}
+
+function SettingsNavView({ groups, footerLink, onBack, backLabel, searchFallback, currentId, narrow, onSearching, onOpen }: SettingsNavProps) {
   const m = useMessages();
   const chrome = useWindowChrome();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const text = query.trim();
+  const search = (next: string) => {
+    setQuery(next);
+    onSearching(next.trim() !== "");
+  };
   const hits = searchSettings(groups, text);
   useSlidingRow(listRef, currentId);
 
@@ -152,7 +179,7 @@ function SettingsNavView({ groups, footerLink, onBack, backLabel, searchFallback
   const onEnter = () => {
     const first = hits[0];
     // Le nom d'une rubrique ouvre la rubrique ; sinon le premier réglage trouvé.
-    if (first) onOpen(first.category, first.isNamed ? undefined : first.entries[0]);
+    if (first) onOpen(first.category.id, first.isNamed ? undefined : first.entries[0]);
   };
   const onListKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
@@ -168,7 +195,7 @@ function SettingsNavView({ groups, footerLink, onBack, backLabel, searchFallback
   const entry = (c: SettingsCategory) => {
     const isCurrent = c.id === currentId && !narrow;
     return (
-      <button key={c.id} type="button" data-nav-row="" data-category={c.id} aria-current={isCurrent ? "page" : undefined} onClick={() => onOpen(c)} className={cx(row, "font-[470]", narrow && "h-11")}>
+      <button key={c.id} type="button" data-nav-row="" data-category={c.id} aria-current={isCurrent ? "page" : undefined} onClick={() => onOpen(c.id)} className={cx(row, "font-[470]", narrow && "h-11")}>
         {isCurrent && <span aria-hidden data-nav-mark="" className="absolute inset-0 -z-1 rounded-md bg-selected" />}
         <span aria-hidden className={cx("flex size-4 shrink-0 items-center justify-center [&_svg]:size-4", isCurrent ? "text-accent-text" : "text-fg-2")}>
           {c.icon}
@@ -189,7 +216,7 @@ function SettingsNavView({ groups, footerLink, onBack, backLabel, searchFallback
       {chrome.isMacWindow && <div className="h-10 shrink-0" {...chrome.drag} />}
       <div className={cx("flex shrink-0 items-center gap-1 px-2", chrome.isMacWindow ? "h-9" : "h-(--bar-h)", narrow && chrome.isWindows && "pr-[146px]")} {...chrome.drag}>
         {onBack && <IconButton icon={<ArrowLeft />} label={backLabel ?? m.settingsBack} shortcut="Escape" onPress={onBack} />}
-        <SearchField value={query} onChange={setQuery} onEnter={onEnter} onDown={() => rows()[0]?.focus()} inputRef={inputRef} />
+        <SearchField value={query} onChange={search} onEnter={onEnter} onDown={() => rows()[0]?.focus()} inputRef={inputRef} />
         {narrow && chrome.isWindows && chrome.windowControls && <WindowButtons controls={chrome.windowControls} />}
       </div>
       <div ref={listRef} onKeyDown={onListKey} className="socle-focus-scroll relative flex min-h-0 flex-1 flex-col overflow-auto px-2 pt-1 pb-4 [scrollbar-width:none]">
@@ -205,7 +232,7 @@ function SettingsNavView({ groups, footerLink, onBack, backLabel, searchFallback
             <div key={hit.category.id} role="group" aria-label={hit.category.label} className="mb-px flex flex-col gap-px">
               {entry(hit.category)}
               {hit.entries.map((e) => (
-                <button key={`${e.section ?? ""}/${e.id}/${e.label}`} type="button" data-nav-row="" data-entry={e.id} onClick={() => onOpen(hit.category, e)} className={cx(row, "pl-[34px] font-[430] text-fg-2 hover:text-fg", narrow ? "h-11" : "h-7")}>
+                <button key={`${e.section ?? ""}/${e.id}/${e.label}`} type="button" data-nav-row="" data-entry={e.id} onClick={() => onOpen(hit.category.id, e)} className={cx(row, "pl-[34px] font-[430] text-fg-2 hover:text-fg", narrow ? "h-11" : "h-7")}>
                   <span className="min-w-0 truncate">{e.label}</span>
                 </button>
               ))}
@@ -234,7 +261,7 @@ function SettingsNavView({ groups, footerLink, onBack, backLabel, searchFallback
   );
 }
 
-export const SettingsNav: MemoExoticComponent<(props: SettingsNavProps) => ReactNode> = memo(SettingsNavView);
+export const SettingsNav: MemoExoticComponent<(props: SettingsNavProps) => ReactNode> = memo(SettingsNavView, sameNav);
 SettingsNav.displayName = "SettingsNav";
 
 /* ---------- Barre du haut ---------- */

@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.2.1] — 2026-12-23
+
+### Corrigé
+- `SettingsPage` : changer d'onglet redessinait trois fois tout le gabarit. Il se dessine une fois, et le menu ne se redessine que si ce qu'il montre change (D-841). Rien ne change à l'écran ni dans les options.
+
 ## [9.2.0] — 2026-12-23
 
 La voix et le clavier dans les Réglages (D-835 à D-840). Même maquette, validée le 2026-12-23.

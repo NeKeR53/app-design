@@ -6329,3 +6329,17 @@
 - Options écartées : une grille libre de réglages (chaque rubrique aurait sa mise en page).
 - Compatibilité : options facultatives, 9.2.0.
 - Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Voix-clavier-v1.html ; stories `VousParlez`, `Raccourcis`, `AvecDefautEtCouleurASoi` de `ColorPicker`.
+
+## D-841 — Réglages : le menu ne suit que ce qu'il montre
+- Date : 2026-12-23
+- Portée : `SettingsPage`
+- Décision :
+  - L'app refait ses groupes à chaque réponse. Le menu compare ce qu'il affiche : identifiants, noms, icônes, nombres, avancements, titres de groupe. Il ne lit les sections que pendant une recherche, et suit alors chaque réponse.
+  - Une icône refaite avec le même composant et les mêmes options est la même. Au moindre doute, le menu se redessine.
+  - Le menu donne l'identifiant d'une rubrique, jamais son objet : la rubrique et les fonctions appelées sont les dernières reçues.
+  - Une app qui pilote `activeTab` garde seule l'onglet : le gabarit ne le retient pas en double.
+  - Seule la zone du contenu suit le lien avec l'onglet affiché.
+- Raison : dans une app aux nombreuses rubriques, un clic sur un onglet coûtait 331 rendus pour un budget de 213. Sur la story `ChangerOnglet`, 184 rendus avant, 94 après.
+- Options écartées : demander à l'app des groupes stables (chaque app le referait, et l'oubli ne se voit pas) ; comparer les groupes en profondeur (coûteux, et les sections contiennent des fonctions).
+- Compatibilité : aucune option changée, 9.2.1.
+- Validation : défaut mesuré dans une app qui essaie la 9.2.0 ; correction sans effet visible ; stories `ChangerOnglet`, `OngletGarde`, `MenuAJour`.
