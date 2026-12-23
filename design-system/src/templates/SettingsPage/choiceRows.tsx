@@ -108,11 +108,12 @@ function menuSections(options: SettingMenuOption[] | SettingMenuSection[]): Sett
   return isSectioned(options) ? options : [{ options }];
 }
 
-const valueClass = "inline-flex max-w-70 min-w-0 shrink-0 cursor-default items-center gap-2 rounded-md font-sans text-md whitespace-nowrap";
+const valueClass = "inline-flex min-w-0 cursor-default items-center gap-2 rounded-md font-sans text-md whitespace-nowrap";
 /** Bouton d'un menu : à cadre dans une ligne à champ, nu au bout d'une ligne de liste. */
 const menuButton = {
-  framed: cx(valueClass, "h-(--row-h) border border-line-strong bg-surface px-2.5 font-medium text-fg data-disabled:data-hovered:bg-surface"),
-  bare: cx(valueClass, "h-(--btn-h-sm) border-0 bg-transparent -ml-1.5 px-1.5 text-fg-2 data-hovered:text-fg"),
+  // La valeur a sa largeur, la précision la sienne : l'une ne coupe pas l'autre quand la rangée a la place (D-857).
+  framed: cx(valueClass, "h-(--row-h) max-w-full border border-line-strong bg-surface px-2.5 font-medium text-fg data-disabled:data-hovered:bg-surface"),
+  bare: cx(valueClass, "h-(--btn-h-sm) max-w-70 shrink-0 border-0 bg-transparent -ml-1.5 px-1.5 text-fg-2 data-hovered:text-fg"),
 };
 
 function PartFace({ icon, text, meta }: { icon?: ReactNode; text: string; meta?: string | undefined }) {
@@ -123,7 +124,7 @@ function PartFace({ icon, text, meta }: { icon?: ReactNode; text: string; meta?:
           {icon}
         </span>
       )}
-      <span className="min-w-0 truncate">{text}</span>
+      <span className="max-w-96 min-w-0 truncate">{text}</span>
       {meta && <span className="shrink-0 text-sm font-normal text-fg-2">{meta}</span>}
     </>
   );
@@ -141,7 +142,7 @@ function SelectPart({ part, isDisabled, look }: { part: SettingSelectPart; isDis
   if (part.lockedReason)
     return (
       <Tooltip content={part.lockedReason}>
-        <RACButton aria-label={`${text} : ${part.label}, ${part.lockedReason}`} aria-disabled="true" data-locked="" className={cx(buttonReset, valueClass, "h-(--row-h) border-0 bg-soft px-2.5 font-medium text-fg", focusRing)}>
+        <RACButton aria-label={`${text} : ${part.label}, ${part.lockedReason}`} aria-disabled="true" data-locked="" className={cx(buttonReset, valueClass, "h-(--row-h) max-w-full border-0 bg-soft px-2.5 font-medium text-fg", focusRing)}>
           {face}
           <Lock size={14} className="shrink-0 text-fg-2" />
         </RACButton>

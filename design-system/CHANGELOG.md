@@ -4,6 +4,12 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.5.1] — 2026-12-23
+
+### Corrigé
+- `SettingsPage` : une section ou une ligne qui arrive, part ou se met en paire ne démonte plus les suivantes. La saisie, le focus et un menu ouvert restent (D-856).
+- `SettingsPage`, lignes `selects` : la valeur se lit en entier à côté de sa précision `meta`, quand la rangée a la place (D-857).
+
 ## [9.5.0] — 2026-12-23
 
 Retours du premier essai des nouveaux Réglages dans une app (D-851 à D-855).

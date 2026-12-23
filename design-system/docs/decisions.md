@@ -6491,3 +6491,23 @@
 - Options écartées : centrer le contenu par défaut (une conversation commence en haut) ; retirer `h-full` partout (une zone qui défile n'est pas flex).
 - Compatibilité : correction, 9.5.0. Une rangée à hauteur fixe ne change pas.
 - Validation : demande de la session Alfred (lot A2) transmise par l'orchestration, choix socle-ui délégués par l'utilisateur ; page docs/validation/components/Reglages-ajustements-v1.html ; story `ColonneDansUneRangee`.
+
+## D-856 — Une section qui arrive ne remonte pas les autres
+- Date : 2026-12-23
+- Portée : `SettingsPage`
+- Décision :
+  - Toutes les sections d'une rubrique sont sœurs, sur une grille de deux colonnes. Une section `half` en paire prend une colonne, les autres les deux. Leur clé est leur `id`.
+  - Un groupe de lignes prend pour clé son rang parmi ceux de son genre, pas sa première ligne.
+- Raison : une section lue plus tard et posée devant faisait démonter les suivantes. Une saisie en cours, le focus et un menu ouvert y étaient perdus.
+- Options écartées : un fragment à clé par groupe (une section `half` qui trouve sa paire change de parent, et remonte) ; réserver une place vide à la section attendue (l'app ne sait pas si elle viendra).
+- Compatibilité : correction, 9.5.1. Le dessin ne change pas.
+- Validation : défaut décrit par la session Alfred des Réglages ; story `SectionsQuiArrivent`.
+
+## D-857 — Une précision ne coupe pas la valeur
+- Date : 2026-12-23
+- Portée : `SettingsPage`, lignes `selects`
+- Décision : la valeur se lit en entier jusqu'à 384 px, sa précision en plus. La pastille ne dépasse jamais la rangée.
+- Raison : la limite de 280 px comptait l'icône, la valeur, la précision et la flèche ensemble. « Libre dans ses dossiers » se coupait à côté d'une rangée vide.
+- Options écartées : aucune limite (un nom de modèle peut faire cent caractères) ; la précision sous la pastille (une ligne de plus pour deux mots).
+- Compatibilité : correction, 9.5.1. Au bout d'une ligne de liste, la limite de 280 px reste.
+- Validation : défaut décrit par la session Alfred des Réglages ; story `ValeurEtPrecision`.

@@ -963,11 +963,12 @@ function Section({ section, narrow, name }: { section: SettingsSection; narrow: 
               {m.noResults}
             </p>
           )}
-          {runsOf(settings).map((run) => {
+          {runsOf(settings).map((run, i, runs) => {
             // Colonne d'état (D-456) : les lignes partagent les colonnes texte, état, actions.
             const inColumns = run.kind === "list" && section.statusColumn && !narrow;
             return (
-              <div key={run.items[0]!.id} className={inColumns ? "grid grid-cols-[minmax(0,1fr)_max-content_max-content] gap-x-4 [&>*+*]:border-t [&>*+*]:border-line" : (layoutClass(section, run.kind, narrow) ?? runClass[run.kind])}>
+              // Une ligne ajoutée en tête ne remonte pas les autres : la clé est le rang du groupe parmi ceux de son genre (D-856).
+              <div key={`${run.kind}${runs.slice(0, i).filter((before) => before.kind === run.kind).length}`} className={inColumns ? "grid grid-cols-[minmax(0,1fr)_max-content_max-content] gap-x-4 [&>*+*]:border-t [&>*+*]:border-line" : (layoutClass(section, run.kind, narrow) ?? runClass[run.kind])}>
                 {run.items.map((s) =>
                   inColumns && s.type !== "item" ? (
                     <div key={s.id} className="col-span-full min-w-0">
@@ -1071,33 +1072,34 @@ function View({ category, sections, name, narrow, sought }: { category: Settings
     <div
       ref={ref}
       className={cx(
-        "mx-auto flex w-full flex-col gap-10",
+        "mx-auto grid w-full grid-cols-2 content-start gap-x-12 gap-y-10",
         category.wide ? "max-w-(--settings-column-wide)" : "max-w-(--settings-column)",
         narrow ? "px-4 pt-5 pb-10" : "px-(--settings-pad) pt-10 pb-18",
         isOff && "[&>*]:opacity-45 [&>*]:transition-opacity [&>*]:focus-within:opacity-100 [&>*]:hover:opacity-100",
       )}
     >
       {category.hasError ? (
-        <div className="py-12">
+        <div className="col-span-2 py-12">
           <CenterMessage alert title={m.settingsLoadError} text={m.settingsLoadErrorText} action={<RetryButton onRetry={category.onRetry} />} />
         </div>
       ) : category.isLoading ? (
-        <SkeletonLines widths={[40, 70, 55, 65]} />
+        <div className="col-span-2">
+          <SkeletonLines widths={[40, 70, 55, 65]} />
+        </div>
       ) : (
         <>
-          {pairsOf(sections.filter((s) => !s.advanced && !(narrow && isKeyboardOnly(s)))).map((group) =>
-            group.length === 2 && !narrow ? (
-              <div key={group[0]!.id} className="grid grid-cols-2 gap-x-12">
-                {group.map((s) => (
-                  <Section key={s.id} section={s} narrow={narrow} name={name} />
-                ))}
+          {/* Toutes les sections sont sœurs : une qui arrive ou se met en paire ne remonte pas les autres (D-856). */}
+          {pairsOf(sections.filter((s) => !s.advanced && !(narrow && isKeyboardOnly(s)))).flatMap((group) =>
+            group.map((s) => (
+              <div key={s.id} className={group.length === 2 && !narrow ? undefined : "col-span-2"}>
+                <Section section={s} narrow={narrow} name={name} />
               </div>
-            ) : (
-              group.map((s) => <Section key={s.id} section={s} narrow={narrow} name={name} />)
-            ),
+            )),
           )}
           {advanced.length > 0 && (
-            <Advanced category={category} sections={advanced} narrow={narrow} name={name} isSought={sought !== null && advanced.some((s) => s.id === (sought.section ?? sought.id) || s.settings?.some((r) => r.id === sought.id))} />
+            <div className="col-span-2">
+              <Advanced category={category} sections={advanced} narrow={narrow} name={name} isSought={sought !== null && advanced.some((s) => s.id === (sought.section ?? sought.id) || s.settings?.some((r) => r.id === sought.id))} />
+            </div>
           )}
         </>
       )}
