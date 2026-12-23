@@ -5,6 +5,7 @@
  * Spec : DocumentViewer.spec.md (D-645).
  */
 import type { SheetCell, SheetData } from "../office";
+import { readCsv } from "./csv";
 import { attr, relationId, child, children, descendants, numberAttr, openArchive, path, readXml, relations, type Archive } from "./xml";
 
 /** Limites de l'aperçu : au-delà, la feuille est marquée tronquée. */
@@ -12,7 +13,8 @@ export const MAX_ROWS = 2000;
 export const MAX_COLUMNS = 200;
 const DEFAULT_COLUMN = 64;
 
-export async function openSheets(bytes: Uint8Array, format: "xlsx" | "ods"): Promise<SheetData[]> {
+export async function openSheets(bytes: Uint8Array, format: "xlsx" | "ods" | "csv"): Promise<SheetData[]> {
+  if (format === "csv") return readCsv(bytes, { rows: MAX_ROWS, columns: MAX_COLUMNS });
   const archive = await openArchive(bytes);
   return format === "ods" ? readOds(archive) : readXlsx(archive);
 }

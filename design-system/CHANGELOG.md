@@ -14,6 +14,18 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 ### Modifié
 - `Companion` (expérimental) : `count` remplace `hasNews`. Migration : `hasNews={n > 0}` devient `count={n}` (D-877).
 
+## [9.12.0] — 2026-12-23
+
+### Ajouté
+- `PreviewOverlay`, `sheets` en `present` : `file`, un fichier de tout type (document, classeur, son, vidéo), ses trois gestes, sa fiche quand il ne se montre pas ; un document seul se parcourt page par page (D-876).
+- `DocumentViewer` : CSV et TSV (D-876).
+
+### Modifié
+- `PreviewOverlay`, `present` : la bande reste en haut, celle de devant est cernée d'accent, le nom est sans fond (D-876).
+
+### Corrigé
+- `DocumentViewer` : un document Office protégé par un mot de passe se dit, au lieu de « fichier abîmé » (D-876).
+
 ## [9.11.0] — 2026-12-23
 
 ### Ajouté

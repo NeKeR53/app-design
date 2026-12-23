@@ -13,6 +13,8 @@ export interface OfficeDocument {
   pageCount: number;
   /** Pose le document dans la racine fantôme ; rend les éléments des pages, dans l'ordre. */
   mount(root: ShadowRoot): HTMLElement[];
+  /** Pose une seule page, à partir de 0 : une diapositive en grand, ou sa vignette (D-876). Sans elle, le document défile. */
+  mountPage?(root: ShadowRoot, index: number): void;
   /** Libère les images du document. */
   release(): void;
 }
@@ -49,13 +51,16 @@ export interface SheetData {
 export interface OfficeEngine {
   openDocx(bytes: Uint8Array): Promise<OfficeDocument>;
   openSlides(bytes: Uint8Array): Promise<OfficeDocument>;
-  openSheets(bytes: Uint8Array, format: "xlsx" | "ods"): Promise<SheetData[]>;
+  openSheets(bytes: Uint8Array, format: "xlsx" | "ods" | "csv"): Promise<SheetData[]>;
 }
+
+/** Un document Office chiffré n'est plus une archive : c'est un ancien conteneur OLE, qui commence par ces octets. */
+const ENCRYPTED = [0xd0, 0xcf, 0x11, 0xe0];
 
 /** Ouvre un document Office avec le moteur de l'app ; erreurs traduites pour le composant. */
 export async function openOffice(
   loadOffice: (() => Promise<OfficeEngine>) | undefined,
-  format: "docx" | "pptx" | "xlsx" | "ods",
+  format: "docx" | "pptx" | "xlsx" | "ods" | "csv",
   bytes: Uint8Array,
 ): Promise<{ document?: OfficeDocument; sheets?: SheetData[] }> {
   if (!loadOffice) throw new DocumentError("officeUnavailable");
@@ -70,6 +75,6 @@ export async function openOffice(
     if (format === "pptx") return { document: await engine.openSlides(bytes) };
     return { sheets: await engine.openSheets(bytes, format) };
   } catch {
-    throw new DocumentError("officeInvalid");
+    throw new DocumentError(ENCRYPTED.every((byte, index) => bytes[index] === byte) ? "officePassword" : "officeInvalid");
   }
 }

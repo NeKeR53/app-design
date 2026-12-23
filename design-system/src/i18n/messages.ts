@@ -397,6 +397,13 @@ export interface SocleMessages {
   /* Aperçus Office de DocumentViewer (D-645) */
   officeUnavailable: string;
   officeInvalid: string;
+  officePassword: string;
+  /** La taille d'un document, à côté de son nom (D-876). */
+  pageTotal: (n: number) => string;
+  slideTotal: (n: number) => string;
+  sheetTotal: (n: number) => string;
+  mediaPause: string;
+  mediaUnreadable: string;
   slideOf: (n: number, total: number) => string;
   documentSlides: (label: string, n: number) => string;
   sheetList: string;
@@ -1289,6 +1296,12 @@ export const frenchMessages: SocleMessages = {
   pdfUnavailable: "Aperçu PDF indisponible dans cette app.",
   officeUnavailable: "Aperçu Word, Excel et PowerPoint indisponible dans cette app.",
   officeInvalid: "Ce fichier est abîmé, ou son contenu ne se lit pas.",
+  officePassword: "Ce document est protégé par un mot de passe.",
+  pageTotal: (n) => `${num(n)} page${s(n)}`,
+  slideTotal: (n) => `${num(n)} diapositive${s(n)}`,
+  sheetTotal: (n) => `${num(n)} feuille${s(n)}`,
+  mediaPause: "Pause",
+  mediaUnreadable: "Ce poste ne sait pas lire ce fichier.",
   slideOf: (n, t) => `Diapositive ${n} / ${t}`,
   documentSlides: (l, n) => `${l}, ${n} diapositive${s(n)}`,
   sheetList: "Feuilles du classeur",

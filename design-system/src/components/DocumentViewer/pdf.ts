@@ -32,7 +32,7 @@ export interface PdfPageSize {
 }
 
 /** Erreur de lecture, traduite par le composant. */
-export type PdfErrorKind = "password" | "invalid" | "unavailable" | "read" | "officeUnavailable" | "officeInvalid";
+export type PdfErrorKind = "password" | "invalid" | "unavailable" | "read" | "officeUnavailable" | "officeInvalid" | "officePassword";
 
 export class DocumentError extends Error {
   constructor(public readonly kind: PdfErrorKind) {

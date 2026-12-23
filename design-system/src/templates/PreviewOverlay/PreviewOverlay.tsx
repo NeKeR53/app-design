@@ -13,6 +13,7 @@ import { type PreviewOverlayImage, SheetImage } from "./SheetImage";
 
 export type { PreviewSheetsProps } from "./PreviewSheets";
 export type { PreviewSheet, SheetEarlier, SheetExtra, SheetFile, SheetMessage, SheetPerson } from "./sheetTypes";
+export type { SheetDocumentSource, SheetFileView, SheetGesture, SheetMediaSource } from "./sheetFile";
 export type { PreviewOverlayImage } from "./SheetImage";
 
 /** Un champ d'en-tête de la feuille : « À », « Objet ». */

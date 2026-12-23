@@ -936,7 +936,7 @@ export const PileFinie: Story = {
     await settled(canvasElement);
     await expect(within(canvasElement).getByText("1 à voir")).toBeVisible();
     await userEvent.click(within(frontOf(canvasElement)).getByRole("button", { name: "14 h" }));
-    await expect(within(canvasElement).getByText("Réservé à 14 h")).toBeVisible();
+    await waitFor(() => expect(within(canvasElement).getByText("Réservé à 14 h")).toBeVisible());
     await waitFor(() => expect(args.onRest).toHaveBeenCalled(), { timeout: 3000 });
     await expect(canvasElement.querySelector(".socle-cp-stack")).toBeNull();
   },

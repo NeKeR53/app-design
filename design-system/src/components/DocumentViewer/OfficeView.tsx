@@ -53,7 +53,7 @@ const FONT_FALLBACKS: Array<[string, string[]]> = [
   ["Segoe UI", ["Segoe UI", "Helvetica Neue", "Arial"]],
 ];
 
-function installFontFallbacks() {
+export function installFontFallbacks() {
   if (document.head.querySelector("style[data-socle-office-fonts]")) return;
   const style = document.createElement("style");
   style.dataset.socleOfficeFonts = "";
