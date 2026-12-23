@@ -23,6 +23,7 @@ Aucune.
 | `children` | `string` | — (obligatoire) | Libellé ; nom accessible. |
 | `hideLabel` | `boolean` | `false` | Masque le libellé (`PropertyRow`) (D-136). |
 | `description` | `string` | aucune | Ligne sous le libellé visible. |
+| `icon` | `ReactNode` | aucune | Icône avant le libellé visible, 16 px, en `--fg-2` (9.2.0, D-840). |
 | `isSelected` / `defaultSelected` / `onChange` | `boolean` | `false` | État. |
 | `isDisabled` | `boolean` | `false` | Désactivé. |
 | `isReadOnly` | `boolean` | `false` | Lecture seule (D-342). |

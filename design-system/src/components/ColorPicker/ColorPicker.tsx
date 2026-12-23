@@ -13,7 +13,8 @@ import { I18nProvider } from "react-aria-components/I18nProvider";
 import { useMessages } from "../../provider/SocleProvider";
 import type { SocleMessages } from "../../i18n/messages";
 import { contrast, parseHex } from "../../lib/color";
-import { cx } from "../../lib/cx";
+import { buttonReset, cx, nativeFocusRing } from "../../lib/cx";
+import { Plus } from "../../icons";
 import { fieldBox, fieldRoot, type FieldWidth } from "../Field/Field";
 import { TOOLTIP_CLASS, TOOLTIP_DELAY } from "../Tooltip/Tooltip";
 import { TopLayer } from "../../lib/topLayer";
@@ -40,8 +41,15 @@ export interface ColorPickerProps {
   defaultValue?: string;
   /** Appelé à chaque choix, avec la couleur en hexadécimal minuscule (« #2a78d6 »). */
   onChange?: (value: string) => void;
-  /** Ajoute un champ « Code hexadécimal » pour une couleur hors du nuancier. */
-  allowsCustom?: boolean;
+  /**
+   * Une couleur hors du nuancier : `true`, un champ « Code hexadécimal » dessous ; `swatch`, une dernière pastille en
+   * tirets qui ouvre le choix de couleur du système (D-840).
+   */
+  allowsCustom?: boolean | "swatch";
+  /** Premier choix, en toutes lettres : la couleur vient d'ailleurs (« Thème »). Choisi, aucune pastille ne l'est (D-840). */
+  defaultOption?: { label: string; isSelected: boolean; onSelect: () => void };
+  /** Pastilles de 24 px, ou de 30 px quand la couleur est le sujet de la ligne. */
+  size?: "md" | "lg";
   /**
    * Couleur du texte posé sur la couleur choisie (hexadécimal). Si le contraste est sous 4,5 pour 1,
    * une alerte s'affiche sous le nuancier, en `--warning`.
@@ -117,19 +125,21 @@ function SwatchTip({ anchor, text, isHovered, isFocusVisible }: { anchor: RefObj
  * Choisie : anneau `--fg` de 2 px, décalé de 2 px. Focus clavier : anneau `--focus` au-delà.
  */
 const swatchItemClass = cx(
-  "relative size-6 cursor-default rounded-sm outline-none",
+  "relative cursor-default outline-none",
   "data-selected:shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--fg)]",
   "outline-focus data-focus-visible:outline-1 data-focus-visible:outline-solid data-focus-visible:outline-offset-[6px]",
   "data-disabled:opacity-40",
 );
 
-function Swatch({ option, isDisabled }: { option: ColorOption; isDisabled: boolean | undefined }) {
+const swatchSizes = { md: "size-6 rounded-sm", lg: "size-[30px] rounded-md" };
+
+function Swatch({ option, isDisabled, size }: { option: ColorOption; isDisabled: boolean | undefined; size: "md" | "lg" }) {
   const ref = useRef<HTMLDivElement>(null);
   return (
-    <ColorSwatchPickerItem ref={ref} color={option.value} aria-label={option.name} className={swatchItemClass} {...(isDisabled ? { isDisabled } : {})}>
+    <ColorSwatchPickerItem ref={ref} color={option.value} aria-label={option.name} className={cx(swatchItemClass, swatchSizes[size])} {...(isDisabled ? { isDisabled } : {})}>
       {({ isHovered, isFocusVisible }) => (
         <>
-          <ColorSwatch colorName={option.name} className="size-full rounded-sm shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]" />
+          <ColorSwatch colorName={option.name} className="size-full rounded-[inherit] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]" />
           <SwatchTip anchor={ref} text={option.name} isHovered={isHovered} isFocusVisible={isFocusVisible} />
         </>
       )}
@@ -149,6 +159,8 @@ export function ColorPicker({
   defaultValue,
   onChange,
   allowsCustom = false,
+  defaultOption,
+  size = "md",
   contrastWith,
   isDisabled,
   width,
@@ -159,7 +171,9 @@ export function ColorPicker({
   const warnId = useId();
   const palette = colors ?? defaultColors(m);
   const [own, setOwn] = useState(() => normalize(defaultValue));
-  const current = value !== undefined ? normalize(value) : own;
+  const chosen = value !== undefined ? normalize(value) : own;
+  const current = defaultOption?.isSelected ? null : chosen;
+  const isOwnColor = current !== null && !palette.some((option) => normalize(option.value) === current);
   const set = (hex: string | null) => {
     if (!hex || hex === current) return;
     if (value === undefined) setOwn(hex);
@@ -175,20 +189,56 @@ export function ColorPicker({
           {label}
         </span>
         {/* Les flèches déplacent le focus et choisissent en même temps (sélection « replace »). */}
+        <div className={cx("flex flex-wrap items-center", size === "lg" ? "gap-x-2.5" : "gap-x-2")}>
+        {defaultOption && (
+          <button
+            type="button"
+            aria-pressed={defaultOption.isSelected}
+            disabled={Boolean(isDisabled)}
+            onClick={defaultOption.onSelect}
+            className={cx(
+              buttonReset,
+              "cursor-default rounded-md border border-line-strong bg-surface px-3 font-sans text-md text-fg hover:bg-hover disabled:opacity-40",
+              size === "lg" ? "h-[30px]" : "h-6",
+              defaultOption.isSelected && "font-medium shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--accent-text)]",
+              nativeFocusRing,
+            )}
+          >
+            {defaultOption.label}
+          </button>
+        )}
         <ListBoxContext.Provider value={{ selectionBehavior: "replace" }}>
           <ColorSwatchPicker
             aria-labelledby={labelId}
             {...(describedBy ? { "aria-describedby": describedBy } : {})}
             value={current ?? NONE}
             onChange={(c: Color) => set(normalize(c.toString("hex")))}
-            className="flex flex-wrap gap-2 p-1"
+            className={cx("flex flex-wrap p-1", size === "lg" ? "gap-2.5" : "gap-2")}
           >
             {palette.map((option) => (
-              <Swatch key={option.value} option={option} isDisabled={isDisabled} />
+              <Swatch key={option.value} option={option} isDisabled={isDisabled} size={size} />
             ))}
           </ColorSwatchPicker>
         </ListBoxContext.Provider>
-        {allowsCustom && (
+        {allowsCustom === "swatch" && (
+          <label
+            title={m.colorOther}
+            data-custom-color={isOwnColor ? "chosen" : "empty"}
+            style={isOwnColor ? { backgroundColor: current } : {}}
+            className={cx(
+              "relative grid cursor-default place-items-center text-fg-2",
+              swatchSizes[size],
+              isOwnColor ? "shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--fg)]" : "border-[1.5px] border-dashed border-line-strong hover:border-accent-text hover:text-accent-text",
+              "outline-focus focus-within:outline-1 focus-within:outline-solid focus-within:outline-offset-[6px]",
+              isDisabled && "opacity-40",
+            )}
+          >
+            {!isOwnColor && <Plus size={14} />}
+            <input type="color" aria-label={m.colorOther} value={current ?? "#808080"} disabled={Boolean(isDisabled)} onChange={(e) => set(normalize(e.target.value))} className="absolute inset-0 size-full cursor-default opacity-0" />
+          </label>
+        )}
+        </div>
+        {allowsCustom === true && (
           <ColorField
             value={current}
             onChange={(c: Color | null) => set(c ? normalize(c.toString("hex")) : null)}

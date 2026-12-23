@@ -27,7 +27,7 @@ function token(name: string) {
 
 export const ParDefaut: Story = {};
 
-/** Libellé au-dessus, valeur formatée à droite ; piste de 4 px en --field ; partie remplie en --primary ; poignée de 16 px (D-366). */
+/** Libellé au-dessus, valeur formatée à droite ; piste de 5 px en --track ; partie remplie en --primary ; poignée carrée de 15 × 20 px (D-366, D-835). */
 export const Anatomie: Story = {
   args: { description: "Une alerte part quand le stock passe sous ce seuil." },
   play: async ({ canvasElement }) => {
@@ -44,14 +44,14 @@ export const Anatomie: Story = {
     await expect(Math.abs(outBox.top - labelBox.top)).toBeLessThan(4);
     const fill = canvasElement.querySelector("[data-part=fill]") as HTMLElement;
     const line = fill.parentElement!;
-    await expect(line.offsetHeight).toBe(4);
-    await expect(getComputedStyle(line).backgroundColor).toBe(token("--field"));
+    await expect(line.offsetHeight).toBe(5);
+    await expect(getComputedStyle(line).backgroundColor).toBe(token("--track"));
     await expect(getComputedStyle(fill).backgroundColor).toBe(token("--primary"));
     // Remplie jusqu'à la poignée : 60 % de la piste.
     await expect(Math.round((fill.offsetWidth / line.offsetWidth) * 100)).toBe(60);
     const thumb = slider.closest("[data-part=thumb]") as HTMLElement;
-    await expect(thumb.offsetWidth).toBe(16);
-    await expect(thumb.offsetHeight).toBe(16);
+    await expect(thumb.offsetWidth).toBe(15);
+    await expect(thumb.offsetHeight).toBe(20);
   },
 };
 
@@ -183,5 +183,25 @@ export const EchelleEnMots: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(thumb).toHaveAttribute("aria-valuetext", "Élevé"));
     await expect(c.getByText("Élevé")).toBeInTheDocument();
+  },
+};
+
+/** La valeur au bout de la piste, et un repère à chaque bout (D-835). */
+export const SurUneLigne: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <Slider label="Taille du texte" hideLabel layout="inline" start={<span className="text-sm">A</span>} end={<span className="text-xl">A</span>} defaultValue={100} minValue={90} maxValue={130} step={5} formatValue={(v) => `${v} %`} />
+      <Slider label="Vitesse de la voix" hideLabel layout="inline" start="Lente" end="Rapide" hideValue defaultValue={160} minValue={120} maxValue={220} step={20} formatValue={(v) => `${v} mots par minute`} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const size = c.getByRole("slider", { name: "Taille du texte" });
+    const track = size.closest("[data-part=track]")!.getBoundingClientRect();
+    const value = c.getByText("100 %").getBoundingClientRect();
+    await expect(value.left).toBeGreaterThan(track.right);
+    await expect(Math.abs(value.top + value.height / 2 - (track.top + track.height / 2))).toBeLessThan(2);
+    // Sans valeur écrite, elle reste lue.
+    await expect(c.getByRole("slider", { name: "Vitesse de la voix" })).toHaveAttribute("aria-valuetext", "160 mots par minute");
   },
 };

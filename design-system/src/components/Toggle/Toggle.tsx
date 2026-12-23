@@ -2,7 +2,7 @@
  * Interrupteur pour un réglage qui s'applique tout de suite. Spec : Toggle.spec.md.
  * Décisions : D-007, D-014, D-059, D-136, D-137 ; D-342 (lecture seule), D-828 (carré). Adapté du starter Tailwind de React Aria (Apache 2.0).
  */
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { Switch as RACSwitch } from "react-aria-components/Switch";
 import { cx } from "../../lib/cx";
 import { InlineLock, defined } from "../Field/Field";
@@ -15,6 +15,8 @@ export interface ToggleProps {
   hideLabel?: boolean;
   /** Ligne sous le libellé visible. */
   description?: string;
+  /** Icône avant le libellé, 16 px. */
+  icon?: ReactNode;
   isSelected?: boolean;
   defaultSelected?: boolean;
   /** L'effet s'applique tout de suite (D-007, D-137). */
@@ -26,7 +28,7 @@ export interface ToggleProps {
 }
 
 /** Interrupteur carré de 32 × 19 px, partout le même (D-136, D-828). */
-export function Toggle({ children, hideLabel, description, ...rest }: ToggleProps) {
+export function Toggle({ children, hideLabel, description, icon, ...rest }: ToggleProps) {
   const readOnly = Boolean(rest.isReadOnly);
   const id = useId();
   // La description complète le nom, elle n'en fait pas partie.
@@ -51,6 +53,11 @@ export function Toggle({ children, hideLabel, description, ...rest }: ToggleProp
         />
       </span>
       {hideLabel && readOnly && <InlineLock />}
+      {!hideLabel && icon && (
+        <span aria-hidden className="flex h-[calc(var(--fs-md)*var(--lh))] shrink-0 items-center text-fg-2 [&_svg]:size-4">
+          {icon}
+        </span>
+      )}
       {!hideLabel && (
         <span className={choiceText}>
           <span id={`${id}-name`}>

@@ -533,6 +533,7 @@ export const germanMessages: SocleMessages = {
 	sliderMinimum: "Minimum",
 	sliderMaximum: "Maximum",
 	colorHex: "Hexadezimalcode",
+	colorOther: "Eine andere Farbe",
 	colorName: (k) =>
 		({
 			blue: "Blau",
@@ -561,6 +562,10 @@ export const germanMessages: SocleMessages = {
 	usageRingName: (label, valueText) => `${label}: ${valueText}`,
 	/* ChatComposer */
 	keyEscape: "Esc",
+	keySpace: "Leertaste",
+	keyCaps: "Fest",
+	voicePlay: "Anhören",
+	voiceStop: "Wiedergabe stoppen",
 	composerMessage: "Nachricht",
 	composerAdd: "Zur Nachricht hinzufügen",
 	composerAttachFiles: "Dateien anhängen…",

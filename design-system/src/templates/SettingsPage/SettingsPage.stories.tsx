@@ -863,7 +863,7 @@ export const RaccourciClavier: Story = {
     const h = args as unknown as Record<string, ReturnType<typeof fn>>;
     const c = within(canvasElement);
     const button = (label: string) => c.getByRole("button", { name: new RegExp(`Changer le raccourci : ${label}`) });
-    await expect(button("Dictée")).toHaveTextContent("Ctrl+Maj+D");
+    await expect(button("Dictée")).toHaveAccessibleName(/^Ctrl\+Maj\+D/);
     await userEvent.click(button("Dictée"));
     await expect(button("Dictée")).toHaveTextContent("Appuyez sur les touches…");
     h.onAppKey?.mockClear();
@@ -875,7 +875,7 @@ export const RaccourciClavier: Story = {
     await expect(h.onChange).not.toHaveBeenCalled();
     press({ key: "G", code: "KeyG", ctrlKey: true, altKey: true });
     await expect(h.onChange).toHaveBeenLastCalledWith("voice", "Mod+Alt+G");
-    await waitFor(() => expect(button("Dictée")).toHaveTextContent("Ctrl+Alt+G"));
+    await waitFor(() => expect(button("Dictée")).toHaveAccessibleName(/^Ctrl\+Alt\+G/));
     // Rien n'a atteint l'app pendant la saisie.
     await expect(h.onAppKey).not.toHaveBeenCalled();
     await userEvent.click(c.getByRole("button", { name: "Rétablir le raccourci par défaut de Dictée" }));
@@ -884,12 +884,12 @@ export const RaccourciClavier: Story = {
     h.onChange?.mockClear();
     await userEvent.click(button("Nouvel élément"));
     press({ key: "Escape", code: "Escape" });
-    await waitFor(() => expect(button("Nouvel élément")).toHaveTextContent("Ctrl+N"));
+    await waitFor(() => expect(button("Nouvel élément")).toHaveAccessibleName(/^Ctrl\+N/));
     await expect(h.onChange).not.toHaveBeenCalled();
     await userEvent.click(button("Nouvel élément"));
     press({ key: "Backspace", code: "Backspace" });
     await expect(h.onChange).toHaveBeenLastCalledWith("create", null);
-    await waitFor(() => expect(button("Nouvel élément")).toHaveTextContent("Aucun"));
+    await waitFor(() => expect(button("Nouvel élément")).toHaveTextContent("Choisir…"));
     await userEvent.click(button("Renommer"));
     press({ key: "F2", code: "F2" });
     await expect(h.onChange).toHaveBeenLastCalledWith("rename", "F2");

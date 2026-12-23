@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "9.1.0";
+export const SOCLE_VERSION = "9.2.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -162,7 +162,9 @@ export type {
   ActionSetting,
   ItemSetting,
   InfoSetting,
-  ChoiceSetting, LevelSetting, PlaceSetting, SettingLevels, SettingPlaceDetail,
+  ChoiceSetting, LevelSetting,
+  SliderSetting,
+  KeyboardSetting, PlaceSetting, SettingLevels, SettingPlaceDetail,
   SettingChoiceOption,
   SelectsSetting,
   SettingSelectPart,
@@ -521,5 +523,18 @@ export { ThemePreview } from "./components/ThemePreview/ThemePreview";
 export type { ThemePreviewProps } from "./components/ThemePreview/ThemePreview";
 export { LevelScale } from "./components/LevelScale/LevelScale";
 export type { LevelScaleProps, Level } from "./components/LevelScale/LevelScale";
+export { SoundWave } from "./components/SoundWave/SoundWave";
+export type { SoundWaveProps } from "./components/SoundWave/SoundWave";
+export { VoicePreview } from "./components/VoicePreview/VoicePreview";
+export type { VoicePreviewProps } from "./components/VoicePreview/VoicePreview";
+export { PauseScale } from "./components/PauseScale/PauseScale";
+export type { PauseScaleProps, PauseRow, Pause } from "./components/PauseScale/PauseScale";
+export { LinkChain } from "./components/LinkChain/LinkChain";
+export type { LinkChainProps, ChainPoint } from "./components/LinkChain/LinkChain";
+export { Keyboard } from "./components/Keyboard/Keyboard";
+export type { KeyboardProps } from "./components/Keyboard/Keyboard";
+export type { KeyboardLayout } from "./components/Keyboard/layouts";
+export { KeyCaps } from "./components/Keyboard/KeyCaps";
+export type { KeyCapsProps } from "./components/Keyboard/KeyCaps";
 export { KeyForm } from "./components/KeyForm/KeyForm";
 export type { KeyFormProps } from "./components/KeyForm/KeyForm";

@@ -517,6 +517,7 @@ export const spanishMessages: SocleMessages = {
 	sliderMinimum: "Mínimo",
 	sliderMaximum: "Máximo",
 	colorHex: "Código hexadecimal",
+	colorOther: "Otro color",
 	colorName: (k) =>
 		({
 			blue: "Azul",
@@ -543,6 +544,10 @@ export const spanishMessages: SocleMessages = {
 	usageRingName: (label, valueText) => `${label}: ${valueText}`,
 	/* ChatComposer */
 	keyEscape: "Esc",
+	keySpace: "Espacio",
+	keyCaps: "Bloq",
+	voicePlay: "Escuchar",
+	voiceStop: "Detener la reproducción",
 	composerMessage: "Mensaje",
 	composerAdd: "Añadir al mensaje",
 	composerAttachFiles: "Adjuntar archivos…",

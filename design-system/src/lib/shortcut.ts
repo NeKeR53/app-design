@@ -10,13 +10,20 @@ export interface KeyNames {
   keyDelete: string;
   keyEnter: string;
   keyEscape: string;
+  keySpace: string;
+}
+
+/** Les touches affichées, une par une : « Ctrl », « Maj », « D ». */
+export function shortcutParts(shortcut: string, isMac: boolean, names: KeyNames): string[] {
+  const win: Record<string, string> = { Mod: "Ctrl", Shift: names.keyShift, Alt: "Alt", Ctrl: "Ctrl", Backspace: names.keyBackspace, Delete: names.keyDelete, Enter: names.keyEnter };
+  // Échap et Espace s'écrivent en toutes lettres, sur macOS comme ailleurs (libellés traduits).
+  const words: Record<string, string> = { Escape: names.keyEscape, Space: names.keySpace };
+  return shortcut.split("+").map((k) => words[k] ?? (isMac ? MAC_KEYS[k] : win[k]) ?? k.toUpperCase());
 }
 
 /** Texte affiché : « ⌘K » sur macOS, « Ctrl+K » ailleurs. */
 export function formatShortcut(shortcut: string, isMac: boolean, names: KeyNames): string {
-  const win: Record<string, string> = { Mod: "Ctrl", Shift: names.keyShift, Alt: "Alt", Ctrl: "Ctrl", Backspace: names.keyBackspace, Delete: names.keyDelete, Enter: names.keyEnter };
-  // Échap s'écrit en toutes lettres, sur macOS comme ailleurs (libellé traduit).
-  const parts = shortcut.split("+").map((k) => (k === "Escape" ? names.keyEscape : ((isMac ? MAC_KEYS[k] : win[k]) ?? k.toUpperCase())));
+  const parts = shortcutParts(shortcut, isMac, names);
   return isMac ? parts.join("") : parts.join("+");
 }
 

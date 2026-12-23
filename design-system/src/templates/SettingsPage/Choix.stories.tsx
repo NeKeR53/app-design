@@ -248,6 +248,7 @@ function Works({ width }: { width?: number }) {
   const [hasKey, setHasKey] = useState(false);
   const [asking, setAsking] = useState<string | null>(null);
   const [model, setModel] = useState("medium");
+  const [service, setService] = useState("a");
   const work = (id: string, label: string, description: string, glyph: ReactNode, rest: Partial<PlaceSetting>): PlaceSetting => ({
     type: "place",
     id,
@@ -267,6 +268,7 @@ function Works({ width }: { width?: number }) {
           below: (
             <KeyForm
               label="Clé du service"
+              service={{ label: "Service", value: service, options: [{ id: "a", label: "Service A" }, { id: "b", label: "Service B" }], onChange: setService }}
               placeholder="Sa clé"
               submitLabel="Essayer et garder"
               onSubmit={async () => {
@@ -336,6 +338,8 @@ export const CleDemandee: Story = {
     const c = within(canvasElement);
     await userEvent.click(within(c.getByRole("radiogroup", { name: "Transcrire votre voix" })).getByText("En ligne"));
     await c.findByLabelText("Clé du service", { selector: "input" });
+    // À qui est la clé : le choix du service vient avant le champ.
+    await expect(c.getByRole("button", { name: /Service A/ })).toBeVisible();
   },
 };
 

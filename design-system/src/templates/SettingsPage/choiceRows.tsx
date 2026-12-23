@@ -1,5 +1,5 @@
 /* Lignes à choix des Réglages : choix visibles, menus, échelle, place d'un travail (D-451, D-452, D-829 à D-834). Module interne de SettingsPage. */
-import { Fragment, memo, useEffect, type MemoExoticComponent, type ReactNode } from "react";
+import { Fragment, memo, useEffect, useState, type MemoExoticComponent, type ReactNode } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Button } from "../../components/Button/Button";
 import { ChoiceTiles } from "../../components/ChoiceTiles/ChoiceTiles";
@@ -8,13 +8,15 @@ import { LevelScale } from "../../components/LevelScale/LevelScale";
 import { ProgressBar } from "../../components/ProgressBar/ProgressBar";
 import { RadioButtonGroup } from "../../components/RadioButtonGroup/RadioButtonGroup";
 import { SegmentedControl } from "../../components/SegmentedControl/SegmentedControl";
+import { defined } from "../../components/Field/Field";
+import { Slider } from "../../components/Slider/Slider";
 import { Tooltip } from "../../components/Tooltip/Tooltip";
 import { ChevronDown, Lock } from "../../icons";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import type { Action } from "../../patterns/ActionBar/ActionBar";
 import { useMessages } from "../../provider/SocleProvider";
 import { FieldRow, useApplied, useRunAction } from "./parts";
-import type { Apply, ChoiceSetting, LevelSetting, PlaceSetting, SelectsSetting, SettingLevels, SettingMenuOption, SettingMenuSection, SettingPlaceDetail, SettingSelectPart } from "./SettingsPage";
+import type { Apply, ChoiceSetting, LevelSetting, PlaceSetting, SelectsSetting, SettingLevels, SettingMenuOption, SettingMenuSection, SettingPlaceDetail, SettingSelectPart, SliderSetting } from "./SettingsPage";
 
 /* ---------- Choix visibles (D-451, D-829) ---------- */
 
@@ -38,8 +40,9 @@ function ChoiceRowView({ setting, untitled }: FieldProps<ChoiceSetting>) {
     if (id !== value) void apply(id);
   };
   const disabled = setting.isDisabled ? { isDisabled: true } : {};
-  return (
-    <FieldRow setting={setting} untitled={untitled || Boolean(setting.hideLabel)}>
+  const isStart = setting.labelPlacement === "start";
+  const choices = (
+    <>
       {display === "segments" ? (
         <SegmentedControl
           label={setting.label}
@@ -69,6 +72,25 @@ function ChoiceRowView({ setting, untitled }: FieldProps<ChoiceSetting>) {
           {...disabled}
         />
       )}
+    </>
+  );
+  if (isStart)
+    return (
+      <div data-setting={setting.id} className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="inline-flex min-w-0 items-center gap-2">
+          {setting.icon && (
+            <span aria-hidden className="inline-flex shrink-0 text-fg-2 [&_svg]:size-4">
+              {setting.icon}
+            </span>
+          )}
+          {setting.label}
+        </span>
+        {choices}
+      </div>
+    );
+  return (
+    <FieldRow setting={setting} untitled={untitled || Boolean(setting.hideLabel)}>
+      {choices}
     </FieldRow>
   );
 }
@@ -211,6 +233,38 @@ function LevelRowView({ setting, untitled }: FieldProps<LevelSetting>) {
 
 export const LevelRow: MemoExoticComponent<(props: FieldProps<LevelSetting>) => ReactNode> = memo(LevelRowView);
 LevelRow.displayName = "LevelRow";
+
+/* ---------- Curseur (D-835) ---------- */
+
+function SliderRowView({ setting, untitled }: FieldProps<SliderSetting>) {
+  const [value, apply] = useApplied(setting.value, setting.onChange);
+  // Pendant le geste, la poignée suit ; la valeur s'enregistre au relâché.
+  const [dragged, setDragged] = useState<number | null>(null);
+  const { minValue, maxValue, step, formatValue, start, end, hideValue } = setting;
+  return (
+    <FieldRow setting={setting} untitled={untitled || Boolean(setting.hideLabel)}>
+      <Slider
+        label={setting.label}
+        hideLabel
+        layout="inline"
+        value={dragged ?? value}
+        onChange={(v) => {
+          setDragged(v);
+          setting.onPreview?.(v);
+        }}
+        onChangeEnd={(v) => {
+          setDragged(null);
+          if (v !== value) void apply(v);
+        }}
+        {...defined({ minValue, maxValue, step, formatValue, start, end, hideValue })}
+        {...(setting.isDisabled ? { isDisabled: true } : {})}
+      />
+    </FieldRow>
+  );
+}
+
+export const SliderRow: MemoExoticComponent<(props: FieldProps<SliderSetting>) => ReactNode> = memo(SliderRowView);
+SliderRow.displayName = "SliderRow";
 
 /* ---------- Place d'un travail (D-833) ---------- */
 

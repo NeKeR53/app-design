@@ -191,8 +191,10 @@ Une page qui ne ressemble à aucune recette suit les gabarits et la règle « Vu
 | l'endroit où un travail se fait (ici, en ligne), puis avec quoi | ligne `place` de `SettingsPage` (D-833) |
 | une clé qui manque | `KeyForm`, sous la ligne qui en a besoin (D-832) ; pas une autre page |
 | une valeur qu'un autre a choisie | la valeur et un cadenas, avec qui l'a choisie (`lockedReason`, D-834) ; pas un contrôle grisé |
-| une valeur continue, approximative (volume, seuil, opacité) | `Slider` |
-| un raccourci clavier | ligne `shortcut` de `SettingsPage` (D-463) |
+| une valeur continue, approximative (volume, seuil, opacité, taille du texte) | `Slider`, ligne `slider` (D-835) |
+| un silence avant d'agir, en secondes ; plusieurs à comparer | `PauseScale` (D-837) |
+| un raccourci clavier | ligne `shortcut` de `SettingsPage` (D-463), avec le clavier dessiné au-dessus (ligne `keyboard`, D-838) |
+| une voix | `VoicePreview` pour l'écouter, puis des tuiles (`ChoiceTiles`, D-836) |
 | une valeur exacte (quantité, montant, durée) | `NumberField` |
 
 - Un contrôle par idée. Une valeur faite de plusieurs parties (modèle et effort, date et heure) est un seul contrôle, le même partout où elle se règle (ligne `selects` dans les réglages, D-452).

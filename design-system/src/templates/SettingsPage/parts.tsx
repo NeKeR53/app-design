@@ -137,3 +137,73 @@ function FieldRowView({ setting, untitled, children }: FieldRowProps) {
 
 export const FieldRow: MemoExoticComponent<(props: FieldRowProps) => ReactNode> = memo(FieldRowView);
 FieldRow.displayName = "FieldRow";
+
+/* ---------- Lignes de liste (D-203, D-674, D-827) ---------- */
+
+/** Une ligne de liste : trait au-dessus dès la deuxième, sans marge de côté ni fond. */
+const listRow = "relative min-h-(--row2-h) items-center gap-x-3 gap-y-2 py-(--setting-py)";
+
+/** Texte d'une ligne : son nom, puis sa phrase s'il en a une. */
+function RowText({ setting, title }: { setting: Setting; title?: ReactNode }) {
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-1.5 text-md font-medium text-fg [overflow-wrap:anywhere]">{title ?? setting.label}</div>
+      {setting.description && <div className="max-w-[72ch] text-sm text-fg-2">{setting.description}</div>}
+    </>
+  );
+}
+
+interface RowProps {
+  setting: Setting;
+  title?: ReactNode;
+  below?: ReactNode;
+  control: ReactNode;
+  /** Colonne d'état (D-456) : la ligne prend les colonnes de sa section (texte, état, actions). */
+  status?: ReactNode;
+  /** Le contrôle passe sous le texte en petite largeur. */
+  wraps?: boolean;
+  narrow: boolean;
+  /** Tuile d'icône à gauche du texte (D-676). */
+  lead?: ReactNode;
+}
+
+/** Ligne d'une liste (`item`, `info`, `shortcut`) : le nom à gauche, ce qu'on en fait au bout (D-827). */
+function RowView({
+  setting,
+  title,
+  below,
+  control,
+  wraps,
+  narrow,
+  status,
+  lead,
+}: RowProps) {
+  const text = <RowText setting={setting} title={title} />;
+  if (status !== undefined) {
+    return (
+      <div data-setting={setting.id} className={cx(listRow, "col-span-full grid grid-cols-subgrid")}>
+        <div className="flex min-w-0 items-center gap-3">
+          {lead}
+          <div className="min-w-0 flex-1">{text}</div>
+        </div>
+        <div data-status-cell className="flex min-w-0 items-center text-sm">
+          {status}
+        </div>
+        <div className="flex items-center justify-end">{control}</div>
+      </div>
+    );
+  }
+  return (
+    <div data-setting={setting.id} className={cx(listRow, "flex", wraps && narrow && "flex-wrap")}>
+      {lead}
+      <div className="min-w-0 flex-1">
+        {text}
+        {below}
+      </div>
+      <div className={cx("flex shrink-0 items-center", wraps && narrow && "w-full [&>*]:w-full")}>{control}</div>
+    </div>
+  );
+}
+
+export const Row: MemoExoticComponent<(props: RowProps) => ReactNode> = memo(RowView);
+Row.displayName = "Row";

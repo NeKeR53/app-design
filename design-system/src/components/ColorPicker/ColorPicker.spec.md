@@ -6,7 +6,7 @@ Validation : docs/validation/components/Nouveaux-P4-v1.html (CP1, option A)
 `ColorPicker` choisit une couleur dans un nuancier prédéfini : la couleur d'une étiquette, d'un projet, d'une catégorie d'agenda.
 Ne pas l'utiliser pour :
 - un réglage de thème : le thème passe par `SocleProvider` (D-338) ;
-- un choix libre de teinte (roue, dégradé) : pas prévu ;
+- un choix libre de teinte dans l'app (roue, dégradé) : pas prévu ; `allowsCustom="swatch"` ouvre celui du système ;
 - un statut : la couleur ne porte que du sens, choisi par le design system (D-001).
 
 ## Anatomie
@@ -31,7 +31,9 @@ Ne pas l'utiliser pour :
 | `colors` | `{ value, name }[]` | palette des graphiques | Couleurs en hexadécimal à 6 chiffres, et leur nom. |
 | `value` / `defaultValue` | `string` | aucune | Couleur choisie, en hexadécimal ; casse libre à l'entrée. |
 | `onChange` | `(value: string) => void` | aucun | À chaque choix ; hexadécimal minuscule (« #2a78d6 »). |
-| `allowsCustom` | `boolean` | `false` | Ajoute le champ « Code hexadécimal ». |
+| `allowsCustom` | `boolean \| "swatch"` | `false` | `true` : le champ « Code hexadécimal ». `swatch` : une dernière pastille en tirets, « Une autre couleur », qui ouvre le choix de couleur du système (D-840). |
+| `defaultOption` | `{ label, isSelected, onSelect }` | aucune | Premier choix, en toutes lettres : la couleur vient d'ailleurs (« Thème »). Choisi, aucune pastille ne l'est (D-840). |
+| `size` | `"md" \| "lg"` | `md` | Pastilles de 24 px, ou de 30 px quand la couleur est le sujet de la ligne (D-840). |
 | `contrastWith` | `string` | aucune | Couleur du texte posé sur la couleur choisie ; alerte sous 4,5 pour 1. |
 | `isDisabled` | `boolean` | `false` | Désactivé. |
 | `width` | `FieldWidth` | `"full"` | Largeur (D-133). |

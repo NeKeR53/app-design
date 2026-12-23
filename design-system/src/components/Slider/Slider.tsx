@@ -40,6 +40,16 @@ export interface SliderProps<T extends SliderValue = number> {
   formatValue?: (value: number) => string;
   /** Crans sur la piste, un par pas (20 au plus) : pour une échelle courte et discrète. */
   showSteps?: boolean;
+  /**
+   * `stacked` (défaut) : libellé et valeur au-dessus. `inline` (D-835) : la valeur au bout de la piste ; le libellé, s'il
+   * n'est pas masqué, reste au-dessus.
+   */
+  layout?: "stacked" | "inline";
+  /** Aux deux bouts de la piste (`inline`) : « Lente » et « Rapide », ou un petit et un grand « A ». */
+  start?: ReactNode;
+  end?: ReactNode;
+  /** Masque la valeur (`inline`) quand les deux bouts suffisent ; elle reste lue. */
+  hideValue?: boolean;
   isDisabled?: boolean;
   /** Largeur (D-133). Défaut : `md` (240 px). */
   width?: FieldWidth;
@@ -48,11 +58,13 @@ export interface SliderProps<T extends SliderValue = number> {
 }
 
 const thumbClass = cx(
-  "top-1/2 size-4 cursor-default rounded-full border-2 border-primary bg-surface",
+  "top-1/2 h-5 w-[15px] cursor-default rounded-[5px] bg-primary shadow-[0_0_0_3px_var(--surface)]",
   "transition-[outline-color] duration-[var(--dur-fast)] ease-standard",
   focusRing,
-  "data-dragging:bg-field",
 );
+
+/** Largeur de la piste seule (`inline`) : la valeur et les deux bouts s'y ajoutent. */
+const inlineWidths: Record<FieldWidth, string> = { xs: "w-24", sm: "w-40", md: "w-60", lg: "w-90", full: "flex-1" };
 
 /**
  * Page haut / bas : dix pas (React Aria prend un dixième de l'étendue).
@@ -90,6 +102,10 @@ export function Slider<T extends SliderValue = number>({
   formatOptions,
   formatValue,
   showSteps = false,
+  layout = "stacked",
+  start,
+  end,
+  hideValue,
   isDisabled,
   width = "md",
   name,
@@ -111,6 +127,18 @@ export function Slider<T extends SliderValue = number>({
     });
   };
   useLayoutEffect(syncValueText);
+  const isInline = layout === "inline";
+  const output = (
+    <SliderOutput className={cx("shrink-0 tabular-nums", isInline ? cx("min-w-13 text-md font-semibold text-fg", hideValue && "sr-only") : "ml-auto text-sm text-fg-2")}>
+      {formatValue ? ({ state }) => state.values.map((v) => formatValue(v)).join(" – ") : undefined}
+    </SliderOutput>
+  );
+  const edge = (content: ReactNode) =>
+    isInline && content !== undefined && (
+      <span aria-hidden className="shrink-0 text-fg-2">
+        {content}
+      </span>
+    );
   return (
     <I18nProvider locale={m.locale}>
       <RACSlider<number | number[]>
@@ -132,18 +160,18 @@ export function Slider<T extends SliderValue = number>({
         minValue={minValue}
         maxValue={maxValue}
         step={step}
-        className={fieldRoot(width)}
+        className={cx(isInline ? "socle-box flex max-w-full min-w-0 flex-col gap-1 font-sans text-md data-disabled:opacity-40" : fieldRoot(width))}
         ref={root}
       >
-        <div className="flex items-baseline justify-between gap-3">
+        <div className={cx("flex items-baseline justify-between gap-3", isInline && hideLabel && "sr-only")}>
           <Label className={cx("min-w-0 truncate text-sm font-medium text-fg", hideLabel && "sr-only")}>{label}</Label>
-          <SliderOutput className="ml-auto shrink-0 text-sm text-fg-2 tabular-nums">
-            {formatValue ? ({ state }) => state.values.map((v) => formatValue(v)).join(" – ") : undefined}
-          </SliderOutput>
+          {!isInline && output}
         </div>
-        {/* Zone de 16 px : un clic sur la piste déplace la poignée la plus proche. */}
-        <SliderTrack data-part="track" className="relative h-4 w-full">
-          <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-field">
+        <div className={isInline ? "flex min-w-0 items-center gap-3" : "contents"}>
+        {edge(start)}
+        {/* Zone de 20 px : un clic sur la piste déplace la poignée la plus proche. */}
+        <SliderTrack data-part="track" className={cx("relative h-5", isInline ? cx("min-w-0", inlineWidths[width]) : "w-full")}>
+          <div className="absolute inset-x-0 top-1/2 h-[5px] -translate-y-1/2 rounded-full bg-track">
             <SliderFill data-part="fill" className="rounded-full bg-primary" />
           </div>
           {marks.map((at) => (
@@ -166,6 +194,9 @@ export function Slider<T extends SliderValue = number>({
             </LargeStep>
           ))}
         </SliderTrack>
+        {edge(end)}
+        {isInline && output}
+        </div>
         {description && (
           <span id={descId} className="text-sm text-fg-3">
             {description}

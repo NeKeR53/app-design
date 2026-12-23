@@ -481,6 +481,7 @@ export const englishMessages: SocleMessages = {
 	sliderMinimum: "Minimum",
 	sliderMaximum: "Maximum",
 	colorHex: "Hex code",
+	colorOther: "Another color",
 	colorName: (k) =>
 		({
 			blue: "Blue",
@@ -506,6 +507,10 @@ export const englishMessages: SocleMessages = {
 		level ? `${percent} (${level})` : percent,
 	usageRingName: (label, valueText) => `${label}: ${valueText}`,
 	keyEscape: "Esc",
+	keySpace: "Space",
+	keyCaps: "Caps",
+	voicePlay: "Listen",
+	voiceStop: "Stop playback",
 	composerMessage: "Message",
 	composerAdd: "Add to message",
 	composerAttachFiles: "Attach files…",

@@ -1097,3 +1097,51 @@
     text-decoration: underline;
   }
 }
+/* Voix écoutée (D-836) : l'onde se remplit pendant la durée du son. Sans mouvement, elle est pleine tout de suite. */
+@media (prefers-reduced-motion: no-preference) {
+  .socle-voice-progress { animation: socle-voice-progress var(--voice-duration) linear both; }
+}
+@keyframes socle-voice-progress {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+/* Chaîne reliée (D-839) : les tirets avancent d'un pas, par déplacement seul. */
+@media (prefers-reduced-motion: no-preference) {
+  .socle-link-flow { animation: socle-link-flow 700ms linear infinite; }
+}
+@keyframes socle-link-flow {
+  to { transform: translateX(14px); }
+}
+/* Curseur natif à la forme du curseur de Socle (D-835, D-837) : piste de 5 px, poignée carrée de 15 × 20 px. */
+.socle-range {
+  appearance: none;
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--primary) var(--range-fill, 0%), var(--track) 0) center / 100% 5px no-repeat;
+  outline: none;
+}
+.socle-range:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: 3px; }
+.socle-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+.socle-range::-moz-range-thumb {
+  width: 15px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+@media (forced-colors: active) {
+  .socle-range { forced-color-adjust: none; --primary: Highlight; --track: GrayText; }
+}

@@ -4,6 +4,25 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.2.0] — 2026-12-23
+
+La voix et le clavier dans les Réglages (D-835 à D-840). Même maquette, validée le 2026-12-23.
+
+### Ajouté
+- `VoicePreview` et `SoundWave` : écouter une voix, voir un son (D-836).
+- `PauseScale` : des silences sur une même échelle (D-837).
+- `Keyboard` et `KeyCaps` : un clavier dessiné, les touches d'un raccourci (D-838).
+- `LinkChain` : des points reliés, avec plusieurs entrées (D-839).
+- `Slider` : `layout="inline"`, `start`, `end`, `hideValue` (D-835).
+- `SettingsPage` : lignes `slider` et `keyboard` ; `switch` avec `icon` et `aside` ; `choice` avec `labelPlacement` ; `shortcut` avec `icon`, ou fixe sans `onChange` ; section avec `columns` et `width` (D-840).
+- `Toggle` `icon` ; `ColorPicker` `defaultOption`, `size` et `allowsCustom="swatch"` (D-840).
+- Messages : `keySpace`, `keyCaps`, `voicePlay`, `voiceStop`, `colorOther`. Une app qui appelle `formatShortcut` avec ses propres noms de touches ajoute `keySpace`.
+
+### Changé
+- `Slider` : poignée carrée et piste en `--track`, partout (D-835).
+- Une ligne `shortcut` montre ses touches une par une, et « Choisir… » sans raccourci ; un test qui lit son texte lit plutôt son nom accessible, inchangé (D-838).
+- « Espace » s'écrit en toutes lettres dans un raccourci, au lieu de « SPACE ».
+
 ## [9.1.0] — 2026-12-23
 
 Des réglages qui se voient avant de se lire (D-829 à D-834). Même maquette, validée le 2026-12-23. Rien à changer dans les apps.

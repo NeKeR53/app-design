@@ -518,6 +518,7 @@ export interface SocleMessages {
   sliderMinimum: string;
   sliderMaximum: string;
   colorHex: string;
+  colorOther: string;
   colorName: (key: "blue" | "orange" | "green" | "yellow" | "pink" | "darkGreen" | "violet" | "red") => string;
   colorLowContrast: (ratio: string) => string;
   /* CodeField (Nouveaux P4, K1) : avancement lu poliment, code incomplet. */
@@ -533,6 +534,11 @@ export interface SocleMessages {
   usageRingName: (label: string, valueText: string) => string;
   /* ChatComposer et ChatOptions (D-371) */
   keyEscape: string;
+  keySpace: string;
+  /** Verrouillage des majuscules, sur une touche : 4 lettres. */
+  keyCaps: string;
+  voicePlay: string;
+  voiceStop: string;
   composerMessage: string;
   composerAdd: string;
   composerAttachFiles: string;
@@ -1314,6 +1320,7 @@ export const frenchMessages: SocleMessages = {
   sliderMinimum: "Minimum",
   sliderMaximum: "Maximum",
   colorHex: "Code hexadécimal",
+  colorOther: "Une autre couleur",
   colorName: (k) =>
     ({ blue: "Bleu", orange: "Orange", green: "Vert", yellow: "Jaune", pink: "Rose", darkGreen: "Vert foncé", violet: "Violet", red: "Rouge" })[k],
   colorLowContrast: (r) => `Contraste trop faible avec le texte : ${r} pour 1, 4,5 pour 1 au moins.`,
@@ -1327,6 +1334,10 @@ export const frenchMessages: SocleMessages = {
   usageValueText: (percent, level) => (level ? `${percent} (${level})` : percent),
   usageRingName: (label, valueText) => `${label} : ${valueText}`,
   keyEscape: "Échap",
+  keySpace: "Espace",
+  keyCaps: "Verr",
+  voicePlay: "Écouter",
+  voiceStop: "Arrêter la lecture",
   composerMessage: "Message",
   composerAdd: "Ajouter au message",
   composerAttachFiles: "Joindre des fichiers…",

@@ -5,7 +5,6 @@
  * Le menu et la barre du haut sont dans SettingsFrame.tsx, la recherche dans settingsSearch.ts.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
-import { Button as RACButton } from "react-aria-components/Button";
 import { Accordion } from "../../components/Accordion/Accordion";
 import { Badge, type StatusTone } from "../../components/Badge/Badge";
 import { Button } from "../../components/Button/Button";
@@ -13,24 +12,25 @@ import { Code } from "../../components/Code/Code";
 import type { FieldWidth } from "../../components/Field/Field";
 import { IconButton } from "../../components/IconButton/IconButton";
 import type { Level } from "../../components/LevelScale/LevelScale";
+import type { KeyboardLayout } from "../../components/Keyboard/layouts";
 import { Select, type SelectOption, type SelectSection } from "../../components/Select/Select";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { useTabPanelProps } from "../../components/Tabs/Tabs";
 import { TextInput } from "../../components/TextInput/TextInput";
 import { Toggle } from "../../components/Toggle/Toggle";
-import { Check, ChevronRight, RotateCcw } from "../../icons";
-import { buttonReset, cx, focusRing } from "../../lib/cx";
+import { Check, ChevronRight } from "../../icons";
+import { cx } from "../../lib/cx";
 import { SettingsZoneContext } from "../../lib/edgeZone";
 import { HintMark } from "../../lib/hintMark";
 import type { Hue } from "../../lib/hue";
 import { useBlocksArrival } from "../../lib/listMotion";
 import { offscreenSection } from "../../lib/offscreen";
 import { CenterMessage, RetryButton, norm } from "../../lib/results";
-import { formatShortcut, isUsableShortcut, shortcutFromEvent } from "../../lib/shortcut";
 import { ActionBar, type Action } from "../../patterns/ActionBar/ActionBar";
-import { useMessages, useNotify, useSocle, useStoredState } from "../../provider/SocleProvider";
-import { ChoiceRow, LevelRow, PlaceRow, SelectsRow } from "./choiceRows";
-import { FieldRow, IconTile, errorText, useApplied, useRunAction } from "./parts";
+import { useMessages, useNotify, useStoredState } from "../../provider/SocleProvider";
+import { ChoiceRow, LevelRow, PlaceRow, SelectsRow, SliderRow } from "./choiceRows";
+import { FieldRow, IconTile, Row, errorText, useApplied, useRunAction } from "./parts";
+import { KeyboardRow, ShortcutLight, ShortcutRow } from "./shortcutRows";
 import { SettingsBar, SettingsNav } from "./SettingsFrame";
 import type { FoundSetting } from "./settingsSearch";
 
@@ -54,6 +54,10 @@ export interface SwitchSetting extends SettingBase {
   type: "switch";
   value: boolean;
   onChange: Apply<boolean>;
+  /** Icône avant le nom, 16 px. */
+  icon?: ReactNode;
+  /** À droite du nom, sur la même ligne : ce que l'interrupteur met en marche (l'onde du micro, sa langue) (D-840). */
+  aside?: ReactNode;
 }
 
 export interface SelectSetting extends SettingBase {
@@ -155,6 +159,10 @@ export interface ChoiceSetting extends SettingBase {
    * courts sur une rangée. `tiles` : des tuiles dessinées. `pictures` : le dessin est la tuile (thèmes).
    */
   display?: "list" | "segments" | "tiles" | "pictures";
+  /** Le nom avant les choix, sur la même ligne : une phrase que le choix finit (« Elle s'arrête après [30 s] ») (D-840). */
+  labelPlacement?: "top" | "start";
+  /** Icône avant le nom (`labelPlacement="start"`). */
+  icon?: ReactNode;
   /** Le libellé ne s'écrit pas : les choix se comprennent seuls (« Clair », « Sombre »). Il reste le nom accessible. */
   hideLabel?: boolean;
   /** Tuiles par rangée au plus (`tiles`, `pictures`). */
@@ -172,6 +180,28 @@ export interface SettingLevels {
   onChange: Apply<string>;
   /** Texte à côté de l'échelle. Défaut : « Réflexion élevée ». */
   formatValue?: (level: Level) => string;
+}
+
+/** Une valeur approximative, sur une piste (D-835). */
+export interface SliderSetting extends SettingBase {
+  type: "slider";
+  value: number;
+  /** Au relâché, et à chaque touche. */
+  onChange: Apply<number>;
+  /** Pendant le geste : pour montrer l'effet tout de suite (taille du texte). */
+  onPreview?: (value: number) => void;
+  minValue?: number;
+  maxValue?: number;
+  step?: number;
+  /** « 100 % », « 3 h ». */
+  formatValue?: (value: number) => string;
+  /** Aux deux bouts de la piste : « Lente » et « Rapide ». */
+  start?: ReactNode;
+  end?: ReactNode;
+  /** La valeur ne s'écrit pas : les deux bouts suffisent. */
+  hideValue?: boolean;
+  /** Le libellé ne s'écrit pas : les deux bouts le disent (un petit et un grand « A »). */
+  hideLabel?: boolean;
 }
 
 export interface LevelSetting extends SettingBase, Omit<SettingLevels, "label"> {
@@ -252,7 +282,10 @@ export interface ShortcutSetting extends SettingBase {
   value: string | null;
   /** Valeur par défaut : un bouton y revient quand elle diffère. */
   defaultValue?: string | null;
-  onChange: Apply<string | null>;
+  /** Sans elle, le raccourci est fixe : il se lit, il ne se change pas (D-838). */
+  onChange?: Apply<string | null>;
+  /** Icône avant le nom, 16 px. */
+  icon?: ReactNode;
   /** Nom de l'action qui utilise déjà ce raccourci, ou rien ; il n'est alors pas pris. */
   usedBy?: (shortcut: string) => string | null | undefined;
   /** Raccourci pris par le système, hors de l'app : Alt suffit comme modificateur (« Alt+Space », D-700). */
@@ -261,8 +294,15 @@ export interface ShortcutSetting extends SettingBase {
   onRecordingChange?: (isRecording: boolean) => void;
 }
 
+/** Un clavier dessiné : les touches prises par les raccourcis de la rubrique, et celles de la ligne survolée ou en saisie (D-838). */
+export interface KeyboardSetting extends SettingBase {
+  type: "keyboard";
+  /** Place des lettres. Défaut : celle de la langue de l'app. */
+  layout?: KeyboardLayout;
+}
+
 /** Une ligne de réglage ; le type choisit le contrôle (D-200). */
-export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSetting | ItemSetting | InfoSetting | ChoiceSetting | SelectsSetting | ShortcutSetting | StepSetting | LevelSetting | PlaceSetting;
+export type Setting = SwitchSetting | SelectSetting | TextSetting | ActionSetting | ItemSetting | InfoSetting | ChoiceSetting | SelectsSetting | ShortcutSetting | StepSetting | LevelSetting | PlaceSetting | SliderSetting | KeyboardSetting;
 
 export interface SettingsSection {
   id: string;
@@ -280,6 +320,10 @@ export interface SettingsSection {
   content?: ReactNode;
   /** `row` : les réglages à champ se suivent sur une rangée, s'ils tiennent (deux menus courts). Défaut : l'un sous l'autre. */
   layout?: "stack" | "row";
+  /** Lignes de liste sur 2 ou 3 colonnes, sans trait : une suite courte qu'on lit (raccourcis fixes) (D-840). */
+  columns?: 2 | 3;
+  /** `half` : deux sections qui se suivent sont côte à côte. En étroit, l'une sous l'autre (D-840). */
+  width?: "full" | "half";
   /** Onglet de la rubrique qui montre la section (D-825). Sans lui, elle est dans tous. */
   tab?: string;
   /** Squelettes à la place des lignes et du contenu ; le titre et les actions restent (D-453). */
@@ -411,69 +455,6 @@ const URL_RE = /^https?:\/\/\S+$/;
 
 /* ---------- Lignes (D-203, D-674) ---------- */
 
-/** Une ligne de liste : trait au-dessus dès la deuxième, sans marge de côté ni fond. */
-const listRow = "relative min-h-(--row2-h) items-center gap-x-3 gap-y-2 py-(--setting-py)";
-
-/** Texte d'une ligne : son nom, puis sa phrase s'il en a une. */
-function RowText({ setting, title }: { setting: Setting; title?: ReactNode }) {
-  return (
-    <>
-      <div className="flex flex-wrap items-center gap-1.5 text-md font-medium text-fg [overflow-wrap:anywhere]">{title ?? setting.label}</div>
-      {setting.description && <div className="max-w-[72ch] text-sm text-fg-2">{setting.description}</div>}
-    </>
-  );
-}
-
-/** Ligne d'une liste (`item`, `info`, `shortcut`) : le nom à gauche, ce qu'on en fait au bout (D-827). */
-function Row({
-  setting,
-  title,
-  below,
-  control,
-  wraps,
-  narrow,
-  status,
-  lead,
-}: {
-  setting: Setting;
-  title?: ReactNode;
-  below?: ReactNode;
-  control: ReactNode;
-  /** Colonne d'état (D-456) : la ligne prend les colonnes de sa section (texte, état, actions). */
-  status?: ReactNode;
-  /** Le contrôle passe sous le texte en petite largeur. */
-  wraps?: boolean;
-  narrow: boolean;
-  /** Tuile d'icône à gauche du texte (D-676). */
-  lead?: ReactNode;
-}) {
-  const text = <RowText setting={setting} title={title} />;
-  if (status !== undefined) {
-    return (
-      <div data-setting={setting.id} className={cx(listRow, "col-span-full grid grid-cols-subgrid")}>
-        <div className="flex min-w-0 items-center gap-3">
-          {lead}
-          <div className="min-w-0 flex-1">{text}</div>
-        </div>
-        <div data-status-cell className="flex min-w-0 items-center text-sm">
-          {status}
-        </div>
-        <div className="flex items-center justify-end">{control}</div>
-      </div>
-    );
-  }
-  return (
-    <div data-setting={setting.id} className={cx(listRow, "flex", wraps && narrow && "flex-wrap")}>
-      {lead}
-      <div className="min-w-0 flex-1">
-        {text}
-        {below}
-      </div>
-      <div className={cx("flex shrink-0 items-center", wraps && narrow && "w-full [&>*]:w-full")}>{control}</div>
-    </div>
-  );
-}
-
 /** Largeur de la case d'un champ texte, celle que le champ annonce (D-682, D-133). */
 const textControlWidths: Record<Exclude<FieldWidth, "full">, string> = {
   xs: "w-24",
@@ -486,10 +467,11 @@ const textControlWidths: Record<Exclude<FieldWidth, "full">, string> = {
 function SwitchRow({ setting }: { setting: SwitchSetting }) {
   const [on, apply] = useApplied(setting.value, setting.onChange);
   return (
-    <div data-setting={setting.id} className="flex min-w-0">
-      <Toggle isSelected={on} onChange={(v) => void apply(v)} {...(setting.description ? { description: setting.description } : {})} {...(setting.isDisabled ? { isDisabled: true } : {})}>
+    <div data-setting={setting.id} className={cx("flex min-w-0", setting.aside !== undefined && "flex-wrap items-center gap-x-7 gap-y-3")}>
+      <Toggle isSelected={on} onChange={(v) => void apply(v)} {...(setting.icon ? { icon: setting.icon } : {})} {...(setting.description ? { description: setting.description } : {})} {...(setting.isDisabled ? { isDisabled: true } : {})}>
         {setting.label}
       </Toggle>
+      {setting.aside && <div className="flex min-w-60 flex-1 items-center">{setting.aside}</div>}
     </div>
   );
 }
@@ -659,114 +641,6 @@ function InfoRow({ setting, narrow }: { setting: InfoSetting; narrow: boolean })
   return <Row setting={setting} narrow={narrow} control={setting.isCode ? <Code>{setting.value}</Code> : <span className="text-fg-2">{setting.value}</span>} />;
 }
 
-/** Pastille d'un raccourci (D-463). */
-const pillClass = cx(
-  buttonReset,
-  "inline-flex h-(--btn-h-sm) max-w-60 min-w-0 shrink-0 cursor-default items-center rounded-md border border-line-strong bg-surface px-2 font-sans text-sm whitespace-nowrap text-fg",
-  "transition-colors duration-[var(--dur-fast)] ease-standard",
-  "data-hovered:bg-hover aria-expanded:bg-hover data-disabled:opacity-40 data-disabled:data-hovered:bg-surface",
-  focusRing,
-);
-
-/** Saisie d'un raccourci : un clic, puis les touches (D-463). */
-function ShortcutRow({ setting, narrow }: { setting: ShortcutSetting; narrow: boolean }) {
-  const m = useMessages();
-  const { isMac } = useSocle();
-  const [value, apply] = useApplied<string | null>(setting.value, setting.onChange);
-  const [recording, setRecording] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const hintId = useId();
-  const stop = () => {
-    setRecording(false);
-    setProblem(null);
-  };
-  const latest = useRef({ setting, value, apply });
-  latest.current = { setting, value, apply };
-
-  // Pendant la saisie, aucune touche ne va plus loin : ni raccourci de l'app, ni retour hors des Réglages.
-  useEffect(() => {
-    if (!recording) return;
-    latest.current.setting.onRecordingChange?.(true);
-    const swallow = (e: globalThis.KeyboardEvent) => {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    };
-    const onKeyDown = (e: globalThis.KeyboardEvent) => {
-      const bare = !e.metaKey && !e.ctrlKey && !e.altKey;
-      // Tab quitte la saisie : le clavier n'est jamais piégé.
-      if (e.key === "Tab" && bare) return stop();
-      swallow(e);
-      if (e.repeat || e.isComposing) return;
-      const { setting: row, value: current, apply: save } = latest.current;
-      if (e.key === "Escape" && bare) return stop();
-      if ((e.key === "Backspace" || e.key === "Delete") && bare) {
-        stop();
-        if (current !== null) void save(null);
-        return;
-      }
-      const pressed = shortcutFromEvent(e, isMac);
-      if (!pressed) return;
-      if (!isUsableShortcut(pressed, row.isGlobal)) {
-        const mod = formatShortcut("Mod", isMac, m);
-        const alt = formatShortcut("Alt", isMac, m);
-        return setProblem(row.isGlobal ? m.shortcutNeedsGlobalModifier(mod, alt) : m.shortcutNeedsModifier(mod));
-      }
-      const other = pressed === current ? null : row.usedBy?.(pressed);
-      if (other) return setProblem(m.shortcutUsedBy(other));
-      stop();
-      if (pressed !== current) void save(pressed);
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    window.addEventListener("keyup", swallow, true);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown, true);
-      window.removeEventListener("keyup", swallow, true);
-      latest.current.setting.onRecordingChange?.(false);
-    };
-  }, [recording, isMac, m]);
-
-  const shown = value ? formatShortcut(value, isMac, m) : m.shortcutNone;
-  const text = recording ? m.shortcutRecording : shown;
-  const changed = setting.defaultValue !== undefined && value !== setting.defaultValue;
-  return (
-    <Row
-      setting={setting}
-      narrow={narrow}
-      wraps
-      below={
-        recording ? (
-          <div id={hintId} role="status" className={cx("max-w-[72ch] text-sm", problem ? "text-danger" : "text-fg-3")}>
-            {problem ?? m.shortcutHint}
-          </div>
-        ) : undefined
-      }
-      control={
-        <div className="flex items-center gap-1">
-          {changed && !recording && (
-            <IconButton
-              icon={<RotateCcw />}
-              label={m.shortcutReset(setting.label)}
-              {...(setting.isDisabled ? { isDisabled: true } : {})}
-              onPress={() => void apply(setting.defaultValue ?? null)}
-            />
-          )}
-          <RACButton
-            aria-label={`${text} : ${m.shortcutChange(setting.label)}`}
-            {...(recording ? { "aria-describedby": hintId } : {})}
-            isDisabled={Boolean(setting.isDisabled)}
-            onPress={() => (recording ? stop() : setRecording(true))}
-            onBlur={stop}
-            data-recording={recording || undefined}
-            className={cx(recording ? pillClass.replace("border-line-strong", "border-accent") : pillClass, "min-w-24 justify-center", recording && "text-fg-2", !recording && !value && "text-fg-3")}
-          >
-            {text}
-          </RACButton>
-        </div>
-      }
-    />
-  );
-}
-
 /** Marque d'état d'une étape (D-677) : coche pleine, anneau à point, cercle vide, cercle en tirets. */
 function StepMark({ state }: { state: SettingStepState }) {
   if (state === "done")
@@ -864,6 +738,27 @@ const runClass: Record<LineKind, string> = {
   field: "flex flex-col gap-6",
 };
 
+/** Rangée ou colonnes demandées par la section (D-833, D-840). */
+function layoutClass({ layout, columns }: SettingsSection, kind: LineKind, narrow: boolean): string | undefined {
+  if (kind === "field" && layout === "row") return "flex flex-wrap gap-x-14 gap-y-6";
+  if (kind === "list" && columns && !narrow) return cx("grid gap-x-9 gap-y-1", columns === 2 ? "grid-cols-2" : "grid-cols-3");
+  return undefined;
+}
+
+/** Le clavier dessiné est illisible en étroit : sa section ne laisse pas de vide. */
+const isKeyboardOnly = (section: SettingsSection) => !section.content && section.settings?.length === 1 && section.settings[0]?.type === "keyboard";
+
+/** Les demi-sections qui se suivent vont par deux. */
+function pairsOf(sections: readonly SettingsSection[]): SettingsSection[][] {
+  const groups: SettingsSection[][] = [];
+  for (const section of sections) {
+    const last = groups.at(-1);
+    if (section.width === "half" && last?.length === 1 && last[0]?.width === "half") last.push(section);
+    else groups.push([section]);
+  }
+  return groups;
+}
+
 function SettingLine({ setting, narrow, statusColumn, said }: { setting: Setting; narrow: boolean; statusColumn?: boolean; said: readonly string[] }) {
   // Le nom de la section ou de la rubrique, repris par sa ligne, s'écrit une seule fois (D-810).
   const untitled = said.includes(norm(setting.label)) || isBareAction(setting);
@@ -890,6 +785,10 @@ function SettingLine({ setting, narrow, statusColumn, said }: { setting: Setting
       return <StepRow setting={setting} />;
     case "level":
       return <LevelRow setting={setting} untitled={untitled} />;
+    case "slider":
+      return <SliderRow setting={setting} untitled={untitled} />;
+    case "keyboard":
+      return narrow ? null : <KeyboardRow setting={setting} />;
     case "place":
       return <PlaceRow setting={setting} narrow={narrow} />;
   }
@@ -952,7 +851,7 @@ function Section({ section, narrow, name }: { section: SettingsSection; narrow: 
             // Colonne d'état (D-456) : les lignes partagent les colonnes texte, état, actions.
             const inColumns = run.kind === "list" && section.statusColumn && !narrow;
             return (
-              <div key={run.items[0]!.id} className={inColumns ? "grid grid-cols-[minmax(0,1fr)_max-content_max-content] gap-x-4 [&>*+*]:border-t [&>*+*]:border-line" : run.kind === "field" && section.layout === "row" ? "flex flex-wrap gap-x-14 gap-y-6" : runClass[run.kind]}>
+              <div key={run.items[0]!.id} className={inColumns ? "grid grid-cols-[minmax(0,1fr)_max-content_max-content] gap-x-4 [&>*+*]:border-t [&>*+*]:border-line" : (layoutClass(section, run.kind, narrow) ?? runClass[run.kind])}>
                 {run.items.map((s) =>
                   inColumns && s.type !== "item" ? (
                     <div key={s.id} className="col-span-full min-w-0">
@@ -1070,11 +969,17 @@ function View({ category, sections, name, narrow, sought }: { category: Settings
         <SkeletonLines widths={[40, 70, 55, 65]} />
       ) : (
         <>
-          {sections
-            .filter((s) => !s.advanced)
-            .map((s) => (
-              <Section key={s.id} section={s} narrow={narrow} name={name} />
-            ))}
+          {pairsOf(sections.filter((s) => !s.advanced && !(narrow && isKeyboardOnly(s)))).map((group) =>
+            group.length === 2 && !narrow ? (
+              <div key={group[0]!.id} className="grid grid-cols-2 gap-x-12">
+                {group.map((s) => (
+                  <Section key={s.id} section={s} narrow={narrow} name={name} />
+                ))}
+              </div>
+            ) : (
+              group.map((s) => <Section key={s.id} section={s} narrow={narrow} name={name} />)
+            ),
+          )}
           {advanced.length > 0 && (
             <Advanced category={category} sections={advanced} narrow={narrow} name={name} isSought={sought !== null && advanced.some((s) => s.id === (sought.section ?? sought.id) || s.settings?.some((r) => r.id === sought.id))} />
           )}
@@ -1183,7 +1088,9 @@ export function SettingsPage({ groups, selectedId, onSelectionChange, onBack, ba
             </section>
           ) : (
             <section ref={contentRef} aria-labelledby={titleId} {...panelProps} className="socle-focus-scroll min-h-0 min-w-0 flex-1 overflow-auto outline-none [scrollbar-gutter:stable]">
-              <View key={viewKey} category={current} sections={sections} name={name} narrow={narrow} sought={sought} />
+              <ShortcutLight sections={sections}>
+                <View key={viewKey} category={current} sections={sections} name={name} narrow={narrow} sought={sought} />
+              </ShortcutLight>
             </section>
           )}
         </div>

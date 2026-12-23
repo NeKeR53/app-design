@@ -6263,3 +6263,69 @@
 - Options écartées : une phrase sous la ligne (du texte à chaque fois) ; cacher la ligne (l'utilisateur la cherche).
 - Compatibilité : options facultatives, 9.1.0.
 - Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/ChoiceTiles-v1.html ; story `Modeles`.
+
+## D-835 — Curseur carré, valeur au bout de la piste
+- Date : 2026-12-23
+- Portée : `Slider`, partout ; `SettingsPage` (`slider`)
+- Décision :
+  - Poignée carrée de 15 × 20 px, pleine, détachée par 3 px de fond ; piste de 5 px en `--track`.
+  - `layout="inline"` : la valeur est au bout de la piste, avec un repère à chaque bout si besoin (« Lente », « Rapide »). `hideValue` quand les repères suffisent.
+- Remplace : D-366, pour la forme de la poignée et la couleur de la piste.
+- Raison : la direction est carrée (D-800) ; la valeur au-dessus, à droite, était loin de la poignée.
+- Options écartées : garder la poignée ronde hors des Réglages (deux formes pour un contrôle).
+- Compatibilité : options facultatives, 9.2.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Voix-clavier-v1.html ; story `SurUneLigne` de `Slider`.
+
+## D-836 — Écouter une voix, voir un son
+- Date : 2026-12-23
+- Portée : `VoicePreview`, `SoundWave`
+- Décision :
+  - Un bouton de 56 px, la phrase dite, l'onde qui se remplit. L'app joue le son ; le composant montre où il en est, sans nouveau rendu.
+  - L'onde est un seul tracé. Sans niveaux, elle a une forme dessinée, stable pour une même voix. Ouvrir une page n'ouvre jamais le micro.
+- Raison : on choisit une voix en l'écoutant, pas en lisant son nom.
+- Options écartées : la barre de lecture du navigateur (un minuteur et un volume inutiles) ; un élément par barre (110 éléments).
+- Compatibilité : options facultatives, 9.2.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Voix-clavier-v1.html ; stories `ParDefaut`, `Etats` de `VoicePreview`, `ElleParle`.
+
+## D-837 — Silences sur une même échelle
+- Date : 2026-12-23
+- Portée : `PauseScale`
+- Décision : Une ligne par silence, une seule graduation en secondes. La même seconde est à la même place partout. Seules les valeurs permises se choisissent ; « au clic » est le dernier cran.
+- Raison : deux curseurs avec chacun son échelle montraient un silence court plus long qu'un silence long.
+- Options écartées : `Slider` avec des crans nommés (interdit, D-454) ; un menu par ligne (on ne compare plus) ; une échelle par ligne.
+- Compatibilité : options facultatives, 9.2.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Voix-clavier-v1.html ; stories `ParDefaut`, `Etroit` de `PauseScale`, `VousParlez`.
+
+## D-838 — Clavier dessiné, touches une par une
+- Date : 2026-12-23
+- Portée : `Keyboard`, `KeyCaps`, `SettingsPage` (`keyboard`, `shortcut`)
+- Décision :
+  - Le clavier montre les touches prises. La ligne survolée, au focus ou en saisie allume les siennes ; en saisie, elles s'allument une à une.
+  - Un raccourci s'écrit en touches séparées. Sans raccourci : « Choisir… », en tirets. Un raccourci fixe est plus pâle et sans bouton.
+  - La place des lettres suit la langue de l'app ; l'app peut la donner. Espace a son nom traduit.
+- Remplace : D-463, pour la pastille « Ctrl+Maj+D ».
+- Raison : une liste de raccourcis ne dit pas quelles touches sont libres.
+- Options écartées : un clavier cliquable (deux façons de faire la même chose) ; lire la vraie disposition du système (indisponible dans WebKit).
+- Compatibilité : options facultatives, 9.2.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Voix-clavier-v1.html ; stories de `Keyboard`, `Raccourcis`, `RaccourcisEtroits`.
+
+## D-839 — Chaîne de points reliés
+- Date : 2026-12-23
+- Portée : `LinkChain`
+- Décision : De la source à l'arrivée, 2 à 4 étapes, une étape pouvant avoir plusieurs entrées. Un lien est allumé si ses deux points marchent ; les tirets avancent seulement quand quelque chose passe.
+- Raison : « le micro virtuel est installé mais pas utilisé » se comprend en voyant où le lien s'éteint.
+- Options écartées : `NodeDiagram` (libre, à placer à la main, fait pour des schémas) ; une phrase d'explication.
+- Compatibilité : options facultatives, 9.2.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Voix-clavier-v1.html ; stories `DeuxEntrees`, `Coupee`, `Etats` de `LinkChain`, `EnReunion`.
+
+## D-840 — Réglages : ce qui tient sur une ligne
+- Date : 2026-12-23
+- Portée : `SettingsPage` (`aside`, `labelPlacement`, `columns`, `width`), `Toggle` (`icon`), `ColorPicker` (`defaultOption`, `size`, `allowsCustom="swatch"`)
+- Décision :
+  - Un interrupteur peut avoir une icône, et au bout de sa ligne ce qu'il met en marche.
+  - Un choix qui finit sa phrase est sur la même ligne qu'elle. Deux sections courtes vont côte à côte. Une suite de lignes à lire va sur 2 ou 3 colonnes.
+  - `ColorPicker` commence par « Thème », en toutes lettres, et finit par une couleur à soi.
+- Raison : une rubrique à courtes lignes laissait la moitié de la largeur vide.
+- Options écartées : une grille libre de réglages (chaque rubrique aurait sa mise en page).
+- Compatibilité : options facultatives, 9.2.0.
+- Validation : choix de l'utilisateur (Alexandre), maquette des Réglages essayée et validée le 2026-12-23 ; page docs/validation/components/Voix-clavier-v1.html ; stories `VousParlez`, `Raccourcis`, `AvecDefautEtCouleurASoi` de `ColorPicker`.

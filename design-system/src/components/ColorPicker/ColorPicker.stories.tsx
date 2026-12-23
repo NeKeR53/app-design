@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import { ColorPicker } from "./ColorPicker";
 
 const onChange = fn();
@@ -191,5 +191,37 @@ export const Desactive: Story = {
     await expect(getComputedStyle(c.getByRole("group")).opacity).toBe("0.4");
     await userEvent.click(c.getByRole("option", { name: "Bleu" }));
     await expect(onChange).not.toHaveBeenCalled();
+  },
+};
+
+/** « Thème » d'abord, puis les couleurs, puis une couleur à soi (D-840). */
+function AccentRow() {
+  const [color, setColor] = useState<string | null>(null);
+  return (
+    <ColorPicker
+      label="Couleur d'accent"
+      hideLabel
+      size="lg"
+      colors={[{ value: "#2f5fae", name: "Bleu" }, { value: "#4d6374", name: "Ardoise" }, { value: "#6d4aa0", name: "Violet" }]}
+      defaultOption={{ label: "Thème", isSelected: color === null, onSelect: () => setColor(null) }}
+      allowsCustom="swatch"
+      {...(color ? { value: color } : {})}
+      onChange={setColor}
+    />
+  );
+}
+export const AvecDefautEtCouleurASoi: Story = {
+  render: () => <AccentRow />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const theme = c.getByRole("button", { name: "Thème" });
+    await expect(theme).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(c.getByRole("option", { name: "Violet" }));
+    await expect(theme).toHaveAttribute("aria-pressed", "false");
+    fireEvent.change(c.getByLabelText("Une autre couleur"), { target: { value: "#123456" } });
+    await waitFor(() => expect(canvasElement.querySelector('[data-custom-color="chosen"]')).not.toBeNull());
+    await userEvent.click(theme);
+    await expect(theme).toHaveAttribute("aria-pressed", "true");
+    await expect(canvasElement.querySelector('[data-custom-color="empty"]')).not.toBeNull();
   },
 };
