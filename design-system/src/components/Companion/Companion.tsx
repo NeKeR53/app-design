@@ -1019,7 +1019,6 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
   const asked = state.kind === "asking" ? state : gesture && lastAsk?.id === gesture.id ? lastAsk : null;
 
   // La pile ouverte : son compte se pose dans la barre s'il y tient, sinon entre elle et la barre.
-  const hasStack = stack !== undefined;
   const isStacked = stack?.isOpen ?? false;
   const waits = stack?.cards.length ?? 0;
   const hasNav = isStacked && waits > 0;
@@ -1043,11 +1042,17 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
   // Le texte rentre, puis la pastille se retire. L'icône du système reprend sa place.
   const isRest = state.kind === "rest" && !isStacked;
   if (isGone && !isRest) setGone(false);
+  // Une pile qui vient de se refermer finit sa sortie. Fermée depuis longtemps, elle ne retient rien.
+  const [wasStacked, setWasStacked] = useState(isStacked);
+  if (isStacked && !wasStacked) setWasStacked(true);
   useEffect(() => {
     if (!isRest) return;
-    const id = window.setTimeout(() => setGone(true), isStill || prefersStill() ? 0 : LEAVE_MS[place.layout] + (hasStack ? STACK_LEAVE_MS : 0));
+    const id = window.setTimeout(() => {
+      setGone(true);
+      setWasStacked(false);
+    }, isStill || prefersStill() ? 0 : LEAVE_MS[place.layout] + (wasStacked ? STACK_LEAVE_MS : 0));
     return () => window.clearTimeout(id);
-  }, [isRest, isStill, place.layout, hasStack]);
+  }, [isRest, isStill, place.layout, wasStacked]);
   useEffect(() => {
     if (isRest && isGone && !isRecording && !isHome) onRest?.();
   }, [isRest, isGone, isRecording, isHome, onRest]);
