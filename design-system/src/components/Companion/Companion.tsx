@@ -1,11 +1,11 @@
 /*
  * Companion : l'assistant près de l'heure. Une icône du système, et autour d'elle, dans une fenêtre transparente, tout ce
- * qu'il dit, demande et montre. Spec : Companion.spec.md. Décisions : D-728 à D-733, D-861, D-865, D-871.
+ * qu'il dit, demande et montre. Spec : Companion.spec.md. Décisions : D-728 à D-733, D-861, D-865, D-872.
  * - La scène remplit la fenêtre ; l'app donne la place de l'icône (`place`). Rien ne se déplace à la main.
  * - Une seule forme, la pastille, se déroule à gauche de l'icône dans la barre ; sans place, elle se pose à côté.
  * - Six gestes communs : l'action en choisit un, elle n'apporte pas le sien.
  * - Au repos, la scène est vide : `onRest` le dit, l'app cache la fenêtre.
- * - Avec `place.home`, il vit dans la barre des tâches : son visage et son équipe restent là au repos (D-871).
+ * - Avec `place.home`, il vit dans la barre des tâches : son visage et son équipe restent là au repos (D-872).
  */
 import {
   type CSSProperties,
@@ -49,7 +49,7 @@ export interface CompanionPlace {
   /** Largeur de la fenêtre. */
   width: number;
   /**
-   * L'assistant vit dans la barre, à côté des applications (D-871) : `x` et `y` sont le centre de son visage, et `team`
+   * L'assistant vit dans la barre, à côté des applications (D-872) : `x` et `y` sont le centre de son visage, et `team`
    * reste en ligne à sa gauche, même au repos. `step` : distance d'axe en axe, 39 au large, 34 serré. Absent : une icône
    * du système le montre.
    */
@@ -171,7 +171,7 @@ export type CompanionState =
       onAgentTool?: (id: string, tool: string) => void;
     };
 
-/** Son équipe, toujours en ligne à côté de lui quand il vit dans la barre (D-871). */
+/** Son équipe, toujours en ligne à côté de lui quand il vit dans la barre (D-872). */
 export interface CompanionTeam {
   agents: readonly CompanionAgent[];
   onAgent?: (id: string) => void;
@@ -777,7 +777,7 @@ function Ask({
   );
 }
 
-/** Son visage, chez lui dans la barre (D-871). La pastille ouverte pose le sien au même endroit : celui-ci se tait. */
+/** Son visage, chez lui dans la barre (D-872). La pastille ouverte pose le sien au même endroit : celui-ci se tait. */
 function HomeFace({ name, place, face, isWorking, hasNews, isCovered, onFace }: { name: string; place: CompanionPlace; face: ReactNode; isWorking: boolean; hasNews: boolean; isCovered: boolean; onFace?: (() => void) | undefined }) {
   const { face: size } = metricsOf(place);
   return (

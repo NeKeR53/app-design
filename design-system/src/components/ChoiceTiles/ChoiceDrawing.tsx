@@ -1,5 +1,5 @@
 /*
- * Dessin d'un choix, dans une tuile. Spec : ChoiceTiles.spec.md. Décisions : D-829, D-871.
+ * Dessin d'un choix, dans une tuile. Spec : ChoiceTiles.spec.md. Décisions : D-829, D-872.
  * Le dessin dit ce qui change selon le choix ; le nom de la tuile dit le reste. Fixe, sans animation.
  */
 import { Fragment, memo, type MemoExoticComponent, type ReactNode } from "react";
@@ -16,7 +16,7 @@ export type ChoiceDrawingProps =
   | { type: "path"; icon: ReactNode; stops: readonly ChoiceStop[] }
   /** Un écran : la fenêtre ouverte, fermée (en tirets) ou absente ; `mark` reste près de l'heure. */
   | { type: "window"; window: "open" | "closed" | "none"; mark?: ReactNode }
-  /** La barre des tâches de Windows : `mark` près de l'heure, ou avec les applications (D-871). */
+  /** La barre des tâches de Windows : `mark` près de l'heure, ou avec les applications (D-872). */
   | { type: "taskbar"; mark: ReactNode; markAt: "clock" | "apps" }
   /** Ce que le choix donne, en une rangée d'icônes. */
   | { type: "icons"; icons: readonly ReactNode[] }

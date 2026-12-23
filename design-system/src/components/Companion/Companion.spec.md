@@ -44,7 +44,7 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 - Hors de la barre (`outside`) : au-dessus de l'icône, 36 px de haut, sans visage. Il ne part jamais ; la pastille, la bulle ou les agents se posent 44 px plus loin.
 - Micro sans son : une icône de micro barré en `--danger` à la place de l'onde.
 
-**Chez lui dans la barre** (`place.home`, D-871), sous Windows : l'assistant vit à côté des applications, sans icône du système.
+**Chez lui dans la barre** (`place.home`, D-872), sous Windows : l'assistant vit à côté des applications, sans icône du système.
 - Son visage (26 px) et toute son équipe (`team`) restent en ligne au repos, sans cadre, l'équipe à sa gauche. Aucun bouton de repli : l'app serre d'abord (`home.step`, de 39 à 34 px), puis le ramène près de l'heure.
 - L'app centre l'ensemble dans la place libre de la barre et donne `x`. Une nouvelle place se rejoint en 0,5 s ; l'app n'en donne pas pendant qu'il parle.
 - Il écoute, écrit ou parle : son équipe rentre, la pastille se déroule vers la gauche depuis son visage, qui ne bouge pas. Hors de la barre (`outside`), l'équipe reste.
@@ -118,5 +118,5 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 - Une surcharge de couleur, un geste propre à un module, une cloche, une tuile.
 - Un agent choisi d'office, « se repose » ou « en attente » écrit : un état au repos ne s'écrit pas (D-865).
 - Une liste d'agents dans un cadre ; un arc quand la ligne tient dans la barre.
-- Un bouton de repli, ou un « +3 », à la place d'un agent (D-871).
+- Un bouton de repli, ou un « +3 », à la place d'un agent (D-872).
 - Une animation au repos : l'icône du système ne réveille pas la page. Pendant un enregistrement, le signe redessine un seul tracé 5 fois par seconde au plus et sa durée une fois par seconde, sans animation CSS.
