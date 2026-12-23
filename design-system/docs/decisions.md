@@ -6643,3 +6643,11 @@
 - Raison : surligner obligeait à montrer le texte brut ; listes et tableaux se perdaient.
 - Options écartées : une balise dans le Markdown ; un second composant.
 - Validation : docs/validation/components/PreviewOverlay-v3-la-feuille.html
+
+## D-871 — Un clic sur une demande n'ouvre rien en grand
+- Date : 2026-12-23
+- Portée : Companion (`asking`, `onOpenSheet`)
+- Décision : l'objet et la bulle ne se cliquent pas. « Voir en grand » est une petite icône dans le coin de la bulle, à côté de « Fermer ».
+- Raison : demande de l'utilisateur. Un clic sur la notification couvrait l'écran sans qu'il le veuille : « il faut qu'il y ait vraiment une action ».
+- Options écartées : un grand bouton sous la bulle, trop lourd ; l'objet cliquable, pris pour la carte elle-même.
+- Validation : demande directe de l'utilisateur le 2026-12-23

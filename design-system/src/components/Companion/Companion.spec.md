@@ -28,11 +28,12 @@ La scène remplit la fenêtre (`position: fixed`), sans fond, et laisse passer l
 Fond `--cp-surface`, trait `--cp-line` à l'accent, rayon 12 px (9 px dans la barre des menus) : le coin de l'avatar, plus la marge autour de lui. Un long texte prend des lignes et grandit vers le milieu de l'écran, jamais hors de lui.
 
 **Bulle** (`asking`) : rayon 12 px, 344 px de large, 420 px avec un contenu long ; à 10 px de la barre.
-1. Objet (`sheet`, facultatif) : il dépasse de la bulle, 18 px cachés dessous, penché de 2°. Clic : le voir en grand.
+1. Objet (`sheet`, facultatif) : il dépasse de la bulle, 18 px cachés dessous, penché de 2°. Il ne se clique pas (D-871).
 2. Ce qui se passe (`lead`), en `--fg-2`, puis la question, en `--fw-semibold`, au centre.
 3. Contenu long (`content`) : 320 px de haut au plus, puis il défile. Le texte se sélectionne.
 4. Éléments (`items`) : une ligne chacun, sous la bulle.
-5. Réponses (`answers`) : sous la bulle, hors du cadre, rayon 8 px. La principale est à l'accent.
+5. « Voir en grand » (`onOpenSheet`) : une icône dans le coin de la bulle, à côté de « Fermer ». Seule elle ouvre l'objet : un clic sur la bulle ou sur l'objet n'ouvre rien (D-871).
+6. Réponses (`answers`) : sous la bulle, hors du cadre, rayon 8 px. La principale est à l'accent.
 Près de la barre des menus, la bulle est dessous, dans le même ordre.
 
 **Agents** (`agents`) : sur une ligne horizontale, dans la pastille, à gauche du visage, 39 px d'axe en axe (31 px dans la barre des menus). Un avatar est un carré arrondi (28 % de son côté), comme dans l'app. Le contour épouse les avatars : 5 px autour du premier agent comme autour du visage, à gauche, en haut et en bas (4 px dans la barre des menus). Pas de place dans la barre : en arc autour de l'icône, avatars de 38 px, rayon 104 px puis 54 px de plus par arc. Tous sont visibles, aucun ne se touche. Rien n'est écrit à l'ouverture : l'étiquette d'un agent, son nom et ce qu'il fait, paraît sous la souris (D-865). Au travail : anneau à la même forme, dont la lumière fait le tour. En échec : anneau rouge fixe.

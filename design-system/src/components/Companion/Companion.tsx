@@ -21,7 +21,7 @@ import {
   useState,
 } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
-import { MicOff, Square, X } from "../../icons";
+import { Maximize, MicOff, Square, X } from "../../icons";
 import { cx } from "../../lib/cx";
 import type { Hue } from "../../lib/hue";
 import { type SoundMeter, useMeterClock } from "../../lib/soundMeter";
@@ -148,7 +148,7 @@ export type CompanionState =
       content?: ReactNode;
       /** L'objet qui dépasse de la bulle. Il choisit le geste. */
       sheet?: CompanionSheet;
-      /** Clic sur l'objet : le voir en grand. */
+      /** L'icône « Voir en grand », dans le coin de la bulle : seule elle l'ouvre. L'objet ne se clique pas. */
       onOpenSheet?: () => void;
       items?: readonly CompanionItem[];
       onItem?: (id: string) => void;
@@ -642,7 +642,7 @@ function Ask({
 }) {
   const m = useMessages();
   const block = useRef<HTMLDivElement>(null);
-  const object = useRef<HTMLElement>(null);
+  const object = useRef<HTMLDivElement>(null);
   const isWide = Boolean(state?.content);
   const w = Math.min(isWide ? MAX_W : 344, place.width - 2 * EDGE);
   const left = Math.max(EDGE, Math.min(snap(place.x - w / 2), place.width - EDGE - w));
@@ -676,36 +676,13 @@ function Ask({
       className="socle-cp-ask"
       style={{ left, ...edge }}
     >
-      {paper &&
-        (state?.onOpenSheet ? (
-          <span title={m.companionOpen} style={{ display: "contents" }}>
-            <RACButton
-              ref={(node: HTMLButtonElement | null) => {
-                object.current = node;
-              }}
-              data-cp-area=""
-              data-kind={kind}
-              className="socle-cp-object"
-              aria-label={m.companionOpen}
-              onPress={state.onOpenSheet}
-            >
-              {paper}
-            </RACButton>
-          </span>
-        ) : (
-          <div
-            ref={(node) => {
-              object.current = node;
-            }}
-            data-kind={kind}
-            data-alone={state ? undefined : ""}
-            className="socle-cp-object"
-          >
-            {paper}
-          </div>
-        ))}
+      {paper && (
+        <div ref={object} data-cp-area={state ? "" : undefined} data-kind={kind} data-alone={state ? undefined : ""} className="socle-cp-object">
+          {paper}
+        </div>
+      )}
       {state && (state.question || state.lead || state.content) && (
-        <div data-cp-area="" className="socle-cp-bubble">
+        <div data-cp-area="" data-opens={state.onOpenSheet ? (state.onClose ? "closes" : "alone") : undefined} className="socle-cp-bubble">
           {state.lead && <span className="socle-cp-lead">{state.lead}</span>}
           {state.question}
           {state.content && (
@@ -714,9 +691,10 @@ function Ask({
               {state.content}
             </div>
           )}
-          {state.onClose && (
+          {(state.onOpenSheet || state.onClose) && (
             <span className="socle-cp-close">
-              <ToolButton tool={{ id: "close", label: m.floatingClose, icon: <X size={14} /> }} onPress={state.onClose} />
+              {state.onOpenSheet && <ToolButton tool={{ id: "open", label: m.companionOpen, icon: <Maximize size={14} /> }} onPress={state.onOpenSheet} />}
+              {state.onClose && <ToolButton tool={{ id: "close", label: m.floatingClose, icon: <X size={14} /> }} onPress={state.onClose} />}
             </span>
           )}
         </div>
@@ -782,7 +760,8 @@ function AgentRow({ place, state, isPointerAway, onShape }: { place: CompanionPl
   const onPointerMove = (event: ReactPointerEvent) => {
     if (event.pointerType === "touch") return;
     const at = `${event.screenX},${event.screenY}`;
-    const hasMoved = from.current !== null && from.current !== at;
+    // Venue d'ailleurs d'un seul coup : le navigateur donne son déplacement, nul pour un survol sans geste.
+    const hasMoved = from.current === null ? Boolean(event.movementX || event.movementY) : from.current !== at;
     from.current = at;
     if (!hasMoved || !(event.target instanceof Element)) return;
     stay();

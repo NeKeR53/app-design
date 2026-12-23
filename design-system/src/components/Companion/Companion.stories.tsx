@@ -255,10 +255,14 @@ export const Demande: Story = {
     await expect(box.width).toBe(344);
     await expect(box.bottom).toBe(742);
     // L'objet passe sous la bulle : 18 px cachés.
-    const object = c.getByRole("button", { name: "Voir en grand" });
+    const object = dialog.querySelector<HTMLElement>(".socle-cp-object") as HTMLElement;
     const bubble = dialog.querySelector<HTMLElement>(".socle-cp-bubble") as HTMLElement;
     await expect(object.offsetTop + object.offsetHeight - bubble.offsetTop).toBe(18);
+    // Un clic sur l'objet ou sur la bulle n'ouvre rien : seule l'icône le fait (D-871).
     await userEvent.click(object);
+    await userEvent.click(bubble);
+    await expect(state.onOpenSheet).not.toHaveBeenCalled();
+    await userEvent.click(c.getByRole("button", { name: "Voir en grand" }));
     await expect(state.onOpenSheet).toHaveBeenCalledOnce();
     await userEvent.click(c.getByRole("button", { name: "Oui, envoyez" }));
     await expect(state.onAnswer).toHaveBeenCalledWith("yes");
@@ -364,8 +368,8 @@ const gestureStory = (kind: CompanionSheet["kind"]): Story => ({
   render: (args) => <GestureDemo {...args} sheet={sheets[kind]} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const object = await c.findByRole("button", { name: "Voir en grand" });
     await settled(canvasElement);
+    const object = canvasElement.querySelector(".socle-cp-object") as HTMLElement;
     const yes = performance.now();
     await userEvent.click(c.getByRole("button", { name: "Oui, envoyez" }));
     // Le geste joue sur le même objet : rien n'est redessiné, donc rien ne rejoue son entrée.
@@ -402,7 +406,11 @@ export const GesteSansDemande: Story = {
 };
 
 /** La souris, avec sa place à l'écran : la première position ne sert que de repère (D-865). */
-const moveTo = (target: Element, x: number) => userEvent.pointer({ target, coords: { clientX: x, clientY: 0, screenX: x, screenY: 0 } });
+/** Une seule souris par essai : quitter un élément s'annonce, comme à l'écran. */
+const mouse = () => {
+  const user = userEvent.setup();
+  return (target: Element, x: number) => user.pointer({ target, coords: { clientX: x, clientY: 0, screenX: x, screenY: 0 } });
+};
 const captionOf = (root: HTMLElement) => root.querySelector(".socle-cp-caption");
 
 /** Les agents, en ligne dans la barre : rien n'est choisi, l'étiquette suit la souris. */
@@ -421,6 +429,7 @@ export const Agents: Story = {
     const first = boxOf(discs[0] as HTMLElement);
     await expect([first.left - pill.left, first.top - pill.top, pill.bottom - first.bottom]).toEqual([5, 5, 5]);
     await expect(captionOf(canvasElement)).toBeNull();
+    const moveTo = mouse();
     await moveTo(discs[0] as HTMLElement, 1);
     await moveTo(discs[0] as HTMLElement, 2);
     await userEvent.click(await c.findByRole("button", { name: "Arrêter" }));
@@ -451,6 +460,7 @@ export const AgentsSansChoix: Story = {
     const c = within(canvasElement);
     const agenda = c.getByRole("button", { name: "Agenda" });
     const later = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    const moveTo = mouse();
     // La souris était déjà là : le navigateur annonce un survol, sans déplacement.
     await moveTo(agenda, 822);
     await moveTo(agenda, 822);

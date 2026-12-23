@@ -241,7 +241,9 @@
   scrollbar-width: thin;
 }
 .socle-cp-content[data-alone] { margin-top: 0; }
-.socle-cp-close { position: absolute; top: 8px; right: 8px; }
+.socle-cp-close { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
+.socle-cp-bubble[data-opens="alone"] { padding-inline: 38px; }
+.socle-cp-bubble[data-opens="closes"] { padding-inline: 66px; }
 .socle-cp-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 9px; }
 .socle-cp-answers[data-stacked] { flex-direction: column; align-self: stretch; }
 .socle-cp-answer {
@@ -269,9 +271,7 @@
 .socle-cp-item > b { flex: none; color: var(--cp-fg-2); font-weight: 540; font-variant-numeric: tabular-nums; }
 
 /* L'objet */
-.socle-cp-object { position: relative; z-index: 1; margin-bottom: -18px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; transition: margin 0.25s var(--cp-ease); }
-button.socle-cp-object { cursor: pointer; }
-button.socle-cp-object[data-hovered] { margin-bottom: -6px; }
+.socle-cp-object { position: relative; z-index: 1; margin-bottom: -18px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
 .socle-cp-object[data-alone] { margin-bottom: 40px; }
 .socle-cp-paper {
   position: relative;

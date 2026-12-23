@@ -4,6 +4,14 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.9.0] — 2026-12-23
+
+### Modifié
+- `Companion`, `asking` : `onOpenSheet` est une icône « Voir en grand » dans le coin de la bulle. Un clic sur l'objet ou sur la bulle n'ouvre plus rien (D-871).
+
+### Corrigé
+- `Companion`, agents : la souris s'écoute sur leur groupe, plus sur tout le document (D-569).
+
 ## [9.8.0] — 2026-12-23
 
 La grande vue, direction A « La feuille » (D-867 à D-870).
