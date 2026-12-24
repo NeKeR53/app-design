@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.14.1] — 2026-12-24
+
+### Corrigé
+- `Companion`, pile : quand les agents tiennent dans la barre mais pas le compte (« 1 sur 4 », « Tout fermer »), la carte se pose après lui. Il ne couvre plus son heure ni « Fermer » (D-878).
+
 ## [9.14.0] — 2026-12-23
 
 ### Ajouté

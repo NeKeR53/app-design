@@ -964,6 +964,17 @@ export const PileMac: Story = {
     await expect(boxOf(canvasElement.querySelector('.socle-cp-card[data-rank="1"]') as HTMLElement).bottom).toBeGreaterThan(boxOf(frontOf(canvasElement)).bottom);
   },
 };
+/** Les agents tiennent dans la barre, pas le compte : il a sa ligne, et la carte se pose après lui. */
+export const PileCompteHorsBarre: Story = {
+  ...pile({ place: { ...mac, room: 180 } }),
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const strip = boxOf(canvasElement.querySelector(".socle-cp-strip") as HTMLElement);
+    await expect(boxOf(pillOf(canvasElement)).bottom).toBeLessThanOrEqual(33);
+    await expect(strip.y).toBe(43);
+    await expect(boxOf(frontOf(canvasElement)).y).toBeGreaterThanOrEqual(strip.bottom + 8);
+  },
+};
 /** Chez lui dans la barre : son visage porte le nombre ; ouverte, la pile a sa ligne à elle. */
 export const PileChezLui: Story = {
   ...pile({ place: home, startsOpen: false }),

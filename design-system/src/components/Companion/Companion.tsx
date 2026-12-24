@@ -1040,8 +1040,8 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
   }, [form]);
   const isOutside = place.layout === "outside";
   const hasStrip = hasNav && navWidth === 0 && waits > 1 && (isHome ? !(pillOpen && isOutside) : agents !== null);
-  // Selon la place, pas selon ce qu'il dit : la pile ne bouge pas quand il parle.
-  const stackBar = place.bar + STACK.gap + (isOutside || isLifted || (isHome && waits > 1) ? STACK.line : 0);
+  // Selon la place, pas selon ce qu'il dit : la pile ne bouge pas quand il parle. Un compte sorti de la barre a sa ligne.
+  const stackBar = place.bar + STACK.gap + (isOutside || isLifted || hasStrip || (isHome && waits > 1) ? STACK.line : 0);
   const stackWidth = Math.min(STACK.width, place.width - 2 * EDGE);
   const stackLeft = Math.max(EDGE, Math.min(snap(place.x - stackWidth / 2), place.width - EDGE - stackWidth));
 
