@@ -8,7 +8,7 @@
  */
 export type LogoTone = "ink-dark" | "ink-light" | "tile-dark" | "tile-light" | "";
 
-const SIDE = 64;
+const SIDE = 128;
 /* Une image presque vide ne grossit pas plus de deux fois. */
 const LEAST = 0.5;
 /* Sous 0,12 de luminance, moins de 3:1 sur le fond sombre ; au-dessus de 0,6, la marque est blanche sur fond clair. */
