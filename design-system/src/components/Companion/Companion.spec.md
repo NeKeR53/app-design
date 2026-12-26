@@ -66,7 +66,7 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 - `hasField` : un champ s'ouvre à la place des gestes. Entrée envoie, Échap le ferme.
 - `isList` : toutes, une ligne chacune, dans un cadre qui défile. Une ligne se déplie.
 - `agent` : la carte d'un agent, avec son plan, à la place de la pile. Son avatar prend un trait plein. Le compte et ses flèches restent.
-- Le compte (« 1 sur 3 », ‹ ›, « Tout fermer ») est dans la pastille ouverte, à gauche des agents. Peu de place : « Tout fermer » devient une icône. Encore moins, ou chez lui dans la barre : il se pose entre la barre et la pile. Les agents aussi quittent alors leur arc, pour une ligne.
+- Le compte (« 1 sur 3 », ‹ ›, « Tout fermer ») est dans la pastille ouverte, à gauche des agents. Peu de place : « Tout fermer » devient une icône. Encore moins, ou chez lui dans la barre : il se pose entre la barre et la pile. Les agents aussi quittent alors leur arc, pour une ligne. Il est toujours entier : la place ne dépasse jamais la scène, et des agents nombreux se serrent sur leur ligne (D-883).
 - Double clic sur un agent (`onAgentOpen`) ou sur le visage (`onFaceOpen`) : l'app s'ouvre. Le premier clic agit sans attendre.
 
 ## États

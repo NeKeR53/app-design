@@ -14,11 +14,11 @@ const above: CompanionPlace = { ...windows, layout: "outside" };
 const mac: CompanionPlace = { layout: "inline", side: "top", x: 900, y: 16.5, bar: 33, room: 320, width: 1100 };
 const below: CompanionPlace = { ...mac, layout: "outside" };
 
-/** Bureau factice : la scène est transparente, posée sur n'importe quoi. Fenêtre de 1 100 × 800 px. */
+/** Bureau factice : la scène est transparente, posée sur n'importe quoi. Fenêtre de 800 px de haut, large comme la scène. */
 function Desk({ place, children }: { place: CompanionPlace; children: React.ReactNode }) {
   const top = place.side === "top";
   return (
-    <div data-desk className="relative h-[800px] w-[1100px] overflow-hidden bg-[linear-gradient(135deg,#c9d6dc,#a9c0c8_45%,#e6d5bd)] [transform:translateZ(0)]">
+    <div data-desk className="relative h-[800px] overflow-hidden bg-[linear-gradient(135deg,#c9d6dc,#a9c0c8_45%,#e6d5bd)] [transform:translateZ(0)]" style={{ width: place.width }}>
       <div className="absolute inset-x-0 bg-surface-side text-fg" style={{ height: place.bar, ...(top ? { top: 0 } : { bottom: 0 }) }}>
         <span className="absolute grid size-4 place-items-center" style={{ left: place.x - 8, top: place.bar / 2 - 8 }}>
           <Tuxedo />
@@ -798,7 +798,7 @@ const planCard: CompanionCard = {
 };
 const calls = { onAnswer: fn(), onReply: fn(), onTool: fn(), onClose: fn(), onCloseAll: fn(), onField: fn(), onAgentOpen: fn() };
 /** L'app en petit : elle tient les cartes et ce qui est ouvert. */
-function PileDemo({ first = cards, isList: listed = false, startsOpen = true, ...props }: ComponentProps<typeof Companion> & { first?: readonly CompanionCard[]; isList?: boolean; startsOpen?: boolean }) {
+function PileDemo({ first = cards, crew = agents, isList: listed = false, startsOpen = true, ...props }: ComponentProps<typeof Companion> & { first?: readonly CompanionCard[]; crew?: readonly CompanionAgent[]; isList?: boolean; startsOpen?: boolean }) {
   const [left, setLeft] = useState(first);
   const [front, setFront] = useState(first[0]?.id);
   const [isList, setList] = useState(listed);
@@ -822,7 +822,7 @@ function PileDemo({ first = cards, isList: listed = false, startsOpen = true, ..
     onReply: (card, answer, text) => { calls.onReply(card, answer, text); if (card !== planCard.id) drop(card); },
     onTool: calls.onTool, onField: calls.onField,
   };
-  const row = { agents, onAgent: (id: string) => { setOpen(true); setAgent(agent === id ? null : id); }, onAgentOpen: (id: string) => { calls.onAgentOpen(id); setAgent(null); } };
+  const row = { agents: crew, onAgent: (id: string) => { setOpen(true); setAgent(agent === id ? null : id); }, onAgentOpen: (id: string) => { calls.onAgentOpen(id); setAgent(null); } };
   const isHome = Boolean(props.place.home);
   return (
     <Desk place={props.place}>
@@ -975,6 +975,43 @@ export const PileCompteHorsBarre: Story = {
     await expect(boxOf(frontOf(canvasElement)).y).toBeGreaterThanOrEqual(strip.bottom + 8);
   },
 };
+/** Beaucoup d'agents et de cartes : le compte ne sort jamais de la scène, et ne touche ni les agents ni la pile (D-883). */
+const crowd = (count: number) => Array.from({ length: count }, (_, i): CompanionAgent => ({ ...(agents[i % 4] as CompanionAgent), id: `a${i}`, name: `Agent ${i + 1}` }));
+const many = (count: number) => Array.from({ length: count }, (_, i): CompanionCard => ({ ...(cards[i % 7] as CompanionCard), id: `c${i}` }));
+const isWholeCount = async (root: HTMLElement, width: number, count: number, total: number) => {
+  await settled(root);
+  const nav = root.querySelector(".socle-cp-nav") as HTMLElement;
+  await expect(nav).toHaveTextContent(`1 sur ${total}`);
+  const text = boxOf(nav.querySelector(".socle-cp-nav-text") as HTMLElement);
+  const holder = boxOf(nav.closest(".socle-cp-strip") ?? pillOf(root));
+  await expect(text.x).toBeGreaterThanOrEqual(12);
+  await expect(text.x).toBeGreaterThanOrEqual(holder.x);
+  await expect(holder.right).toBeLessThanOrEqual(width);
+  const crewBoxes = [...root.querySelectorAll(".socle-cp-agent")].map(boxOf);
+  await expect(crewBoxes).toHaveLength(count);
+  const box = boxOf(nav);
+  for (const agent of crewBoxes) {
+    await expect(agent.x).toBeGreaterThanOrEqual(12);
+    const isApart = agent.x >= box.right || agent.right <= box.x || agent.y >= box.bottom || agent.bottom <= box.y;
+    await expect(isApart).toBe(true);
+  }
+};
+/** La vraie scène d'Alfred : 460 px à gauche de l'icône, même si la barre a plus de place libre. */
+const macScene: CompanionPlace = { ...mac, x: 460, room: 760, width: 700 };
+const winScene: CompanionPlace = { ...windows, x: 460, room: 760, width: 700 };
+const crowded = (place: CompanionPlace, count: number, total: number): Story => ({
+  ...pile({ place, crew: crowd(count), first: many(total) }),
+  play: ({ canvasElement }) => isWholeCount(canvasElement, place.width, count, total),
+});
+export const PileBeaucoupDAgentsMac: Story = crowded(macScene, 9, 12);
+export const PileBeaucoupDAgentsWindows: Story = crowded(winScene, 9, 12);
+export const PileFouleMac: Story = crowded(macScene, 14, 128);
+export const PileFouleWindows: Story = crowded(winScene, 14, 128);
+export const PileBarrePleineMac: Story = crowded({ ...macScene, room: 200 }, 9, 12);
+export const PileFouleBarrePleineMac: Story = crowded({ ...macScene, room: 200 }, 20, 128);
+export const PileBeaucoupDAgentsHorsBarre: Story = crowded({ ...winScene, layout: "outside", room: 0 }, 9, 12);
+export const PileFouleHorsBarre: Story = crowded({ ...winScene, layout: "outside", room: 0 }, 16, 128);
+
 /** Chez lui dans la barre : son visage porte le nombre ; ouverte, la pile a sa ligne à elle. */
 export const PileChezLui: Story = {
   ...pile({ place: home, startsOpen: false }),

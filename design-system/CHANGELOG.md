@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.15.2] — 2026-12-26
+
+### Corrigé
+- `Companion`, pile : avec beaucoup d'agents, le compte (« 1 sur 12 ») ne sort plus de la scène. Sans place, il se pose entre la barre et la pile ; sur la ligne des agents, ce sont eux qui se serrent (D-883).
+
 ## [9.15.1] — 2026-12-26
 
 ### Corrigé

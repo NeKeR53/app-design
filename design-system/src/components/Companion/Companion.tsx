@@ -432,6 +432,9 @@ function Field({ state }: { state: Typing }) {
 
 type PillState = Extract<CompanionState, { kind: "listening" | "typing" | "saying" | "agents" }>;
 
+/** Les agents sur une ligne à eux, hors de la barre : ils se serrent quand ils sont nombreux. */
+type LinePlace = CompanionPlace & { step?: number };
+
 /**
  * La place des agents (D-732) : sur une ligne, dans la pastille, s'ils tiennent tous dans la barre ; sinon en arcs
  * autour de l'icône. `w` : largeur de la pastille, sur une ligne.
@@ -439,7 +442,7 @@ type PillState = Extract<CompanionState, { kind: "listening" | "typing" | "sayin
 export function agentSpots(place: CompanionPlace, count: number): { isInline: boolean; d: number; w: number; spots: { x: number; y: number }[] } {
   const { x, y, side, room, width } = place;
   const { agent, h } = metricsOf(place);
-  const step = place.home?.step ?? agent + 13;
+  const step = place.home?.step ?? (place as LinePlace).step ?? agent + 13;
   // Le contour épouse les avatars : même marge autour du premier agent et du visage.
   const w = count * step + h;
   if (place.layout === "inline" && w - h / 2 <= room)
@@ -969,10 +972,12 @@ function AgentRow({ place, state, isCovered, isPointerAway, chosen, isQuiet, onS
 const isPill = (state: CompanionState): state is PillState =>
   state.kind === "listening" || state.kind === "typing" || state.kind === "saying" || state.kind === "agents";
 
-function CompanionView({ name, place: icon, state, recording, face, isWorking = false, team, stack, count: waiting = 0, onFace, onFaceOpen, onFaceMenu, onTool, onDismiss, onAreas, onRest, isStill = false, isPointerAway = false }: CompanionProps) {
+function CompanionView({ name, place: found, state, recording, face, isWorking = false, team, stack, count: waiting = 0, onFace, onFaceOpen, onFaceMenu, onTool, onDismiss, onAreas, onRest, isStill = false, isPointerAway = false }: CompanionProps) {
   const stage = useRef<HTMLElement>(null);
   const isRecording = recording !== undefined;
   const count = team?.agents.length ?? 0;
+  // La barre peut avoir plus de place libre que la scène : rien ne se pose hors de la scène, il serait coupé (D-883).
+  const icon = useMemo((): CompanionPlace => (found.home ? found : { ...found, room: Math.min(found.room, found.x - EDGE) }), [found]);
   // Le signe d'enregistrement : à la place de la pastille ; chez lui dans la barre, à gauche de son équipe, s'il y tient.
   const signPlace = useMemo((): CompanionPlace => {
     if (!icon.home) return icon;
@@ -1024,15 +1029,21 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
   const hasNav = isStacked && waits > 0;
   const [navSizes, setNavSizes] = useState<Record<keyof typeof NAV, number>>(NAV);
   const isLifted = agents !== null && isStacked && !isHome && !isRow;
-  // Sans place dans la barre, les agents quittent leur arc : une ligne sous la pile, comme dans la barre.
-  const rowPlace = useMemo((): CompanionPlace => {
+  const crew = agents?.agents.length ?? 0;
+  // Sans place dans la barre, les agents quittent leur arc : une ligne sous la pile, comme dans la barre. Le compte y est
+  // toujours, entier : c'est l'écart entre les agents qui se resserre.
+  const rowPlace = useMemo((): LinePlace => {
     if (!isLifted) return barPlace;
-    const lift = barPlace.bar / 2 + STACK.gap + metricsOf({ ...barPlace, layout: "inline" }).h / 2;
-    return { ...barPlace, layout: "inline", room: Number.MAX_SAFE_INTEGER, y: barPlace.y + (barPlace.side === "top" ? lift : -lift) };
-  }, [barPlace, isLifted]);
+    const { h, agent } = metricsOf({ ...barPlace, layout: "inline" });
+    const lift = barPlace.bar / 2 + STACK.gap + h / 2;
+    const room = barPlace.x - EDGE;
+    const left = room - h / 2 - (waits === 0 ? 0 : waits < 2 ? navSizes.single : navSizes.tight);
+    return { ...barPlace, layout: "inline", room, step: Math.min(agent + 13, left / crew), y: barPlace.y + (barPlace.side === "top" ? lift : -lift) };
+  }, [barPlace, isLifted, crew, waits, navSizes]);
   const isLine = pillOpen || isLifted;
-  const spare = isLifted ? Number.MAX_SAFE_INTEGER : place.room - agentSpots(rowPlace, agents?.agents.length ?? 0).w;
-  const form = waits < 2 ? "single" : spare >= navSizes.wide ? "wide" : spare >= navSizes.tight ? "tight" : null;
+  // Ce qui reste à gauche des agents : la pastille dépasse l'icône de la moitié de sa hauteur.
+  const spare = (isLifted ? rowPlace : place).room + metricsOf(rowPlace).h / 2 - agentSpots(rowPlace, crew).w;
+  const form = waits < 2 ? "single" : spare >= navSizes.wide ? "wide" : isLifted || spare >= navSizes.tight ? "tight" : null;
   const navWidth = !hasNav || isHome || !agents || !isLine || !form ? 0 : navSizes[form];
   // La mesure ne vaut que pour la forme dessinée.
   const onNavWidth = useCallback((width: number) => {

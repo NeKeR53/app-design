@@ -6732,3 +6732,11 @@
 - Raison : au survol, le fond arrondi du bouton paraissait dans un cercle. Tous les boutons ont la même forme.
 - Numéro D-880 : réservé aux icônes d'agents sur fond transparent.
 - Validation : demandé par l'utilisateur le 2026-12-26 ; story `Activite`.
+
+## D-883 — Companion : le compte reste entier, quel que soit le nombre d'agents
+- Date : 2026-12-26
+- Portée : Companion (pile, ligne des agents)
+- Décision : la place à gauche de l'icône ne dépasse jamais la scène (`x` moins la marge), même si la barre a plus de place libre. Le compte garde ses trois formes : entier, serré, puis sur sa ligne entre la barre et la pile. Quand les agents ont leur propre ligne, leur écart se resserre pour lui laisser sa place.
+- Raison : l'app donne la place libre de la barre, mais sa fenêtre est plus étroite. À partir de huit agents, le début du compte était coupé.
+- Numéro D-882 : réservé au rappel de la demande dans la pile.
+- Validation : défaut signalé par l'utilisateur le 2026-12-26 ; stories `PileBeaucoupDAgents…` et `PileFoule…`.
