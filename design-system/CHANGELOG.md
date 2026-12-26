@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.15.1] — 2026-12-26
+
+### Corrigé
+- `IconButton` : l'anneau du micro ouvert (`activity="recording"`) prend l'arrondi du bouton. Rond, il laissait voir un survol carré (D-881).
+
 ## [9.15.0] — 2026-12-26
 
 ### Ajouté

@@ -6724,3 +6724,11 @@
 - Options écartées : un bouton dans la ligne des gestes (proposition B) ; ouvrir la vue en grand ; une carte toujours large.
 - Compatibilité : `isBrief` est facultatif. Un `text` de plus de 130 caractères ne se déplie plus au clic : le bouton le remplace.
 - Validation : maquette avant et après, proposition A choisie par l'utilisateur le 2026-12-26 ; stories `PileToutVoir`, `PileToutVoirMac`, `PileToutVoirAuFil`.
+
+## D-881 — IconButton : l'anneau du micro épouse le bouton
+- Date : 2026-12-26
+- Portée : IconButton (`activity="recording"`)
+- Décision : l'anneau garde l'arrondi du bouton, 8 px, au lieu d'un cercle. Couleur, épaisseur et niveau ne changent pas (D-578).
+- Raison : au survol, le fond arrondi du bouton paraissait dans un cercle. Tous les boutons ont la même forme.
+- Numéro D-880 : réservé aux icônes d'agents sur fond transparent.
+- Validation : demandé par l'utilisateur le 2026-12-26 ; story `Activite`.

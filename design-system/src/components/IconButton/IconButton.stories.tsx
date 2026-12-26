@@ -205,6 +205,8 @@ export const Activite: Story = {
     await expect(canvas.getByRole("button", { name: "Arrêter la lecture" }).querySelector(".socle-pulse")).not.toBeNull();
     const ring = canvas.getByRole("button", { name: "Terminer la dictée" }).parentElement as HTMLElement;
     await expect(ring.style.getPropertyValue("--socle-level")).toBe("0.60");
+    // L'anneau épouse le bouton : un anneau rond laisse voir un survol carré (D-881).
+    await expect(getComputedStyle(ring).borderRadius).toBe(getComputedStyle(ring.firstElementChild as HTMLElement).borderRadius);
   },
 };
 

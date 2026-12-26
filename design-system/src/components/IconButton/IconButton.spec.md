@@ -67,7 +67,7 @@ Ne pas l'utiliser pour :
 | Sélectionné : le survol fonce le fond, pour rester visible (D-034) | verrouillé | `Bascule` |
 | Changements d'état sans transition de couleur supérieure à 120 ms (D-014) | verrouillé | `Etats` |
 | `buttonRef` reçoit l'élément bouton, à côté de la référence de l'info-bulle (`aria-keyshortcuts` gardé) ; sans elle, rien ne change (D-485) | réglable par l'app | `ReferenceDuBouton` |
-| `activity="playing"` fait battre l'icône ; `activity="recording"` met l'anneau `--danger` dont l'épaisseur suit `level` (D-578) | réglable par l'app | `Activite` |
+| `activity="playing"` fait battre l'icône ; `activity="recording"` met l'anneau `--danger` dont l'épaisseur suit `level` (D-578), du même arrondi que le bouton (D-881) | réglable par l'app | `Activite` |
 | `hue` : tuile de teinte, dans la place des autres boutons ; deux lignes qui se suivent ne se touchent pas ; la teinte reste au survol (D-853, D-862) | réglable par l'app | `TuileDUnElement` |
 
 ## Contenu
@@ -101,7 +101,7 @@ Barre supérieure (zone `actions` d'AppShell), actions d'une ligne de liste, pie
 Contient `Tooltip` et une icône. Les boutons-icônes voisins sont espacés de 2 px.
 
 ## Décisions
-D-001, D-011, D-014, D-028, D-030, D-031, D-032, D-033, D-034, D-035, D-036, D-037, D-040, D-107 ; D-485 ; D-578 ; D-853, D-862
+D-001, D-011, D-014, D-028, D-030, D-031, D-032, D-033, D-034, D-035, D-036, D-037, D-040, D-107 ; D-485 ; D-578, D-881 ; D-853, D-862
 
 ## Questions ouvertes
 Aucune.

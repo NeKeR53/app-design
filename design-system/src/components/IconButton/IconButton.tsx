@@ -123,9 +123,9 @@ export function IconButton({ icon, label, shortcut, onPress, isDisabled, disable
       )}
     </>
   );
-  // L'anneau est porté par une enveloppe : le déclencheur de l'info-bulle reste le bouton lui-même.
+  // L'anneau est porté par une enveloppe, du même arrondi que le bouton (D-881) : le déclencheur de l'info-bulle reste le bouton lui-même.
   return ring ? (
-    <span className="socle-level-ring inline-flex rounded-full text-danger" style={levelStyle}>
+    <span className="socle-level-ring inline-flex rounded-md text-danger" style={levelStyle}>
       {content}
     </span>
   ) : (
