@@ -59,7 +59,9 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 3. Une seule ligne de gestes : une réponse en avant au plus (`isPrimary`), les autres en liens, puis de petites icônes dont le nom paraît au survol. Des réponses qui se valent portent un trait (`isChoice`).
 4. « Fermer », en haut à droite.
 - Derrière, le bord des deux suivantes : 9 et 18 px, à 94,5 et 89 % de leur largeur.
-- **Un clic sur le corps n'ouvre rien.** Il déplie un texte de plus de trois lignes. `isWhole` : une réponse demandée se lit entière, 300 px au plus, puis elle défile.
+- **Un clic sur le corps n'ouvre rien.**
+- Aperçu : un `text`, ou un `content` avec `isBrief`, montre 88 px. `isWhole` et un `content` seul : 300 px au plus, puis défilent. `code` : une ligne.
+- **« Tout voir »** (D-879) : le socle mesure. Il paraît seulement sous ce qui est coupé, en hauteur ou en largeur, avec un fondu quand il reste du texte en dessous. La carte grandit sur place : 560 px de large au plus, et la hauteur libre jusqu'à 12 px du bord. La tête et les gestes restent visibles ; le reste défile ; le code revient à la ligne. « Réduire » la ramène. Une autre carte devant s'ouvre réduite. Dans la liste, une ligne dépliée montre comme avant, sans ce bouton.
 - Une réponse dit son `done` 0,85 s dans la carte, puis la carte part et la suivante avance. L'app retire la carte tout de suite ; si elle la rend, le service a refusé.
 - `hasField` : un champ s'ouvre à la place des gestes. Entrée envoie, Échap le ferme.
 - `isList` : toutes, une ligne chacune, dans un cadre qui défile. Une ligne se déplie.
@@ -124,7 +126,7 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 - Phrase : `role="status"`, lue d'un coup, jamais mot par mot. Demande : `role="alertdialog"`, nommée par sa phrase et sa question ; elle ne prend pas le focus : l'app en cours garde le clavier.
 - Signe : un groupe nommé par `label` ; la durée n'est pas annoncée à chaque seconde.
 - Tout bouton se prend au clavier ; Échap ferme. L'étiquette d'un agent paraît aussi au focus du clavier, jamais à un focus posé par un clic. Son bouton porte toujours son nom.
-- Pile : elle prend le focus seulement si la fenêtre a le clavier (`hasKeyboard`). ← → changent de carte, 1 à 9 répondent, `shortcut` lance un geste, Suppr ferme, Maj+Suppr ferme tout. Aucune réponse n'est prise d'office : Entrée ne peut pas accorder par erreur. Les cartes de derrière sont `inert`.
+- Pile : elle prend le focus seulement si la fenêtre a le clavier (`hasKeyboard`). ← → changent de carte, 1 à 9 répondent, `shortcut` lance un geste, T dit « Tout voir » puis « Réduire » (sauf si un geste a la lettre, ou pendant une saisie), Suppr ferme, Maj+Suppr ferme tout. Aucune réponse n'est prise d'office : Entrée ne peut pas accorder par erreur. Les cartes de derrière sont `inert`.
 - `prefers-reduced-motion` : ni geste, ni vagues, ni mots qui arrivent : le texte seul. L'anneau est plein, sans tourner.
 - Contraste forcé : traits et anneaux prennent les couleurs du système.
 
@@ -135,6 +137,7 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 ## À éviter
 - Un gros bouton « Ouvrir » seul sous une carte ; deux réponses en avant.
 - Une carte qui s'ouvre en grand d'un clic sur son corps, ou seule.
+- Couper soi-même un texte avant de le donner, ou ajouter son bouton « Voir plus » : le socle mesure et porte « Tout voir ».
 - Une surcharge de couleur, un geste propre à un module, une cloche, une tuile.
 - Un agent choisi d'office, « se repose » ou « en attente » écrit : un état au repos ne s'écrit pas (D-865).
 - Une liste d'agents dans un cadre ; un arc quand la ligne tient dans la barre.

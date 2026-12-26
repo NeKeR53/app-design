@@ -4,6 +4,17 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.15.0] — 2026-12-26
+
+### Ajouté
+- `Companion`, pile : « Tout voir » sous un texte, un contenu ou un code coupé ; la carte grandit sans sortir de la fenêtre, puis « Réduire » (D-879). `CompanionCard.isBrief` : `content` en aperçu.
+
+### Modifié
+- `Companion`, pile : un clic sur le corps d'une carte ne déplie plus un texte long ; l'aperçu fait 88 px (D-879).
+
+### Corrigé
+- `Companion`, pile : au clavier, les flèches marchent encore après un bouton pris dans la carte précédente.
+
 ## [9.14.1] — 2026-12-24
 
 ### Corrigé

@@ -844,6 +844,8 @@ export const germanMessages: SocleMessages = {
 	companionNext: "Nächste",
 	companionCloseAll: "Alle schließen",
 	companionReplyHint: "Ihre Antwort, dann Enter",
+	companionShowAll: "Alles anzeigen",
+	companionShowLess: "Weniger anzeigen",
 	markSource: (source) => `übernommen aus: ${source}`,
 	overlaySources: "Quellen",
 	overlaySourcesLine: (label, items) => `${label}: ${items}`,

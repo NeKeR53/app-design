@@ -766,6 +766,8 @@ export const englishMessages: SocleMessages = {
 	companionNext: "Next",
 	companionCloseAll: "Close all",
 	companionReplyHint: "Your answer, then Enter",
+	companionShowAll: "Show all",
+	companionShowLess: "Show less",
 	markSource: (source) => `taken from: ${source}`,
 	overlaySources: "Sources",
 	overlaySourcesLine: (label, items) => `${label}: ${items}`,

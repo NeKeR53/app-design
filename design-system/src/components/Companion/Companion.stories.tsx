@@ -993,3 +993,111 @@ export const PileChezLui: Story = {
 };
 /** Toutes les formes d'une carte. */
 export const PileCartes: Story = { ...pile({ isList: true }) };
+
+const sentence = "Le relevé de la nuit est prêt : douze mails attendent une réponse, et deux factures sont à payer avant vendredi. ";
+const long = `${sentence.repeat(40)}Fin de la réponse.`;
+const longCards: CompanionCard[] = [
+  { id: "answer", by: "Alfred", hue: "blue", icon: <FileText />, content: <p>{long}</p>, isBrief: true },
+  { id: "command", by: "Builder", hue: "green", icon: <Wrench />, title: "Lancer la commande ?", code: `git push origin main --follow-tags ${"--verbose ".repeat(20)}`, answers: [{ id: "allow", label: "Autoriser", isPrimary: true }] },
+  { id: "short", by: "Agenda", hue: "orange", icon: <Clock />, text: "Le point avec Paul est à 14 h." },
+  { id: "letter", by: "Mails", hue: "violet", icon: <FileText />, title: "Envoyer cette lettre ?", isWhole: true, text: long },
+];
+const moreOf = (root: HTMLElement) => within(frontOf(root)).queryByRole("button", { name: /^(Tout voir|Réduire)$/ });
+const bodyOf = (root: HTMLElement) => frontOf(root).querySelector<HTMLElement>(".socle-cp-body, .socle-cp-code") as HTMLElement;
+const widthIs = async (root: HTMLElement, width: number) => waitFor(() => expect(frontOf(root).offsetWidth).toBe(width));
+
+/** « Tout voir » paraît sous ce qui est coupé, agrandit la carte sans sortir de la fenêtre, et « Réduire » la ramène (D-879). */
+export const PileToutVoir: Story = {
+  ...pile({ first: longCards }),
+  play: async ({ canvasElement, args }) => {
+    await settled(canvasElement);
+    const more = await waitFor(() => moreOf(canvasElement) as HTMLElement);
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await expect([frontOf(canvasElement).offsetWidth, bodyOf(canvasElement).clientHeight]).toEqual([380, 88]);
+    await userEvent.click(more);
+    await widthIs(canvasElement, 560);
+    await settled(canvasElement);
+    await expect(moreOf(canvasElement)).toHaveAttribute("aria-expanded", "true");
+    await expect(moreOf(canvasElement)).toHaveFocus();
+    await expect(boxOf(frontOf(canvasElement)).top).toBeGreaterThanOrEqual(12);
+    await expect(boxOf(frontOf(canvasElement)).bottom).toBe(742);
+    await expect(boxOf(frontOf(canvasElement)).right).toBeLessThanOrEqual(1088);
+    await waitFor(() => expect((args.onAreas as ReturnType<typeof fn>).mock.lastCall?.[0]?.some((area: { width: number }) => area.width === 560)).toBe(true));
+    // Le reste défile jusqu'au bout.
+    const body = bodyOf(canvasElement);
+    body.scrollTop = body.scrollHeight;
+    await expect(body.scrollHeight - body.clientHeight - body.scrollTop).toBeLessThanOrEqual(1);
+    await userEvent.keyboard("t");
+    await widthIs(canvasElement, 380);
+    await userEvent.keyboard("t");
+    await widthIs(canvasElement, 560);
+    // Une autre carte s'ouvre réduite ; au retour, la première aussi.
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Builder/));
+    await widthIs(canvasElement, 380);
+    await userEvent.click(await waitFor(() => moreOf(canvasElement) as HTMLElement));
+    await widthIs(canvasElement, 560);
+    await expect(bodyOf(canvasElement).scrollWidth).toBeLessThanOrEqual(bodyOf(canvasElement).clientWidth + 1);
+    // Rien de coupé : ni bouton, ni « T ».
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Agenda/));
+    await userEvent.keyboard("t");
+    await expect(moreOf(canvasElement)).toBeNull();
+    await widthIs(canvasElement, 380);
+    // Une lettre à valider : 300 px, puis tout.
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Mails/));
+    await waitFor(() => expect(moreOf(canvasElement)).not.toBeNull());
+    await expect(bodyOf(canvasElement).clientHeight).toBe(300);
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}");
+    await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Alfred/));
+    await widthIs(canvasElement, 380);
+  },
+};
+
+/** La carte en haut (Mac) grandit vers le bas, et reste dans la fenêtre. */
+export const PileToutVoirMac: Story = {
+  ...pile({ first: longCards, place: mac }),
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const top = boxOf(frontOf(canvasElement)).top;
+    await userEvent.click(await waitFor(() => moreOf(canvasElement) as HTMLElement));
+    await widthIs(canvasElement, 560);
+    await settled(canvasElement);
+    await expect(boxOf(frontOf(canvasElement)).top).toBe(top);
+    await expect(boxOf(frontOf(canvasElement)).bottom).toBeLessThanOrEqual(788);
+  },
+};
+
+/** Une réponse qui arrive au fil de l'eau : « Tout voir » paraît une fois, et la carte agrandie le reste. */
+function Stream(props: ComponentProps<typeof Companion>) {
+  const [parts, setParts] = useState(1);
+  const stack: CompanionStack = { cards: [{ id: "stream", by: "Alfred", text: sentence.repeat(parts) }], isOpen: true, hasKeyboard: true };
+  return (
+    <Desk place={props.place}>
+      <Companion {...props} stack={stack} state={{ kind: "rest" }} />
+      <button type="button" className="absolute top-0 left-0" onClick={() => setParts((known) => known + 6)}>
+        Suite
+      </button>
+    </Desk>
+  );
+}
+export const PileToutVoirAuFil: Story = {
+  render: (props) => <Stream {...props} />,
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const next = () => userEvent.click(within(canvasElement).getByRole("button", { name: "Suite" }));
+    await expect(moreOf(canvasElement)).toBeNull();
+    await next();
+    await userEvent.click(await waitFor(() => moreOf(canvasElement) as HTMLElement));
+    await widthIs(canvasElement, 560);
+    const before = frontOf(canvasElement).offsetHeight;
+    await next();
+    await next();
+    await next();
+    await waitFor(() => expect(frontOf(canvasElement).offsetHeight).toBeGreaterThan(before));
+    await widthIs(canvasElement, 560);
+    await expect(moreOf(canvasElement)).toHaveAttribute("aria-expanded", "true");
+    await expect(boxOf(frontOf(canvasElement)).top).toBeGreaterThanOrEqual(12);
+  },
+};

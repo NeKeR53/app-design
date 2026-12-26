@@ -6715,3 +6715,12 @@
 - Raison : la bulle portait un gros bouton « Ouvrir » seul, et une question empilait lettre, bulle, lignes et boutons. L'anneau ne disait pas combien.
 - Options écartées : la liste d'abord, utile à vingt et lourde à trois ; un centre de notifications dans un panneau ; attendre un second clic avant d'agir au premier.
 - Validation : maquette jouable et film, proposition A choisie par l'utilisateur le 2026-12-23
+
+## D-879 — Companion : « Tout voir » agrandit la carte coupée
+- Date : 2026-12-26
+- Portée : Companion (`stack` : `CompanionCard.isBrief`)
+- Décision : une carte dont le texte, le contenu ou le code est coupé porte « Tout voir », sous le texte, à l'endroit de la coupure. La carte grandit sur place : 560 px au plus, la hauteur libre à 12 px du bord. Le reste défile. « Réduire » la ramène. Le clic sur le corps ne déplie plus rien. L'aperçu d'un texte passe de trois lignes à 88 px.
+- Raison : une longue réponse s'arrêtait à 300 px sans le dire ; un compte rendu déplié sortait de la fenêtre ; une commande longue était coupée avant « Autoriser ».
+- Options écartées : un bouton dans la ligne des gestes (proposition B) ; ouvrir la vue en grand ; une carte toujours large.
+- Compatibilité : `isBrief` est facultatif. Un `text` de plus de 130 caractères ne se déplie plus au clic : le bouton le remplace.
+- Validation : maquette avant et après, proposition A choisie par l'utilisateur le 2026-12-26 ; stories `PileToutVoir`, `PileToutVoirMac`, `PileToutVoirAuFil`.

@@ -820,6 +820,8 @@ export const italianMessages: SocleMessages = {
 	companionNext: "Successiva",
 	companionCloseAll: "Chiudi tutto",
 	companionReplyHint: "La sua risposta, poi Invio",
+	companionShowAll: "Mostra tutto",
+	companionShowLess: "Riduci",
 	markSource: (source) => `ripreso da: ${source}`,
 	overlaySources: "Fonti",
 	overlaySourcesLine: (label, items) => `${label}: ${items}`,

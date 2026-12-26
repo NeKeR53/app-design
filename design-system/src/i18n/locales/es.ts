@@ -808,6 +808,8 @@ export const spanishMessages: SocleMessages = {
 	companionNext: "Siguiente",
 	companionCloseAll: "Cerrar todo",
 	companionReplyHint: "Su respuesta y luego Intro",
+	companionShowAll: "Ver todo",
+	companionShowLess: "Ver menos",
 	markSource: (source) => `tomado de: ${source}`,
 	overlaySources: "Fuentes",
 	overlaySourcesLine: (label, items) => `${label}: ${items}`,

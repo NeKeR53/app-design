@@ -42,6 +42,8 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* La scène donne sa hauteur aux cartes (`cqh`, D-879). */
+  container-type: size;
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 20px;
@@ -506,7 +508,6 @@
 .socle-cp-card[data-leaving] { z-index: 6; opacity: 0; transform: translate(70px, calc(var(--cp-dir) * -26px)) scale(0.86); transition: transform 0.32s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.26s 0.04s; }
 
 .socle-cp-main { padding: 13px 16px; }
-.socle-cp-main[data-long] { cursor: pointer; }
 .socle-cp-who { display: flex; align-items: center; gap: 9px; min-width: 0; padding-inline-end: 26px; font-size: 13px; }
 .socle-cp-who > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cp-fg-2); }
 .socle-cp-who b { font-weight: 620; color: var(--cp-fg); }
@@ -518,10 +519,32 @@
 .socle-cp-heading { display: block; margin: 10px 0 0; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.008em; text-wrap: balance; overflow-wrap: anywhere; }
 .socle-cp-body { margin-top: 3px; color: var(--cp-fg-2); white-space: pre-line; overflow-wrap: anywhere; }
 .socle-cp-body[data-rich] { white-space: normal; }
-.socle-cp-lines + .socle-cp-body { margin-top: 8px; }
-.socle-cp-body[data-folded] { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.socle-cp-lines + .socle-cp-body, .socle-cp-lines + .socle-cp-read > .socle-cp-body { margin-top: 8px; }
 .socle-cp-body[data-whole] { max-height: 300px; margin-top: 5px; overflow: auto; color: var(--cp-fg); line-height: 21px; user-select: text; scrollbar-width: thin; }
 .socle-cp-code { display: block; margin-top: 8px; padding: 6px 10px; border-radius: 7px; background: color-mix(in oklab, var(--cp-fg) 7%, transparent); font-family: var(--font-mono); font-size: 12.5px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* « Tout voir » (D-879) : la carte est une colonne ; la zone coupée prend la hauteur qui reste, puis défile. */
+.socle-cp-card { display: flex; flex-direction: column; max-height: var(--cp-room); }
+.socle-cp-card > .socle-cp-main { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.socle-cp-card > .socle-cp-files { min-height: 0; overflow: auto; }
+.socle-cp-card > .socle-cp-foot, .socle-cp-main > * { flex: none; }
+.socle-cp-main > .socle-cp-read { display: flex; flex-direction: column; flex: 0 1 auto; }
+.socle-cp-main > .socle-cp-read[data-cut] { min-height: 42px; }
+.socle-cp-read > :is(.socle-cp-body, .socle-cp-code) > * { display: flow-root; }
+.socle-cp-read > .socle-cp-body { min-height: 0; max-height: 300px; margin-top: 4px; overflow: auto; color: var(--cp-fg); line-height: 21px; user-select: text; scrollbar-width: thin; }
+.socle-cp-read[data-kind="preview"] > .socle-cp-body { max-height: 88px; overflow: hidden; }
+.socle-cp-read[data-open] > .socle-cp-body { max-height: none; padding-bottom: 14px; overflow: auto; }
+.socle-cp-read[data-kind="code"] > .socle-cp-code > span { overflow: hidden; text-overflow: ellipsis; }
+.socle-cp-read[data-open] > .socle-cp-code { flex: 0 1 auto; min-height: 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; scrollbar-width: thin; }
+.socle-cp-read[data-open] > .socle-cp-code > span { overflow: visible; }
+.socle-cp-read[data-more] > .socle-cp-body { -webkit-mask: linear-gradient(#000 calc(100% - 42px), rgb(0 0 0 / 0.12)); mask: linear-gradient(#000 calc(100% - 42px), rgb(0 0 0 / 0.12)); }
+.socle-cp-read[data-kind="preview"][data-more]:not([data-open]) > .socle-cp-body { -webkit-mask: linear-gradient(#000 calc(100% - 26px), rgb(0 0 0 / 0.12)); mask: linear-gradient(#000 calc(100% - 26px), rgb(0 0 0 / 0.12)); }
+.socle-cp-more { position: relative; z-index: 1; display: inline-flex; flex: none; align-self: center; align-items: center; gap: 4px; height: 26px; margin: -13px 0 -9px; padding: 0 8px 0 11px; border: 0; border-radius: 8px; background: var(--cp-bg); box-shadow: 0 0 0 1px var(--cp-line), 0 1px 4px rgb(20 30 40 / 0.12); color: var(--cp-fg); font-size: 12.5px; line-height: 18px; font-weight: 580; cursor: pointer; }
+.socle-cp-more > svg { width: 14px; height: 14px; }
+.socle-cp-more[data-hovered] { background: color-mix(in oklab, var(--cp-fg) 7%, var(--cp-bg)); }
+.socle-cp-read[data-kind="preview"]:not([data-open]) > .socle-cp-more { margin-top: -7px; }
+.socle-cp-read[data-kind="code"] > .socle-cp-more { margin-top: 6px; }
+.socle-cp-card[data-grown] { animation: socle-cp-grown 0.28s var(--cp-ease); }
+@keyframes socle-cp-grown { from { transform: scale(0.96); } }
 .socle-cp-card .socle-cp-x { position: absolute; top: 12px; right: 9px; width: 28px; height: 28px; }
 
 /* Une ligne de gestes : un choix en avant, des liens, puis de petites icônes. */

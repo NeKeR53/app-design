@@ -253,7 +253,7 @@ const LEAVE_MS = { inline: 600, outside: 520 } as const;
  * La pile : sa largeur, et l'air entre elle et la barre. `line` : la place d'une ligne entre les deux, quand le compte, les
  * agents ou la phrase n'entrent pas dans la barre. `strip` : la hauteur du compte seul.
  */
-const STACK = { width: 380, gap: 10, strip: 36, line: 52 } as const;
+const STACK = { width: 380, full: 560, gap: 10, strip: 36, line: 52 } as const;
 /** « C'est noté », puis la sortie de la dernière carte : la scène attend. */
 const STACK_LEAVE_MS = 900;
 /** Deux clics plus proches que cela sont un double clic. */
@@ -1044,6 +1044,8 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
   const stackBar = place.bar + STACK.gap + (isOutside || isLifted || hasStrip || (isHome && waits > 1) ? STACK.line : 0);
   const stackWidth = Math.min(STACK.width, place.width - 2 * EDGE);
   const stackLeft = Math.max(EDGE, Math.min(snap(place.x - stackWidth / 2), place.width - EDGE - stackWidth));
+  const fullWidth = Math.min(STACK.full, place.width - 2 * EDGE);
+  const fullLeft = Math.max(EDGE, Math.min(snap(place.x - fullWidth / 2), place.width - EDGE - fullWidth));
 
   // Le texte rentre, puis la pastille se retire. L'icône du système reprend sa place.
   const isRest = state.kind === "rest" && !isStacked;
@@ -1148,7 +1150,7 @@ function CompanionView({ name, place: icon, state, recording, face, isWorking = 
       )}
       {row && <AgentRow place={rowPlace} state={row} isCovered={isCovered} isPointerAway={isPointerAway} chosen={isStacked ? stack?.agent?.id : undefined} isQuiet={isStacked} onShape={measure} />}
       {stack && !(isRest && isGone) && (
-        <Stack stack={stack} left={stackLeft} width={stackWidth} edge={place.side === "top" ? { top: stackBar } : { bottom: stackBar }} originX={place.x} side={place.side} isStill={isStill || gesture !== null} onShown={measure} />
+        <Stack stack={stack} left={stackLeft} width={stackWidth} fullLeft={fullLeft} fullWidth={fullWidth} room={`calc(100cqh - ${stackBar + EDGE}px)`} edge={place.side === "top" ? { top: stackBar } : { bottom: stackBar }} originX={place.x} side={place.side} isStill={isStill || gesture !== null} onShown={measure} />
       )}
       {stack && hasStrip && (
         <div data-cp-area="" className="socle-cp-strip" style={{ right: place.width - stackLeft - stackWidth, height: STACK.strip, ...(place.side === "top" ? { top: place.bar + STACK.gap } : { bottom: place.bar + STACK.gap }) }}>
