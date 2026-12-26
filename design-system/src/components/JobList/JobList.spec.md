@@ -22,7 +22,7 @@ Ne pas l'utiliser pour :
 | `now` | `number` (0 à 24) | l'heure qu'il est | Heure de la journée, pour un essai. |
 | `Job.label` | `string` | — (obligatoire) | « Annoncer la journée ». |
 | `Job.icon` | `ReactNode` | — (obligatoire) | Qui fait le travail. |
-| `Job.isAgent` | `boolean` | `false` | La tâche est celle d'un agent : son icône sans tuile ; un logo prend toute la place (D-880). |
+| `Job.isAgent` | `boolean` | `false` | La tâche est celle d'un agent : son icône sans tuile ; un logo a la taille d'un trait (D-880). |
 | `Job.hue` | `Hue` | neutre | Teinte de l'icône, en couleur `tinted`. |
 | `Job.at` | `number[]` | aucune | Heures du jour, de 0 à 24 : `7.5` pour 7:30. |
 | `Job.when` | `string` | aucun | Quand il part : « 7:30 », « toutes les 2 min », « Arrêté ». |

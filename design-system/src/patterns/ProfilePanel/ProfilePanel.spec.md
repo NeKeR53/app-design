@@ -28,7 +28,7 @@ Aucune. Sans fonction de réglage, chaque bloc se lit seulement.
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `name`, `icon` | `string`, `ReactNode` | — (obligatoires) | Identité. Sans teinte ni couleur, le trait est à l'encre du texte, comme `Sidebar.Mark` (D-785, D-880). |
-| `logo` | `boolean` | `false` | L'icône est un logo ou un avatar : il prend toute la place, dans ses couleurs. |
+| `logo` | `boolean` | `false` | L'icône est un logo ou un avatar : il garde ses couleurs, et son dessin a la taille d'un trait (D-880). |
 | `status` | `string` | aucun | État en mots. |
 | `description`, `onDescriptionChange` | `string`, `(text) => void \| Promise` | aucun | Mission ; avec la fonction, elle se modifie sur place. |
 | `color`, `onColorChange`, `colors` | `string`, `(hex) => void`, `ColorOption[]` | aucun ; nuancier de `ColorPicker` | Couleur de l'identité. |

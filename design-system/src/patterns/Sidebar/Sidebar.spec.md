@@ -41,8 +41,11 @@ Titre en `--fs-sm`, `--fg-2`, sans majuscules. Un clic sur le titre replie ou d�
 ### `Sidebar.Workspace` (D-231)
 Nom de l'espace ouvert, puis chevron haut-bas en `--fg-3`, sans repère ni avatar : l'avatar du compte, juste en dessous, reste le seul du pied (D-369). Il ouvre un `DropdownMenu` au-dessus du pied : section « Espaces de travail » en choix unique, l'espace ouvert coché, puis un trait et les actions de l'app. Un seul espace sans action : simple étiquette.
 
+### Tailles des icônes dans la bande (D-880)
+La référence est l'icône des pages. Un trait, page ou agent, a la boîte de 17 px. Un dessin plein (image, logo, visage) a un grand côté de 15 px, marge transparente rattrapée ; une image illisible garde sa taille. Le compte, la lettre d'une ligne repliée et l'avatar d'une section d'entité ont aussi 15 px. Colonnes et départs des textes ne bougent pas ; les anneaux ont la même taille pour tous. Story `TaillesDesIcones`.
+
 ### `Sidebar.Mark` (D-764, D-880)
-Boîte d'identité de 20 px, sans fond. Un trait en prend 85 % (17 px, comme l'icône d'une page), à la teinte `hue` en couleur `tinted`, sinon à l'encre du texte. `logo` : un logo ou une image prend toute la boîte, entier, coins à peine arrondis. Au travail (`indicator="activity"`) : un arc d'accent de 1,5 px tourne autour en 1,2 s, fixe si les animations sont réduites. En attente (`waiting`) : anneau d'accent plein. Une image noire ou blanche, lue à son chargement, est inversée (marque sur fond transparent) ou cernée d'un trait `--line-strong` (image pleine) dans le mode de même ton. La même marque va dans la barre du haut, devant le nom (`pageIcon`).
+Boîte d'identité de 20 px, sans fond. Un trait en prend 85 % (17 px, comme l'icône d'une page), à la teinte `hue` en couleur `tinted`, sinon à l'encre du texte. Un logo ou une image : son dessin a la même largeur qu'un trait (85 % de la boîte), entier, coins à peine arrondis ; une marge transparente de l'image est rattrapée. Au travail (`indicator="activity"`) : un arc d'accent de 1,5 px tourne autour en 1,2 s, fixe si les animations sont réduites. En attente (`waiting`) : anneau d'accent plein. Une image noire ou blanche, lue à son chargement, est inversée (marque sur fond transparent) ou cernée d'un trait `--line-strong` (image pleine) dans le mode de même ton. La même marque va dans la barre du haut, devant le nom (`pageIcon`).
 
 ### Bande repliée (D-761)
 La même navigation dans une colonne de 52 px, sans texte. Le centre des icônes reste à 26 px du bord : rien ne se déplace quand la bande se replie.

@@ -435,10 +435,12 @@
   transition: scale 0.35s var(--cp-spring);
 }
 @keyframes socle-cp-pop { from { transform: translate(var(--fx), var(--fy)) scale(0.3); opacity: 0; } }
-/* Aucun fond (D-880) : la teinte colore le trait, avec les jetons du mode ; un logo prend toute la place. */
+/* Aucun fond (D-880) : la teinte colore le trait, avec les jetons du mode ; un logo prend la même part de la boîte. */
 .socle-cp-agent[data-hue] { color: var(--hue); }
-.socle-cp-agent > svg { width: 85%; height: 85%; }
-.socle-cp-agent > img { width: 100%; height: 100%; border-radius: 18%; object-fit: contain; }
+.socle-cp-agent > :is(svg, img) { width: var(--agent-share); height: var(--agent-share); }
+.socle-cp-agent > img { border-radius: 18%; object-fit: contain; }
+/* Dans la barre, à côté du visage et de son carré : le logo a la taille de ce carré. Sans carré, retirer cette règle. */
+.socle-cp-agent:not([data-free]) > img { width: 100%; height: 100%; }
 /* Au repos, plus discret, mais lisible. */
 .socle-cp-agent[data-rested] > :is(svg, img) { opacity: 0.75; }
 /*
@@ -514,8 +516,8 @@
 .socle-cp-stack time { flex: none; color: var(--cp-fg-2); font-size: 12px; font-variant-numeric: tabular-nums; }
 .socle-cp-avatar { position: relative; display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: var(--cp-round); color: var(--cp-fg); }
 .socle-cp-avatar[data-hue] { color: var(--hue); }
-.socle-cp-avatar > svg { width: 85%; height: 85%; }
-.socle-cp-avatar > img { width: 100%; height: 100%; border-radius: 18%; object-fit: contain; }
+.socle-cp-avatar > :is(svg, img) { width: var(--agent-share); height: var(--agent-share); }
+.socle-cp-avatar > img { border-radius: 18%; object-fit: contain; }
 .socle-cp-heading { display: block; margin: 10px 0 0; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.008em; text-wrap: balance; overflow-wrap: anywhere; }
 .socle-cp-body { margin-top: 3px; color: var(--cp-fg-2); white-space: pre-line; overflow-wrap: anywhere; }
 .socle-cp-body[data-rich] { white-space: normal; }

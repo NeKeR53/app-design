@@ -15,7 +15,7 @@ export interface SidebarMarkProps {
   hue?: Hue;
   /** `activity` : au travail, un arc tourne autour. `waiting` : quelque chose attend l'utilisateur, l'anneau est plein. */
   indicator?: "activity" | "waiting";
-  /** L'icône est un logo de marque en SVG : il prend toute la boîte. Une image la prend d'office. */
+  /** L'icône est un logo de marque : il garde ses couleurs et prend la même part de la boîte qu'un trait (D-880). */
   logo?: boolean;
 }
 

@@ -18,6 +18,7 @@ import type { AvatarProps } from "../../components/Avatar/Avatar";
 import { HintTooltip, OverflowTooltip } from "../../components/Tooltip/OverflowTooltip";
 import { InlineEdit } from "../../components/InlineEdit/InlineEdit";
 import { SidebarHost } from "./sidebarHost";
+import { markTone } from "../../lib/logoTone";
 import { SidebarMark } from "./SidebarMark";
 import { SearchButton, type SidebarSearch } from "./SidebarSearch";
 import { useSlidingSelection } from "./slidingSelection";
@@ -459,12 +460,13 @@ const rowBase = cx(
 );
 
 /** Colonne des icônes : 20 px. Son centre est à 26 px du bord de la bande, ouverte ou repliée : rien ne saute (D-761). */
-const LEAD = "inline-grid w-5 shrink-0 place-items-center [&>svg]:size-[17px]";
+/* `socle-side-lead` : une image ou un dessin plein y prend la taille commune de la bande (D-880, styles.css). */
+const LEAD = "socle-side-lead inline-grid w-5 shrink-0 place-items-center [&>svg]:size-[17px]";
 
 /** Bande repliée, élément sans icône : la première lettre de son nom, dans un carré. */
 function Letter({ text }: { text: string }) {
   return (
-    <span aria-hidden className="inline-grid size-5 place-items-center rounded-sm bg-selected text-xs font-semibold text-fg-2">
+    <span aria-hidden className="inline-grid size-(--side-full) place-items-center rounded-sm bg-selected text-xs font-semibold text-fg-2">
       {workspaceInitial(text)}
     </span>
   );
@@ -619,7 +621,7 @@ const ItemBody = memo(function ItemBody({ depth, last, hue, tile, icon, label, h
   const lead = tile ? (
     <SidebarMark icon={icon} logo={tile === "logo"} {...(hue ? { hue } : {})} {...(ring ? { indicator: ring } : {})} />
   ) : (
-    <span {...hueStyle(hue)} className={cx(LEAD, hue && "socle-hue")}>{rail && !icon ? <Letter text={label} /> : icon}</span>
+    <span {...hueStyle(hue)} className={cx(LEAD, hue && "socle-hue")} onLoad={markTone}>{rail && !icon ? <Letter text={label} /> : icon}</span>
   );
   if (rail) {
     const menu = rowMenuOf(actions);
@@ -993,7 +995,7 @@ function Section({ id, title, placement, limit = placement === "bottom" ? Infini
   const countText = count === undefined ? null : count > 99 ? "99+" : String(count);
   // L'avatar de la sidebar a le fond `--selected` (D-169).
   const face = avatar ? (
-    <span aria-hidden className="contents [--avatar-bg:var(--selected)]">
+    <span aria-hidden className="socle-side-entity inline-grid w-6 shrink-0 place-items-center [--avatar-bg:var(--selected)]">
       {cloneElement(avatar, { size: "sm" })}
     </span>
   ) : null;
@@ -1088,8 +1090,10 @@ function Account({ name, detail, avatar, onSettings, menu }: SidebarAccountProps
   const rail = useContext(SidebarHost) === "rail";
   // Un carré, comme les agents (D-764) : la lettre du nom, ou l'image de l'app.
   const face = (
-    <span aria-hidden={avatar ? undefined : true} className="inline-grid size-5 shrink-0 place-items-center overflow-hidden rounded-sm bg-selected text-xs font-semibold text-fg [&>img]:size-full [&>img]:object-cover">
-      {avatar ?? workspaceInitial(name)}
+    <span className="inline-grid w-5 shrink-0 place-items-center">
+      <span aria-hidden={avatar ? undefined : true} className="inline-grid size-(--side-full) place-items-center overflow-hidden rounded-sm bg-selected text-xs font-semibold text-fg [&>*]:size-full [&>img]:object-cover">
+        {avatar ?? workspaceInitial(name)}
+      </span>
     </span>
   );
   const settings = <IconButton icon={<Settings />} label={m.settings} shortcut="Mod+," onPress={onSettings} tooltipPlacement={rail ? "end" : "top"} />;

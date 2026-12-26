@@ -41,7 +41,7 @@ export interface AvatarProps {
   logo?: string;
   /**
    * L'identité est un agent (D-880) : aucun disque ni fond. Le trait de `icon` prend la teinte `hue` si elle est donnée,
-   * le logo ou l'image prend toute la place.
+   * le logo ou l'image prend la même part de la boîte qu'un trait.
    */
   isAgent?: boolean;
 }

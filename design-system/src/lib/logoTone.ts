@@ -1,11 +1,16 @@
 /*
  * Ton d'un logo d'agent (D-880) : une image lue une fois à son chargement, jamais pendant le rendu.
+ * La même lecture dit la place que le dessin prend dans l'image : une marge transparente est rattrapée, pour que
+ * le dessin visible ait la taille prévue.
+ *
  * `ink-*` : une marque d'une seule couleur sans teinte sur fond transparent, à inverser sur un fond de même ton.
  * `tile-*` : une image pleine dont le bord se confond avec ce fond, à cerner d'un trait. Sinon, rien.
  */
 export type LogoTone = "ink-dark" | "ink-light" | "tile-dark" | "tile-light" | "";
 
-const SIDE = 32;
+const SIDE = 64;
+/* Une image presque vide ne grossit pas plus de deux fois. */
+const LEAST = 0.5;
 /* Sous 0,12 de luminance, moins de 3:1 sur le fond sombre ; au-dessus de 0,6, la marque est blanche sur fond clair. */
 const DARK = 0.12;
 const LIGHT = 0.6;
@@ -45,20 +50,42 @@ export function toneOf(data: Uint8ClampedArray, side: number): LogoTone {
   return mostly(-1) ? `${kind}-dark` : mostly(1) ? `${kind}-light` : "";
 }
 
-/* Le même logo revient dans la bande, la barre du haut et la pastille : une seule lecture par adresse. */
-const known = new Map<string, LogoTone>();
+/** La part de la boîte que couvre le dessin, sur son plus grand côté. `ratio` : largeur sur hauteur de l'image. */
+export function fillOf(data: Uint8ClampedArray, side: number, ratio = 1): number {
+  let left = side, right = -1, top = side, bottom = -1;
+  for (let y = 0; y < side; y++)
+    for (let x = 0; x < side; x++) {
+      if ((data[(y * side + x) * 4 + 3] as number) < 128) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+  if (right < 0) return 1;
+  // `object-fit: contain` : le petit côté d'une image non carrée n'occupe pas toute la boîte.
+  const fill = Math.max(((right - left + 1) / side) * Math.min(1, ratio), ((bottom - top + 1) / side) * Math.min(1, 1 / ratio));
+  return Math.max(LEAST, fill);
+}
 
-function read(img: HTMLImageElement): LogoTone {
+interface Look { tone: LogoTone; fill: number }
+const PLAIN: Look = { tone: "", fill: 1 };
+
+/* Le même logo revient dans la bande, la barre du haut et la pastille : une seule lecture par adresse. */
+const known = new Map<string, Look>();
+
+function read(img: HTMLImageElement): Look {
   try {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = SIDE;
     const context = canvas.getContext("2d", { willReadFrequently: true });
-    if (!context) return "";
+    if (!context) return PLAIN;
     context.drawImage(img, 0, 0, SIDE, SIDE);
-    return toneOf(context.getImageData(0, 0, SIDE, SIDE).data, SIDE);
+    const { data } = context.getImageData(0, 0, SIDE, SIDE);
+    const ratio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
+    return { tone: toneOf(data, SIDE), fill: fillOf(data, SIDE, ratio) };
   } catch {
     // Image d'une autre origine, ou illisible : elle reste telle quelle.
-    return "";
+    return PLAIN;
   }
 }
 
@@ -67,7 +94,8 @@ export function markTone(event: { target: EventTarget }) {
   const img = event.target;
   if (!(img instanceof HTMLImageElement)) return;
   const src = img.currentSrc || img.src;
-  const tone = known.get(src) ?? read(img);
-  known.set(src, tone);
-  img.dataset.tone = tone;
+  const look = known.get(src) ?? read(img);
+  known.set(src, look);
+  img.dataset.tone = look.tone;
+  img.style.scale = look.fill < 1 ? String(1 / look.fill) : "";
 }

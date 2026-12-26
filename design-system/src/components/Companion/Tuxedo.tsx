@@ -21,6 +21,7 @@ function TuxedoView({ size = 16, isBarred = false, label }: TuxedoProps) {
       height={size}
       viewBox="3 8.6 58 58"
       fill="currentColor"
+      data-full=""
       focusable="false"
       className="shrink-0"
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}

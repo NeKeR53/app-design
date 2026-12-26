@@ -40,7 +40,7 @@ export interface ProfilePanelProps {
   name: string;
   /** Icône ou avatar, dans un carré de 44 px. Sans `hue`, `color` ni `logo` : à l'encre, comme `Sidebar.Mark`. */
   icon: ReactNode;
-  /** L'icône est un logo ou un avatar : aucun fond. */
+  /** L'icône est un logo ou un avatar : il garde ses couleurs. */
   logo?: boolean;
   /** État en mots, à l'accent : « Au travail ». */
   status?: string;
@@ -89,7 +89,7 @@ function Gauge({ gauge }: { gauge: ProfileGauge }) {
   );
 }
 
-function ProfilePanelView({ name, icon, logo = false, status, description, onDescriptionChange, color, onColorChange, colors, hue, onHueChange, gauge, children }: ProfilePanelProps) {
+function ProfilePanelView({ name, icon, status, description, onDescriptionChange, color, onColorChange, colors, hue, onHueChange, gauge, children }: ProfilePanelProps) {
   const m = useMessages();
   const titleId = useId();
   return (
@@ -98,7 +98,7 @@ function ProfilePanelView({ name, icon, logo = false, status, description, onDes
       className={cx("socle-profile flex min-w-0 flex-col gap-5 px-5 pt-5 pb-7 font-sans text-md text-fg in-data-zone-headed:pt-2")}
     >
       <div className="flex min-w-0 items-center gap-3.5">
-        {agentFace({ icon, hue, color: hue ? undefined : color, logo, size: 44 })}
+        {agentFace({ icon, hue, color: hue ? undefined : color, size: 44 })}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 id={titleId} className="m-0 text-xl leading-tight font-semibold wrap-anywhere">
             {name}

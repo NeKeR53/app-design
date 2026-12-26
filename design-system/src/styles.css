@@ -1006,12 +1006,26 @@
   height: var(--face);
   color: var(--fg);
 }
-.socle-agent-face > svg { width: 85%; height: 85%; }
+/* La part de la boîte que prend le dessin d'un agent, trait ou logo ; la même dans la pastille (D-880). */
+:root { --agent-share: 85%; }
+.socle-agent-face > :is(svg, img) { width: var(--agent-share); height: var(--agent-share); }
 /* Grand, un trait de 2 px sur 24 pèserait trop. */
 .socle-agent-face[data-large] > svg { stroke-width: 1.6; }
-.socle-agent-face > img,
-.socle-agent-face[data-logo] > svg { width: 100%; height: 100%; object-fit: contain; }
-.socle-agent-face > img { border-radius: 18%; }
+.socle-agent-face > img { object-fit: contain; border-radius: 18%; }
+/*
+ * Dans la bande, tout le monde a la taille des pages (D-880) : un trait garde leur boîte de 17 px ; un dessin qui remplit
+ * la sienne (image, logo, visage) a un grand côté de 15 px, le milieu de celui des traits.
+ */
+:root { --side-full: 15px; }
+.socle-side :is(.socle-agent-face, .socle-side-lead) > :is(img, svg[data-full]),
+.socle-side .socle-agent-face[data-logo] > svg { width: var(--side-full); height: var(--side-full); }
+.socle-side-lead > img { object-fit: contain; border-radius: 18%; }
+/* Le smoking laisse 1 px de marge de chaque côté de son dessin (56 sur 58) : rattrapée, comme la marge d'une image. */
+:is(.socle-agent-face, .socle-side-lead, .socle-cp-avatar) > svg[data-full] { scale: 1.036; }
+/* L'avatar d'une section d'entité : le même disque, dans sa colonne de 24 px. */
+.socle-side-entity .socle-avatar { width: var(--side-full); height: var(--side-full); font-size: 8px; }
+/* Une image paraît quand sa taille est connue : aucun saut au chargement. */
+:is(.socle-agent-face, .socle-side-lead) > img:not([data-tone]) { visibility: hidden; }
 :root[data-socle-color="tinted"] .socle-agent-face[data-hue] { color: var(--hue); }
 /* Logo sur un fond de son ton (`lib/logoTone.ts`) : une marque d'une couleur s'inverse, une image pleine se cerne. */
 img[data-tone] { filter: var(--tone-flip,) var(--tone-halo,); }

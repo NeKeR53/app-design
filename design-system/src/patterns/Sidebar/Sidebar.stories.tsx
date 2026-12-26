@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Sidebar } from "./Sidebar";
+import { Tuxedo } from "../../components/Companion/Tuxedo";
 import { DropdownMenu } from "../../components/DropdownMenu/DropdownMenu";
 import { Avatar } from "../../components/Avatar/Avatar";
 import { ArrowDownToLine, MoreHorizontal, Plus } from "../../icons";
@@ -996,5 +997,53 @@ export const SectionDEntite: Story = {
     // Un clic sur l'en-tête replie les éléments, comme une section.
     await userEvent.click(within(head).getByText("Assistant"));
     await waitFor(() => expect(c.queryByRole("row", { name: /^Résumé de la semaine/ })).toBeNull());
+  },
+};
+
+const image = (body: string) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="64" height="64">${body}</svg>`);
+const FULL_LOGO = image('<rect width="32" height="32" fill="#2563c4"/>');
+const PADDED_LOGO = image('<rect x="8" y="8" width="16" height="16" fill="#2563c4"/>');
+
+/** Le grand côté de ce qui se voit : les formes d'un SVG, ou l'image moins sa marge (`share`). */
+function visible(row: Element, share = 1): number {
+  const img = row.querySelector<HTMLImageElement>("img");
+  if (img) return img.getBoundingClientRect().width * share;
+  const shapes = [...row.querySelectorAll(".socle-side-lead svg path, .socle-side-lead svg circle, .socle-agent-face svg path, .socle-agent-face svg circle")].map((e) => e.getBoundingClientRect());
+  return Math.max(
+    Math.max(...shapes.map((r) => r.right)) - Math.min(...shapes.map((r) => r.left)),
+    Math.max(...shapes.map((r) => r.bottom)) - Math.min(...shapes.map((r) => r.top)),
+  );
+}
+
+/** Dans la bande, tout le monde a la taille des pages : 17 px de boîte pour un trait, 15 px pour un dessin plein (D-880). */
+export const TaillesDesIcones: Story = {
+  render: () => (
+    <div className="h-[420px] w-(--side-w)">
+      <Sidebar selectedId="page" onSelectionChange={fn()} account={<Sidebar.Account name="Camille Martin" onSettings={fn()} />}>
+        <Sidebar.Item id="page" icon={<Doc />} label="Page" />
+        <Sidebar.Item id="trait" tile="hue" icon={<Doc />} label="Agent au trait" />
+        <Sidebar.Item id="alfred" tile="hue" icon={<Tuxedo />} label="Alfred" />
+        <Sidebar.Item id="plein" tile="logo" icon={<img alt="" src={FULL_LOGO} />} label="Logo plein" />
+        <Sidebar.Item id="marge" tile="logo" icon={<img alt="" src={PADDED_LOGO} />} label="Logo avec marge" />
+        <Sidebar.Item id="casse" tile="logo" icon={<img alt="" src="data:image/png;base64,invalide" />} label="Image illisible" />
+      </Sidebar>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const row = (name: string) => c.getByRole("row", { name: new RegExp(`^${name}`) });
+    const box = (name: string) => row(name).querySelector("svg")!.getBoundingClientRect();
+    await expect(box("Page").width).toBe(17);
+    await expect(box("Agent au trait").width).toBe(17);
+    await waitFor(() => expect(row("Logo avec marge").querySelector("img")).toHaveAttribute("data-tone"));
+    await expect(visible(row("Alfred"))).toBeCloseTo(15, 0);
+    await expect(visible(row("Logo plein"))).toBeCloseTo(15, 0);
+    await expect(visible(row("Logo avec marge"), 0.5)).toBeCloseTo(15, 0);
+    // Une seule colonne : les centres sont alignés, les textes partent du même endroit.
+    const centers = ["Page", "Agent au trait", "Alfred", "Logo plein", "Logo avec marge"].map((name) => {
+      const r = (row(name).querySelector("img") ?? row(name).querySelector("svg")!).getBoundingClientRect();
+      return Math.round(r.left + r.width / 2);
+    });
+    await expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
   },
 };

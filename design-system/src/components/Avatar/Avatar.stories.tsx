@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { toneOf } from "../../lib/logoTone";
+import { fillOf, toneOf } from "../../lib/logoTone";
 import { Avatar, initials } from "./Avatar";
 
 const meta: Meta<typeof Avatar> = {
@@ -169,8 +169,9 @@ export const Agent: Story = {
     const c = within(canvasElement);
     for (const each of c.getAllByRole("img")) await expect(getComputedStyle(each).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     const img = (name: string) => c.getByRole("img", { name }).querySelector("img")!;
-    // Le logo prend toute la place de l'ancien disque.
-    await expect(img("Marque noire").getBoundingClientRect().width).toBe(32);
+    // Le dessin prend 85 % de l'ancien disque, comme un trait : la marge transparente de l'image est rattrapée.
+    for (const [name, drawing] of [["Marque noire", 18 / 32], ["Image noire", 1], ["Marque verte", 18 / 32]] as const)
+      await waitFor(() => expect(img(name).getBoundingClientRect().width * drawing).toBeCloseTo(0.85 * 32, 0));
     // L'image est lue une fois, à son chargement : une marque noire s'inverse en sombre, une image noire pleine se cerne.
     await waitFor(() => expect(img("Marque noire").dataset.tone).toBe("ink-dark"));
     await waitFor(() => expect(img("Image noire").dataset.tone).toBe("tile-dark"));
@@ -179,5 +180,10 @@ export const Agent: Story = {
     await expect(toneOf(pixels([255, 255, 255], 16), 4)).toBe("tile-light");
     await expect(toneOf(pixels([0, 0, 0], 0), 4)).toBe("");
     await expect(toneOf(pixels([200, 30, 30], 8), 4)).toBe("");
+    // La place du dessin : une image vide reste telle quelle, une image large ne remplit que sa largeur.
+    await expect(fillOf(pixels([0, 0, 0], 0), 4)).toBe(1);
+    await expect(fillOf(pixels([0, 0, 0], 8), 4)).toBe(1);
+    await expect(fillOf(pixels([0, 0, 0], 2), 4)).toBe(0.5);
+    await expect(fillOf(pixels([0, 0, 0], 16), 4, 0.5)).toBe(1);
   },
 };
