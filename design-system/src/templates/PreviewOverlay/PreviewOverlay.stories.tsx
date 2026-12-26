@@ -316,6 +316,31 @@ export const AJuger: Story = {
   },
 };
 
+/** La présentation d'un contenu seul porte la même barre ; un chiffre écrit la note (D-884). */
+export const AJugerPresente: Story = {
+  render: () => (
+    <Feuilles
+      sheets={[MAIL]}
+      arrangement="present"
+      ask={{ request: "Vous avez demandé une réponse à Claire.", question: "Cette réponse vous va ?", answers: [{ id: "ok", label: "OK", isPrimary: true }], note: { label: "Votre note", send: "Envoyer la note" }, onAnswer: repondu, onNote: note }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    fermer.mockClear();
+    const c = within(canvasElement);
+    await expect(c.getByText("Vous avez demandé une réponse à Claire.")).toBeVisible();
+    const sheet = c.getByRole("article", { name: MAIL.title }).getBoundingClientRect();
+    await expect(sheet.bottom).toBeLessThanOrEqual(c.getByRole("region", { name: "Cette réponse vous va ?" }).getBoundingClientRect().top);
+    await userEvent.click(c.getByRole("button", { name: "OK" }));
+    await expect(repondu).toHaveBeenCalledWith("ok");
+    await userEvent.type(c.getByRole("textbox", { name: "Votre note" }), "Plus court 2{Enter}");
+    await expect(note).toHaveBeenCalledTimes(1);
+    await expect(note).toHaveBeenCalledWith("Plus court 2");
+    // Un clic dans la barre ne ferme pas la vue.
+    await expect(fermer).not.toHaveBeenCalled();
+  },
+};
+
 /** À voir ensemble : deux feuilles côte à côte, même haut et même hauteur ; la place de la pastille reste libre. */
 export const DeuxFeuilles: Story = {
   render: () => <Feuilles sheets={[MAIL, REPONSE]} arrangement="row" />,

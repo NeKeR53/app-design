@@ -25,7 +25,12 @@ export const PreviewAsk = memo(function PreviewAsk({ request, question, answers,
     if (written && !isBusy) onNote?.(written);
   };
   return (
-    <section className="socle-sheets-ask socle-box flex flex-wrap items-end gap-3 rounded-lg border border-solid border-line bg-surface-raised px-4 py-3 text-md text-fg shadow-lg" aria-label={question}>
+    <section className="socle-sheets-ask socle-box flex flex-wrap items-end gap-3 rounded-lg border border-solid border-line bg-surface-raised px-4 py-3 text-md text-fg shadow-lg" aria-label={question}
+      // Les chiffres et les flèches écrivent la note : ils ne feuillettent pas les contenus derrière.
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") event.stopPropagation();
+      }}
+    >
       <div className="min-w-[220px] flex-1">
         {request && <p className="m-0 text-sm text-fg-2">{request}</p>}
         <p className="m-0 font-semibold [overflow-wrap:anywhere]">{question}</p>

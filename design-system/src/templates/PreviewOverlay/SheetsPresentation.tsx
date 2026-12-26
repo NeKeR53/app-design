@@ -7,6 +7,7 @@ import { type KeyboardEvent, type MemoExoticComponent, memo, type MouseEvent, ty
 import { failureText } from "../../components/DocumentViewer/DocumentViewer";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { useMessages } from "../../provider/SocleProvider";
+import { PreviewAsk, type SheetAsk } from "./PreviewAsk";
 import { PresentNarration, type SheetNarration } from "./PresentNarration";
 import { PresentStrip, taleKey } from "./PresentStrip";
 import { DeckThumb, SheetDeck } from "./SheetDeck";
@@ -49,6 +50,8 @@ interface SheetsPresentationProps {
   onDismiss: (() => void) | undefined;
   isLeaving: boolean;
   narration: SheetNarration | undefined;
+  /** La question à laquelle ce contenu répond (D-884). */
+  ask?: SheetAsk | undefined;
   /** La feuille d'un contenu à lire (un courriel) : le même cadre que les autres dispositions. */
   renderSheet: (sheet: PreviewSheet, position: number) => ReactNode;
 }
@@ -95,7 +98,7 @@ function Stage({ sheet, document, deck, page, position, count, onPageDrawn, rend
   return renderSheet(sheet, position);
 }
 
-function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismiss, isLeaving, narration, renderSheet }: SheetsPresentationProps) {
+function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismiss, isLeaving, narration, ask, renderSheet }: SheetsPresentationProps) {
   const m = useMessages();
   const root = useRef<HTMLDivElement>(null);
   const [typed, setTyped] = useState<{ digits: string; at: number }>();
@@ -177,10 +180,11 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
       tabIndex={-1}
       onKeyDown={onKeyDown}
       onClick={(event: MouseEvent) => {
-        if (!(event.target as Element).closest(`${CONTENT}, .socle-present-thumb, .socle-present-name-line, .socle-tale-card`)) onDismiss?.();
+        if (!(event.target as Element).closest(`${CONTENT}, .socle-present-thumb, .socle-present-name-line, .socle-tale-card, .socle-sheets-ask`)) onDismiss?.();
       }}
       data-arrangement="present"
       data-clear={clearEdge}
+      data-ask={ask ? "" : undefined}
       data-leaving={isLeaving || undefined}
       data-tale={narration ? "" : undefined}
       className="socle-sheets socle-box fixed inset-0 overflow-hidden bg-transparent font-sans text-fg outline-none"
@@ -221,6 +225,7 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
         />
       </div>
       {narration && <PresentNarration key={`${at}:${taleKey(narration)}`} {...narration} />}
+      {ask && <PreviewAsk key={ask.question} {...ask} />}
     </div>
   );
 }

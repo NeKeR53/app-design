@@ -758,6 +758,7 @@
   padding: 26px 40px calc(var(--sheet-edge) + 8px);
 }
 .socle-sheets[data-arrangement="present"][data-clear="top"] { padding: 58px 40px 30px; }
+.socle-sheets[data-arrangement="present"][data-ask][data-clear="top"] { padding-bottom: 132px; }
 .socle-present-strip { position: relative; grid-row: 1; height: 72px; max-width: 100%; margin: 0; padding: 0; overflow: hidden; list-style: none; }
 .socle-present-thumb { position: absolute; top: 3px; left: 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 72px; cursor: pointer; transition: transform 0.34s var(--ease), opacity var(--dur-base); }
 .socle-present-thumb[data-current] { cursor: default; }

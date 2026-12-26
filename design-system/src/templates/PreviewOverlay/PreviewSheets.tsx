@@ -115,6 +115,7 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
         onDismiss={onDismiss}
         isLeaving={isLeaving}
         narration={narration}
+        ask={ask}
         renderSheet={(sheet, position) => (
           <Sheet key={sheet.id} sheet={sheet} place="front" isWide={sheet.image !== undefined || sheet.file?.isWide === true} position={position} count={count} onPick={undefined} />
         )}
