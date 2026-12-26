@@ -6,7 +6,6 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ### Modifié
 - L'icône d'un agent n'a plus de fond (D-880, validation en attente) : un trait teinté ou à l'encre, un logo entier de la même taille. `Sidebar.Mark` et `ProfilePanel` perdent aussi leur fond pour une personne ou un compte.
-
 - Dans la bande, toutes les icônes ont la taille des pages (D-880) : un dessin plein a 15 px ; le compte et l'avatar d'une section d'entité aussi.
 
 ### Ajouté
