@@ -6767,5 +6767,5 @@
 - Portée : Companion (pile)
 - Décision : `CompanionCard` reçoit `subject`, facultatif. La carte le met à la place grise d'`action`. La liste l'écrit en gras à la place de « by · action » ; la réponse (`line`, sinon `title`, sinon `text`) suit en texte normal sur une ligne. Le nom accessible garde l'agent.
 - Raison : plusieurs réponses à la suite se confondent. Le sujet relie chaque réponse à sa demande.
-- Validation : maquette acceptée le 2026-12-26 ; story `PileSujets`.
+- Validation : validée le 2026-12-26 (maquette acceptée) ; story `PileSujets`.
 

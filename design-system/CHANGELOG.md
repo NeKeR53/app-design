@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
+## [9.17.0] — 2026-12-26
+
+### Ajouté
+- `Companion`, pile : option `subject` d'une carte, et `line` pour la liste (D-882).
+
 ## [9.16.0] — 2026-12-26
 
 ### Modifié
@@ -11,11 +16,6 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ### Ajouté
 - `isAgent` : `Avatar`, `Job`, `GridTile`, `CheckTile`, les objets des listes et les `item` des Réglages.
-
-## [Non publié]
-
-### Ajouté
-- `Companion`, pile : option `subject` d'une carte, et `line` pour la liste (D-882).
 
 ## [9.15.3] — 2026-12-26
 
