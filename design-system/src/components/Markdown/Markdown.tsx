@@ -11,7 +11,7 @@ import { Separator } from "../Separator/Separator";
 import { IconButton } from "../IconButton/IconButton";
 import { Link } from "../Link/Link";
 import { Mark } from "../Mark/Mark";
-import { Check, Copy } from "../../icons";
+import { Check, Copy, Volume2 } from "../../icons";
 import { cx, nativeFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
 import { useScrollEdges } from "../../lib/scrollEdges";
@@ -36,6 +36,44 @@ export interface MarkdownProps {
   renderCode?: (language: string, text: string) => ReactNode | undefined;
   /** Passages repris d'une source, surlignés (`Mark`) dans le texte mis en forme, à leur première place (D-870). */
   marks?: readonly MarkdownMark[];
+  /**
+   * La phrase de ce texte dite à voix haute (D-885) : fond doux et petit haut-parleur. `onReplay` la redit ; sans lui
+   * (voix éteinte), pas de haut-parleur. `isSpeaking` : elle se dit en ce moment.
+   */
+  spoken?: MarkdownSpoken | undefined;
+}
+
+export interface MarkdownSpoken {
+  text: string;
+  isSpeaking?: boolean | undefined;
+  onReplay?: (() => void) | undefined;
+}
+
+const SpokenContext = createContext<MarkdownSpoken | null>(null);
+
+/** Un morceau de la phrase dite : le premier porte le bouton. */
+function Said({ isFirst, children }: { isFirst: boolean; children: ReactNode }) {
+  const m = useMessages();
+  const spoken = useContext(SpokenContext);
+  return (
+    <span
+      data-speaking={spoken?.isSpeaking || undefined}
+      className="rounded-[5px] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] px-0.5 [box-decoration-break:clone] data-[speaking]:outline data-[speaking]:outline-[1.5px] data-[speaking]:outline-accent motion-safe:data-[speaking]:animate-pulse"
+    >
+      {isFirst && spoken?.onReplay && (
+        <button
+          type="button"
+          aria-label={m.markdownReplay}
+          title={m.markdownReplay}
+          onClick={spoken.onReplay}
+          className={cx("mr-1 inline-grid size-[1.25em] cursor-pointer place-items-center rounded-[4px] border-0 bg-transparent p-0 align-[-0.2em] text-accent", nativeFocusRing)}
+        >
+          <Volume2 aria-hidden className="size-[0.95em]" />
+        </button>
+      )}
+      {children}
+    </span>
+  );
 }
 
 /** Extensions de lecture : GFM seulement (D-309). */
@@ -231,7 +269,11 @@ const components: Components = {
   ),
   img: Image,
   // Seul `marks` crée cet élément (D-870) : le HTML du texte est ignoré.
-  mark: ({ children: content, title }) => <Mark {...(title ? { source: title } : {})}>{String(content ?? "")}</Mark>,
+  mark: ({ children: content, title, node }) => {
+    const said = (node as HastNode | undefined)?.properties?.["data-said"];
+    if (said !== undefined) return <Said isFirst={said === "first"}>{content}</Said>;
+    return <Mark {...(title ? { source: title } : {})}>{String(content ?? "")}</Mark>;
+  },
 };
 
 /**
@@ -284,7 +326,9 @@ const Marked = memo(function Marked({ text, marks }: { text: string; marks: read
 });
 
 /** Texte Markdown avec la typographie de Socle (D-301). Le HTML écrit dans le texte est ignoré (D-303). */
-export const Markdown = memo(function Markdown({ children, headingLevel = 2, onLinkPress, renderImage, renderCode, marks }: MarkdownProps) {
+export const Markdown = memo(function Markdown({ children, headingLevel = 2, onLinkPress, renderImage, renderCode, marks, spoken }: MarkdownProps) {
+  const said = spoken?.text;
+  const passages = useMemo(() => (said ? [...(marks ?? []), { text: said, isSaid: true }] : marks), [marks, said]);
   const rendering = useMemo<Rendering>(() => ({ headingLevel, renderImage, renderCode }), [headingLevel, renderImage, renderCode]);
   const blocks = useMemo(() => splitMarkdownBlocks(children), [children]);
 
@@ -312,8 +356,10 @@ export const Markdown = memo(function Markdown({ children, headingLevel = 2, onL
   return (
     <RenderingContext.Provider value={rendering}>
       <div ref={root} className="socle-box min-w-0 font-sans text-md leading-[1.6] [overflow-wrap:anywhere] text-fg [&>:first-child]:mt-0 [&>:last-child]:mb-0">
-        {marks && marks.length > 0 ? (
-          <Marked text={children} marks={marks} />
+        {passages && passages.length > 0 ? (
+          <SpokenContext.Provider value={spoken ?? null}>
+            <Marked text={children} marks={passages} />
+          </SpokenContext.Provider>
         ) : (
           blocks.map((text, index) => (
             // Un bloc garde sa place : pendant l'écriture, le texte ne fait que s'allonger.

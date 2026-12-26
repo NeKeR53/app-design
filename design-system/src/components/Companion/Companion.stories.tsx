@@ -934,6 +934,50 @@ export const PileSujets: Story = {
     await expect(within(second).getByText("Oui, la relève lance bien un script.")).toBeVisible();
   },
 };
+const SHOT = (color: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="640" height="420" fill="${color}"/><circle cx="320" cy="150" r="80" fill="#fff"/></svg>`)}`;
+const judged: CompanionCard = {
+  id: "icons", by: "Builder", subject: "Icônes des agents", time: "2 min", hue: "violet", icon: <Wrench />,
+  request: "Vous avez demandé des icônes sans fond, toutes de la même taille.",
+  preview: [{ id: "a", src: SHOT("#7c6cf0"), alt: "Maquette des icônes" }, { id: "b", src: SHOT("#3c9d8f"), alt: "Autre présentation" }],
+  title: "Ces icônes vous vont ?",
+  isGrowable: true,
+  answers: [{ id: "ok", label: "OK", isPrimary: true }, { id: "note", label: "Ajouter une note", hasField: true }, { id: "open", label: "Ouvrir", isOpener: true }],
+  field: { label: "Votre note", placeholder: "Votre note", send: "Envoyer la note", skip: "OK sans note" },
+};
+/** Une carte à juger (D-884) : la demande, l’aperçu, OK, la note, et « Ouvrir » qui l’agrandit sur place. */
+export const PileAJuger: Story = {
+  ...pile({ first: [judged, { id: "rdv", by: "Agenda", subject: "Rendez-vous dentiste", request: "Vous voulez un créneau la semaine prochaine.", title: "Quel jour ?", time: "1 min", icon: <Tuxedo />, answers: [{ id: "mer", label: "Mercredi 9:00", isChoice: true }, { id: "jeu", label: "Jeudi 14:30", isChoice: true }, { id: "other", label: "Autre…", hasField: true }] }] }),
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    calls.onReply.mockClear();
+    const front = () => within(frontOf(canvasElement));
+    await expect(front().getByText("Vous avez demandé des icônes sans fond, toutes de la même taille.")).toBeVisible();
+    await expect(front().getAllByRole("button", { name: "Maquette des icônes" })).toHaveLength(1);
+    // Échap ferme le champ et garde le texte.
+    await userEvent.click(front().getByRole("button", { name: "Ajouter une note" }));
+    await userEvent.type(front().getByRole("textbox", { name: "Votre note" }), "Plus petites{Escape}");
+    await expect(front().queryByRole("textbox")).toBeNull();
+    // « Ouvrir » agrandit : deux images, le champ ouvert.
+    await userEvent.click(front().getByRole("button", { name: "Ouvrir" }));
+    await expect(front().getByRole("button", { name: "Autre présentation" })).toBeVisible();
+    await expect(front().getByRole("textbox", { name: "Votre note" })).toHaveValue("Plus petites");
+    await expect(front().getByRole("button", { name: "OK sans note" })).toBeVisible();
+    await userEvent.type(front().getByRole("textbox", { name: "Votre note" }), "{Enter}");
+    await expect(calls.onReply).toHaveBeenCalledWith("icons", "note", "Plus petites");
+    await expect(calls.onReply).toHaveBeenCalledTimes(1);
+  },
+};
+/** Un envoi raté : la carte reste, le dit, et garde la note. */
+export const PileEnvoiRate: Story = {
+  ...pile({ first: [{ ...judged, problem: "Votre réponse n’est pas partie. Réessayez.", field: { label: "Votre note", value: "Plus petites" } }] }),
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const front = within(frontOf(canvasElement));
+    await expect(front.getByRole("alert")).toHaveTextContent("n’est pas partie");
+    await userEvent.click(front.getByRole("button", { name: "Ajouter une note" }));
+    await expect(front.getByRole("textbox", { name: "Votre note" })).toHaveValue("Plus petites");
+  },
+};
 /** Un clic : son plan. Un second clic, plus tard, le referme. Un double clic ouvre l'app. */
 export const PileAgent: Story = {
   ...pile({}),
@@ -1080,14 +1124,14 @@ export const PileToutVoir: Story = {
     await expect(more).toHaveAttribute("aria-expanded", "false");
     await expect([frontOf(canvasElement).offsetWidth, bodyOf(canvasElement).clientHeight]).toEqual([380, 88]);
     await userEvent.click(more);
-    await widthIs(canvasElement, 560);
+    await widthIs(canvasElement, 600);
     await settled(canvasElement);
     await expect(moreOf(canvasElement)).toHaveAttribute("aria-expanded", "true");
     await expect(moreOf(canvasElement)).toHaveFocus();
     await expect(boxOf(frontOf(canvasElement)).top).toBeGreaterThanOrEqual(12);
     await expect(boxOf(frontOf(canvasElement)).bottom).toBe(742);
     await expect(boxOf(frontOf(canvasElement)).right).toBeLessThanOrEqual(1088);
-    await waitFor(() => expect((args.onAreas as ReturnType<typeof fn>).mock.lastCall?.[0]?.some((area: { width: number }) => area.width === 560)).toBe(true));
+    await waitFor(() => expect((args.onAreas as ReturnType<typeof fn>).mock.lastCall?.[0]?.some((area: { width: number }) => area.width === 600)).toBe(true));
     // Le reste défile jusqu'au bout.
     const body = bodyOf(canvasElement);
     body.scrollTop = body.scrollHeight;
@@ -1095,13 +1139,13 @@ export const PileToutVoir: Story = {
     await userEvent.keyboard("t");
     await widthIs(canvasElement, 380);
     await userEvent.keyboard("t");
-    await widthIs(canvasElement, 560);
+    await widthIs(canvasElement, 600);
     // Une autre carte s'ouvre réduite ; au retour, la première aussi.
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Builder/));
     await widthIs(canvasElement, 380);
     await userEvent.click(await waitFor(() => moreOf(canvasElement) as HTMLElement));
-    await widthIs(canvasElement, 560);
+    await widthIs(canvasElement, 600);
     await expect(bodyOf(canvasElement).scrollWidth).toBeLessThanOrEqual(bodyOf(canvasElement).clientWidth + 1);
     // Rien de coupé : ni bouton, ni « T ».
     await userEvent.keyboard("{ArrowRight}");
@@ -1127,7 +1171,7 @@ export const PileToutVoirMac: Story = {
     await settled(canvasElement);
     const top = boxOf(frontOf(canvasElement)).top;
     await userEvent.click(await waitFor(() => moreOf(canvasElement) as HTMLElement));
-    await widthIs(canvasElement, 560);
+    await widthIs(canvasElement, 600);
     await settled(canvasElement);
     await expect(boxOf(frontOf(canvasElement)).top).toBe(top);
     await expect(boxOf(frontOf(canvasElement)).bottom).toBeLessThanOrEqual(788);
@@ -1154,14 +1198,17 @@ export const PileToutVoirAuFil: Story = {
     const next = () => userEvent.click(within(canvasElement).getByRole("button", { name: "Suite" }));
     await expect(moreOf(canvasElement)).toBeNull();
     await next();
-    await userEvent.click(await waitFor(() => moreOf(canvasElement) as HTMLElement));
-    await widthIs(canvasElement, 560);
+    await waitFor(() => expect(moreOf(canvasElement)).not.toBeNull());
+    // La carte finit de bouger avant le clic : sous charge, il tombait à côté.
+    await settled(canvasElement);
+    await userEvent.click(moreOf(canvasElement) as HTMLElement);
+    await widthIs(canvasElement, 600);
     const before = frontOf(canvasElement).offsetHeight;
     await next();
     await next();
     await next();
     await waitFor(() => expect(frontOf(canvasElement).offsetHeight).toBeGreaterThan(before));
-    await widthIs(canvasElement, 560);
+    await widthIs(canvasElement, 600);
     await expect(moreOf(canvasElement)).toHaveAttribute("aria-expanded", "true");
     await expect(boxOf(frontOf(canvasElement)).top).toBeGreaterThanOrEqual(12);
   },

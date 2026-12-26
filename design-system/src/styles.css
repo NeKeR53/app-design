@@ -604,6 +604,11 @@
 .socle-sheets[data-leaving] { opacity: 0; pointer-events: none; }
 .socle-sheets[data-clear="bottom"] { padding: 28px 24px calc(var(--sheet-edge) + 16px); }
 .socle-sheets[data-clear="top"] { padding: calc(var(--sheet-edge) + 16px) 24px 28px; }
+/* La question au bas de la vue (D-884) : les feuilles lui laissent la place. */
+.socle-sheets[data-ask] { --sheet-edge: 172px; }
+.socle-sheets[data-ask][data-clear="top"] { --sheet-edge: 64px; padding-bottom: 132px; --sheet-max-h: calc(100vh - 224px); }
+.socle-sheets-ask { position: absolute; z-index: 5; left: 50%; bottom: 72px; width: min(820px, 100vw - 2rem); transform: translateX(-50%); }
+.socle-sheets[data-clear="top"] > .socle-sheets-ask { bottom: 16px; }
 .socle-sheet, .socle-present-name {
   --fs-xs: calc(var(--sheet-read) * 0.8 * var(--text-scale, 1));
   --fs-sm: calc(var(--sheet-read) * 0.88 * var(--text-scale, 1));

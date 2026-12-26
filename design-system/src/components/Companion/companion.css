@@ -548,6 +548,20 @@
 .socle-cp-card .socle-cp-x { position: absolute; top: 12px; right: 9px; width: 28px; height: 28px; }
 
 /* Une ligne de gestes : un choix en avant, des liens, puis de petites icônes. */
+.socle-cp-request { margin: 8px 0 0; color: var(--cp-fg-2); font-size: 13.5px; line-height: 19px; overflow-wrap: anywhere; }
+.socle-cp-preview { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 10px; }
+.socle-cp-shot { display: block; height: 170px; padding: 0; overflow: hidden; border: 0; border-radius: 8px; background: color-mix(in oklab, var(--cp-fg) 6%, transparent); box-shadow: 0 0 0 1px var(--cp-line); cursor: zoom-in; }
+.socle-cp-shot > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.socle-cp-card[data-grown] .socle-cp-shot { height: 240px; }
+.socle-cp-request + .socle-cp-heading, .socle-cp-preview + .socle-cp-heading { font-size: 14.5px; line-height: 20px; }
+.socle-cp-problem { margin: 8px 0 0; color: var(--danger-text, var(--danger)); font-size: 13px; line-height: 18px; font-weight: 540; }
+.socle-cp-open { margin-inline-start: auto; }
+.socle-cp-open ~ .socle-cp-foot-tools { margin-inline-start: 0; }
+.socle-cp-note > input { display: block; width: calc(100% - 32px); height: 34px; margin: 0 16px 8px; padding: 0 11px; border: 0; border-radius: 8px; outline: none; background: none; box-shadow: inset 0 0 0 1px var(--cp-line); color: inherit; font: inherit; user-select: text; }
+.socle-cp-note > input:focus { box-shadow: inset 0 0 0 1px var(--accent); }
+.socle-cp-note > input::placeholder { color: var(--cp-fg-2); opacity: 1; }
+.socle-cp-note > .socle-cp-foot { padding-inline-start: 16px; }
+.socle-cp-card > .socle-cp-note { flex: none; }
 .socle-cp-foot { display: flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 9px 11px 16px; }
 .socle-cp-foot > input { flex: 1; min-width: 0; height: 32px; padding: 0 11px; border: 0; border-radius: 8px; outline: none; background: none; box-shadow: inset 0 0 0 1px var(--accent); color: inherit; font: inherit; user-select: text; }
 .socle-cp-foot > input::placeholder { color: var(--cp-fg-2); opacity: 1; }

@@ -62,6 +62,26 @@ export const Document: Story = {
   },
 };
 
+/** La phrase dite a un fond doux et un haut-parleur qui la redit ; sans `onReplay` (voix éteinte), pas de bouton (D-885). */
+export const PhraseDite: Story = {
+  args: { children: "J’ai cherché chez **trois** marchands. Le chargeur est **dans le panier**. Il arrive jeudi.", spoken: { text: "Le chargeur est dans le panier.", onReplay: fn() } },
+  render: (args) => (
+    <>
+      <Markdown {...args} />
+      <Markdown spoken={{ text: "Il arrive jeudi.", isSpeaking: true }}>Il arrive jeudi.</Markdown>
+    </>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    const buttons = c.getAllByRole("button", { name: "Réécouter" });
+    await expect(buttons).toHaveLength(1);
+    await userEvent.click(buttons[0] as HTMLElement);
+    await expect(args.spoken?.onReplay).toHaveBeenCalledOnce();
+    await expect(canvasElement.querySelector("[data-speaking]")).toHaveTextContent("Il arrive jeudi.");
+    await expect(canvasElement.querySelector("mark")).toBeNull();
+  },
+};
+
 /** `headingLevel` règle le niveau HTML, pas la taille (D-302). */
 export const NiveauDesTitres: Story = {
   args: { children: "# Titre\n\n## Sous-titre\n\n###### Petit", headingLevel: 3 },

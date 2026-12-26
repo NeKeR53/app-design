@@ -254,7 +254,7 @@ const LEAVE_MS = { inline: 600, outside: 520 } as const;
  * La pile : sa largeur, et l'air entre elle et la barre. `line` : la place d'une ligne entre les deux, quand le compte, les
  * agents ou la phrase n'entrent pas dans la barre. `strip` : la hauteur du compte seul.
  */
-const STACK = { width: 380, full: 560, gap: 10, strip: 36, line: 52 } as const;
+const STACK = { width: 380, full: 600, gap: 10, strip: 36, line: 52 } as const;
 /** « C'est noté », puis la sortie de la dernière carte : la scène attend. */
 const STACK_LEAVE_MS = 900;
 /** Deux clics plus proches que cela sont un double clic. */

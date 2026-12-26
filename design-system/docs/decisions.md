@@ -6754,6 +6754,20 @@
 - Numéro D-880 : réservé aux icônes d'agents sur fond transparent.
 - Validation : demandé par l'utilisateur le 2026-12-26 ; story `Activite`.
 
+## D-885 — Markdown : la phrase dite à voix haute se voit et se réécoute
+- Date : 2026-12-26
+- Portée : Markdown
+- Décision : `Markdown` reçoit `spoken` : la phrase du texte dite à voix haute. Elle a un fond doux et un haut-parleur « Réécouter » ; un contour quand elle se dit. Sans `onReplay` (voix éteinte), pas de haut-parleur.
+- Raison : la voix disait une phrase qui n'était pas écrite. La phrase dite est maintenant dans le texte, et se voit.
+- Validation : validée le 2026-12-26 (maquette acceptée) ; story `PhraseDite`.
+
+## D-884 — Companion : une carte à juger rappelle la demande, montre, et répond sur place
+- Date : 2026-12-26
+- Portée : Companion (pile)
+- Décision : `CompanionCard` reçoit `request`, `preview`, `isGrowable`, `problem`, `field.value`, `field.send` et `field.skip` ; une réponse `isOpener` se range à droite ; `onOpen` prévient l'app. En grand, `PreviewOverlay` reçoit `ask` : la demande, la question, la note et les réponses au bas de la vue. La carte agrandie fait 600 px au plus, montre deux images côte à côte et le champ de la note.
+- Raison : une carte seulement quand l'utilisateur doit agir. Il lui faut la demande, l'objet à juger et sa réponse au même endroit.
+- Validation : validée le 2026-12-26 (maquette acceptée) ; stories `PileAJuger`, `PileEnvoiRate`, `AJuger`.
+
 ## D-883 — Companion : le compte reste entier, quel que soit le nombre d'agents
 - Date : 2026-12-26
 - Portée : Companion (pile, ligne des agents)

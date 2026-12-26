@@ -34,6 +34,7 @@ Aucune.
 | `renderImage` | `(src: string, alt: string) => ReactNode` | — | Affiche une image. Sans lui, l'image devient un lien (D-303). Le paragraphe qui la porte devient un bloc (`div`, même marge), pour que son rendu (vignette) puisse contenir des `div` (D-494). |
 | `renderCode` | `(language: string, text: string) => ReactNode \| undefined` | — | Rendu propre d'un bloc d'un langage (un schéma) ; `undefined` garde le bloc (D-304). |
 | `marks` | `{ text, source? }[]` | aucun | Passages à surligner, une fois chacun, sans perdre la mise en forme (D-870). `source` : d'où il vient. |
+| `spoken` | `{ text, isSpeaking?, onReplay? }` | aucun | La phrase du texte dite à voix haute (D-885) : fond doux à 10 % de l’accent, et un haut-parleur « Réécouter » devant elle si `onReplay` (voix allumée). `isSpeaking` : contour d’accent qui bat. Absente du texte : rien. |
 
 ## Exclus
 - Pas de HTML brut : il est ignoré (D-303).
@@ -53,6 +54,7 @@ Aucune.
 | Règle | Niveau de réglage | Test (story) |
 |---|---|---|
 | Titres, listes, citation, code, tableau, trait au style de D-301 | verrouillé | `Document` |
+| La phrase dite a son fond et son haut-parleur ; sans voix, pas de bouton (D-885) | par page | `PhraseDite` |
 | `headingLevel` règle le niveau HTML, pas la taille (D-302) | par page | `NiveauDesTitres` |
 | Lien : `Link`, externe avec flèche ; `onLinkPress` reçoit l'adresse sans naviguer (D-303) | par page | `Liens` |
 | Adresse `javascript:` retirée ; HTML ignoré (D-303) | verrouillé | `Securite` |

@@ -65,6 +65,7 @@ Avec `sheets`, à la place des options ci-dessus :
 | `clearEdge` | `"top" \| "bottom"` | `"bottom"` | Le bord où l'app garde sa pastille. |
 | `onBrowse` | `(id) => void` | aucune | La feuille à mettre devant : flèches, clic derrière. |
 | `onDismiss` | `() => void` | aucune | Échap, clic sur le fond. |
+| `ask` | `SheetAsk` : `{ request?, question, answers, note?, problem?, isBusy?, onAnswer, onNote? }` | aucune | À juger (D-884) : la demande, la question, la note et les réponses au bas de la vue. Entrée envoie la note. Les feuilles lui laissent la place. Story `AJuger`. |
 | `narration` | `SheetNarration` | — | En `present` : ce que l'app raconte devant l'élément de devant (D-877). `text` ; `said?` (caractères déjà dits avant une reprise, au début d'une phrase) ; `lasts?` (secondes, pour ce qui reste à dire) ; `state` (`waiting` \| `speaking` \| `paused` \| `done`) ; `isMuted?` (le son est coupé, les mots avancent seuls). |
 | `isLeaving` | `boolean` | `false` | La fenêtre se ferme : les feuilles s'effacent d'un fondu (`--dur-base`) et ne répondent plus à la souris. L'app les garde jusqu'à la fin. |
 

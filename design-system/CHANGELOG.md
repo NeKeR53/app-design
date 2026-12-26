@@ -2,6 +2,16 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
+## [9.18.0] — 2026-12-26
+
+### Ajouté
+- `Companion`, pile : carte à juger (D-884) : `request`, `preview`, `isGrowable`, `problem`, `field.value`, `field.send`, `field.skip`, réponse `isOpener`, `onOpen`.
+- `PreviewOverlay`, avec `sheets` : option `ask`, la demande, la question et la note au bas de la vue (D-884).
+- `Markdown` : option `spoken`, la phrase dite à voix haute (D-885). Icône `Volume2`, message `markdownReplay`.
+
+### Modifié
+- `Companion` : une carte agrandie fait 600 px de large au plus (560 avant).
+
 ## [9.17.0] — 2026-12-26
 
 ### Ajouté

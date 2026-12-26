@@ -841,6 +841,7 @@ export interface SocleMessages {
   companionCloseAll: string;
   companionReplyHint: string;
   companionShowAll: string;
+  markdownReplay: string;
   companionShowLess: string;
   /* Mark (D-686) */
   markSource: (source: string) => string;
@@ -1664,6 +1665,7 @@ export const frenchMessages: SocleMessages = {
   companionCloseAll: "Tout fermer",
   companionReplyHint: "Votre réponse, puis Entrée",
   companionShowAll: "Tout voir",
+  markdownReplay: "Réécouter",
   companionShowLess: "Réduire",
   markSource: (source) => `repris de : ${source}`,
   overlaySources: "Sources",

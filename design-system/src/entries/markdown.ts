@@ -5,5 +5,6 @@
 export { Markdown } from "../components/Markdown/Markdown";
 export type { MarkdownProps, MarkdownHeadingLevel } from "../components/Markdown/Markdown";
 export type { MarkdownMark } from "../lib/markdownMarks";
+export type { MarkdownSpoken } from "../components/Markdown/Markdown";
 export { registerCodeRenderer } from "../lib/codeRenderers";
 export type { CodeRenderer } from "../lib/codeRenderers";

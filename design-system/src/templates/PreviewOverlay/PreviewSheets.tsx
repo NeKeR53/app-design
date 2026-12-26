@@ -3,6 +3,7 @@
  * titre, le contenu. Aucun bouton : l'app agit à la voix ou au clavier. `row` : à voir ensemble, côte à côte, 2 au plus,
  * 3 sur un grand écran. `stack` : une devant, la précédente et la suivante derrière. Spec : PreviewOverlay.spec.md.
  */
+import { PreviewAsk, type SheetAsk } from "./PreviewAsk";
 import { type KeyboardEvent, type MemoExoticComponent, type ReactNode, memo, useEffect, useRef } from "react";
 import { useMedia } from "../../lib/media";
 import { Sheet, type SheetPlace } from "./Sheet";
@@ -32,6 +33,8 @@ export interface PreviewSheetsProps {
   narration?: SheetNarration;
   /** Échap, ou clic sur le fond. */
   onDismiss?: () => void;
+  /** La demande, la question et la réponse, au bas de la vue (D-884). */
+  ask?: SheetAsk | undefined;
   /** La fenêtre se ferme : les feuilles s'effacent d'un fondu et ne répondent plus. L'app les garde jusqu'à la fin. */
   isLeaving?: boolean;
 }
@@ -56,7 +59,7 @@ function placed(count: number, front: number, isRow: boolean, max: number): { in
   ];
 }
 
-function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, clearEdge = "bottom", onBrowse, onDismiss, isLeaving = false, narration }: PreviewSheetsProps) {
+function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, clearEdge = "bottom", onBrowse, onDismiss, isLeaving = false, narration, ask }: PreviewSheetsProps) {
   const max = useMedia(LARGE_SCREEN) ? 3 : 2;
   const root = useRef<HTMLDivElement>(null);
   // Les touches répondent dès l'ouverture, sans clic.
@@ -145,15 +148,17 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
       onKeyDown={onKeyDown}
       onClick={(event) => {
         // Le fond : ni une feuille, ni une image.
-        if (!(event.target as Element).closest(".socle-sheet, .socle-present-frame, .socle-present-box, .socle-present-name")) onDismiss?.();
+        if (!(event.target as Element).closest(".socle-sheets-ask, .socle-sheet, .socle-present-frame, .socle-present-box, .socle-present-name")) onDismiss?.();
       }}
       data-arrangement={isRow ? "row" : main ? "recall" : isList ? "list" : "stack"}
       data-clear={clearEdge}
+      data-ask={ask ? "" : undefined}
       data-count={isRow ? Math.min(count, max) : 1}
       data-leaving={isLeaving || undefined}
       className="socle-sheets socle-box fixed inset-0 overflow-hidden bg-transparent font-sans text-fg outline-none"
     >
       {content}
+      {ask && <PreviewAsk key={ask.question} {...ask} />}
     </div>
   );
 }

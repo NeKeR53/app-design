@@ -13,6 +13,7 @@ import { type PreviewOverlayImage, SheetImage } from "./SheetImage";
 
 export type { SheetNarration } from "./PresentNarration";
 export type { PreviewSheetsProps } from "./PreviewSheets";
+export type { SheetAsk } from "./PreviewAsk";
 export type { PreviewSheet, SheetEarlier, SheetExtra, SheetFile, SheetMessage, SheetPerson } from "./sheetTypes";
 export type { SheetDocumentSource, SheetFileView, SheetGesture, SheetMediaSource } from "./sheetFile";
 export type { PreviewOverlayImage } from "./SheetImage";

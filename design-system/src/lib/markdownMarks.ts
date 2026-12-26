@@ -8,6 +8,8 @@ export interface MarkdownMark {
   text: string;
   /** D'où il vient : lu par les lecteurs d'écran (`Mark`). */
   source?: string;
+  /** La phrase dite à voix haute (D-885) : ses morceaux ne sont pas un surlignage de source. */
+  isSaid?: boolean;
 }
 
 interface HastText {
@@ -64,7 +66,7 @@ export function rehypeMarks(marks: readonly MarkdownMark[]) {
     };
     walk(root);
 
-    const cuts = new Map<HastText, { from: number; to: number; source: string | undefined }[]>();
+    const cuts = new Map<HastText, { from: number; to: number; source: string | undefined; said: MarkdownMark | undefined }[]>();
     const taken = new Set<number>();
     for (const mark of marks) {
       const wanted = readable(mark.text);
@@ -79,13 +81,15 @@ export function rehypeMarks(marks: readonly MarkdownMark[]) {
         const list = cuts.get(node) ?? [];
         const open = list.at(-1);
         // Les espaces doublées de la source restent dans le même morceau.
-        if (open && index > start && open.source === mark.source && !node.value.slice(open.to, offset).trim()) open.to = offset + 1;
-        else list.push({ from: offset, to: offset + 1, source: mark.source });
+        if (open && index > start && open.source === mark.source && open.said === (mark.isSaid ? mark : undefined) && !node.value.slice(open.to, offset).trim()) open.to = offset + 1;
+        else list.push({ from: offset, to: offset + 1, source: mark.source, said: mark.isSaid ? mark : undefined });
         cuts.set(node, list);
       }
     }
     if (cuts.size === 0) return;
 
+    // Le premier morceau de la phrase dite porte son haut-parleur.
+    let isFirst = true;
     const split = (parent: HastElement) => {
       parent.children = (parent.children ?? []).flatMap((child): HastNode[] => {
         if (!isText(child)) {
@@ -96,9 +100,10 @@ export function rehypeMarks(marks: readonly MarkdownMark[]) {
         if (!list) return [child];
         const parts: HastNode[] = [];
         let cursor = 0;
-        for (const { from, to, source } of list) {
+        for (const { from, to, source, said } of list) {
           if (from > cursor) parts.push({ type: "text", value: child.value.slice(cursor, from) });
-          parts.push({ type: "element", tagName: "mark", properties: source ? { title: source } : {}, children: [{ type: "text", value: child.value.slice(from, to) }] });
+          parts.push({ type: "element", tagName: "mark", properties: said ? { "data-said": isFirst ? "first" : "" } : source ? { title: source } : {}, children: [{ type: "text", value: child.value.slice(from, to) }] });
+          if (said) isFirst = false;
           cursor = to;
         }
         if (cursor < child.value.length) parts.push({ type: "text", value: child.value.slice(cursor) });
