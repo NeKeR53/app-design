@@ -2,10 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
-## [Non publié]
+## [9.16.0] — 2026-12-26
 
 ### Modifié
-- L'icône d'un agent n'a plus de fond (D-880, validation en attente) : un trait teinté ou à l'encre, un logo entier de la même taille. `Sidebar.Mark` et `ProfilePanel` perdent aussi leur fond pour une personne ou un compte.
+- L'icône d'un agent n'a plus de fond (D-880) : un trait teinté ou à l'encre, un logo entier de la même taille. `Sidebar.Mark` et `ProfilePanel` perdent aussi leur fond pour une personne ou un compte.
+- `Companion` : un agent posé sur le bureau (arc, barre des tâches) a un disque neutre, à la place du contour (D-880).
 - Dans la bande, toutes les icônes ont la taille des pages (D-880) : un dessin plein a 15 px ; le compte et l'avatar d'une section d'entité aussi.
 
 ### Ajouté

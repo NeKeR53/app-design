@@ -6732,19 +6732,19 @@
   - Plus de carré ni de disque de couleur derrière l'icône d'un agent. Plus de fond blanc derrière un logo.
   - La boîte garde la taille de l'ancien carré. Le dessin visible en prend 85 %, trait, logo ou image, entier (`--agent-share`, une seule valeur). La marge transparente d'une image est rattrapée, lue à son chargement : le logo a la largeur du dessin d'Alfred. Le trait fin d'une image pleine est à l'intérieur de cette taille.
   - Dans la bande (`Sidebar`), la référence est l'icône des pages. Un trait garde leur boîte de 17 px. Un dessin plein (image, logo, visage d'Alfred) a un grand côté de 15 px (`--side-full`). Le compte, la lettre d'une ligne repliée et l'avatar d'une section d'entité suivent la même taille.
-  - Dans la barre de la pastille, à côté du visage d'Alfred et de son carré, un logo a la taille de ce carré. Question ouverte : sans carré, il prendrait 85 %.
+  - Dans la barre de la pastille, à côté du visage d'Alfred et de son carré, un logo a la taille de ce carré. Alfred garde son carré.
   - La teinte choisie colore le trait, avec les jetons `--hue-*`. Sans teinte : l'encre du texte. Un logo garde ses couleurs.
   - L'anneau reste : il tourne au travail, il est plein en attente, rouge en échec.
   - Une image est lue une fois, à son chargement. Une marque noire ou blanche sur fond transparent est inversée dans le mode de même ton. Une image pleine qui se confond avec le fond est cernée d'un trait `--line-strong`.
-  - Sur le bureau (arc, barre des tâches), un contour fin et une ombre courte détachent l'agent. Aucun fond.
+  - Sur le bureau (arc, barre des tâches), l'agent est posé sur un disque neutre de la taille de son avatar (couleur de la surface, ombre courte). Le dessin y prend 75 %. Les anneaux sont ronds. Dans la barre de la pastille et les cartes, pas de disque.
   - Les modules et les personnes gardent leur tuile et leur disque.
   - Une pièce interne, `lib/agentFace`, porte la règle. Aucun composant public nouveau.
 - Raison : un logo sur un carré blanc était petit et cerné de blanc. L'utilisateur veut le même rendu que l'icône d'une page.
-- Options écartées : garder une teinte pâle derrière le trait ; un disque neutre sous les agents libres de la pastille (montré, non retenu pour l'instant) ; une option par app.
+- Options écartées : garder une teinte pâle derrière le trait ; un contour fin autour du dessin posé sur le bureau (montré, moins lisible que le disque) ; le visage d'Alfred sans carré ; une option par app.
 - Remplace : le carré de D-764 et le disque clair de D-722, pour un agent. `Sidebar.Mark` et `ProfilePanel` servent aussi à une personne ou à un compte : eux aussi perdent leur fond, dans toutes les apps.
 - Changement visible sans option : dans la bande de toutes les apps, le carré du compte passe de 20 à 15 px et l'avatar d'une section d'entité de 24 à 15 px.
 - Compatibilité : les `isAgent` sont facultatifs. Sans eux, rien ne change dans les listes, les tuiles, les Réglages et `Avatar`.
-- Validation : en attente
+- Validation : validée par l'utilisateur le 2026-12-26, sur les images du panneau et de la pastille.
 
 ## D-881 — IconButton : l'anneau du micro épouse le bouton
 - Date : 2026-12-26

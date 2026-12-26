@@ -512,6 +512,11 @@ export const AgentsAuDessus: Story = {
   play: async ({ canvasElement }) => {
     await settled(canvasElement);
     await expect(canvasElement.querySelectorAll(".socle-cp-agent[data-free]")).toHaveLength(4);
+    // Posé sur le bureau : un disque neutre de la taille de l'avatar, le dessin à 75 % (D-880).
+    const disc = canvasElement.querySelector(".socle-cp-agent[data-free]") as HTMLElement;
+    await expect(getComputedStyle(disc).borderRadius).toBe("50%");
+    await expect(getComputedStyle(disc).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    await expect((disc.querySelector("svg") as SVGElement).getBoundingClientRect().width / disc.getBoundingClientRect().width).toBeCloseTo(0.75, 1);
     await expect(canvasElement.querySelector(".socle-cp-pill")).not.toBeVisible();
   },
 };

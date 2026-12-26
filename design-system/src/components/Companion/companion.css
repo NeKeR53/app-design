@@ -440,18 +440,16 @@
 .socle-cp-agent > :is(svg, img) { width: var(--agent-share); height: var(--agent-share); }
 .socle-cp-agent > img { border-radius: 18%; object-fit: contain; }
 /* Dans la barre, à côté du visage et de son carré : le logo a la taille de ce carré. Sans carré, retirer cette règle. */
-.socle-cp-agent:not([data-free]) > img { width: 100%; height: 100%; }
+.socle-cp-agent:not([data-free], [data-home]) > img { width: 100%; height: 100%; }
 /* Au repos, plus discret, mais lisible. */
 .socle-cp-agent[data-rested] > :is(svg, img) { opacity: 0.75; }
 /*
- * Posé sur le fond d'écran ou la barre des tâches, sans surface derrière : le dessin porte son propre contour, à la
- * couleur de la surface, et une ombre courte. L'anneau reste net.
+ * Posé sur le fond d'écran ou la barre des tâches, sans surface derrière : un disque neutre de la taille de l'avatar
+ * le porte (D-880). Le dessin y prend 75 % ; les anneaux suivent le disque.
  */
-.socle-cp-agent:is([data-free], [data-home]) {
-  --cp-halo: drop-shadow(1px 0 0 var(--cp-bg)) drop-shadow(-1px 0 0 var(--cp-bg)) drop-shadow(0 1px 0 var(--cp-bg)) drop-shadow(0 -1px 0 var(--cp-bg)) drop-shadow(0 1px 3px rgb(0 0 0 / 0.4));
-}
-.socle-cp-agent:is([data-free], [data-home]) > svg { filter: var(--cp-halo); }
-.socle-cp-agent:is([data-free], [data-home]) > img { --tone-halo: var(--cp-halo); filter: var(--tone-flip,) var(--tone-halo); }
+.socle-cp-agent:is([data-free], [data-home]) { border-radius: 50%; background: var(--cp-bg); box-shadow: 0 1px 4px rgb(0 0 0 / 0.4); }
+.socle-cp-agent:is([data-free], [data-home]) > :is(svg, img) { width: 75%; height: 75%; }
+.socle-cp .socle-cp-agent:is([data-free], [data-home])::after { border-radius: 50%; }
 .socle-cp-agent[data-free][data-speaks] { scale: 1.14; }
 .socle-cp-caption {
   position: absolute;
@@ -667,6 +665,4 @@
 @media (forced-colors: active) {
   .socle-cp :is(.socle-cp-pill, .socle-cp-sign, .socle-cp-bubble, .socle-cp-answer, .socle-cp-caption, .socle-cp-paper, .socle-cp-card, .socle-cp-list, .socle-cp-strip) { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
   .socle-cp-face, .socle-cp-count { forced-color-adjust: none; }
-  /* Sans fond, les agents prennent les couleurs du système. */
-  .socle-cp .socle-cp-agent > svg { filter: none; }
 }
