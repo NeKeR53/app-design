@@ -22,7 +22,7 @@ function AccessListView({ label, owners }: AccessListProps) {
         {owners.map((o) => (
           <li key={o.id} data-setting={o.id} className="grid min-w-0 items-center gap-x-5 gap-y-2.5 @[560px]:grid-cols-[180px_minmax(0,1fr)]">
             <span className="flex min-w-0 items-center gap-3">
-              <ThingTile icon={o.icon} hue={o.hue} size={32} />
+              <ThingTile icon={o.icon} hue={o.hue} isAgent={o.isAgent} size={32} />
               <span className="min-w-0 truncate font-medium">{o.label}</span>
               <span aria-hidden className="hidden h-0.5 min-w-3 flex-1 bg-line @[560px]:block" />
             </span>

@@ -113,6 +113,8 @@ export interface ItemSetting extends SettingBase {
   icon?: ReactNode;
   /** Teinte de la tuile, en couleur `tinted` (D-466, D-676). Sans elle, la tuile reste neutre. */
   hue?: Hue;
+  /** L'élément est un agent : son icône sans tuile (D-880). */
+  isAgent?: boolean;
   /** Ce qui le distingue d'un autre du même nom, à sa suite, en plus pâle : « Personnel » (D-846). */
   detail?: string;
   /** Ce qui s'en sert, en petites tuiles après le nom : les modules d'un compte, les agents d'un skill (D-846). */
@@ -656,7 +658,7 @@ function ItemRow({ setting, narrow, statusColumn = false }: { setting: ItemSetti
   ) : null;
   const { toggle, status, usedBy, detail, error, below } = setting;
   const faded = toggle && !toggle.value && "opacity-50";
-  const tile = setting.icon && <IconTile icon={setting.icon} hue={setting.hue} size="md" />;
+  const tile = setting.icon && <IconTile icon={setting.icon} hue={setting.hue} isAgent={setting.isAgent} size="md" />;
   const buttons = main ? (
     <div className="flex items-center gap-1">
       <Button isPending={pending} isDisabled={Boolean(main.isDisabled || setting.isDisabled)} onPress={() => void run()} {...(main.disabledReason ? { disabledReason: main.disabledReason } : {})} {...(main.icon ? { icon: main.icon } : {})}>

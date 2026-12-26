@@ -65,7 +65,7 @@ const face = {
 } as const;
 
 function TileView({ tile, look }: { tile: GridTile; look: "grid" | "cards" }) {
-  const visual = tile.visual ?? <ThingTile icon={tile.icon} hue={tile.hue} size={look === "grid" ? 52 : 44} />;
+  const visual = tile.visual ?? <ThingTile icon={tile.icon} hue={tile.hue} isAgent={tile.isAgent} size={look === "grid" ? 52 : 44} />;
   const inside = (
     <>
       {visual}

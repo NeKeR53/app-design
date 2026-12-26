@@ -25,6 +25,7 @@ Une seule, à fond neutre. Dans la sidebar, le fond passe à `--selected` pour r
 | `onPress` | `() => void` | aucune | Action au clic (D-552) : l'avatar devient un bouton rond, sans fond au survol ni à la pression. |
 | `hue` | `Hue` | tirée du nom | Teinte d'identité, visible en `color="tinted"` (D-692). L'app la tire de l'identifiant (`hueOf(id)`) pour qu'elle ne change pas avec le nom. |
 | `icon` | `ReactNode` | aucune | Icône à la place des initiales, sans image (D-692) : 14, 16 ou 20 px selon la taille. |
+| `isAgent` | `boolean` | `false` | L'identité est un agent : aucun disque ni fond. Le trait de `icon` prend la teinte `hue` si elle est donnée, sinon l'encre ; le logo ou l'image prend toute la place, 24, 32 ou 40 px (D-880). |
 | `logo` | `string` | aucune | Adresse d'un logo de marque (D-722) : 14, 16 ou 20 px selon la taille, sur un disque clair cerné. `src` passe devant ; en erreur, l'icône, sinon les initiales. |
 | `label` | `string` | `name` | Logo de marque : dans ses couleurs, taille d'icône, disque clair cerné ; en erreur, l'icône ou les initiales (D-722) | réglable par app (`logo`) | `Logo` |
 | Avec `onPress` : nom de l'action, nom accessible et info-bulle (« Responsable : Camille Martin, changer »). |
@@ -44,6 +45,7 @@ Avec image ; avec logo ; sans image (initiales, ou icône) ; image ou logo en er
 | Trois tailles : 24, 32, 40 px | verrouillé | `Tailles` |
 | Image en erreur : les initiales la remplacent | verrouillé | `Image` |
 | Icône à la place des initiales ; teinte donnée par l'app avant celle du nom (D-692) | réglable par app (`icon`, `hue`) | `IconeEtTeinte` |
+| Avec `isAgent` : ni disque ni fond ; logo entier sur toute la place ; marque noire ou blanche lue à son chargement, inversée ou cernée (D-880) | verrouillé | `Agent` |
 | Avec `onPress` : bouton rond, aucun fond au survol ni à la pression, focus clavier rond (D-552) | verrouillé | `AuClic` |
 
 ## Contenu
@@ -71,7 +73,7 @@ Visuel `avatar` de List (32 px), compte de la Sidebar et section d'entité (24 p
 Ne contient rien d'autre. Se place à gauche d'un nom.
 
 ## Décisions
-D-069, D-163, D-169, D-552, D-692
+D-069, D-163, D-169, D-552, D-692, D-880
 
 ## Questions ouvertes
 Aucune.

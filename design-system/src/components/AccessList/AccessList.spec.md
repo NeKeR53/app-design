@@ -10,7 +10,7 @@ Ne pas l'utiliser pour :
 - des étiquettes : prendre `TagGroup`.
 
 ## Anatomie
-1. Élément : tuile de 32 px, nom, trait jusqu'à ses accès.
+1. Élément : tuile de 32 px (un agent, `isAgent` : son icône sans tuile, D-880), nom, trait jusqu'à ses accès.
 2. Accès : puce à `--row-h`, icône de sa sorte, nom, jusqu'où il va (souligné s'il se change), croix.
 3. Sur la page d'un élément (`AccessChips`) : les puces seules, puis un bouton.
 

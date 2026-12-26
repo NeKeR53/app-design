@@ -29,6 +29,8 @@ export interface Job {
   /** Qui fait le travail. */
   icon: ReactNode;
   hue?: Hue;
+  /** Le travail est celui d'un agent : son icône sans tuile (D-880). */
+  isAgent?: boolean;
   /** Heures du jour où il part seul, de 0 à 24 : `7.5` pour 7:30. */
   at?: readonly number[];
   /** Quand il part, ou comment il a fini : « 7:30 », « toutes les 2 min », « Arrêté ». */

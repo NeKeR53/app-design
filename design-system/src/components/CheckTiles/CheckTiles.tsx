@@ -5,6 +5,7 @@ import { memo, useId, type MemoExoticComponent, type ReactNode } from "react";
 import { CheckboxButton, CheckboxField } from "react-aria-components/Checkbox";
 import { CheckboxGroup } from "react-aria-components/CheckboxGroup";
 import { Check } from "../../icons";
+import { agentFace } from "../../lib/agentFace";
 import { cx, focusRing } from "../../lib/cx";
 import { hueStyle, type Hue } from "../../lib/hue";
 import { defined } from "../Field/Field";
@@ -16,6 +17,8 @@ export interface CheckTile {
   icon?: ReactNode;
   /** Teinte de la tuile, en couleur `tinted`. */
   hue?: Hue;
+  /** Le choix est un agent : son icône sans tuile, teintée sur le trait (D-880). */
+  isAgent?: boolean;
   isDisabled?: boolean;
 }
 
@@ -66,7 +69,8 @@ function CheckTilesView({ label, hideLabel, options, value, onChange, size = "md
                 focusRing,
               )}
             >
-              {o.icon && size === "md" && (
+              {o.icon && size === "md" && o.isAgent && <span className="flex opacity-60 group-data-selected/check:opacity-100">{agentFace({ icon: o.icon, hue: o.hue, size: 26 })}</span>}
+              {o.icon && size === "md" && !o.isAgent && (
                 <span aria-hidden data-hue={o.hue} {...hueStyle(o.hue)} className="socle-tile inline-grid size-[26px] shrink-0 place-items-center rounded-md opacity-40 group-data-selected/check:opacity-100 [&_svg]:size-4">
                   {o.icon}
                 </span>

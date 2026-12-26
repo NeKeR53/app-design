@@ -22,6 +22,7 @@ Ne pas l'utiliser pour :
 | `options` | `CheckTile[]` | — (obligatoire) | `id`, `label`, `icon?`, `hue?`, `isDisabled?`. |
 | `value` | `string[]` | — (obligatoire) | Choix cochés. |
 | `onChange` | `(value: string[]) => void` | — (obligatoire) | Tous les choix cochés. |
+| `CheckTile.isAgent` | `boolean` | `false` | Un agent : son icône sans tuile, à 26 px (D-880). |
 | `size` | `"sm" \| "md"` | `md` | Tuiles, ou mots. |
 | `isDisabled` | `boolean` | `false` | Tout le groupe. |
 

@@ -23,6 +23,7 @@ Ne pas l'utiliser pour :
 | `loading` | `number` | aucun | Autant de tuiles en attente, à la place de la liste. |
 | `filterLabel` | `string` | aucun | « Trouver un module ». |
 | `GridTile.icon / hue` | `ReactNode`, `Hue` | —, neutre | La tuile. |
+| `GridTile.isAgent` | `boolean` | `false` | Un agent : son icône sans tuile, à la même taille (D-880). |
 | `GridTile.visual` | `ReactNode` | la tuile | À sa place : `Avatar`. |
 | `GridTile.detail` | `string` | aucun | Une phrase courte (`cards`). |
 | `GridTile.onPress` | `() => void` | aucune | Ouvre l'élément. |

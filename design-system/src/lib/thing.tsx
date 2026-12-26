@@ -4,6 +4,7 @@
  */
 import { memo, type MemoExoticComponent, type ReactNode } from "react";
 import { useMessages } from "../provider/SocleProvider";
+import { agentFace } from "./agentFace";
 import { cx } from "./cx";
 import { hueStyle, type Hue } from "./hue";
 
@@ -14,6 +15,8 @@ export interface Thing {
   icon: ReactNode;
   /** Teinte de la tuile, en couleur `tinted`. Sans elle, la tuile reste neutre. */
   hue?: Hue;
+  /** La chose est un agent : son icône sans tuile, teintée sur le trait (D-880). */
+  isAgent?: boolean;
 }
 
 const SIZE = {
@@ -29,9 +32,11 @@ export interface ThingTileProps {
   icon: ReactNode;
   hue?: Hue | undefined;
   size: keyof typeof SIZE;
+  isAgent?: boolean | undefined;
 }
 
-function ThingTileView({ icon, hue, size }: ThingTileProps) {
+function ThingTileView({ icon, hue, size, isAgent }: ThingTileProps) {
+  if (isAgent) return agentFace({ icon, hue, size });
   return (
     <span aria-hidden data-hue={hue} {...hueStyle(hue)} className={cx("socle-tile inline-grid shrink-0 place-items-center", SIZE[size])}>
       {icon}
@@ -58,7 +63,7 @@ function ThingRowView({ things, size, describe }: ThingRowProps) {
     <span role="img" aria-label={describe(names)} className={cx("inline-flex min-w-0 flex-wrap", size === 20 ? "gap-1" : "gap-1.5")}>
       {things.map((t) => (
         <span key={t.id} title={t.label} className="inline-flex">
-          <ThingTile icon={t.icon} hue={t.hue} size={size} />
+          <ThingTile icon={t.icon} hue={t.hue} isAgent={t.isAgent} size={size} />
         </span>
       ))}
     </span>

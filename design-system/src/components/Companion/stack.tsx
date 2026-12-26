@@ -7,6 +7,7 @@
 import { type CSSProperties, type KeyboardEvent, type ReactNode, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, File as FileIcon, FileImage, FileSpreadsheet, FileText, ListX, Play, X } from "../../icons";
+import { markTone } from "../../lib/logoTone";
 import { cx } from "../../lib/cx";
 import type { Hue } from "../../lib/hue";
 import { useMessages } from "../../provider/SocleProvider";
@@ -132,7 +133,7 @@ function Avatar({ card }: { card: CompanionCard }) {
       className={cx("socle-cp-avatar", card.isFailed && "socle-cp-failed")}
       style={card.hue ? ({ "--hue": `var(--hue-${card.hue})` } as CSSProperties) : undefined}
     >
-      {card.logo ? <img src={card.logo} alt="" draggable={false} /> : card.icon}
+      {card.logo ? <img src={card.logo} alt="" draggable={false} onLoad={markTone} /> : card.icon}
     </span>
   );
 }

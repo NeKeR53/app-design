@@ -995,6 +995,39 @@
   color: #1c1e24;
 }
 /*
+ * Icône d'un agent (D-880) : aucun fond. La boîte est celle de l'ancien carré. Un trait en prend 85 % (17 px dans 20,
+ * comme une page de la bande), un logo ou une image la prend toute. La teinte choisie colore le trait.
+ */
+.socle-agent-face {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--face);
+  height: var(--face);
+  color: var(--fg);
+}
+.socle-agent-face > svg { width: 85%; height: 85%; }
+/* Grand, un trait de 2 px sur 24 pèserait trop. */
+.socle-agent-face[data-large] > svg { stroke-width: 1.6; }
+.socle-agent-face > img,
+.socle-agent-face[data-logo] > svg { width: 100%; height: 100%; object-fit: contain; }
+.socle-agent-face > img { border-radius: 18%; }
+:root[data-socle-color="tinted"] .socle-agent-face[data-hue] { color: var(--hue); }
+/* Logo sur un fond de son ton (`lib/logoTone.ts`) : une marque d'une couleur s'inverse, une image pleine se cerne. */
+img[data-tone] { filter: var(--tone-flip,) var(--tone-halo,); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) img[data-tone="ink-light"] { --tone-flip: invert(1); }
+  :root:not([data-theme="dark"]) img[data-tone="tile-light"] { outline: 1px solid var(--line-strong); outline-offset: -1px; }
+}
+:root[data-theme="light"] img[data-tone="ink-light"] { --tone-flip: invert(1); }
+:root[data-theme="light"] img[data-tone="tile-light"] { outline: 1px solid var(--line-strong); outline-offset: -1px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) img[data-tone="ink-dark"] { --tone-flip: invert(1); }
+  :root:not([data-theme="light"]) img[data-tone="tile-dark"] { outline: 1px solid var(--line-strong); outline-offset: -1px; }
+}
+:root[data-theme="dark"] img[data-tone="ink-dark"] { --tone-flip: invert(1); }
+:root[data-theme="dark"] img[data-tone="tile-dark"] { outline: 1px solid var(--line-strong); outline-offset: -1px; }
+/*
  * Tuile d'icône des Réglages (D-676) : neutre, fond de champ et icône secondaire ; teintée, fond de la teinte et icône
  * blanche. En sombre, la teinte est assombrie (--tile-mix) pour garder l'icône lisible.
  */

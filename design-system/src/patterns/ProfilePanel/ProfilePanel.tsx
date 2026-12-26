@@ -2,6 +2,7 @@
  * Fiche d'un agent, d'une personne ou d'un robot : elle se règle là où elle se lit. Elle s'ouvre par un bouton à côté du
  * nom (`pageSettings` d'AppShell, D-765). Spec : ProfilePanel.spec.md. Décision : D-785.
  */
+import { agentFace } from "../../lib/agentFace";
 import { memo, useId, useState, type KeyboardEvent, type MemoExoticComponent, type PointerEvent, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components/Button";
 import { Meter } from "react-aria-components/Meter";
@@ -13,7 +14,7 @@ import { HuePicker } from "../../components/IconPicker/IconPicker";
 import { InlineEdit } from "../../components/InlineEdit/InlineEdit";
 import { Plus } from "../../icons";
 import { buttonReset, cx, focusRing, nativeFocusRing } from "../../lib/cx";
-import { hueStyle, type Hue } from "../../lib/hue";
+import { type Hue } from "../../lib/hue";
 import { usePointerDrag } from "../../lib/pointerDrag";
 import { useMessages } from "../../provider/SocleProvider";
 
@@ -97,16 +98,7 @@ function ProfilePanelView({ name, icon, logo = false, status, description, onDes
       className={cx("socle-profile flex min-w-0 flex-col gap-5 px-5 pt-5 pb-7 font-sans text-md text-fg in-data-zone-headed:pt-2")}
     >
       <div className="flex min-w-0 items-center gap-3.5">
-        <span
-          aria-hidden
-          className={cx(
-            "inline-grid size-11 shrink-0 place-items-center rounded-lg",
-            hue ? "socle-tile [&_svg]:size-6" : color ? "text-[#fff] [&_svg]:size-6" : logo ? "[&>svg]:size-7" : "bg-fg text-surface [&_svg]:size-6",
-          )}
-          {...(hue ? { ...hueStyle(hue), "data-hue": hue } : color ? { style: { background: color } } : {})}
-        >
-          {icon}
-        </span>
+        {agentFace({ icon, hue, color: hue ? undefined : color, logo, size: 44 })}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 id={titleId} className="m-0 text-xl leading-tight font-semibold wrap-anywhere">
             {name}

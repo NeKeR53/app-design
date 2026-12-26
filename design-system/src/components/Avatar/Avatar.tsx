@@ -4,6 +4,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { Button } from "react-aria-components/Button";
+import { agentFace } from "../../lib/agentFace";
 import { buttonReset, cx, focusRing } from "../../lib/cx";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { hueOf, hueStyle, type Hue } from "../../lib/hue";
@@ -38,6 +39,11 @@ export interface AvatarProps {
    * Gmail…). `src` passe devant ; un logo qui ne charge pas laisse la place à l'icône, sinon aux initiales.
    */
   logo?: string;
+  /**
+   * L'identité est un agent (D-880) : aucun disque ni fond. Le trait de `icon` prend la teinte `hue` si elle est donnée,
+   * le logo ou l'image prend toute la place.
+   */
+  isAgent?: boolean;
 }
 
 const ICON = {
@@ -51,6 +57,8 @@ const LOGO = {
   md: "size-4",
   lg: "size-5",
 } as const;
+
+const SIDE = { sm: 24, md: 32, lg: 40 } as const;
 
 const SIZE = {
   sm: "size-6 text-[10px]",
@@ -69,11 +77,21 @@ export function initials(name: string): string {
 }
 
 /** Cercle de 24, 32 ou 40 px : l'image, ou les initiales sur fond neutre (D-163). */
-export function Avatar({ name, src, size = "md", onPress, label, hue, icon, logo }: AvatarProps) {
+export function Avatar({ name, src, size = "md", onPress, label, hue, icon, logo, isAgent }: AvatarProps) {
   const [failed, setFailed] = useState<string | null>(null);
   const showImage = src && failed !== src;
   const showLogo = !showImage && logo && failed !== logo;
-  const avatar = (
+  const avatar = isAgent ? (
+    <span role="img" aria-label={name} className="inline-grid shrink-0 place-items-center">
+      {agentFace({ hue, size: SIDE[size], icon: showImage ? (
+            <img src={src} alt="" onError={() => setFailed(src)} />
+          ) : showLogo ? (
+            <img src={logo} alt="" draggable={false} onError={() => setFailed(logo)} />
+          ) : (
+            (icon ?? <span className="text-sm font-semibold">{initials(name)}</span>)
+          ) })}
+    </span>
+  ) : (
     <span
       role="img"
       aria-label={name}

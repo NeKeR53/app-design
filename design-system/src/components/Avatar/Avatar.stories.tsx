@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { toneOf } from "../../lib/logoTone";
 import { Avatar, initials } from "./Avatar";
 
 const meta: Meta<typeof Avatar> = {
@@ -142,5 +143,41 @@ export const Logo: Story = {
     await expect(getComputedStyle(md as Element).backgroundColor).toBe("rgb(255, 255, 255)");
     await waitFor(() => expect(c.getByRole("img", { name: "Logo absent" })).toHaveTextContent("LA"));
     await expect(c.getByRole("img", { name: "Logo absent" })).not.toHaveAttribute("data-logo");
+  },
+};
+
+const image = (body: string) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${body}</svg>`);
+const BLACK_MARK = image('<circle cx="16" cy="16" r="9" fill="#111"/>');
+const BLACK_TILE = image('<rect width="32" height="32" fill="#000"/><rect x="10" y="10" width="12" height="12" fill="#fff"/>');
+const COLOR_MARK = image('<circle cx="16" cy="16" r="9" fill="#2a9d4a"/>');
+
+/** 4 × 4 pixels d'une seule valeur, dont `filled` sont opaques. */
+const pixels = (value: [number, number, number], filled: number) =>
+  Uint8ClampedArray.from(Array.from({ length: 16 }, (_, i) => [...value, i < filled ? 255 : 0]).flat());
+
+/** Un agent n'a ni disque ni fond : un trait teinté, ou un logo sur toute la place (D-880). */
+export const Agent: Story = {
+  render: () => (
+    <div className="flex items-center gap-3">
+      <Avatar name="Veille" size="md" isAgent hue="teal" icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><circle cx="12" cy="12" r="8" /></svg>} />
+      <Avatar name="Marque noire" size="md" isAgent logo={BLACK_MARK} />
+      <Avatar name="Image noire" size="md" isAgent src={BLACK_TILE} />
+      <Avatar name="Marque verte" size="md" isAgent logo={COLOR_MARK} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    for (const each of c.getAllByRole("img")) await expect(getComputedStyle(each).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    const img = (name: string) => c.getByRole("img", { name }).querySelector("img")!;
+    // Le logo prend toute la place de l'ancien disque.
+    await expect(img("Marque noire").getBoundingClientRect().width).toBe(32);
+    // L'image est lue une fois, à son chargement : une marque noire s'inverse en sombre, une image noire pleine se cerne.
+    await waitFor(() => expect(img("Marque noire").dataset.tone).toBe("ink-dark"));
+    await waitFor(() => expect(img("Image noire").dataset.tone).toBe("tile-dark"));
+    await waitFor(() => expect(img("Marque verte").dataset.tone).toBe(""));
+    await expect(toneOf(pixels([255, 255, 255], 8), 4)).toBe("ink-light");
+    await expect(toneOf(pixels([255, 255, 255], 16), 4)).toBe("tile-light");
+    await expect(toneOf(pixels([0, 0, 0], 0), 4)).toBe("");
+    await expect(toneOf(pixels([200, 30, 30], 8), 4)).toBe("");
   },
 };

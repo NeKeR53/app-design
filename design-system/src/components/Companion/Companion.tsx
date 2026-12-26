@@ -25,6 +25,7 @@ import {
 } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Maximize, MicOff, Square, X } from "../../icons";
+import { markTone } from "../../lib/logoTone";
 import { cx } from "../../lib/cx";
 import type { Hue } from "../../lib/hue";
 import { type SoundMeter, useMeterClock } from "../../lib/soundMeter";
@@ -102,7 +103,7 @@ export interface CompanionAgent {
   /** Anneau rouge fixe : il n'a pas pu finir. */
   isFailed?: boolean;
   icon?: ReactNode;
-  /** Logo de marque, dans ses couleurs, sur un fond clair. */
+  /** Logo de marque ou image, dans ses couleurs, sans fond. */
   logo?: string;
   hue?: Hue;
   /** Au survol de l'agent : « Arrêter ». Un seul. */
@@ -945,7 +946,7 @@ function AgentRow({ place, state, isCovered, isPointerAway, chosen, isQuiet, onS
               } as CSSProperties
             }
           >
-            {agent.logo ? <img src={agent.logo} alt="" draggable={false} /> : agent.icon}
+            {agent.logo ? <img src={agent.logo} alt="" draggable={false} onLoad={markTone} /> : agent.icon}
           </RACButton>
         );
       })}

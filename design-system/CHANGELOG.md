@@ -4,6 +4,12 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+### Modifié
+- L'icône d'un agent n'a plus de fond (D-880, validation en attente) : un trait teinté ou à l'encre, un logo entier sur toute la place. `Sidebar.Mark` et `ProfilePanel` perdent aussi leur fond pour une personne ou un compte.
+
+### Ajouté
+- `isAgent` : `Avatar`, `Job`, `GridTile`, `CheckTile`, les objets des listes et les `item` des Réglages.
+
 ## [9.15.3] — 2026-12-26
 
 ### Corrigé

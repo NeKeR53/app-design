@@ -6725,6 +6725,24 @@
 - Compatibilité : `isBrief` est facultatif. Un `text` de plus de 130 caractères ne se déplie plus au clic : le bouton le remplace.
 - Validation : maquette avant et après, proposition A choisie par l'utilisateur le 2026-12-26 ; stories `PileToutVoir`, `PileToutVoirMac`, `PileToutVoirAuFil`.
 
+## D-880 — L'icône d'un agent n'a pas de fond
+- Date : 2026-12-26
+- Portée : Sidebar (`Sidebar.Mark`, `tile`), AppShell (`pageIcon`), ProfilePanel, JobList (`Job.isAgent`), TileGrid, AccessList et les lignes d'objets (`isAgent`), CheckTiles (`CheckTile.isAgent`), SettingsPage (`item.isAgent`), Avatar (`isAgent`), Companion.
+- Décision :
+  - Plus de carré ni de disque de couleur derrière l'icône d'un agent. Plus de fond blanc derrière un logo.
+  - La boîte garde la taille de l'ancien carré. Un trait en prend 85 %. Un logo ou une image la prend toute, entier.
+  - La teinte choisie colore le trait, avec les jetons `--hue-*`. Sans teinte : l'encre du texte. Un logo garde ses couleurs.
+  - L'anneau reste : il tourne au travail, il est plein en attente, rouge en échec.
+  - Une image est lue une fois, à son chargement. Une marque noire ou blanche sur fond transparent est inversée dans le mode de même ton. Une image pleine qui se confond avec le fond est cernée d'un trait `--line-strong`.
+  - Sur le bureau (arc, barre des tâches), un contour fin et une ombre courte détachent l'agent. Aucun fond.
+  - Les modules et les personnes gardent leur tuile et leur disque.
+  - Une pièce interne, `lib/agentFace`, porte la règle. Aucun composant public nouveau.
+- Raison : un logo sur un carré blanc était petit et cerné de blanc. L'utilisateur veut le même rendu que l'icône d'une page.
+- Options écartées : garder une teinte pâle derrière le trait ; un disque neutre sous les agents libres de la pastille (montré, non retenu pour l'instant) ; une option par app.
+- Remplace : le carré de D-764 et le disque clair de D-722, pour un agent. `Sidebar.Mark` et `ProfilePanel` servent aussi à une personne ou à un compte : eux aussi perdent leur fond, dans toutes les apps.
+- Compatibilité : les `isAgent` sont facultatifs. Sans eux, rien ne change dans les listes, les tuiles, les Réglages et `Avatar`.
+- Validation : en attente
+
 ## D-881 — IconButton : l'anneau du micro épouse le bouton
 - Date : 2026-12-26
 - Portée : IconButton (`activity="recording"`)

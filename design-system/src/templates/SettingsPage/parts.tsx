@@ -1,6 +1,7 @@
 /* Pièces communes au cadre et au contenu des Réglages. Module interne de SettingsPage. */
 import { memo, useLayoutEffect, useRef, useState, type MemoExoticComponent, type ReactNode } from "react";
 import { useConfirmFn } from "../../lib/confirm";
+import { agentFace } from "../../lib/agentFace";
 import { cx } from "../../lib/cx";
 import { hueStyle, type Hue } from "../../lib/hue";
 import { confirmRequest, type Action } from "../../patterns/ActionBar/ActionBar";
@@ -94,10 +95,12 @@ interface IconTileProps {
   hue?: Hue | undefined;
   /** `sm` : 20 px, dans la barre du haut. `md` : une ligne. */
   size: "sm" | "md";
+  isAgent?: boolean | undefined;
 }
 
 /** Tuile d'icône (D-676) : neutre, ou pleine de la teinte en couleur `tinted`. */
-function IconTileView({ icon, hue, size }: IconTileProps) {
+function IconTileView({ icon, hue, size, isAgent }: IconTileProps) {
+  if (isAgent) return agentFace({ icon, hue, size: size === "sm" ? 20 : "var(--tile-md)" });
   return (
     <span
       aria-hidden

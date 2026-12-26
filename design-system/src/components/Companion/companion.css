@@ -420,10 +420,6 @@
 .socle-cp-ask[data-leaving] > :is(.socle-cp-bubble, .socle-cp-answers) { animation: none; opacity: 0; transform: translateY(8px); transition: opacity 0.18s, transform 0.18s; }
 
 /* ---------- Les agents : sur une ligne dans la pastille, ou libres en arc, et une phrase ---------- */
-.socle-cp-agent, .socle-cp-avatar {
-  --cp-hue: var(--hue, var(--cp-hue-default));
-  --cp-hue-default: #3d6b7d;
-}
 .socle-cp-agent {
   position: absolute;
   display: grid;
@@ -432,24 +428,28 @@
   padding: 0;
   border: 0;
   border-radius: var(--cp-round);
-  background: var(--cp-hue);
-  color: #fff;
+  background: none;
+  color: var(--cp-fg);
   cursor: pointer;
   animation: socle-cp-pop 0.5s both var(--cp-spring);
   transition: scale 0.35s var(--cp-spring);
 }
 @keyframes socle-cp-pop { from { transform: translate(var(--fx), var(--fy)) scale(0.3); opacity: 0; } }
-/* La teinte pleine du mode clair, dans les deux modes (D-722). */
-:is(.socle-cp-agent, .socle-cp-avatar)[data-hue] { --hue-steel: #3d6b7d; --hue-blue: #2563c4; --hue-violet: #7a45c2; --hue-pink: #b33c78; --hue-red: #c0392b; --hue-orange: #a65a12; --hue-green: #2e7a43; --hue-teal: #16786f; }
-.socle-cp-agent > :is(svg, img) { width: 52%; height: 52%; object-fit: contain; }
-.socle-cp-agent[data-rested] { background: color-mix(in oklab, var(--cp-hue) 17%, var(--cp-bg)); color: color-mix(in oklab, var(--cp-hue) 72%, var(--cp-fg)); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .socle-cp-agent[data-rested] { background: color-mix(in oklab, var(--cp-hue) 42%, var(--cp-bg)); color: color-mix(in oklab, var(--cp-hue) 25%, #fff); }
+/* Aucun fond (D-880) : la teinte colore le trait, avec les jetons du mode ; un logo prend toute la place. */
+.socle-cp-agent[data-hue] { color: var(--hue); }
+.socle-cp-agent > svg { width: 85%; height: 85%; }
+.socle-cp-agent > img { width: 100%; height: 100%; border-radius: 18%; object-fit: contain; }
+/* Au repos, plus discret, mais lisible. */
+.socle-cp-agent[data-rested] > :is(svg, img) { opacity: 0.75; }
+/*
+ * Posé sur le fond d'écran ou la barre des tâches, sans surface derrière : le dessin porte son propre contour, à la
+ * couleur de la surface, et une ombre courte. L'anneau reste net.
+ */
+.socle-cp-agent:is([data-free], [data-home]) {
+  --cp-halo: drop-shadow(1px 0 0 var(--cp-bg)) drop-shadow(-1px 0 0 var(--cp-bg)) drop-shadow(0 1px 0 var(--cp-bg)) drop-shadow(0 -1px 0 var(--cp-bg)) drop-shadow(0 1px 3px rgb(0 0 0 / 0.4));
 }
-:root[data-theme="dark"] .socle-cp-agent[data-rested] { background: color-mix(in oklab, var(--cp-hue) 42%, var(--cp-bg)); color: color-mix(in oklab, var(--cp-hue) 25%, #fff); }
-.socle-cp-agent[data-logo] { background: var(--avatar-logo-bg); box-shadow: inset 0 0 0 1px var(--cp-line); }
-.socle-cp-agent[data-logo][data-rested] > img { opacity: 0.6; }
-.socle-cp-agent[data-free] { box-shadow: 0 5px 14px rgb(20 30 40 / 0.24); }
+.socle-cp-agent:is([data-free], [data-home]) > svg { filter: var(--cp-halo); }
+.socle-cp-agent:is([data-free], [data-home]) > img { --tone-halo: var(--cp-halo); filter: var(--tone-flip,) var(--tone-halo); }
 .socle-cp-agent[data-free][data-speaks] { scale: 1.14; }
 .socle-cp-caption {
   position: absolute;
@@ -512,10 +512,10 @@
 .socle-cp-who > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cp-fg-2); }
 .socle-cp-who b { font-weight: 620; color: var(--cp-fg); }
 .socle-cp-stack time { flex: none; color: var(--cp-fg-2); font-size: 12px; font-variant-numeric: tabular-nums; }
-.socle-cp-avatar { position: relative; display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: var(--cp-round); background: var(--cp-fg); color: var(--cp-bg); }
-.socle-cp-avatar[data-hue] { background: var(--cp-hue); color: #fff; }
-.socle-cp-avatar[data-logo] { background: var(--avatar-logo-bg); box-shadow: inset 0 0 0 1px var(--cp-line); }
-.socle-cp-avatar > :is(svg, img) { width: 54%; height: 54%; object-fit: contain; }
+.socle-cp-avatar { position: relative; display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: var(--cp-round); color: var(--cp-fg); }
+.socle-cp-avatar[data-hue] { color: var(--hue); }
+.socle-cp-avatar > svg { width: 85%; height: 85%; }
+.socle-cp-avatar > img { width: 100%; height: 100%; border-radius: 18%; object-fit: contain; }
 .socle-cp-heading { display: block; margin: 10px 0 0; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.008em; text-wrap: balance; overflow-wrap: anywhere; }
 .socle-cp-body { margin-top: 3px; color: var(--cp-fg-2); white-space: pre-line; overflow-wrap: anywhere; }
 .socle-cp-body[data-rich] { white-space: normal; }
@@ -664,5 +664,7 @@
 .socle-cp[data-still] *, .socle-cp[data-still] *::before, .socle-cp[data-still] *::after { animation: none !important; transition: none !important; }
 @media (forced-colors: active) {
   .socle-cp :is(.socle-cp-pill, .socle-cp-sign, .socle-cp-bubble, .socle-cp-answer, .socle-cp-caption, .socle-cp-paper, .socle-cp-card, .socle-cp-list, .socle-cp-strip) { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
-  .socle-cp-face, .socle-cp-agent, .socle-cp-avatar, .socle-cp-count { forced-color-adjust: none; }
+  .socle-cp-face, .socle-cp-count { forced-color-adjust: none; }
+  /* Sans fond, les agents prennent les couleurs du système. */
+  .socle-cp .socle-cp-agent > svg { filter: none; }
 }

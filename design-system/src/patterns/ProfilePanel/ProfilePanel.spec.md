@@ -12,7 +12,7 @@ Ne pas l'utiliser pour :
 
 ## Anatomie
 20 px entre deux blocs, aucun titre obligatoire.
-1. **Identité** : carré de 44 px (icône blanche sur `color`, ou avatar de l'app), nom en `--fs-xl`, état à l'accent.
+1. **Identité** : icône de 44 px sans fond, au trait de `color` ou de `hue`, ou avatar de l'app (D-880), nom en `--fs-xl`, état à l'accent.
 2. **Mission** : texte, modifiable sur place.
 3. **Couleur** : le nuancier de `ColorPicker`, sans libellé visible.
 4. **Heures** `ProfilePanel.Hours` : une échelle de 24 heures de 6 px, un repère carré de 12 px par heure ; dessous, « 8:00 Relever les mails », l'heure à l'accent.
@@ -27,8 +27,8 @@ Aucune. Sans fonction de réglage, chaque bloc se lit seulement.
 ## Options
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `name`, `icon` | `string`, `ReactNode` | — (obligatoires) | Identité. Sans teinte, couleur ni logo, le carré est à l'encre du texte, comme `Sidebar.Mark` (D-785). |
-| `logo` | `boolean` | `false` | L'icône est un logo ou un avatar : aucun fond. |
+| `name`, `icon` | `string`, `ReactNode` | — (obligatoires) | Identité. Sans teinte ni couleur, le trait est à l'encre du texte, comme `Sidebar.Mark` (D-785, D-880). |
+| `logo` | `boolean` | `false` | L'icône est un logo ou un avatar : il prend toute la place, dans ses couleurs. |
 | `status` | `string` | aucun | État en mots. |
 | `description`, `onDescriptionChange` | `string`, `(text) => void \| Promise` | aucun | Mission ; avec la fonction, elle se modifie sur place. |
 | `color`, `onColorChange`, `colors` | `string`, `(hex) => void`, `ColorOption[]` | aucun ; nuancier de `ColorPicker` | Couleur de l'identité. |

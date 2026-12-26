@@ -99,7 +99,7 @@ export const Etroit: Story = {
   },
 };
 
-/** La mission se modifie sur place ; la couleur change le carré de l'icône. */
+/** La mission se modifie sur place ; la couleur change le trait de l'icône, sans fond (D-880). */
 export const MissionEtCouleur: Story = {
   render: () => <Demo />,
   play: async ({ canvasElement }) => {
@@ -112,7 +112,9 @@ export const MissionEtCouleur: Story = {
     await waitFor(() => expect(c.getByText("Trie les mails.")).toBeVisible());
     const swatches = within(c.getByRole("group", { name: "Couleur" })).getAllByRole("option");
     await userEvent.click(swatches[2]!);
-    await waitFor(() => expect(getComputedStyle(canvasElement.querySelector(".size-11")!).backgroundColor).toBe("rgb(27, 175, 122)"));
+    const face = canvasElement.querySelector(".socle-agent-face")!;
+    await waitFor(() => expect(getComputedStyle(face).color).toBe("rgb(27, 175, 122)"));
+    await expect(getComputedStyle(face).backgroundColor).toBe("rgba(0, 0, 0, 0)");
   },
 };
 
@@ -130,11 +132,12 @@ export const Teinte: Story = {
   render: () => <HueDemo />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const tile = canvasElement.querySelector(".size-11")!;
-    const before = getComputedStyle(tile).backgroundColor;
+    const face = canvasElement.querySelector(".socle-agent-face")!;
+    const before = getComputedStyle(face).color;
     await userEvent.click(within(c.getByRole("radiogroup", { name: "Couleur" })).getByRole("radio", { name: "Vert" }));
-    await waitFor(() => expect(tile).toHaveAttribute("data-hue", "green"));
-    await expect(getComputedStyle(tile).backgroundColor).not.toBe(before);
+    await waitFor(() => expect(face).toHaveAttribute("data-hue", "green"));
+    await expect(getComputedStyle(face).color).not.toBe(before);
+    await expect(getComputedStyle(face).backgroundColor).toBe("rgba(0, 0, 0, 0)");
   },
 };
 

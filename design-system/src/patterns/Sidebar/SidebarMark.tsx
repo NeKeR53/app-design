@@ -1,21 +1,21 @@
 /*
- * Carré d'identité (D-764) : l'icône d'un agent, d'une personne ou d'un compte, sur un carré de 20 px à sa couleur.
- * Le même devant son entrée dans la bande (`Sidebar.Item tile`) et devant son nom dans la barre du haut (`pageIcon`).
- * Au repos, la couleur est pâle ; au travail, elle est pleine et un arc tourne autour ; en attente, l'anneau est plein.
+ * Identité (D-764, D-880) : l'icône d'un agent, d'une personne ou d'un compte, sans fond, dans une boîte de 20 px.
+ * La même devant son entrée dans la bande (`Sidebar.Item tile`) et devant son nom dans la barre du haut (`pageIcon`).
+ * Au travail, un arc tourne autour ; en attente, l'anneau est plein.
  */
 import { memo, type MemoExoticComponent, type ReactNode } from "react";
-import { cx } from "../../lib/cx";
-import { hueStyle, type Hue } from "../../lib/hue";
+import { agentFace } from "../../lib/agentFace";
+import type { Hue } from "../../lib/hue";
 import { useMessages } from "../../provider/SocleProvider";
 
 export interface SidebarMarkProps {
-  /** Icône, ou image d'un logo avec `logo`. */
+  /** Icône, ou image d'un logo. */
   icon: ReactNode;
-  /** Couleur de l'identité, visible avec `SocleProvider color="tinted"`. Sans elle, le carré est à l'encre du texte. */
+  /** Couleur de l'identité, sur le trait, avec `SocleProvider color="tinted"`. Sans elle, l'encre du texte. */
   hue?: Hue;
   /** `activity` : au travail, un arc tourne autour. `waiting` : quelque chose attend l'utilisateur, l'anneau est plein. */
   indicator?: "activity" | "waiting";
-  /** L'icône est un logo de marque : fond clair, dans tous les modes (D-722). */
+  /** L'icône est un logo de marque en SVG : il prend toute la boîte. Une image la prend d'office. */
   logo?: boolean;
 }
 
@@ -35,17 +35,7 @@ function MarkView({ icon, hue, indicator, logo = false }: SidebarMarkProps) {
       data-mark={indicator ?? "idle"}
       className="relative inline-grid size-5 shrink-0 place-items-center"
     >
-      <span
-        {...hueStyle(hue)}
-        data-hue={hue}
-        data-logo={logo || undefined}
-        className={cx(
-          "inline-grid size-5 place-items-center overflow-hidden rounded-sm [&>img]:size-3.5 [&>img]:object-contain [&>svg]:size-[13px]",
-          logo ? "socle-avatar" : !hue ? "bg-fg text-surface" : indicator ? "socle-tile" : "socle-avatar bg-field text-fg-2",
-        )}
-      >
-        {icon}
-      </span>
+      {agentFace({ icon, hue, logo, size: 20 })}
       {indicator === "waiting" && <span className={RING} />}
       {indicator === "activity" && (
         <span className={TRACK}>

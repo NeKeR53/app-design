@@ -20,9 +20,9 @@ Ne pas l'utiliser pour :
    3. **Compte** (obligatoire) : `Sidebar.Account`.
 
 ### `Sidebar.Item` — élément de navigation, sur une ligne
-1. Icône (obligatoire, 17 px dans une colonne de 20 px, D-052). Avec `tile`, `Sidebar.Mark` : l'icône est dans un carré de 20 px à la couleur de l'agent, de la personne ou du compte (D-764).
+1. Icône (obligatoire, 17 px dans une colonne de 20 px, D-052). Avec `tile`, `Sidebar.Mark` : l'icône d'un agent, d'une personne ou d'un compte, sans fond, dans une boîte de 20 px (D-764, D-880).
 2. Libellé (obligatoire).
-3. Indicateur permanent (facultatif, un seul) : `external` (↗), `locked` (verrou), `waiting` (point d'accent, « À traiter ») ou `activity` (point gris `--side-fg-3` qui pulse, fixe si les animations sont réduites, D-395) ; icône en `--fg-3` ; info-bulle ; toujours visible, à gauche des actions ; jamais avec un compteur (D-055). Avec `tile`, `activity` et `waiting` sont un anneau autour du carré ; rien à droite, sauf le compteur (D-764).
+3. Indicateur permanent (facultatif, un seul) : `external` (↗), `locked` (verrou), `waiting` (point d'accent, « À traiter ») ou `activity` (point gris `--side-fg-3` qui pulse, fixe si les animations sont réduites, D-395) ; icône en `--fg-3` ; info-bulle ; toujours visible, à gauche des actions ; jamais avec un compteur (D-055). Avec `tile`, `activity` et `waiting` sont un anneau autour de la boîte ; rien à droite, sauf le compteur (D-764).
 4. Chevron (si l'élément a des sous-pages) : après le libellé ; il déplie les sous-pages, sur un seul niveau, reliées par le trait de D-042. Une sous-page n'a pas d'icône (D-056).
 5. Actions (facultatives, deux au plus) : boutons-icônes de 22 px et de 4 px de rayon (D-040), par exemple « + » et « … » ; elles remplacent le compteur quand elles s'affichent (D-053).
 
@@ -41,13 +41,13 @@ Titre en `--fs-sm`, `--fg-2`, sans majuscules. Un clic sur le titre replie ou d�
 ### `Sidebar.Workspace` (D-231)
 Nom de l'espace ouvert, puis chevron haut-bas en `--fg-3`, sans repère ni avatar : l'avatar du compte, juste en dessous, reste le seul du pied (D-369). Il ouvre un `DropdownMenu` au-dessus du pied : section « Espaces de travail » en choix unique, l'espace ouvert coché, puis un trait et les actions de l'app. Un seul espace sans action : simple étiquette.
 
-### `Sidebar.Mark` (D-764)
-Carré d'identité de 20 px, rayon `--radius-sm`, icône de 13 px. Au repos : teinte pâle. Au travail (`indicator="activity"`) : teinte pleine, et un arc d'accent de 1,5 px qui tourne autour en 1,2 s, fixe si les animations sont réduites. En attente (`waiting`) : teinte pleine et anneau d'accent plein. Sans `hue` : carré à l'encre du texte. `logo` : fond clair (D-722). Le même carré va dans la barre du haut, devant le nom (`pageIcon`).
+### `Sidebar.Mark` (D-764, D-880)
+Boîte d'identité de 20 px, sans fond. Un trait en prend 85 % (17 px, comme l'icône d'une page), à la teinte `hue` en couleur `tinted`, sinon à l'encre du texte. `logo` : un logo ou une image prend toute la boîte, entier, coins à peine arrondis. Au travail (`indicator="activity"`) : un arc d'accent de 1,5 px tourne autour en 1,2 s, fixe si les animations sont réduites. En attente (`waiting`) : anneau d'accent plein. Une image noire ou blanche, lue à son chargement, est inversée (marque sur fond transparent) ou cernée d'un trait `--line-strong` (image pleine) dans le mode de même ton. La même marque va dans la barre du haut, devant le nom (`pageIcon`).
 
 ### Bande repliée (D-761)
 La même navigation dans une colonne de 52 px, sans texte. Le centre des icônes reste à 26 px du bord : rien ne se déplace quand la bande se replie.
 - Recherche : une icône, en tête.
-- `Sidebar.Item` : son icône ou son carré ; le compteur est un badge de 16 px dans le coin, l'indicateur un point ou une petite icône dans le coin. Une sous-page sans icône montre la première lettre de son nom.
+- `Sidebar.Item` : son icône ou sa marque ; le compteur est un badge de 16 px dans le coin, l'indicateur un point ou une petite icône dans le coin. Une sous-page sans icône montre la première lettre de son nom.
 - `Sidebar.TreeItem` : son état (`state`) s'il en a un, sinon la première lettre de son titre ; non lu, alerte et terminé sont un point dans le coin.
 - `Sidebar.Section` : toujours dépliée ; ses actions prennent la place du titre ; sans action, un filet. « Afficher plus » devient « … ».
 - Pied : entrées fixes, espace et compte en icônes, avec leurs menus ; roue des réglages en dessous. Un compte sans menu n'est pas montré : il n'ouvre rien.
@@ -69,14 +69,14 @@ Couleurs : la sidebar lit des rôles dédiés, égaux par défaut aux rôles gé
 | Option | Type | Défaut | Description |
 |---|---|---|---|
 | `search` | `{ onPress, label?, shortcut? }` | aucune | Recherche de l'app (D-760). L'app ouvre sa palette dans `onPress` et écoute elle-même le raccourci ; `shortcut` ne fait que le montrer (défaut `Mod+K`, `null` : aucun). |
-| `Sidebar.Item` : `tile` | `"hue" \| "logo"` | aucun | Carré d'identité autour de l'icône, pour un agent, une personne ou un compte (D-764). |
+| `Sidebar.Item` : `tile` | `"hue" \| "logo"` | aucun | Marque d'identité à la place de l'icône nue, pour un agent, une personne ou un compte (D-764, D-880). |
 | `Sidebar.Section` : `placement` | `"bottom"` | aucun | Section calée en bas de la bande ; 52 % de la hauteur au plus, puis elle défile seule ; titre et actions restent en place (D-763). |
-| `Sidebar.Mark` : `icon`, `hue`, `indicator`, `logo` | `ReactNode`, `Hue`, `"activity" \| "waiting"`, `boolean` | `icon` obligatoire | Le carré d'identité seul, pour `pageIcon` d'AppShell et ailleurs (D-764). |
+| `Sidebar.Mark` : `icon`, `hue`, `indicator`, `logo` | `ReactNode`, `Hue`, `"activity" \| "waiting"`, `boolean` | `icon` obligatoire | La marque d'identité seule, pour `pageIcon` d'AppShell et ailleurs (D-764, D-880). |
 | `Sidebar.Item` : `id`, `icon`, `label` | — | — (obligatoires) | Élément de navigation. |
 | `Sidebar.Item` : `actions` | `{ icon, label, onPress }[]` (2 au plus) | aucune | Actions à droite (D-002, D-007, D-053). « … » ouvre un `DropdownMenu`. |
 | `Sidebar.Item` : `hue` | `Hue` | aucune | Teinte de l'icône, propre à la section ; visible avec `SocleProvider color="tinted"` (D-466). |
 | `Sidebar.Item` : `count` | `number` | aucun | Compteur à droite, en `--accent-text` et `--fw-semibold` : ce qui attend l'utilisateur (D-766) ; « 99+ » au-delà de 99 (D-044). Exclu avec `indicator`, sauf avec `tile`. |
-| `Sidebar.Item` : `indicator` | `"external" \| "locked" \| "activity" \| "waiting"` | aucun | Indicateur permanent à droite, avec info-bulle (D-055). Exclu avec `count`. Avec `tile`, `activity` et `waiting` sont l'anneau du carré, et `count` reste (D-764). |
+| `Sidebar.Item` : `indicator` | `"external" \| "locked" \| "activity" \| "waiting"` | aucun | Indicateur permanent à droite, avec info-bulle (D-055). Exclu avec `count`. Avec `tile`, `activity` et `waiting` sont l'anneau de la marque, et `count` reste (D-764). |
 | `Sidebar.Item` : `children` | `Sidebar.Item[]` sans icône | aucun | Sous-pages, sur un seul niveau (D-056). |
 | `Sidebar.Item` : `defaultExpanded` | `boolean` | `false` | Ouvre l'élément déplié, sous-pages visibles, tant que l'utilisateur ne l'a ni replié ni déplié : son choix, mémorisé, l'emporte toujours. Relu à chaque rendu, jamais mémorisé (D-696). Exemple : un agent principal et les agents qui travaillent sous lui. |
 | `Sidebar.Item` : `tabbar` | `boolean` | `false` | L'élément va dans la barre d'onglets mobile (4 au plus) ; sinon dans la feuille « Plus » (D-003, D-019). |
