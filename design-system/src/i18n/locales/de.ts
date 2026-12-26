@@ -845,6 +845,7 @@ export const germanMessages: SocleMessages = {
 	companionCloseAll: "Alle schließen",
 	companionReplyHint: "Ihre Antwort, dann Enter",
 	companionShowAll: "Alles anzeigen",
+	companionExcerpt: (time) => `Diese Stelle anzeigen, ${time}`,
 	markdownReplay: "Erneut anhören",
 	companionShowLess: "Weniger anzeigen",
 	markSource: (source) => `übernommen aus: ${source}`,

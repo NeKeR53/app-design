@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
+## [9.19.0] — 2026-12-26
+
+### Ajouté
+- `Companion`, pile : la carte « suite » (D-886) : `meta`, `isWide`, `checklist`, `columns`, `onCheck`. Types `CompanionCheck` et `CompanionLine`. Message `companionExcerpt`.
+
 ## [9.18.1] — 2026-12-26
 
 - Grande vue, présentation (un contenu seul) : la demande, la question et la note paraissent au bas, comme dans les autres

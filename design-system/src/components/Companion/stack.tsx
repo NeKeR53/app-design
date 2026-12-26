@@ -8,6 +8,7 @@ import { type CSSProperties, type KeyboardEvent, type ReactNode, memo, useEffect
 import { Button as RACButton } from "react-aria-components/Button";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, File as FileIcon, FileImage, FileSpreadsheet, FileText, ListX, Play, X } from "../../icons";
 import { markTone } from "../../lib/logoTone";
+import { Checkbox } from "../Checkbox/Checkbox";
 import { cx } from "../../lib/cx";
 import type { Hue } from "../../lib/hue";
 import { useMessages } from "../../provider/SocleProvider";
@@ -55,6 +56,25 @@ export interface CompanionStep {
   detail?: string;
 }
 
+/** Une réplique d'un extrait : qui, et ce qu'il a dit. */
+export interface CompanionLine {
+  id: string;
+  by?: string;
+  text: string;
+}
+
+/** Une ligne à cocher (D-886). L'app tient la case : `onCheck` demande, `isChecked` dit. */
+export interface CompanionCheck {
+  id: string;
+  title: string;
+  detail?: string;
+  isChecked: boolean;
+  /** « 12:31 » : le passage d'où elle vient. */
+  time?: string;
+  /** Les répliques de ce passage. L'heure les ouvre sous la ligne. */
+  excerpt?: readonly CompanionLine[];
+}
+
 /** Une carte : qui, quoi, le contenu à sa forme, une ligne de gestes. */
 export interface CompanionCard {
   id: string;
@@ -73,6 +93,14 @@ export interface CompanionCard {
   preview?: readonly { id: string; src?: string; alt: string }[];
   /** « Ouvrir » agrandit la carte sur place, avec le champ de la note. */
   isGrowable?: boolean;
+  /** Après `by`, en discret et sans « · » (D-886) : « 1 h 02, avec Camille ». Il prend la place d'`action`. */
+  meta?: string;
+  /** 440 px de large au lieu de 380 : une liste à cocher, un compte rendu (D-886). */
+  isWide?: boolean;
+  /** Des actions à cocher, sous le texte (D-886). La réponse `isPrimary` les fait : Entrée sur une case la donne. */
+  checklist?: { question?: string; rows: readonly CompanionCheck[] };
+  /** Des colonnes titrées, sous le texte (D-886) : « Décidé », « À faire ». */
+  columns?: readonly { title: string; lines: readonly CompanionLine[] }[];
   /** Avec `subject`, ce que la liste dit sous lui. Défaut : `title`, sinon `text`. */
   line?: string;
   /** « 10:32 », ou une fonction de l'heure : « 4 min » est relu tant que la carte est là. */
@@ -131,6 +159,8 @@ export interface CompanionStack {
   onCloseAll?: () => void;
   onAnswer?: (card: string, answer: string) => void;
   onItem?: (card: string, item: string) => void;
+  /** Une case d'une `checklist` a changé. L'app rend la carte avec `isChecked` à jour. */
+  onCheck?: (card: string, row: string, isChecked: boolean) => void;
   onReply?: (card: string, answer: string, text: string) => void;
   onTool?: (card: string, tool: string, file?: string) => void;
   /** Un champ s'ouvre : l'app donne le clavier à la fenêtre. */
@@ -292,8 +322,73 @@ function Preview({ card, isOpen, onOpen }: { card: CompanionCard; isOpen: boolea
   );
 }
 
+/** Les passages ouverts sous les lignes à cocher : la pile les tient, Échap les referme. */
+interface Peek {
+  open: ReadonlySet<string>;
+  toggle: (key: string) => void;
+}
+const peekKey = (card: string, row: string) => `${card}\n${row}`;
+
+/** Des actions à cocher, chacune avec l'heure de son passage (D-886). */
+function Checklist({ card, stack, peek }: { card: CompanionCard; stack: CompanionStack; peek: Peek }) {
+  const m = useMessages();
+  const { question, rows = [] } = card.checklist ?? {};
+  return (
+    <>
+      {question && <p className="socle-cp-question">{question}</p>}
+      <ul className="socle-cp-checks">
+        {rows.map((row) => {
+          const key = peekKey(card.id, row.id);
+          const isOpen = peek.open.has(key);
+          return (
+            <li key={row.id}>
+              <Checkbox isSelected={row.isChecked} isDisabled={card.isBusy ?? false} {...(row.detail ? { description: row.detail } : {})} onChange={(isChecked) => stack.onCheck?.(card.id, row.id, isChecked)}>
+                {row.title}
+              </Checkbox>
+              {row.time &&
+                (row.excerpt?.length ? (
+                  <RACButton className="socle-cp-at" aria-label={m.companionExcerpt(row.time)} aria-expanded={isOpen} onPress={() => peek.toggle(key)}>
+                    {row.time}
+                  </RACButton>
+                ) : (
+                  <span className="socle-cp-at">{row.time}</span>
+                ))}
+              {isOpen && (
+                <blockquote className="socle-cp-excerpt">
+                  <Lines lines={row.excerpt ?? []} />
+                </blockquote>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+const Lines = ({ lines }: { lines: readonly CompanionLine[] }) =>
+  lines.map((line) => (
+    <p key={line.id}>
+      {line.by && <b>{line.by}</b>}
+      {line.text}
+    </p>
+  ));
+
+function Columns({ columns }: { columns: NonNullable<CompanionCard["columns"]> }) {
+  return (
+    <div className="socle-cp-columns">
+      {columns.map((column) => (
+        <section key={column.title} aria-label={column.title}>
+          <h3>{column.title}</h3>
+          <Lines lines={column.lines} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
 /** Le contenu, à sa forme. Sans `grow`, dans la liste : la ligne dépliée montre tout, sans « Tout voir ». */
-function Content({ card, grow, stack }: { card: CompanionCard; grow?: Grow; stack: CompanionStack }) {
+function Content({ card, grow, stack, peek }: { card: CompanionCard; grow?: Grow; stack: CompanionStack; peek: Peek }) {
   const only = card.files?.length === 1 ? card.files[0] : undefined;
   return (
     <>
@@ -365,6 +460,8 @@ function Content({ card, grow, stack }: { card: CompanionCard; grow?: Grow; stac
         </div>
       )}
       {card.steps && card.steps.length > 0 && <Steps steps={card.steps} />}
+      {card.checklist && <Checklist card={card} stack={stack} peek={peek} />}
+      {card.columns && card.columns.length > 0 && <Columns columns={card.columns} />}
     </>
   );
 }
@@ -503,7 +600,7 @@ function Close({ onPress }: { onPress: () => void }) {
   );
 }
 
-const nameOf = (card: CompanionCard) => [[card.by, card.subject ?? card.action].filter(Boolean).join(" · "), card.title].filter(Boolean).join(". ");
+const nameOf = (card: CompanionCard) => [[card.by, card.meta ?? card.subject ?? card.action].filter(Boolean).join(" · "), card.title].filter(Boolean).join(". ");
 
 interface CardProps {
   card: CompanionCard;
@@ -517,9 +614,18 @@ interface CardProps {
   /** Agrandie : « Tout voir » a été demandé. */
   isOpen: boolean;
   onToggle: () => void;
+  peek: Peek;
 }
 
-function Card({ card, rank, isLeaving, done, stack, onClose, onHeight, isOpen, onToggle }: CardProps) {
+/** « by · action », ou « by  meta ». */
+const Said = ({ card }: { card: CompanionCard }) => (
+  <>
+    <b>{card.by}</b>
+    {card.meta ? <span className="socle-cp-meta">{card.meta}</span> : (card.subject ?? card.action) && ` · ${card.subject ?? card.action}`}
+  </>
+);
+
+function Card({ card, rank, isLeaving, done, stack, onClose, onHeight, isOpen, onToggle, peek }: CardProps) {
   const node = useRef<HTMLElement>(null);
   const isFront = rank === 0 && !isLeaving;
   // Celles de derrière prennent la hauteur de celle de devant : seul leur bord dépasse.
@@ -548,15 +654,14 @@ function Card({ card, rank, isLeaving, done, stack, onClose, onHeight, isOpen, o
         <span className="socle-cp-who">
           <Avatar card={card} />
           <span>
-            <b>{card.by}</b>
-            {(card.subject ?? card.action) && ` · ${card.subject ?? card.action}`}
+            <Said card={card} />
           </span>
           {card.time && <Age of={card.time} />}
         </span>
         {card.request && <p className="socle-cp-request">{card.request}</p>}
         {card.preview && card.preview.length > 0 && <Preview card={card} isOpen={isOpen && (card.isGrowable ?? false)} onOpen={() => (card.isGrowable ? onToggle() : stack.onOpen?.(card.id))} />}
         {card.title && <p className="socle-cp-heading">{card.title}</p>}
-        <Content card={card} grow={{ isOpen, onToggle }} stack={stack} />
+        <Content card={card} grow={{ isOpen, onToggle }} stack={stack} peek={peek} />
         {card.problem && (
           <p className="socle-cp-problem" role="alert">
             {card.problem}
@@ -584,7 +689,7 @@ function Card({ card, rank, isLeaving, done, stack, onClose, onHeight, isOpen, o
   );
 }
 
-function Row({ card, isLeaving, done, isOpen, onOpen, stack }: { card: CompanionCard; isLeaving: boolean; done: string | undefined; isOpen: boolean; onOpen: () => void; stack: CompanionStack }) {
+function Row({ card, isLeaving, done, isOpen, onOpen, stack, peek }: { card: CompanionCard; isLeaving: boolean; done: string | undefined; isOpen: boolean; onOpen: () => void; stack: CompanionStack; peek: Peek }) {
   const files = card.files && card.files.length > 1 ? card.files : undefined;
   return (
     <article className="socle-cp-row" data-leaving={isLeaving || undefined} data-open={isOpen || undefined} inert={isLeaving} aria-label={nameOf(card)}>
@@ -598,8 +703,7 @@ function Row({ card, isLeaving, done, isOpen, onOpen, stack }: { card: Companion
               </span>
             ) : (
               <span>
-                <b>{card.by}</b>
-                {card.action && ` · ${card.action}`}
+                <Said card={card} />
               </span>
             )}
             {card.time && <Age of={card.time} />}
@@ -613,7 +717,7 @@ function Row({ card, isLeaving, done, isOpen, onOpen, stack }: { card: Companion
         <div className="socle-cp-row-body">
           {card.request && <p className="socle-cp-request">{card.request}</p>}
           {card.preview && card.preview.length > 0 && <Preview card={card} isOpen={false} onOpen={() => stack.onOpen?.(card.id)} />}
-          <Content card={card} stack={stack} />
+          <Content card={card} stack={stack} peek={peek} />
           {card.problem && (
             <p className="socle-cp-problem" role="alert">
               {card.problem}
@@ -691,6 +795,9 @@ interface StackProps {
   /** La place d'une carte agrandie : 560 px de large au plus. */
   fullLeft: number;
   fullWidth: number;
+  /** La place d'une carte large (`isWide`) : 440 px au plus. */
+  wideLeft: number;
+  wideWidth: number;
   /** Hauteur d'une carte, au plus : jusqu'à 12 px du bord opposé à la barre. */
   room: string;
   edge: CSSProperties;
@@ -700,11 +807,21 @@ interface StackProps {
   onShown: () => void;
 }
 
-export const Stack = memo(function Stack({ stack, left, width, fullLeft, fullWidth, room, edge, originX, side, isStill, onShown }: StackProps) {
+export const Stack = memo(function Stack({ stack, left, width, fullLeft, fullWidth, wideLeft, wideWidth, room, edge, originX, side, isStill, onShown }: StackProps) {
   const m = useMessages();
   const root = useRef<HTMLElement>(null);
   const [height, setHeight] = useState(150);
   const [opened, setOpened] = useState<string | null>(null);
+  const [peeked, setPeeked] = useState<ReadonlySet<string>>(new Set());
+  const peek: Peek = {
+    open: peeked,
+    toggle: (key) =>
+      setPeeked((known) => {
+        const next = new Set(known);
+        if (!next.delete(key)) next.add(key);
+        return next;
+      }),
+  };
   // La dernière réponse donnée : « carte \n ce qu'on dit d'elle ». Lue quand la carte part.
   const [answered, setAnswered] = useState<string>();
   const { cards, agent, isList = false, hasKeyboard = false } = stack;
@@ -752,7 +869,8 @@ export const Stack = memo(function Stack({ stack, left, width, fullLeft, fullWid
   if (grown !== null && (grown !== frontId || isList || isFolded)) setGrown(null);
   const isGrown = grown !== null && grown === frontId && !isList;
   const toggle = (id: string) => setGrown((known) => (known === id ? null : id));
-  const atLeft = isGrown ? fullLeft : left;
+  const isWide = !isList && !isGrown && ((plan?.card ?? ranked[front]?.card)?.isWide ?? false);
+  const atLeft = isGrown ? fullLeft : isWide ? wideLeft : left;
 
   // Le clavier, quand la fenêtre l'a : le focus suit la carte de devant, sans quitter un champ ouvert.
   const currentId = plan?.card.id ?? current?.id;
@@ -764,7 +882,7 @@ export const Stack = memo(function Stack({ stack, left, width, fullLeft, fullWid
     if (!node.contains(document.activeElement) || document.activeElement?.closest("[inert]")) node.focus({ preventScroll: true });
   }, [hasKeyboard, stack.isOpen, currentId]);
   // Une carte de plus, une de moins : les zones de la souris changent.
-  const shape = `${isShown} ${currentId} ${isList} ${opened} ${all.length} ${grown}`;
+  const shape = `${isShown} ${currentId} ${isList} ${opened} ${all.length} ${grown} ${isWide} ${peeked.size}`;
   // biome-ignore lint/correctness/useExhaustiveDependencies: la forme change, les zones aussi.
   useLayoutEffect(onShown, [shape, onShown]);
 
@@ -774,8 +892,29 @@ export const Stack = memo(function Stack({ stack, left, width, fullLeft, fullWid
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.nativeEvent.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
-    if ((event.target as HTMLElement).closest("input, textarea")) return;
+    const target = event.target as HTMLElement;
     const card = plan?.card ?? current;
+    if (card && (card.checklist || card.columns)) {
+      // Entrée sur une case fait ce qui est coché.
+      if (event.key === "Enter" && target.closest(".socle-cp-checks") && target.closest("input")) {
+        const answer = card.answers?.find((one) => one.isPrimary);
+        if (answer && !answer.isDisabled && !card.isBusy) acting.onAnswer?.(card.id, answer.id);
+        event.preventDefault();
+        return;
+      }
+      // Échap ferme les passages, puis fait le geste « escape » de la carte, sinon la ferme.
+      if (event.key === "Escape") {
+        event.preventDefault();
+        const open = card.checklist?.rows.map((row) => peekKey(card.id, row.id)).filter((key) => peeked.has(key)) ?? [];
+        const back = card.tools?.find((one) => one.shortcut === "escape");
+        if (open.length) setPeeked(new Set([...peeked].filter((key) => !open.includes(key))));
+        else if (back) stack.onTool?.(card.id, back.id);
+        else acting.onClose?.(card.id);
+        return;
+      }
+    }
+    // Une case garde Suppr et les flèches de la pile ; un champ garde ses lettres.
+    if (target.closest('input:not([type="checkbox"]), textarea')) return;
     const isDelete = event.key === "Delete" || event.key === "Backspace";
     if (isDelete && event.shiftKey) stack.onCloseAll?.();
     else if (!card) return;
@@ -817,15 +956,15 @@ export const Stack = memo(function Stack({ stack, left, width, fullLeft, fullWid
       data-leaving={isShown ? undefined : ""}
       inert={!isShown}
       className="socle-cp-stack"
-      style={{ left: atLeft, width: isGrown ? fullWidth : width, ...edge, "--cp-h": `${height}px`, "--cp-room": room, "--cp-dir": side === "top" ? 1 : -1, "--cp-ox": `${originX - atLeft}px` } as CSSProperties}
+      style={{ left: atLeft, width: isGrown ? fullWidth : isWide ? wideWidth : width, ...edge, "--cp-h": `${height}px`, "--cp-room": room, "--cp-dir": side === "top" ? 1 : -1, "--cp-ox": `${originX - atLeft}px` } as CSSProperties}
       onKeyDown={onKeyDown}
     >
       {plan ? (
-        <Card key={plan.card.id} card={plan.card} rank={0} stack={stack} onClose={() => stack.onClose?.(plan.card.id)} onHeight={setHeight} isOpen={grown === plan.card.id} onToggle={() => toggle(plan.card.id)} />
+        <Card key={plan.card.id} card={plan.card} rank={0} stack={stack} onClose={() => stack.onClose?.(plan.card.id)} onHeight={setHeight} isOpen={grown === plan.card.id} onToggle={() => toggle(plan.card.id)} peek={peek} />
       ) : isList ? (
         <div data-cp-area="" className="socle-cp-list">
           {all.map((one) => (
-            <Row key={one.card.id} {...one} isOpen={opened === one.card.id} onOpen={() => setOpened(opened === one.card.id ? null : one.card.id)} stack={acting} />
+            <Row key={one.card.id} {...one} isOpen={opened === one.card.id} onOpen={() => setOpened(opened === one.card.id ? null : one.card.id)} stack={acting} peek={peek} />
           ))}
         </div>
       ) : (
@@ -833,7 +972,7 @@ export const Stack = memo(function Stack({ stack, left, width, fullLeft, fullWid
           const rank = one.isLeaving ? 0 : (ranked.indexOf(one) - front + count) % count;
           // Trois se voient. La précédente reste montée : elle revient d'un geste.
           if (rank > 3 && rank !== count - 1) return null;
-          return <Card key={one.card.id} {...one} rank={rank} stack={acting} onClose={() => acting.onClose?.(one.card.id)} onHeight={setHeight} isOpen={grown === one.card.id} onToggle={() => toggle(one.card.id)} />;
+          return <Card key={one.card.id} {...one} rank={rank} stack={acting} onClose={() => acting.onClose?.(one.card.id)} onHeight={setHeight} isOpen={grown === one.card.id} onToggle={() => toggle(one.card.id)} peek={peek} />;
         })
       )}
     </section>
@@ -926,6 +1065,10 @@ Stack.displayName = "Companion.Stack";
 StackNav.displayName = "Companion.StackNav";
 Foot.displayName = "Companion.Foot";
 Content.displayName = "Companion.Content";
+Checklist.displayName = "Companion.Checklist";
+Lines.displayName = "Companion.Lines";
+Columns.displayName = "Companion.Columns";
+Said.displayName = "Companion.Said";
 Preview.displayName = "Companion.Preview";
 Avatar.displayName = "Companion.Avatar";
 Tool.displayName = "Companion.CardTool";

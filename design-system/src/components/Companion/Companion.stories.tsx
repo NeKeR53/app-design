@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ComponentProps, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { Clock, Copy, ExternalArrow, Eye, FileText, Folder, MessageCircle, Pencil, Square, Wrench } from "../../icons";
+import { ChevronLeft, Clock, Copy, ExternalArrow, Eye, FileText, Folder, MessageCircle, Pencil, Square, Wrench } from "../../icons";
 import type { SoundMeter } from "../../lib/soundMeter";
 import { Companion, type CompanionAgent, type CompanionPlace, type CompanionState, agentSpots } from "./Companion";
 import type { CompanionSheet } from "./sheets";
@@ -976,6 +976,95 @@ export const PileEnvoiRate: Story = {
     await expect(front.getByRole("alert")).toHaveTextContent("n’est pas partie");
     await userEvent.click(front.getByRole("button", { name: "Ajouter une note" }));
     await expect(front.getByRole("textbox", { name: "Votre note" })).toHaveValue("Plus petites");
+  },
+};
+const nextSteps = [
+  { id: "train", title: "Mettre le train dans l’agenda", detail: "Jeudi 7 janvier, 8:04, Paris vers Lyon", time: "12:31", excerpt: [{ id: "a", by: "Camille", text: "Jeudi matin, alors." }, { id: "b", by: "Vous", text: "Oui, celui de 8 h." }], isChecked: true },
+  { id: "quote", title: "Vérifier le prix du devis", detail: "Le devis date de mars", time: "17:48", excerpt: [{ id: "a", by: "Camille", text: "Le devis date de mars." }, { id: "b", by: "Vous", text: "Il faudrait vérifier le prix." }], isChecked: true },
+  { id: "mail", title: "Préparer un mail à Camille avec le devis", detail: "Vous le relisez avant l’envoi", time: "44:12", excerpt: [{ id: "a", by: "Camille", text: "Tu m’envoies le devis ?" }, { id: "b", by: "Vous", text: "Oui, on verra." }], isChecked: false },
+];
+/** La carte « suite » (D-886) : l'app tient les cases et la vue affichée. */
+function NextDemo({ startsReport = false, ...props }: ComponentProps<typeof Companion> & { startsReport?: boolean }) {
+  const [rows, setRows] = useState(nextSteps);
+  const [isReport, setReport] = useState(startsReport);
+  const [isClosed, setClosed] = useState(false);
+  const count = rows.filter((row) => row.isChecked).length;
+  const card: CompanionCard = {
+    id: "next", by: "Voyage à Lyon", meta: isReport ? "26 décembre, avec Camille" : "1 h 02, avec Camille", icon: <Tuxedo />, isWide: true, isWhole: true,
+    text: "Vous partez jeudi matin à Lyon avec Camille. L’hôtel sera près de la gare. Le devis reste à vérifier.",
+    ...(isReport
+      ? {
+          columns: [
+            { title: "Décidé", lines: [{ id: "a", text: "Départ jeudi 7 janvier, au matin." }, { id: "b", text: "Hôtel près de la gare." }] },
+            { title: "À faire", lines: [{ id: "a", by: "Vous", text: "Appeler le notaire" }, { id: "b", by: "Camille", text: "Réserver l’hôtel" }] },
+          ],
+          answers: [{ id: "copy", label: "Copier", isPrimary: true }, { id: "send", label: "Envoyer à Camille", isChoice: true }, { id: "full", label: "Voir le texte entier", isOpener: true }],
+          tools: [{ id: "back", label: "Retour", icon: <ChevronLeft />, shortcut: "escape" }],
+        }
+      : {
+          checklist: { question: "Je m’en occupe ?", rows },
+          answers: [{ id: "do", label: count > 1 ? `Faire les ${count}` : "Faire", isPrimary: true, isDisabled: count === 0 }, { id: "report", label: "Compte rendu", isChoice: true }],
+        }),
+  };
+  return (
+    <Desk place={props.place}>
+      <Companion
+        {...props}
+        state={{ kind: "rest" }}
+        stack={{
+          cards: isClosed ? [] : [card], isOpen: !isClosed, hasKeyboard: true,
+          onCheck: (_, id, isChecked) => setRows(rows.map((row) => (row.id === id ? { ...row, isChecked } : row))),
+          onAnswer: (_, answer) => { calls.onAnswer("next", answer, rows.filter((row) => row.isChecked).map((row) => row.id)); if (answer === "report") setReport(true); if (answer === "do") setClosed(true); },
+          onTool: () => setReport(false),
+          onClose: (id) => { calls.onClose(id); setClosed(true); },
+        }}
+      />
+    </Desk>
+  );
+}
+/** Cocher, voir un passage, « Faire les 3 » ; Entrée sur une case, Échap par étapes. */
+export const PileSuite: Story = {
+  render: (props) => <NextDemo {...props} />,
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    calls.onAnswer.mockClear();
+    calls.onClose.mockClear();
+    const front = () => within(frontOf(canvasElement));
+    await expect(boxOf(frontOf(canvasElement)).width).toBe(440);
+    await expect(front().getByText("1 h 02, avec Camille")).toBeVisible();
+    await expect(front().getByRole("button", { name: "Faire les 2" })).toBeEnabled();
+    // L'heure ouvre le passage, puis le referme.
+    await userEvent.click(front().getByRole("button", { name: "Voir ce passage, 44:12" }));
+    await expect(front().getByText("Oui, on verra.")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect(front().queryByText("Oui, on verra.")).toBeNull();
+    await expect(calls.onClose).not.toHaveBeenCalled();
+    const mail = front().getByRole("checkbox", { name: /Préparer un mail/ });
+    mail.focus();
+    await userEvent.keyboard(" ");
+    await expect(front().getByRole("button", { name: "Faire les 3" })).toBeEnabled();
+    for (const box of front().getAllByRole("checkbox")) await userEvent.click(box);
+    await expect(front().getByRole("button", { name: "Faire" })).toBeDisabled();
+    await userEvent.click(mail);
+    mail.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(calls.onAnswer).toHaveBeenCalledOnce();
+    await expect(calls.onAnswer).toHaveBeenCalledWith("next", "do", ["mail"]);
+  },
+};
+/** « Compte rendu » : résumé, « Décidé », « À faire ». « Retour » ou Échap rend la liste, sans rien fermer. */
+export const PileCompteRendu: Story = {
+  render: (props) => <NextDemo {...props} startsReport />,
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    calls.onClose.mockClear();
+    const front = () => within(frontOf(canvasElement));
+    await expect(front().getByRole("region", { name: "Décidé" })).toHaveTextContent("Hôtel près de la gare.");
+    await expect(front().getByRole("button", { name: "Envoyer à Camille" })).toBeVisible();
+    front().getByRole("button", { name: "Copier" }).focus();
+    await userEvent.keyboard("{Escape}");
+    await expect(front().getByRole("checkbox", { name: /Mettre le train/ })).toBeChecked();
+    await expect(calls.onClose).not.toHaveBeenCalled();
   },
 };
 /** Un clic : son plan. Un second clic, plus tard, le referme. Un double clic ouvre l'app. */

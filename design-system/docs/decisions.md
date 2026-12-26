@@ -6754,6 +6754,13 @@
 - Numéro D-880 : réservé aux icônes d'agents sur fond transparent.
 - Validation : demandé par l'utilisateur le 2026-12-26 ; story `Activite`.
 
+## D-886 — Companion : la carte « suite », des actions à cocher et un compte rendu
+- Date : 2026-12-26
+- Portée : Companion (pile)
+- Décision : `CompanionCard` reçoit `meta`, `isWide` (440 px), `checklist` (question, lignes à cocher avec précision, heure et répliques dépliables) et `columns` (compte rendu). La pile reçoit `onCheck`. L'app tient les cases et écrit le bouton. Une case qui a le focus donne la réponse principale à Entrée. Échap ferme les passages, puis lance le geste `escape`, sinon ferme.
+- Raison : à la fin d'une conversation, l'utilisateur choisit la suite sans relire le texte.
+- Validation : validée le 2026-12-26 (maquette acceptée) ; stories `PileSuite`, `PileCompteRendu`.
+
 ## D-885 — Markdown : la phrase dite à voix haute se voit et se réécoute
 - Date : 2026-12-26
 - Portée : Markdown

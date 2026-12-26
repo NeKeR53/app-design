@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "9.18.1";
+export const SOCLE_VERSION = "9.19.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -443,7 +443,9 @@ export type {
   CompanionCard,
   CompanionCardAnswer,
   CompanionCardTool,
+  CompanionCheck,
   CompanionFile,
+  CompanionLine,
   CompanionStack,
   CompanionStep,
 } from "./components/Companion/stack";

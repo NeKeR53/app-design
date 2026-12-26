@@ -584,6 +584,22 @@
 .socle-cp-done > svg { width: 17px; height: 17px; color: var(--success); }
 @keyframes socle-cp-done { from { opacity: 0; transform: translateY(6px) scale(0.96); } }
 
+/* La suite d'une conversation (D-886) : des cases, l'heure de chaque passage, un compte rendu en deux colonnes. */
+.socle-cp-meta { margin-inline-start: 8px; }
+.socle-cp-question { margin: 10px 0 0; font-size: 14.5px; line-height: 20px; font-weight: 600; }
+.socle-cp-checks { margin: 8px 0 0; padding: 0; border-block: 1px solid var(--cp-line); list-style: none; }
+.socle-cp-checks > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: start; padding: 8px 0; }
+.socle-cp-checks > li + li { border-top: 1px solid var(--cp-line); }
+.socle-cp-at { padding: 2px 6px; border: 0; border-radius: 5px; background: none; color: var(--cp-fg-2); font-size: 12.5px; line-height: 18px; font-variant-numeric: tabular-nums; }
+button.socle-cp-at { cursor: pointer; }
+button.socle-cp-at:is([data-hovered], [aria-expanded="true"]) { background: color-mix(in oklab, var(--accent) 13%, transparent); color: color-mix(in oklab, var(--accent) 82%, var(--cp-fg)); }
+.socle-cp-excerpt { grid-column: 1 / -1; margin: 6px 0 0 26px; padding: 7px 11px; border-radius: 7px; background: color-mix(in oklab, var(--accent) 13%, transparent); font-size: 13px; line-height: 19px; overflow-wrap: anywhere; user-select: text; }
+.socle-cp-excerpt p, .socle-cp-columns p { margin: 0; }
+.socle-cp-excerpt p + p, .socle-cp-columns p + p { margin-top: 3px; }
+.socle-cp-excerpt b, .socle-cp-columns p > b { margin-inline-end: 5px; font-weight: 600; }
+.socle-cp-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; margin-top: 10px; font-size: 13.5px; line-height: 19px; overflow-wrap: anywhere; user-select: text; }
+.socle-cp-columns h3 { margin: 0 0 4px; color: var(--cp-fg-2); font-size: 12.5px; line-height: 17px; font-weight: 600; }
+
 /* Le contenu, à sa forme. */
 .socle-cp-lines, .socle-cp-files, .socle-cp-plan { margin: 8px 0 0; padding: 0; list-style: none; }
 .socle-cp-lines > li { display: flex; gap: 8px; min-width: 0; padding: 3px 0; font-size: 13.5px; }

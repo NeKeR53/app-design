@@ -767,6 +767,7 @@ export const englishMessages: SocleMessages = {
 	companionCloseAll: "Close all",
 	companionReplyHint: "Your answer, then Enter",
 	companionShowAll: "Show all",
+	companionExcerpt: (time) => `Show this passage, ${time}`,
 	markdownReplay: "Play again",
 	companionShowLess: "Show less",
 	markSource: (source) => `taken from: ${source}`,

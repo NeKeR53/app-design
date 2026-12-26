@@ -809,6 +809,7 @@ export const spanishMessages: SocleMessages = {
 	companionCloseAll: "Cerrar todo",
 	companionReplyHint: "Su respuesta y luego Intro",
 	companionShowAll: "Ver todo",
+	companionExcerpt: (time) => `Ver este pasaje, ${time}`,
 	markdownReplay: "Volver a escuchar",
 	companionShowLess: "Ver menos",
 	markSource: (source) => `tomado de: ${source}`,
