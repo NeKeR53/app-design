@@ -60,6 +60,10 @@ export interface CompanionCard {
   by: string;
   /** Ce qu'il fait : « Relève tes mails ». */
   action?: string;
+  /** De quoi il parle : « Icônes des agents ». Il prend la place d'`action` ; dans la liste, il passe devant. */
+  subject?: string;
+  /** Avec `subject`, ce que la liste dit sous lui. Défaut : `title`, sinon `text`. */
+  line?: string;
   /** « 10:32 », ou une fonction de l'heure : « 4 min » est relu tant que la carte est là. */
   time?: string | ((now: number) => string);
   icon?: ReactNode;
@@ -424,7 +428,7 @@ function Close({ onPress }: { onPress: () => void }) {
   );
 }
 
-const nameOf = (card: CompanionCard) => [[card.by, card.action].filter(Boolean).join(" · "), card.title].filter(Boolean).join(". ");
+const nameOf = (card: CompanionCard) => [[card.by, card.subject ?? card.action].filter(Boolean).join(" · "), card.title].filter(Boolean).join(". ");
 
 interface CardProps {
   card: CompanionCard;
@@ -470,7 +474,7 @@ function Card({ card, rank, isLeaving, done, stack, onClose, onHeight, isOpen, o
           <Avatar card={card} />
           <span>
             <b>{card.by}</b>
-            {card.action && ` · ${card.action}`}
+            {(card.subject ?? card.action) && ` · ${card.subject ?? card.action}`}
           </span>
           {card.time && <Age of={card.time} />}
         </span>
@@ -506,13 +510,21 @@ function Row({ card, isLeaving, done, isOpen, onOpen, stack }: { card: Companion
         <Avatar card={card} />
         <span>
           <small>
-            <span>
-              <b>{card.by}</b>
-              {card.action && ` · ${card.action}`}
-            </span>
+            {card.subject ? (
+              <span className="socle-cp-row-subject">
+                <b>{card.subject}</b>
+              </span>
+            ) : (
+              <span>
+                <b>{card.by}</b>
+                {card.action && ` · ${card.action}`}
+              </span>
+            )}
             {card.time && <Age of={card.time} />}
           </small>
-          <span className="socle-cp-heading">{card.title ?? card.text}</span>
+          <span className="socle-cp-heading" data-said={card.subject ? "" : undefined}>
+            {(card.subject ? card.line : undefined) ?? card.title ?? card.text}
+          </span>
         </span>
       </RACButton>
       {isOpen && (

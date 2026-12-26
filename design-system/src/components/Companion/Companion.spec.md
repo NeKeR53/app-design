@@ -65,6 +65,7 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 - Une réponse dit son `done` 0,85 s dans la carte, puis la carte part et la suivante avance. L'app retire la carte tout de suite ; si elle la rend, le service a refusé.
 - `hasField` : un champ s'ouvre à la place des gestes. Entrée envoie, Échap le ferme.
 - `isList` : toutes, une ligne chacune, dans un cadre qui défile. Une ligne se déplie.
+- `subject` (D-882) : ce dont la carte parle. Dans la carte, il prend la place grise d'`action`. Dans la liste, il passe en gras à la place de « by · action », avec l'heure ; dessous, sur une ligne, `line`, sinon `title`, sinon `text`. Le nom accessible garde l'agent. Sans `subject`, rien ne change.
 - `agent` : la carte d'un agent, avec son plan, à la place de la pile. Son avatar prend un trait plein. Le compte et ses flèches restent.
 - Le compte (« 1 sur 3 », ‹ ›, « Tout fermer ») est dans la pastille ouverte, à gauche des agents. Peu de place : « Tout fermer » devient une icône. Encore moins, ou chez lui dans la barre : il se pose entre la barre et la pile. Les agents aussi quittent alors leur arc, pour une ligne. Il est toujours entier : la place ne dépasse jamais la scène, et des agents nombreux se serrent sur leur ligne (D-883).
 - Double clic sur un agent (`onAgentOpen`) ou sur le visage (`onFaceOpen`) : l'app s'ouvre. Le premier clic agit sans attendre.

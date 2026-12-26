@@ -634,7 +634,9 @@
 .socle-cp-row-head small { display: flex; gap: 6px; color: var(--cp-fg-2); font-size: 12.5px; line-height: 17px; }
 .socle-cp-row-head small > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .socle-cp-row-head b { font-weight: 620; color: var(--cp-fg); }
+.socle-cp-row-head .socle-cp-row-subject { font-size: 14px; line-height: 20px; }
 .socle-cp-row-head .socle-cp-heading { margin: 0; font-size: 14px; line-height: 20px; font-weight: 560; text-wrap: auto; }
+.socle-cp-row-head .socle-cp-heading[data-said] { font-weight: 400; }
 .socle-cp-row:not([data-open]) .socle-cp-heading { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .socle-cp-row-body { margin-top: -6px; padding: 0 16px 10px 49px; }
 .socle-cp-row .socle-cp-foot { padding-inline-start: 49px; }

@@ -12,6 +12,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 ### Ajouté
 - `isAgent` : `Avatar`, `Job`, `GridTile`, `CheckTile`, les objets des listes et les `item` des Réglages.
 
+## [Non publié]
+
+### Ajouté
+- `Companion`, pile : option `subject` d'une carte, et `line` pour la liste (D-882).
+
 ## [9.15.3] — 2026-12-26
 
 ### Corrigé

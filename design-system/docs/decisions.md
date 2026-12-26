@@ -6761,3 +6761,11 @@
 - Raison : l'app donne la place libre de la barre, mais sa fenêtre est plus étroite. À partir de huit agents, le début du compte était coupé.
 - Numéro D-882 : réservé au rappel de la demande dans la pile.
 - Validation : défaut signalé par l'utilisateur le 2026-12-26 ; stories `PileBeaucoupDAgents…` et `PileFoule…`.
+
+## D-882 — Companion : une carte dit de quoi elle parle
+- Date : 2026-12-26
+- Portée : Companion (pile)
+- Décision : `CompanionCard` reçoit `subject`, facultatif. La carte le met à la place grise d'`action`. La liste l'écrit en gras à la place de « by · action » ; la réponse (`line`, sinon `title`, sinon `text`) suit en texte normal sur une ligne. Le nom accessible garde l'agent.
+- Raison : plusieurs réponses à la suite se confondent. Le sujet relie chaque réponse à sa demande.
+- Validation : maquette acceptée le 2026-12-26 ; story `PileSujets`.
+

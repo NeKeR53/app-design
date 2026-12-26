@@ -914,6 +914,26 @@ export const PileListe: Story = {
     await expect(frontOf(canvasElement)).toBeVisible();
   },
 };
+/** Avec un `subject` : gris dans la carte, en gras dans la liste, avec la réponse dessous. */
+export const PileSujets: Story = {
+  ...pile({
+    first: [
+      { id: "icons", by: "T3 Code", subject: "Icônes des agents", time: "4 min", hue: "violet", icon: <Wrench />, title: "Trois images sont prêtes", answers: [{ id: "see", label: "Lire ici", isPrimary: true }] },
+      { id: "gmail", by: "Alfred", subject: "Scripts de Gmail", line: "Oui, la relève lance bien un script.", time: "1 min", icon: <Tuxedo />, content: <p>Oui, la relève lance bien un script.</p> },
+    ],
+  }),
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const c = within(canvasElement);
+    await expect(within(frontOf(canvasElement)).getByText(/Icônes des agents/)).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: "1 sur 2, Voir la liste" }));
+    const [first, second] = c.getAllByRole("article") as [HTMLElement, HTMLElement];
+    await expect(within(first).getByText("Icônes des agents")).toBeVisible();
+    await expect(within(first).queryByText("T3 Code")).toBeNull();
+    await expect(first).toHaveAccessibleName("T3 Code · Icônes des agents. Trois images sont prêtes");
+    await expect(within(second).getByText("Oui, la relève lance bien un script.")).toBeVisible();
+  },
+};
 /** Un clic : son plan. Un second clic, plus tard, le referme. Un double clic ouvre l'app. */
 export const PileAgent: Story = {
   ...pile({}),
