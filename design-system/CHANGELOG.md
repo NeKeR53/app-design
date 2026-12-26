@@ -4,6 +4,11 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 
 ## [Non publié]
 
+## [9.15.3] — 2026-12-26
+
+### Corrigé
+- `Companion`, pile : « 1 à voir » reste entier aussi, avec plus de dix agents. Sans place, il se pose entre la barre et la pile (D-883).
+
 ## [9.15.2] — 2026-12-26
 
 ### Corrigé

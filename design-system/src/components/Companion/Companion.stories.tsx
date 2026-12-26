@@ -981,7 +981,7 @@ const many = (count: number) => Array.from({ length: count }, (_, i): CompanionC
 const isWholeCount = async (root: HTMLElement, width: number, count: number, total: number) => {
   await settled(root);
   const nav = root.querySelector(".socle-cp-nav") as HTMLElement;
-  await expect(nav).toHaveTextContent(`1 sur ${total}`);
+  await expect(nav).toHaveTextContent(total > 1 ? `1 sur ${total}` : "1 à voir");
   const text = boxOf(nav.querySelector(".socle-cp-nav-text") as HTMLElement);
   const holder = boxOf(nav.closest(".socle-cp-strip") ?? pillOf(root));
   await expect(text.x).toBeGreaterThanOrEqual(12);
@@ -1005,6 +1005,9 @@ const crowded = (place: CompanionPlace, count: number, total: number): Story => 
 });
 export const PileBeaucoupDAgentsMac: Story = crowded(macScene, 9, 12);
 export const PileBeaucoupDAgentsWindows: Story = crowded(winScene, 9, 12);
+export const PileUneSeuleMac: Story = crowded(macScene, 13, 1);
+export const PileUneSeuleWindows: Story = crowded(winScene, 11, 1);
+export const PileUneSeuleHorsBarre: Story = crowded({ ...winScene, layout: "outside", room: 0 }, 16, 1);
 export const PileFouleMac: Story = crowded(macScene, 14, 128);
 export const PileFouleWindows: Story = crowded(winScene, 14, 128);
 export const PileBarrePleineMac: Story = crowded({ ...macScene, room: 200 }, 9, 12);

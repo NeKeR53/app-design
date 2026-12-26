@@ -1043,14 +1043,16 @@ function CompanionView({ name, place: found, state, recording, face, isWorking =
   const isLine = pillOpen || isLifted;
   // Ce qui reste à gauche des agents : la pastille dépasse l'icône de la moitié de sa hauteur.
   const spare = (isLifted ? rowPlace : place).room + metricsOf(rowPlace).h / 2 - agentSpots(rowPlace, crew).w;
-  const form = waits < 2 ? "single" : spare >= navSizes.wide ? "wide" : isLifted || spare >= navSizes.tight ? "tight" : null;
+  const fits = (size: keyof typeof NAV) => spare >= navSizes[size];
+  const short = waits < 2 ? "single" : "tight";
+  const form = waits > 1 && fits("wide") ? "wide" : isLifted || fits(short) ? short : null;
   const navWidth = !hasNav || isHome || !agents || !isLine || !form ? 0 : navSizes[form];
   // La mesure ne vaut que pour la forme dessinée.
   const onNavWidth = useCallback((width: number) => {
     if (form && width > 0) setNavSizes((known) => (known[form] === width + NAV_PAD ? known : { ...known, [form]: width + NAV_PAD }));
   }, [form]);
   const isOutside = place.layout === "outside";
-  const hasStrip = hasNav && navWidth === 0 && waits > 1 && (isHome ? !(pillOpen && isOutside) : agents !== null);
+  const hasStrip = hasNav && navWidth === 0 && (isHome ? waits > 1 && !(pillOpen && isOutside) : agents !== null);
   // Selon la place, pas selon ce qu'il dit : la pile ne bouge pas quand il parle. Un compte sorti de la barre a sa ligne.
   const stackBar = place.bar + STACK.gap + (isOutside || isLifted || hasStrip || (isHome && waits > 1) ? STACK.line : 0);
   const stackWidth = Math.min(STACK.width, place.width - 2 * EDGE);
