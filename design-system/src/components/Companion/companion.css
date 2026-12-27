@@ -284,10 +284,13 @@
 .socle-cp-bubble[data-opens="alone"] { padding-inline: 38px; }
 .socle-cp-bubble[data-opens="closes"] { padding-inline: 66px; }
 .socle-cp-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 9px; }
+/* Un libellé sur deux lignes ne hausse pas ses voisins. */
+.socle-cp-answers:not([data-stacked]) { align-items: center; }
 .socle-cp-answers[data-stacked] { flex-direction: column; align-self: stretch; }
 .socle-cp-answer {
-  height: 34px;
-  padding: 0 15px;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 7px 15px;
   border: 0;
   border-radius: 8px;
   background: var(--cp-bg);
@@ -296,7 +299,7 @@
   font-size: 14px;
   line-height: 20px;
   font-weight: 540;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition: transform 0.25s var(--cp-spring);
 }
@@ -304,7 +307,7 @@
 .socle-cp-answer[data-pressed] { transform: scale(0.93); }
 .socle-cp-answer[data-primary] { background: var(--accent); color: var(--accent-fg); box-shadow: 0 4px 12px rgb(20 30 40 / 0.2); }
 .socle-cp-answer[data-disabled] { cursor: default; opacity: 0.6; }
-.socle-cp-item { display: flex; align-items: center; gap: 10px; width: 100%; height: auto; min-height: 34px; padding: 7px 15px; text-align: start; white-space: normal; }
+.socle-cp-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; }
 .socle-cp-item > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .socle-cp-item small { display: block; color: var(--cp-fg-2); font-size: 12.5px; line-height: 17px; font-weight: 420; }
 .socle-cp-item > b { flex: none; color: var(--cp-fg-2); font-weight: 540; font-variant-numeric: tabular-nums; }
@@ -547,7 +550,7 @@
 @keyframes socle-cp-grown { from { transform: scale(0.96); } }
 .socle-cp-card .socle-cp-x { position: absolute; top: 12px; right: 9px; width: 28px; height: 28px; }
 
-/* Une ligne de gestes : un choix en avant, des liens, puis de petites icônes. */
+/* Les gestes : un choix en avant, des liens, puis de petites icônes. Sans place, ils passent à la ligne (D-887). */
 .socle-cp-request { margin: 8px 0 0; color: var(--cp-fg-2); font-size: 13.5px; line-height: 19px; overflow-wrap: anywhere; }
 .socle-cp-preview { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 10px; }
 .socle-cp-shot { display: block; height: 170px; padding: 0; overflow: hidden; border: 0; border-radius: 8px; background: color-mix(in oklab, var(--cp-fg) 6%, transparent); box-shadow: 0 0 0 1px var(--cp-line); cursor: zoom-in; }
@@ -556,24 +559,30 @@
 .socle-cp-request + .socle-cp-heading, .socle-cp-preview + .socle-cp-heading { font-size: 14.5px; line-height: 20px; }
 .socle-cp-problem { margin: 8px 0 0; color: var(--danger-text, var(--danger)); font-size: 13px; line-height: 18px; font-weight: 540; }
 .socle-cp-open { margin-inline-start: auto; }
-.socle-cp-open ~ .socle-cp-foot-tools { margin-inline-start: 0; }
+.socle-cp-foot > .socle-cp-open ~ .socle-cp-foot-tools { margin-inline-start: 0; }
 .socle-cp-note > input { display: block; width: calc(100% - 32px); height: 34px; margin: 0 16px 8px; padding: 0 11px; border: 0; border-radius: 8px; outline: none; background: none; box-shadow: inset 0 0 0 1px var(--cp-line); color: inherit; font: inherit; user-select: text; }
 .socle-cp-note > input:focus { box-shadow: inset 0 0 0 1px var(--accent); }
 .socle-cp-note > input::placeholder { color: var(--cp-fg-2); opacity: 1; }
 .socle-cp-note > .socle-cp-foot { padding-inline-start: 16px; }
 .socle-cp-card > .socle-cp-note { flex: none; }
-.socle-cp-foot { display: flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 9px 11px 16px; }
+.socle-cp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 30px; padding: 0 9px 11px 16px; }
 .socle-cp-foot > input { flex: 1; min-width: 0; height: 32px; padding: 0 11px; border: 0; border-radius: 8px; outline: none; background: none; box-shadow: inset 0 0 0 1px var(--accent); color: inherit; font: inherit; user-select: text; }
 .socle-cp-foot > input::placeholder { color: var(--cp-fg-2); opacity: 1; }
-.socle-cp-reply { min-width: 0; height: 28px; padding: 0 9px; border: 0; border-radius: 7px; background: none; color: var(--cp-fg-2); font-size: 13.5px; line-height: 20px; font-weight: 540; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; transition: transform 0.2s var(--cp-spring), background 0.15s, color 0.15s; }
+/* Jamais coupé (D-887) : un libellé plus large que la carte passe sur deux lignes, dans son bouton. */
+.socle-cp-reply { min-width: 0; min-height: 28px; padding: 4px 9px; border: 0; border-radius: 7px; background: none; color: var(--cp-fg-2); font-size: 13.5px; line-height: 20px; font-weight: 540; overflow-wrap: anywhere; cursor: pointer; transition: transform 0.2s var(--cp-spring), background 0.15s, color 0.15s; }
 .socle-cp-reply:first-child:not([data-primary], [data-choice]) { margin-inline-start: -9px; }
 .socle-cp-reply[data-hovered] { background: color-mix(in oklab, var(--cp-fg) 8%, transparent); color: var(--cp-fg); }
 .socle-cp-reply[data-pressed] { transform: scale(0.95); }
 .socle-cp-reply[data-disabled] { cursor: default; opacity: 0.6; }
-.socle-cp-reply[data-primary] { padding: 0 11px; background: color-mix(in oklab, var(--accent) 13%, transparent); color: color-mix(in oklab, var(--accent) 82%, var(--cp-fg)); font-weight: 600; }
-.socle-cp-reply[data-choice] { margin-inline-end: 3px; padding: 0 11px; box-shadow: inset 0 0 0 1px var(--cp-line); color: var(--cp-fg); }
+.socle-cp-reply[data-primary] { padding-inline: 11px; background: color-mix(in oklab, var(--accent) 13%, transparent); color: color-mix(in oklab, var(--accent) 82%, var(--cp-fg)); font-weight: 600; }
+.socle-cp-reply[data-choice] { margin-inline-end: 3px; padding-inline: 11px; box-shadow: inset 0 0 0 1px var(--cp-line); color: var(--cp-fg); }
 .socle-cp-reply[data-hovered]:is([data-primary], [data-choice]) { background: var(--accent); box-shadow: none; color: var(--accent-fg); }
 .socle-cp-foot-tools { display: flex; flex: none; gap: 1px; margin-inline-start: auto; }
+/* Sans outil, pas de place vide qui passerait seule à la ligne : le dernier bouton garde son air. */
+.socle-cp-foot[data-bare] > :last-child { margin-inline-end: 4px; }
+.socle-cp-foot[data-bare] > [data-choice]:last-child { margin-inline-end: 7px; }
+/* Après « Ouvrir », les outils le suivent à droite ; à la ligne, ils restent à droite aussi. */
+.socle-cp-foot-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; margin-inline-start: auto; }
 .socle-cp-foot-tools .socle-cp-tool { width: 28px; height: 28px; border-radius: 7px; }
 .socle-cp-foot-tools .socle-cp-tool > svg { width: 15px; height: 15px; }
 .socle-cp-hint { position: relative; display: inline-flex; }

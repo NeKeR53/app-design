@@ -56,7 +56,7 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 **Pile** (`stack`, D-878), à part de `state` : ce qui attend l'utilisateur, une carte à la fois, à côté de la barre. 380 px de large, rayon 12 px, à 10 px de la barre.
 1. Tête : avatar de 26 px, « **Agent** · Action », l'heure (`time` : un texte, ou une fonction de l'heure, relue toutes les 30 s). En échec : anneau rouge.
 2. Titre, 16 px. Puis le contenu à sa forme : texte, commande, lignes, images, un fichier, plusieurs fichiers, étapes d'un plan, ou `content`.
-3. Une seule ligne de gestes : une réponse en avant au plus (`isPrimary`), les autres en liens, puis de petites icônes dont le nom paraît au survol. Des réponses qui se valent portent un trait (`isChoice`).
+3. Les gestes : une réponse en avant au plus (`isPrimary`), les autres en liens, puis de petites icônes dont le nom paraît au survol. Des réponses qui se valent portent un trait (`isChoice`). Un libellé de réponse n’est jamais coupé (D-887) : les réponses passent à la ligne quand elles ne tiennent pas, les icônes restent à droite, et un libellé plus large que la carte passe sur deux lignes dans son bouton. Les réponses au centre font de même. Stories `PileReponsesEntieres`, `ReponsesEntieres`.
 4. « Fermer », en haut à droite.
 - Derrière, le bord des deux suivantes : 9 et 18 px, à 94,5 et 89 % de leur largeur.
 - **Un clic sur le corps n'ouvre rien.**

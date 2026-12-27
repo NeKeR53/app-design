@@ -466,7 +466,7 @@ function Content({ card, grow, stack, peek }: { card: CompanionCard; grow?: Grow
   );
 }
 
-/** Une seule ligne sous le contenu : un choix en avant, le reste en liens, puis « Ouvrir » et les icônes. */
+/** Sous le contenu : un choix en avant, le reste en liens, puis « Ouvrir » et les icônes. Une ligne, ou plusieurs s’il le faut. */
 function Foot({ card, done, stack, grow }: { card: CompanionCard; done: string | undefined; stack: CompanionStack; grow?: Grow }) {
   const m = useMessages();
   const [asked, setAsked] = useState<string | null>(null);
@@ -548,33 +548,47 @@ function Foot({ card, done, stack, grow }: { card: CompanionCard; done: string |
   if (asked !== null) return <div className="socle-cp-foot">{input}</div>;
   const only = card.files?.length === 1 ? card.files[0] : undefined;
   if (!answers.length && !tools.length && !only?.tools?.length) return null;
-  return (
-    <div className="socle-cp-foot">
-      {answers.map((answer) => (
-        <RACButton
-          key={answer.id}
-          data-primary={answer.isPrimary || undefined}
-          data-choice={answer.isChoice || undefined}
-          isDisabled={(answer.isDisabled || card.isBusy) ?? false}
-          className={cx("socle-cp-reply", answer.isOpener && "socle-cp-open")}
-          onPress={() => {
-            if (answer.isOpener) return card.isGrowable && grow ? grow.onToggle() : stack.onOpen?.(card.id);
-            if (!answer.hasField) return stack.onAnswer?.(card.id, answer.id);
-            setAsked(answer.id);
-            stack.onField?.(card.id);
-          }}
-        >
-          {answer.isOpener && grow?.isOpen && card.isGrowable ? m.companionShowLess : answer.label}
-        </RACButton>
+  const replies = answers.map((answer) => (
+    <RACButton
+      key={answer.id}
+      data-primary={answer.isPrimary || undefined}
+      data-choice={answer.isChoice || undefined}
+      isDisabled={(answer.isDisabled || card.isBusy) ?? false}
+      className={cx("socle-cp-reply", answer.isOpener && "socle-cp-open")}
+      onPress={() => {
+        if (answer.isOpener) return card.isGrowable && grow ? grow.onToggle() : stack.onOpen?.(card.id);
+        if (!answer.hasField) return stack.onAnswer?.(card.id, answer.id);
+        setAsked(answer.id);
+        stack.onField?.(card.id);
+      }}
+    >
+      {answer.isOpener && grow?.isOpen && card.isGrowable ? m.companionShowLess : answer.label}
+    </RACButton>
+  ));
+  const hasIcons = tools.length > 0 || Boolean(only?.tools?.length);
+  const icons = hasIcons && (
+    <span className="socle-cp-foot-tools">
+      {only?.tools?.map((tool) => (
+        <Tool key={tool.id} tool={tool} isDisabled={card.isBusy} onPress={() => stack.onTool?.(card.id, tool.id, only.id)} />
       ))}
-      <span className="socle-cp-foot-tools">
-        {only?.tools?.map((tool) => (
-          <Tool key={tool.id} tool={tool} isDisabled={card.isBusy} onPress={() => stack.onTool?.(card.id, tool.id, only.id)} />
-        ))}
-        {tools.map((tool) => (
-          <Tool key={tool.id} tool={tool} isDisabled={card.isBusy} onPress={() => stack.onTool?.(card.id, tool.id)} />
-        ))}
-      </span>
+      {tools.map((tool) => (
+        <Tool key={tool.id} tool={tool} isDisabled={card.isBusy} onPress={() => stack.onTool?.(card.id, tool.id)} />
+      ))}
+    </span>
+  );
+  // « Ouvrir » et les icônes vont à droite ensemble : à la ligne aussi (D-887).
+  const opener = hasIcons ? answers.findIndex((answer) => answer.isOpener) : -1;
+  return (
+    <div className="socle-cp-foot" data-bare={!hasIcons || undefined}>
+      {opener < 1 ? replies : replies.slice(0, opener)}
+      {opener < 1 ? (
+        icons
+      ) : (
+        <span className="socle-cp-foot-end">
+          {replies.slice(opener)}
+          {icons}
+        </span>
+      )}
     </div>
   );
 }

@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
+## [9.19.1] — 2026-12-27
+
+### Corrigé
+- `Companion` : un libellé de réponse n’est plus jamais coupé (D-887). Dans la carte, les réponses passent à la ligne ; un libellé plus large que la carte passe sur deux lignes dans son bouton. Au centre, les réponses font de même. Une ligne qui tient ne change pas.
+
 ## [9.19.0] — 2026-12-26
 
 ### Ajouté
