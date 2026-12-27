@@ -609,6 +609,8 @@
 .socle-sheets[data-ask][data-clear="top"] { --sheet-edge: 64px; padding-bottom: 132px; --sheet-max-h: calc(100vh - 224px); }
 .socle-sheets-ask { position: absolute; z-index: 5; left: 50%; bottom: 72px; width: min(820px, 100vw - 2rem); transform: translateX(-50%); }
 .socle-sheets[data-clear="top"] > .socle-sheets-ask { bottom: 16px; }
+/* Un choix plus large que la vue passe sur deux lignes, jamais coupé (D-887). */
+.socle-sheets-answers > button { max-width: 100%; height: auto; min-height: var(--row-h); padding-block: 4px; white-space: normal; overflow-wrap: anywhere; }
 .socle-sheet, .socle-present-name {
   --fs-xs: calc(var(--sheet-read) * 0.8 * var(--text-scale, 1));
   --fs-sm: calc(var(--sheet-read) * 0.88 * var(--text-scale, 1));

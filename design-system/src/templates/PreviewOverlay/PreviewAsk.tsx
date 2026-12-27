@@ -56,7 +56,7 @@ export const PreviewAsk = memo(function PreviewAsk({ request, question, answers,
           />
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="socle-sheets-answers flex min-w-0 max-w-full flex-wrap gap-2">
         {note && written ? (
           <Button variant="primary" isDisabled={isBusy} onPress={send}>
             {note.send}

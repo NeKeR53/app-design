@@ -316,6 +316,30 @@ export const AJuger: Story = {
   },
 };
 
+const choix = ["Fusionner et pousser", "Fusionner seulement", "Plus tard", "Fusionner la branche, la pousser, puis préparer tout de suite la version suivante avec les corrections de la semaine et celles de la précédente"];
+/** Aucun choix n'est coupé : ils passent à la ligne, et un choix plus large que la vue passe sur deux lignes (D-887). */
+export const AJugerReponsesEntieres: Story = {
+  render: () => (
+    <Feuilles
+      sheets={[MAIL]}
+      ask={{ request: "Vous avez demandé de corriger tous les défauts.", question: "Je fusionne la branche dans main et je la pousse ?", answers: choix.map((label) => ({ id: label, label })), note: { label: "Votre note", send: "Envoyer la note" }, onAnswer: repondu, onNote: note }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole("region", { name: /^Je fusionne/ });
+    const frame = bar.getBoundingClientRect();
+    for (const name of choix) {
+      const button = within(bar).getByRole("button", { name });
+      const box = button.getBoundingClientRect();
+      await expect([name, button.scrollWidth - button.clientWidth, button.scrollHeight - button.clientHeight]).toEqual([name, 0, 0]);
+      await expect([name, box.left >= frame.left, box.right <= frame.right, box.bottom <= frame.bottom]).toEqual([name, true, true, true]);
+    }
+    await expect(within(bar).getByRole("button", { name: "Plus tard" }).offsetHeight).toBeLessThan(40);
+    await userEvent.click(within(bar).getByRole("button", { name: "Fusionner seulement" }));
+    await expect(repondu).toHaveBeenLastCalledWith("Fusionner seulement");
+  },
+};
+
 /** La présentation d'un contenu seul porte la même barre ; un chiffre écrit la note (D-884). */
 export const AJugerPresente: Story = {
   render: () => (

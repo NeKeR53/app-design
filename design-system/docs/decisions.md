@@ -6756,10 +6756,10 @@
 
 ## D-887 — Companion : un libellé de réponse n’est jamais coupé
 - Date : 2026-12-27
-- Portée : Companion (pile, réponses au centre)
+- Portée : Companion (pile, réponses au centre), PreviewOverlay (`ask`)
 - Décision : un libellé de réponse n’est jamais coupé. Les réponses et « Ouvrir » passent à la ligne quand ils ne tiennent pas ; les icônes restent à droite. Un libellé plus large que la carte passe sur deux lignes, dans son bouton. La carte grandit avec ses lignes.
 - Raison : « Fusionner et pousser » et « Fusionner seulement » coupés se ressemblaient. L’un d’eux pousse sur GitHub.
-- Validation : défaut signalé le 2026-12-27 (AP-152) ; stories `PileReponsesEntieres`, `PileReponsesEntieresSombre`, `PileReponsesAgrandie`, `PileDeuxChoix`, `ReponsesEntieres`.
+- Validation : défaut signalé le 2026-12-27 (AP-152) ; stories `PileReponsesEntieres`, `PileReponsesEntieresSombre`, `PileReponsesAgrandie`, `PileDeuxChoix`, `ReponsesEntieres`, `AJugerReponsesEntieres`.
 
 ## D-886 — Companion : la carte « suite », des actions à cocher et un compte rendu
 - Date : 2026-12-26

@@ -5,7 +5,7 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 ## [9.19.1] — 2026-12-27
 
 ### Corrigé
-- `Companion` : un libellé de réponse n’est plus jamais coupé (D-887). Dans la carte, les réponses passent à la ligne ; un libellé plus large que la carte passe sur deux lignes dans son bouton. Au centre, les réponses font de même. Une ligne qui tient ne change pas.
+- `Companion` : un libellé de réponse n’est plus jamais coupé (D-887). Dans la carte, les réponses passent à la ligne ; un libellé plus large que la carte passe sur deux lignes dans son bouton. Au centre et dans la grande vue (`PreviewOverlay`), les réponses font de même. Une ligne qui tient ne change pas.
 
 ## [9.19.0] — 2026-12-26
 
