@@ -36,6 +36,34 @@ const readable = (text: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+const isSaid = (node: HastNode): boolean => !isText(node) && node.tagName === "mark" && node.properties?.["data-said"] !== undefined;
+/** Tout ce morceau est dans la phrase dite : lui-même, ou un gras dont chaque morceau y est. */
+const isWhollySaid = (node: HastNode): boolean =>
+  isSaid(node) || (!isText(node) && INLINE.has(node.tagName ?? "") && (node.children?.length ?? 0) > 0 && (node.children ?? []).every(isWhollySaid));
+const isFirstSaid = (node: HastNode): boolean => !isText(node) && (node.properties?.["data-said"] === "first" || (node.children ?? []).some(isFirstSaid));
+const bare = (node: HastNode): HastNode[] => (isText(node) ? [node] : isSaid(node) ? (node.children ?? []) : [{ ...node, children: (node.children ?? []).flatMap(bare) }]);
+
+/** Les morceaux voisins de la phrase dite tiennent dans une seule étiquette, gras compris (D-900). */
+function gather(parent: HastElement) {
+  const children: HastNode[] = [];
+  let run: HastNode[] = [];
+  const close = () => {
+    if (run.length > 0) children.push({ type: "element", tagName: "mark", properties: { "data-said": run.some(isFirstSaid) ? "first" : "" }, children: run.flatMap(bare) });
+    run = [];
+  };
+  for (const child of parent.children ?? []) {
+    if (isWhollySaid(child)) {
+      run.push(child);
+      continue;
+    }
+    close();
+    if (!isText(child)) gather(child);
+    children.push(child);
+  }
+  close();
+  parent.children = children;
+}
+
 /** Extension rehype : `marks` devient des éléments `mark`, une fois chacun. */
 export function rehypeMarks(marks: readonly MarkdownMark[]) {
   return (root: HastElement) => {
@@ -111,5 +139,6 @@ export function rehypeMarks(marks: readonly MarkdownMark[]) {
       });
     };
     split(root);
+    if (!isFirst) gather(root);
   };
 }

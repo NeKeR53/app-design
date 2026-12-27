@@ -62,6 +62,31 @@ export const Document: Story = {
   },
 };
 
+/** La phrase dite est une étiquette dans sa ligne (D-900) : un seul cadre, gras compris ; longue, deux cadres entiers. */
+export const PhraseDiteEtiquette: Story = {
+  args: { children: "" },
+  render: () => (
+    <div style={{ width: 430 }}>
+      <Markdown spoken={{ text: "celui de 8 h 12 est direct et le moins cher.", onReplay: fn() }}>{"J’ai comparé les trois horaires : celui de **8 h 12** est direct et le moins cher. Les deux autres ont un changement à Bordeaux."}</Markdown>
+      <Markdown spoken={{ text: "Le devis de la toiture est arrivé ce matin, il est plus élevé que prévu, et l’entreprise attend votre accord avant vendredi." }}>{"Le devis de la toiture est arrivé ce matin, il est plus élevé que prévu, et l’entreprise attend votre accord avant vendredi. Le détail est dans le document."}</Markdown>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [short, long, ...others] = [...canvasElement.querySelectorAll<HTMLElement>("[data-said]")];
+    await expect(others).toHaveLength(0);
+    await expect(short?.querySelector("strong")).toHaveTextContent("8 h 12");
+    await expect(getComputedStyle(short as HTMLElement).borderTopWidth).toBe("1px");
+    await expect(parseFloat(getComputedStyle(short as HTMLElement).paddingLeft)).toBeGreaterThanOrEqual(8);
+    // Coupée par la fin de la ligne : chaque morceau garde son cadre, et ils ne se touchent pas.
+    for (const said of [short, long] as HTMLElement[]) {
+      const rows = [...said.getClientRects()].sort((a, b) => a.top - b.top);
+      for (const [at, row] of rows.entries()) if (at > 0) await expect(row.top - (rows[at - 1] as DOMRect).bottom).toBeGreaterThanOrEqual(1);
+    }
+    await expect((long as HTMLElement).getClientRects().length).toBeGreaterThan(1);
+    await expect(getComputedStyle(long as HTMLElement).boxDecorationBreak).toBe("clone");
+  },
+};
+
 /** La phrase dite a un fond doux et un haut-parleur qui la redit ; sans `onReplay` (voix éteinte), pas de bouton (D-885). */
 export const PhraseDite: Story = {
   args: { children: "J’ai cherché chez **trois** marchands. Le chargeur est **dans le panier**. Il arrive jeudi.", spoken: { text: "Le chargeur est dans le panier.", onReplay: fn() } },

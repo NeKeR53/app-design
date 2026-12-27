@@ -6867,3 +6867,31 @@
 - Décision : Des réponses courtes qui tiennent sur une ligne restent des boutons. Sinon, une liste : une ligne par choix, avec sa lettre et son texte entier, et la ligne est le bouton. Aucun second bouton par choix. La lettre, le chiffre et le clic choisissent. Remplace l'empilement des boutons de D-891 et D-894.
 - Raison : de gros boutons pleins de texte ne se lisent pas. Avec des petits boutons « A », « B », « C » sous la liste, l'œil fait l'aller-retour.
 - Validation : choix de l'utilisateur sur maquettes (la 2), 2026-12-27.
+
+## D-898 — Companion : un seul rangement des agents, au choix de l'utilisateur
+- Date : 2026-12-27
+- Portée : Companion (agents, pile), `agentsLayout`
+- Décision : Les agents sont sur une ligne (`line`, défaut) ou en arcs (`arc`), avec ou sans pile. L'app en fait un réglage. Sur la ligne, la place du compte est toujours gardée : aucun agent ne bouge quand la pile arrive ou part. En arcs, la pile se pose après le dernier arc. Chez lui dans la barre, toujours une ligne. Remplace l'arc d'office de D-732 et le passage à la ligne de D-878 et D-883.
+- Raison : les mêmes agents changeaient de place et de taille selon qu'une carte était ouverte.
+- Validation : choix de l'utilisateur, 2026-12-27.
+
+## D-899 — Companion : le sujet et la demande de la carte se lisent en entier
+- Date : 2026-12-27
+- Portée : Companion (carte de la pile)
+- Décision : `subject` et `request` passent à la ligne au lieu d'être coupés. La liste garde une ligne par carte.
+- Raison : « Deux affichages d… » ne disait plus de quoi parle la carte.
+- Validation : demande de l'utilisateur, 2026-12-27.
+
+## D-900 — Markdown : la phrase dite est une étiquette dans sa ligne
+- Date : 2026-12-27
+- Portée : Markdown (`spoken`), Conversation
+- Décision : La phrase dite reste dans son paragraphe, avec un contour et de l'espace autour du texte. Coupée par la fin de la ligne, chaque morceau garde un cadre entier, et les cadres ne se touchent pas. Gras et liens restent dans la même étiquette. Le haut-parleur ne se sépare pas du premier mot. Remplace le fond à fleur de texte de D-885.
+- Raison : le fond touchait les lettres, et se voyait mal après « : ».
+- Validation : visuel C choisi par l'utilisateur sur trois maquettes, 2026-12-27.
+
+## D-901 — Companion : un contenu à voir est un lien dans le texte
+- Date : 2026-12-27
+- Portée : Companion (carte de la pile), `toSee`, `onSee`, `isLink`
+- Décision : La carte dit « Voici la maquette. », et « maquette » est un lien (`Link`) qui ouvre ce contenu au centre. Plusieurs contenus : un lien par nom. Une ligne à lire a son titre en lien. L'icône « Ouvrir au centre de l'écran » reste seulement où elle agrandit la carte elle-même. Précise D-890.
+- Raison : l'icône « agrandir » n'agrandissait pas la carte, elle ouvrait un autre contenu.
+- Validation : demande de l'utilisateur, 2026-12-27.

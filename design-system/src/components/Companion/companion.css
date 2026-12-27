@@ -426,7 +426,7 @@
 .socle-cp-ask[data-leaving] * { pointer-events: none !important; }
 .socle-cp-ask[data-leaving] > :is(.socle-cp-bubble, .socle-cp-answers) { animation: none; opacity: 0; transform: translateY(8px); transition: opacity 0.18s, transform 0.18s; }
 
-/* ---------- Les agents : sur une ligne dans la pastille, ou libres en arc, et une phrase ---------- */
+/* ---------- Les agents : sur une ligne dans la pastille, ou libres en arc (au choix), et une phrase ---------- */
 .socle-cp-agent {
   position: absolute;
   display: grid;
@@ -516,7 +516,8 @@
 
 .socle-cp-main { padding: 13px 16px; }
 .socle-cp-who { display: flex; align-items: center; gap: 9px; min-width: 0; padding-inline-end: 26px; font-size: 13px; }
-.socle-cp-who > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cp-fg-2); }
+/* Le sujet et la demande se lisent en entier (D-899) : ils passent à la ligne, l'app en borne la longueur. */
+.socle-cp-who > span:nth-child(2) { flex: 1; min-width: 0; line-height: 18px; overflow-wrap: anywhere; color: var(--cp-fg-2); }
 .socle-cp-who b { font-weight: 620; color: var(--cp-fg); }
 .socle-cp-stack time { flex: none; color: var(--cp-fg-2); font-size: 12px; font-variant-numeric: tabular-nums; }
 .socle-cp-avatar { position: relative; display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: var(--cp-round); color: var(--cp-fg); }
@@ -547,13 +548,14 @@
 .socle-cp-main[data-more] { -webkit-mask: linear-gradient(#000 calc(100% - 24px), transparent); mask: linear-gradient(#000 calc(100% - 24px), transparent); }
 .socle-cp-left + .socle-cp-body { margin-top: 8px; }
 .socle-cp-left { margin: 6px 0 0; color: var(--cp-fg-2); font-size: 12.5px; line-height: 17px; }
+.socle-cp-see { margin: 8px 0 0; font-size: 13.5px; line-height: 21px; overflow-wrap: anywhere; user-select: text; }
 .socle-cp-card .socle-cp-x { position: absolute; top: 12px; right: 9px; width: 28px; height: 28px; }
 /* La seule façon d'ouvrir (D-890) : juste avant « Fermer ». */
 .socle-cp-opener { position: absolute; top: 12px; right: 39px; width: 28px; height: 28px; }
 .socle-cp-card[data-opens] .socle-cp-who { padding-inline-end: 56px; }
 
 /* Les réponses, entières : sur une ligne, sinon une par ligne ; puis de petites icônes (D-887, D-891). */
-.socle-cp-request { margin: 8px 0 0; overflow: hidden; color: var(--cp-fg-2); font-size: 13.5px; line-height: 19px; text-overflow: ellipsis; white-space: nowrap; }
+.socle-cp-request { margin: 8px 0 0; color: var(--cp-fg-2); font-size: 13.5px; line-height: 19px; overflow-wrap: anywhere; text-wrap: pretty; }
 .socle-cp-request + .socle-cp-heading { font-size: 14.5px; line-height: 20px; }
 .socle-cp-problem { margin: 0 16px 8px; color: var(--danger-text, var(--danger)); font-size: 13px; line-height: 18px; font-weight: 540; }
 .socle-cp-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; min-height: 30px; padding: 0 12px 12px 16px; }

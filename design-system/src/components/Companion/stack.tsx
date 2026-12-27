@@ -2,17 +2,19 @@
  * La pile de `Companion` (D-878) : une carte par notification, celle de devant entière, les autres derrière. La liste
  * montre tout ; la carte d'un agent montre son plan. Un seul dessin pour tous les genres. Spec : Companion.spec.md.
  * - La carte est un résumé court (D-889) : la demande sur une ligne, le titre, trois lignes. Rien ne se clique dans son
- *   corps, sauf ce qui est une réponse. Une seule façon d'ouvrir : l'icône près de « Fermer » (`canOpen`, D-890).
+ *   corps, sauf une réponse, et le lien d'un contenu à voir (`toSee`, D-901). L'icône près de « Fermer » agrandit la
+ *   carte elle-même (`canOpen`, D-890).
  * - Les réponses sont entières, en une ligne ou une par ligne. Chaque bouton et icône a son info-bulle (`hint`, D-891).
  * - L'app donne les cartes. Celle qui part reste ici le temps de sa sortie, avec « C'est noté » si une réponse le dit.
  */
-import { type CSSProperties, type KeyboardEvent, type ReactNode, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, type ReactNode, Fragment, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Check, ChevronLeft, ChevronRight, File as FileIcon, FileImage, FileSpreadsheet, FileText, ListX, Maximize, Play, X } from "../../icons";
 import { markTone } from "../../lib/logoTone";
 import { useMore } from "../../lib/scrollFit";
 import { type Option, OptionList, pressLetter, Probe } from "./options";
 import { Checkbox } from "../Checkbox/Checkbox";
+import { Link } from "../Link/Link";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { cx } from "../../lib/cx";
 import type { Hue } from "../../lib/hue";
@@ -80,6 +82,12 @@ export interface CompanionCheck {
   excerpt?: readonly CompanionLine[];
 }
 
+/** Un mot du texte qui ouvre un contenu : « maquette », ou le nom de ce contenu. */
+export interface CompanionLink {
+  id: string;
+  label: string;
+}
+
 /** Une carte : qui, quoi, le contenu à sa forme, une ligne de gestes. */
 export interface CompanionCard {
   id: string;
@@ -92,12 +100,16 @@ export interface CompanionCard {
   /** La demande à laquelle la carte répond, en une phrase (D-884) : « Vous avez demandé des icônes sans fond. » */
   request?: string;
   /**
-   * L'icône en haut à droite, « Ouvrir au centre de l'écran » : `onOpen`, ou la touche V (D-890). Absente, elle paraît
+   * L'icône en haut à droite, « Ouvrir au centre de l'écran » : `onOpen`, ou la touche V (D-890). Elle montre cette carte en
+   * plus grand, jamais un autre contenu : lui a son lien, `toSee` (D-901). Absente, elle paraît
    * quand le socle mesure un texte coupé et que la pile a `onOpen`. `false` : jamais.
    */
   canOpen?: boolean;
-  /** Ce qu'il y a à voir au centre, dit en une ligne discrète qui ne se clique pas : « 2 images », « 1 mail ». */
-  toSee?: string;
+  /**
+   * Ce qu'il y a à voir, dit dans le texte (D-901) : « Voici la maquette. », où « maquette » est un lien. `onSee` l'ouvre
+   * au centre ; la touche V ouvre le premier. Des morceaux, dans l'ordre. Un seul texte : une ligne discrète, sans lien.
+   */
+  toSee?: string | readonly (string | CompanionLink)[];
   /** Après `by`, en discret et sans « · » (D-886) : « 1 h 02, avec Camille ». Il prend la place d'`action`. */
   meta?: string;
   /** 440 px de large au lieu de 380 : une liste à cocher, un compte rendu (D-886). */
@@ -165,6 +177,8 @@ export interface CompanionStack {
   onTool?: (card: string, tool: string, file?: string) => void;
   /** Un champ s'ouvre : l'app donne le clavier à la fenêtre. */
   onField?: (card: string) => void;
+  /** Un lien du texte, ou le titre d'une ligne `isLink` : l'app montre ce contenu au centre, à la place de la carte. */
+  onSee?: (card: string, link: string) => void;
   /** L'icône « Ouvrir au centre de l'écran », ou V : l'app montre la carte en entier au centre. */
   onOpen?: (card: string) => void;
 }
@@ -301,6 +315,30 @@ function Columns({ columns }: { columns: NonNullable<CompanionCard["columns"]> }
   );
 }
 
+/** Ce qu'il y a à voir : une phrase, ses liens dedans (D-901). */
+function ToSee({ card, stack }: { card: CompanionCard; stack: CompanionStack }) {
+  const { toSee } = card;
+  if (!toSee?.length) return null;
+  if (typeof toSee === "string") return <p className="socle-cp-left">{toSee}</p>;
+  return (
+    <p className="socle-cp-see">
+      {toSee.map((part, at) =>
+        typeof part === "string" ? (
+          <Fragment key={at}>{part}</Fragment>
+        ) : (
+          <Link key={part.id} onPress={() => stack.onSee?.(card.id, part.id)}>
+            {part.label}
+          </Link>
+        ),
+      )}
+    </p>
+  );
+}
+
+/** Le premier contenu à voir : la touche V l'ouvre quand la carte n'a pas d'icône. */
+const firstLink = ({ toSee, items = [] }: CompanionCard): string | undefined =>
+  (typeof toSee === "string" ? undefined : toSee?.find((part): part is CompanionLink => typeof part !== "string")?.id) ?? items.find((item) => item.isLink)?.id;
+
 /**
  * Le contenu, à sa forme. `isShort` : la carte de la pile, trois lignes au plus de texte, de contenu, de code et de lignes
  * (D-889). Sinon, la liste, le plan d'un agent, une carte « suite » : tout, et le long défile.
@@ -310,6 +348,8 @@ function Content({ card, options, isShort = false, stack, peek }: { card: Compan
   const only = card.files?.length === 1 ? card.files[0] : undefined;
   const lines = card.hasItemChoice ? [] : (card.items ?? []);
   const shown = isShort ? lines.slice(0, LINES) : lines;
+  /** La première ligne comptée : son lien ouvre la suite. */
+  const hidden = lines[shown.length];
   // Ce qui défile se lit au clavier.
   const whole = isShort ? {} : { "data-whole": "", tabIndex: 0 };
   return (
@@ -318,13 +358,15 @@ function Content({ card, options, isShort = false, stack, peek }: { card: Compan
         <ul className="socle-cp-lines">
           {shown.map((item) => (
             <li key={item.id}>
-              <b>{item.title}</b>
+              <b>{item.isLink ? <Link onPress={() => stack.onSee?.(card.id, item.id)}>{item.title}</Link> : item.title}</b>
               {item.detail && <span>{item.detail}</span>}
             </li>
           ))}
         </ul>
       )}
-      {lines.length > shown.length && <p className="socle-cp-left">{m.companionMore(lines.length - shown.length)}</p>}
+      {hidden && (
+        <p className="socle-cp-left">{hidden.isLink ? <Link onPress={() => stack.onSee?.(card.id, hidden.id)}>{m.companionMore(lines.length - shown.length)}</Link> : m.companionMore(lines.length - shown.length)}</p>
+      )}
       {card.text && (
         <div className={cx("socle-cp-body", isShort && "socle-cp-clamp")} {...(card.isWhole ? whole : {})}>
           {card.text}
@@ -336,6 +378,7 @@ function Content({ card, options, isShort = false, stack, peek }: { card: Compan
         </div>
       )}
       {card.code && <code className={cx("socle-cp-code", isShort && "socle-cp-clamp")}>{card.code}</code>}
+      <ToSee card={card} stack={stack} />
       {options.length > 0 && (
         <OptionList
           options={options}
@@ -355,7 +398,6 @@ function Content({ card, options, isShort = false, stack, peek }: { card: Compan
           <FileName file={only} />
         </div>
       )}
-      {card.toSee && <p className="socle-cp-left">{card.toSee}</p>}
       {card.steps && card.steps.length > 0 && <Steps steps={card.steps} />}
       {card.checklist && <Checklist card={card} stack={stack} peek={peek} />}
       {card.columns && card.columns.length > 0 && <Columns columns={card.columns} />}
@@ -593,7 +635,7 @@ function Card({ card, rank, isLeaving, done, stack, onClose, onHeight, isPlan, p
   const options = optionsOf(card, overflows);
   useMore(main, [card.title, card.text, card.items?.length, options.length].join("\n"));
   const lines = card.hasItemChoice ? 0 : (card.items?.length ?? 0);
-  const hasOpener = card.canOpen ?? (stack.onOpen !== undefined && (isCut || (isShort && lines > LINES)));
+  const hasOpener = card.canOpen ?? (stack.onOpen !== undefined && (isCut || (isShort && lines > LINES && !card.items?.some((item) => item.isLink))));
   return (
     <article
       ref={node}
@@ -885,6 +927,12 @@ export const Stack = memo(function Stack({ stack, left, width, wideLeft, wideWid
       if (!tool && key === "v" && (card.canOpen ?? root.current?.querySelector(".socle-cp-card[data-rank='0']:not([data-leaving]) .socle-cp-opener"))) {
         event.preventDefault();
         stack.onOpen?.(card.id);
+        return;
+      }
+      const link = !tool && key === "v" ? firstLink(card) : undefined;
+      if (link !== undefined) {
+        event.preventDefault();
+        stack.onSee?.(card.id, link);
         return;
       }
       if (!tool || card.isBusy) return;

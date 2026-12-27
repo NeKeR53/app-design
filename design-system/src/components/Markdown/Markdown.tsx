@@ -3,7 +3,7 @@
  * Exporté par la sous-entrée `socle-ui/markdown` (D-300) : react-markdown et remark-gfm sont
  * des dépendances facultatives, installées par l'app qui s'en sert.
  */
-import { createContext, Fragment, memo, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { Children, createContext, Fragment, memo, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Code } from "../Code/Code";
@@ -51,27 +51,43 @@ export interface MarkdownSpoken {
 
 const SpokenContext = createContext<MarkdownSpoken | null>(null);
 
-/** Un morceau de la phrase dite : le premier porte le bouton. */
+/** Le premier mot, et la suite : le haut-parleur ne reste jamais seul au bout d'une ligne. */
+function firstWord(children: ReactNode): [ReactNode, ReactNode] {
+  const [first, ...rest] = Children.toArray(children);
+  const cut = typeof first === "string" ? /^\S+/.exec(first)?.[0].length : undefined;
+  return cut === undefined || typeof first !== "string" ? [null, children] : [first.slice(0, cut), [first.slice(cut), ...rest]];
+}
+
+/**
+ * La phrase dite, en étiquette dans sa ligne (D-900) : un contour et de l'air autour du texte. Longue, elle passe à la
+ * ligne en deux étiquettes entières, qui ne se touchent pas : son paragraphe a des lignes plus hautes.
+ */
 function Said({ isFirst, children }: { isFirst: boolean; children: ReactNode }) {
   const m = useMessages();
   const spoken = useContext(SpokenContext);
+  const canReplay = isFirst && spoken?.onReplay !== undefined;
+  const [lead, rest] = canReplay ? firstWord(children) : [null, children];
   return (
     <span
+      data-said=""
       data-speaking={spoken?.isSpeaking || undefined}
-      className="rounded-[5px] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] px-0.5 [box-decoration-break:clone] data-[speaking]:outline data-[speaking]:outline-[1.5px] data-[speaking]:outline-accent motion-safe:data-[speaking]:animate-pulse"
+      className="me-1 rounded-md border border-[color-mix(in_oklab,var(--accent)_32%,transparent)] bg-[color-mix(in_oklab,var(--accent)_8%,transparent)] px-[9px] py-1 [-webkit-box-decoration-break:clone] [box-decoration-break:clone] data-[speaking]:border-accent motion-safe:data-[speaking]:animate-pulse"
     >
-      {isFirst && spoken?.onReplay && (
-        <button
-          type="button"
-          aria-label={m.markdownReplay}
-          title={m.markdownReplay}
-          onClick={spoken.onReplay}
-          className={cx("mr-1 inline-grid size-[1.25em] cursor-pointer place-items-center rounded-[4px] border-0 bg-transparent p-0 align-[-0.2em] text-accent", nativeFocusRing)}
-        >
-          <Volume2 aria-hidden className="size-[0.95em]" />
-        </button>
+      {canReplay && (
+        <span className="whitespace-nowrap">
+          <button
+            type="button"
+            aria-label={m.markdownReplay}
+            title={m.markdownReplay}
+            onClick={spoken.onReplay}
+            className={cx("me-1.5 inline-grid size-[1.25em] cursor-pointer place-items-center rounded-[4px] border-0 bg-transparent p-0 align-[-0.22em] text-accent", nativeFocusRing)}
+          >
+            <Volume2 aria-hidden className="size-[0.95em]" />
+          </button>
+          {lead}
+        </span>
       )}
-      {children}
+      {rest}
     </span>
   );
 }
@@ -97,6 +113,12 @@ const textOf = (node: HastNode | undefined): string =>
 /** Le nœud contient une image avec une adresse : avec `renderImage`, l'app la rend, en bloc le plus souvent (D-494). */
 const hasImage = (node: HastNode | undefined): boolean =>
   !!node && ((node.tagName === "img" && typeof node.properties?.src === "string" && node.properties.src !== "") || (node.children ?? []).some(hasImage));
+
+/** La phrase dite est dans cette ligne (D-900), dans un gras ou un lien compris. */
+const holdsSaid = (node: HastNode | undefined): boolean =>
+  (node?.children ?? []).some((child) => child.properties?.["data-said"] !== undefined || (["strong", "em", "del", "a"].includes(child.tagName ?? "") && holdsSaid(child)));
+/** Ses lignes sont plus hautes : deux morceaux d'étiquette ne se touchent pas. */
+const SAID_LINES = "leading-[2.15]";
 
 /** Bloc de code avec « Copier le bloc » (D-304). */
 function CodeBlock({ text }: { text: string }) {
@@ -164,7 +186,7 @@ function heading(depth: number) {
  */
 function Paragraph({ children: content, node }: { children?: ReactNode; node?: unknown }) {
   const { renderImage } = useContext(RenderingContext);
-  return renderImage && hasImage(node as HastNode | undefined) ? <div className="m-0 mb-3">{content}</div> : <p className="m-0 mb-3">{content}</p>;
+  return renderImage && hasImage(node as HastNode | undefined) ? <div className="m-0 mb-3">{content}</div> : <p className={cx("m-0 mb-3", holdsSaid(node as HastNode | undefined) && SAID_LINES)}>{content}</p>;
 }
 
 function Pre({ node }: { node?: unknown }) {
@@ -257,7 +279,7 @@ const components: Components = {
     const task = String(className ?? "").includes("task-list-item");
     const input = task ? (node as HastNode | undefined)?.children?.find((c) => c.tagName === "input") : undefined;
     const done = Boolean(input?.properties?.checked);
-    return <li className={cx("my-0.5 [&>p]:mb-1", task && "relative list-none pl-[22px]", done && "text-fg-2")}>{content}</li>;
+    return <li className={cx("my-0.5 [&>p]:mb-1", task && "relative list-none pl-[22px]", done && "text-fg-2", holdsSaid(node as HastNode | undefined) && SAID_LINES)}>{content}</li>;
   },
   input: TaskBox,
   table: Table,

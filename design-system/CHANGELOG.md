@@ -2,6 +2,23 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
+## [9.22.0] — 2026-12-27
+
+`Companion` est expérimental : le nouveau rangement par défaut tient dans une version mineure.
+
+### Changé
+- `Companion` : les agents gardent le même rangement avec ou sans pile. Sans place dans la barre, ils sont sur une ligne juste à côté, et non plus en arcs (D-898).
+
+- `Markdown`, `spoken` : la phrase dite est une étiquette dans sa ligne, avec un contour et de l'espace (D-900).
+- `Companion`, `toSee` : des morceaux de texte et des liens, à la place d'une ligne muette ; un seul texte marche toujours (D-901).
+
+### Corrigé
+- `Companion`, carte : le sujet et la demande ne sont plus coupés (D-899).
+
+### Ajouté
+- `Companion` : `agentsLayout`, `"line"` (défaut) ou `"arc"`. Type `CompanionAgentsLayout`.
+- `CompanionStack.onSee`, `CompanionItem.isLink`, type `CompanionLink`.
+
 ## [9.21.1] — 2026-12-27
 
 ### Corrigé

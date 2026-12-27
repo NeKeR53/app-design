@@ -38,6 +38,9 @@ import { type CompanionSheet, Sheet } from "./sheets";
 import { type CompanionStack, NAV, NAV_PAD, Stack, StackNav } from "./stack";
 import { Tuxedo } from "./Tuxedo";
 
+/** Les agents sur une ligne, ou en arcs autour de l'icône (D-898). */
+export type CompanionAgentsLayout = "line" | "arc";
+
 /** Où est l'icône de l'assistant dans la fenêtre, en px CSS. L'app la lit au système. */
 export interface CompanionPlace {
   /** `inline` : le texte se déroule dans la barre du système. `outside` : au-dessus d'elle, ou dessous. */
@@ -91,6 +94,8 @@ export interface CompanionItem {
   number?: number;
   /** Info-bulle d'un choix. Sans elle, le titre. */
   hint?: string;
+  /** Un contenu à voir : son titre est un lien, `onSee` l'ouvre au centre (D-901). */
+  isLink?: boolean;
 }
 
 /** Annulation d'une action déjà faite ; l'app tient le minuteur. */
@@ -244,6 +249,11 @@ export interface CompanionProps {
    * pas son départ. L'étiquette d'un agent s'en va (D-865).
    */
   isPointerAway?: boolean;
+  /**
+   * Comment se rangent les agents (D-898), au choix de l'utilisateur, avec ou sans pile : `line`, sur une ligne, dans la
+   * barre ou juste à côté ; `arc`, autour de l'icône, la pile après eux. Chez lui dans la barre : toujours une ligne.
+   */
+  agentsLayout?: CompanionAgentsLayout;
   /** La scène est vide : la dernière animation est finie. */
   onRest?: () => void;
   /** Rend l'état final, sans animation : captures et impressions. */
@@ -495,17 +505,18 @@ type PillState = Extract<CompanionState, { kind: "listening" | "typing" | "sayin
 type LinePlace = CompanionPlace & { step?: number };
 
 /**
- * La place des agents (D-732) : sur une ligne, dans la pastille, s'ils tiennent tous dans la barre ; sinon en arcs
- * autour de l'icône. `w` : largeur de la pastille, sur une ligne.
+ * La place des agents (D-898), selon le choix de l'app : `line`, sur une ligne à gauche du visage ; `arc`, autour de
+ * l'icône. `isInline` : la ligne tient dans la barre ; sinon la scène la pose à côté d'elle (`rowPlace`). `w` : largeur de
+ * la pastille.
  */
-export function agentSpots(place: CompanionPlace, count: number): { isInline: boolean; d: number; w: number; spots: { x: number; y: number }[] } {
+export function agentSpots(place: CompanionPlace, count: number, layout: CompanionAgentsLayout = "line"): { isInline: boolean; d: number; w: number; spots: { x: number; y: number }[] } {
   const { x, y, side, room, width } = place;
   const { agent, h } = metricsOf(place);
   const step = place.home?.step ?? (place as LinePlace).step ?? agent + 13;
   // Le contour épouse les avatars : même marge autour du premier agent et du visage.
   const w = count * step + h;
-  if (place.layout === "inline" && w - h / 2 <= room)
-    return { isInline: true, d: agent, w, spots: Array.from({ length: count }, (_, i) => ({ x: snap(x) - (count - i) * step, y })) };
+  if (layout === "line")
+    return { isInline: place.layout === "inline" && w - h / 2 <= room, d: agent, w, spots: Array.from({ length: count }, (_, i) => ({ x: snap(x) - (count - i) * step, y })) };
   const d = 38;
   const dir = side === "top" ? 1 : -1;
   const spots: { x: number; y: number }[] = [];
@@ -901,7 +912,7 @@ function HomeFace({ name, place, face, isWorking, count, isCovered, onFace }: { 
 type Agents = Extract<CompanionState, { kind: "agents" }>;
 
 /** Les agents, et la phrase de l'un d'eux : elle passe de l'un à l'autre, puis suit la souris et le clavier. */
-function AgentRow({ place, state, isCovered, isPointerAway, chosen, isQuiet, onShape }: { place: CompanionPlace; state: Agents; isCovered: boolean; isPointerAway: boolean; chosen: string | undefined; isQuiet: boolean; onShape: () => void }) {
+function AgentRow({ place, layout, state, isCovered, isPointerAway, chosen, isQuiet, onShape }: { place: CompanionPlace; layout: CompanionAgentsLayout; state: Agents; isCovered: boolean; isPointerAway: boolean; chosen: string | undefined; isQuiet: boolean; onShape: () => void }) {
   const m = useMessages();
   const press = useDoublePress(state.onAgent, state.onAgentOpen);
   const { agents } = state;
@@ -941,15 +952,15 @@ function AgentRow({ place, state, isCovered, isPointerAway, chosen, isQuiet, onS
     leave();
     return stay;
   }, [isPointerAway, leave, stay]);
-  const { isInline, d, spots } = agentSpots(place, agents.length);
+  const isLine = layout === "line";
+  const { d, spots } = agentSpots(place, agents.length, layout);
   // La pile est ouverte juste au-dessus : aucune étiquette sur elle. Le nom reste dans le bouton et sa bulle d'aide.
   const said = isCovered || isQuiet ? undefined : (agents.find((agent) => agent.id === pointed) ?? agents.find((agent) => agent.id === focused));
   const saidId = said?.id;
   const index = agents.findIndex((agent) => agent.id === saidId);
   const top = place.side === "top";
-  const spot = spots[index];
   // En arcs, la phrase se pose au-delà du dernier agent.
-  const anchor = isInline ? spot : { x: place.x, y: top ? Math.max(...spots.map((s) => s.y)) : Math.min(...spots.map((s) => s.y)) };
+  const anchor = isLine ? spots[index] : { x: place.x, y: top ? Math.max(...spots.map((s) => s.y)) : Math.min(...spots.map((s) => s.y)) };
   const ax = anchor?.x ?? place.x;
   const { width } = place;
   // biome-ignore lint/correctness/useExhaustiveDependencies: un autre agent change la largeur mesurée ; sans agent, l'étiquette part.
@@ -989,7 +1000,7 @@ function AgentRow({ place, state, isCovered, isPointerAway, chosen, isQuiet, onS
             data-logo={agent.logo ? "" : undefined}
             data-rested={!agent.isWorking || undefined}
             data-speaks={agent.id === saidId || undefined}
-            data-free={isInline ? undefined : ""}
+            data-free={isLine ? undefined : ""}
             data-home={place.home ? "" : undefined}
             data-leaving={isCovered || undefined}
             onFocus={(event) => setFocused(event.target.matches(":focus-visible") ? agent.id : null)}
@@ -1005,7 +1016,7 @@ function AgentRow({ place, state, isCovered, isPointerAway, chosen, isQuiet, onS
                 height: d,
                 "--fx": `${place.x - at.x}px`,
                 "--fy": `${place.y - at.y}px`,
-                animationDelay: `${((isInline ? agents.length - i - 1 : i) * 0.06).toFixed(2)}s`,
+                animationDelay: `${((isLine ? agents.length - i - 1 : i) * 0.06).toFixed(2)}s`,
               } as CSSProperties
             }
           >
@@ -1017,7 +1028,7 @@ function AgentRow({ place, state, isCovered, isPointerAway, chosen, isQuiet, onS
         <div
           ref={caption}
           data-cp-area=""
-          data-pointed={isInline || undefined}
+          data-pointed={isLine || undefined}
           className="socle-cp-caption"
           style={{ top: top ? anchor.y + d / 2 + 12 : anchor.y - d / 2 - 12 - 30 }}
           onBlur={() => setFocused(null)}
@@ -1036,7 +1047,7 @@ function AgentRow({ place, state, isCovered, isPointerAway, chosen, isQuiet, onS
 const isPill = (state: CompanionState): state is PillState =>
   state.kind === "listening" || state.kind === "typing" || state.kind === "saying" || state.kind === "agents";
 
-function CompanionView({ name, place: found, state, recording, face, isWorking = false, team, stack, count: waiting = 0, onFace, onFaceOpen, onFaceMenu, onTool, onDismiss, onAreas, onRest, isStill = false, isPointerAway = false }: CompanionProps) {
+function CompanionView({ name, place: found, state, recording, face, isWorking = false, team, stack, count: waiting = 0, onFace, onFaceOpen, onFaceMenu, onTool, onDismiss, onAreas, onRest, isStill = false, isPointerAway = false, agentsLayout = "line" }: CompanionProps) {
   const stage = useRef<HTMLElement>(null);
   const isRecording = recording !== undefined;
   const count = team?.agents.length ?? 0;
@@ -1064,11 +1075,14 @@ function CompanionView({ name, place: found, state, recording, face, isWorking =
   // La dernière phrase, tant qu'elle rentre dans l'icône ; la dernière demande, tant que son geste joue.
   const [lastPill, setLastPill] = useState<PillState | null>(null);
   const [lastAsk, setLastAsk] = useState<Asking | null>(null);
+  // Combien d'agents en arcs : la pile garde sa place après eux.
+  const [arcCrew, setArcCrew] = useState(0);
   const [isGone, setGone] = useState(false);
   const [seen, setSeen] = useState<CompanionState | null>(null);
   if (seen !== state) {
     setSeen(state);
     if (isPill(state)) setLastPill(state);
+    if (state.kind === "agents") setArcCrew(state.agents.length);
     if (state.kind === "asking") {
       setLastAsk(state);
       setPlayed(null);
@@ -1080,7 +1094,10 @@ function CompanionView({ name, place: found, state, recording, face, isWorking =
   // Chez lui dans la barre, son équipe y a toujours sa place : l'app l'a comptée.
   const barPlace = useMemo((): CompanionPlace => (place.home ? { ...place, layout: "inline", room: Number.MAX_SAFE_INTEGER } : place), [place]);
   const isHome = Boolean(place.home);
-  const isRow = agents ? agentSpots(barPlace, agents.agents.length).isInline : true;
+  // Chez lui dans la barre, son équipe est dans la barre : toujours une ligne.
+  const layout = isHome ? "line" : agentsLayout;
+  const isArc = layout === "arc";
+  const isRow = agents ? !isArc && agentSpots(barPlace, agents.agents.length).isInline : true;
   const pillOpen = Boolean(shown && isRow);
   // Ouverte dans la barre, la pastille prend la place de l'équipe.
   const isCovered = pillOpen && !agents && place.layout === "inline";
@@ -1092,18 +1109,20 @@ function CompanionView({ name, place: found, state, recording, face, isWorking =
   const waits = stack?.cards.length ?? 0;
   const hasNav = isStacked && waits > 0;
   const [navSizes, setNavSizes] = useState<Record<keyof typeof NAV, number>>(NAV);
-  const isLifted = agents !== null && isStacked && !isHome && !isRow;
-  const crew = agents?.agents.length ?? 0;
-  // Sans place dans la barre, les agents quittent leur arc : une ligne sous la pile, comme dans la barre. Le compte y est
-  // toujours, entier : c'est l'écart entre les agents qui se resserre.
+  const isLifted = agents !== null && !isHome && !isArc && !isRow;
+  // La ligne qui se referme garde sa place jusqu'au bout.
+  const crew = (agents ?? (lastPill?.kind === "agents" ? lastPill : null))?.agents.length ?? 0;
+  const isApart = crew > 0 && !isHome && !isArc && !agentSpots(barPlace, crew).isInline;
+  // Sans place dans la barre, la même ligne se pose à côté d'elle, avec ou sans pile (D-898). La place du compte y est
+  // gardée d'avance : une pile qui arrive ou part ne déplace aucun agent. Nombreux, ils se serrent.
   const rowPlace = useMemo((): LinePlace => {
-    if (!isLifted) return barPlace;
+    if (!isApart) return barPlace;
     const { h, agent } = metricsOf({ ...barPlace, layout: "inline" });
-    const lift = barPlace.bar / 2 + STACK.gap + h / 2;
+    const away = barPlace.bar + STACK.gap + h / 2 - icon.bar / 2;
     const room = barPlace.x - EDGE;
-    const left = room - h / 2 - (waits === 0 ? 0 : waits < 2 ? navSizes.single : navSizes.tight);
-    return { ...barPlace, layout: "inline", room, step: Math.min(agent + 13, left / crew), y: barPlace.y + (barPlace.side === "top" ? lift : -lift) };
-  }, [barPlace, isLifted, crew, waits, navSizes]);
+    const left = room - h / 2 - Math.max(NAV.tight, navSizes.tight, navSizes.single);
+    return { ...barPlace, layout: "inline", room, step: Math.min(agent + 13, left / crew), y: icon.y + (barPlace.side === "top" ? away : -away) };
+  }, [barPlace, icon, isApart, crew, navSizes]);
   const isLine = pillOpen || isLifted;
   // Ce qui reste à gauche des agents : la pastille dépasse l'icône de la moitié de sa hauteur.
   const spare = (isLifted ? rowPlace : place).room + metricsOf(rowPlace).h / 2 - agentSpots(rowPlace, crew).w;
@@ -1117,8 +1136,11 @@ function CompanionView({ name, place: found, state, recording, face, isWorking =
   }, [form]);
   const isOutside = place.layout === "outside";
   const hasStrip = hasNav && navWidth === 0 && (isHome ? waits > 1 && !(pillOpen && isOutside) : agents !== null);
+  // En arcs, la pile et son compte se posent après le dernier arc ; ils y restent quand il parle.
+  const reach = useMemo(() => (isArc && arcCrew > 0 ? Math.max(...agentSpots(place, arcCrew, "arc").spots.map((s) => Math.abs(s.y - icon.y))) + icon.bar / 2 + 24 : 0), [isArc, arcCrew, place, icon]);
+  const bar = Math.max(place.bar, Math.ceil(reach));
   // Selon la place, pas selon ce qu'il dit : la pile ne bouge pas quand il parle. Un compte sorti de la barre a sa ligne.
-  const stackBar = place.bar + STACK.gap + (isOutside || isLifted || hasStrip || (isHome && waits > 1) ? STACK.line : 0);
+  const stackBar = bar + STACK.gap + (isOutside || isLifted || isArc || hasStrip || (isHome && waits > 1) ? STACK.line : 0);
   const stackWidth = Math.min(STACK.width, place.width - 2 * EDGE);
   const stackLeft = Math.max(EDGE, Math.min(snap(place.x - stackWidth / 2), place.width - EDGE - stackWidth));
   const wideWidth = Math.min(STACK.wide, place.width - 2 * EDGE);
@@ -1225,12 +1247,12 @@ function CompanionView({ name, place: found, state, recording, face, isWorking =
       {(asked || gesture) && (
         <Ask key={asked?.id ?? gesture?.id} place={place} state={asked} gesture={gesture} isStill={isStill} onPlayed={onPlayed} />
       )}
-      {row && <AgentRow place={rowPlace} state={row} isCovered={isCovered} isPointerAway={isPointerAway} chosen={isStacked ? stack?.agent?.id : undefined} isQuiet={isStacked} onShape={measure} />}
+      {row && <AgentRow place={rowPlace} layout={layout} state={row} isCovered={isCovered} isPointerAway={isPointerAway} chosen={isStacked ? stack?.agent?.id : undefined} isQuiet={isStacked} onShape={measure} />}
       {stack && !(isRest && isGone) && (
         <Stack stack={stack} left={stackLeft} width={stackWidth} wideLeft={wideLeft} wideWidth={wideWidth} room={`calc(100cqh - ${stackBar + EDGE}px)`} edge={place.side === "top" ? { top: stackBar } : { bottom: stackBar }} originX={place.x} side={place.side} isStill={isStill || gesture !== null} onShown={measure} />
       )}
       {stack && hasStrip && (
-        <div data-cp-area="" className="socle-cp-strip" style={{ right: place.width - stackLeft - stackWidth, height: STACK.strip, ...(place.side === "top" ? { top: place.bar + STACK.gap } : { bottom: place.bar + STACK.gap }) }}>
+        <div data-cp-area="" className="socle-cp-strip" style={{ right: place.width - stackLeft - stackWidth, height: STACK.strip, ...(place.side === "top" ? { top: bar + STACK.gap } : { bottom: bar + STACK.gap }) }}>
           <StackNav stack={stack} />
         </div>
       )}

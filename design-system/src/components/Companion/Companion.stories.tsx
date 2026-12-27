@@ -552,9 +552,9 @@ export const AgentsSansChoix: Story = {
   },
 };
 
-/** Au-dessus de la barre : quatre agents sur un arc, autour de l'icône. */
-export const AgentsAuDessus: Story = {
-  args: { place: above, state: { kind: "agents", agents } },
+/** En arc, au choix de l'utilisateur : quatre agents autour de l'icône. */
+export const AgentsEnArc: Story = {
+  args: { place: above, agentsLayout: "arc", state: { kind: "agents", agents } },
   play: async ({ canvasElement }) => {
     await settled(canvasElement);
     await expect(canvasElement.querySelectorAll(".socle-cp-agent[data-free]")).toHaveLength(4);
@@ -566,13 +566,13 @@ export const AgentsAuDessus: Story = {
     await expect(canvasElement.querySelector(".socle-cp-pill")).not.toBeVisible();
   },
 };
-/** Trop d'agents pour la barre : des arcs autour de l'icône. Tous visibles, aucun ne se touche, aucun ne sort. */
-export const BeaucoupDAgents: Story = {
-  args: { state: { kind: "agents", agents: Array.from({ length: 17 }, (_, i): CompanionAgent => ({ ...(agents[i % 4] as CompanionAgent), id: `a${i}`, name: `Agent ${i + 1}` })) } },
+/** Beaucoup d'agents en arcs : tous visibles, aucun ne se touche, aucun ne sort. */
+export const BeaucoupDAgentsEnArc: Story = {
+  args: { agentsLayout: "arc", state: { kind: "agents", agents: Array.from({ length: 17 }, (_, i): CompanionAgent => ({ ...(agents[i % 4] as CompanionAgent), id: `a${i}`, name: `Agent ${i + 1}` })) } },
   play: async ({ canvasElement, args }) => {
     await settled(canvasElement);
     await expect(canvasElement.querySelectorAll(".socle-cp-agent")).toHaveLength(17);
-    const { isInline, spots, d } = agentSpots(args.place, 17);
+    const { isInline, spots, d } = agentSpots(args.place, 17, "arc");
     await expect(isInline).toBe(false);
     for (const [i, a] of spots.entries()) {
       await expect(a.x + d / 2).toBeLessThan(args.place.width);
@@ -846,7 +846,7 @@ const planCard: CompanionCard = {
   answers: [{ id: "talk", label: "Lui parler…", hasField: true }], field: { label: "Parler à Mails" },
   tools: [{ id: "stop", label: "Arrêter", icon: <Square /> }, { id: "open", label: "Ouvrir la conversation", icon: <MessageCircle /> }],
 };
-const calls = { onAnswer: fn(), onReply: fn(), onTool: fn(), onClose: fn(), onCloseAll: fn(), onField: fn(), onOpen: fn(), onAgentOpen: fn() };
+const calls = { onAnswer: fn(), onReply: fn(), onTool: fn(), onClose: fn(), onCloseAll: fn(), onField: fn(), onOpen: fn(), onSee: fn(), onAgentOpen: fn() };
 /** L'app en petit : elle tient les cartes et ce qui est ouvert. */
 function PileDemo({ first = cards, crew = agents, isList: listed = false, startsOpen = true, height, ...props }: ComponentProps<typeof Companion> & { height?: number; first?: readonly CompanionCard[]; crew?: readonly CompanionAgent[]; isList?: boolean; startsOpen?: boolean }) {
   const [left, setLeft] = useState(first);
@@ -870,7 +870,7 @@ function PileDemo({ first = cards, crew = agents, isList: listed = false, starts
     onCloseAll: () => { calls.onCloseAll(); setOpen(false); },
     onAnswer: (card, answer) => { calls.onAnswer(card, answer); drop(card); },
     onReply: (card, answer, text) => { calls.onReply(card, answer, text); if (card !== planCard.id) drop(card); },
-    onTool: calls.onTool, onField: calls.onField, onOpen: calls.onOpen,
+    onTool: calls.onTool, onField: calls.onField, onOpen: calls.onOpen, onSee: calls.onSee,
   };
   const row = { agents: crew, onAgent: (id: string) => { setOpen(true); setAgent(agent === id ? null : id); }, onAgentOpen: (id: string) => { calls.onAgentOpen(id); setAgent(null); } };
   const isHome = Boolean(props.place.home);
@@ -983,31 +983,38 @@ const judged: CompanionCard = {
   id: "icons", by: "Builder", subject: "Icônes des agents", time: "2 min", hue: "violet", icon: <Wrench />,
   request: "Vous avez demandé des icônes sans fond, toutes de la même taille.",
   title: "Ces icônes vous vont ?",
-  toSee: "2 images",
-  canOpen: true,
+  toSee: ["Voici les maquettes : ", { id: "a", label: "A · Encadré" }, ", ", { id: "b", label: "B · Message vocal" }, "."],
   answers: [
     { id: "ok", label: "OK", hint: "Garde ces icônes", isPrimary: true },
     { id: "note", label: "Ajouter une note", hint: "Écrit une note à Builder, sans valider", hasField: true },
   ],
   field: { label: "Votre note", placeholder: "Votre note" },
 };
-/** Une carte à juger (D-890) : la demande, la question, « 2 images », OK, la note. Seule l'icône ouvre au centre. */
+/** Une carte à juger (D-901) : la demande, la question, un lien par maquette, OK, la note. Pas d'icône : rien à agrandir. */
 export const PileAJuger: Story = {
   ...pile({ first: [judged] }),
   play: async ({ canvasElement }) => {
     await settled(canvasElement);
     calls.onReply.mockClear();
     calls.onOpen.mockClear();
+    calls.onSee.mockClear();
     const front = () => within(frontOf(canvasElement));
-    await expect(front().getByText("2 images")).toBeVisible();
-    // Un clic sur le corps n'ouvre rien ; pas d'aperçu, pas de « Ouvrir » ni de « Tout voir ».
-    await userEvent.click(front().getByText("2 images"));
+    // Un clic sur le corps n'ouvre rien ; ni icône, ni « Ouvrir », ni « Tout voir ».
     await userEvent.click(front().getByText("Ces icônes vous vont ?"));
+    await expect(calls.onSee).not.toHaveBeenCalled();
+    await expect(front().queryByRole("button", { name: /Tout voir|^Ouvrir/ })).toBeNull();
+    const link = front().getByRole("button", { name: "B · Message vocal" });
+    await expect(getComputedStyle(link).textDecorationLine).toBe("underline");
+    await userEvent.click(link);
+    await expect(calls.onSee).toHaveBeenLastCalledWith("icons", "b");
+    // Au clavier : Entrée sur le lien, V pour le premier.
+    front().getByRole("button", { name: "A · Encadré" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(calls.onSee).toHaveBeenLastCalledWith("icons", "a");
+    calls.onSee.mockClear();
+    await userEvent.keyboard("v");
+    await expect(calls.onSee).toHaveBeenCalledWith("icons", "a");
     await expect(calls.onOpen).not.toHaveBeenCalled();
-    await expect(front().queryByRole("button", { name: /Tout voir|^Ouvrir$/ })).toBeNull();
-    await userEvent.click(front().getByRole("button", { name: "Ouvrir au centre de l'écran" }));
-    await expect(calls.onOpen).toHaveBeenCalledOnce();
-    await expect(calls.onOpen).toHaveBeenCalledWith("icons");
     // Échap ferme le champ et garde le texte.
     await userEvent.click(front().getByRole("button", { name: "Ajouter une note" }));
     await userEvent.type(front().getByRole("textbox", { name: "Votre note" }), "Plus petites{Escape}");
@@ -1016,6 +1023,29 @@ export const PileAJuger: Story = {
     await userEvent.type(front().getByRole("textbox", { name: "Votre note" }), "{Enter}");
     await expect(calls.onReply).toHaveBeenCalledOnce();
     await expect(calls.onReply).toHaveBeenCalledWith("icons", "note", "Plus petites");
+  },
+};
+/** Un seul contenu (D-901) : le mot du texte est le lien. */
+export const PileUnContenu: Story = {
+  ...pile({ first: [{ ...judged, toSee: ["Voici la ", { id: "m", label: "maquette" }, "."] }] }),
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    await expect(frontOf(canvasElement)).toHaveTextContent("Voici la maquette.");
+    await userEvent.click(within(frontOf(canvasElement)).getByRole("button", { name: "maquette" }));
+    await expect(calls.onSee).toHaveBeenLastCalledWith("icons", "m");
+  },
+};
+/** Des lignes à lire (D-901) : le titre de chacune est un lien, et la suite aussi. Le texte coupé garde son icône. */
+export const PileLignesEnLiens: Story = {
+  ...pile({ first: [{ id: "mails", by: "Mails", icon: <FileText />, title: "Quatre mails attendent", items: ["Paul Martin", "Léa Roux", "Agence Vega", "Mairie"].map((title, at) => ({ id: `m${at}`, title, detail: "Devis de la toiture", isLink: true })), answers: [{ id: "ok", label: "Vu" }] }] }),
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const front = within(frontOf(canvasElement));
+    await expect(front.queryByRole("button", { name: "Ouvrir au centre de l'écran" })).toBeNull();
+    await userEvent.click(front.getByRole("button", { name: "Léa Roux" }));
+    await expect(calls.onSee).toHaveBeenLastCalledWith("mails", "m1");
+    await userEvent.click(front.getByRole("button", { name: "+ 1 autre" }));
+    await expect(calls.onSee).toHaveBeenLastCalledWith("mails", "m3");
   },
 };
 /** Un envoi raté : la carte reste, le dit, et garde la note. */
@@ -1348,6 +1378,79 @@ export const PileFouleBarrePleineMac: Story = crowded({ ...macScene, room: 200 }
 export const PileBeaucoupDAgentsHorsBarre: Story = crowded({ ...winScene, layout: "outside", room: 0 }, 9, 12);
 export const PileFouleHorsBarre: Story = crowded({ ...winScene, layout: "outside", room: 0 }, 16, 128);
 
+/**
+ * Le Mac de l'utilisateur : dix agents, 237 px entre l'encoche et l'icône. Un seul rangement (D-898) : la pile arrive et
+ * part, aucun agent ne bouge.
+ */
+const notch: CompanionPlace = { ...mac, x: 460, room: 237.5, width: 700 };
+const crewSpots = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>(".socle-cp-agent")].map((agent) => `${agent.style.left} ${agent.style.top} ${agent.style.width}`);
+const steady = (place: CompanionPlace, count: number, layout: "line" | "arc"): Story => ({
+  args: { place, agentsLayout: layout },
+  render: function Render(args) {
+    const [isOpen, setOpen] = useState(false);
+    const stack: CompanionStack = { cards: [merge], isOpen, front: merge.id, onFront: fn(), onClose: fn(), onCloseAll: fn(), onAnswer: fn(), onTool: fn(), onOpen: fn() };
+    return (
+      <>
+        <Desk place={place}>
+          <Companion {...args} stack={stack} state={{ kind: "agents", agents: crowd(count), onAgent: calls.onAgentOpen, onAgentTool: calls.onTool }} />
+        </Desk>
+        <button type="button" onClick={() => setOpen(!isOpen)}>Pile</button>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const before = crewSpots(canvasElement);
+    await expect(before).toHaveLength(count);
+    const isRow = new Set(before.map((spot) => spot.split(" ")[1])).size === 1;
+    await expect(isRow).toBe(layout === "line");
+    // Le nom et « Arrêter » viennent comme dans la barre, sans pile.
+    const moveTo = mouse();
+    const [first, second] = [...canvasElement.querySelectorAll<HTMLElement>(".socle-cp-agent")];
+    await moveTo(first as HTMLElement, 1);
+    await moveTo(first as HTMLElement, 2);
+    await waitFor(() => expect(captionOf(canvasElement)?.textContent).toContain("Agent 1"));
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Arrêter" }));
+    await expect(calls.onTool).toHaveBeenLastCalledWith("a0", "stop");
+    await userEvent.click(second as HTMLElement);
+    await expect(calls.onAgentOpen).toHaveBeenLastCalledWith("a1");
+    const toggle = within(canvasElement).getByText("Pile");
+    toggle.click();
+    await waitFor(() => expect(frontOf(canvasElement)).not.toBeNull());
+    await settled(canvasElement);
+    await expect(crewSpots(canvasElement)).toEqual(before);
+    // Rien ne se couvre : les agents, le compte, la carte.
+    const nav = boxOf(canvasElement.querySelector(".socle-cp-nav") as HTMLElement);
+    const card = boxOf(frontOf(canvasElement));
+    const isTop = place.side === "top";
+    for (const agent of [...canvasElement.querySelectorAll(".socle-cp-agent")].map(boxOf)) {
+      await expect(isTop ? agent.bottom <= card.y : agent.y >= card.bottom).toBe(true);
+      await expect(agent.x >= nav.right || agent.right <= nav.x || agent.y >= nav.bottom || agent.bottom <= nav.y).toBe(true);
+    }
+    toggle.click();
+    await settled(canvasElement);
+    await expect(crewSpots(canvasElement)).toEqual(before);
+  },
+});
+export const AgentsEnLigneSansPlace: Story = steady(notch, 10, "line");
+export const AgentsEnLigneNombreux: Story = steady(notch, 18, "line");
+export const AgentsEnLigneHorsBarre: Story = steady({ ...winScene, layout: "outside", room: 0 }, 10, "line");
+export const AgentsEnArcEtPile: Story = steady(notch, 10, "arc");
+export const AgentsEnArcEtPileWindows: Story = steady(winScene, 10, "arc");
+/** Le sujet et la demande de la carte se lisent en entier (D-899). */
+export const PileTextesEntiers: Story = {
+  ...pile({ place: notch, first: [{ ...merge, by: "T3 Code", subject: "Deux affichages différents des icônes d’agents", request: "Vous avez demandé une image des deux affichages des agents, une explication, puis une seule façon de les montrer." }] }),
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    for (const selector of [".socle-cp-who > span:nth-child(2)", ".socle-cp-request"]) {
+      const text = frontOf(canvasElement).querySelector(selector) as HTMLElement;
+      await expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
+      await expect(text.scrollHeight).toBeLessThanOrEqual(text.clientHeight + 1);
+      await expect(getComputedStyle(text).whiteSpace).toBe("normal");
+    }
+  },
+};
+
 /** Chez lui dans la barre : son visage porte le nombre ; ouverte, la pile a sa ligne à elle. */
 export const PileChezLui: Story = {
   ...pile({ place: home, startsOpen: false }),
@@ -1417,7 +1520,7 @@ export const PileEcranBas: Story = {
 };
 /** L'info-bulle dit ce que fait le bouton, au survol et au clavier ; jamais coupée par la carte. */
 export const PileInfoBulles: Story = {
-  ...pile({ first: [judged] }),
+  ...pile({ first: [{ ...judged, canOpen: true }] }),
   play: async ({ canvasElement }) => {
     await settled(canvasElement);
     const body = within(canvasElement.ownerDocument.body);

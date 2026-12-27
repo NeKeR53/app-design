@@ -232,7 +232,7 @@ Une app qui a une icône près de l'heure utilise `Companion` à la place de la 
 | Écouter, écrire, dire une phrase | Dans la barre du système, à gauche de l'icône ; sans place, à côté de la barre | `Companion` : `listening`, `typing`, `saying` |
 | Demander un accord ou un choix, montrer une réponse longue | Bulle près de l'icône, réponses hors du cadre (D-730) | `Companion` : `asking` |
 | Montrer que c'est parti | Un des six gestes, sur l'objet de la demande (D-731) | `Companion` : `gesture` |
-| Montrer les agents | Sur une ligne, dans la barre ; sans place, en arc autour de l'icône (D-732) | `Companion` : `agents` |
+| Montrer les agents | Sur une ligne, dans la barre ou juste à côté ; en arc autour de l'icône si l'utilisateur l'a choisi (D-898) | `Companion` : `agents` |
 | Dire que le son s'enregistre | Un signe permanent près de l'icône : arrêter, durée, onde ; à côté de tout le reste (D-861) | `Companion` avec `recording` |
 | Montrer un contenu en grand | Calque plein écran | `PreviewOverlay` |
 
