@@ -10,9 +10,10 @@ Versions selon semver (règle 6 du skill design) : une nouvelle option facultati
 - `Companion`, pile : la carte est un résumé court (D-889). Les réponses sont entières, en une ligne ou une par ligne, avec un contour (D-891).
 - `PreviewOverlay` avec `ask` : une seule fenêtre, le titre et la croix, le contenu qui défile, la barre d'actions (D-892).
 - `Companion` : la dictée et la saisie tiennent en cinq lignes (D-893). « Voir en grand » devient « Ouvrir au centre de l'écran » (message `companionOpen`).
+- À juger : le titre est la question, en entier ; les boutons sont tous sur une ligne ou tous empilés ; un fondu dit ce qui continue (D-894).
 
 ### Ajouté
-- `CompanionCard` : `canOpen`, `toSee`. `hint` sur `CompanionAnswer`, `CompanionTool` et `CompanionItem`, et sur les réponses de `SheetAsk`. `SheetAsk.title`. Messages `companionMore`, `overlayCloseAsk`.
+- `CompanionCard` : `canOpen`, `toSee`. `hint` sur `CompanionAnswer`, `CompanionTool` et `CompanionItem`, et sur les réponses de `SheetAsk`. Messages `companionMore`, `overlayCloseAsk`.
 
 ### Retiré (migration)
 - `CompanionCard.preview`, `isGrowable`, `isBrief` : donner `toSee` et `canOpen`.

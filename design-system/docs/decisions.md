@@ -6829,7 +6829,7 @@
 ## D-892 — PreviewOverlay : à juger, une seule fenêtre
 - Date : 2026-12-27
 - Portée : PreviewOverlay (`sheets` avec `ask`)
-- Décision : Un cadre : le titre une fois et la croix, le contenu qui défile seul, la barre d'actions. `SheetAsk.request` est retiré, `title` ajouté.
+- Décision : Un cadre : le titre une fois et la croix, le contenu qui défile seul, la barre d'actions. `SheetAsk.request` est retiré.
 - Raison : le panneau du bas couvrait le contenu et répétait la demande et la question.
 - Validation : demandée par l'utilisateur le 2026-12-27 (plan « pop-up près de l'icône », AP-155 à AP-157).
 
@@ -6839,3 +6839,10 @@
 - Décision : Cinq lignes au plus. La dictée montre toujours les dernières, avec un fondu en haut ; la molette remonte. La saisie garde son curseur. Un lecteur d'écran lit les mots nouveaux.
 - Raison : une longue dictée prenait tout l'écran.
 - Validation : demandée par l'utilisateur le 2026-12-27 (plan « pop-up près de l'icône », AP-155 à AP-157).
+
+## D-894 — À juger : la question toujours écrite, les boutons d'un seul tenant
+- Date : 2026-12-27
+- Portée : PreviewOverlay (`ask`), Companion
+- Décision : Le titre de la fenêtre est la question, en entier (six lignes, puis elle défile) ; pas de `title`. Les boutons sont tous sur une ligne ou tous empilés ; empilés, ils prennent au plus 40 % de la hauteur puis défilent. Tout ce qui défile sous des boutons a un fondu, et 8 px avant eux. Titre, texte et note partent du même bord. 8 px entre « + N autres » et le texte.
+- Raison : avec un sujet en titre, « OK » ne disait plus à quoi ; un mélange de lignes et de piles se lisait mal ; un texte se coupait à mi-ligne.
+- Validation : relecture du 2026-12-27.

@@ -542,6 +542,10 @@
 .socle-cp-body.socle-cp-clamp[data-rich] { display: block; }
 .socle-cp-body.socle-cp-clamp[data-rich][data-cut] { -webkit-mask: linear-gradient(#000 calc(100% - 26px), rgb(0 0 0 / 0.12)); mask: linear-gradient(#000 calc(100% - 26px), rgb(0 0 0 / 0.12)); }
 .socle-cp-code.socle-cp-clamp { max-height: 66px; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Le texte qui continue sous les boutons : un fondu, et 8 px avant eux (D-894). */
+.socle-cp-main[data-scrolls] { margin-bottom: 8px; }
+.socle-cp-main[data-more] { -webkit-mask: linear-gradient(#000 calc(100% - 24px), transparent); mask: linear-gradient(#000 calc(100% - 24px), transparent); }
+.socle-cp-left + .socle-cp-body { margin-top: 8px; }
 .socle-cp-left { margin: 6px 0 0; color: var(--cp-fg-2); font-size: 12.5px; line-height: 17px; }
 .socle-cp-card .socle-cp-x { position: absolute; top: 12px; right: 9px; width: 28px; height: 28px; }
 /* La seule façon d'ouvrir (D-890) : juste avant « Fermer ». */
@@ -557,9 +561,9 @@
 .socle-cp-foot > input::placeholder { color: var(--cp-fg-2); opacity: 1; }
 /* Une ligne si tout tient, sinon une par ligne sur toute la largeur. Un libellé n'est jamais coupé : il passe à la ligne. */
 .socle-cp-replies { display: flex; flex: 1 1 auto; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
-.socle-cp-replies[data-stacked] { flex-basis: 100%; flex-direction: column; align-items: stretch; }
+.socle-cp-replies:is([data-stacked], [data-list]) { flex-basis: 100%; flex-direction: column; align-items: stretch; }
 .socle-cp-reply { flex: none; min-height: 30px; padding: 5px 11px; border: 0; border-radius: 8px; background: none; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cp-fg) 24%, transparent); color: var(--cp-fg); font-size: 13.5px; line-height: 20px; font-weight: 560; white-space: nowrap; cursor: pointer; transition: transform 0.2s var(--cp-spring), background 0.15s; }
-.socle-cp-replies[data-stacked] > .socle-cp-reply { white-space: normal; overflow-wrap: anywhere; }
+.socle-cp-replies:is([data-stacked], [data-list]) > .socle-cp-reply { white-space: normal; overflow-wrap: anywhere; }
 .socle-cp-reply[data-hovered] { background: color-mix(in oklab, var(--cp-fg) 8%, transparent); }
 .socle-cp-reply[data-pressed] { transform: scale(0.97); }
 .socle-cp-reply[data-focus-visible] { outline: 2px solid var(--accent); outline-offset: -2px; }

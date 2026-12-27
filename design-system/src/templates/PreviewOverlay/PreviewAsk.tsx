@@ -2,18 +2,18 @@
  * La grande vue avec une question (D-884, D-892) : une seule fenêtre. En haut, le sujet ou la question, une fois, et la
  * croix ; au milieu, le contenu, qui défile seul ; en bas, la barre des actions, toujours visible : la note et les réponses.
  */
-import { createContext, memo, type ReactNode, useState } from "react";
+import { createContext, memo, type ReactNode, useRef, useState } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { Button } from "../../components/Button/Button";
 import { TextInput } from "../../components/TextInput/TextInput";
 import { Tooltip } from "../../components/Tooltip/Tooltip";
 import { X } from "../../icons";
 import { focusRing } from "../../lib/cx";
+import { useMore, useStacked } from "../../lib/scrollFit";
 import { useMessages } from "../../provider/SocleProvider";
 
 export interface SheetAsk {
-  /** Le sujet, en tête de la fenêtre. Sans lui, la question. */
-  title?: string;
+  /** Le titre de la fenêtre, en entier : six lignes au plus, puis elle défile (D-894). */
   question: string;
   answers: readonly { id: string; label: string; hint?: string; isPrimary?: boolean }[];
   /** La note : `send` envoie ce qui est écrit, comme Entrée. `value` : une note gardée après un envoi raté. */
@@ -35,6 +35,10 @@ const AskBar = memo(function AskBar({ question, answers, note, problem, isBusy =
   const send = () => {
     if (written && !isBusy) onNote?.(written);
   };
+  const row = useRef<HTMLDivElement>(null);
+  const labels = [...(note && written ? [note.send] : []), ...answers.map((answer) => answer.label)].join("\n");
+  useStacked(row, labels);
+  useMore(row, labels);
   // Une seule en avant.
   const first = answers.find((answer) => answer.isPrimary)?.id;
   return (
@@ -65,7 +69,7 @@ const AskBar = memo(function AskBar({ question, answers, note, problem, isBusy =
           />
         </div>
       )}
-      <div className="socle-sheets-answers flex min-w-0 max-w-full flex-wrap justify-end gap-2">
+      <div ref={row} className="socle-sheets-answers ms-auto flex min-w-0 max-w-full gap-2">
         {note && written ? (
           <Tooltip content={note.send} placement="top">
             <Button variant="primary" isDisabled={isBusy} onPress={send}>
@@ -97,11 +101,14 @@ export interface AskWindowProps {
 /** Un seul cadre, un seul fond, une seule ombre : le titre, le contenu, les actions. */
 export const AskWindow = memo(function AskWindow({ ask, kind, isWide, onDismiss, children }: AskWindowProps) {
   const m = useMessages();
-  const heading = ask.title ?? ask.question;
+  const heading = ask.question;
+  const title = useRef<HTMLHeadingElement>(null);
+  useMore(title, heading);
   return (
     <div role="dialog" aria-label={heading} data-kind={kind} data-wide={isWide || undefined} className="socle-askwin socle-box border border-solid border-line bg-surface-raised text-md text-fg forced-colors:border-[CanvasText]">
       <header className="socle-askwin-head">
-        <h1 className="socle-askwin-title font-heading">{heading}</h1>
+        {/* Ce qui défile se lit au clavier. */}
+        <h1 ref={title} tabIndex={heading.length > 160 ? 0 : undefined} className="socle-askwin-title font-heading">{heading}</h1>
         {onDismiss && (
           <Tooltip content={m.overlayCloseAsk} placement="bottom">
             <RACButton className={`socle-askwin-x ${focusRing}`} aria-label={m.floatingClose} onPress={onDismiss}>

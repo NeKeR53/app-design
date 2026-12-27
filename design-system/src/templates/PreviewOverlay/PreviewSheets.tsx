@@ -126,7 +126,7 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
   let content: ReactNode;
   if (main) content = <SheetsRecall main={main} recalled={recalled} openId={frontId === main.id ? undefined : frontId} onOpen={(id) => onBrowse?.(id)} />;
   else if (isList) content = <SheetsList sheets={sheets} front={front} onPick={(id) => onBrowse?.(id)} />;
-  else if (count === 1 && only && isPhoto(only)) content = <SheetPhoto key={only.id} sheet={only} position={1} count={1} hasName={!ask || only.title !== (ask.title ?? ask.question)} />;
+  else if (count === 1 && only && isPhoto(only)) content = <SheetPhoto key={only.id} sheet={only} position={1} count={1} hasName={!ask || only.title !== ask.question} />;
   else
     content = shown.map(({ index, place }) => {
       const sheet = sheets[index];

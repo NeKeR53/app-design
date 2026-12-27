@@ -864,20 +864,28 @@
  * restent ; seul le milieu défile. Ces règles passent après celles des dispositions.
  */
 .socle-sheets[data-ask][data-arrangement] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.socle-askwin { display: flex; flex-direction: column; flex: 0 1 auto; width: min(var(--sheet-w), 100%); max-height: 100%; min-height: 0; overflow: hidden; border-radius: 12px; box-shadow: var(--shadow-lg); animation: socle-sheet-in var(--dur-base) var(--ease); }
+.socle-askwin { display: flex; flex-direction: column; flex: 0 1 auto; width: min(var(--sheet-w), 100%); max-height: 100%; min-height: 0; overflow: hidden; border-radius: 12px; box-shadow: var(--shadow-lg); --sheet-pad: 28px; animation: socle-sheet-in var(--dur-base) var(--ease); }
 .socle-askwin[data-wide] { width: min(70em, 100%); }
 .socle-askwin[data-wide][data-kind="single"] { width: min(max(var(--sheet-w), 64vw), var(--overlay-sheet-wide-w), 100%); }
 .socle-askwin[data-kind="present"] { width: min(76em, 100%); height: 100%; }
 .socle-askwin-head { display: flex; flex: none; align-items: flex-start; gap: 12px; padding: 12px 12px 12px var(--sheet-pad); border-bottom: 1px solid var(--line); }
-.socle-askwin-title { flex: 1; min-width: 0; margin: 3px 0 0; font-size: 1.15em; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.socle-askwin-title { flex: 1; min-width: 0; margin: 3px 0 0; font-size: 1.15em; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; max-height: 8.1em; overflow-y: auto; scrollbar-width: thin; }
+.socle-askwin-title[data-more], .socle-sheets-answers[data-more] { -webkit-mask: linear-gradient(#000 calc(100% - 24px), transparent); mask: linear-gradient(#000 calc(100% - 24px), transparent); }
+/* Vue basse : la tête et les boutons se serrent, le contenu garde la place. */
+@media (max-height: 700px) {
+  .socle-askwin-title { max-height: 4.05em; }
+}
 .socle-askwin-x { display: grid; flex: none; place-items: center; width: 30px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--fg-2); cursor: pointer; }
 .socle-askwin-x[data-hovered] { background: var(--hover); color: var(--fg); }
 .socle-askwin-x > svg { width: 18px; height: 18px; }
 .socle-askwin-body { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; overflow: hidden; }
 .socle-askwin[data-kind="present"] > .socle-askwin-body { flex: 1 1 0; }
-.socle-sheets-ask { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; padding: 10px 12px; border-top: 1px solid var(--line); }
-/* Un choix plus large que la vue passe sur deux lignes, jamais coupé (D-887). */
-.socle-sheets-answers > button { max-width: 100%; height: auto; min-height: var(--row-h); padding-block: 4px; white-space: normal; overflow-wrap: anywhere; }
+.socle-sheets-ask { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; padding: 10px var(--sheet-pad); border-top: 1px solid var(--line); }
+/* Tous sur une ligne, sinon tous empilés sur toute la largeur, jamais coupés (D-887, D-894). Nombreux, ils défilent. */
+.socle-sheets-answers > button { flex: none; white-space: nowrap; }
+.socle-sheets-answers[data-stacked] { flex-basis: 100%; flex-direction: column; align-items: stretch; justify-content: flex-start; max-height: calc((100vh - 96px) * 0.4); overflow-y: auto; scrollbar-width: thin; }
+.socle-sheets-answers[data-stacked] > button { height: auto; min-height: var(--row-h); padding-block: 4px; white-space: normal; overflow-wrap: anywhere; }
+@media (max-height: 700px) { .socle-sheets-answers[data-stacked] { max-height: calc((100vh - 96px) * 0.3); } }
 
 /* Un contenu : sa feuille est la fenêtre, sans second cadre. */
 .socle-askwin-body > .socle-sheet { flex: 0 1 auto; width: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }

@@ -347,11 +347,11 @@ export const AJuger: Story = {
 
 /** Un long contenu et une erreur : seul le milieu défile, l'erreur tient sur une ligne. */
 export const AJugerLong: Story = {
-  render: () => <Feuilles sheets={[LONG]} ask={{ ...juger("Je garde ce compte rendu ?"), title: "Compte rendu du chantier", problem: "Votre réponse n’est pas partie. Réessayez." }} />,
+  render: () => <Feuilles sheets={[LONG]} ask={{ ...juger("Je garde ce compte rendu ?"), problem: "Votre réponse n’est pas partie. Réessayez." }} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const win = c.getByRole("dialog", { name: "Compte rendu du chantier" });
-    // Le titre de la feuille est celui de la fenêtre : écrit une fois.
+    const win = c.getByRole("dialog", { name: "Je garde ce compte rendu ?" });
+    // La question en tête, le sujet dans le contenu : chacun une fois.
     await expect(c.getAllByRole("heading", { name: "Compte rendu du chantier" })).toHaveLength(1);
     await waitFor(() => expect(c.getByRole("alert")).toBeVisible());
     const bar = c.getByRole("region", { name: "Je garde ce compte rendu ?" });
@@ -926,5 +926,26 @@ export const ReunionEtCompteRendu: Story = {
     await waitFor(() => expect(within(left).getByRole("list", { name: "Décisions" })).toBeVisible());
     await expect(within(right).getByRole("list", { name: "Phrases" })).toBeVisible();
     await expect(Math.round(left.getBoundingClientRect().height)).toBe(Math.round(right.getBoundingClientRect().height));
+  },
+};
+
+const QUESTION_LONGUE = "Je fusionne la branche dans main, je la pousse, puis je prépare la version suivante avec les corrections de la semaine ? ".repeat(8).trim();
+const BEAUCOUP = Array.from({ length: 12 }, (_, i) => ({ id: `c${i}`, label: `Choix numéro ${i + 1} : préparer la version avec les corrections de la semaine` }));
+/** Une très longue question et douze choix : la tête et les boutons défilent, avec un fondu ; le contenu reste (D-894). */
+export const AJugerTresLong: Story = {
+  render: () => <Feuilles sheets={[LONG]} ask={{ question: QUESTION_LONGUE, answers: BEAUCOUP, onAnswer: repondu }} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const win = c.getByRole("dialog", { name: QUESTION_LONGUE });
+    const title = c.getByRole("heading", { name: QUESTION_LONGUE });
+    const list = canvasElement.querySelector(".socle-sheets-answers") as HTMLElement;
+    await waitFor(() => expect(list).toHaveAttribute("data-more"));
+    await expect(title).toHaveAttribute("data-more");
+    await expect(title.clientHeight).toBeLessThanOrEqual(Math.ceil(parseFloat(getComputedStyle(title).lineHeight) * 6));
+    await expect(list).toHaveAttribute("data-stacked");
+    await expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(window.innerHeight * 0.4);
+    const widths = new Set([...list.children].map((button) => Math.round(button.getBoundingClientRect().width)));
+    await expect(widths.size).toBe(1);
+    await expect(win.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
   },
 };

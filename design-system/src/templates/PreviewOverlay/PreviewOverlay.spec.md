@@ -65,7 +65,7 @@ Avec `sheets`, à la place des options ci-dessus :
 | `clearEdge` | `"top" \| "bottom"` | `"bottom"` | Le bord où l'app garde sa pastille. |
 | `onBrowse` | `(id) => void` | aucune | La feuille à mettre devant : flèches, clic derrière. |
 | `onDismiss` | `() => void` | aucune | Échap, clic sur le fond. |
-| `ask` | `SheetAsk` : `{ title?, question, answers, note?, problem?, isBusy?, onAnswer, onNote? }` ; une réponse : `{ id, label, hint?, isPrimary? }` | aucune | À juger : la vue devient **une seule fenêtre** (D-892), voir ci-dessous. Stories `AJuger…`. |
+| `ask` | `SheetAsk` : `{ question, answers, note?, problem?, isBusy?, onAnswer, onNote? }` ; une réponse : `{ id, label, hint?, isPrimary? }` | aucune | À juger : la vue devient **une seule fenêtre** (D-892), voir ci-dessous. Stories `AJuger…`. |
 | `narration` | `SheetNarration` | — | En `present` : ce que l'app raconte devant l'élément de devant (D-877). `text` ; `said?` (caractères déjà dits avant une reprise, au début d'une phrase) ; `lasts?` (secondes, pour ce qui reste à dire) ; `state` (`waiting` \| `speaking` \| `paused` \| `done`) ; `isMuted?` (le son est coupé, les mots avancent seuls). |
 | `isLeaving` | `boolean` | `false` | La fenêtre se ferme : les feuilles s'effacent d'un fondu (`--dur-base`) et ne répondent plus à la souris. L'app les garde jusqu'à la fin. |
 
@@ -89,9 +89,11 @@ Une feuille (`PreviewSheet`) :
 
 ### À juger (`ask`, D-884, D-892)
 Une seule fenêtre : un cadre, un fond, une ombre, centrée. Sa hauteur est celle du contenu, jusqu'à l'écran moins les marges.
-1. Tête : `title`, sinon la question, **une seule fois** ; la croix, avec l'info-bulle « Fermer, la question reste en attente » (`onDismiss`). Une feuille au même titre ne l'écrit pas une seconde fois.
+1. Tête : la question, **en entier et une seule fois** ; la croix, avec l'info-bulle « Fermer, la question reste en attente » (`onDismiss`). Six lignes au plus (quatre sous 700 px de haut), puis elle défile, avec un fondu (D-894). Une feuille dont le titre est la question ne l'écrit pas une seconde fois.
 2. Milieu : le contenu, qui défile seul. Les cinq dispositions y restent. En pile, la précédente et la suivante dépassent dans la fenêtre ; en côte à côte avec trop de feuilles, c'est une pile.
 3. Barre d'actions, séparée par un trait, toujours visible : la note et les réponses, rien d'autre. Une erreur (`problem`) tient sur une ligne. Les réponses sont entières (D-887), une seule en avant, chacune avec son info-bulle (`hint`, sinon le libellé). Entrée envoie la note.
+Les boutons sont **tous sur une ligne, ou tous empilés** sur toute la largeur. Empilés, ils prennent au plus 40 % de la hauteur (30 % sous 700 px), puis défilent avec un fondu. Le titre, le texte et la note partent du même bord (D-894).
+
 Échap et le clic sur le fond gardent leur effet. Sans `ask`, rien ne change.
 
 ## Exclus

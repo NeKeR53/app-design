@@ -10,6 +10,7 @@ import { type CSSProperties, type KeyboardEvent, type ReactNode, memo, useEffect
 import { Button as RACButton } from "react-aria-components/Button";
 import { Check, ChevronLeft, ChevronRight, File as FileIcon, FileImage, FileSpreadsheet, FileText, ListX, Maximize, Play, X } from "../../icons";
 import { markTone } from "../../lib/logoTone";
+import { useMore, useStacked } from "../../lib/scrollFit";
 import { Checkbox } from "../Checkbox/Checkbox";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { cx } from "../../lib/cx";
@@ -378,31 +379,12 @@ function Content({ card, isShort = false, stack, peek }: { card: CompanionCard; 
 function Replies({ answers, isBusy, onPress }: { answers: readonly CompanionCardAnswer[]; isBusy: boolean; onPress: (answer: CompanionCardAnswer) => void }) {
   const node = useRef<HTMLDivElement>(null);
   const isList = answers.length > ROW_ANSWERS;
-  const labels = answers.map((answer) => answer.label).join("\n");
+  // Au-delà de trois, la liste : rien à mesurer.
+  useStacked(node, isList ? "" : answers.map((answer) => answer.label).join("\n"));
   // Une seule en avant : deux pleines ne disent plus laquelle.
   const first = answers.find((answer) => answer.isPrimary)?.id;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: un autre libellé change la mesure.
-  useLayoutEffect(() => {
-    const row = node.current;
-    if (!row || isList) return;
-    const fit = () => {
-      row.removeAttribute("data-stacked");
-      if (row.scrollWidth > row.clientWidth + 1) row.setAttribute("data-stacked", "");
-    };
-    fit();
-    let frame = 0;
-    const watcher = new ResizeObserver(() => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(fit);
-    });
-    watcher.observe(row);
-    return () => {
-      cancelAnimationFrame(frame);
-      watcher.disconnect();
-    };
-  }, [labels, isList]);
   return (
-    <div ref={node} className="socle-cp-replies" data-stacked={isList ? "" : undefined}>
+    <div ref={node} className="socle-cp-replies" data-list={isList ? "" : undefined}>
       {answers.map((answer) => (
         <Tooltip key={answer.id} content={answer.hint ?? answer.label} placement="top">
           <RACButton
@@ -605,6 +587,8 @@ function Card({ card, rank, isLeaving, done, stack, onClose, onHeight, isPlan, p
   // Une carte « suite » et le plan d'un agent gardent leur dessin : ils se lisent ici.
   const isShort = !isPlan && !card.checklist && !card.columns;
   const isCut = useCut(node, isShort, card);
+  const main = useRef<HTMLDivElement>(null);
+  useMore(main, [card.title, card.text, card.items?.length].join("\n"));
   const lines = card.hasItemChoice ? 0 : (card.items?.length ?? 0);
   const hasOpener = card.canOpen ?? (stack.onOpen !== undefined && (isCut || (isShort && lines > LINES)));
   return (
@@ -618,7 +602,7 @@ function Card({ card, rank, isLeaving, done, stack, onClose, onHeight, isPlan, p
       aria-label={nameOf(card)}
       className="socle-cp-card"
     >
-      <div className="socle-cp-main">
+      <div ref={main} className="socle-cp-main">
         <span className="socle-cp-who">
           <Avatar card={card} />
           <span>
