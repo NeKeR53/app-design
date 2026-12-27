@@ -685,6 +685,7 @@ export const italianMessages: SocleMessages = {
 	listPageDropHere: "Trascina i file per aggiungerli",
 	pageDropHere: "Trascina i file per aggiungerli",
 	messageYou: "Tu",
+	messageContext: "Contesto aggiunto al messaggio",
 	messageAssistant: "Assistente",
 	messageActions: "Azioni del messaggio",
 	messageCopy: "Copia il messaggio",

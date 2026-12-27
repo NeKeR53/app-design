@@ -5,7 +5,7 @@
  * au fur et à mesure qu'ils sont spécifiés (mode `define`) puis codés.
  * Styles : importer `socle-ui/styles.css` une fois dans l'app.
  */
-export const SOCLE_VERSION = "9.19.1";
+export const SOCLE_VERSION = "9.20.0";
 
 export { SocleProvider, useSocle } from "./provider/SocleProvider";
 export { frenchMessages } from "./i18n/messages";
@@ -404,6 +404,7 @@ export { ChatTranscript } from "./components/ChatTranscript/ChatTranscript";
 export type { ChatTranscriptProps, TranscriptMark } from "./components/ChatTranscript/ChatTranscript";
 export { ChatMessage } from "./components/ChatTranscript/ChatMessage";
 export type { ChatMessageDelivery, ChatMessageProps, ChatMessageRole } from "./components/ChatTranscript/ChatMessage";
+export type { ChatMessageContext } from "./components/ChatTranscript/MessageContextInfo";
 export { MessageActions } from "./components/ChatTranscript/MessageActions";
 export type { MessageActionsProps } from "./components/ChatTranscript/MessageActions";
 export { AgentActivity, ActivityGroup } from "./components/AgentActivity/AgentActivity";

@@ -673,6 +673,7 @@ export const spanishMessages: SocleMessages = {
 	listPageDropHere: "Suelta los archivos para añadirlos",
 	pageDropHere: "Suelta los archivos para añadirlos",
 	messageYou: "Tú",
+	messageContext: "Contexto añadido al mensaje",
 	messageAssistant: "Asistente",
 	messageActions: "Acciones del mensaje",
 	messageCopy: "Copiar el mensaje",

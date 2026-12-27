@@ -678,6 +678,7 @@ export interface SocleMessages {
   /* Page, dépôt de fichiers (D-418) */
   pageDropHere: string;
   messageYou: string;
+  messageContext: string;
   messageAssistant: string;
   messageActions: string;
   messageCopy: string;
@@ -1544,6 +1545,7 @@ export const frenchMessages: SocleMessages = {
   listPageDropHere: "Déposez les fichiers pour les ajouter",
   pageDropHere: "Déposez les fichiers pour les ajouter",
   messageYou: "Vous",
+  messageContext: "Contexte ajouté au message",
   messageAssistant: "Assistant",
   messageActions: "Actions du message",
   messageCopy: "Copier le message",

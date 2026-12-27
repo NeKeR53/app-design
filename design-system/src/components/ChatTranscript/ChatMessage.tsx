@@ -10,6 +10,7 @@ import { Button } from "../Button/Button";
 import { CircleAlert, Clock } from "../../icons";
 import { cx, nativeFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
+import { MessageContextInfo, type ChatMessageContext } from "./MessageContextInfo";
 
 export type ChatMessageRole = "user" | "assistant";
 
@@ -26,6 +27,11 @@ export interface ChatMessageProps {
   children?: ReactNode;
   /** Pièces jointes, au-dessus de la bulle (vignettes, fichiers). Pas encore remis : contour en pointillés (D-615). */
   attachments?: ReactNode;
+  /**
+   * Message de l'utilisateur : ce que l'app y a joint pour l'agent, sous un petit « i » à gauche de la bulle (D-888).
+   * Sans bulle, à gauche des pièces jointes. Vide ou absent : rien.
+   */
+  context?: ChatMessageContext[];
   /** Sources citées par une réponse (`SourceList`), sous le texte (D-411). Réponse de l'assistant seulement. */
   sources?: ReactNode;
   /** Actions du message : un `MessageActions`. */
@@ -81,7 +87,7 @@ function DeliveryIcon({ delivery }: { delivery: ChatMessageDelivery }) {
   return <CircleAlert size={12} aria-hidden="true" />;
 }
 
-export function ChatMessage({ role, children, attachments, sources, actions, meta, author, delivery }: ChatMessageProps) {
+export function ChatMessage({ role, children, attachments, context: added, sources, actions, meta, author, delivery }: ChatMessageProps) {
   const m = useMessages();
   const entry = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -89,8 +95,20 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
   const user = role === "user";
   // L'état d'envoi ne concerne que les messages de l'utilisateur.
   const pending = user ? delivery : undefined;
-  // Sans texte, les pièces jointes forment le message : pas de bulle vide sous elles (D-615).
-  const bubble = !user || !attachments || Children.toArray(children).some((child) => child !== "");
+  const items = user && added?.length ? added : undefined;
+  // Sans texte, les pièces jointes (ou le seul contexte) forment le message : pas de bulle vide sous elles (D-615).
+  const bubble = !user || (!attachments && !items) || Children.toArray(children).some((child) => child !== "");
+  // Le « i » se pose à gauche de la bulle, sinon des pièces jointes : hors du flux, il ne déplace rien.
+  const info = (place: string) => items && !edit && <MessageContextInfo items={items} place={`absolute right-full mr-1 ${place}`} />;
+  const beside = (content: ReactNode, place: string) =>
+    items ? (
+      <div className="relative max-w-full">
+        {info(place)}
+        {content}
+      </div>
+    ) : (
+      content
+    );
   const context: MessageContextValue = { role, entry, body, startEdit: setEdit };
   const close = () => {
     const current = edit;
@@ -143,10 +161,16 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
       >
         {user ? (
           <div className="flex flex-col items-end gap-2">
-            {attachments && <div className="flex flex-wrap justify-end gap-2">{attachments}</div>}
+            {attachments &&
+              (bubble || edit ? (
+                <div className="flex flex-wrap justify-end gap-2">{attachments}</div>
+              ) : (
+                beside(<div className="flex flex-wrap justify-end gap-2">{attachments}</div>, "top-1/2 -mt-3")
+              ))}
             {edit ? (
               <MessageEditor edit={edit} onClose={close} />
             ) : bubble ? (
+              beside(
               <div
                 ref={body}
                 data-message-body=""
@@ -162,7 +186,11 @@ export function ChatMessage({ role, children, attachments, sources, actions, met
                 )}
               >
                 {children}
-              </div>
+              </div>,
+              "top-[7px]",
+              )
+            ) : !attachments && items ? (
+              beside(<div className="size-6" />, "top-0")
             ) : null}
           </div>
         ) : (

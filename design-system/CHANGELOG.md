@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
+## [9.20.0] — 2026-12-27
+
+### Ajouté
+- `ChatMessage` : option `context` (D-888). Ce que l'app joint au message tient sous un petit « i » à gauche de la bulle, avec un volet au survol, au focus clavier ou au clic. Message `messageContext`.
+
 ## [9.19.1] — 2026-12-27
 
 ### Corrigé

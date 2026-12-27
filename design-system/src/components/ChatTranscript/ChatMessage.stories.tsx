@@ -360,6 +360,138 @@ export const PiecesSeules: Story = {
   },
 };
 
+const CONTEXT = [
+  { title: "Pastille", text: "Demande dite à la pastille.\nRéponds en une phrase." },
+  { title: "Demande vocale", text: "Entoure la phrase à dire de <say>…</say>." },
+  { title: "Aiguilleur", text: "Choisi pour cette demande par l'aiguilleur." },
+];
+const LONG_TEXT = "Peux-tu ranger les fichiers du dépôt par sujet et me dire ce qui reste à faire avant la fin de la semaine ? ".repeat(3);
+const info = (article: HTMLElement) => article.querySelector("[data-message-context]") as HTMLButtonElement;
+const volet = () => within(document.body).queryByRole("dialog", { name: "Contexte ajouté au message" });
+
+/** Contexte ajouté (D-888) : un « i » à gauche, hors du flux ; survol, clic, clavier et Échap. */
+export const ContexteAjoute: Story = {
+  render: () => (
+    <>
+      <ChatMessage role="user" meta="14:02" context={CONTEXT}>
+        {TEXT}
+      </ChatMessage>
+      <ChatMessage role="user" meta="14:02">
+        {TEXT}
+      </ChatMessage>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const [withContext, plain] = Array.from(canvasElement.querySelectorAll<HTMLElement>("article")) as [HTMLElement, HTMLElement];
+    const button = info(withContext);
+    // Hors du flux : même hauteur, à gauche de la bulle, sans la toucher ; zone de 24 px, icône de 14 px.
+    await expect(withContext.getBoundingClientRect().height).toBe(plain.getBoundingClientRect().height);
+    await expect(info(plain)).toBeNull();
+    const bubble = withContext.querySelector("[data-message-body]")!.getBoundingClientRect();
+    const b = button.getBoundingClientRect();
+    await expect([b.width, b.height, button.querySelector("svg")!.getBoundingClientRect().width]).toEqual([24, 24, 14]);
+    await expect(b.right).toBeLessThanOrEqual(bubble.left);
+    await expect(volet()).toBeNull();
+    // Survol : après un court délai ; reste ouvert sur le volet ; se ferme en sortant.
+    await userEvent.hover(button);
+    await waitFor(() => expect(volet()).not.toBeNull());
+    await expect(volet()!.textContent).toContain("Demande dite à la pastille.");
+    await userEvent.hover(volet()!);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect(volet()).not.toBeNull();
+    await userEvent.unhover(volet()!);
+    await waitFor(() => expect(volet()).toBeNull());
+    // Clic : le volet reste, même la souris partie ; Échap le ferme et rend le focus au « i ».
+    await userEvent.click(button);
+    await userEvent.unhover(button);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect(volet()).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(volet()).toBeNull());
+    await expect(document.activeElement).toBe(button);
+    // Clavier : Entrée ouvre et garde ; Entrée referme.
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(volet()).not.toBeNull());
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(volet()).toBeNull());
+    button.blur();
+    // Tab amène le focus au « i » : le volet s'ouvre, Échap le ferme.
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(volet()).not.toBeNull());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(volet()).toBeNull());
+    button.blur();
+  },
+};
+
+/** Le focus clavier ouvre le volet ; le focus parti le ferme. */
+export const ContexteAuClavier: Story = {
+  render: () => (
+    <>
+      <button type="button">Avant</button>
+      <ChatMessage role="user" context={CONTEXT}>
+        {TEXT}
+      </ChatMessage>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    c.getByRole("button", { name: "Avant" }).focus();
+    await userEvent.tab();
+    await expect(document.activeElement).toBe(info(c.getByRole("article")));
+    await waitFor(() => expect(volet()).not.toBeNull());
+    await userEvent.tab({ shift: true });
+    await waitFor(() => expect(volet()).toBeNull());
+  },
+};
+
+/** Bulle à 80 % et fenêtre étroite : le « i » reste à l'écran, hors du texte. Texte long : le volet défile. */
+export const ContexteBulleLarge: Story = {
+  decorators: [(Story) => <div style={{ width: 320 }}>{Story()}</div>],
+  render: () => (
+    <ChatMessage role="user" context={[{ title: "Consignes", text: "Ligne de consigne.\n".repeat(80) }]}>
+      {LONG_TEXT}
+    </ChatMessage>
+  ),
+  play: async ({ canvasElement }) => {
+    const article = canvasElement.querySelector("article") as HTMLElement;
+    const button = info(article);
+    const b = button.getBoundingClientRect();
+    await expect(b.right).toBeLessThanOrEqual(article.querySelector("[data-message-body]")!.getBoundingClientRect().left);
+    await expect(b.left).toBeGreaterThanOrEqual(article.parentElement!.getBoundingClientRect().left);
+    await userEvent.click(button);
+    await waitFor(() => expect(volet()).not.toBeNull());
+    const panel = volet()!;
+    const p = panel.getBoundingClientRect();
+    await expect(p.width).toBeLessThanOrEqual(360);
+    await expect(p.left).toBeGreaterThanOrEqual(0);
+    await expect(p.right).toBeLessThanOrEqual(window.innerWidth);
+    await expect(p.height).toBeLessThanOrEqual(360);
+    await expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(volet()).toBeNull());
+    button.blur();
+  },
+};
+
+/** Sans bulle, le « i » se pose à gauche des pièces jointes. */
+export const ContexteSansBulle: Story = {
+  render: () => (
+    <ChatMessage role="user" context={CONTEXT} attachments={<AttachmentChip kind="text" name="Texte collé 1" text={PASTED} />} />
+  ),
+  play: async ({ canvasElement }) => {
+    const article = canvasElement.querySelector("article") as HTMLElement;
+    await expect(article.querySelector("[data-message-body]")).toBeNull();
+    const b = info(article).getBoundingClientRect();
+    const chip = article.querySelector("[data-attachment]")!.getBoundingClientRect();
+    await expect(b.right).toBeLessThanOrEqual(chip.left);
+    await expect(Math.abs((b.top + b.bottom) / 2 - (chip.top + chip.bottom) / 2)).toBeLessThanOrEqual(1);
+  },
+};
+
 /** Message en file : « Envoyer maintenant » et « Retirer le message » rappellent l'app, sans survol (D-442). */
 export const MessageEnFile: Story = {
   render: () => (

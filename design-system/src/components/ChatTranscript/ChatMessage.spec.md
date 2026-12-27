@@ -13,8 +13,9 @@ Ne pas l'utiliser pour :
 2. Corps (obligatoire, sauf un message de l'utilisateur fait seulement de pièces jointes : pas de bulle, D-615) :
    - utilisateur : bulle à droite, 80 % de la colonne au plus, fond `--bubble`, filet `--line`, rayon `--radius-md`, marges 7 × 12 px, texte `--fs-md`, retours à la ligne gardés ;
    - assistant : sans bulle, pleine largeur, texte `--fs-md`, interligne 1,6 (l'app passe `Markdown`).
-3. Sources (facultatif, assistant seulement) : `SourceList`, 8 px sous le texte (D-411).
-4. Rangée d'actions (facultatif) : `actions` (un `MessageActions`) puis `meta` en `--fg-3`, `--fs-sm`.
+3. Contexte ajouté (facultatif, utilisateur seulement) : un « i » de 14 px en `--fg-3` dans une zone de 24 px, 4 px à gauche de la bulle, à la hauteur de sa première ligne ; sans bulle, à gauche des pièces jointes, à mi-hauteur. Hors du flux : il ne change ni la hauteur du message ni l'écart avec le suivant. Son volet : surface de `Popover` (`--surface-raised`, `--line`, `--shadow-md`), 360 px de large et de haut au plus, au-dessus de tout ; par élément, titre en `--fs-sm` 600, texte en `--fs-sm` `--fg-2`, retours à la ligne gardés ; il défile (D-888).
+4. Sources (facultatif, assistant seulement) : `SourceList`, 8 px sous le texte (D-411).
+5. Rangée d'actions (facultatif) : `actions` (un `MessageActions`) puis `meta` en `--fg-3`, `--fs-sm`.
    - utilisateur : 4 px sous la bulle, à 6 px du bord droit ; un pont de 4 px garde le survol ;
    - assistant : dans la marge basse de 28 px, 4 px sous le texte, à 6 px du bord gauche.
 
@@ -30,6 +31,7 @@ Ne pas l'utiliser pour :
 | `role` | `"user" \| "assistant"` | — (obligatoire) | Auteur du message. |
 | `children` | `ReactNode` | aucun | Texte, ou `Markdown` pour une réponse. Vide (`null`, `""`) avec `attachments` : message de l'utilisateur sans bulle, les pièces forment le message (D-615). |
 | `attachments` | `ReactNode` | aucun | Pièces jointes (`AttachmentChip`, `ImageGallery`). Pas encore remises : contour en pointillés (D-615). |
+| `context` | `{ title: string; text: string }[]` | aucun | Ce que l'app a joint au message pour l'agent, sous un « i » (D-888). Vide ou absent : rendu inchangé. Message de l'utilisateur seulement. |
 | `sources` | `ReactNode` | aucun | Sources citées par la réponse (`SourceList`), 8 px sous le texte ; masquées pendant la modification. Réponse de l'assistant seulement (D-411). |
 | `actions` | `ReactNode` | aucun | Un `MessageActions`. |
 | `meta` | `ReactNode` | aucun | Heure, état d'envoi (« Envoyé · 14:02 »). |
@@ -47,7 +49,9 @@ Ne pas l'utiliser pour :
 | Repos | Rangée d'actions cachée (opacité 0, sans pointeur). |
 | Survol du message ou focus dedans | Rangée visible, fondu de `--dur-fast` (120 ms), courbe `--ease` ; immédiat en mouvement réduit (D-461). |
 | Écran tactile (`pointer: coarse`) | Rangée toujours visible. |
-| Modification | Champ à la place du corps, avec « Annuler » et « Envoyer » ; rangée cachée. |
+| Modification | Champ à la place du corps, avec « Annuler » et « Envoyer » ; rangée et « i » cachés. |
+| « i » au repos, au survol ou ouvert | `--fg-3`, toujours visible ; `--fg` au survol et tant que le volet est ouvert. |
+| Volet fermé | Rien de monté. Aucune animation, ni à l'ouverture ni à la fermeture. |
 | Envoyé, pas encore pris (`delivery="sending"`) | Bulle sans fond, contour 1 px en pointillés `--line-strong`, texte `--fg`, même taille (D-443) ; rangée toujours affichée ; pas d'icône avant `meta` : `meta` dit l'envoi (« Envoi en cours »), et `WorkStatus` reste le seul indicateur qui tourne dans la conversation (D-457) ; `aria-busy` sur l'`article`. Redevient une bulle normale quand l'agent le lit. |
 | En file (`delivery="queued"`, déconseillé, D-443) | Bulle sans fond, contour 1 px en pointillés `--line-strong`, texte `--fg-2`, même taille ; rangée toujours affichée ; horloge de 12 px avant `meta`. |
 | Pièces jointes d'un message pas encore remis (`sending`, `queued`) | Contour 1 px en pointillés `--line-strong`, étiquette sans fond ; sans texte, pas de bulle : seules les pièces changent d'état (D-615). |
@@ -65,6 +69,10 @@ Ne pas l'utiliser pour :
 | Un message pas encore remis garde sa rangée affichée, sans survol, et dit son état par une icône avant `meta` (D-442) | réglable par l'app (`delivery`) | `EtatsDEnvoi` |
 | Un message qui part ne fait pas tourner de roue : un seul signe de travail dans le relevé, les neuf carrés (D-457) | verrouillé | `EtatsDEnvoi`, `ChatTranscript` › `EnvoiSansRoue` |
 | Sans texte, pas de bulle : les pièces jointes forment le message, et passent seules des pointillés au plein (D-615) | verrouillé | `PiecesSeules` |
+| Le « i » ouvre au survol après 200 ms et au focus clavier ; le volet reste ouvert quand la souris va dessus, se ferme en sortant et avec Échap | verrouillé | `ContexteAjoute`, `ContexteAuClavier` |
+| Un clic, Entrée ou un toucher ouvre le volet et le garde ; un second, Échap, le focus parti ou le défilement le ferment | verrouillé | `ContexteAjoute` |
+| Le « i » reste à l'écran et hors du texte, bulle à 80 % et fenêtre étroite ; un texte long défile | verrouillé | `ContexteBulleLarge` |
+| Sans bulle, le « i » est à gauche des pièces jointes | verrouillé | `ContexteSansBulle` |
 | Un message en file se modifie, part tout de suite ou se retire depuis sa rangée (D-442) | réglable par l'app (`onEdit`, `onSendNow`, `onRemove` de `MessageActions`) | `MessageEnFile` |
 
 ## Contenu
@@ -75,11 +83,12 @@ Ne pas l'utiliser pour :
 Mesures identiques dans les deux densités ; les tailles de texte suivent `--fs-*`.
 
 ## Clavier
-Tab entre dans la barre d'actions du message (un seul arrêt) ; voir `MessageActions`.
+Tab atteint le « i » s'il y en a un (le volet s'ouvre ; Échap le ferme, Entrée le garde ouvert), puis la barre d'actions du message (un seul arrêt) ; voir `MessageActions`.
 
 ## Accessibilité
 - Chaque message est un `article` nommé par son auteur.
 - La rangée cachée reste dans l'ordre du focus : le focus la rend visible (2.4.7, 2.4.11).
+- Le « i » est un bouton nommé « Contexte ajouté au message » (`aria-expanded`) ; son volet est un `dialog` du même nom, sans prise du focus (1.4.13 : il se survole, se ferme avec Échap et reste tant qu'on le regarde).
 
 ## Taille d'écran
 Sur écran tactile, actions toujours visibles. La bulle garde 80 % au plus.
@@ -91,13 +100,13 @@ L'état « Non envoyé » passe par `delivery="failed"` et `meta` ; la cause et 
 Dans `ChatTranscript` seulement. Un message en attente est dans `MessageQueue`, pas dans le relevé : il y entre quand il part, en pointillés (D-443, D-744).
 
 ## Composition
-Contient `Button` (modification) et les icônes internes `Clock` et `CircleAlert` (états d'envoi). Reçoit `MessageActions`, `Markdown`, `AttachmentChip`, `SourceList`.
+Contient `Button` (modification), `Popover` et le déclencheur d'info-bulle de React Aria (le « i »), et les icônes internes `CircleInfo`, `Clock` et `CircleAlert`. Reçoit `MessageActions`, `Markdown`, `AttachmentChip`, `SourceList`.
 
 ## Couleur teintée
 Avec `SocleProvider color="tinted"` : bulle de l'utilisateur en accent à 12 % (D-469). Sans elle, rendu inchangé.
 
 ## Décisions
-D-375, D-411, D-442, D-443, D-457, D-461, D-749
+D-375, D-411, D-442, D-443, D-457, D-461, D-749, D-888
 
 ## Questions ouvertes
 Aucune.

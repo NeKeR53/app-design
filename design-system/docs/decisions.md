@@ -6754,6 +6754,14 @@
 - Numéro D-880 : réservé aux icônes d'agents sur fond transparent.
 - Validation : demandé par l'utilisateur le 2026-12-26 ; story `Activite`.
 
+## D-888 — ChatMessage : le contexte ajouté tient sous un « i »
+- Date : 2026-12-27
+- Portée : ChatMessage
+- Décision : `ChatMessage` reçoit `context` (titre et texte). Un « i » de 14 px, à gauche de la bulle et hors du flux, ouvre un volet qui les montre : au survol après 200 ms, au focus clavier, au clic ou au toucher (il reste alors ouvert). Volet monté seulement ouvert, sans animation. Il se ferme en sortant, avec Échap ou au défilement, comme un volet non modal.
+- Raison : « Les pastilles, demandes vocales, aiguilleurs, ça prend beaucoup d'espace et c'est à chaque fois. […] peut-être juste un petit rond i pour voir les éléments. »
+- Options écartées : des `AttachmentChip` au-dessus de la bulle (la hauteur d'une ligne à chaque message).
+- Validation : demande de l'utilisateur du 2026-12-27 (AP-154) ; stories `ContexteAjoute`, `ContexteAuClavier`, `ContexteBulleLarge`, `ContexteSansBulle`.
+
 ## D-887 — Companion : un libellé de réponse n’est jamais coupé
 - Date : 2026-12-27
 - Portée : Companion (pile, réponses au centre), PreviewOverlay (`ask`)

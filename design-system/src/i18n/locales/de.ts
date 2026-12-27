@@ -705,6 +705,7 @@ export const germanMessages: SocleMessages = {
 	listPageDropHere: "Dateien ablegen, um sie hinzuzufügen",
 	pageDropHere: "Dateien ablegen, um sie hinzuzufügen",
 	messageYou: "Sie",
+	messageContext: "Zur Nachricht hinzugefügter Kontext",
 	messageAssistant: "Assistent",
 	messageActions: "Nachrichtenaktionen",
 	messageCopy: "Nachricht kopieren",

@@ -634,6 +634,7 @@ export const englishMessages: SocleMessages = {
 	listPageDropHere: "Drop files to add them",
 	pageDropHere: "Drop files to add them",
 	messageYou: "You",
+	messageContext: "Context added to the message",
 	messageAssistant: "Assistant",
 	messageActions: "Message actions",
 	messageCopy: "Copy message",
