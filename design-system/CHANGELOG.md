@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
+## [9.22.1] — 2026-12-27
+
+### Corrigé
+- `Markdown`, `spoken` : une étiquette sur plusieurs lignes ne dépasse plus la colonne à droite (D-900).
+
 ## [9.22.0] — 2026-12-27
 
 `Companion` est expérimental : le nouveau rangement par défaut tient dans une version mineure.

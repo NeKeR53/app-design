@@ -118,7 +118,7 @@ const hasImage = (node: HastNode | undefined): boolean =>
 const holdsSaid = (node: HastNode | undefined): boolean =>
   (node?.children ?? []).some((child) => child.properties?.["data-said"] !== undefined || (["strong", "em", "del", "a"].includes(child.tagName ?? "") && holdsSaid(child)));
 /** Ses lignes sont plus hautes : deux morceaux d'étiquette ne se touchent pas. */
-const SAID_LINES = "leading-[2.15]";
+const SAID_LINES = "pe-2.5 leading-[2.15]";
 
 /** Bloc de code avec « Copier le bloc » (D-304). */
 function CodeBlock({ text }: { text: string }) {
