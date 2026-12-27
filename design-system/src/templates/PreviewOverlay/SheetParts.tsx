@@ -1,11 +1,12 @@
 /* Les parties d'une feuille du calque (D-867) : pli, ligne de message, en-tête de message, pièces jointes. */
-import { type MemoExoticComponent, type ReactNode, memo, useId, useState } from "react";
+import { type MemoExoticComponent, type ReactNode, memo, useId, useState, useContext } from "react";
 import { Avatar } from "../../components/Avatar/Avatar";
 import { DescriptionList } from "../../components/DescriptionList/DescriptionList";
 import { fileKindOf } from "../../components/FileThumbnail/fileKind";
 import { ChevronRight, FileImage, FileSpreadsheet, FileText } from "../../icons";
 import { cx, nativeFocusRing } from "../../lib/cx";
 import { useMessages } from "../../provider/SocleProvider";
+import { AskTitle } from "./PreviewAsk";
 import type { PreviewSheet, SheetEarlier, SheetExtra, SheetFile, SheetMessage, SheetPerson } from "./sheetTypes";
 
 const button = cx("socle-sheet-button", nativeFocusRing);
@@ -183,10 +184,12 @@ function ReceivedHeader({ message }: { message: SheetMessage }) {
 
 function SheetHeaderView({ sheet }: { sheet: PreviewSheet }) {
   const { title, caption, message, fields = [] } = sheet;
+  // Déjà en tête de la fenêtre (D-892).
+  const isSaid = useContext(AskTitle) === title;
   return (
     <header {...(message ? { "data-message": "" } : {})} className="socle-sheet-head">
       {message && (message.isDraft ? <DraftHeader message={message} /> : <ReceivedHeader message={message} />)}
-      <h1 className="socle-sheet-title font-heading">{title}</h1>
+      {!isSaid && <h1 className="socle-sheet-title font-heading">{title}</h1>}
       {caption && <p className="m-0 mt-[0.35em] text-sm text-fg-2">{caption}</p>}
       {fields.length > 0 && (
         <dl className="socle-sheet-fields">

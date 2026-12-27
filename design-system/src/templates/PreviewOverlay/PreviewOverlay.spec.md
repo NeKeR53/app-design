@@ -19,7 +19,7 @@ Ne pas l'utiliser pour :
 
 ## Variantes
 - **Une feuille et sa pastille d'action** (défaut) : l'anatomie ci-dessus.
-- **Des feuilles à lire** (`sheets`, D-718, D-867), sans bouton d'action ni pastille : l'app garde sa propre pastille, dans une fenêtre posée par-dessus. Chaque feuille a le même cadre, rayon 10 px, 38 em de large : la tête reste en haut, le contenu défile, les pièces jointes restent en bas. Un fondu dit de quel côté le texte continue, en bas comme en haut. Un tableau de cinq colonnes ou plus élargit sa feuille à 54 em (D-874).
+- **Des feuilles à lire** (`sheets`, D-718, D-867), sans bouton d'action (sauf avec `ask`) ni pastille : l'app garde sa propre pastille, dans une fenêtre posée par-dessus. Chaque feuille a le même cadre, rayon 10 px, 38 em de large : la tête reste en haut, le contenu défile, les pièces jointes restent en bas. Un fondu dit de quel côté le texte continue, en bas comme en haut. Un tableau de cinq colonnes ou plus élargit sa feuille à 54 em (D-874).
   - Tête : l'en-tête d'un message (`message`), le titre, la petite ligne (`caption`), les champs courts en colonnes (`fields`).
   - Message reçu : `Avatar`, nom, date courte. Destinataires et nombre de copies seulement s'il y en a plusieurs. Un clic ouvre l'en-tête entier (`details`).
   - Message à envoyer (`isDraft`) : chaque destinataire, copie et copie cachée se voit toujours, une ligne par rôle. Un clic ouvre les adresses ; `isAddressShown` en montre une d'office.
@@ -65,7 +65,7 @@ Avec `sheets`, à la place des options ci-dessus :
 | `clearEdge` | `"top" \| "bottom"` | `"bottom"` | Le bord où l'app garde sa pastille. |
 | `onBrowse` | `(id) => void` | aucune | La feuille à mettre devant : flèches, clic derrière. |
 | `onDismiss` | `() => void` | aucune | Échap, clic sur le fond. |
-| `ask` | `SheetAsk` : `{ request?, question, answers, note?, problem?, isBusy?, onAnswer, onNote? }` | aucune | À juger (D-884) : la demande, la question, la note et les réponses au bas de la vue. Entrée envoie la note. Un choix trop large passe sur deux lignes, jamais coupé (D-887). Les feuilles lui laissent la place. Stories `AJuger`, `AJugerReponsesEntieres`. |
+| `ask` | `SheetAsk` : `{ title?, question, answers, note?, problem?, isBusy?, onAnswer, onNote? }` ; une réponse : `{ id, label, hint?, isPrimary? }` | aucune | À juger : la vue devient **une seule fenêtre** (D-892), voir ci-dessous. Stories `AJuger…`. |
 | `narration` | `SheetNarration` | — | En `present` : ce que l'app raconte devant l'élément de devant (D-877). `text` ; `said?` (caractères déjà dits avant une reprise, au début d'une phrase) ; `lasts?` (secondes, pour ce qui reste à dire) ; `state` (`waiting` \| `speaking` \| `paused` \| `done`) ; `isMuted?` (le son est coupé, les mots avancent seuls). |
 | `isLeaving` | `boolean` | `false` | La fenêtre se ferme : les feuilles s'effacent d'un fondu (`--dur-base`) et ne répondent plus à la souris. L'app les garde jusqu'à la fin. |
 
@@ -87,12 +87,19 @@ Une feuille (`PreviewSheet`) :
 | `fill` | `boolean` | Le contenu défile lui-même (D-860). |
 | `file` | `SheetFileView` | Ce contenu est un fichier, en `present` (D-876). `icon` ; `gestures` (`{ id, label, icon, onPress }[]`) ; `document` (`{ name, src? \| data?, type?, loadPdf?, loadOffice?, page?, onPageChange?, onOpen? }`, sans source : en préparation) ; `media` (`{ kind, src, isPlaying?, onPlayingChange? }`) ; `isWide` ; `failure`, la raison de sa fiche. |
 
+### À juger (`ask`, D-884, D-892)
+Une seule fenêtre : un cadre, un fond, une ombre, centrée. Sa hauteur est celle du contenu, jusqu'à l'écran moins les marges.
+1. Tête : `title`, sinon la question, **une seule fois** ; la croix, avec l'info-bulle « Fermer, la question reste en attente » (`onDismiss`). Une feuille au même titre ne l'écrit pas une seconde fois.
+2. Milieu : le contenu, qui défile seul. Les cinq dispositions y restent. En pile, la précédente et la suivante dépassent dans la fenêtre ; en côte à côte avec trop de feuilles, c'est une pile.
+3. Barre d'actions, séparée par un trait, toujours visible : la note et les réponses, rien d'autre. Une erreur (`problem`) tient sur une ligne. Les réponses sont entières (D-887), une seule en avant, chacune avec son info-bulle (`hint`, sinon le libellé). Entrée envoie la note.
+Échap et le clic sur le fond gardent leur effet. Sans `ask`, rien ne change.
+
 ## Exclus
 - Pas de bouton d'action dans une feuille de `sheets` : l'action se dit ou s'écrit (D-718). Un clic déplie un détail ou change de contenu (D-867). Pour un fichier : l'ouvrir ailleurs, le montrer dans son dossier, le copier, lire un son ou une vidéo (D-876).
 - Fichier : pas de zoom, de recherche ni d'annotation ; son application les fait.
 - Pas de résumé : la feuille ne coupe ni un objet, ni un destinataire d'un message à envoyer, ni un nom de fichier.
 - Pas de fond ni de flou CSS : le flou vient de l'effet natif de la fenêtre (macOS : vibrancy ; Windows : Acrylic), réglé par l'app.
-- Pas de barre de titre, pas de bouton de fermeture dans la feuille : les actions sont dans la pastille, Échap ferme.
+- Sans `ask`, pas de barre de titre, pas de bouton de fermeture dans la feuille : les actions sont dans la pastille, Échap ferme.
 - Pas de `className`.
 
 ## États

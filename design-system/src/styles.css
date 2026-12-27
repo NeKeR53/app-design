@@ -604,13 +604,6 @@
 .socle-sheets[data-leaving] { opacity: 0; pointer-events: none; }
 .socle-sheets[data-clear="bottom"] { padding: 28px 24px calc(var(--sheet-edge) + 16px); }
 .socle-sheets[data-clear="top"] { padding: calc(var(--sheet-edge) + 16px) 24px 28px; }
-/* La question au bas de la vue (D-884) : les feuilles lui laissent la place. */
-.socle-sheets[data-ask] { --sheet-edge: 172px; }
-.socle-sheets[data-ask][data-clear="top"] { --sheet-edge: 64px; padding-bottom: 132px; --sheet-max-h: calc(100vh - 224px); }
-.socle-sheets-ask { position: absolute; z-index: 5; left: 50%; bottom: 72px; width: min(820px, 100vw - 2rem); transform: translateX(-50%); }
-.socle-sheets[data-clear="top"] > .socle-sheets-ask { bottom: 16px; }
-/* Un choix plus large que la vue passe sur deux lignes, jamais coupé (D-887). */
-.socle-sheets-answers > button { max-width: 100%; height: auto; min-height: var(--row-h); padding-block: 4px; white-space: normal; overflow-wrap: anywhere; }
 .socle-sheet, .socle-present-name {
   --fs-xs: calc(var(--sheet-read) * 0.8 * var(--text-scale, 1));
   --fs-sm: calc(var(--sheet-read) * 0.88 * var(--text-scale, 1));
@@ -760,7 +753,6 @@
   padding: 26px 40px calc(var(--sheet-edge) + 8px);
 }
 .socle-sheets[data-arrangement="present"][data-clear="top"] { padding: 58px 40px 30px; }
-.socle-sheets[data-arrangement="present"][data-ask][data-clear="top"] { padding-bottom: 132px; }
 .socle-present-strip { position: relative; grid-row: 1; height: 72px; max-width: 100%; margin: 0; padding: 0; overflow: hidden; list-style: none; }
 .socle-present-thumb { position: absolute; top: 3px; left: 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 72px; cursor: pointer; transition: transform 0.34s var(--ease), opacity var(--dur-base); }
 .socle-present-thumb[data-current] { cursor: default; }
@@ -867,6 +859,45 @@
 @keyframes socle-tale-hide { to { opacity: 0; } }
 @keyframes socle-tale-word { from { color: var(--fg-3); } }
 @keyframes socle-tale-progress { from { transform: scaleX(var(--tale-said)); } }
+/*
+ * La grande vue avec une question (D-892) : une seule fenêtre, centrée, de la hauteur du contenu. La tête et les actions
+ * restent ; seul le milieu défile. Ces règles passent après celles des dispositions.
+ */
+.socle-sheets[data-ask][data-arrangement] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.socle-askwin { display: flex; flex-direction: column; flex: 0 1 auto; width: min(var(--sheet-w), 100%); max-height: 100%; min-height: 0; overflow: hidden; border-radius: 12px; box-shadow: var(--shadow-lg); animation: socle-sheet-in var(--dur-base) var(--ease); }
+.socle-askwin[data-wide] { width: min(70em, 100%); }
+.socle-askwin[data-wide][data-kind="single"] { width: min(max(var(--sheet-w), 64vw), var(--overlay-sheet-wide-w), 100%); }
+.socle-askwin[data-kind="present"] { width: min(76em, 100%); height: 100%; }
+.socle-askwin-head { display: flex; flex: none; align-items: flex-start; gap: 12px; padding: 12px 12px 12px var(--sheet-pad); border-bottom: 1px solid var(--line); }
+.socle-askwin-title { flex: 1; min-width: 0; margin: 3px 0 0; font-size: 1.15em; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.socle-askwin-x { display: grid; flex: none; place-items: center; width: 30px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--fg-2); cursor: pointer; }
+.socle-askwin-x[data-hovered] { background: var(--hover); color: var(--fg); }
+.socle-askwin-x > svg { width: 18px; height: 18px; }
+.socle-askwin-body { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; overflow: hidden; }
+.socle-askwin[data-kind="present"] > .socle-askwin-body { flex: 1 1 0; }
+.socle-sheets-ask { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; padding: 10px 12px; border-top: 1px solid var(--line); }
+/* Un choix plus large que la vue passe sur deux lignes, jamais coupé (D-887). */
+.socle-sheets-answers > button { max-width: 100%; height: auto; min-height: var(--row-h); padding-block: 4px; white-space: normal; overflow-wrap: anywhere; }
+
+/* Un contenu : sa feuille est la fenêtre, sans second cadre. */
+.socle-askwin-body > .socle-sheet { flex: 0 1 auto; width: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+/* Plusieurs : la pile, la précédente et la suivante qui dépassent, dans la fenêtre. */
+.socle-askwin[data-kind="stack"] > .socle-askwin-body { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding-block: 12px; }
+.socle-askwin[data-kind="stack"] > .socle-askwin-body > .socle-sheet { grid-area: 1 / 1; z-index: 1; width: calc(100% - 112px); max-height: 100%; border: 1px solid var(--line); border-radius: 10px; transition: transform 0.32s var(--ease), opacity 0.32s; }
+.socle-askwin[data-kind="stack"] > .socle-askwin-body > .socle-sheet[data-place="before"] { z-index: 0; opacity: 0.6; transform: translateX(-60px) scale(0.92); }
+.socle-askwin[data-kind="stack"] > .socle-askwin-body > .socle-sheet[data-place="after"] { z-index: 0; opacity: 0.6; transform: translateX(60px) scale(0.92); }
+.socle-askwin[data-kind="row"] > .socle-askwin-body { flex-direction: row; justify-content: center; gap: 12px; padding: 12px; }
+.socle-askwin[data-kind="row"] > .socle-askwin-body > .socle-sheet { flex: 1 1 0; min-width: 0; border: 1px solid var(--line); border-radius: 10px; }
+.socle-askwin .socle-recall { flex: 0 1 auto; align-items: stretch; width: 100%; padding: 12px; box-sizing: border-box; }
+.socle-askwin .socle-recall .socle-sheet { flex: 1 1 0; width: auto; min-width: 0; max-height: none; box-shadow: none; }
+.socle-askwin .socle-recall-aside { display: flex; }
+.socle-askwin .socle-recall:not([data-open]) > .socle-recall-aside { flex: none; }
+.socle-askwin .socle-recall[data-open] > .socle-recall-aside { flex: 1 1 0; width: auto; min-width: 0; max-height: none; }
+.socle-askwin .socle-sheet-list { flex: 0 1 auto; width: 100%; height: 40em; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+.socle-askwin .socle-present-photo { flex: 0 1 auto; height: auto; padding: 12px; box-sizing: border-box; }
+.socle-askwin .socle-present-photo img[data-image-state="ready"], .socle-askwin .socle-present-frame[data-tall] { box-shadow: none; }
+.socle-askwin .socle-present-name, .socle-askwin .socle-present-stage > .socle-sheet { box-shadow: none; }
+.socle-askwin-present { display: grid; flex: 1; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); justify-items: center; min-height: 0; padding: 12px; }
 @keyframes socle-sheet-in {
   from { opacity: 0; transform: translateY(8px); }
 }

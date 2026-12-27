@@ -32,7 +32,7 @@ Fond `--cp-surface`, trait `--cp-line` à l'accent, rayon 12 px (9 px dans la ba
 2. Ce qui se passe (`lead`), en `--fg-2`, puis la question, en `--fw-semibold`, au centre.
 3. Contenu long (`content`) : 320 px de haut au plus, puis il défile. Le texte se sélectionne.
 4. Éléments (`items`) : une ligne chacun, sous la bulle.
-5. « Voir en grand » (`onOpenSheet`) : une icône dans le coin de la bulle, à côté de « Fermer ». Seule elle ouvre l'objet : un clic sur la bulle ou sur l'objet n'ouvre rien (D-873).
+5. « Ouvrir au centre de l'écran » (`onOpenSheet`) : une icône dans le coin de la bulle, à côté de « Fermer ». Seule elle ouvre l'objet : un clic sur la bulle ou sur l'objet n'ouvre rien (D-873).
 6. Réponses (`answers`) : sous la bulle, hors du cadre, rayon 8 px. La principale est à l'accent.
 Près de la barre des menus, la bulle est dessous, dans le même ordre.
 
@@ -55,14 +55,12 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 
 **Pile** (`stack`, D-878), à part de `state` : ce qui attend l'utilisateur, une carte à la fois, à côté de la barre. 380 px de large, rayon 12 px, à 10 px de la barre.
 1. Tête : avatar de 26 px, « **Agent** · Action », l'heure (`time` : un texte, ou une fonction de l'heure, relue toutes les 30 s). En échec : anneau rouge.
-2. Titre, 16 px. Puis le contenu à sa forme : texte, commande, lignes, images, un fichier, plusieurs fichiers, étapes d'un plan, ou `content`.
-3. Les gestes : une réponse en avant au plus (`isPrimary`), les autres en liens, puis de petites icônes dont le nom paraît au survol. Des réponses qui se valent portent un trait (`isChoice`). Un libellé de réponse n’est jamais coupé (D-887) : les réponses passent à la ligne quand elles ne tiennent pas, les icônes restent à droite, et un libellé plus large que la carte passe sur deux lignes dans son bouton. Les réponses au centre font de même. Stories `PileReponsesEntieres`, `ReponsesEntieres`.
-4. « Fermer », en haut à droite.
+2. La demande d'origine sur une ligne (`request`), le titre, 16 px, puis le contenu à sa forme : texte, commande, lignes, images, un fichier, plusieurs fichiers, étapes d'un plan, ou `content`. **Un résumé court** (D-889) : dans la pile, `text`, `content` et `code` tiennent en trois lignes au plus ; les lignes (`items`) en trois, puis « + 2 autres ». Ce qu'il y a à voir au centre se dit en une ligne qui ne se clique pas (`toSee` : « 2 images », « 1 mail »). Rien ne se clique dans le corps, sauf ce qui est une réponse. Une carte « suite » (`checklist`, `columns`), le plan d'un agent et une ligne dépliée de la liste montrent tout.
+3. Les gestes (D-891) : les réponses, entières, puis de petites icônes. De une à trois réponses tiennent sur une ligne ; sans place, une par ligne sur toute la largeur. Au-delà de trois, une liste d'un choix par ligne. Chaque réponse a un contour ; une seule est pleine (la première `isPrimary`). Un libellé n'est jamais coupé : il passe à la ligne dans son bouton (D-887). Chaque bouton et chaque icône a une info-bulle (`Tooltip`) : `hint`, sinon le libellé, au survol et au focus clavier, jamais coupée. La carte tient toujours dans l'écran : sans place, le texte défile, jamais les boutons. Stories `PileReponsesEntieres`, `PileTroisReponsesLongues`, `PileInfoBulles`, `PileEcranBas`.
+4. En haut à droite, « Fermer » et, juste avant, **la seule façon d'ouvrir** (D-890) : la petite icône « Ouvrir au centre de l'écran » (`canOpen`, `onOpen`, touche V). Sans `canOpen`, elle paraît quand le socle mesure un texte coupé, ou des lignes en plus, et que la pile a `onOpen`. `canOpen: false` : jamais. Stories `PileAJuger`, `PileResume`.
 - Derrière, le bord des deux suivantes : 9 et 18 px, à 94,5 et 89 % de leur largeur.
 - **Un clic sur le corps n'ouvre rien.**
-- Aperçu : un `text`, ou un `content` avec `isBrief`, montre 88 px. `isWhole` et un `content` seul : 300 px au plus, puis défilent. `code` : une ligne.
-- **« Tout voir »** (D-879) : le socle mesure. Il paraît seulement sous ce qui est coupé, en hauteur ou en largeur, avec un fondu quand il reste du texte en dessous. La carte grandit sur place : 600 px de large au plus, et la hauteur libre jusqu'à 12 px du bord. La tête et les gestes restent visibles ; le reste défile ; le code revient à la ligne. « Réduire » la ramène. Une autre carte devant s'ouvre réduite. Dans la liste, une ligne dépliée montre comme avant, sans ce bouton.
-- **Carte à juger** (D-884) : sous la tête, `request`, la demande en une phrase discrète. Puis `preview` (170 px, sa place gardée avant l’image), la question en `title`, et les réponses. La réponse `isOpener` (« Ouvrir ») se range à droite. Avec `isGrowable`, « Ouvrir » ou un clic sur l’aperçu agrandit la carte sur place : deux images côte à côte, le champ de la note ouvert, `field.send` et `field.skip`. Sinon `onOpen` : l’app montre en grand. Entrée envoie la note ; Échap ferme le champ et garde le texte. `problem` dit un envoi raté ; `field.value` rend la note. Stories `PileAJuger`, `PileEnvoiRate`.
+- **Carte à juger** (D-884, D-890) : sous la tête, `request`, la demande sur une ligne ; la question en `title` ; `toSee` ; les réponses. L'image ou le mail à juger se voient au centre, par l'icône. `hasField` ouvre le champ de la note ; Entrée l'envoie, Échap le ferme et garde le texte. `problem` dit un envoi raté ; `field.value` rend la note. Stories `PileAJuger`, `PileEnvoiRate`.
 - **Carte « suite »** (D-886) : à la fin d'une conversation. `meta` suit `by`, en discret (« 1 h 02, avec Camille »). `isWide` : 440 px. `text` avec `isWhole` porte le résumé. `checklist` : une question, puis une `Checkbox` par action, sa précision dessous, et l'heure à droite. L'heure ouvre les répliques du passage (`excerpt`) sous la ligne, et les referme. L'app tient les cases : `onCheck`, puis `isChecked`. La réponse `isPrimary` fait les lignes cochées ; l'app écrit son nom (« Faire les 3 ») et la coupe à zéro. `columns` : un compte rendu en colonnes titrées. Au clavier : Tab, Espace coche, Entrée sur une case donne la réponse `isPrimary`, Échap ferme les passages, puis lance le geste de `shortcut: "escape"`, sinon ferme la carte. Stories `PileSuite`, `PileCompteRendu`.
 - Une réponse dit son `done` 0,85 s dans la carte, puis la carte part et la suivante avance. L'app retire la carte tout de suite ; si elle la rend, le service a refusé.
 - `hasField` : un champ s'ouvre à la place des gestes. Entrée envoie, Échap le ferme.
@@ -76,8 +74,8 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 | `state.kind` | Ce qu'on voit |
 |---|---|
 | `rest` | Rien. `onRest` part quand la dernière animation est finie : l'app cache la fenêtre. |
-| `listening` | Des vagues, et les mots en direct. La fin reste visible. Actions facultatives (« Envoyer », « Écrire »). |
-| `typing` | Un champ sans cadre, qui prend le focus et grandit. Entrée envoie, Maj+Entrée va à la ligne, Échap ferme. À l'envoi, les mots rentrent dans l'icône. |
+| `listening` | Des vagues, et les mots en direct. Cinq lignes au plus, toujours les dernières ; un fondu en haut dit qu'il y a du texte avant ; la molette remonte, un nouveau mot revient à la fin (D-893). Un lecteur d'écran lit les mots nouveaux. Actions facultatives (« Envoyer », « Écrire »). |
+| `typing` | Un champ sans cadre, qui prend le focus et grandit jusqu'à cinq lignes, le curseur toujours visible (D-893). Entrée envoie, Maj+Entrée va à la ligne, Échap ferme. À l'envoi, les mots rentrent dans l'icône. |
 | `saying` | Une phrase courte. Les mots arrivent l'un après l'autre. `by` : l'agent qui parle, en gras. `undo` : « Annuler · 5 s ». |
 | `asking` | La bulle, son objet et ses réponses. |
 | `agents` | La ligne, ou les arcs sans place. À l'ouverture, aucun agent n'est choisi. L'étiquette paraît quand la souris bouge sur un agent, ou au clavier par Tab, avec « Arrêter ». Elle part 0,2 s après la souris : le temps d'atteindre « Arrêter » ou le voisin. Un agent au repos montre seulement son nom : pas de `doing`. |
@@ -109,7 +107,7 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 | `face` | `ReactNode` | `Tuxedo` | Visage, en une couleur. |
 | `isWorking` | `boolean` | `false` | L'anneau tourne autour du visage, pastille ouverte. |
 | `team` | `CompanionTeam` | aucune | `agents`, `onAgent`, `onAgentOpen`, `onAgentTool` : son équipe au repos. Seulement avec `place.home`. |
-| `stack` | `CompanionStack` | aucune | `cards`, `isOpen`, `front`, `isList`, `agent`, `hasKeyboard`, et ce que fait l'utilisateur : `onFront`, `onList`, `onClose`, `onCloseAll`, `onAnswer`, `onItem`, `onCheck`, `onReply`, `onTool`, `onField`. Voir Pile. |
+| `stack` | `CompanionStack` | aucune | `cards`, `isOpen`, `front`, `isList`, `agent`, `hasKeyboard`, et ce que fait l'utilisateur : `onFront`, `onList`, `onClose`, `onCloseAll`, `onAnswer`, `onItem`, `onCheck`, `onReply`, `onTool`, `onField`, `onOpen`. Voir Pile. |
 | `count` | `number` | `0` | Ce qui attend, sur son visage. Seulement avec `place.home`. |
 | `onFaceOpen` | `() => void` | aucune | Double clic sur le visage. |
 | `onFace` | `() => void` | aucune | Clic sur le visage. |
@@ -129,7 +127,7 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 - Phrase : `role="status"`, lue d'un coup, jamais mot par mot. Demande : `role="alertdialog"`, nommée par sa phrase et sa question ; elle ne prend pas le focus : l'app en cours garde le clavier.
 - Signe : un groupe nommé par `label` ; la durée n'est pas annoncée à chaque seconde.
 - Tout bouton se prend au clavier ; Échap ferme. L'étiquette d'un agent paraît aussi au focus du clavier, jamais à un focus posé par un clic. Son bouton porte toujours son nom.
-- Pile : elle prend le focus seulement si la fenêtre a le clavier (`hasKeyboard`). ← → changent de carte, 1 à 9 répondent, `shortcut` lance un geste, T dit « Tout voir » puis « Réduire » (sauf si un geste a la lettre, ou pendant une saisie), Suppr ferme, Maj+Suppr ferme tout. Aucune réponse n'est prise d'office : Entrée ne peut pas accorder par erreur ; seule une case d'une `checklist` qui a le focus la donne à Entrée (D-886). Les cartes de derrière sont `inert`.
+- Pile : elle prend le focus seulement si la fenêtre a le clavier (`hasKeyboard`). ← → changent de carte, 1 à 9 répondent, `shortcut` lance un geste, V ouvre au centre (si l'icône est là et qu'aucun geste n'a la lettre), Suppr ferme, Maj+Suppr ferme tout. Aucune réponse n'est prise d'office : Entrée ne peut pas accorder par erreur ; seule une case d'une `checklist` qui a le focus la donne à Entrée (D-886). Les cartes de derrière sont `inert`.
 - `prefers-reduced-motion` : ni geste, ni vagues, ni mots qui arrivent : le texte seul. L'anneau est plein, sans tourner.
 - Contraste forcé : traits et anneaux prennent les couleurs du système.
 
@@ -138,9 +136,9 @@ L'action en choisit un par le genre de son objet. Aucun module, aucun agent n'ap
 - Une réponse est un verbe. Trois au plus.
 
 ## À éviter
-- Un gros bouton « Ouvrir » seul sous une carte ; deux réponses en avant.
+- Un bouton ou une réponse « Ouvrir », « Voir », « Lire » sous une carte : l'icône suffit. Deux réponses en avant.
 - Une carte qui s'ouvre en grand d'un clic sur son corps, ou seule.
-- Couper soi-même un texte avant de le donner, ou ajouter son bouton « Voir plus » : le socle mesure et porte « Tout voir ».
+- Couper soi-même un texte avant de le donner, ou ajouter son bouton « Voir plus » : le socle résume et porte l'icône.
 - Une surcharge de couleur, un geste propre à un module, une cloche, une tuile.
 - Un agent choisi d'office, « se repose » ou « en attente » écrit : un état au repos ne s'écrit pas (D-865).
 - Une liste d'agents dans un cadre ; un arc quand la ligne tient dans la barre.

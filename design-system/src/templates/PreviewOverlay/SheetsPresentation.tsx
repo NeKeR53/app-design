@@ -7,7 +7,7 @@ import { type KeyboardEvent, type MemoExoticComponent, memo, type MouseEvent, ty
 import { failureText } from "../../components/DocumentViewer/DocumentViewer";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { useMessages } from "../../provider/SocleProvider";
-import { PreviewAsk, type SheetAsk } from "./PreviewAsk";
+import { AskWindow, type SheetAsk } from "./PreviewAsk";
 import { PresentNarration, type SheetNarration } from "./PresentNarration";
 import { PresentStrip, taleKey } from "./PresentStrip";
 import { DeckThumb, SheetDeck } from "./SheetDeck";
@@ -174,21 +174,8 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
   const gestures = sheet.file?.gestures ?? [];
   // Les vignettes d'un document attendent que sa page de devant soit dessinée.
   const isDeckDrawn = deck !== undefined && drawnDeck === deck.opened;
-  return (
-    <div
-      ref={root}
-      tabIndex={-1}
-      onKeyDown={onKeyDown}
-      onClick={(event: MouseEvent) => {
-        if (!(event.target as Element).closest(`${CONTENT}, .socle-present-thumb, .socle-present-name-line, .socle-tale-card, .socle-sheets-ask`)) onDismiss?.();
-      }}
-      data-arrangement="present"
-      data-clear={clearEdge}
-      data-ask={ask ? "" : undefined}
-      data-leaving={isLeaving || undefined}
-      data-tale={narration ? "" : undefined}
-      className="socle-sheets socle-box fixed inset-0 overflow-hidden bg-transparent font-sans text-fg outline-none"
-    >
+  const shown = (
+    <>
       {count > 1 && (
         <PresentStrip
           count={count}
@@ -225,7 +212,35 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
         />
       </div>
       {narration && <PresentNarration key={`${at}:${taleKey(narration)}`} {...narration} />}
-      {ask && <PreviewAsk key={ask.question} {...ask} />}
+    </>
+  );
+  return (
+    <div
+      ref={root}
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
+      onClick={(event: MouseEvent) => {
+        if (!(event.target as Element).closest(`${CONTENT}, .socle-present-thumb, .socle-present-name-line, .socle-tale-card, .socle-askwin`)) onDismiss?.();
+      }}
+      data-arrangement="present"
+      data-clear={clearEdge}
+      data-ask={ask ? "" : undefined}
+      data-leaving={isLeaving || undefined}
+      data-tale={narration ? "" : undefined}
+      className="socle-sheets socle-box fixed inset-0 overflow-hidden bg-transparent font-sans text-fg outline-none"
+    >
+      {ask && sheets.length === 1 && !sheet.file && !isPhoto(sheet) ? (
+        // Un seul texte : sa hauteur est celle du contenu, sans nom répété.
+        <AskWindow ask={ask} kind="single" onDismiss={onDismiss}>
+          {renderSheet(sheet, 1)}
+        </AskWindow>
+      ) : ask ? (
+        <AskWindow ask={ask} kind="present" isWide onDismiss={onDismiss}>
+          <div className="socle-askwin-present">{shown}</div>
+        </AskWindow>
+      ) : (
+        shown
+      )}
     </div>
   );
 }

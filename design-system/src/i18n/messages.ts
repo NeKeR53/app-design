@@ -841,13 +841,13 @@ export interface SocleMessages {
   companionNext: string;
   companionCloseAll: string;
   companionReplyHint: string;
-  companionShowAll: string;
+  companionMore: (n: number) => string;
   companionExcerpt: (time: string) => string;
   markdownReplay: string;
-  companionShowLess: string;
   /* Mark (D-686) */
   markSource: (source: string) => string;
   /* PreviewOverlay (D-687) */
+  overlayCloseAsk: string;
   overlaySources: string;
   /** Pied de la feuille : « Sources : a · b ». */
   overlaySourcesLine: (label: string, items: string) => string;
@@ -1657,7 +1657,7 @@ export const frenchMessages: SocleMessages = {
   floatingOpenAgent: (name) => `Ouvrir le fil de ${name}`,
   floatingActivityElapsed: (minutes) =>
     minutes < 1 ? "À l'instant" : minutes < 60 ? `Depuis ${num(minutes)} min` : `Depuis ${num(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, "0")}`,
-  companionOpen: "Voir en grand",
+  companionOpen: "Ouvrir au centre de l'écran",
   companionStack: "Notifications",
   companionToSee: (n) => `${num(n)} à voir`,
   companionRank: (at, n) => `${num(at)} sur ${num(n)}`,
@@ -1667,11 +1667,11 @@ export const frenchMessages: SocleMessages = {
   companionNext: "Suivante",
   companionCloseAll: "Tout fermer",
   companionReplyHint: "Votre réponse, puis Entrée",
-  companionShowAll: "Tout voir",
+  companionMore: (n) => (n > 1 ? `+ ${num(n)} autres` : "+ 1 autre"),
   companionExcerpt: (time) => `Voir ce passage, ${time}`,
   markdownReplay: "Réécouter",
-  companionShowLess: "Réduire",
   markSource: (source) => `repris de : ${source}`,
+  overlayCloseAsk: "Fermer, la question reste en attente",
   overlaySources: "Sources",
   overlaySourcesLine: (label, items) => `${label} : ${items}`,
   sheetFrom: "De",

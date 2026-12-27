@@ -6805,3 +6805,37 @@
 - Raison : plusieurs réponses à la suite se confondent. Le sujet relie chaque réponse à sa demande.
 - Validation : validée le 2026-12-26 (maquette acceptée) ; story `PileSujets`.
 
+## D-889 — Companion : la carte est un résumé court
+- Date : 2026-12-27
+- Portée : Companion (pile)
+- Décision : Dans la pile, une carte dit qui parle, la demande d'origine sur une ligne, la question ou le titre, puis trois lignes au plus. L'aperçu cliquable (`preview`), « Tout voir », « Réduire », l'agrandissement sur place (`isGrowable`, `isBrief`) et la réponse `isOpener` sont retirés. `toSee` dit en une ligne ce qu'il y a à voir au centre.
+- Raison : l'utilisateur ne voyait ni les boutons ni la suite ; la carte grandissait et le texte prenait la place des actions.
+- Validation : demandée par l'utilisateur le 2026-12-27 (plan « pop-up près de l'icône », AP-155 à AP-157).
+
+## D-890 — Companion : une seule façon d’ouvrir
+- Date : 2026-12-27
+- Portée : Companion (pile)
+- Décision : Une petite icône en haut à droite, avant « Fermer » : « Ouvrir au centre de l'écran » (`canOpen`, `onOpen`, V). Sans `canOpen`, elle paraît quand un texte est coupé. Le même nom sert à l'icône de la bulle.
+- Raison : deux chemins pour ouvrir, dont un sans le dire : « Pourquoi j'ai les deux choix ? ».
+- Validation : demandée par l'utilisateur le 2026-12-27 (plan « pop-up près de l'icône », AP-155 à AP-157).
+
+## D-891 — Companion : boutons entiers et info-bulles
+- Date : 2026-12-27
+- Portée : Companion, PreviewOverlay
+- Décision : De une à trois réponses sur une ligne, sinon une par ligne ; au-delà, une liste. Un contour pour chacune, une seule pleine. `hint` sur les réponses, les choix et les gestes ; chaque bouton et icône porte un `Tooltip` (`hint`, sinon le libellé). La carte tient dans l'écran : le texte défile, jamais les boutons.
+- Raison : « Il faut à minima que les boutons soient entièrement visibles » ; aucune info-bulle ne s'ouvrait sur les réponses.
+- Validation : demandée par l'utilisateur le 2026-12-27 (plan « pop-up près de l'icône », AP-155 à AP-157).
+
+## D-892 — PreviewOverlay : à juger, une seule fenêtre
+- Date : 2026-12-27
+- Portée : PreviewOverlay (`sheets` avec `ask`)
+- Décision : Un cadre : le titre une fois et la croix, le contenu qui défile seul, la barre d'actions. `SheetAsk.request` est retiré, `title` ajouté.
+- Raison : le panneau du bas couvrait le contenu et répétait la demande et la question.
+- Validation : demandée par l'utilisateur le 2026-12-27 (plan « pop-up près de l'icône », AP-155 à AP-157).
+
+## D-893 — Companion : dictée et saisie en cinq lignes
+- Date : 2026-12-27
+- Portée : Companion (`listening`, `typing`)
+- Décision : Cinq lignes au plus. La dictée montre toujours les dernières, avec un fondu en haut ; la molette remonte. La saisie garde son curseur. Un lecteur d'écran lit les mots nouveaux.
+- Raison : une longue dictée prenait tout l'écran.
+- Validation : demandée par l'utilisateur le 2026-12-27 (plan « pop-up près de l'icône », AP-155 à AP-157).

@@ -2,6 +2,23 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
+## [9.21.0] — 2026-12-27
+
+`Companion` est expérimental : ces retraits tiennent dans une version mineure.
+
+### Changé
+- `Companion`, pile : la carte est un résumé court (D-889). Les réponses sont entières, en une ligne ou une par ligne, avec un contour (D-891).
+- `PreviewOverlay` avec `ask` : une seule fenêtre, le titre et la croix, le contenu qui défile, la barre d'actions (D-892).
+- `Companion` : la dictée et la saisie tiennent en cinq lignes (D-893). « Voir en grand » devient « Ouvrir au centre de l'écran » (message `companionOpen`).
+
+### Ajouté
+- `CompanionCard` : `canOpen`, `toSee`. `hint` sur `CompanionAnswer`, `CompanionTool` et `CompanionItem`, et sur les réponses de `SheetAsk`. `SheetAsk.title`. Messages `companionMore`, `overlayCloseAsk`.
+
+### Retiré (migration)
+- `CompanionCard.preview`, `isGrowable`, `isBrief` : donner `toSee` et `canOpen`.
+- Réponse `isOpener` : donner `canOpen`. `field.send`, `field.skip` : la note s'envoie par Entrée.
+- `SheetAsk.request`. Messages `companionShowAll`, `companionShowLess`.
+
 ## [9.20.0] — 2026-12-27
 
 ### Ajouté

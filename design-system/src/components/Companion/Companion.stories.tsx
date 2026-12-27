@@ -15,10 +15,10 @@ const mac: CompanionPlace = { layout: "inline", side: "top", x: 900, y: 16.5, ba
 const below: CompanionPlace = { ...mac, layout: "outside" };
 
 /** Bureau factice : la scène est transparente, posée sur n'importe quoi. Fenêtre de 800 px de haut, large comme la scène. */
-function Desk({ place, children }: { place: CompanionPlace; children: React.ReactNode }) {
+function Desk({ place, height = 800, children }: { place: CompanionPlace; height?: number; children: React.ReactNode }) {
   const top = place.side === "top";
   return (
-    <div data-desk className="relative h-[800px] overflow-hidden bg-[linear-gradient(135deg,#c9d6dc,#a9c0c8_45%,#e6d5bd)] [transform:translateZ(0)]" style={{ width: place.width }}>
+    <div data-desk className="relative overflow-hidden bg-[linear-gradient(135deg,#c9d6dc,#a9c0c8_45%,#e6d5bd)] [transform:translateZ(0)]" style={{ width: place.width, height }}>
       <div className="absolute inset-x-0 bg-surface-side text-fg" style={{ height: place.bar, ...(top ? { top: 0 } : { bottom: 0 }) }}>
         <span className="absolute grid size-4 place-items-center" style={{ left: place.x - 8, top: place.bar / 2 - 8 }}>
           <Tuxedo />
@@ -172,7 +172,7 @@ export const PhraseMac: Story = {
   },
 };
 
-/** Vous parlez : des vagues, et vos mots. Un long texte prend des lignes, vers le haut. */
+/** Vous parlez : des vagues, et vos mots. Un long texte prend des lignes, vers le haut : cinq au plus (D-893). */
 export const Ecoute: Story = {
   args: { state: { kind: "listening", text: "Réponds à Claire que le 16 février me va, demande si les formateurs arrivent à 9 h, et préviens Karim pour le camion", level: 0.6 } },
   play: async ({ canvasElement }) => {
@@ -182,6 +182,52 @@ export const Ecoute: Story = {
     await expect(pill.height).toBe(76);
     await expect(pill.bottom).toBe(794);
     await expect(canvasElement.querySelectorAll(".socle-cp-waves path")).toHaveLength(2);
+  },
+};
+
+const speech = "Réponds à Claire que le 16 février me va, demande si les formateurs arrivent à 9 h, et préviens Karim pour le camion. ".repeat(8);
+function Speaking(props: ComponentProps<typeof Companion>) {
+  const [text, setText] = useState("");
+  return (
+    <Desk place={props.place}>
+      <Companion {...props} state={{ kind: "listening", text, level: 0.6 }} />
+      <button type="button" className="absolute top-0 left-0" onClick={() => setText((known) => `${known}${speech}fin${known.length}`)}>
+        Parler
+      </button>
+    </Desk>
+  );
+}
+/** Une longue dictée : cinq lignes, toujours les dernières ; la molette remonte, un nouveau mot revient à la fin. */
+export const DicteeLongue: Story = {
+  render: (args) => <Speaking {...args} />,
+  play: async ({ canvasElement }) => {
+    const talk = () => userEvent.click(within(canvasElement).getByRole("button", { name: "Parler" }));
+    await talk();
+    const zone = () => canvasElement.querySelector(".socle-cp-heard") as HTMLElement;
+    const atEnd = () => zone().scrollHeight - zone().clientHeight - zone().scrollTop;
+    await settled(canvasElement);
+    await expect(zone().clientHeight).toBe(100);
+    await waitFor(() => expect(atEnd()).toBeLessThanOrEqual(1));
+    await expect(zone()).toHaveAttribute("data-before");
+    await expect(boxOf(pillOf(canvasElement)).height).toBe(116);
+    zone().scrollTop = 0;
+    await waitFor(() => expect(zone()).not.toHaveAttribute("data-before"));
+    await talk();
+    await waitFor(() => expect(atEnd()).toBeLessThanOrEqual(1));
+    await expect(boxOf(pillOf(canvasElement)).height).toBe(116);
+    // Le lecteur d'écran reçoit les mots nouveaux, pas toute la dictée.
+    await expect(canvasElement.querySelector('[aria-live="polite"]')?.textContent?.length).toBeLessThan(speech.length + 20);
+  },
+};
+/** La saisie : cinq lignes au plus, le curseur toujours visible. */
+export const SaisieLongue: Story = {
+  args: { state: { kind: "typing", value: speech, onChange: () => {}, onSubmit: () => {} } },
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    const field = canvasElement.querySelector("textarea") as HTMLTextAreaElement;
+    await expect(field.clientHeight).toBe(100);
+    await expect(field.scrollHeight - field.clientHeight - field.scrollTop).toBeLessThanOrEqual(1);
+    await expect(boxOf(pillOf(canvasElement)).height).toBe(116);
   },
 };
 
@@ -263,7 +309,7 @@ export const Demande: Story = {
     await userEvent.click(object);
     await userEvent.click(bubble);
     await expect(state.onOpenSheet).not.toHaveBeenCalled();
-    await userEvent.click(c.getByRole("button", { name: "Voir en grand" }));
+    await userEvent.click(c.getByRole("button", { name: "Ouvrir au centre de l'écran" }));
     await expect(state.onOpenSheet).toHaveBeenCalledOnce();
     await userEvent.click(c.getByRole("button", { name: "Oui, envoyez" }));
     await expect(state.onAnswer).toHaveBeenCalledWith("yes");
@@ -780,14 +826,13 @@ export const ChezLuiEnregistrementSansPlace: Story = {
 };
 
 /* ---------- La pile (D-878) ---------- */
-const see = { id: "see", label: "Voir ici", icon: <Eye />, shortcut: "v" };
 const files = [
   { id: "open", label: "Ouvrir dans Excel", icon: <ExternalArrow /> },
   { id: "reveal", label: "Montrer dans le dossier", icon: <Folder /> },
   { id: "copy", label: "Copier le fichier", icon: <Copy />, shortcut: "c" },
 ];
 const cards: CompanionCard[] = [
-  { id: "deploy", by: "Builder", action: "Met en ligne la page Devis", time: "2 min", hue: "green", icon: <Wrench />, title: "Publier la page Devis ?", code: "git push origin main", answers: [{ id: "allow", label: "Autoriser", isPrimary: true, done: "Publiée" }, { id: "deny", label: "Refuser", done: "Refusé" }], tools: [see] },
+  { id: "deploy", by: "Builder", action: "Met en ligne la page Devis", time: "2 min", hue: "green", icon: <Wrench />, title: "Publier la page Devis ?", code: "git push origin main", canOpen: true, answers: [{ id: "allow", label: "Autoriser", hint: "Laisse Builder mettre la page en ligne", isPrimary: true, done: "Publiée" }, { id: "deny", label: "Refuser", hint: "Arrête la mise en ligne", done: "Refusé" }] },
   { id: "slot", by: "Agenda", action: "Prépare demain", time: "9 min", hue: "orange", icon: <Clock />, title: "Quel créneau pour le point avec Paul ?", text: "Il demande 45 minutes demain. Ces trois places sont libres.", answers: ["10 h 30", "14 h", "16 h 30"].map((label) => ({ id: label, label, isChoice: true, done: `Réservé à ${label}` })) },
   { id: "bills", by: "Portail", action: "Télécharge les factures", time: "12 min", hue: "violet", icon: <Folder />, isFailed: true, title: "Deux factures sur sept", text: "Le portail ne répond plus.", answers: [{ id: "retry", label: "Réessayer", isPrimary: true }], tools: [{ id: "copy", label: "Copier l’erreur", icon: <Copy />, shortcut: "c" }] },
   { id: "answer", by: "Alfred", time: "1 min", icon: <Tuxedo />, title: "Atelier Vega a tout payé", isWhole: true, text: "Oui. Le solde de 48 200 € est arrivé ce matin à 8 h 12. L’acompte de 12 000 € datait du 4 décembre.\n\nIl reste une seule facture ouverte chez eux, la 2026-204, de 640 €. Elle n’est due que le 15 janvier : rien à relancer pour l’instant.", answers: [{ id: "reply", label: "Répondre…", hasField: true, done: "Envoyé" }], field: { label: "Répondre à Alfred" }, tools: [{ id: "copy", label: "Copier la réponse", icon: <Copy /> }] },
@@ -801,9 +846,9 @@ const planCard: CompanionCard = {
   answers: [{ id: "talk", label: "Lui parler…", hasField: true }], field: { label: "Parler à Mails" },
   tools: [{ id: "stop", label: "Arrêter", icon: <Square /> }, { id: "open", label: "Ouvrir la conversation", icon: <MessageCircle /> }],
 };
-const calls = { onAnswer: fn(), onReply: fn(), onTool: fn(), onClose: fn(), onCloseAll: fn(), onField: fn(), onAgentOpen: fn() };
+const calls = { onAnswer: fn(), onReply: fn(), onTool: fn(), onClose: fn(), onCloseAll: fn(), onField: fn(), onOpen: fn(), onAgentOpen: fn() };
 /** L'app en petit : elle tient les cartes et ce qui est ouvert. */
-function PileDemo({ first = cards, crew = agents, isList: listed = false, startsOpen = true, ...props }: ComponentProps<typeof Companion> & { first?: readonly CompanionCard[]; crew?: readonly CompanionAgent[]; isList?: boolean; startsOpen?: boolean }) {
+function PileDemo({ first = cards, crew = agents, isList: listed = false, startsOpen = true, height, ...props }: ComponentProps<typeof Companion> & { height?: number; first?: readonly CompanionCard[]; crew?: readonly CompanionAgent[]; isList?: boolean; startsOpen?: boolean }) {
   const [left, setLeft] = useState(first);
   const [front, setFront] = useState(first[0]?.id);
   const [isList, setList] = useState(listed);
@@ -825,12 +870,12 @@ function PileDemo({ first = cards, crew = agents, isList: listed = false, starts
     onCloseAll: () => { calls.onCloseAll(); setOpen(false); },
     onAnswer: (card, answer) => { calls.onAnswer(card, answer); drop(card); },
     onReply: (card, answer, text) => { calls.onReply(card, answer, text); if (card !== planCard.id) drop(card); },
-    onTool: calls.onTool, onField: calls.onField,
+    onTool: calls.onTool, onField: calls.onField, onOpen: calls.onOpen,
   };
   const row = { agents: crew, onAgent: (id: string) => { setOpen(true); setAgent(agent === id ? null : id); }, onAgentOpen: (id: string) => { calls.onAgentOpen(id); setAgent(null); } };
   const isHome = Boolean(props.place.home);
   return (
-    <Desk place={props.place}>
+    <Desk place={props.place} {...(height ? { height } : {})}>
       <Companion {...props} stack={stack} count={left.length} state={isOpen && !isHome ? { kind: "agents", ...row } : { kind: "rest" }} {...(isHome ? { team: row } : {})} onFace={() => setOpen(!isOpen)} />
     </Desk>
   );
@@ -883,7 +928,7 @@ export const PileClavier: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(calls.onAnswer).not.toHaveBeenCalled();
     await userEvent.keyboard("v");
-    await expect(calls.onTool).toHaveBeenLastCalledWith("deploy", "see");
+    await expect(calls.onOpen).toHaveBeenLastCalledWith("deploy");
     await userEvent.keyboard("{ArrowRight}2");
     await expect(calls.onAnswer).toHaveBeenLastCalledWith("slot", "14 h");
     await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Portail/), { timeout: 2000 });
@@ -934,37 +979,43 @@ export const PileSujets: Story = {
     await expect(within(second).getByText("Oui, la relève lance bien un script.")).toBeVisible();
   },
 };
-const SHOT = (color: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="640" height="420" fill="${color}"/><circle cx="320" cy="150" r="80" fill="#fff"/></svg>`)}`;
 const judged: CompanionCard = {
   id: "icons", by: "Builder", subject: "Icônes des agents", time: "2 min", hue: "violet", icon: <Wrench />,
   request: "Vous avez demandé des icônes sans fond, toutes de la même taille.",
-  preview: [{ id: "a", src: SHOT("#7c6cf0"), alt: "Maquette des icônes" }, { id: "b", src: SHOT("#3c9d8f"), alt: "Autre présentation" }],
   title: "Ces icônes vous vont ?",
-  isGrowable: true,
-  answers: [{ id: "ok", label: "OK", isPrimary: true }, { id: "note", label: "Ajouter une note", hasField: true }, { id: "open", label: "Ouvrir", isOpener: true }],
-  field: { label: "Votre note", placeholder: "Votre note", send: "Envoyer la note", skip: "OK sans note" },
+  toSee: "2 images",
+  canOpen: true,
+  answers: [
+    { id: "ok", label: "OK", hint: "Garde ces icônes", isPrimary: true },
+    { id: "note", label: "Ajouter une note", hint: "Écrit une note à Builder, sans valider", hasField: true },
+  ],
+  field: { label: "Votre note", placeholder: "Votre note" },
 };
-/** Une carte à juger (D-884) : la demande, l’aperçu, OK, la note, et « Ouvrir » qui l’agrandit sur place. */
+/** Une carte à juger (D-890) : la demande, la question, « 2 images », OK, la note. Seule l'icône ouvre au centre. */
 export const PileAJuger: Story = {
-  ...pile({ first: [judged, { id: "rdv", by: "Agenda", subject: "Rendez-vous dentiste", request: "Vous voulez un créneau la semaine prochaine.", title: "Quel jour ?", time: "1 min", icon: <Tuxedo />, answers: [{ id: "mer", label: "Mercredi 9:00", isChoice: true }, { id: "jeu", label: "Jeudi 14:30", isChoice: true }, { id: "other", label: "Autre…", hasField: true }] }] }),
+  ...pile({ first: [judged] }),
   play: async ({ canvasElement }) => {
     await settled(canvasElement);
     calls.onReply.mockClear();
+    calls.onOpen.mockClear();
     const front = () => within(frontOf(canvasElement));
-    await expect(front().getByText("Vous avez demandé des icônes sans fond, toutes de la même taille.")).toBeVisible();
-    await expect(front().getAllByRole("button", { name: "Maquette des icônes" })).toHaveLength(1);
+    await expect(front().getByText("2 images")).toBeVisible();
+    // Un clic sur le corps n'ouvre rien ; pas d'aperçu, pas de « Ouvrir » ni de « Tout voir ».
+    await userEvent.click(front().getByText("2 images"));
+    await userEvent.click(front().getByText("Ces icônes vous vont ?"));
+    await expect(calls.onOpen).not.toHaveBeenCalled();
+    await expect(front().queryByRole("button", { name: /Tout voir|^Ouvrir$/ })).toBeNull();
+    await userEvent.click(front().getByRole("button", { name: "Ouvrir au centre de l'écran" }));
+    await expect(calls.onOpen).toHaveBeenCalledOnce();
+    await expect(calls.onOpen).toHaveBeenCalledWith("icons");
     // Échap ferme le champ et garde le texte.
     await userEvent.click(front().getByRole("button", { name: "Ajouter une note" }));
     await userEvent.type(front().getByRole("textbox", { name: "Votre note" }), "Plus petites{Escape}");
     await expect(front().queryByRole("textbox")).toBeNull();
-    // « Ouvrir » agrandit : deux images, le champ ouvert.
-    await userEvent.click(front().getByRole("button", { name: "Ouvrir" }));
-    await expect(front().getByRole("button", { name: "Autre présentation" })).toBeVisible();
-    await expect(front().getByRole("textbox", { name: "Votre note" })).toHaveValue("Plus petites");
-    await expect(front().getByRole("button", { name: "OK sans note" })).toBeVisible();
+    await userEvent.click(front().getByRole("button", { name: "Ajouter une note" }));
     await userEvent.type(front().getByRole("textbox", { name: "Votre note" }), "{Enter}");
+    await expect(calls.onReply).toHaveBeenCalledOnce();
     await expect(calls.onReply).toHaveBeenCalledWith("icons", "note", "Plus petites");
-    await expect(calls.onReply).toHaveBeenCalledTimes(1);
   },
 };
 /** Un envoi raté : la carte reste, le dit, et garde la note. */
@@ -979,7 +1030,7 @@ export const PileEnvoiRate: Story = {
   },
 };
 /* D-887 : un libellé de réponse n'est jamais coupé. */
-const see2 = { id: "see", label: "Voir en grand", icon: <Eye />, shortcut: "v" };
+const see2 = { id: "see", label: "Voir le détail", hint: "Montre ce que Builder a changé", icon: <Eye /> };
 const choicesOf = (...labels: string[]) => labels.map((label) => ({ id: label, label, isChoice: true }));
 const merge: CompanionCard = { id: "merge", by: "Builder", subject: "Défauts de l’application", time: "42 min", hue: "green", icon: <Wrench />, request: "Vous avez demandé de corriger tous les défauts.", title: "Les défauts sont corrigés. Je fusionne la branche dans main et je la pousse ?", answers: [...choicesOf("Fusionner et pousser", "Fusionner seulement", "Plus tard"), { id: "other", label: "Autre…", hasField: true }], field: { label: "Votre réponse" }, tools: [see2] };
 const german = "Donaudampfschifffahrtsgesellschaftskapitaensmuetzenhalterung";
@@ -987,7 +1038,7 @@ const wordy: CompanionCard[] = [
   merge,
   { id: "four", by: "Agenda", title: "Quel créneau ?", icon: <Clock />, answers: choicesOf("Lundi matin à 9 h 30", "Mardi midi à 12 h 15", "Jeudi soir à 18 h 45", "Vendredi à 14 heures"), tools: [see2] },
   { id: "german", by: "Mails", title: "Quelle pièce commander ?", icon: <FileText />, answers: [{ id: "de", label: german, isPrimary: true }, { id: "no", label: "Aucune" }], tools: [see2] },
-  { id: "links", by: "Portail", title: "Deux factures manquent", icon: <Folder />, text: "Le portail ne répond plus pour deux factures. ".repeat(60), isWhole: true, answers: [{ id: "retry", label: "Réessayer toute la série des factures", isPrimary: true }, { id: "skip", label: "Ignorer celles qui manquent" }, { id: "open", label: "Ouvrir le portail des factures", isOpener: true }], tools: [see2, { id: "copy", label: "Copier", icon: <Copy /> }] },
+  { id: "links", by: "Portail", title: "Deux factures manquent", icon: <Folder />, text: "Le portail ne répond plus pour deux factures. ".repeat(60), isWhole: true, answers: [{ id: "retry", label: "Réessayer toute la série des factures", isPrimary: true }, { id: "skip", label: "Ignorer celles qui manquent" }], tools: [see2, { id: "copy", label: "Copier", icon: <Copy /> }] },
 ];
 
 /** Chaque bouton montre tout son libellé et reste dans la carte, qui grandit avec ses lignes. */
@@ -1011,7 +1062,7 @@ const intact = async (root: HTMLElement) => {
   }
   // Les outils restent à droite.
   const last = card.querySelector(".socle-cp-foot-tools:not(:empty)");
-  if (last) await expect(frame.right - boxOf(last).right).toBe(9);
+  if (last) await expect(frame.right - boxOf(last).right).toBe(12);
 };
 /** La hauteur de la carte est celle que l'app apprend. */
 const told = async (root: HTMLElement, onAreas: ReturnType<typeof fn>) => {
@@ -1027,39 +1078,45 @@ const playWordy: NonNullable<Story["play"]> = async ({ canvasElement, args }) =>
   // Le focus suit l'ordre des réponses, puis les outils.
   await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Builder/));
   within(frontOf(canvasElement)).getByRole("button", { name: "Fusionner et pousser" }).focus();
-  for (const name of ["Fusionner seulement", "Plus tard", "Autre…", "Voir en grand"]) {
+  for (const name of ["Fusionner seulement", "Plus tard", "Autre…", "Voir le détail"]) {
     await userEvent.tab();
     await expect(document.activeElement).toHaveAccessibleName(name);
   }
-  // « Tout voir » marche encore sous des réponses sur plusieurs lignes.
-  await userEvent.keyboard("{ArrowLeft}");
-  await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Portail/));
-  await settled(canvasElement);
-  await userEvent.click(await waitFor(() => moreOf(canvasElement) as HTMLElement));
-  await widthIs(canvasElement, 600);
-  await intact(canvasElement);
+  // Trois choix au plus sur une ligne ou empilés ; au-delà, une liste d'un par ligne.
+  const lefts = [...frontOf(canvasElement).querySelectorAll(".socle-cp-reply")].map((b) => boxOf(b).x);
+  await expect(new Set(lefts).size).toBe(1);
 };
-/** La question qui a montré le défaut : trois choix, « Autre… » et « Voir en grand » passent à la ligne. */
+/** La question qui a montré le défaut : quatre choix en liste, un libellé long sur deux lignes dans son bouton. */
 export const PileReponsesEntieres: Story = { ...pile({ first: wordy }), play: playWordy };
 export const PileReponsesEntieresSombre: Story = { ...pile({ first: wordy }), globals: { theme: "dark" }, play: playWordy };
-/** Carte agrandie : la note, « sans note » et « Réduire » passent aussi à la ligne. */
-export const PileReponsesAgrandie: Story = {
-  ...pile({ first: [{ ...merge, isGrowable: true, field: { label: "Votre note", send: "Envoyer cette note et fusionner la branche", skip: "Fusionner et pousser sans écrire de note" }, answers: [{ id: "note", label: "Ajouter une note", hasField: true }, { id: "ok", label: "Fusionner et pousser", isPrimary: true }, { id: "open", label: "Ouvrir la comparaison complète des deux branches", isOpener: true }] }] }),
-  play: async ({ canvasElement, args }) => {
+/** Trois réponses longues : une par ligne, entières, sur toute la largeur, une seule en avant. */
+export const PileTroisReponsesLongues: Story = {
+  ...pile({
+    first: [
+      { id: "long", by: "Alfred", icon: <Tuxedo />, title: "Comment préparer la suite ?", request: "Vous avez demandé de préparer la réunion de lundi avec l’équipe du chantier.", answers: [
+        { id: "a", label: "Publier le compte rendu pour toute l’équipe", isPrimary: true },
+        { id: "b", label: "Garder le brouillon et le relire demain matin", isPrimary: true },
+        { id: "c", label: "Me préparer seulement la liste des points ouverts" },
+      ], canOpen: true },
+    ],
+    place: mac,
+  }),
+  play: async ({ canvasElement }) => {
     await intact(canvasElement);
-    await userEvent.click(within(frontOf(canvasElement)).getByRole("button", { name: /^Ouvrir/ }));
-    await widthIs(canvasElement, 600);
-    await intact(canvasElement);
-    await told(canvasElement, args.onAreas as ReturnType<typeof fn>);
+    const card = frontOf(canvasElement);
+    const buttons = [...card.querySelectorAll<HTMLElement>(".socle-cp-reply")];
+    await expect(new Set(buttons.map((b) => b.offsetWidth))).toEqual(new Set([card.offsetWidth - 28]));
+    await expect(card.querySelectorAll(".socle-cp-reply[data-primary]")).toHaveLength(1);
   },
 };
-/** Une ligne qui tient ne change pas : 28 px, les outils à droite. */
+/** Une ligne qui tient reste une ligne : 30 px, les outils à droite. */
 export const PileDeuxChoix: Story = {
   ...pile({ first: [{ id: "two", by: "Agenda", title: "Déplacer le point ?", icon: <Clock />, answers: choicesOf("Oui", "Non"), tools: [see2] }] }),
   play: async ({ canvasElement }) => {
     await intact(canvasElement);
     const foot = frontOf(canvasElement).querySelector(".socle-cp-foot") as HTMLElement;
-    await expect([foot.offsetHeight, ...[...foot.querySelectorAll("button")].map((b) => b.offsetHeight)]).toEqual([39, 28, 28, 28]);
+    await expect([...foot.querySelectorAll("button")].map((b) => b.offsetHeight)).toEqual([30, 30, 28]);
+    await expect(new Set([...foot.querySelectorAll("button")].slice(0, 2).map((b) => boxOf(b).y)).size).toBe(1);
   },
 };
 /** Au centre, une réponse plus large que la vue passe sur deux lignes, dans son bouton. */
@@ -1095,7 +1152,7 @@ function NextDemo({ startsReport = false, ...props }: ComponentProps<typeof Comp
             { title: "Décidé", lines: [{ id: "a", text: "Départ jeudi 7 janvier, au matin." }, { id: "b", text: "Hôtel près de la gare." }] },
             { title: "À faire", lines: [{ id: "a", by: "Vous", text: "Appeler le notaire" }, { id: "b", by: "Camille", text: "Réserver l’hôtel" }] },
           ],
-          answers: [{ id: "copy", label: "Copier", isPrimary: true }, { id: "send", label: "Envoyer à Camille", isChoice: true }, { id: "full", label: "Voir le texte entier", isOpener: true }],
+          answers: [{ id: "copy", label: "Copier", isPrimary: true }, { id: "send", label: "Envoyer à Camille", isChoice: true }, { id: "full", label: "Voir le texte entier" }],
           tools: [{ id: "back", label: "Retour", icon: <ChevronLeft />, shortcut: "escape" }],
         }
       : {
@@ -1159,7 +1216,8 @@ export const PileCompteRendu: Story = {
     await expect(front().getByRole("region", { name: "Décidé" })).toHaveTextContent("Hôtel près de la gare.");
     await expect(front().getByRole("button", { name: "Envoyer à Camille" })).toBeVisible();
     front().getByRole("button", { name: "Copier" }).focus();
-    await userEvent.keyboard("{Escape}");
+    // Une info-bulle ouverte prend le premier Échap.
+    await userEvent.keyboard("{Escape}{Escape}");
     await expect(front().getByRole("checkbox", { name: /Mettre le train/ })).toBeChecked();
     await expect(calls.onClose).not.toHaveBeenCalled();
   },
@@ -1292,110 +1350,67 @@ export const PileCartes: Story = { ...pile({ isList: true }) };
 const sentence = "Le relevé de la nuit est prêt : douze mails attendent une réponse, et deux factures sont à payer avant vendredi. ";
 const long = `${sentence.repeat(40)}Fin de la réponse.`;
 const longCards: CompanionCard[] = [
-  { id: "answer", by: "Alfred", hue: "blue", icon: <FileText />, content: <p>{long}</p>, isBrief: true },
-  { id: "command", by: "Builder", hue: "green", icon: <Wrench />, title: "Lancer la commande ?", code: `git push origin main --follow-tags ${"--verbose ".repeat(20)}`, answers: [{ id: "allow", label: "Autoriser", isPrimary: true }] },
+  { id: "answer", by: "Alfred", hue: "blue", icon: <FileText />, content: <p>{long}</p> },
+  { id: "command", by: "Builder", hue: "green", icon: <Wrench />, title: "Lancer la commande ?", code: `git push origin main --follow-tags ${"--verbose ".repeat(40)}`, answers: [{ id: "allow", label: "Autoriser", isPrimary: true }] },
   { id: "short", by: "Agenda", hue: "orange", icon: <Clock />, text: "Le point avec Paul est à 14 h." },
-  { id: "letter", by: "Mails", hue: "violet", icon: <FileText />, title: "Envoyer cette lettre ?", isWhole: true, text: long },
+  { id: "letter", by: "Mails", hue: "violet", icon: <FileText />, title: "Envoyer cette lettre ?", isWhole: true, text: long, items: [{ id: "1", title: "Claire" }, { id: "2", title: "Paul" }, { id: "3", title: "Léa" }, { id: "4", title: "Karim" }, { id: "5", title: "Nadia" }] },
 ];
-const moreOf = (root: HTMLElement) => within(frontOf(root)).queryByRole("button", { name: /^(Tout voir|Réduire)$/ });
-const bodyOf = (root: HTMLElement) => frontOf(root).querySelector<HTMLElement>(".socle-cp-body, .socle-cp-code") as HTMLElement;
-const widthIs = async (root: HTMLElement, width: number) => waitFor(() => expect(frontOf(root).offsetWidth).toBe(width));
+const openerOf = (root: HTMLElement) => within(frontOf(root)).queryByRole("button", { name: "Ouvrir au centre de l'écran" });
 
-/** « Tout voir » paraît sous ce qui est coupé, agrandit la carte sans sortir de la fenêtre, et « Réduire » la ramène (D-879). */
-export const PileToutVoir: Story = {
+/** Un résumé de trois lignes (D-889). Coupé, l'icône paraît seule et V ouvre ; court, ni l'une ni l'autre. */
+export const PileResume: Story = {
   ...pile({ first: longCards }),
-  play: async ({ canvasElement, args }) => {
+  play: async ({ canvasElement }) => {
     await settled(canvasElement);
-    const more = await waitFor(() => moreOf(canvasElement) as HTMLElement);
-    await expect(more).toHaveAttribute("aria-expanded", "false");
-    await expect([frontOf(canvasElement).offsetWidth, bodyOf(canvasElement).clientHeight]).toEqual([380, 88]);
-    await userEvent.click(more);
-    await widthIs(canvasElement, 600);
-    await settled(canvasElement);
-    await expect(moreOf(canvasElement)).toHaveAttribute("aria-expanded", "true");
-    await expect(moreOf(canvasElement)).toHaveFocus();
-    await expect(boxOf(frontOf(canvasElement)).top).toBeGreaterThanOrEqual(12);
-    await expect(boxOf(frontOf(canvasElement)).bottom).toBe(742);
-    await expect(boxOf(frontOf(canvasElement)).right).toBeLessThanOrEqual(1088);
-    await waitFor(() => expect((args.onAreas as ReturnType<typeof fn>).mock.lastCall?.[0]?.some((area: { width: number }) => area.width === 600)).toBe(true));
-    // Le reste défile jusqu'au bout.
-    const body = bodyOf(canvasElement);
-    body.scrollTop = body.scrollHeight;
-    await expect(body.scrollHeight - body.clientHeight - body.scrollTop).toBeLessThanOrEqual(1);
-    await userEvent.keyboard("t");
-    await widthIs(canvasElement, 380);
-    await userEvent.keyboard("t");
-    await widthIs(canvasElement, 600);
-    // Une autre carte s'ouvre réduite ; au retour, la première aussi.
+    calls.onOpen.mockClear();
+    const zone = () => frontOf(canvasElement).querySelector(".socle-cp-clamp") as HTMLElement;
+    await waitFor(() => expect(openerOf(canvasElement)).not.toBeNull());
+    await expect([frontOf(canvasElement).offsetWidth, zone().clientHeight]).toEqual([380, 63]);
+    await userEvent.keyboard("v");
+    await expect(calls.onOpen).toHaveBeenLastCalledWith("answer");
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Builder/));
-    await widthIs(canvasElement, 380);
-    await userEvent.click(await waitFor(() => moreOf(canvasElement) as HTMLElement));
-    await widthIs(canvasElement, 600);
-    await expect(bodyOf(canvasElement).scrollWidth).toBeLessThanOrEqual(bodyOf(canvasElement).clientWidth + 1);
-    // Rien de coupé : ni bouton, ni « T ».
+    await waitFor(() => expect(openerOf(canvasElement)).not.toBeNull());
+    await expect(zone().clientHeight).toBeLessThanOrEqual(66);
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Agenda/));
-    await userEvent.keyboard("t");
-    await expect(moreOf(canvasElement)).toBeNull();
-    await widthIs(canvasElement, 380);
-    // Une lettre à valider : 300 px, puis tout.
+    await expect(openerOf(canvasElement)).toBeNull();
+    calls.onOpen.mockClear();
+    await userEvent.keyboard("v");
+    await expect(calls.onOpen).not.toHaveBeenCalled();
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Mails/));
-    await waitFor(() => expect(moreOf(canvasElement)).not.toBeNull());
-    await expect(bodyOf(canvasElement).clientHeight).toBe(300);
-    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}");
-    await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Alfred/));
-    await widthIs(canvasElement, 380);
+    await settled(canvasElement);
+    await expect(within(frontOf(canvasElement)).getByText("+ 2 autres")).toBeVisible();
+    await expect(openerOf(canvasElement)).not.toBeNull();
   },
 };
-
-/** La carte en haut (Mac) grandit vers le bas, et reste dans la fenêtre. */
-export const PileToutVoirMac: Story = {
-  ...pile({ first: longCards, place: mac }),
+/** Peu de hauteur : le texte rétrécit et défile, les boutons restent entiers à l'écran. */
+export const PileEcranBas: Story = {
+  ...pile({ place: mac, height: 320, first: [{ ...judged, title: "Ces icônes vous vont, avec leur taille et leur couleur ? ".repeat(8) }] }),
   play: async ({ canvasElement }) => {
-    await settled(canvasElement);
-    const top = boxOf(frontOf(canvasElement)).top;
-    await userEvent.click(await waitFor(() => moreOf(canvasElement) as HTMLElement));
-    await widthIs(canvasElement, 600);
-    await settled(canvasElement);
-    await expect(boxOf(frontOf(canvasElement)).top).toBe(top);
-    await expect(boxOf(frontOf(canvasElement)).bottom).toBeLessThanOrEqual(788);
+    await intact(canvasElement);
+    await expect(boxOf(frontOf(canvasElement)).bottom).toBeLessThanOrEqual(308);
+    const main = frontOf(canvasElement).querySelector(".socle-cp-main") as HTMLElement;
+    await expect(main.scrollHeight).toBeGreaterThan(main.clientHeight);
   },
 };
-
-/** Une réponse qui arrive au fil de l'eau : « Tout voir » paraît une fois, et la carte agrandie le reste. */
-function Stream(props: ComponentProps<typeof Companion>) {
-  const [parts, setParts] = useState(1);
-  const stack: CompanionStack = { cards: [{ id: "stream", by: "Alfred", text: sentence.repeat(parts) }], isOpen: true, hasKeyboard: true };
-  return (
-    <Desk place={props.place}>
-      <Companion {...props} stack={stack} state={{ kind: "rest" }} />
-      <button type="button" className="absolute top-0 left-0" onClick={() => setParts((known) => known + 6)}>
-        Suite
-      </button>
-    </Desk>
-  );
-}
-export const PileToutVoirAuFil: Story = {
-  render: (props) => <Stream {...props} />,
+/** L'info-bulle dit ce que fait le bouton, au survol et au clavier ; jamais coupée par la carte. */
+export const PileInfoBulles: Story = {
+  ...pile({ first: [judged] }),
   play: async ({ canvasElement }) => {
     await settled(canvasElement);
-    const next = () => userEvent.click(within(canvasElement).getByRole("button", { name: "Suite" }));
-    await expect(moreOf(canvasElement)).toBeNull();
-    await next();
-    await waitFor(() => expect(moreOf(canvasElement)).not.toBeNull());
-    // La carte finit de bouger avant le clic : sous charge, il tombait à côté.
-    await settled(canvasElement);
-    await userEvent.click(moreOf(canvasElement) as HTMLElement);
-    await widthIs(canvasElement, 600);
-    const before = frontOf(canvasElement).offsetHeight;
-    await next();
-    await next();
-    await next();
-    await waitFor(() => expect(frontOf(canvasElement).offsetHeight).toBeGreaterThan(before));
-    await widthIs(canvasElement, 600);
-    await expect(moreOf(canvasElement)).toHaveAttribute("aria-expanded", "true");
-    await expect(boxOf(frontOf(canvasElement)).top).toBeGreaterThanOrEqual(12);
+    const body = within(canvasElement.ownerDocument.body);
+    const front = within(frontOf(canvasElement));
+    // React Aria n'ouvre au survol qu'après une interaction à la souris.
+    await userEvent.pointer({ keys: "[MouseLeft]", target: canvasElement.ownerDocument.body, coords: { clientX: 2, clientY: 2 } });
+    await userEvent.hover(front.getByRole("button", { name: "OK" }));
+    await expect(await body.findByRole("tooltip", {}, { timeout: 2000 })).toHaveTextContent("Garde ces icônes");
+    await userEvent.unhover(front.getByRole("button", { name: "OK" }));
+    await waitFor(() => expect(body.queryByRole("tooltip")).toBeNull());
+    front.getByRole("button", { name: "Ouvrir au centre de l'écran" }).focus();
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
+    await expect(await body.findByRole("tooltip")).toHaveTextContent("Ouvrir au centre de l'écran");
   },
 };

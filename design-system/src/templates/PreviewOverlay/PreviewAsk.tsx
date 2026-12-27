@@ -1,45 +1,54 @@
 /*
- * La demande, la question et la réponse au bas de la grande vue (D-884) : ce qui est à juger se répond sur place.
+ * La grande vue avec une question (D-884, D-892) : une seule fenêtre. En haut, le sujet ou la question, une fois, et la
+ * croix ; au milieu, le contenu, qui défile seul ; en bas, la barre des actions, toujours visible : la note et les réponses.
  */
-import { memo, useState } from "react";
+import { createContext, memo, type ReactNode, useState } from "react";
+import { Button as RACButton } from "react-aria-components/Button";
 import { Button } from "../../components/Button/Button";
 import { TextInput } from "../../components/TextInput/TextInput";
+import { Tooltip } from "../../components/Tooltip/Tooltip";
+import { X } from "../../icons";
+import { focusRing } from "../../lib/cx";
+import { useMessages } from "../../provider/SocleProvider";
 
 export interface SheetAsk {
-  /** La demande à laquelle la question répond, en une phrase. */
-  request?: string;
+  /** Le sujet, en tête de la fenêtre. Sans lui, la question. */
+  title?: string;
   question: string;
-  answers: readonly { id: string; label: string; isPrimary?: boolean }[];
+  answers: readonly { id: string; label: string; hint?: string; isPrimary?: boolean }[];
   /** La note : `send` envoie ce qui est écrit, comme Entrée. `value` : une note gardée après un envoi raté. */
   note?: { label: string; send: string; value?: string };
+  /** Ce qui n'a pas marché, sur une ligne. */
   problem?: string;
   isBusy?: boolean;
   onAnswer: (id: string) => void;
   onNote?: (text: string) => void;
 }
 
-export const PreviewAsk = memo(function PreviewAsk({ request, question, answers, note, problem, isBusy = false, onAnswer, onNote }: SheetAsk) {
+/** Le titre de la fenêtre : une feuille qui porte le même ne l'écrit pas une seconde fois. */
+export const AskTitle = createContext<string | undefined>(undefined);
+
+/** La barre des actions, au bas de la fenêtre : la note et les réponses, rien d'autre. */
+const AskBar = memo(function AskBar({ question, answers, note, problem, isBusy = false, onAnswer, onNote }: SheetAsk) {
   const [text, setText] = useState(note?.value ?? "");
   const written = text.trim();
   const send = () => {
     if (written && !isBusy) onNote?.(written);
   };
+  // Une seule en avant.
+  const first = answers.find((answer) => answer.isPrimary)?.id;
   return (
-    <section className="socle-sheets-ask socle-box flex flex-wrap items-end gap-3 rounded-lg border border-solid border-line bg-surface-raised px-4 py-3 text-md text-fg shadow-lg" aria-label={question}
+    <section className="socle-sheets-ask socle-box" aria-label={question}
       // Les chiffres et les flèches écrivent la note : ils ne feuillettent pas les contenus derrière.
       onKeyDown={(event) => {
         if (event.key !== "Escape") event.stopPropagation();
       }}
     >
-      <div className="min-w-[220px] flex-1">
-        {request && <p className="m-0 text-sm text-fg-2">{request}</p>}
-        <p className="m-0 font-semibold [overflow-wrap:anywhere]">{question}</p>
-        {problem && (
-          <p role="alert" className="m-0 text-sm text-danger">
-            {problem}
-          </p>
-        )}
-      </div>
+      {problem && (
+        <p role="alert" title={problem} className="m-0 w-full truncate text-sm text-danger">
+          {problem}
+        </p>
+      )}
       {note && (
         <div className="min-w-[220px] flex-1">
           <TextInput
@@ -56,19 +65,57 @@ export const PreviewAsk = memo(function PreviewAsk({ request, question, answers,
           />
         </div>
       )}
-      <div className="socle-sheets-answers flex min-w-0 max-w-full flex-wrap gap-2">
+      <div className="socle-sheets-answers flex min-w-0 max-w-full flex-wrap justify-end gap-2">
         {note && written ? (
-          <Button variant="primary" isDisabled={isBusy} onPress={send}>
-            {note.send}
-          </Button>
+          <Tooltip content={note.send} placement="top">
+            <Button variant="primary" isDisabled={isBusy} onPress={send}>
+              {note.send}
+            </Button>
+          </Tooltip>
         ) : null}
         {answers.map((answer) => (
-          <Button key={answer.id} variant={answer.isPrimary && !written ? "primary" : "secondary"} isDisabled={isBusy} onPress={() => onAnswer(answer.id)}>
-            {answer.label}
-          </Button>
+          <Tooltip key={answer.id} content={answer.hint ?? answer.label} placement="top">
+            <Button variant={answer.id === first && !written ? "primary" : "secondary"} isDisabled={isBusy} onPress={() => onAnswer(answer.id)}>
+              {answer.label}
+            </Button>
+          </Tooltip>
         ))}
       </div>
     </section>
   );
 });
-PreviewAsk.displayName = "PreviewOverlay.Ask";
+
+export interface AskWindowProps {
+  ask: SheetAsk;
+  /** La disposition des contenus : elle donne la largeur. */
+  kind: "single" | "stack" | "row" | "recall" | "list" | "present";
+  isWide?: boolean;
+  onDismiss: (() => void) | undefined;
+  children: ReactNode;
+}
+
+/** Un seul cadre, un seul fond, une seule ombre : le titre, le contenu, les actions. */
+export const AskWindow = memo(function AskWindow({ ask, kind, isWide, onDismiss, children }: AskWindowProps) {
+  const m = useMessages();
+  const heading = ask.title ?? ask.question;
+  return (
+    <div role="dialog" aria-label={heading} data-kind={kind} data-wide={isWide || undefined} className="socle-askwin socle-box border border-solid border-line bg-surface-raised text-md text-fg forced-colors:border-[CanvasText]">
+      <header className="socle-askwin-head">
+        <h1 className="socle-askwin-title font-heading">{heading}</h1>
+        {onDismiss && (
+          <Tooltip content={m.overlayCloseAsk} placement="bottom">
+            <RACButton className={`socle-askwin-x ${focusRing}`} aria-label={m.floatingClose} onPress={onDismiss}>
+              <X />
+            </RACButton>
+          </Tooltip>
+        )}
+      </header>
+      <AskTitle.Provider value={heading}>
+        <div className="socle-askwin-body">{children}</div>
+      </AskTitle.Provider>
+      <AskBar key={ask.question} {...ask} />
+    </div>
+  );
+});
+AskBar.displayName = "PreviewOverlay.Ask";
+AskWindow.displayName = "PreviewOverlay.AskWindow";

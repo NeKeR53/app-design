@@ -3,7 +3,7 @@
  * titre, le contenu. Aucun bouton : l'app agit à la voix ou au clavier. `row` : à voir ensemble, côte à côte, 2 au plus,
  * 3 sur un grand écran. `stack` : une devant, la précédente et la suivante derrière. Spec : PreviewOverlay.spec.md.
  */
-import { PreviewAsk, type SheetAsk } from "./PreviewAsk";
+import { AskWindow, type SheetAsk } from "./PreviewAsk";
 import { type KeyboardEvent, type MemoExoticComponent, type ReactNode, memo, useEffect, useRef } from "react";
 import { useMedia } from "../../lib/media";
 import { Sheet, type SheetPlace } from "./Sheet";
@@ -33,7 +33,7 @@ export interface PreviewSheetsProps {
   narration?: SheetNarration;
   /** Échap, ou clic sur le fond. */
   onDismiss?: () => void;
-  /** La demande, la question et la réponse, au bas de la vue (D-884). */
+  /** À juger (D-884) : la vue devient une seule fenêtre, le titre et la croix, les contenus, les actions (D-892). */
   ask?: SheetAsk | undefined;
   /** La fenêtre se ferme : les feuilles s'effacent d'un fondu et ne répondent plus. L'app les garde jusqu'à la fin. */
   isLeaving?: boolean;
@@ -69,7 +69,8 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
     0,
     sheets.findIndex((sheet) => sheet.id === frontId),
   );
-  const isRow = arrangement === "row" && count > 1;
+  // À juger, la fenêtre ne montre pas une feuille qui dépasse : au-delà, elles se parcourent en pile.
+  const isRow = arrangement === "row" && count > 1 && (!ask || count <= max);
   const shown = placed(count, front, isRow, max);
   const canBrowse = onBrowse !== undefined && count > (isRow ? max : 1);
   const browse = (index: number) => {
@@ -125,7 +126,7 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
   let content: ReactNode;
   if (main) content = <SheetsRecall main={main} recalled={recalled} openId={frontId === main.id ? undefined : frontId} onOpen={(id) => onBrowse?.(id)} />;
   else if (isList) content = <SheetsList sheets={sheets} front={front} onPick={(id) => onBrowse?.(id)} />;
-  else if (count === 1 && only && isPhoto(only)) content = <SheetPhoto key={only.id} sheet={only} position={1} count={1} hasName />;
+  else if (count === 1 && only && isPhoto(only)) content = <SheetPhoto key={only.id} sheet={only} position={1} count={1} hasName={!ask || only.title !== (ask.title ?? ask.question)} />;
   else
     content = shown.map(({ index, place }) => {
       const sheet = sheets[index];
@@ -149,7 +150,7 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
       onKeyDown={onKeyDown}
       onClick={(event) => {
         // Le fond : ni une feuille, ni une image.
-        if (!(event.target as Element).closest(".socle-sheets-ask, .socle-sheet, .socle-present-frame, .socle-present-box, .socle-present-name")) onDismiss?.();
+        if (!(event.target as Element).closest(".socle-askwin, .socle-sheet, .socle-present-frame, .socle-present-box, .socle-present-name")) onDismiss?.();
       }}
       data-arrangement={isRow ? "row" : main ? "recall" : isList ? "list" : "stack"}
       data-clear={clearEdge}
@@ -158,8 +159,13 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
       data-leaving={isLeaving || undefined}
       className="socle-sheets socle-box fixed inset-0 overflow-hidden bg-transparent font-sans text-fg outline-none"
     >
-      {content}
-      {ask && <PreviewAsk key={ask.question} {...ask} />}
+      {ask ? (
+        <AskWindow ask={ask} kind={isRow ? "row" : main ? "recall" : isList ? "list" : count === 1 ? "single" : "stack"} isWide={isRow || Boolean(main) || isList || (count === 1 && only?.image !== undefined)} onDismiss={onDismiss}>
+          {content}
+        </AskWindow>
+      ) : (
+        content
+      )}
     </div>
   );
 }

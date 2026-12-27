@@ -31,6 +31,7 @@ import type { Hue } from "../../lib/hue";
 import { type SoundMeter, useMeterClock } from "../../lib/soundMeter";
 import { useMessages } from "../../provider/SocleProvider";
 import { LiveWave } from "../SoundWave/SoundWave";
+import { Tooltip } from "../Tooltip/Tooltip";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import { GESTURE_MS, playGesture } from "./gestures";
 import { type CompanionSheet, Sheet } from "./sheets";
@@ -64,6 +65,8 @@ export interface CompanionPlace {
 export interface CompanionTool {
   id: string;
   label: string;
+  /** L'info-bulle : une phrase courte qui dit ce que ça fait. Sans elle, le nom (D-891). */
+  hint?: string;
   icon: ReactNode;
 }
 
@@ -71,6 +74,8 @@ export interface CompanionTool {
 export interface CompanionAnswer {
   id: string;
   label: string;
+  /** L'info-bulle : ce que la réponse fait, pas son nom. Sans elle, le libellé (D-891). */
+  hint?: string;
   isPrimary?: boolean;
   isDisabled?: boolean;
 }
@@ -84,6 +89,8 @@ export interface CompanionItem {
   status?: string;
   /** Numéro à dire : « le 2 ». */
   number?: number;
+  /** Info-bulle d'un choix. Sans elle, le titre. */
+  hint?: string;
 }
 
 /** Annulation d'une action déjà faite ; l'app tient le minuteur. */
@@ -254,7 +261,7 @@ const LEAVE_MS = { inline: 600, outside: 520 } as const;
  * La pile : sa largeur, et l'air entre elle et la barre. `line` : la place d'une ligne entre les deux, quand le compte, les
  * agents ou la phrase n'entrent pas dans la barre. `strip` : la hauteur du compte seul.
  */
-const STACK = { width: 380, wide: 440, full: 600, gap: 10, strip: 36, line: 52 } as const;
+const STACK = { width: 380, wide: 440, gap: 10, strip: 36, line: 52 } as const;
 /** « C'est noté », puis la sortie de la dernière carte : la scène attend. */
 const STACK_LEAVE_MS = 900;
 /** Deux clics plus proches que cela sont un double clic. */
@@ -395,11 +402,11 @@ function Tools({ tools, onTool, undo }: { tools?: readonly CompanionTool[] | und
 
 function ToolButton({ tool, onPress }: { tool: CompanionTool; onPress: () => void }) {
   return (
-    <span title={tool.label} style={{ display: "inline-flex" }}>
+    <Tooltip content={tool.hint ?? tool.label} placement="top">
       <RACButton className="socle-cp-tool" aria-label={tool.label} onPress={onPress}>
         {tool.icon}
       </RACButton>
-    </span>
+    </Tooltip>
   );
 }
 
@@ -408,7 +415,14 @@ type Typing = Extract<CompanionState, { kind: "typing" }>;
 function Field({ state }: { state: Typing }) {
   const m = useMessages();
   const field = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => field.current?.focus({ preventScroll: true }), []);
+  // Un texte déjà là : le curseur à la fin, et la dernière ligne visible (D-893).
+  useEffect(() => {
+    const node = field.current;
+    if (!node) return;
+    node.focus({ preventScroll: true });
+    node.setSelectionRange(node.value.length, node.value.length);
+    node.scrollTop = node.scrollHeight;
+  }, []);
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
     event.preventDefault();
@@ -428,6 +442,50 @@ function Field({ state }: { state: Typing }) {
         onKeyDown={onKeyDown}
       />
     </span>
+  );
+}
+
+/**
+ * La dictée (D-893) : cinq lignes au plus, toujours les dernières. La vue suit la fin à chaque mot et à chaque changement
+ * de largeur ; la molette remonte, un nouveau mot la ramène. Un fondu en haut dit qu'il y a du texte avant.
+ * Un lecteur d'écran lit les mots nouveaux, pas toute la dictée à chaque mot.
+ */
+function Dictation({ text, placeholder }: { text: string; placeholder?: string | undefined }) {
+  const m = useMessages();
+  const zone = useRef<HTMLSpanElement>(null);
+  const [heard, setHeard] = useState({ text, added: "" });
+  if (heard.text !== text) setHeard({ text, added: text.startsWith(heard.text) ? text.slice(heard.text.length).trim() : text.split(" ").slice(-6).join(" ") });
+  useLayoutEffect(() => {
+    const node = zone.current;
+    if (!node) return;
+    const mark = () => {
+      node.toggleAttribute("data-before", node.scrollTop > 2);
+      // Ce qui défile se lit au clavier.
+      if (node.scrollHeight - node.clientHeight > 2) node.tabIndex = 0;
+      else node.removeAttribute("tabindex");
+    };
+    const end = () => {
+      node.scrollTop = node.scrollHeight;
+      mark();
+    };
+    end();
+    node.addEventListener("scroll", mark, { passive: true });
+    const watcher = new ResizeObserver(end);
+    watcher.observe(node);
+    return () => {
+      node.removeEventListener("scroll", mark);
+      watcher.disconnect();
+    };
+  }, [text]);
+  return (
+    <>
+      <span ref={zone} aria-label={text ? undefined : m.floatingListening} className={cx("socle-cp-line socle-cp-heard", !text && "socle-cp-soft")}>
+        {text || placeholder}
+      </span>
+      <VisuallyHidden>
+        <span aria-live="polite">{heard.added}</span>
+      </VisuallyHidden>
+    </>
   );
 }
 
@@ -490,7 +548,6 @@ function Pill({
   onFace?: ((isMouse: boolean) => void) | undefined;
   onTool?: ((id: string) => void) | undefined;
 }) {
-  const m = useMessages();
   const pill = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLSpanElement>(null);
   const text = useRef<HTMLSpanElement>(null);
@@ -509,9 +566,13 @@ function Pill({
     const words = text.current;
     if (!shape || !inner || !words) return;
     const { h, min, max } = metricsOf(place);
+    // La dictée et la saisie défilent (D-893) : la mesure les remet un instant sur une ligne, elles gardent leur place.
+    const scrolled = words.querySelector<HTMLElement>(".socle-cp-heard, textarea");
     const fit = () => {
       let w: number;
       let tall = h;
+      const top = scrolled?.scrollTop ?? 0;
+      const isAtEnd = scrolled ? scrolled.scrollHeight - scrolled.clientHeight - top <= 2 : false;
       if (isRow) {
         w = agentSpots(place, row).w + navWidth;
         delete shape.dataset.long;
@@ -533,6 +594,7 @@ function Pill({
         w = h;
         tall = h;
       }
+      if (scrolled) scrolled.scrollTop = isAtEnd ? scrolled.scrollHeight : top;
       const left = layout === "inline" ? snap(x + h / 2) - w : Math.max(EDGE, Math.min(snap(x - w / 2), width - EDGE - w));
       shape.style.width = `${w}px`;
       shape.style.height = `${tall}px`;
@@ -591,9 +653,7 @@ function Pill({
           {state.kind === "typing" ? (
             <Field state={state} />
           ) : state.kind === "listening" ? (
-            <span aria-live="polite" aria-label={state.text ? undefined : m.floatingListening} className={cx("socle-cp-line", !state.text && "socle-cp-soft")}>
-              {state.text || state.placeholder}
-            </span>
+            <Dictation text={state.text} placeholder={state.placeholder} />
           ) : state.kind === "saying" ? (
             <span role="status" className="socle-cp-line" key={`${state.id ?? ""}${state.by ?? ""}${state.text}`}>
               {press ? (
@@ -670,11 +730,11 @@ const Sign = memo(function Sign({ recording, place, name, face, isCovered, onFac
       className="socle-cp-sign"
       style={{ ...edge, height: h, borderRadius: isInline ? size.round : 12 }}
     >
-      <span title={m.meetingStop} style={{ display: "inline-flex" }}>
+      <Tooltip content={m.meetingStop} placement="top">
         <RACButton className="socle-cp-tool socle-cp-stop" aria-label={`${m.meetingStop} : ${label}`} onPress={onStop}>
           <Square size={11} fill="currentColor" />
         </RACButton>
-      </span>
+      </Tooltip>
       <SignClock meter={meter} />
       {phase === "muted" ? (
         <span role="img" aria-label={m.meetingMuted} title={m.meetingMuted} className="socle-cp-mute">
@@ -775,29 +835,32 @@ function Ask({
       {items && items.length > 0 && (
         <div role="group" aria-label={m.floatingItems} data-cp-area="" data-stacked="" className="socle-cp-answers">
           {items.map((item) => (
-            <RACButton key={item.id} className="socle-cp-answer socle-cp-item" onPress={() => state?.onItem?.(item.id)}>
-              {item.number !== undefined && <b>{item.number}</b>}
-              <span>
-                {item.title}
-                {item.detail && <small>{item.detail}</small>}
-              </span>
-              {item.status && <b>{item.status}</b>}
-            </RACButton>
+            <Tooltip key={item.id} content={item.hint ?? item.title} placement="top">
+              <RACButton className="socle-cp-answer socle-cp-item" onPress={() => state?.onItem?.(item.id)}>
+                {item.number !== undefined && <b>{item.number}</b>}
+                <span>
+                  {item.title}
+                  {item.detail && <small>{item.detail}</small>}
+                </span>
+                {item.status && <b>{item.status}</b>}
+              </RACButton>
+            </Tooltip>
           ))}
         </div>
       )}
       {answers && answers.length > 0 && (
         <div data-cp-area="" className="socle-cp-answers">
           {answers.map((answer) => (
-            <RACButton
-              key={answer.id}
-              data-primary={answer.isPrimary || undefined}
-              isDisabled={answer.isDisabled ?? false}
-              className="socle-cp-answer"
-              onPress={() => state?.onAnswer?.(answer.id)}
-            >
-              {answer.label}
-            </RACButton>
+            <Tooltip key={answer.id} content={answer.hint ?? answer.label} placement="top">
+              <RACButton
+                data-primary={answer.isPrimary || undefined}
+                isDisabled={answer.isDisabled ?? false}
+                className="socle-cp-answer"
+                onPress={() => state?.onAnswer?.(answer.id)}
+              >
+                {answer.label}
+              </RACButton>
+            </Tooltip>
           ))}
         </div>
       )}
@@ -1060,8 +1123,6 @@ function CompanionView({ name, place: found, state, recording, face, isWorking =
   const stackLeft = Math.max(EDGE, Math.min(snap(place.x - stackWidth / 2), place.width - EDGE - stackWidth));
   const wideWidth = Math.min(STACK.wide, place.width - 2 * EDGE);
   const wideLeft = Math.max(EDGE, Math.min(snap(place.x - wideWidth / 2), place.width - EDGE - wideWidth));
-  const fullWidth = Math.min(STACK.full, place.width - 2 * EDGE);
-  const fullLeft = Math.max(EDGE, Math.min(snap(place.x - fullWidth / 2), place.width - EDGE - fullWidth));
 
   // Le texte rentre, puis la pastille se retire. L'icône du système reprend sa place.
   const isRest = state.kind === "rest" && !isStacked;
@@ -1166,7 +1227,7 @@ function CompanionView({ name, place: found, state, recording, face, isWorking =
       )}
       {row && <AgentRow place={rowPlace} state={row} isCovered={isCovered} isPointerAway={isPointerAway} chosen={isStacked ? stack?.agent?.id : undefined} isQuiet={isStacked} onShape={measure} />}
       {stack && !(isRest && isGone) && (
-        <Stack stack={stack} left={stackLeft} width={stackWidth} fullLeft={fullLeft} fullWidth={fullWidth} wideLeft={wideLeft} wideWidth={wideWidth} room={`calc(100cqh - ${stackBar + EDGE}px)`} edge={place.side === "top" ? { top: stackBar } : { bottom: stackBar }} originX={place.x} side={place.side} isStill={isStill || gesture !== null} onShown={measure} />
+        <Stack stack={stack} left={stackLeft} width={stackWidth} wideLeft={wideLeft} wideWidth={wideWidth} room={`calc(100cqh - ${stackBar + EDGE}px)`} edge={place.side === "top" ? { top: stackBar } : { bottom: stackBar }} originX={place.x} side={place.side} isStill={isStill || gesture !== null} onShown={measure} />
       )}
       {stack && hasStrip && (
         <div data-cp-area="" className="socle-cp-strip" style={{ right: place.width - stackLeft - stackWidth, height: STACK.strip, ...(place.side === "top" ? { top: place.bar + STACK.gap } : { bottom: place.bar + STACK.gap }) }}>
@@ -1186,6 +1247,7 @@ Companion.displayName = "Companion";
 Sign.displayName = "Companion.Sign";
 SignClock.displayName = "Companion.SignClock";
 Pill.displayName = "Companion.Pill";
+Dictation.displayName = "Companion.Dictation";
 Ask.displayName = "Companion.Ask";
 HomeFace.displayName = "Companion.HomeFace";
 AgentRow.displayName = "Companion.AgentRow";

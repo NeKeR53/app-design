@@ -290,31 +290,96 @@ export const UneFeuille: Story = {
   },
 };
 
+/** Une seule fenêtre : le titre une fois et la croix, le contenu qui défile seul, les actions toujours en vue (D-892). */
+const oneWindow = async (canvas: HTMLElement, question: string) => {
+  const c = within(canvas);
+  const win = c.getByRole("dialog", { name: question });
+  const bar = c.getByRole("region", { name: question });
+  await waitFor(() => expect(win.getAnimations({ subtree: true }).filter((a) => a.playState === "running")).toHaveLength(0));
+  const frame = win.getBoundingClientRect();
+  const foot = bar.getBoundingClientRect();
+  await expect([win.contains(bar), Math.round(frame.bottom - foot.bottom), Math.round(foot.left - frame.left)]).toEqual([true, 1, 1]);
+  await expect([frame.top >= 0, frame.bottom <= window.innerHeight]).toEqual([true, true]);
+  await expect(c.getAllByText(question)).toHaveLength(1);
+  // La dernière ligne du contenu se lit au-dessus de la barre.
+  const zone = canvas.querySelector<HTMLElement>("[data-sheet-scroll]");
+  if (zone) {
+    zone.scrollTop = zone.scrollHeight;
+    await expect(Math.floor(zone.getBoundingClientRect().bottom)).toBeLessThanOrEqual(foot.top);
+  }
+};
+const LONG: PreviewSheet = {
+  id: "long",
+  title: "Compte rendu du chantier",
+  children: (
+    <Stack gap={12}>
+      {Array.from({ length: 40 }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: paragraphes factices.
+        <Text key={i}>Paragraphe {i + 1} du compte rendu, assez long pour remplir la fenêtre et la faire défiler.</Text>
+      ))}
+    </Stack>
+  ),
+};
+const juger = (question: string) => ({ question, answers: [{ id: "ok", label: "OK", hint: "Envoie la réponse telle quelle", isPrimary: true }], note: { label: "Votre note", send: "Envoyer la note" }, onAnswer: repondu, onNote: note });
+
 const repondu = fn();
 const note = fn();
-/** À juger en grand : la demande, la question, la note et la réponse restent au bas de la vue (D-884). */
+/** À juger en grand : une fenêtre, la note et les réponses en bas (D-884, D-892). */
 export const AJuger: Story = {
-  render: () => (
-    <Feuilles
-      sheets={[MAIL]}
-      ask={{ request: "Vous avez demandé une réponse à Claire.", question: "Cette réponse vous va ?", answers: [{ id: "ok", label: "OK", isPrimary: true }], note: { label: "Votre note", send: "Envoyer la note" }, onAnswer: repondu, onNote: note }}
-    />
-  ),
+  render: () => <Feuilles sheets={[MAIL]} ask={juger("Cette réponse vous va ?")} />,
   play: async ({ canvasElement }) => {
     fermer.mockClear();
+    repondu.mockClear();
+    note.mockClear();
     const c = within(canvasElement);
-    await expect(c.getByText("Vous avez demandé une réponse à Claire.")).toBeVisible();
-    const sheet = c.getByRole("article", { name: MAIL.title }).getBoundingClientRect();
-    await expect(sheet.bottom).toBeLessThanOrEqual(c.getByRole("region", { name: "Cette réponse vous va ?" }).getBoundingClientRect().top);
+    await oneWindow(canvasElement, "Cette réponse vous va ?");
     await userEvent.click(c.getByRole("button", { name: "OK" }));
     await expect(repondu).toHaveBeenCalledWith("ok");
     await userEvent.type(c.getByRole("textbox", { name: "Votre note" }), "Plus court{Enter}");
     await expect(note).toHaveBeenCalledTimes(1);
     await expect(note).toHaveBeenCalledWith("Plus court");
-    // Un clic dans la barre ne ferme pas la vue.
+    // Un clic dans la fenêtre ne ferme pas la vue ; la croix la ferme.
     await expect(fermer).not.toHaveBeenCalled();
+    await userEvent.click(c.getByRole("button", { name: "Fermer" }));
+    await expect(fermer).toHaveBeenCalledOnce();
   },
 };
+
+/** Un long contenu et une erreur : seul le milieu défile, l'erreur tient sur une ligne. */
+export const AJugerLong: Story = {
+  render: () => <Feuilles sheets={[LONG]} ask={{ ...juger("Je garde ce compte rendu ?"), title: "Compte rendu du chantier", problem: "Votre réponse n’est pas partie. Réessayez." }} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const win = c.getByRole("dialog", { name: "Compte rendu du chantier" });
+    // Le titre de la feuille est celui de la fenêtre : écrit une fois.
+    await expect(c.getAllByRole("heading", { name: "Compte rendu du chantier" })).toHaveLength(1);
+    await waitFor(() => expect(c.getByRole("alert")).toBeVisible());
+    const bar = c.getByRole("region", { name: "Je garde ce compte rendu ?" });
+    const zone = canvasElement.querySelector("[data-sheet-scroll]") as HTMLElement;
+    await expect(zone.scrollHeight).toBeGreaterThan(zone.clientHeight);
+    await expect(zone.getBoundingClientRect().height).toBeGreaterThan(win.getBoundingClientRect().height / 2);
+    await expect(Math.floor(zone.getBoundingClientRect().bottom)).toBeLessThanOrEqual(bar.getBoundingClientRect().top);
+    await expect(win.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+  },
+};
+
+/** Plusieurs contenus restent dans la même fenêtre : en pile, côte à côte, en liste, en rappel. */
+const plusieurs = (arrangement: "stack" | "row" | "list" | "recall", sheets: PreviewSheet[]): Story => ({
+  render: () => <Feuilles sheets={sheets} arrangement={arrangement} ask={juger("Lequel vous va ?")} />,
+  play: async ({ canvasElement }) => {
+    await oneWindow(canvasElement, "Lequel vous va ?");
+    const win = within(canvasElement).getByRole("dialog").getBoundingClientRect();
+    for (const sheet of canvasElement.querySelectorAll<HTMLElement>('[data-place="front"]')) {
+      const box = sheet.getBoundingClientRect();
+      await expect([box.height > 60, box.left >= win.left, box.right <= win.right, box.top >= win.top, box.bottom <= win.bottom]).toEqual([true, true, true, true, true]);
+    }
+  },
+});
+export const AJugerPile: Story = plusieurs("stack", [MAIL, REPONSE, AGENDA]);
+export const AJugerCoteACote: Story = plusieurs("row", [MAIL, REPONSE]);
+export const AJugerListe: Story = plusieurs("list", [MAIL, REPONSE, AGENDA]);
+export const AJugerRappel: Story = plusieurs("recall", [RECU, REPONSE]);
+export const AJugerImage: Story = plusieurs("stack", [{ id: "image", title: "Maquette de la page", image: { src: MAQUETTE, alt: "Maquette de la page Builds" } }]);
 
 const choix = ["Fusionner et pousser", "Fusionner seulement", "Plus tard", "Fusionner la branche, la pousser, puis préparer tout de suite la version suivante avec les corrections de la semaine et celles de la précédente"];
 /** Aucun choix n'est coupé : ils passent à la ligne, et un choix plus large que la vue passe sur deux lignes (D-887). */
@@ -322,7 +387,7 @@ export const AJugerReponsesEntieres: Story = {
   render: () => (
     <Feuilles
       sheets={[MAIL]}
-      ask={{ request: "Vous avez demandé de corriger tous les défauts.", question: "Je fusionne la branche dans main et je la pousse ?", answers: choix.map((label) => ({ id: label, label })), note: { label: "Votre note", send: "Envoyer la note" }, onAnswer: repondu, onNote: note }}
+      ask={{ question: "Je fusionne la branche dans main et je la pousse ?", answers: choix.map((label) => ({ id: label, label })), note: { label: "Votre note", send: "Envoyer la note" }, onAnswer: repondu, onNote: note }}
     />
   ),
   play: async ({ canvasElement }) => {
@@ -346,15 +411,15 @@ export const AJugerPresente: Story = {
     <Feuilles
       sheets={[MAIL]}
       arrangement="present"
-      ask={{ request: "Vous avez demandé une réponse à Claire.", question: "Cette réponse vous va ?", answers: [{ id: "ok", label: "OK", isPrimary: true }], note: { label: "Votre note", send: "Envoyer la note" }, onAnswer: repondu, onNote: note }}
+      ask={{ question: "Cette réponse vous va ?", answers: [{ id: "ok", label: "OK", isPrimary: true }], note: { label: "Votre note", send: "Envoyer la note" }, onAnswer: repondu, onNote: note }}
     />
   ),
   play: async ({ canvasElement }) => {
     fermer.mockClear();
     const c = within(canvasElement);
-    await expect(c.getByText("Vous avez demandé une réponse à Claire.")).toBeVisible();
-    const sheet = c.getByRole("article", { name: MAIL.title }).getBoundingClientRect();
-    await expect(sheet.bottom).toBeLessThanOrEqual(c.getByRole("region", { name: "Cette réponse vous va ?" }).getBoundingClientRect().top);
+    repondu.mockClear();
+    note.mockClear();
+    await oneWindow(canvasElement, "Cette réponse vous va ?");
     await userEvent.click(c.getByRole("button", { name: "OK" }));
     await expect(repondu).toHaveBeenCalledWith("ok");
     await userEvent.type(c.getByRole("textbox", { name: "Votre note" }), "Plus court 2{Enter}");
