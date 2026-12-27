@@ -382,7 +382,7 @@ export const AJugerRappel: Story = plusieurs("recall", [RECU, REPONSE]);
 export const AJugerImage: Story = plusieurs("stack", [{ id: "image", title: "Maquette de la page", image: { src: MAQUETTE, alt: "Maquette de la page Builds" } }]);
 
 const choix = ["Fusionner et pousser", "Fusionner seulement", "Plus tard", "Fusionner la branche, la pousser, puis préparer tout de suite la version suivante avec les corrections de la semaine et celles de la précédente"];
-/** Aucun choix n'est coupé : ils passent à la ligne, et un choix plus large que la vue passe sur deux lignes (D-887). */
+/** Des choix qui ne tiennent pas sur une ligne : une ligne par choix, et la ligne est le bouton (D-897). */
 export const AJugerReponsesEntieres: Story = {
   render: () => (
     <Feuilles
@@ -393,15 +393,25 @@ export const AJugerReponsesEntieres: Story = {
   play: async ({ canvasElement }) => {
     const bar = within(canvasElement).getByRole("region", { name: /^Je fusionne/ });
     const frame = bar.getBoundingClientRect();
-    for (const name of choix) {
-      const button = within(bar).getByRole("button", { name });
+    const list = canvasElement.querySelector(".socle-sheets-options") as HTMLElement;
+    for (const [rank, text] of choix.entries()) {
+      await expect(list.textContent).toContain(text);
+      const button = within(bar).getByRole("button", { name: `Option ${"ABCD"[rank]} : ${text}` });
+      await expect(button.textContent).toBe(`${"ABCD"[rank]}${text}`);
       const box = button.getBoundingClientRect();
-      await expect([name, button.scrollWidth - button.clientWidth, button.scrollHeight - button.clientHeight]).toEqual([name, 0, 0]);
-      await expect([name, box.left >= frame.left, box.right <= frame.right, box.bottom <= frame.bottom]).toEqual([name, true, true, true]);
+      await expect([box.left >= frame.left, box.right <= frame.right, button.scrollWidth - button.clientWidth]).toEqual([true, true, 0]);
     }
-    await expect(within(bar).getByRole("button", { name: "Plus tard" }).offsetHeight).toBeLessThan(40);
-    await userEvent.click(within(bar).getByRole("button", { name: "Fusionner seulement" }));
+    // Rien n'est répété : aucun second bouton par choix.
+    await expect(within(bar).getAllByRole("button")).toHaveLength(choix.length);
+    repondu.mockClear();
+    await userEvent.click(within(bar).getByRole("button", { name: "Option B : Fusionner seulement" }));
     await expect(repondu).toHaveBeenLastCalledWith("Fusionner seulement");
+    await userEvent.keyboard("c");
+    await expect(repondu).toHaveBeenLastCalledWith("Plus tard");
+    // Dans la note, la touche écrit sa lettre.
+    repondu.mockClear();
+    await userEvent.type(within(bar).getByRole("textbox", { name: "Votre note" }), "a1");
+    await expect(repondu).not.toHaveBeenCalled();
   },
 };
 
@@ -938,14 +948,12 @@ export const AJugerTresLong: Story = {
     const c = within(canvasElement);
     const win = c.getByRole("dialog", { name: QUESTION_LONGUE });
     const title = c.getByRole("heading", { name: QUESTION_LONGUE });
-    const list = canvasElement.querySelector(".socle-sheets-answers") as HTMLElement;
+    const list = await waitFor(() => canvasElement.querySelector(".socle-sheets-options") as HTMLElement);
     await waitFor(() => expect(list).toHaveAttribute("data-more"));
     await expect(title).toHaveAttribute("data-more");
     await expect(title.clientHeight).toBeLessThanOrEqual(Math.ceil(parseFloat(getComputedStyle(title).lineHeight) * 6));
-    await expect(list).toHaveAttribute("data-stacked");
     await expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(window.innerHeight * 0.4);
-    const widths = new Set([...list.children].map((button) => Math.round(button.getBoundingClientRect().width)));
-    await expect(widths.size).toBe(1);
+    await waitFor(() => expect(c.getByRole("button", { name: `Option L : ${BEAUCOUP[11]?.label}` })).toBeVisible());
     await expect(win.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
   },
 };

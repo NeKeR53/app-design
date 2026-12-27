@@ -559,11 +559,12 @@
 .socle-cp-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; min-height: 30px; padding: 0 12px 12px 16px; }
 .socle-cp-foot > input { flex: 1; min-width: 0; height: 32px; padding: 0 11px; border: 0; border-radius: 8px; outline: none; background: none; box-shadow: inset 0 0 0 1px var(--accent); color: inherit; font: inherit; user-select: text; }
 .socle-cp-foot > input::placeholder { color: var(--cp-fg-2); opacity: 1; }
-/* Une ligne si tout tient, sinon une par ligne sur toute la largeur. Un libellé n'est jamais coupé : il passe à la ligne. */
-.socle-cp-replies { display: flex; flex: 1 1 auto; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
-.socle-cp-replies:is([data-stacked], [data-list]) { flex-basis: 100%; flex-direction: column; align-items: stretch; }
+/* Une ligne. Ce qui n'y tient pas passe en liste dans la carte, une ligne par choix (D-897). */
+.socle-cp-replies { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.socle-cp-foot { position: relative; }
+.socle-cp-foot > .socle-probe { left: 16px; right: 12px; }
+.socle-probe > .socle-cp-reply { line-height: 20px; }
 .socle-cp-reply { flex: none; min-height: 30px; padding: 5px 11px; border: 0; border-radius: 8px; background: none; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cp-fg) 24%, transparent); color: var(--cp-fg); font-size: 13.5px; line-height: 20px; font-weight: 560; white-space: nowrap; cursor: pointer; transition: transform 0.2s var(--cp-spring), background 0.15s; }
-.socle-cp-replies:is([data-stacked], [data-list]) > .socle-cp-reply { white-space: normal; overflow-wrap: anywhere; }
 .socle-cp-reply[data-hovered] { background: color-mix(in oklab, var(--cp-fg) 8%, transparent); }
 .socle-cp-reply[data-pressed] { transform: scale(0.97); }
 .socle-cp-reply[data-focus-visible] { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -597,17 +598,11 @@ button.socle-cp-at:is([data-hovered], [aria-expanded="true"]) { background: colo
 
 /* Le contenu, à sa forme. */
 .socle-cp-lines, .socle-cp-files, .socle-cp-plan { margin: 8px 0 0; padding: 0; list-style: none; }
-.socle-cp-lines > li { display: flex; gap: 8px; min-width: 0; padding: 3px 0; font-size: 13.5px; }
-.socle-cp-lines b { flex: none; width: 104px; font-weight: 560; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.socle-cp-lines b:only-child { flex: 1; width: auto; }
-.socle-cp-lines span { flex: 1; min-width: 0; color: var(--cp-fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.socle-cp-picks { display: grid; gap: 4px; margin-top: 9px; }
-.socle-cp-pick { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 11px; border: 0; border-radius: 7px; background: none; box-shadow: inset 0 0 0 1px var(--cp-line); color: inherit; font-size: 13.5px; line-height: 18px; text-align: start; cursor: pointer; }
-.socle-cp-pick[data-hovered] { background: color-mix(in oklab, var(--accent) 13%, transparent); }
-.socle-cp-pick[data-disabled] { cursor: default; opacity: 0.6; }
-.socle-cp-pick > span { flex: 1; min-width: 0; font-weight: 540; overflow-wrap: anywhere; }
-.socle-cp-pick > b { flex: none; color: var(--cp-fg-2); font-weight: 540; font-variant-numeric: tabular-nums; }
-.socle-cp-pick small { display: block; color: var(--cp-fg-2); font-size: 12.5px; line-height: 17px; font-weight: 420; }
+/* Le titre d'une ligne est entier : il passe à la ligne, et le détail reste à côté si la place suffit (D-896). */
+.socle-cp-lines > li { display: flex; flex-wrap: wrap; column-gap: 8px; min-width: 0; padding: 3px 0; font-size: 13.5px; }
+.socle-cp-lines b { flex: none; min-width: 104px; max-width: 100%; font-weight: 560; overflow-wrap: anywhere; }
+.socle-cp-lines b:only-child { flex: 1; }
+.socle-cp-lines span { flex: 1 1 140px; min-width: 0; color: var(--cp-fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .socle-cp-images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
 .socle-cp-images > img { width: 100%; height: 74px; border-radius: 7px; object-fit: cover; box-shadow: 0 0 0 1px var(--cp-line); }
 .socle-cp-images > img:only-child { grid-column: 1 / -1; height: 150px; }

@@ -9,13 +9,15 @@ import { TextInput } from "../../components/TextInput/TextInput";
 import { Tooltip } from "../../components/Tooltip/Tooltip";
 import { X } from "../../icons";
 import { focusRing } from "../../lib/cx";
-import { useMore, useStacked } from "../../lib/scrollFit";
+import { useMore } from "../../lib/scrollFit";
+import { OptionList, Probe } from "../../components/Companion/options";
 import { useMessages } from "../../provider/SocleProvider";
 
 export interface SheetAsk {
   /** Le titre de la fenêtre, en entier : six lignes au plus, puis elle défile (D-894). */
   question: string;
-  answers: readonly { id: string; label: string; hint?: string; isPrimary?: boolean }[];
+  /** Avec un `detail`, ou quand les boutons ne tiennent pas sur une ligne : une liste à lettres (D-897). */
+  answers: readonly { id: string; label: string; detail?: string; hint?: string; isPrimary?: boolean }[];
   /** La note : `send` envoie ce qui est écrit, comme Entrée. `value` : une note gardée après un envoi raté. */
   note?: { label: string; send: string; value?: string };
   /** Ce qui n'a pas marché, sur une ligne. */
@@ -35,10 +37,11 @@ const AskBar = memo(function AskBar({ question, answers, note, problem, isBusy =
   const send = () => {
     if (written && !isBusy) onNote?.(written);
   };
-  const row = useRef<HTMLDivElement>(null);
-  const labels = [...(note && written ? [note.send] : []), ...answers.map((answer) => answer.label)].join("\n");
-  useStacked(row, labels);
-  useMore(row, labels);
+  const [overflows, setOverflows] = useState(false);
+  const isLettered = overflows || answers.some((answer) => answer.detail);
+  const list = useRef<HTMLDivElement>(null);
+  const labels = [...(note && written ? [note.send] : []), ...answers.map((answer) => answer.label)];
+  useMore(list, isLettered ? labels.join("\n") : "");
   // Une seule en avant.
   const first = answers.find((answer) => answer.isPrimary)?.id;
   return (
@@ -53,6 +56,15 @@ const AskBar = memo(function AskBar({ question, answers, note, problem, isBusy =
           {problem}
         </p>
       )}
+      {isLettered && (
+        <div ref={list} tabIndex={0} className="socle-sheets-options">
+          <OptionList
+            options={answers.map((answer) => ({ ...answer, isPrimary: answer.id === first && !written, isDisabled: isBusy }))}
+            onPress={onAnswer}
+          />
+        </div>
+      )}
+      <Probe labels={labels} of="ask" onFit={setOverflows} />
       {note && (
         <div className="min-w-[220px] flex-1">
           <TextInput
@@ -69,22 +81,27 @@ const AskBar = memo(function AskBar({ question, answers, note, problem, isBusy =
           />
         </div>
       )}
-      <div ref={row} className="socle-sheets-answers ms-auto flex min-w-0 max-w-full gap-2">
-        {note && written ? (
-          <Tooltip content={note.send} placement="top">
-            <Button variant="primary" isDisabled={isBusy} onPress={send}>
-              {note.send}
-            </Button>
-          </Tooltip>
-        ) : null}
-        {answers.map((answer) => (
-          <Tooltip key={answer.id} content={answer.hint ?? answer.label} placement="top">
-            <Button variant={answer.id === first && !written ? "primary" : "secondary"} isDisabled={isBusy} onPress={() => onAnswer(answer.id)}>
-              {answer.label}
-            </Button>
-          </Tooltip>
-        ))}
-      </div>
+      {/* Listés, les choix sont au-dessus : sans note écrite, aucun bouton, et la note prend toute la largeur. */}
+      {isLettered && !(note && written) ? null : (
+        <div className="socle-sheets-answers ms-auto flex min-w-0 max-w-full gap-2">
+          {note && written ? (
+            <Tooltip content={note.send} isBesideFrame>
+              <Button variant="primary" isDisabled={isBusy} onPress={send}>
+                {note.send}
+              </Button>
+            </Tooltip>
+          ) : null}
+          {isLettered
+            ? null
+            : answers.map((answer) => (
+                <Tooltip key={answer.id} content={answer.hint ?? answer.label} isBesideFrame>
+                  <Button variant={answer.id === first && !written ? "primary" : "secondary"} isDisabled={isBusy} onPress={() => onAnswer(answer.id)}>
+                    {answer.label}
+                  </Button>
+                </Tooltip>
+              ))}
+        </div>
+      )}
     </section>
   );
 });
@@ -105,7 +122,7 @@ export const AskWindow = memo(function AskWindow({ ask, kind, isWide, onDismiss,
   const title = useRef<HTMLHeadingElement>(null);
   useMore(title, heading);
   return (
-    <div role="dialog" aria-label={heading} data-kind={kind} data-wide={isWide || undefined} className="socle-askwin socle-box border border-solid border-line bg-surface-raised text-md text-fg forced-colors:border-[CanvasText]">
+    <div role="dialog" aria-label={heading} data-tip-frame="" data-kind={kind} data-wide={isWide || undefined} className="socle-askwin socle-box border border-solid border-line bg-surface-raised text-md text-fg forced-colors:border-[CanvasText]">
       <header className="socle-askwin-head">
         {/* Ce qui défile se lit au clavier. */}
         <h1 ref={title} tabIndex={heading.length > 160 ? 0 : undefined} className="socle-askwin-title font-heading">{heading}</h1>

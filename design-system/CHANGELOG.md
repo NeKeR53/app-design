@@ -2,6 +2,20 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
+## [9.21.1] — 2026-12-27
+
+### Corrigé
+- `Companion` et `PreviewOverlay` avec `ask` : l'info-bulle d'une réponse ou d'une ligne à choisir ne couvre plus un autre geste ; elle se pose à côté du cadre quand les gestes sont empilés (D-895).
+- `Companion` : le titre d'une ligne n'est plus coupé (D-896).
+
+### Changé
+- `Companion` et `PreviewOverlay` avec `ask` : des réponses qui ne tiennent pas sur une ligne ne sont plus de gros boutons empilés. Chaque ligne est le bouton, avec sa lettre et son texte entier ; la lettre, le chiffre et le clic choisissent (D-897). Les lignes à choisir (`hasItemChoice`) prennent le même dessin.
+
+### Ajouté
+- `Tooltip` : `isBesideFrame` (D-895).
+- `Companion`, réponses, et `SheetAsk` : `detail`, ce que veut dire un choix.
+- Message `companionOption`.
+
 ## [9.21.0] — 2026-12-27
 
 `Companion` est expérimental : ces retraits tiennent dans une version mineure.

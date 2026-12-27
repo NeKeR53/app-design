@@ -3,7 +3,7 @@ import { useLayoutEffect } from "react";
 type Node = { current: HTMLElement | null };
 
 /** Mesure après la mise en page, puis à chaque changement de taille. `watch` : ce qui change le contenu. */
-function useMeasure(node: Node, measure: (element: HTMLElement) => void, watch: string, onScroll = false) {
+export function useWatched(node: Node, measure: (element: HTMLElement) => void, watch: string, onScroll = false) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: `watch` relance la mesure.
   useLayoutEffect(() => {
     const element = node.current;
@@ -26,16 +26,6 @@ function useMeasure(node: Node, measure: (element: HTMLElement) => void, watch: 
   }, [node, measure, watch, onScroll]);
 }
 
-function markStacked(row: HTMLElement) {
-  row.removeAttribute("data-stacked");
-  if (row.scrollWidth > row.clientWidth + 1) row.setAttribute("data-stacked", "");
-}
-
-/** Des boutons tous sur une ligne, sinon tous empilés : `data-stacked` dit le second cas (D-891, D-894). */
-export function useStacked(row: Node, labels: string) {
-  useMeasure(row, markStacked, labels);
-}
-
 function markMore(element: HTMLElement) {
   const isScrolling = element.scrollHeight > element.clientHeight + 1;
   element.toggleAttribute("data-scrolls", isScrolling);
@@ -44,5 +34,5 @@ function markMore(element: HTMLElement) {
 
 /** Ce qui défile le dit : `data-scrolls`, et `data-more` tant qu'il reste à lire en dessous (fondu en CSS, D-894). */
 export function useMore(element: Node, watch: string) {
-  useMeasure(element, markMore, watch, true);
+  useWatched(element, markMore, watch, true);
 }

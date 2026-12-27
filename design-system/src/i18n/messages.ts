@@ -842,6 +842,8 @@ export interface SocleMessages {
   companionCloseAll: string;
   companionReplyHint: string;
   companionMore: (n: number) => string;
+  /** Nom accessible d'un bouton à lettre : « Option A : … ». */
+  companionOption: (letter: string, text: string) => string;
   companionExcerpt: (time: string) => string;
   markdownReplay: string;
   /* Mark (D-686) */
@@ -1668,6 +1670,7 @@ export const frenchMessages: SocleMessages = {
   companionCloseAll: "Tout fermer",
   companionReplyHint: "Votre réponse, puis Entrée",
   companionMore: (n) => (n > 1 ? `+ ${num(n)} autres` : "+ 1 autre"),
+  companionOption: (letter, text) => `Option ${letter} : ${text}`,
   companionExcerpt: (time) => `Voir ce passage, ${time}`,
   markdownReplay: "Réécouter",
   markSource: (source) => `repris de : ${source}`,

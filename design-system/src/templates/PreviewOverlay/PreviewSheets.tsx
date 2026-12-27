@@ -3,6 +3,7 @@
  * titre, le contenu. Aucun bouton : l'app agit à la voix ou au clavier. `row` : à voir ensemble, côte à côte, 2 au plus,
  * 3 sur un grand écran. `stack` : une devant, la précédente et la suivante derrière. Spec : PreviewOverlay.spec.md.
  */
+import { pressLetterKey } from "../../components/Companion/options";
 import { AskWindow, type SheetAsk } from "./PreviewAsk";
 import { type KeyboardEvent, type MemoExoticComponent, type ReactNode, memo, useEffect, useRef } from "react";
 import { useMedia } from "../../lib/media";
@@ -105,6 +106,10 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
       scrollFront(event);
     }
   };
+  // La lettre ou le rang d'un choix listé (D-897), à la capture : un bouton à info-bulle garde ses touches.
+  const onLetter = (event: KeyboardEvent<HTMLElement>) => {
+    if (ask && !event.defaultPrevented && pressLetterKey(root.current, event)) event.preventDefault();
+  };
   if (count === 0) return null;
   if (arrangement === "present")
     return (
@@ -148,6 +153,7 @@ function PreviewSheetsView({ sheets, frontId, arrangement = "stack", mainId, cle
       ref={root}
       tabIndex={-1}
       onKeyDown={onKeyDown}
+      onKeyDownCapture={onLetter}
       onClick={(event) => {
         // Le fond : ni une feuille, ni une image.
         if (!(event.target as Element).closest(".socle-askwin, .socle-sheet, .socle-present-frame, .socle-present-box, .socle-present-name")) onDismiss?.();

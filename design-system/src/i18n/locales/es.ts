@@ -810,6 +810,7 @@ export const spanishMessages: SocleMessages = {
 	companionCloseAll: "Cerrar todo",
 	companionReplyHint: "Su respuesta y luego Intro",
 	companionMore: (n) => `+ ${num(n)} más`,
+	companionOption: (letter, text) => `Opción ${letter}: ${text}`,
 	companionExcerpt: (time) => `Ver este pasaje, ${time}`,
 	markdownReplay: "Volver a escuchar",
 	markSource: (source) => `tomado de: ${source}`,

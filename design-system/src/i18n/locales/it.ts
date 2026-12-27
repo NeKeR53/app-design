@@ -822,6 +822,7 @@ export const italianMessages: SocleMessages = {
 	companionCloseAll: "Chiudi tutto",
 	companionReplyHint: "La sua risposta, poi Invio",
 	companionMore: (n) => (n > 1 ? `+ ${num(n)} altri` : "+ 1 altro"),
+	companionOption: (letter, text) => `Opzione ${letter}: ${text}`,
 	companionExcerpt: (time) => `Mostra questo passaggio, ${time}`,
 	markdownReplay: "Riascolta",
 	markSource: (source) => `ripreso da: ${source}`,

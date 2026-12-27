@@ -870,7 +870,7 @@
 .socle-askwin[data-kind="present"] { width: min(76em, 100%); height: 100%; }
 .socle-askwin-head { display: flex; flex: none; align-items: flex-start; gap: 12px; padding: 12px 12px 12px var(--sheet-pad); border-bottom: 1px solid var(--line); }
 .socle-askwin-title { flex: 1; min-width: 0; margin: 3px 0 0; font-size: 1.15em; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; max-height: 8.1em; overflow-y: auto; scrollbar-width: thin; }
-.socle-askwin-title[data-more], .socle-sheets-answers[data-more] { -webkit-mask: linear-gradient(#000 calc(100% - 24px), transparent); mask: linear-gradient(#000 calc(100% - 24px), transparent); }
+.socle-askwin-title[data-more], .socle-sheets-options[data-more] { -webkit-mask: linear-gradient(#000 calc(100% - 24px), transparent); mask: linear-gradient(#000 calc(100% - 24px), transparent); }
 /* Vue basse : la tête et les boutons se serrent, le contenu garde la place. */
 @media (max-height: 700px) {
   .socle-askwin-title { max-height: 4.05em; }
@@ -883,9 +883,25 @@
 .socle-sheets-ask { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; padding: 10px var(--sheet-pad); border-top: 1px solid var(--line); }
 /* Tous sur une ligne, sinon tous empilés sur toute la largeur, jamais coupés (D-887, D-894). Nombreux, ils défilent. */
 .socle-sheets-answers > button { flex: none; white-space: nowrap; }
-.socle-sheets-answers[data-stacked] { flex-basis: 100%; flex-direction: column; align-items: stretch; justify-content: flex-start; max-height: calc((100vh - 96px) * 0.4); overflow-y: auto; scrollbar-width: thin; }
-.socle-sheets-answers[data-stacked] > button { height: auto; min-height: var(--row-h); padding-block: 4px; white-space: normal; overflow-wrap: anywhere; }
-@media (max-height: 700px) { .socle-sheets-answers[data-stacked] { max-height: calc((100vh - 96px) * 0.3); } }
+.socle-sheets-options > .socle-options { margin: 0; }
+.socle-sheets-options { flex-basis: 100%; max-height: calc((100vh - 96px) * 0.4); overflow-y: auto; scrollbar-width: thin; }
+@media (max-height: 700px) { .socle-sheets-options { max-height: calc((100vh - 96px) * 0.3); } }
+.socle-probe-button { flex: none; padding: 0 12px; border: 1px solid transparent; font-size: var(--text-md); font-weight: 500; white-space: nowrap; }
+.socle-sheets-ask { position: relative; }
+.socle-sheets-ask > .socle-probe { left: var(--sheet-pad); right: var(--sheet-pad); }
+/* Des réponses longues : une ligne par choix, et la ligne est le bouton (D-897). Le double invisible mesure les boutons. */
+.socle-options { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.socle-option { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-width: 0; padding: 7px 10px; border: 0; border-radius: 8px; background: none; box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 22%, transparent); color: inherit; font: inherit; line-height: 20px; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.socle-option[data-hovered] { background: color-mix(in oklab, currentColor 8%, transparent); }
+.socle-option[data-focus-visible] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.socle-option[data-disabled] { cursor: default; opacity: 0.6; }
+.socle-option[data-primary] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.socle-option > b { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 6px; box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 22%, transparent); font-size: 0.85em; font-weight: 700; }
+.socle-option[data-primary] > b { background: var(--accent); box-shadow: none; color: var(--accent-fg); }
+.socle-option > span { flex: 1; min-width: 0; }
+.socle-option small { display: block; font-size: 0.92em; line-height: 1.35; opacity: 0.72; }
+.socle-option i { flex: none; font-style: normal; opacity: 0.72; }
+.socle-probe { position: absolute; top: 0; display: flex; gap: 6px; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
 
 /* Un contenu : sa feuille est la fenêtre, sans second cadre. */
 .socle-askwin-body > .socle-sheet { flex: 0 1 auto; width: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }

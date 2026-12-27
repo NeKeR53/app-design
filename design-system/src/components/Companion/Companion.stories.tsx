@@ -1041,20 +1041,23 @@ const wordy: CompanionCard[] = [
   { id: "links", by: "Portail", title: "Deux factures manquent", icon: <Folder />, text: "Le portail ne répond plus pour deux factures. ".repeat(60), isWhole: true, answers: [{ id: "retry", label: "Réessayer toute la série des factures", isPrimary: true }, { id: "skip", label: "Ignorer celles qui manquent" }], tools: [see2, { id: "copy", label: "Copier", icon: <Copy /> }] },
 ];
 
-/** Chaque bouton montre tout son libellé et reste dans la carte, qui grandit avec ses lignes. */
+/** Chaque bouton et chaque ligne à choisir montre tout son texte et reste dans la carte, qui grandit avec ses lignes. */
 const intact = async (root: HTMLElement) => {
   const card = frontOf(root);
   await settled(root);
   const frame = boxOf(card);
-  const buttons = [...card.querySelectorAll<HTMLElement>(".socle-cp-foot button")];
+  const foot = [...card.querySelectorAll<HTMLElement>(".socle-cp-foot button")];
+  const rows = [...card.querySelectorAll<HTMLElement>(".socle-option")];
+  const buttons = [...rows, ...foot];
   await expect(buttons.length).toBeGreaterThan(0);
   for (const button of buttons) {
     const name = button.textContent || button.getAttribute("aria-label");
     const box = boxOf(button);
     await expect([name, button.scrollWidth - button.clientWidth]).toEqual([name, 0]);
     await expect([name, button.scrollHeight - button.clientHeight]).toEqual([name, 0]);
-    await expect([name, box.left >= frame.left, box.right <= frame.right, box.bottom <= frame.bottom]).toEqual([name, true, true, true]);
-    for (const other of buttons) {
+    // Les lignes défilent avec le texte ; les boutons du bas restent visibles.
+    await expect([name, box.left >= frame.left, box.right <= frame.right, rows.includes(button) || box.bottom <= frame.bottom]).toEqual([name, true, true, true]);
+    for (const other of rows.includes(button) ? rows : foot) {
       if (other === button) continue;
       const o = boxOf(other);
       await expect([name, box.left < o.right && o.left < box.right && box.top < o.bottom && o.top < box.bottom]).toEqual([name, false]);
@@ -1077,36 +1080,53 @@ const playWordy: NonNullable<Story["play"]> = async ({ canvasElement, args }) =>
   }
   // Le focus suit l'ordre des réponses, puis les outils.
   await waitFor(() => expect(frontOf(canvasElement)).toHaveAccessibleName(/Builder/));
-  within(frontOf(canvasElement)).getByRole("button", { name: "Fusionner et pousser" }).focus();
-  for (const name of ["Fusionner seulement", "Plus tard", "Autre…", "Voir le détail"]) {
+  within(frontOf(canvasElement)).getByRole("button", { name: "Option A : Fusionner et pousser" }).focus();
+  for (const name of ["Option B : Fusionner seulement", "Option C : Plus tard", "Autre…", "Voir le détail"]) {
     await userEvent.tab();
     await expect(document.activeElement).toHaveAccessibleName(name);
   }
-  // Trois choix au plus sur une ligne ou empilés ; au-delà, une liste d'un par ligne.
-  const lefts = [...frontOf(canvasElement).querySelectorAll(".socle-cp-reply")].map((b) => boxOf(b).x);
-  await expect(new Set(lefts).size).toBe(1);
+  // Une ligne par choix, l'une sous l'autre, toutes de la même largeur.
+  const rows = [...frontOf(canvasElement).querySelectorAll(".socle-option")].map((row) => boxOf(row));
+  await expect([new Set(rows.map((r) => r.x)).size, new Set(rows.map((r) => r.width)).size, new Set(rows.map((r) => r.y)).size]).toEqual([1, 1, rows.length]);
 };
-/** La question qui a montré le défaut : quatre choix en liste, un libellé long sur deux lignes dans son bouton. */
+/** La question qui a montré le défaut : quatre choix, une ligne par choix, et la ligne est le bouton (D-897). */
 export const PileReponsesEntieres: Story = { ...pile({ first: wordy }), play: playWordy };
 export const PileReponsesEntieresSombre: Story = { ...pile({ first: wordy }), globals: { theme: "dark" }, play: playWordy };
-/** Trois réponses longues : une par ligne, entières, sur toute la largeur, une seule en avant. */
+const longues: CompanionCard = {
+  id: "long", by: "Alfred", icon: <Tuxedo />, title: "Comment préparer la suite ?", request: "Vous avez demandé de préparer la réunion de lundi avec l’équipe du chantier.", answers: [
+    { id: "a", label: "Publier le compte rendu pour toute l’équipe", isPrimary: true },
+    { id: "b", label: "Garder le brouillon et le relire demain matin", isPrimary: true },
+    { id: "c", label: "Me préparer seulement la liste des points ouverts" },
+    { id: "note", label: "Ajouter une note", hasField: true },
+  ], canOpen: true,
+};
+/** Trois réponses longues : trois lignes à presser, « Ajouter une note » dessous ; la lettre et le chiffre choisissent. */
 export const PileTroisReponsesLongues: Story = {
-  ...pile({
-    first: [
-      { id: "long", by: "Alfred", icon: <Tuxedo />, title: "Comment préparer la suite ?", request: "Vous avez demandé de préparer la réunion de lundi avec l’équipe du chantier.", answers: [
-        { id: "a", label: "Publier le compte rendu pour toute l’équipe", isPrimary: true },
-        { id: "b", label: "Garder le brouillon et le relire demain matin", isPrimary: true },
-        { id: "c", label: "Me préparer seulement la liste des points ouverts" },
-      ], canOpen: true },
-    ],
-    place: mac,
-  }),
+  ...pile({ first: [longues], place: mac }),
   play: async ({ canvasElement }) => {
     await intact(canvasElement);
     const card = frontOf(canvasElement);
-    const buttons = [...card.querySelectorAll<HTMLElement>(".socle-cp-reply")];
-    await expect(new Set(buttons.map((b) => b.offsetWidth))).toEqual(new Set([card.offsetWidth - 28]));
-    await expect(card.querySelectorAll(".socle-cp-reply[data-primary]")).toHaveLength(1);
+    const c = within(card);
+    const rows = [...card.querySelectorAll<HTMLElement>(".socle-option")];
+    await expect(rows.map((row) => row.textContent)).toEqual(longues.answers?.slice(0, 3).map((answer, rank) => `${"ABC"[rank]}${answer.label}`));
+    // Seule la note reste un bouton, sous la liste.
+    await expect([...card.querySelectorAll(".socle-cp-reply")].filter((b) => !b.closest("[aria-hidden]")).map((b) => b.textContent)).toEqual(["Ajouter une note"]);
+    await expect(boxOf(c.getByRole("button", { name: "Ajouter une note" })).y).toBeGreaterThan(boxOf(rows[2] as HTMLElement).bottom);
+    await expect(card.querySelectorAll(".socle-option[data-primary]")).toHaveLength(1);
+    calls.onAnswer.mockClear();
+    c.getByRole("button", { name: "Option A : Publier le compte rendu pour toute l’équipe" }).focus();
+    await userEvent.keyboard("b");
+    await waitFor(() => expect(calls.onAnswer).toHaveBeenLastCalledWith("long", "b"));
+  },
+};
+/** Un clic sur la ligne choisit, comme son chiffre. */
+export const PileTroisReponsesLonguesAuClic: Story = {
+  ...pile({ first: [longues], place: mac }),
+  play: async ({ canvasElement }) => {
+    await settled(canvasElement);
+    calls.onAnswer.mockClear();
+    await userEvent.click(within(frontOf(canvasElement)).getByRole("button", { name: /^Option C : / }));
+    await waitFor(() => expect(calls.onAnswer).toHaveBeenLastCalledWith("long", "c"));
   },
 };
 /** Une ligne qui tient reste une ligne : 30 px, les outils à droite. */

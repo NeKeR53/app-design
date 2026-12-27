@@ -833,9 +833,9 @@ function Ask({
         </div>
       )}
       {items && items.length > 0 && (
-        <div role="group" aria-label={m.floatingItems} data-cp-area="" data-stacked="" className="socle-cp-answers">
+        <div role="group" aria-label={m.floatingItems} data-cp-area="" data-stacked="" data-tip-frame="" className="socle-cp-answers">
           {items.map((item) => (
-            <Tooltip key={item.id} content={item.hint ?? item.title} placement="top">
+            <Tooltip key={item.id} content={item.hint ?? item.title} isBesideFrame>
               <RACButton className="socle-cp-answer socle-cp-item" onPress={() => state?.onItem?.(item.id)}>
                 {item.number !== undefined && <b>{item.number}</b>}
                 <span>
@@ -849,9 +849,9 @@ function Ask({
         </div>
       )}
       {answers && answers.length > 0 && (
-        <div data-cp-area="" className="socle-cp-answers">
+        <div data-cp-area="" data-tip-frame="" className="socle-cp-answers">
           {answers.map((answer) => (
-            <Tooltip key={answer.id} content={answer.hint ?? answer.label} placement="top">
+            <Tooltip key={answer.id} content={answer.hint ?? answer.label} isBesideFrame>
               <RACButton
                 data-primary={answer.isPrimary || undefined}
                 isDisabled={answer.isDisabled ?? false}

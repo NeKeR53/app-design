@@ -768,6 +768,7 @@ export const englishMessages: SocleMessages = {
 	companionCloseAll: "Close all",
 	companionReplyHint: "Your answer, then Enter",
 	companionMore: (n) => (n > 1 ? `+ ${num(n)} more` : "+ 1 more"),
+	companionOption: (letter, text) => `Option ${letter}: ${text}`,
 	companionExcerpt: (time) => `Show this passage, ${time}`,
 	markdownReplay: "Play again",
 	markSource: (source) => `taken from: ${source}`,

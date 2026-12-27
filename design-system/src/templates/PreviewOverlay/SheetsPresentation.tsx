@@ -4,6 +4,7 @@
  * passer de l'un à l'autre : la voix, le clavier, un clic sur une vignette. Spec : PreviewOverlay.spec.md.
  */
 import { type KeyboardEvent, type MemoExoticComponent, memo, type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { pressLetterKey } from "../../components/Companion/options";
 import { failureText } from "../../components/DocumentViewer/DocumentViewer";
 import { Skeleton, SkeletonGroup } from "../../components/Skeleton/Skeleton";
 import { useMessages } from "../../provider/SocleProvider";
@@ -170,6 +171,13 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
       scrollFront(event);
     }
   };
+  // La lettre ou le rang d'un choix listé passe avant le numéro de page (D-897), à la capture : un bouton à info-bulle
+  // garde ses touches.
+  const onLetter = (event: KeyboardEvent<HTMLElement>) => {
+    if (!ask || event.defaultPrevented || !pressLetterKey(root.current, event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
   const caption = sheet.caption ?? (deck ? undefined : sizeOf(document, m));
   const gestures = sheet.file?.gestures ?? [];
   // Les vignettes d'un document attendent que sa page de devant soit dessinée.
@@ -219,6 +227,7 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
       ref={root}
       tabIndex={-1}
       onKeyDown={onKeyDown}
+      onKeyDownCapture={onLetter}
       onClick={(event: MouseEvent) => {
         if (!(event.target as Element).closest(`${CONTENT}, .socle-present-thumb, .socle-present-name-line, .socle-tale-card, .socle-askwin`)) onDismiss?.();
       }}

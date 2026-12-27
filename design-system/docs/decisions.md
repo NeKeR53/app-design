@@ -6846,3 +6846,24 @@
 - Décision : Le titre de la fenêtre est la question, en entier (six lignes, puis elle défile) ; pas de `title`. Les boutons sont tous sur une ligne ou tous empilés ; empilés, ils prennent au plus 40 % de la hauteur puis défilent. Tout ce qui défile sous des boutons a un fondu, et 8 px avant eux. Titre, texte et note partent du même bord. 8 px entre « + N autres » et le texte.
 - Raison : avec un sujet en titre, « OK » ne disait plus à quoi ; un mélange de lignes et de piles se lisait mal ; un texte se coupait à mi-ligne.
 - Validation : relecture du 2026-12-27.
+
+## D-895 — Une info-bulle ne couvre pas un autre geste
+- Date : 2026-12-27
+- Portée : Tooltip (`isBesideFrame`), Companion, PreviewOverlay (`ask`)
+- Décision : Réponses et lignes à choisir : la bulle se pose au-dessus si aucun autre geste n'est là. Empilées, ou sous un autre geste, elle se pose à côté du cadre, à gauche, à droite sans place, au-dessus en dernier recours.
+- Raison : sur des boutons empilés, la bulle cachait les derniers mots du bouton du dessus.
+- Validation : relecture du 2026-12-27.
+
+## D-896 — Companion : le titre d'une ligne n'est pas coupé
+- Date : 2026-12-27
+- Portée : Companion (lignes de la carte)
+- Décision : Le titre passe à la ligne. Le détail reste à côté si la place suffit, sinon dessous. Les titres courts gardent une colonne de 104 px : « À » et « Objet » restent alignés.
+- Raison : « Comparatif d… » ne disait plus de quel contenu il s'agit.
+- Validation : relecture du 2026-12-27.
+
+## D-897 — Des réponses longues : chaque ligne est le bouton
+- Date : 2026-12-27
+- Portée : Companion (pile), PreviewOverlay (`ask`)
+- Décision : Des réponses courtes qui tiennent sur une ligne restent des boutons. Sinon, une liste : une ligne par choix, avec sa lettre et son texte entier, et la ligne est le bouton. Aucun second bouton par choix. La lettre, le chiffre et le clic choisissent. Remplace l'empilement des boutons de D-891 et D-894.
+- Raison : de gros boutons pleins de texte ne se lisent pas. Avec des petits boutons « A », « B », « C » sous la liste, l'œil fait l'aller-retour.
+- Validation : choix de l'utilisateur sur maquettes (la 2), 2026-12-27.
