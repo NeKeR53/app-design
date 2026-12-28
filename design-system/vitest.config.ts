@@ -106,7 +106,8 @@ export default defineConfig({
             // avec une barre classique (Windows) ne prouverait rien (D-647).
             // Navigateur en français, comme les postes des apps : nombres et dates d'un document Office suivent la
             // langue du navigateur (DocumentViewer > Classeur). Sans cela, Chromium sans interface est en anglais.
-            provider: playwright({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] }, contextOptions: { locale: "fr-FR" } }),
+            // Un son lancé par l'app (D-903) part sans geste de confiance, comme dans les apps ; et il ne s'entend pas.
+            provider: playwright({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"], args: ["--autoplay-policy=no-user-gesture-required", "--mute-audio"] }, contextOptions: { locale: "fr-FR" } }),
             // Fenêtre de bureau : sans elle, Vitest ouvre 414 × 896 (un téléphone) et la barre d'AppShell replie
             // toutes ses actions (AppShell > ActionsDePage).
             viewport: { width: 1280, height: 800 },

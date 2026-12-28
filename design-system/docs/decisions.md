@@ -6902,3 +6902,11 @@
 - Décision : Un fichier HTML ne passe plus par `HtmlContent`, fait pour les courriels : sans `<html>` ni `<body>`, il perdait ses styles et ses `vw` valaient la fenêtre. La page s'affiche dans une iframe `srcdoc`, sous la politique d'`ArtifactPreview`, avec `sandbox="allow-same-origin"` et SANS `allow-scripts`. Aucun script ne tourne : la page n'atteint rien, et l'app peut la mesurer. Jamais les deux permissions ensemble. Une diapositive se voit entière en 16:9 ; une page longue se lit à l'échelle 1. WebKit n'appelle pas les écouteurs du parent dans une iframe sans scripts : un calque transparent prend la souris sur toutes les plateformes, et le clavier reste à la vue.
 - Raison : des diapositives s'affichaient géantes, coupées et sans image.
 - Validation : défaut signalé par l'utilisateur, 2026-12-28.
+
+## D-903 — PreviewOverlay : un son ou une vidéo se pilote, un lien vers un fichier part à l’app
+- Date : 2026-12-28
+- Portée : PreviewOverlay (`present`), `file.media`
+- Décision : `media` reçoit `position` (`{ at, token }`, aller à un instant), et dit `onProgress` (position et durée, 4 fois par seconde au plus), `onEnded` et `onError`. Une lecture que le navigateur refuse se dit par `onPlayingChange(false)`. `page` reçoit `onLocalLink` : un lien vers un chemin ou un `file:`, tel qu’écrit, jamais un autre schéma. Tout est facultatif. Aucun dessin ne change.
+- Raison : une app pilote la lecture à la voix (« va à deux minutes ») et doit savoir où elle en est.
+- Options écartées : un son coupé (`isMuted`), sans usage aujourd'hui ; une fin d'extrait dans le socle, l'app l'arrête avec `onProgress`.
+- Validation : aucun changement visible, pas de page.

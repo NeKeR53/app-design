@@ -10,6 +10,8 @@ export interface SheetWebSource {
   html: string;
   /** Lien cliqué (http, https, mailto). Sans lui, les liens ne font rien ; les ancres de la page défilent toujours. */
   onLink?: (url: string) => void;
+  /** Lien vers un fichier (chemin, `file:`), tel qu'écrit (D-903). Sans lui, il ne fait rien. */
+  onLocalLink?: (href: string) => void;
   /** Adresse affichable d'une image locale (`data:` ou `blob:`). `null` la laisse vide. */
   resolveImage?: (src: string) => string | null | Promise<string | null>;
 }
@@ -173,14 +175,19 @@ export function linkAt(page: Document, x: number, y: number): string | null {
   return link ? (link.getAttribute("href") ?? link.getAttribute("xlink:href")) : null;
 }
 
-/** Suit un lien : une ancre défile dans la page, une adresse ouvrable part à l'app. */
-export function followLink(page: Document, href: string, onLink: SheetWebSource["onLink"]): void {
+/** Un chemin ou un `file:` : ni adresse réseau, ni schéma qui exécute. Une lettre de lecteur Windows n'est pas un schéma. */
+const isLocal = (href: string) => !href.startsWith("//") && !href.startsWith("?") && (/^(file:|[a-z]:[\\/])/i.test(href) || !/^[a-z][a-z0-9+.-]*:/i.test(href));
+
+/** Suit un lien : une ancre défile dans la page, une adresse ouvrable ou un fichier part à l'app. */
+export function followLink(page: Document, href: string, { onLink, onLocalLink }: Pick<SheetWebSource, "onLink" | "onLocalLink">): void {
   if (href.startsWith("#")) {
     const target = page.getElementById(href.slice(1)) ?? page.getElementsByName(href.slice(1))[0];
     const root = page.scrollingElement;
     if (target && root) root.scrollBy({ top: target.getBoundingClientRect().top });
     return;
   }
-  const url = safeLink(href);
+  const written = href.trim();
+  if (isLocal(written)) return onLocalLink?.(written);
+  const url = safeLink(written);
   if (url) onLink?.(url);
 }

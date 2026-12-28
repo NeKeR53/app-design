@@ -879,7 +879,60 @@ export const SonIllisible: Story = {
   },
 };
 
+/** Un son de `secondes` s, muet : PCM 8 bits, 8 kHz, en `data:`. */
+const silence = (secondes: number) => {
+  const taille = secondes * 8000;
+  const vue = new DataView(new ArrayBuffer(44 + taille));
+  const texte = (a: number, mot: string) => [...mot].forEach((c, i) => vue.setUint8(a + i, c.charCodeAt(0)));
+  texte(0, "RIFF");
+  vue.setUint32(4, 36 + taille, true);
+  texte(8, "WAVEfmt ");
+  for (const [a, n] of [[16, 16], [24, 8000], [28, 8000]] as const) vue.setUint32(a, n, true);
+  for (const [a, n] of [[20, 1], [22, 1], [32, 1], [34, 8]] as const) vue.setUint16(a, n, true);
+  texte(36, "data");
+  vue.setUint32(40, taille, true);
+  new Uint8Array(vue.buffer, 44).fill(128);
+  return `data:audio/wav;base64,${btoa(String.fromCharCode(...new Uint8Array(vue.buffer)))}`;
+};
+const SILENCE = silence(3);
+const avance = fn();
+const fini = fn();
+
+function Pilote() {
+  const [demande, setDemande] = useState({ at: 2, token: 1 });
+  const [joue, setJoue] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setDemande({ at: 0.5, token: 2 })}>Reculer</button>
+      <button type="button" onClick={() => setJoue(true)}>Lire</button>
+      <Feuilles
+        arrangement="present"
+        sheets={[{ id: "son", title: "Appel.wav", file: { icon: <File />, media: { kind: "audio", src: SILENCE, position: demande, isPlaying: joue, onPlayingChange: setJoue, onProgress: avance, onEnded: fini } } }]}
+      />
+    </>
+  );
+}
+
+/** L'app va à un instant et sait où la lecture en est, jusqu'au bout (D-903). */
+export const SonPilote: Story = {
+  render: () => <Pilote />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const barre = c.getByRole("progressbar", { name: "Appel.wav" });
+    // La demande faite avant les métadonnées s'applique dès qu'elles arrivent.
+    await waitFor(() => expect(barre).toHaveAttribute("aria-valuenow", "2"), { timeout: 8000 });
+    await waitFor(() => expect(avance).toHaveBeenCalledWith({ position: 2, duration: 3 }));
+    await userEvent.click(c.getByRole("button", { name: "Reculer" }));
+    await waitFor(() => expect(avance).toHaveBeenLastCalledWith({ position: 0.5, duration: 3 }));
+    await userEvent.click(c.getByRole("button", { name: "Lire" }));
+    await waitFor(() => expect(fini).toHaveBeenCalled(), { timeout: 8000 });
+    // Quatre fois par seconde au plus : 2,5 s de lecture, moins de vingt appels en tout.
+    await expect(avance.mock.calls.length).toBeLessThan(20);
+  },
+};
+
 const suivre = fn();
+const ouvrirFichier = fn();
 const HAUT = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%231B7F5A'/%3E%3C/svg%3E";
 /** Une diapositive qui suit sa fenêtre, avec une image en bas à droite, un lien, et des scripts qui ne tournent pas. */
 const DIAPOSITIVE = `<!doctype html><html lang="fr"><head><style>
@@ -903,7 +956,7 @@ const ENTREE = `<style>html,body{margin:0;overflow:hidden}@keyframes monte{from{
 /** Une page à lire. */
 const LONGUE = `<h1>Compte rendu</h1>${Array.from({ length: 80 }, (_, i) => `<p>Paragraphe ${i + 1} : le chantier avance, la toiture est posée.</p>`).join("")}<p><a href="#fin">Aller à la fin</a></p><p id="fin">Fin.</p>`;
 
-const web = (id: string, html: string): PreviewSheet => ({ id, title: `${id}.html`, file: { icon: <Globe />, gestures: GESTES, page: { html, onLink: suivre, resolveImage: (src) => (src === "photos/volant.svg" ? HAUT : null) } } });
+const web = (id: string, html: string): PreviewSheet => ({ id, title: `${id}.html`, file: { icon: <Globe />, gestures: GESTES, page: { html, onLink: suivre, onLocalLink: ouvrirFichier, resolveImage: (src) => (src === "photos/volant.svg" ? HAUT : null) } } });
 
 /** La page montrée, une fois mesurée : son cadre, sa boîte dessinée, son document. */
 async function pageOf(canvas: HTMLElement, kind: "slide" | "read") {
@@ -932,6 +985,7 @@ export const PageDiapositive: Story = {
   render: () => <Feuilles arrangement="present" sheets={[web("volant", DIAPOSITIVE), web("fixe", FIXE)]} />,
   play: async ({ canvasElement }) => {
     suivre.mockClear();
+    ouvrirFichier.mockClear();
     fermer.mockClear();
     await entier(canvasElement, 1280);
     const { view, frame, page, box } = await pageOf(canvasElement, "slide");
@@ -948,6 +1002,12 @@ export const PageDiapositive: Story = {
     await userEvent.click(layer);
     await fireEvent.click(layer, at);
     await expect(suivre).toHaveBeenCalledWith("https://example.com/regles");
+    // Un fichier part tel qu'écrit (D-903) ; un schéma qui exécute ne part nulle part.
+    for (const href of ["videos/film.mp4#t=5", "file:///tmp/film.mp4", "C:\\Films\\film.mp4", "javascript:alert(1)", "data:text/html,x"]) {
+      (page.querySelector("a") as HTMLElement).setAttribute("href", href);
+      await fireEvent.click(layer, at);
+    }
+    await expect(ouvrirFichier.mock.calls.map(([href]) => href)).toEqual(["videos/film.mp4#t=5", "file:///tmp/film.mp4", "C:\\Films\\film.mp4"]);
     // Un clic sur la page ne ferme pas la vue ; les flèches restent à la vue.
     await expect(fermer).not.toHaveBeenCalled();
     await userEvent.keyboard("{ArrowRight}");

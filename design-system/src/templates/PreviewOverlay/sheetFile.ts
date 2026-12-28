@@ -41,6 +41,14 @@ export interface SheetMediaSource {
   /** Change : la lecture commence ou s'arrête (« joue », « pause », dits à l'app). */
   isPlaying?: boolean;
   onPlayingChange?: (isPlaying: boolean) => void;
+  /** Aller à `at` secondes (D-903). Un autre `token` rejoue la demande, même au même instant. */
+  position?: { at: number; token: number };
+  /** Position et durée en secondes, quatre fois par seconde au plus (D-903). Durée 0 : pas encore connue. */
+  onProgress?: (progress: { position: number; duration: number }) => void;
+  /** La lecture est arrivée au bout. */
+  onEnded?: () => void;
+  /** Ce poste ne lit pas le fichier : sa fiche est montrée. */
+  onError?: () => void;
 }
 
 /** Ce qu'un fichier ajoute à sa feuille. Sans `document`, `media`, `page`, `image` ni contenu : sa fiche, avec ses gestes. */

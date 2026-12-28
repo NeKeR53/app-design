@@ -1,5 +1,5 @@
 /* Un son ou une vidéo de la présentation (D-876), lu par le navigateur. Un format que ce poste ne lit pas : `onFail`. */
-import { type MemoExoticComponent, type MouseEvent, memo, type ReactNode, useEffect, useRef, useState } from "react";
+import { type MemoExoticComponent, type MouseEvent, memo, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button as RACButton } from "react-aria-components/Button";
 import { SoundWave } from "../../components/SoundWave/SoundWave";
 import { Pause, Play } from "../../icons";
@@ -15,6 +15,9 @@ function clock(seconds: number): string {
   return h > 0 ? `${h}:${String(min).padStart(2, "0")}:${sec}` : `${min}:${sec}`;
 }
 
+/** `onProgress` : quatre fois par seconde au plus. */
+const PROGRESS_MS = 250;
+
 interface SheetMediaProps {
   media: SheetMediaSource;
   title: string;
@@ -24,7 +27,7 @@ interface SheetMediaProps {
 
 function SheetMediaView({ media, title, onFail }: SheetMediaProps) {
   const m = useMessages();
-  const { kind, src, isPlaying: wanted, onPlayingChange } = media;
+  const { kind, src, isPlaying: wanted, onPlayingChange, position, onProgress, onEnded, onError } = media;
   const player = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const [isPlaying, setPlaying] = useState(false);
   const [length, setLength] = useState(0);
@@ -33,6 +36,40 @@ function SheetMediaView({ media, title, onFail }: SheetMediaProps) {
   const [size, setSize] = useState({ width: 960, height: 600 });
   const zone = useRef<HTMLDivElement>(null);
   const room = useRoom(zone);
+  // Les fonctions de l'app peuvent changer à chaque rendu : les effets et le minuteur lisent la dernière.
+  const app = useRef({ onPlayingChange, onProgress });
+  useLayoutEffect(() => {
+    app.current = { onPlayingChange, onProgress };
+  });
+  const told = useRef({ at: 0, timer: undefined as ReturnType<typeof setTimeout> | undefined });
+  /** La position part tout de suite, sinon à la fin du quart de seconde en cours. */
+  const tell = () => {
+    if (told.current.timer !== undefined) return;
+    const send = () => {
+      const element = player.current;
+      told.current = { at: Date.now(), timer: undefined };
+      if (!element) return;
+      const length = Number.isFinite(element.duration) ? element.duration : 0;
+      app.current.onProgress?.({ position: element.currentTime, duration: length });
+    };
+    const wait = told.current.at + PROGRESS_MS - Date.now();
+    if (wait <= 0) send();
+    else told.current.timer = setTimeout(send, wait);
+  };
+  useEffect(() => () => clearTimeout(told.current.timer), []);
+  /** La demande de position déjà faite : son jeton. */
+  const moved = useRef<number | undefined>(undefined);
+  const move = () => {
+    const element = player.current;
+    // Avant les métadonnées, la durée n'est pas connue : la demande attend `loadedmetadata`.
+    if (!element || !position || element.readyState === 0 || moved.current === position.token) return;
+    moved.current = position.token;
+    const end = Number.isFinite(element.duration) ? element.duration : position.at;
+    element.currentTime = Math.max(0, Math.min(position.at, end));
+  };
+  const token = position?.token;
+  // Seul un autre jeton ou un autre fichier rejoue la demande.
+  useEffect(move, [token, src]);
   const play = (on: boolean) => {
     const element = player.current;
     if (!element) return;
@@ -44,9 +81,14 @@ function SheetMediaView({ media, title, onFail }: SheetMediaProps) {
   useEffect(() => {
     const element = player.current;
     if (wanted === undefined || !element) return;
-    if (wanted) void element.play().catch(() => undefined);
+    // Refusée par le navigateur : l'app le sait, au lieu de croire que le son passe.
+    if (wanted) void element.play().catch(() => app.current.onPlayingChange?.(false));
     else element.pause();
-  }, [wanted]);
+  }, [wanted, src]);
+  const fail = () => {
+    onError?.();
+    onFail();
+  };
   const said = (on: boolean) => () => {
     setPlaying(on);
     onPlayingChange?.(on);
@@ -59,15 +101,22 @@ function SheetMediaView({ media, title, onFail }: SheetMediaProps) {
       const element = player.current;
       if (!element) return;
       // Une vidéo sans image : seul son son se décode ici.
-      if (kind === "video" && element.videoWidth === 0) onFail();
+      if (kind === "video" && element.videoWidth === 0) fail();
       else setLength(element.duration);
       if (element.videoWidth > 0) setSize({ width: element.videoWidth, height: element.videoHeight });
+      move();
+      tell();
     },
     onDurationChange: () => setLength(player.current?.duration ?? 0),
-    onTimeUpdate: () => setAt(player.current?.currentTime ?? 0),
+    onTimeUpdate: () => {
+      setAt(player.current?.currentTime ?? 0);
+      tell();
+    },
+    onSeeked: tell,
+    onEnded,
     onPlay: said(true),
     onPause: said(false),
-    onError: onFail,
+    onError: fail,
   };
   const seek = (event: MouseEvent<HTMLElement>) => {
     const element = player.current;

@@ -93,7 +93,7 @@ Une feuille (`PreviewSheet`) :
 | `earlier` | `{ id, author, date?, excerpt?, children }[]` | Messages précédents, du plus récent au plus ancien. |
 | `files` | `{ name, size? }[]` | Pièces jointes : nom entier et taille, toujours visibles. |
 | `fill` | `boolean` | Le contenu défile lui-même (D-860). |
-| `file` | `SheetFileView` | Ce contenu est un fichier, en `present` (D-876). `icon` ; `gestures` (`{ id, label, icon, onPress }[]`) ; `document` (`{ name, src? \| data?, type?, loadPdf?, loadOffice?, page?, onPageChange?, onOpen? }`, sans source : en préparation) ; `media` (`{ kind, src, isPlaying?, onPlayingChange? }`) ; `page` (`{ html, onLink?, resolveImage? }`, D-902) ; `isWide` ; `failure`, la raison de sa fiche. |
+| `file` | `SheetFileView` | Ce contenu est un fichier, en `present` (D-876). `icon` ; `gestures` (`{ id, label, icon, onPress }[]`) ; `document` (`{ name, src? \| data?, type?, loadPdf?, loadOffice?, page?, onPageChange?, onOpen? }`, sans source : en préparation) ; `media` (`{ kind, src, isPlaying?, onPlayingChange?, position?, onProgress?, onEnded?, onError? }`, D-903) ; `page` (`{ html, onLink?, onLocalLink?, resolveImage? }`, D-902, D-903) ; `isWide` ; `failure`, la raison de sa fiche. |
 
 ### À juger (`ask`, D-884, D-892)
 Une seule fenêtre : un cadre, un fond, une ombre, centrée. Sa hauteur est celle du contenu, jusqu'à l'écran moins les marges.
@@ -122,6 +122,7 @@ Des réponses courtes qui tiennent sur une ligne sont des boutons. Sinon, ou ave
 | Image en échec | « Image indisponible » et « Réessayer » dans la feuille ; la pastille reste utilisable. |
 | Page web en lecture ou en mesure | La place reste vide, 500 ms au plus après l'arrivée. Mesure impossible : la page en 16:9. |
 | Document en lecture | Le cadre 16:10 et son squelette ; le nom et la bande sont déjà là. |
+| Son ou vidéo piloté par l'app (D-903) | `position` (`{ at, token }`) : aller à `at` secondes, à l'ouverture aussi ; un autre `token` rejoue la demande. `onProgress` (`{ position, duration }`, 4 fois par seconde au plus), `onEnded`, `onError`. Lecture refusée par le navigateur : `onPlayingChange(false)`. Aucun dessin nouveau. |
 | Son ou vidéo que le poste ne lit pas | Sa fiche : « Ce poste ne sait pas lire ce fichier. » |
 | Mouvements réduits | La feuille apparaît sans montée. |
 

@@ -2,6 +2,12 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
+## [9.24.0] — 2026-12-28
+
+### Ajouté
+- `PreviewOverlay`, `file.media` : `position`, `onProgress`, `onEnded`, `onError`. Une app pilote la lecture et sait où elle en est (D-903).
+- `PreviewOverlay`, `file.page.onLocalLink` : un lien vers un fichier (une vidéo du disque) part à l’app (D-903).
+
 ## [9.23.0] — 2026-12-28
 
 ### Ajouté

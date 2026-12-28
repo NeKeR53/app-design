@@ -86,12 +86,12 @@ function SheetWebPageView({ page, title }: { page: SheetWebSource; title: string
   const onClick = (event: MouseEvent<HTMLElement>) => {
     const at = pointOf(event);
     const href = at && linkAt(at.inside, at.x, at.y);
-    if (at && href) followLink(at.inside, href, page.onLink);
+    if (at && href) followLink(at.inside, href, page);
   };
   const onMouseMove = (event: MouseEvent<HTMLElement>) => {
     const at = pointOf(event);
     const href = at && linkAt(at.inside, at.x, at.y);
-    setOnLink(Boolean(href && (href.startsWith("#") || page.onLink)));
+    setOnLink(Boolean(href && (href.startsWith("#") || page.onLink || page.onLocalLink)));
   };
   const onWheel = (event: WheelEvent<HTMLElement>) => {
     const at = pointOf(event);
