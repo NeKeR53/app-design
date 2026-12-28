@@ -6910,3 +6910,11 @@
 - Raison : une app pilote la lecture à la voix (« va à deux minutes ») et doit savoir où elle en est.
 - Options écartées : un son coupé (`isMuted`), sans usage aujourd'hui ; une fin d'extrait dans le socle, l'app l'arrête avec `onProgress`.
 - Validation : aucun changement visible, pas de page.
+
+## D-904 — Companion : du gras, de l’italique et du code dans la phrase de la barre
+- Date : 2026-12-28
+- Portée : Companion (`saying`)
+- Décision : `marks` facultatif (`{ from, to, kind: "strong" | "em" | "code" }`, positions dans `text`). `text` reste le texte sans signe et le nom accessible. Ni bloc, ni lien. Gras : la graisse de `by` ; code : la police à chasse fixe. Aucun autre changement de dessin.
+- Raison : une réponse d’agent en Markdown montrait ses étoiles dans la barre.
+- Options écartées : Markdown lu par le socle, l’app a déjà la lecture pour ses cartes et sa voix ; `text` en `ReactNode`, il perdrait l’arrivée mot à mot et le nom accessible.
+- Validation : défaut signalé par l'utilisateur, 2026-12-28.

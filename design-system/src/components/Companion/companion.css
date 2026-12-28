@@ -86,6 +86,8 @@
 @keyframes socle-cp-word { from { opacity: 0; transform: translateY(7px); } }
 .socle-cp-soft { color: var(--cp-fg-2); }
 .socle-cp-strong { font-weight: 620; }
+.socle-cp-em { font-style: italic; }
+.socle-cp-mono { font-family: var(--font-mono); font-size: 0.92em; }
 
 /* L'assistant, dans la pastille : son visage sur un carré arrondi, à la place exacte de l'icône du système. */
 .socle-cp-face {

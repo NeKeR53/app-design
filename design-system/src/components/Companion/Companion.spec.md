@@ -77,7 +77,7 @@ Près de la barre des menus, la bulle est dessous, dans le même ordre.
 | `rest` | Rien. `onRest` part quand la dernière animation est finie : l'app cache la fenêtre. |
 | `listening` | Des vagues, et les mots en direct. Cinq lignes au plus, toujours les dernières ; un fondu en haut dit qu'il y a du texte avant ; la molette remonte, un nouveau mot revient à la fin (D-893). Un lecteur d'écran lit les mots nouveaux. Actions facultatives (« Envoyer », « Écrire »). |
 | `typing` | Un champ sans cadre, qui prend le focus et grandit jusqu'à cinq lignes, le curseur toujours visible (D-893). Entrée envoie, Maj+Entrée va à la ligne, Échap ferme. À l'envoi, les mots rentrent dans l'icône. |
-| `saying` | Une phrase courte. Les mots arrivent l'un après l'autre. `by` : l'agent qui parle, en gras. `undo` : « Annuler · 5 s ». |
+| `saying` | Une phrase courte. Les mots arrivent l'un après l'autre. `by` : l'agent qui parle, en gras. `marks` : ce qui est en gras, en italique ou en code dans `text`, qui ne porte aucun signe (D-904) ; ni bloc, ni lien. Les mots arrivent toujours un à un, le nom accessible est `text`. `undo` : « Annuler · 5 s ». |
 | `asking` | La bulle, son objet et ses réponses. |
 | `agents` | La ligne, ou les arcs si l'utilisateur les a choisis (`agentsLayout`). À l'ouverture, aucun agent n'est choisi. L'étiquette paraît quand la souris bouge sur un agent, ou au clavier par Tab, avec « Arrêter ». Elle part 0,2 s après la souris : le temps d'atteindre « Arrêter » ou le voisin. Un agent au repos montre seulement son nom : pas de `doing`. |
 

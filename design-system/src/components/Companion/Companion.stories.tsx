@@ -172,6 +172,35 @@ export const PhraseMac: Story = {
   },
 };
 
+/** Une phrase avec du gras, de l'italique et du code (D-904). Le nom accessible n'a aucun signe. */
+export const PhraseMarquee: Story = {
+  args: {
+    place: mac,
+    state: {
+      kind: "saying",
+      by: "Mails",
+      text: "Charge à 80 % : lancez npm test, puis attendez.",
+      marks: [
+        { from: 0, to: 15, kind: "strong" },
+        { from: 23, to: 31, kind: "code" },
+        { from: 38, to: 46, kind: "em" },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const line = await waitFor(() => {
+      const found = canvasElement.querySelector<HTMLElement>(".socle-cp-line");
+      if (!found) throw new Error("Phrase absente");
+      return found;
+    });
+    await expect(line.textContent).toBe(`Mails Charge à 80 % : lancez npm test, puis attendez.`.repeat(2));
+    const read = (selector: string) => [...line.querySelectorAll(selector)].map((one) => one.textContent).join("|");
+    await expect(read(".socle-cp-strong")).toBe("Mails|Charge|à|80|%|:");
+    await expect(read(".socle-cp-mono")).toBe("npm|test");
+    await expect(read(".socle-cp-em")).toBe("attendez");
+  },
+};
+
 /** Vous parlez : des vagues, et vos mots. Un long texte prend des lignes, vers le haut : cinq au plus (D-893). */
 export const Ecoute: Story = {
   args: { state: { kind: "listening", text: "Réponds à Claire que le 16 février me va, demande si les formateurs arrivent à 9 h, et préviens Karim pour le camion", level: 0.6 } },

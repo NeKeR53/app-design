@@ -64,6 +64,13 @@ export interface CompanionPlace {
   home?: { step: number };
 }
 
+/** Une partie de la phrase dite : de `from` à `to`, positions dans `text` comme `slice` (D-904). */
+export interface CompanionMark {
+  from: number;
+  to: number;
+  kind: "strong" | "em" | "code";
+}
+
 /** Une action de la pastille : un bouton avec une icône, dont `label` est le nom. */
 export interface CompanionTool {
   id: string;
@@ -149,6 +156,8 @@ export type CompanionState =
       id?: string;
       /** Une phrase courte, sans point. */
       text: string;
+      /** Ce qui est en gras, en italique ou en code dans `text` (D-904). Le texte ne porte aucun signe. */
+      marks?: readonly CompanionMark[];
       /** Celui qui le dit, en gras devant la phrase, si ce n'est pas l'assistant. */
       by?: string;
       /** L'icône tinte : c'est nouveau. */
@@ -341,22 +350,49 @@ function useDoublePress(onPress: ((id: string) => void) | undefined, onOpen: ((i
   );
 }
 
+/** Un mot de la phrase, découpé là où une marque commence ou finit. `at` : sa place dans `text`. */
+function markedWord(word: string, at: number, marks: readonly CompanionMark[]): ReactNode {
+  const cuts = [0, word.length, ...marks.flatMap(({ from, to }) => [from - at, to - at]).filter((cut) => cut > 0 && cut < word.length)].sort((a, b) => a - b);
+  return cuts.slice(1).map((end, i) => {
+    const start = cuts[i] as number;
+    if (start === end) return null;
+    const kinds = marks.filter(({ from, to }) => from <= at + start && to >= at + end).map(({ kind }) => kind);
+    const part = word.slice(start, end);
+    if (kinds.length === 0) return part;
+    return (
+      <span key={start} className={cx(kinds.includes("strong") && "socle-cp-strong", kinds.includes("em") && "socle-cp-em", kinds.includes("code") && "socle-cp-mono")}>
+        {part}
+      </span>
+    );
+  });
+}
+
 /** Les mots arrivent l'un après l'autre. Un lecteur d'écran lit la phrase d'un coup. */
-function Words({ text, by }: { text: string; by?: string | undefined }) {
-  const words = [...(by ? by.split(" ") : []), ...text.split(" ")];
-  const strong = by ? by.split(" ").length : 0;
+function Words({ text, by, marks }: { text: string; by?: string | undefined; marks?: readonly CompanionMark[] | undefined }) {
+  const names = by ? by.split(" ") : [];
+  const words: { word: string; at: number }[] = [];
+  for (const word of text.split(" ")) {
+    const last = words.at(-1);
+    words.push({ word, at: last ? last.at + last.word.length + 1 : 0 });
+  }
+  const count = names.length + words.length;
+  const shown = [
+    ...names.map((name) => <span key={name} className="socle-cp-strong">{name}</span>),
+    ...words.map(({ word, at: start }) => (marks?.length ? markedWord(word, start, marks) : word)),
+  ];
   return (
     <>
       <VisuallyHidden>{by ? `${by} ${text}` : text}</VisuallyHidden>
       <span aria-hidden="true">
-        {words.map((word, i) => (
+        {shown.map((word, i) => (
           <span
             // biome-ignore lint/suspicious/noArrayIndexKey: mots d'une phrase, sans identité propre.
             key={i}
-            className={cx("socle-cp-word", i < strong && "socle-cp-strong")}
+            className="socle-cp-word"
             style={{ animationDelay: `${(0.12 + Math.min(i, 12) * 0.07).toFixed(2)}s` }}
           >
-            {i < words.length - 1 ? `${word} ` : word}
+            {word}
+            {i < count - 1 ? " " : null}
           </span>
         ))}
       </span>
@@ -669,10 +705,10 @@ function Pill({
             <span role="status" className="socle-cp-line" key={`${state.id ?? ""}${state.by ?? ""}${state.text}`}>
               {press ? (
                 <RACButton className="socle-btn cursor-pointer text-start [white-space:inherit]" onPress={press}>
-                  <Words text={state.text} by={state.by} />
+                  <Words text={state.text} by={state.by} marks={state.marks} />
                 </RACButton>
               ) : (
-                <Words text={state.text} by={state.by} />
+                <Words text={state.text} by={state.by} marks={state.marks} />
               )}
             </span>
           ) : null}
