@@ -17,6 +17,7 @@ export type { SheetAsk } from "./PreviewAsk";
 export type { PreviewSheet, SheetEarlier, SheetExtra, SheetFile, SheetMessage, SheetPerson } from "./sheetTypes";
 export type { SheetDocumentSource, SheetFileView, SheetGesture, SheetMediaSource } from "./sheetFile";
 export type { PreviewOverlayImage } from "./SheetImage";
+export type { SheetWebSource } from "./webPage";
 
 /** Un champ d'en-tête de la feuille : « À », « Objet ». */
 export interface PreviewOverlayField {

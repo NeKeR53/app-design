@@ -38,10 +38,18 @@ Ne pas l'utiliser pour :
     - un document en largeur (diapositives), seul : page par page, une vignette par page. Celle de devant se dessine d'abord, puis ses deux voisines, puis les vignettes. Rien d'autre n'est monté ;
     - un classeur ou un CSV : la grille, ses feuilles en onglets dessous ; un petit tableau grandit jusqu'à remplir la place, au plus 1,8 fois la taille de lecture (D-877) ;
     - un son ou une vidéo : un bouton, la position ;
-    - du texte, du code, une page web : la feuille, sans son nom, déjà au-dessus ;
+    - du texte, du code : la feuille, sans son nom, déjà au-dessus ;
+    - une page web (`page`, D-902) : la page nue, centrée, sans feuille ni barre. Voir « Page web » ;
     - tout le reste, ou un fichier abîmé, protégé ou absent : sa fiche. Icône, nom, raison, et les gestes en toutes lettres.
   - `fill` (D-860) : l'en-tête d'une feuille reste en place, son contenu défile seul et suit sa fin s'il est en direct. Pour `MeetingTranscript variant="sheet"`.
   - 80 px restent libres au bord de la pastille (`clearEdge`).
+
+## Page web (`file.page`, D-902)
+- La page s'affiche dans un cadre isolé : ni script, ni réseau. Ses styles en ligne, ses images et polices `data:` ou `blob:` seulement. `script`, `base`, `meta http-equiv`, `link`, les cadres et les attributs `on…` sont retirés. Ses images locales passent par `resolveImage` ; une image illisible ou lente ne retient pas la page.
+- Diapositive : la page est posée dans une fenêtre virtuelle de 1 280 × 720. Si rien ne dépasse (2 px près, ses animations d'entrée finies), elle se voit entière en 16:9, au plus grand qui tient, agrandie aussi. Trop large (1 920 × 1 080, 1 600 × 900), la fenêtre virtuelle prend sa largeur, 2 560 au plus.
+- Page à lire : ce qui dépasse encore en hauteur. Le cadre prend toute la place, à l'échelle 1 (réduite si la largeur ne tient pas), et défile : molette, haut et bas, Page préc. et suiv., ancres.
+- La page est cachée jusqu'à sa mesure, 500 ms au plus. Un changement de place change l'échelle, sans la recharger. Ses animations CSS jouent à chaque arrivée ; la réduction des mouvements lui parvient.
+- Souris : un calque au-dessus du cadre la reçoit (liens, molette). Le clavier reste à la vue. La page n'a ni survol ni sélection de texte.
 
 ## Options
 | Option | Type | Défaut | Description |
@@ -85,7 +93,7 @@ Une feuille (`PreviewSheet`) :
 | `earlier` | `{ id, author, date?, excerpt?, children }[]` | Messages précédents, du plus récent au plus ancien. |
 | `files` | `{ name, size? }[]` | Pièces jointes : nom entier et taille, toujours visibles. |
 | `fill` | `boolean` | Le contenu défile lui-même (D-860). |
-| `file` | `SheetFileView` | Ce contenu est un fichier, en `present` (D-876). `icon` ; `gestures` (`{ id, label, icon, onPress }[]`) ; `document` (`{ name, src? \| data?, type?, loadPdf?, loadOffice?, page?, onPageChange?, onOpen? }`, sans source : en préparation) ; `media` (`{ kind, src, isPlaying?, onPlayingChange? }`) ; `isWide` ; `failure`, la raison de sa fiche. |
+| `file` | `SheetFileView` | Ce contenu est un fichier, en `present` (D-876). `icon` ; `gestures` (`{ id, label, icon, onPress }[]`) ; `document` (`{ name, src? \| data?, type?, loadPdf?, loadOffice?, page?, onPageChange?, onOpen? }`, sans source : en préparation) ; `media` (`{ kind, src, isPlaying?, onPlayingChange? }`) ; `page` (`{ html, onLink?, resolveImage? }`, D-902) ; `isWide` ; `failure`, la raison de sa fiche. |
 
 ### À juger (`ask`, D-884, D-892)
 Une seule fenêtre : un cadre, un fond, une ombre, centrée. Sa hauteur est celle du contenu, jusqu'à l'écran moins les marges.
@@ -112,6 +120,7 @@ Des réponses courtes qui tiennent sur une ligne sont des boutons. Sinon, ou ave
 | Image en lecture | Squelette 16:10 à la largeur de la feuille ; la pastille et ses actions sont déjà là. |
 | Image seule en lecture (`sheets`) | Le cadre 16:10 sur sa surface, son squelette, et le nom de l'image dessous. |
 | Image en échec | « Image indisponible » et « Réessayer » dans la feuille ; la pastille reste utilisable. |
+| Page web en lecture ou en mesure | La place reste vide, 500 ms au plus après l'arrivée. Mesure impossible : la page en 16:9. |
 | Document en lecture | Le cadre 16:10 et son squelette ; le nom et la bande sont déjà là. |
 | Son ou vidéo que le poste ne lit pas | Sa fiche : « Ce poste ne sait pas lire ce fichier. » |
 | Mouvements réduits | La feuille apparaît sans montée. |
@@ -139,6 +148,9 @@ Des réponses courtes qui tiennent sur une ligne sont des boutons. Sinon, ou ave
 | `present` : « 4 / 10 », bande des numéros, aucun bouton ; flèches, Début, Fin, numéro puis Entrée ; pas de boucle ; Échap | verrouillé | `Presentation` |
 | `present`, fichiers : chaque type a son affichage ; abîmé, absent ou inconnu : la fiche et ses gestes | verrouillé | `SuiteMelangee`, `SonIllisible` |
 | `present`, un document de 100 pages : page par page, trois pages et 13 vignettes montées, « 42 » puis Entrée | verrouillé | `CentDiapositives` |
+| `present`, page web : diapositive entière (fluide et fixe), image, lien, script retiré, flèches à la vue | verrouillé | `PageDiapositive` |
+| `present`, page animée : l'entrée ne la fait pas passer en page à lire | verrouillé | `PageAnimee` |
+| `present`, page longue : échelle 1, molette, flèches et Page défilent | verrouillé | `PageLongue` |
 | `present` : longue suite, 13 vignettes autour de celle de devant ; contenu à lire dans la feuille, au centre même avec une longue petite ligne | verrouillé | `PresentationLongue` |
 
 ## Contenu
@@ -167,7 +179,7 @@ Fenêtre plein écran sur l'écran actif, transparente, sans bordure, toujours a
 `FloatingPill` en bas ; `Text`, `Mark`, `Markdown` dans le corps ; `Avatar` et `DescriptionList` dans l'en-tête d'un message.
 
 ## Décisions
-D-877, D-876, D-874, D-869, D-868, D-867, D-866, D-860, D-720, D-718, D-712, D-687, D-686, D-683
+D-902, D-877, D-876, D-874, D-869, D-868, D-867, D-866, D-860, D-720, D-718, D-712, D-687, D-686, D-683
 
 ## Questions ouvertes
 Aucune.

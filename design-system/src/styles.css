@@ -787,6 +787,11 @@
 .socle-present-room { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; }
 .socle-present-page { grid-area: 1 / 1; overflow: hidden; border-radius: 10px; box-shadow: var(--shadow-lg); visibility: hidden; }
 .socle-present-page[data-front] { visibility: visible; animation: socle-sheet-in var(--dur-base) var(--ease); }
+.socle-present-web { position: relative; overflow: hidden; border-radius: 10px; box-shadow: var(--shadow-lg); opacity: 0; }
+.socle-present-web[data-ready] { opacity: 1; animation: socle-sheet-in var(--dur-base) var(--ease); }
+.socle-present-web > iframe { display: block; border: 0; transform-origin: 0 0; background: var(--paper); color-scheme: light; }
+.socle-present-web-touch { position: absolute; inset: 0; }
+.socle-present-web-touch[data-link] { cursor: pointer; }
 .socle-present-pages { display: flex; flex-direction: column; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .socle-present-pages > * { flex: none; border-radius: 4px; }
 .socle-present-book { width: fit-content; max-width: 100%; max-height: 100%; box-shadow: var(--shadow-lg); flex-direction: column; animation: socle-sheet-in var(--dur-base) var(--ease); }
@@ -919,14 +924,14 @@
 .socle-askwin .socle-recall[data-open] > .socle-recall-aside { flex: 1 1 0; width: auto; min-width: 0; max-height: none; }
 .socle-askwin .socle-sheet-list { flex: 0 1 auto; width: 100%; height: 40em; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
 .socle-askwin .socle-present-photo { flex: 0 1 auto; height: auto; padding: 12px; box-sizing: border-box; }
-.socle-askwin .socle-present-photo img[data-image-state="ready"], .socle-askwin .socle-present-frame[data-tall] { box-shadow: none; }
+.socle-askwin .socle-present-photo img[data-image-state="ready"], .socle-askwin .socle-present-frame[data-tall], .socle-askwin .socle-present-web { box-shadow: none; }
 .socle-askwin .socle-present-name, .socle-askwin .socle-present-stage > .socle-sheet { box-shadow: none; }
 .socle-askwin-present { display: grid; flex: 1; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); justify-items: center; min-height: 0; padding: 12px; }
 @keyframes socle-sheet-in {
   from { opacity: 0; transform: translateY(8px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .socle-sheets > .socle-sheet, .socle-present-stage .socle-sheet, .socle-present-page, .socle-present-thumb, .socle-present-photo img, .socle-recall, .socle-recall-aside, .socle-list-reading,
+  .socle-sheets > .socle-sheet, .socle-present-stage .socle-sheet, .socle-present-page, .socle-present-web[data-ready], .socle-present-thumb, .socle-present-photo img, .socle-recall, .socle-recall-aside, .socle-list-reading,
   .socle-sheet-fold, .socle-sheet-fold > div, .socle-sheet-chevron { animation: none !important; transition: none !important; }
   /* Un passage remplace l'autre, sans fondu ni mot qui s'éclaire. */
   .socle-tale-word, .socle-tale-progress { animation: none !important; }

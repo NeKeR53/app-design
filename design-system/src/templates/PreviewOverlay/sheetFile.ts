@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { DocumentData } from "../../components/DocumentViewer/documentSource";
 import type { OfficeEngine } from "../../components/DocumentViewer/office";
 import type { PdfEngine } from "../../components/DocumentViewer/pdf";
+import type { SheetWebSource } from "./webPage";
 
 /** Un geste sur le fichier, à côté de son nom : l'ouvrir avec son application, le montrer dans son dossier, le copier. */
 export interface SheetGesture {
@@ -42,14 +43,16 @@ export interface SheetMediaSource {
   onPlayingChange?: (isPlaying: boolean) => void;
 }
 
-/** Ce qu'un fichier ajoute à sa feuille. Sans `document`, `media`, `image` ni contenu : sa fiche, avec ses gestes. */
+/** Ce qu'un fichier ajoute à sa feuille. Sans `document`, `media`, `page`, `image` ni contenu : sa fiche, avec ses gestes. */
 export interface SheetFileView {
   /** Icône de son type : dans la bande et sur sa fiche. */
   icon: ReactNode;
   gestures?: readonly SheetGesture[];
   document?: SheetDocumentSource;
   media?: SheetMediaSource;
-  /** Contenu large : du code, une page web. */
+  /** Une page web (D-902) : entière si c'est une diapositive, à faire défiler si elle est longue. */
+  page?: SheetWebSource;
+  /** Contenu large : du code. */
   isWide?: boolean;
   /** Pourquoi il ne se montre pas : absent, trop lourd, protégé. */
   failure?: string;

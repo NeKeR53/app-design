@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import { loadOffice, makeDocx, makePptx, makeXlsx } from "../../../.storybook/story-office";
 import { loadPdf, makePdf } from "../../../.storybook/story-pdf";
 import { FloatingPill } from "../../components/FloatingPill/FloatingPill";
@@ -876,6 +876,110 @@ export const SonIllisible: Story = {
   render: () => <Feuilles arrangement="present" sheets={[{ id: "son", title: "Appel.m4a", file: { icon: <File />, gestures: GESTES, media: { kind: "audio", src: "data:audio/mp4;base64,AAAA" } } }]} />,
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(within(canvasElement).getByText("Ce poste ne sait pas lire ce fichier.")).toBeVisible(), { timeout: 8000 });
+  },
+};
+
+const suivre = fn();
+const HAUT = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%231B7F5A'/%3E%3C/svg%3E";
+/** Une diapositive qui suit sa fenêtre, avec une image en bas à droite, un lien, et des scripts qui ne tournent pas. */
+const DIAPOSITIVE = `<!doctype html><html lang="fr"><head><style>
+html,body{margin:0;height:100%;background:#0B1620}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden;font-family:sans-serif}
+.slide{position:relative;width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16));background:#FAFAF7;color:#0E2A47}
+h1{position:absolute;left:5vw;top:5vw;margin:0;font-size:4vw}
+a{position:absolute;left:5vw;top:20vw;font-size:3vw}
+img{position:absolute;right:0;bottom:0;width:20vw;height:20vw}
+@keyframes rise{from{opacity:0}to{opacity:1}} h1{animation:rise .3s ease-out}
+</style></head><body onload="parent.sali = true"><div class="slide"><h1>Le volant</h1><a href="https://example.com/regles">Les règles</a><img alt="Volant" src="photos/volant.svg"></div>
+<script>parent.sali = true</script><meta http-equiv="refresh" content="0;url=https://example.com/"></body></html>`;
+/** Une diapositive aux dimensions fixes. */
+const FIXE = `<!doctype html><html><head><style>body{margin:0;overflow:hidden}
+.slide{position:relative;width:1920px;height:1080px;background:#123;color:#fff;font:64px sans-serif}
+.coin{position:absolute;right:0;bottom:0;width:200px;height:200px;background:#1B7F5A}</style></head>
+<body><div class="slide">Diapositive 1920 × 1080<div class="coin"></div></div></body></html>`;
+/** Un bloc qui monte en entrant dépasse au départ, pas à l'arrivée. */
+const ENTREE = `<style>html,body{margin:0;overflow:hidden}@keyframes monte{from{transform:translateY(200px)}}
+.slide{height:100vh;background:#eef;animation:monte 2s ease-out}</style><div class="slide">Bienvenue</div>`;
+/** Une page à lire. */
+const LONGUE = `<h1>Compte rendu</h1>${Array.from({ length: 80 }, (_, i) => `<p>Paragraphe ${i + 1} : le chantier avance, la toiture est posée.</p>`).join("")}<p><a href="#fin">Aller à la fin</a></p><p id="fin">Fin.</p>`;
+
+const web = (id: string, html: string): PreviewSheet => ({ id, title: `${id}.html`, file: { icon: <Globe />, gestures: GESTES, page: { html, onLink: suivre, resolveImage: (src) => (src === "photos/volant.svg" ? HAUT : null) } } });
+
+/** La page montrée, une fois mesurée : son cadre, sa boîte dessinée, son document. */
+async function pageOf(canvas: HTMLElement, kind: "slide" | "read") {
+  const view = await waitFor(() => {
+    const found = canvas.querySelector<HTMLElement>(`.socle-present-web[data-ready][data-page-kind="${kind}"]`);
+    expect(found).not.toBeNull();
+    return found as HTMLElement;
+  });
+  await waitFor(() => expect(view.getAnimations().filter((a) => a.playState === "running")).toHaveLength(0));
+  const frame = view.querySelector("iframe") as HTMLIFrameElement;
+  return { view, frame, page: frame.contentDocument as Document, box: view.getBoundingClientRect(), stage: (view.parentElement as HTMLElement).getBoundingClientRect() };
+}
+
+/** Rien n'est coupé : le bloc tient dans la fenêtre de la page, et le cadre dans la place. */
+async function entier(canvas: HTMLElement, width: number) {
+  const { frame, page, box, stage } = await pageOf(canvas, "slide");
+  const slide = (page.querySelector(".slide") as HTMLElement).getBoundingClientRect();
+  await expect(frame.style.width).toBe(`${width}px`);
+  await expect([slide.left >= -1, slide.top >= -1, slide.right <= width + 1, slide.bottom <= (width * 9) / 16 + 1]).toEqual([true, true, true, true]);
+  await expect([box.left >= stage.left - 1, box.right <= stage.right + 1, box.top >= stage.top - 1, box.bottom <= stage.bottom + 1]).toEqual([true, true, true, true]);
+  await expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
+}
+
+/** Une diapositive web se voit entière, avec son image ; ses liens partent à l'app, ses scripts ne tournent pas (D-902). */
+export const PageDiapositive: Story = {
+  render: () => <Feuilles arrangement="present" sheets={[web("volant", DIAPOSITIVE), web("fixe", FIXE)]} />,
+  play: async ({ canvasElement }) => {
+    suivre.mockClear();
+    fermer.mockClear();
+    await entier(canvasElement, 1280);
+    const { view, frame, page, box } = await pageOf(canvasElement, "slide");
+    await expect(frame.getAttribute("sandbox")).toBe("allow-same-origin");
+    await expect(frame.srcdoc).not.toMatch(/<script|http-equiv="refresh"|onload/i);
+    await expect((window as unknown as { sali?: boolean }).sali).toBeUndefined();
+    await expect((page.querySelector("img") as HTMLImageElement).naturalWidth).toBe(40);
+    const link = (page.querySelector("a") as HTMLElement).getBoundingClientRect();
+    const scale = box.width / 1280;
+    const layer = view.querySelector(".socle-present-web-touch") as HTMLElement;
+    const at = { clientX: box.left + (link.left + 4) * scale, clientY: box.top + (link.top + 4) * scale };
+    await fireEvent.mouseMove(layer, at);
+    await waitFor(() => expect(getComputedStyle(layer).cursor).toBe("pointer"));
+    await userEvent.click(layer);
+    await fireEvent.click(layer, at);
+    await expect(suivre).toHaveBeenCalledWith("https://example.com/regles");
+    // Un clic sur la page ne ferme pas la vue ; les flèches restent à la vue.
+    await expect(fermer).not.toHaveBeenCalled();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(label(canvasElement)).toBe("2 / 2"));
+    await entier(canvasElement, 1920);
+  },
+};
+
+/** Une animation d'entrée ne fait pas d'une diapositive une page à lire (D-902). */
+export const PageAnimee: Story = {
+  render: () => <Feuilles arrangement="present" sheets={[web("entree", ENTREE)]} />,
+  play: async ({ canvasElement }) => {
+    const { page } = await pageOf(canvasElement, "slide");
+    await expect(page.getAnimations()).toHaveLength(1);
+  },
+};
+
+/** Une page longue se lit à l'échelle 1 et défile : molette, flèches, Page, ancres (D-902). */
+export const PageLongue: Story = {
+  render: () => <Feuilles arrangement="present" sheets={[web("compte-rendu", LONGUE)]} />,
+  play: async ({ canvasElement }) => {
+    const { view, frame, page, box, stage } = await pageOf(canvasElement, "read");
+    const root = page.scrollingElement as Element;
+    await expect([Math.round(box.width), Math.round(box.height)]).toEqual([Math.round(stage.width), Math.round(stage.height)]);
+    await expect(frame.style.transform).toBe("scale(1)");
+    await userEvent.keyboard("{PageDown}");
+    await waitFor(() => expect(root.scrollTop).toBeGreaterThan(100));
+    await userEvent.keyboard("{ArrowUp}");
+    const before = root.scrollTop;
+    await fireEvent.wheel(view.querySelector(".socle-present-web-touch") as HTMLElement, { deltaY: 200, clientX: box.left + 50, clientY: box.top + 50 });
+    await waitFor(() => expect(root.scrollTop).toBeGreaterThan(before));
+    await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
   },
 };
 

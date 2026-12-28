@@ -15,6 +15,7 @@ import { DeckThumb, SheetDeck } from "./SheetDeck";
 import { SheetDocument } from "./SheetDocument";
 import { SheetFileCard, SheetGestures } from "./SheetFileCard";
 import { SheetMedia } from "./SheetMedia";
+import { SheetWebPage } from "./SheetWebPage";
 import type { PreviewSheet } from "./sheetTypes";
 import { isPhoto, SheetPhoto } from "./SheetPhoto";
 import { scrollFront } from "./scrollFront";
@@ -23,7 +24,7 @@ import { type Deck, deckOf, type SheetDocumentState, useSheetDocument } from "./
 /** Un numéro tapé au clavier attend Entrée, au plus ce temps. */
 const TYPED_MS = 2000;
 /** Un clic ailleurs que sur le contenu ferme. */
-const CONTENT = ".socle-sheet, .socle-present-frame, .socle-present-box, .socle-present-page, .socle-media-video, [data-page], [data-office]";
+const CONTENT = ".socle-sheet, .socle-present-frame, .socle-present-box, .socle-present-page, .socle-media-video, .socle-present-web, [data-page], [data-office]";
 
 /** Le contenu en petit s'il se dessine, sinon l'icône de son type, sinon son titre. */
 function faceOf(sheet: PreviewSheet): ReactNode {
@@ -94,6 +95,7 @@ function Stage({ sheet, document, deck, page, position, count, onPageDrawn, rend
   if (document?.state === "failed") return <SheetFileCard sheet={sheet} reason={failureText(m, document.kind)} />;
   if (document) return document.opened.loaded.format === null ? <SheetFileCard sheet={sheet} /> : <SheetDocument opened={document.opened} title={sheet.title} />;
   if (file?.media) return <Media sheet={sheet} />;
+  if (file?.page) return <SheetWebPage page={file.page} title={sheet.title} />;
   if (isPhoto(sheet)) return <SheetPhoto sheet={sheet} position={position} count={count} hasName={false} />;
   if (file && sheet.children == null) return <SheetFileCard sheet={sheet} />;
   return renderSheet(sheet, position);
@@ -124,7 +126,7 @@ function SheetsPresentationView({ sheets, frontId, clearEdge, onBrowse, onDismis
     // `onOpen` peut être recréé par l'app : seul un document ouvert l'appelle.
   }, [opened, pages]);
   // Sa fiche porte déjà son nom et ses gestes : ils ne se lisent pas deux fois.
-  const isCard = Boolean(sheet?.file && (sheet.file.failure || document?.state === "failed" || (!source && !sheet.file.media && !sheet.image && sheet.children == null)));
+  const isCard = Boolean(sheet?.file && (sheet.file.failure || document?.state === "failed" || (!source && !sheet.file.media && !sheet.file.page && !sheet.image && sheet.children == null)));
   const frontKey = sheet?.id;
   // Ce qui avait le clavier (une icône cliquée, un onglet) part avec son contenu : la vue le reprend, les flèches répondent toujours.
   useEffect(() => {

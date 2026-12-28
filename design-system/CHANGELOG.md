@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
+## [9.23.0] — 2026-12-28
+
+### Ajouté
+- `PreviewOverlay`, `file.page` : une page web se voit entière en 16:9, ou se lit en défilant, dans un cadre isolé sans script (D-902).
+
 ## [9.22.1] — 2026-12-27
 
 ### Corrigé

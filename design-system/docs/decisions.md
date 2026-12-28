@@ -6895,3 +6895,10 @@
 - Décision : La carte dit « Voici la maquette. », et « maquette » est un lien (`Link`) qui ouvre ce contenu au centre. Plusieurs contenus : un lien par nom. Une ligne à lire a son titre en lien. L'icône « Ouvrir au centre de l'écran » reste seulement où elle agrandit la carte elle-même. Précise D-890.
 - Raison : l'icône « agrandir » n'agrandissait pas la carte, elle ouvrait un autre contenu.
 - Validation : demande de l'utilisateur, 2026-12-27.
+
+## D-902 — PreviewOverlay : une page web se voit comme une page
+- Date : 2026-12-28
+- Portée : PreviewOverlay (`present`), `file.page`
+- Décision : Un fichier HTML ne passe plus par `HtmlContent`, fait pour les courriels : sans `<html>` ni `<body>`, il perdait ses styles et ses `vw` valaient la fenêtre. La page s'affiche dans une iframe `srcdoc`, sous la politique d'`ArtifactPreview`, avec `sandbox="allow-same-origin"` et SANS `allow-scripts`. Aucun script ne tourne : la page n'atteint rien, et l'app peut la mesurer. Jamais les deux permissions ensemble. Une diapositive se voit entière en 16:9 ; une page longue se lit à l'échelle 1. WebKit n'appelle pas les écouteurs du parent dans une iframe sans scripts : un calque transparent prend la souris sur toutes les plateformes, et le clavier reste à la vue.
+- Raison : des diapositives s'affichaient géantes, coupées et sans image.
+- Validation : défaut signalé par l'utilisateur, 2026-12-28.

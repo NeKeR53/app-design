@@ -28,6 +28,16 @@ function attributesOf(element: Element | null): string {
     .join("");
 }
 
+/** Un document déjà lu, en une seule page. */
+export function documentPages(parsed: Document): ArtifactPages {
+  return {
+    head: parsed.head.innerHTML,
+    htmlAttributes: attributesOf(parsed.documentElement),
+    bodyAttributes: attributesOf(parsed.body),
+    pages: [parsed.body.innerHTML],
+  };
+}
+
 /**
  * Lit le HTML (document entier ou fragment) sans l'exécuter (`DOMParser`), puis découpe son corps :
  * - `none` : une seule page ;
@@ -36,11 +46,9 @@ function attributesOf(element: Element | null): string {
  */
 export function splitArtifact(html: string, paging: ArtifactPaging, marker: string = DEFAULT_MARKER): ArtifactPages {
   const parsed = new DOMParser().parseFromString(html, "text/html");
-  const head = parsed.head.innerHTML;
-  const htmlAttributes = attributesOf(parsed.documentElement);
-  const bodyAttributes = attributesOf(parsed.body);
+  const whole = documentPages(parsed);
   const body = parsed.body.innerHTML;
-  let pages: string[] = [body];
+  let pages: string[] = whole.pages;
   if (paging === "sections") {
     const sections = Array.from(parsed.body.children).filter((child) => child.tagName === "SECTION");
     if (sections.length > 0) pages = sections.map((section) => section.outerHTML);
@@ -48,7 +56,7 @@ export function splitArtifact(html: string, paging: ArtifactPaging, marker: stri
     const pieces = body.split(marker).filter((piece) => piece.trim() !== "");
     if (pieces.length > 0) pages = pieces;
   }
-  return { head, htmlAttributes, bodyAttributes, pages };
+  return { ...whole, pages };
 }
 
 /**
