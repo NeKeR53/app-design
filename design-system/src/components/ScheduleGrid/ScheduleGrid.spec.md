@@ -43,6 +43,7 @@ Ne pas l'utiliser pour : un tableau de données (`Table`), un agenda heure par h
 | Barre placée au jour près, fractions comprises (D-591) | verrouillé | `Planning` |
 | Jalon et repère au milieu de leur jour (D-591) | verrouillé | `Planning` |
 | Le libellé bouton répond au clic, à Entrée et à Espace | verrouillé | `Planning` |
+| Les repères passent derrière les barres (prévue, passée, à planifier, choisie) et restent visibles sur les cases, les bandes et la ligne des jalons | verrouillé | `ReperesDerriere` |
 
 ## Accessibilité
 `section` nommée ; barres et jalons sont des boutons natifs nommés par l'app ; aujourd'hui porte `aria-current="date"` ; repères `aria-hidden`.

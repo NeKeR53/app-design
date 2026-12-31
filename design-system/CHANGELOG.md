@@ -2,6 +2,11 @@
 
 Versions selon semver (règle 6 du skill design) : une nouvelle option facultative est une version mineure ; un changement qui casse l'existant est une version majeure, avec une note de migration. Exception : casser un composant marqué « expérimental » dans sa spec est une version mineure, avec la même note.
 
+## [9.25.1] — 2026-12-31
+
+### Corrigé
+- `ScheduleGrid`, `Marker` : le trait « aujourd'hui » et les tirets de jalon passent derrière les barres et ne barrent plus leur texte. Ils restent visibles sur les cases, les bandes et la ligne des jalons.
+
 ## [9.25.0] — 2026-12-28
 
 ### Ajouté

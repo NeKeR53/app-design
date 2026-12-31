@@ -68,3 +68,87 @@ export const Planning: Story = {
     await expect(onPerson).toHaveBeenCalledWith("Alice");
   },
 };
+
+/** Élément le plus haut au point donné, repères compris (ils ne prennent pas le pointeur). */
+function topAt(root: HTMLElement, x: number, y: number) {
+  const markers = [...root.querySelectorAll<HTMLElement>('[data-schedule="grid"] > span[aria-hidden="true"]')];
+  for (const m of markers) m.style.pointerEvents = "auto";
+  const hit = document.elementFromPoint(x, y);
+  for (const m of markers) m.style.pointerEvents = "";
+  return hit;
+}
+
+/**
+ * Les repères passent derrière les barres, prévues, passées, à planifier et choisie, mais restent visibles sur les
+ * cases (travaillées, non travaillées, absence), les bandes et la ligne des jalons.
+ */
+export const ReperesDerriere: Story = {
+  render: () => (
+    <div className="p-4">
+      <ScheduleGrid aria-label="Repères" days={DAYS}>
+        <ScheduleGrid.Corner>Personne</ScheduleGrid.Corner>
+        <ScheduleGrid.Period span={DAYS}>Décembre</ScheduleGrid.Period>
+        {Array.from({ length: DAYS }, (_, i) => (
+          <ScheduleGrid.Day key={i} scale="days" isToday={i === 5}>
+            {i + 1}
+          </ScheduleGrid.Day>
+        ))}
+        <ScheduleGrid.Milestones label="Jalons">
+          <ScheduleGrid.Milestone day={1} status="on-track" aria-label="Jalon Lancement">
+            <span>Lancement</span>
+          </ScheduleGrid.Milestone>
+        </ScheduleGrid.Milestones>
+        <ScheduleGrid.Band>Équipe</ScheduleGrid.Band>
+        {(["remaining", "history", "pool", "selected", "free"] as const).map((kind) => (
+          <>
+            <ScheduleGrid.Label key={`${kind}-label`}>{kind}</ScheduleGrid.Label>
+            <ScheduleGrid.Track key={`${kind}-track`} data-row={kind} variant={kind === "pool" ? "pool" : "default"}>
+              {Array.from({ length: DAYS }, (_, i) => (
+                <ScheduleGrid.Slot key={i} column={i} edge="week" status={kind === "free" && i === 5 ? "absence" : i % 7 >= 5 ? "non-working" : "working"} />
+              ))}
+              {kind !== "free" && (
+                <ScheduleGrid.Bar
+                  column={4}
+                  span={8}
+                  tone={kind === "selected" ? "remaining" : kind}
+                  aria-pressed={kind === "selected" ? true : undefined}
+                  aria-label={`Barre ${kind}`}
+                >
+                  Un titre de ticket assez long pour passer sous les deux repères
+                </ScheduleGrid.Bar>
+              )}
+            </ScheduleGrid.Track>
+          </>
+        ))}
+        <ScheduleGrid.Marker day={9} kind="milestone" status="late" />
+        <ScheduleGrid.Marker day={5} kind="today" />
+      </ScheduleGrid>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const markers = [...canvasElement.querySelectorAll<HTMLElement>('[data-schedule="grid"] > span[aria-hidden="true"]')];
+    await expect(markers).toHaveLength(2);
+    for (const marker of markers) {
+      const r = marker.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      // Sur chaque barre : la barre est devant le trait.
+      for (const kind of ["remaining", "history", "pool", "selected"]) {
+        const bar = c.getByRole("button", { name: `Barre ${kind}` });
+        const b = bar.getBoundingClientRect();
+        await expect(topAt(canvasElement, x, b.top + b.height / 2)).toBe(bar);
+      }
+      // Hors des barres : le trait est devant la case, la bande et la ligne des jalons.
+      const free = canvasElement.querySelector<HTMLElement>('[data-row="free"]')!.getBoundingClientRect();
+      await expect(topAt(canvasElement, x, free.top + free.height / 2)).toBe(marker);
+      const band = canvasElement.querySelector<HTMLElement>('[data-schedule="band"]')!.getBoundingClientRect();
+      await expect(topAt(canvasElement, x, band.top + band.height / 2)).toBe(marker);
+      const pool = canvasElement.querySelector<HTMLElement>('[data-row="pool"]')!.getBoundingClientRect();
+      await expect(topAt(canvasElement, x, pool.top + 3)).toBe(marker);
+    }
+    // Ligne des jalons, sous le repère du jalon (jour 10).
+    const milestone = markers[0]!.getBoundingClientRect();
+    const row = canvasElement.querySelector<HTMLElement>('[data-schedule="band"]')!.previousElementSibling!.getBoundingClientRect();
+    await expect(topAt(canvasElement, milestone.left + milestone.width / 2, row.top + row.height / 2)).toBe(markers[0]);
+  },
+};

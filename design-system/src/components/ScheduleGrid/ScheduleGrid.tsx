@@ -215,7 +215,7 @@ function Bar({ column, span, offset = 0, duration, tone = "remaining", isLate, i
         BAR_TONE[tone],
         isLate &&
           "relative outline-1 -outline-offset-1 outline-warning after:absolute after:top-0 after:right-0 after:size-2 after:bg-warning after:[clip-path:polygon(0_0,100%_0,100%_100%)] after:content-[''] forced-colors:outline-3 forced-colors:outline-double forced-colors:-outline-offset-3 forced-colors:outline-[Mark] forced-colors:after:bg-[Mark] forced-colors:after:forced-color-adjust-none",
-        isDragging ? "z-4 opacity-40" : "z-1",
+        isDragging ? "z-4 opacity-40" : "z-2",
       )}
       style={{
         gridColumn: `${column + 1} / span ${span}`,
@@ -278,7 +278,8 @@ const MARKER_LINE = { "on-track": "border-l-success", late: "border-l-warning fo
 
 /**
  * Repère vertical sur toutes les lignes, au milieu d'un jour : `today` (trait `--danger` sous l'en-tête) ou
- * `milestone` (tirets de la couleur du jalon, pleins s'il est choisi).
+ * `milestone` (tirets de la couleur du jalon, pleins s'il est choisi). Calques : repères `z-1`, au-dessus des cases,
+ * bandes et lignes ; barres `z-2`, choisie `z-3`, glissée `z-4` : le trait passe derrière le texte des barres.
  */
 function Marker({ day, kind, status = "neutral", isSelected, title }: { day: number; kind: "today" | "milestone"; status?: keyof typeof MARKER_LINE; isSelected?: boolean; title?: string }) {
   const { days, labelWidth } = useContext(GridContext);
@@ -290,8 +291,8 @@ function Marker({ day, kind, status = "neutral", isSelected, title }: { day: num
       className={cx(
         "pointer-events-none absolute bottom-0",
         kind === "today"
-          ? "top-14 z-3 w-0.5 bg-danger"
-          : cx("top-8 z-2 w-0 -translate-x-1/2 border-l-2 forced-colors:border-l-[CanvasText]", MARKER_LINE[status], isSelected ? "border-solid opacity-100" : "border-dashed opacity-80"),
+          ? "top-14 z-1 w-0.5 bg-danger"
+          : cx("top-8 z-1 w-0 -translate-x-1/2 border-l-2 forced-colors:border-l-[CanvasText]", MARKER_LINE[status], isSelected ? "border-solid opacity-100" : "border-dashed opacity-80"),
       )}
       style={{ left }}
     />
